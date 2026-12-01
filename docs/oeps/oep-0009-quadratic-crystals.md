@@ -223,13 +223,22 @@ the coefficients. They are what a record must fix:
 
 Each crystal record fixes every generator of its group's residual freedom, in one of two
 ways:
-- **by a physical property**, with its source, such as the sign of a piezoelectric
-  coefficient. Banks et al. (p. 107) cite the IRE "Standards on piezoelectric crystals"
-  (Proc. IRE **37**, 1378, 1949) and IEEE Std 176-1987 as defining the $3m$ axes so
-  that $d_{11} = 0$ and $d_{22} \neq 0$, which is the setting of this OEP. That these
-  standards also fix the senses, by a piezoelectric sign, is from memory and not
-  checked; neither standard is in the library (Q2). A sign is then `measured` only if
-  its source tied its sample to the same property;
+- **by a physical property**, with its source. The piezoelectric standards do this
+  [18, 19], and Banks et al. (p. 107) cite them for the optical setting of $3m$.
+  - Both put $Z$ along $c$ and $X$ along an $a$ axis, the $a$ axes being normal to a
+    mirror ([18] §1.8, pp. 1383–1384; [19] §3.2.5, p. 16): the setting of this OEP.
+  - Both fix the senses of $3m$ by **piezoelectric** coefficients: $+Z$ so that the
+    piezoelectric $d_{33}$ is positive, $+Y$ so that the piezoelectric $d_{22}$ is
+    positive, $+X$ completing a right-handed frame ([18] §1.16, p. 1387, and Fig. 9,
+    tourmaline, p. 1384; [19] Table 5, p. 18). A positive piezoelectric $d_{33}$ means
+    that release of compression along $Z$ makes the $+Z$ face positive ([19] §3.5,
+    pp. 21–22).
+  - These are the piezoelectric strain coefficients (C/N), not the optical
+    coefficients of this OEP, which share their labels. No source in hand relates the
+    sign of any optical coefficient of BBO to its piezoelectric senses, so under this
+    convention every optical sign of BBO is `unknown`.
+
+  A sign is `measured` only if its source tied its sample to the same property;
 - **by a coefficient's sign** (`convention`). For $3m$ the recommendation is $d_{22} > 0$
   for $+Y$ and $d_{31} > 0$ for $+Z$. Every prediction for a crystal described in that
   frame is then the same whichever way the senses run in a real boule. The physical
@@ -413,12 +422,14 @@ record, and the 0.39 pm/V the sources assume is their choice, not a curated meas
 | [5] | Nikogosyan 1991, *Appl. Phys. A* **52**, 359 (not yet curated; a review, not a data source) | Library | The two BBO axis conventions and their conversion, a lead only |
 | [16] | Kato, Umemura and Mikami 2010, doi:10.1117/12.841913 (not yet curated) | Library | BBO Sellmeier and thermo-optic formulas, with temperature-dependent phase-matching angles; BBO's temperature dependence, outside this OEP's phases (section 2) |
 | [17] | Banks et al. 2002, *J. Opt. Soc. Am. B* **19**, 102 (not yet curated) | Library | Second-order $d_{\text{eff}}$ for the uniaxial classes under Kleinman symmetry (Tables 2–5, pp. 105–106; Tables 6–10 are third-order), the source Bache cites; the IRE/IEEE $3m$ setting (p. 107); a check on the setting, not a source of values |
+| [18] | IRE, Standards on Piezoelectric Crystals, 1949 | PDF (not in the library) | The $3m$ setting, and its senses by positive piezoelectric $d_{33}$ and $d_{22}$ (§1.8, §1.16, Fig. 9) |
+| [19] | ANSI/IEEE Std 176-1987, withdrawn | PDF (not in the library) | The same rules restated (§3.2.5, Table 5, §3.5) |
 | [6] | Velsko et al. 1991 | Library (not yet curated) | LBO axes, indices, dn/dT, d relative to KDP; a check |
-| [7] | Chen et al. 1989, doi:10.1364/JOSAB.6.000616 (not yet curated) | **No** (being fetched) | LBO axes and original characterisation |
-| [8] | Lin et al. 1990, doi:10.1063/1.345765 (not yet curated) | **No** (being fetched) | LBO Maker fringes relative to KDP, relative signs |
-| [9] | Kato 1994, doi:10.1109/3.362711 (not yet curated) | **No** (being fetched) | LBO Sellmeier for 90° phase matching, 293–383 K |
-| [10] | Kato, Grechin and Umemura 2018, doi:10.1088/1555-6611/aac9df (not yet curated) | **No** (being fetched) | LBO thermo-optic dispersion, paired with [9] |
-| [11] | Alford and Smith 2001, doi:10.1364/JOSAB.18.000524 (not yet curated) | **No** (being fetched) | BBO and LBO d against wavelength: a check on the constant model's reference choice, and the basis of later Miller scaling |
+| [7] | Chen et al. 1989, doi:10.1364/JOSAB.6.000616 (not yet curated) | Library | LBO axes and original characterisation |
+| [8] | Lin et al. 1990, doi:10.1063/1.345765 (not yet curated) | Library | LBO Maker fringes relative to KDP, relative signs |
+| [9] | Kato 1994, doi:10.1109/3.362711 (not yet curated) | Library | LBO Sellmeier for 90° phase matching, 293–383 K |
+| [10] | Kato, Grechin and Umemura 2018, doi:10.1088/1555-6611/aac9df (not yet curated) | Library | LBO thermo-optic dispersion, paired with [9] |
+| [11] | Alford and Smith 2001, doi:10.1364/JOSAB.18.000524 (not yet curated) | Library | BBO and LBO d against wavelength: a check on the constant model's reference choice, and the basis of later Miller scaling |
 | [12] | Tamošauskas et al. 2018 | Curated | BBO's rays (TC-1095) |
 | [13] | Riedel et al. 2014 | Library (not yet curated) | Pointer to thermo-optic sources, not a source of values |
 | [14] | Boyd 2020 | Library (not yet curated) | Convention, contraction, Kleinman symmetry, $3m$ pattern |
@@ -772,17 +783,17 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 
 - **Q1. BBO's setting** (Phase 1). The proposal is that the mirror is normal to $X$, so
   $d_{22}$ is allowed (Boyd, Table 1.5.2; Shoji; Bache; Klein; Nikogosyan's traditional
-  frame; the IRE/IEEE piezoelectric standards as cited by Banks et al., p. 107). The
+  frame; the piezoelectric standards [18, 19], as Banks et al. note, p. 107). The
   sources' $d_{\text{eff}}$ form follows from it (4.5). Eimerl's $d_{11}$, whose p. 7
   places the mirror normal to $y$, is then mapped into it in Phase 2, as Nikogosyan's
   conversion does.
 - **Q2. The senses and the signs** (convention in Phase 1, signs in Phase 2).
   - Should BBO's senses be fixed by its coefficients ($d_{22} > 0$, $d_{31} > 0$; the
     recommendation of 4.3), or by a physical property? A physical property would be
-    needed only to say which cut a real crystal is. The candidates are the IRE 1949
-    and IEEE 176-1987 piezoelectric standards, which fix the $3m$ setting (Banks et
-    al., p. 107). Whether they also fix the senses is from memory, not checked, and
-    needs the standards themselves.
+    needed only to say which cut a real crystal is. The piezoelectric standards
+    [18, 19] provide one: positive piezoelectric $d_{33}$ and $d_{22}$ (4.3). Under it,
+    every optical sign of BBO would be `unknown` until a source ties a sample's optical
+    signs to its piezoelectric senses.
   - No source in hand ties its samples' senses to the crystal, so no relative sign of
     $d_{31}$ and $d_{22}$ is measured (4.5). Klein's result says which of the two
     inequivalent $YZ$ cuts their sample was. Its $|d_{31}|$ is about seven times
@@ -821,14 +832,14 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
   and frame. Should solprop consume `CrystalBundle` directly, or only its arrays and its
   digest? The answer shapes the public names Phase 1 fixes, so it is agreed with SEP 8's
   author before this OEP is accepted.
-- **Q9. Uncurated citations and statements from memory** (before acceptance). Before
-  acceptance (OEP 0 §7):
-  - the IRE 1949 and IEEE 176-1987 standards are read, to settle whether they fix the
-    senses of $3m$ (4.3, Q2), or the statement is removed.
-
-  Done on 2026-12-01: the DOIs of refs. 4, 5 and 17 resolved; refs. 4, 5, 16 and 17
-  checked against the library's copies, with Nikogosyan's frame re-read on the page;
-  the statement that KGW is monoclinic removed, no source being in hand.
+- **Q9. Uncurated citations and statements from memory** (before acceptance). Resolved
+  on 2026-12-01 (OEP 0 §7):
+  - the DOIs of refs. 4, 5 and 17 resolved;
+  - refs. 4, 5, 16 and 17 checked against the library's copies, with Nikogosyan's frame
+    re-read on the page;
+  - the statement that KGW is monoclinic removed, no source being in hand;
+  - the piezoelectric standards [18, 19] read: they fix the $3m$ setting and its senses
+    (4.3).
 
 ### 14. References
 
@@ -864,6 +875,10 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
     doi:10.1117/12.841913 (as printed on its first page). Not yet curated.
 17. P. S. Banks, M. D. Feit and M. D. Perry, *J. Opt. Soc. Am. B* **19**, 102 (2002).
     doi:10.1364/JOSAB.19.000102. Not yet curated.
+18. "Standards on Piezoelectric Crystals, 1949", *Proc. IRE* **37**, 1378 (1949).
+    doi:10.1109/JRPROC.1949.229975. Read from the PDF; not in the library.
+19. "IEEE Standard on Piezoelectricity", ANSI/IEEE Std 176-1987 (IEEE, 1988),
+    withdrawn. doi:10.1109/IEEESTD.1988.79638. Read from the PDF; not in the library.
 
 ## Part II — Implementation record
 
@@ -906,3 +921,6 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
   Tables 2–5; the IRE/IEEE standards they cite added for the $3m$ setting; their
   unconstraining $d_{33}$ fit and the unpublished sign report noted; Nikogosyan's frame
   confirmed on the page; the KGW statement removed.
+- 2026-12-01: The piezoelectric standards [18, 19] read from their PDFs. They fix the
+  $3m$ setting and its senses by positive piezoelectric $d_{33}$ and $d_{22}$; 4.3, Q1,
+  Q2 and Q9 updated, and Q9 resolved.
