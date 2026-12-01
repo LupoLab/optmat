@@ -360,10 +360,43 @@ curated.
     tied to the crystal. Under the coefficient convention of 4.3 it needs none: both
     signs are `convention`.
   - The signs that are physical in $3m$, those of $d_{33}$ and $d_{15}$ relative to
-    $d_{31}$, are measured by no source in hand (Shoji gives magnitudes).
+    $d_{31}$, are measured by no source found. A literature search on 2026-12-01
+    (OpenAlex, citation lists, 30 papers read; 28 added to the library, not yet
+    curated) found:
+    - **No measurement.** $d_{33}$ enters no phase-matched BBO process. Chen et al.
+      1985 [20] (p. 239) did not measure it, stating that it does not contribute to
+      the effective coefficient; the "$d_{33} \approx 0$" later attributed to them
+      means "not measured". Their $d_{15} = (0.070 \pm 50\%)|d_{11}|$ (Eq. 6, p. 240)
+      and $d_{11} = \pm 4.10\,d_{36}$(KDP) (p. 240) carry no sense convention, which is
+      why Roberts [21] (Table VI, p. 2069) and Lin et al. read opposite signs of
+      $d_{31}$ relative to $d_{22}$ from the same paper. Eckardt et al. [22]
+      (pp. 927–928) did not determine even that sign. Nakatani et al. [23] (p. 1289)
+      state the relative sign of $d_{13}$ and $d_{33}$ was unknown. Ney et al. [24]
+      measured signed electro-optic $r_{13}$ and $r_{33}$ (p. 1163) but related them to
+      no $d$.
+    - **Calculations split.** The same sign as $d_{31}$: Willand & Albrecht 1986
+      (doi:10.1016/0030-4018(86)90146-x), Duan et al. 1999 (doi:10.1103/PhysRevB.59.369),
+      Lin et al. 1999 and 2001 (doi:10.1103/PhysRevB.60.13380,
+      doi:10.1088/0953-8984/13/23/201), Cheng et al. 2026
+      (doi:10.1063/5.0336892). The opposite sign: Li 2021 and 2023
+      (doi:10.1016/j.commatsci.2020.110185, doi:10.1016/j.commatsci.2023.112529), Yang
+      et al. 2023 from a measured electron density (doi:10.1002/adom.202301897), Cheng
+      et al. 2020 (doi:10.1021/acsami.9b20023) and 2026 (doi:10.1103/cm5x-7ry8). The
+      papers show the sign is fragile: $d_{33}$ is 1–10 % of $d_{31}$, changes sevenfold
+      with $k$-point sampling (Lin 1999), changes sign when Ba is cut out (Lin 2001),
+      and comes from near-cancelling O terms (Yang 2023). These readings are from the
+      PDFs, to be re-checked in the library when curated.
     - $d_{15}$ takes $d_{31}$'s sign in the conservative model, where Kleinman symmetry
       ties them. In the data tensor its sign is `chosen` to match.
-    - $d_{33}$ needs a `chosen` sign, which makes the tensor `provisional` (Q2).
+    - $d_{33}$ therefore carries a `chosen` sign, which makes the tensor `provisional`
+      (Q2). The proposal is the same sign as $d_{31}$; the choice is stated, not
+      evidenced. It changes no phase-matched process. It does matter for $eee$
+      interactions, whose $d_{\text{eff}} = d_{22}\cos^3\theta\sin 3\phi +
+      3d_{31}\sin\theta\cos^2\theta + d_{33}\sin^3\theta$ (Banks et al. [17],
+      Table 5, p. 106): where the $d_{22}$ term vanishes ($\phi = 0$) the sign decides
+      the result. With Shoji's values at $\theta = 60°$ it is 0.052 pm/V for equal
+      signs and 0.000 for opposite signs (this draft's arithmetic). Phase-mismatched and
+      cascaded $eee$ terms in a full-tensor propagation (SEP 8) are affected likewise.
     - Banks et al. (p. 110) fitted $d_{33} = 1.7$ pm/V to the azimuthal dependence of
       type II third-harmonic generation. They state it "can range from 1 to 5 pm/V"
       with small errors in $d_{15}$ and the azimuth origin, and that Shoji's values,
@@ -424,6 +457,11 @@ record, and the 0.39 pm/V the sources assume is their choice, not a curated meas
 | [17] | Banks et al. 2002, *J. Opt. Soc. Am. B* **19**, 102 (not yet curated) | Library | Second-order $d_{\text{eff}}$ for the uniaxial classes under Kleinman symmetry (Tables 2–5, pp. 105–106; Tables 6–10 are third-order), the source Bache cites; the IRE/IEEE $3m$ setting (p. 107); a check on the setting, not a source of values |
 | [18] | IRE, Standards on Piezoelectric Crystals, 1949 | PDF (not in the library) | The $3m$ setting, and its senses by positive piezoelectric $d_{33}$ and $d_{22}$ (§1.8, §1.16, Fig. 9) |
 | [19] | ANSI/IEEE Std 176-1987, withdrawn | PDF (not in the library) | The same rules restated (§3.2.5, Table 5, §3.5) |
+| [20] | Chen et al. 1985, *Sci. Sin. Ser. B* **28**, 235 (not yet curated) | Library (no DOI) | The original BBO coefficients: $d_{15}/d_{11}$ and the magnitude of $d_{11}$, without a sense convention; $d_{33}$ not measured |
+| [21] | Roberts 1992 (not yet curated) | Library | Frame conventions; BBO in the IEEE frame with $d_{31}$ the same sign as $d_{22}$ (Table VI), read from [20] |
+| [22] | Eckardt et al. 1990 (not yet curated) | Library | Magnitude of $d_{22}$, 2.2 pm/V; the sign of $d_{31}$ relative to $d_{22}$ not determined |
+| [23] | Nakatani et al. 1988 (not yet curated) | Library | BBO electro-optic magnitudes; relative sign of $d_{13}$ and $d_{33}$ stated unknown |
+| [24] | Ney et al. 2000 (not yet curated) | Library | Signed electro-optic $r_{13}$, $r_{33}$; no link to $d$ |
 | [6] | Velsko et al. 1991 | Library (not yet curated) | LBO axes, indices, dn/dT, d relative to KDP; a check |
 | [7] | Chen et al. 1989, doi:10.1364/JOSAB.6.000616 (not yet curated) | Library | LBO axes and original characterisation |
 | [8] | Lin et al. 1990, doi:10.1063/1.345765 (not yet curated) | Library | LBO Maker fringes relative to KDP, relative signs |
@@ -792,15 +830,16 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
     $d_{22} > 0$ and $d_{31} > 0$ (4.3), both signs `convention`. The piezoelectric
     standards [18, 19] were the alternative: under them every optical sign of BBO would
     be `unknown` until a source ties a sample's optical signs to its piezoelectric
-    senses. A literature search for a measured sign of $d_{33}$ or $d_{15}$ relative
-    to $d_{31}$ is under way.
+    senses.
   - No source in hand ties its samples' senses to the crystal, so no relative sign of
     $d_{31}$ and $d_{22}$ is measured (4.5). Klein's result says which of the two
     inequivalent $YZ$ cuts their sample was. Its $|d_{31}|$ is about seven times
     Shoji's, and its $YZ$ value is about 13 % below Shoji's prediction.
-  - The physical signs of $d_{33}$ and $d_{15}$ relative to $d_{31}$ are unmeasured in
-    the sources in hand. Should the default carry `chosen` signs for them (making it
-    `provisional`), or refuse until a source is found?
+  - **Decided (2026-12-01, the author):** the physical signs of $d_{33}$ and $d_{15}$
+    relative to $d_{31}$, unmeasured in any source found (4.5), are `chosen`, and the
+    tensor is `provisional`. A later measurement replaces the choice. The proposed
+    choice is equal to $d_{31}$'s sign for both (open for review; for $d_{15}$ it is
+    what Kleinman symmetry gives).
   - Which $|d_{31}|$ is the default, Shoji's or Klein's? A different $d_{31}$ moves the
     type I $d_{\text{eff}}$ by about 6 % at 800 nm SHG: with $d_{22}$ = 2.2 pm/V and
     opposite signs, 1.90 against 1.79 pm/V.
@@ -879,6 +918,16 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
     doi:10.1109/JRPROC.1949.229975. Read from the PDF; not in the library.
 19. "IEEE Standard on Piezoelectricity", ANSI/IEEE Std 176-1987 (IEEE, 1988),
     withdrawn. doi:10.1109/IEEESTD.1988.79638. Read from the PDF; not in the library.
+20. C. Chen, B. Wu, A. Jiang and G. You, *Sci. Sin. Ser. B* **28**, 235 (1985). No DOI.
+    Read from the scan; in the library, not yet curated.
+21. D. A. Roberts, *IEEE J. Quantum Electron.* **28**, 2057 (1992).
+    doi:10.1109/3.159516. In the library, not yet curated.
+22. R. C. Eckardt, H. Masuda, Y. X. Fan and R. L. Byer, *IEEE J. Quantum Electron.*
+    **26**, 922 (1990). doi:10.1109/3.55534. In the library, not yet curated.
+23. H. Nakatani, W. R. Bosenberg, L. K. Cheng and C. L. Tang, *Appl. Phys. Lett.*
+    **52**, 1288 (1988). doi:10.1063/1.99680. In the library, not yet curated.
+24. P. Ney, A. Maillard, M. D. Fontana and K. Polgár, *J. Opt. Soc. Am. B* **17**, 1158
+    (2000). doi:10.1364/JOSAB.17.001158. In the library, not yet curated.
 
 ## Part II — Implementation record
 
@@ -924,3 +973,7 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 - 2026-12-01: The piezoelectric standards [18, 19] read from their PDFs. They fix the
   $3m$ setting and its senses by positive piezoelectric $d_{33}$ and $d_{22}$; 4.3, Q1,
   Q2 and Q9 updated, and Q9 resolved.
+- 2026-12-01: Q2 decided by the author: senses by coefficient signs. A literature search
+  for the sign of $d_{33}$ and $d_{15}$ relative to $d_{31}$ found no measurement and a
+  split among calculations (4.5, refs. 20–24); the author decided on `chosen` signs,
+  with the same sign as $d_{31}$ proposed.
