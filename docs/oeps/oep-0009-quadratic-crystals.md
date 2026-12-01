@@ -91,9 +91,10 @@ for the rest.
 - `data/materials.toml` gives each crystal its `optics` and `axes`. Biaxial crystals
   already use two different axis namings: KGW `n_p, n_m, n_g`, and KTP and Ga₂O₃
   `x, y, z`. No convention fixes their order or signs. LBO is not registered. Ga₂O₃'s
-  registry entry notes that $\beta$-Ga₂O₃ is monoclinic, and KGW is monoclinic too
-  (from memory, not checked). Both would be refused by the fixed frame proposed here
-  (section 2), so only KTP is a precedent for the orthorhombic case.
+  registry entry notes that $\beta$-Ga₂O₃ is monoclinic, which the fixed frame proposed
+  here would refuse (section 2). KGW's crystal system is recorded neither in the
+  registry nor in any source in the library, so only KTP is a known precedent for the
+  orthorhombic case.
 - OEP 1 gave every model an identity with a digest
   ({doc}`identity <../identity>`). The silica nonlinear bundle
   (`optmat.solid.bundle`) is the precedent for one identity covering several models.
@@ -223,9 +224,12 @@ the coefficients. They are what a record must fix:
 Each crystal record fixes every generator of its group's residual freedom, in one of two
 ways:
 - **by a physical property**, with its source, such as the sign of a piezoelectric
-  coefficient, as the standards on piezoelectricity do (from memory, not checked; the
-  standard is to be identified and cited, Q2). A sign is then `measured` only if its
-  source tied its sample to the same property;
+  coefficient. Banks et al. (p. 107) cite the IRE "Standards on piezoelectric crystals"
+  (Proc. IRE **37**, 1378, 1949) and IEEE Std 176-1987 as defining the $3m$ axes so
+  that $d_{11} = 0$ and $d_{22} \neq 0$, which is the setting of this OEP. That these
+  standards also fix the senses, by a piezoelectric sign, is from memory and not
+  checked; neither standard is in the library (Q2). A sign is then `measured` only if
+  its source tied its sample to the same property;
 - **by a coefficient's sign** (`convention`). For $3m$ the recommendation is $d_{22} > 0$
   for $+Y$ and $d_{31} > 0$ for $+Z$. Every prediction for a crystal described in that
   frame is then the same whichever way the senses run in a real boule. The physical
@@ -266,9 +270,10 @@ The rule that joins unequal entries is a model decision (Q3). Two candidates dif
 
 #### 4.5 What the sources in hand say about frames and signs
 
-These readings were made for this draft: refs. 1–3, 6, 13 and 14 in the group library,
-refs. 4, 5 and 17 from the PDFs before they reached it. Each must be re-read and
-registered when its record is curated.
+These readings were made for this draft in the group library. Refs. 4, 5 and 17 were
+first read from their PDFs and re-checked against the library's copies on 2026-12-01.
+Page numbers are the journals'. Each reading is registered when its record is
+curated.
 
 **BBO** ($\beta$-BaB₂O₄, space group R3c, point group $3m$):
 - **Eimerl et al. 1987** (p. 3, Fig. 1) put $Z$ along the trigonal axis.
@@ -281,13 +286,13 @@ registered when its record is curated.
   normal to $X$.
   - Bache (pp. 6–7) notes a persistent confusion in which the mirror was taken parallel
     to $X$ instead of perpendicular.
-  - Nikogosyan 1991 (pp. 361–362) is a review. His text layer is partly garbled
-    here.
-    - Readable: he lists Eimerl's paper among works using a non-traditional frame
-      (with the mirror parallel to $X$). Their formulas convert to his by exchanging
+  - Nikogosyan 1991 (p. 361) is a review.
+    - He lists Eimerl's paper (his ref. 2) among works using a "non-traditional"
+      relation of the crystallographic and crystallophysical axes, which he writes
+      $(Z \parallel c, m \parallel X)$. Their formulas convert to his by exchanging
       $d_{11}$ with $d_{22}$ and $\cos 3\phi$ with $\sin 3\phi$.
-    - Inferred: that his own frame has the mirror normal to $X$. This is to be
-      re-read against the page.
+    - His own Eqs. 7–8 are those of $3m$ "with $d_{11} = 0$", in $d_{22}$. In $3m$ that
+      puts the mirror normal to $X$, as in this OEP's setting (4.3).
   - Eimerl's $d_{11}$ is therefore the $d_{22}$ of this OEP's setting, up to a frame
     convention and a sign. Curating it needs a signed map from Eimerl's labels.
 - **Shoji et al. 1999** measured $d_{22}$ absolutely, with a ±5 % accuracy:
@@ -312,8 +317,10 @@ registered when its record is curated.
   labels therefore name the same components as this setting. The form is unchanged by
   either reversal of 4.3, though, so agreeing with it **cannot fix a sign**.
 - **Signs.** By 4.3, the relative sign of $d_{31}$ and $d_{22}$ is meaningful only
-  against stated senses of $+Y$ and $+Z$. Klein et al. 2003 is the one measurement in
-  hand that addresses it. All four of their measurements are SHG of 1.064 µm,
+  against stated senses of $+Y$ and $+Z$. Klein et al. 2003 is the one published
+  measurement in hand that addresses it. Banks et al. (p. 109) also cite unpublished
+  experiments (a personal communication) indicating $d_{22}/d_{31} < 0$, with the same
+  question of senses. All four of their measurements are SHG of 1.064 µm,
   continuous-wave, with absolute conversion efficiency analysed for focused Gaussian
   beams (pp. 164–166).
   - $d_{\text{eff}}^{II} = 1.50 \pm 0.07$ pm/V in the $XZ$ plane gives
@@ -348,6 +355,11 @@ registered when its record is curated.
     - $d_{15}$ takes $d_{31}$'s sign in the conservative model, where Kleinman symmetry
       ties them. In the data tensor its sign is `chosen` to match.
     - $d_{33}$ needs a `chosen` sign, which makes the tensor `provisional` (Q2).
+    - Banks et al. (p. 110) fitted $d_{33} = 1.7$ pm/V to the azimuthal dependence of
+      type II third-harmonic generation. They state it "can range from 1 to 5 pm/V"
+      with small errors in $d_{15}$ and the azimuth origin, and that Shoji's values,
+      $d_{33} = 0.04$ pm/V included, give a nearly identical fit. Their fit therefore
+      constrains neither the magnitude nor the sign of $d_{33}$.
 
 **LBO** (LiB₃O₅, orthorhombic, point group $mm2$):
 - **Velsko et al. 1991** (p. 1) state that the two-fold axis coincides with $c$, which
@@ -397,10 +409,10 @@ record, and the 0.39 pm/V the sources assume is their choice, not a curated meas
 | [1] | Eimerl et al. 1987 | Library (not yet curated) | BBO structure and axes; dn/dT (Table IV, 20–80 °C); d relative to KDP, a check |
 | [2] | Shoji et al. 1999 | Library (not yet curated) | BBO $d_{22}$ absolute at four wavelengths; $d_{31}, d_{33}, d_{15}$ as ratios at 1.064 µm. **The BBO default** |
 | [3] | Bache et al. 2013 | Library (not yet curated) | BBO frame convention and the trail to sign measurements; not a source of values |
-| [4] | Klein et al. 2003, *Opt. Mater.* **22**, 163 (not yet curated) <!-- codespell:ignore mater --> | PDF; entering the library | BBO $d_{22}$ and $d_{31}$ magnitudes, absolute at 1.064 µm; the only sign evidence, inconclusive against stated senses (4.5); held-out $d_{\text{eff}}$ validators |
-| [5] | Nikogosyan 1991, *Appl. Phys. A* **52**, 359 (not yet curated; a review, not a data source) | PDF; entering the library | The two BBO axis conventions and their conversion, a lead only |
-| [16] | Kato, Umemura and Mikami 2010, doi:10.1117/12.841913 (not yet curated) | Entering the library | BBO Sellmeier and thermo-optic formulas, with temperature-dependent phase-matching angles; BBO's temperature dependence, outside this OEP's phases (section 2) |
-| [17] | Banks et al. 2002, *J. Opt. Soc. Am. B* **19**, 102 (not yet curated) | PDF; entering the library | $d_{\text{eff}}$ for every point group (Tables 6–8), the source Bache cites; a check on the setting, not a source of values |
+| [4] | Klein et al. 2003, *Opt. Mater.* **22**, 163 (not yet curated) <!-- codespell:ignore mater --> | Library | BBO $d_{22}$ and $d_{31}$ magnitudes, absolute at 1.064 µm; the only published sign evidence, inconclusive against stated senses (4.5); held-out $d_{\text{eff}}$ validators |
+| [5] | Nikogosyan 1991, *Appl. Phys. A* **52**, 359 (not yet curated; a review, not a data source) | Library | The two BBO axis conventions and their conversion, a lead only |
+| [16] | Kato, Umemura and Mikami 2010, doi:10.1117/12.841913 (not yet curated) | Library | BBO Sellmeier and thermo-optic formulas, with temperature-dependent phase-matching angles; BBO's temperature dependence, outside this OEP's phases (section 2) |
+| [17] | Banks et al. 2002, *J. Opt. Soc. Am. B* **19**, 102 (not yet curated) | Library | Second-order $d_{\text{eff}}$ for the uniaxial classes under Kleinman symmetry (Tables 2–5, pp. 105–106; Tables 6–10 are third-order), the source Bache cites; the IRE/IEEE $3m$ setting (p. 107); a check on the setting, not a source of values |
 | [6] | Velsko et al. 1991 | Library (not yet curated) | LBO axes, indices, dn/dT, d relative to KDP; a check |
 | [7] | Chen et al. 1989, doi:10.1364/JOSAB.6.000616 (not yet curated) | **No** (being fetched) | LBO axes and original characterisation |
 | [8] | Lin et al. 1990, doi:10.1063/1.345765 (not yet curated) | **No** (being fetched) | LBO Maker fringes relative to KDP, relative signs |
@@ -760,15 +772,17 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 
 - **Q1. BBO's setting** (Phase 1). The proposal is that the mirror is normal to $X$, so
   $d_{22}$ is allowed (Boyd, Table 1.5.2; Shoji; Bache; Klein; Nikogosyan's traditional
-  frame). The sources' $d_{\text{eff}}$ form follows from it (4.5). Eimerl's $d_{11}$,
-  whose p. 7 places the mirror normal to $y$, is then mapped into it in Phase 2, as
-  Nikogosyan's conversion does.
+  frame; the IRE/IEEE piezoelectric standards as cited by Banks et al., p. 107). The
+  sources' $d_{\text{eff}}$ form follows from it (4.5). Eimerl's $d_{11}$, whose p. 7
+  places the mirror normal to $y$, is then mapped into it in Phase 2, as Nikogosyan's
+  conversion does.
 - **Q2. The senses and the signs** (convention in Phase 1, signs in Phase 2).
   - Should BBO's senses be fixed by its coefficients ($d_{22} > 0$, $d_{31} > 0$; the
     recommendation of 4.3), or by a physical property? A physical property would be
-    needed only to say which cut a real crystal is. One candidate is a piezoelectric
-    sign convention (from memory, not checked); the standard would have to be
-    identified and cited.
+    needed only to say which cut a real crystal is. The candidates are the IRE 1949
+    and IEEE 176-1987 piezoelectric standards, which fix the $3m$ setting (Banks et
+    al., p. 107). Whether they also fix the senses is from memory, not checked, and
+    needs the standards themselves.
   - No source in hand ties its samples' senses to the crystal, so no relative sign of
     $d_{31}$ and $d_{22}$ is measured (4.5). Klein's result says which of the two
     inequivalent $YZ$ cuts their sample was. Its $|d_{31}|$ is about seven times
@@ -809,10 +823,12 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
   author before this OEP is accepted.
 - **Q9. Uncurated citations and statements from memory** (before acceptance). Before
   acceptance (OEP 0 §7):
-  - refs. 4, 5, 16 and 17 are checked in the library, and Nikogosyan's frame re-read
-    against the page;
-  - the two statements from memory are checked or removed: that KGW is monoclinic
-    (section 3), and the piezoelectric standard (4.3).
+  - the IRE 1949 and IEEE 176-1987 standards are read, to settle whether they fix the
+    senses of $3m$ (4.3, Q2), or the statement is removed.
+
+  Done on 2026-12-01: the DOIs of refs. 4, 5 and 17 resolved; refs. 4, 5, 16 and 17
+  checked against the library's copies, with Nikogosyan's frame re-read on the page;
+  the statement that KGW is monoclinic removed, no source being in hand.
 
 ### 14. References
 
@@ -885,3 +901,8 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
   - Phase 2 no longer depends on Phase 3's KDP reference;
   - uncurated library references are marked;
   - minor wording and interface fixes.
+- 2026-12-01: The DOIs of refs. 4, 5, 7–11 and 17 checked against Crossref. Refs. 4, 5,
+  16 and 17 re-read in the library. Banks et al.'s second-order tables corrected to
+  Tables 2–5; the IRE/IEEE standards they cite added for the $3m$ setting; their
+  unconstraining $d_{33}$ fit and the unpublished sign report noted; Nikogosyan's frame
+  confirmed on the page; the KGW statement removed.
