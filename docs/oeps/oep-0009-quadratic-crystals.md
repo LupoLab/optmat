@@ -7,8 +7,8 @@
 | **Author** | Chris Brahms |
 | **Drafting agent** | Opus 5.5 (2026-12-01) |
 | **Status** | Draft |
-| **Review status** | Not reviewed |
-| **Reviewers** | — |
+| **Review status** | In review |
+| **Reviewers** | Opus 5.5 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-01 |
 | **Resolution** | — |
@@ -87,7 +87,10 @@ for the rest.
   per-axis models with separate digests ({doc}`../crystals`).
 - `data/materials.toml` gives each crystal its `optics` and `axes`. Biaxial crystals
   already use two different axis namings: KGW `n_p, n_m, n_g`, and KTP and Ga₂O₃
-  `x, y, z`. No convention fixes their order or signs. LBO is not registered.
+  `x, y, z`. No convention fixes their order or signs. LBO is not registered. Ga₂O₃'s
+  registry entry notes that $\beta$-Ga₂O₃ is monoclinic, and KGW is monoclinic too
+  (from memory, not checked). Both would be refused by the fixed frame proposed here
+  (section 2), so only KTP is a precedent for the orthorhombic case.
 - OEP 1 gave every model an identity with a digest
   ({doc}`identity <../identity>`). The silica nonlinear bundle
   (`optmat.solid.bundle`) is the precedent for one identity covering several models.
@@ -118,8 +121,11 @@ P_i^{(2)} = \epsilon_0 \sum_{jk} \chi^{(2)}_{ijk} E_j E_k,
 $$
 
 so $\chi^{(2)}$ and $d$ are in m/V (Boyd, Eqs. 1.5.22–1.5.23, p. 61, who calls the
-factor ½ a historical convention). $d_{ijk}$ is symmetric in $jk$, and is contracted to
-$d_{il}$ with $l = 1, \dots, 6$ for $jk = xx, yy, zz, (yz, zy), (xz, zx), (xy, yx)$
+factor ½ a historical convention). For SHG, $d_{ijk}$ is symmetric in $jk$ (Boyd,
+p. 62). For sum- and difference-frequency mixing, intrinsic permutation symmetry
+exchanges $j$ and $k$ only together with their frequencies. The constant model of this
+OEP assumes the same $jk$-symmetric tensor for every process, which is part of its
+dispersionless approximation. The tensor is contracted to $d_{il}$ with $l = 1, \dots, 6$ for $jk = xx, yy, zz, (yz, zy), (xz, zx), (xy, yx)$
 (Boyd, Eqs. 1.5.24–1.5.25, p. 62). This is SEP 8 §4.1's canonical order. A published
 value in pm/V is multiplied by $10^{-12}$ once, at the loader. The factor of two from
 $d$ to $\chi^{(2)}$ is applied in one place, the tensor model. A separate factor of two
@@ -135,7 +141,8 @@ guessed silently.
 A second-order crystal needs three right-handed Cartesian frames, kept apart:
 
 1. **The dielectric frame** $(x, y, z)$: the principal axes of the permittivity, in
-   which a propagation code works. For a uniaxial crystal, $z$ is the optic axis.
+   which a propagation code works. For a uniaxial crystal, $z$ is the optic axis, and
+   the degenerate $x$ and $y$ are defined as the setting's $X$ and $Y$.
 2. **The symmetry setting** $(X, Y, Z)$ of the point group: its principal or polar axis
    along $Z$, its mirrors and two-fold axes in fixed positions (4.3). A tensor's named
    coefficients ($d_{22}$, $d_{31}$, ...) belong to this frame. Most of the literature's
@@ -162,18 +169,47 @@ linear subspace. Its projector is the group average of $R\otimes R\otimes R$, ac
 the 18 contracted entries. An entry that the projector maps to zero for every input is
 **forbidden by symmetry**.
 
-The setting is fixed once, for every group:
+The **directions** of the setting's axes are fixed once, for every group:
 - the principal axis is $Z$;
-- the mirror of $3m$, $4mm$ and $6mm$ is normal to $X$;
+- the mirror of $3m$, $4mm$, $6mm$ and $\bar 6m2$ is normal to $X$;
 - the mirrors of $mm2$ are normal to $X$ and to $Y$;
-- the two-fold axis normal to $Z$ of $32$, $422$, $\bar 42m$ and $622$ lies along $X$.
+- the two-fold axis normal to $Z$ of $32$, $422$, $\bar 42m$ and $622$ lies along $X$;
+- the two-fold axes of $222$, and those of $23$, lie along $X$, $Y$ and $Z$;
+- the $\bar 4$ axes of $\bar 43m$ lie along $X$, $Y$ and $Z$;
+- the two-fold axis or the mirror normal of the monoclinic groups $2$ and $m$ is $Y$.
+  These groups are listed for the tensor only: their crystals are refused by the frame
+  (section 2).
 
 In this setting the $3m$ tensor has $d_{22}$ allowed and $d_{11}$ forbidden, with
-$d_{16} = d_{21} = -d_{22}$, $d_{24} = d_{15}$ and $d_{32} = d_{31}$. This is Boyd's $3m$
-matrix (p. 68) and SEP 8 §4.11's pattern. The $mm2$ tensor has $d_{15}, d_{24}, d_{31},
-d_{32}, d_{33}$. The prototype (section 7) reproduces the standard numbers of
-independent components: four for $3m$, five for $mm2$, two for $\bar 42m$ and one for
-$\bar 43m$.
+$d_{16} = d_{21} = -d_{22}$, $d_{24} = d_{15}$ and $d_{32} = d_{31}$, which is SEP 8
+§4.11's pattern. Boyd's general tables (Table 1.5.2 and Fig. 1.5.3, pp. 70–71) give the
+patterns and the numbers of independent components: four for $3m$, five for $mm2$, two
+for $\bar 42m$ and one for $\bar 43m$. Boyd's $3m$ matrix on p. 68 is already
+Kleinman-reduced ($d_{31}$ where $d_{15}$ and $d_{24}$ stand), so it is not the pattern
+cited here. $\bar 6m2$ with its mirror normal to $X$ allows $d_{22}$, $d_{21}$ and
+$d_{16}$ only.
+
+**Senses, and what a sign means.** The directions above leave the senses of the axes
+open, and a sign depends on them.
+- In $3m$ the mirror makes $+X$ and $-X$ equivalent.
+- A rotation by π about $Z$ keeps the setting and reverses $Y$. It reverses $d_{22}$
+  and leaves $d_{31}$, $d_{33}$ and $d_{15}$ unchanged.
+- A rotation by π about $Y$ keeps the setting and reverses $Z$. It reverses $d_{31}$,
+  $d_{33}$ and $d_{15}$ and leaves $d_{22}$ unchanged.
+- So in $3m$ the sign of $d_{22}$ follows the sense of $+Y$, and the common sign of the
+  other three follows the sense of the polar $+Z$. The **relative sign of $d_{31}$ and
+  $d_{22}$ has a meaning only once both senses are tied to physical directions** of the
+  crystal. The signs within $\{d_{31}, d_{33}, d_{15}\}$ are fixed by the setting alone.
+- In $mm2$ a rotation by π about $X$ reverses $Z$ and every coefficient together, so all
+  the relative signs are properties of the crystal, and only their common sign follows
+  $+Z$.
+
+Each crystal record therefore states the **sense convention** for each polar axis of its
+setting: the physical property that fixes $+Z$ (and $+Y$ in $3m$), with its source. One
+candidate is the sign of a piezoelectric coefficient, as the standards on
+piezoelectricity do (from memory, not checked; the standard is to be identified and
+cited, Q2). Where no source ties a sense to the crystal, the record says so, and every
+sign that depends on that sense is a convention, not a measurement.
 
 A tensor is therefore **defined by its independent coefficients**: one named component
 per dimension of the invariant subspace (for $3m$: $d_{22}, d_{31}, d_{33}, d_{15}$).
@@ -197,8 +233,11 @@ The conservative model is therefore **derived**, named, and never the stored dat
 - the derived tensor is fully index-symmetric;
 - the difference between them is reported per entry, not hidden.
 
-The rule that joins unequal entries is a model decision (Q3). The prototype uses the
-mean over the six permutations of $ijk$.
+The rule that joins unequal entries is a model decision (Q3). Two candidates differ:
+- the **permutation mean** averages $d_{ijk}$ over the six permutations of $ijk$. For
+  $3m$ it gives $d_{15} = d_{31} = (2d_{15} + d_{31})/3$, since $d_{15}$ appears twice
+  in the full tensor ($d_{xxz}$ and $d_{xzx}$) for once that $d_{31}$ does;
+- the **pairwise mean** gives $(d_{15} + d_{31})/2$.
 
 #### 4.5 What the sources in hand say about frames and signs
 
@@ -229,15 +268,24 @@ registered when its record is curated.
   - $d_{33}$, $d_{31}$ and $d_{15}$ only as ratios to $d_{22}$, at 1.064 µm (p. 3);
   - magnitudes only ("absolute magnitudes", p. 4), with no temperature stated.
 - **The $d_{\text{eff}}$ form.** Klein (Eq. 1, p. 164), Shoji (Table 2), Bache (Eqs. 3–6,
-  after Banks et al. 2002) and Nikogosyan (Eq. 7, with $d_{15}$ for $d_{31}$ under Kleinman symmetry) all write type I as
+  after Banks et al. 2002) and Nikogosyan (Eq. 7, with $d_{15}$ for $d_{31}$ under
+  Kleinman symmetry) all write type I as
   $d_{31}\sin\theta - d_{22}\cos\theta\sin 3\phi$, with $\theta$ from $Z$ and $\phi$
-  from $X$. Computed from this OEP's $3m$ setting, the prototype gives exactly this
-  form. Their $d_{22}$ and $d_{31}$ therefore enter the setting with their signs as
-  printed.
-- **Signs.** The absolute sign of $d_{22}$ is a frame convention: reversing $X$ and $Y$
-  (a rotation by π about $Z$) reverses it and leaves $d_{31}$ unchanged. The relative
-  sign of $d_{31}$ and $d_{22}$ is physical, and must be measured. Klein et al. 2003 is
-  the one measurement in hand. All four of their measurements are SHG of 1.064 µm,
+  from $X$. This follows from the setting of 4.3:
+  - take $\hat k = (\sin\theta\cos\phi, \sin\theta\sin\phi, \cos\theta)$,
+    $\hat o = (\sin\phi, -\cos\phi, 0)$ and
+    $\hat e = (\cos\theta\cos\phi, \cos\theta\sin\phi, -\sin\theta)$;
+  - the $3m$ tensor gives
+    $P \propto (d_{22}\sin 2\phi,\ d_{22}\cos 2\phi,\ d_{31})$ for $E \parallel \hat o$;
+  - so $\hat e \cdot P = d_{22}\cos\theta\,(\sin 2\phi\cos\phi + \cos 2\phi\sin\phi)
+    - d_{31}\sin\theta = -(d_{31}\sin\theta - d_{22}\cos\theta\sin 3\phi)$.
+
+  The overall sign follows the sense of $\hat e$ and does not matter. The sources'
+  labels therefore name the same components as this setting. The form is unchanged by
+  either reversal of 4.3, though, so agreeing with it **cannot fix a sign**.
+- **Signs.** By 4.3, the relative sign of $d_{31}$ and $d_{22}$ is meaningful only
+  against stated senses of $+Y$ and $+Z$. Klein et al. 2003 is the one measurement in
+  hand that addresses it. All four of their measurements are SHG of 1.064 µm,
   continuous-wave, with absolute conversion efficiency analysed for focused Gaussian
   beams (pp. 164–166).
   - $d_{\text{eff}}^{II} = 1.50 \pm 0.07$ pm/V in the $XZ$ plane gives
@@ -247,6 +295,11 @@ registered when its record is curated.
   - Type I in the $YZ$ plane they measure as $1.76 \pm 0.08$ pm/V. Their values
     predict 2.04 pm/V for equal signs and 1.84 pm/V for opposite signs, hence opposite
     signs (p. 166; conclusions, p. 169).
+  - At a fixed $\theta$ in the $YZ$ plane there are two inequivalent cuts,
+    $\phi = 90°$ and $\phi = 270°$, whose $d_{\text{eff}}$ differ by the sign of the
+    $d_{22}$ term. pp. 164–166 do not say how the senses of $+Y$ and $+Z$ of their
+    samples were fixed. Their result therefore says which of the two cuts their $YZ$
+    sample was, in their own axes. It fixes no relative sign against stated senses.
 - **How firm the sign is.** This reading is this draft's own, not the paper's.
   - The inference rests on comparing absolute calibrations of different samples and
     geometries at the 5–10 % level: the $d_{22}$ term alone, 1.94 pm/V, already exceeds
@@ -255,8 +308,14 @@ registered when its record is curated.
     against Shoji's 0.018. An azimuth error of about 1° in the $XZ$ type I sample would
     add a $d_{22}$ term of the size of their whole $d_{31}$ signal. The paper does not
     discuss this.
-  - The sign is therefore supported by one measurement whose $d_{31}$ disagrees with
-    Shoji's. Phase 2 records it as `measured` only if the maintainers accept this (Q2).
+  - Shoji's $d_{22}$ (2.2 pm/V at 1.064 µm) predicts Klein's type II value well:
+    $2.2\cos^2 32.56° = 1.56$ pm/V against $1.50 \pm 0.07$. It predicts their $YZ$
+    type I value poorly: 2.01 pm/V for opposite signs and 2.04 for equal signs, against
+    $1.76 \pm 0.08$, about 13 % low.
+  - No sign of $d_{31}$ relative to $d_{22}$ is therefore established against stated
+    senses by the sources in hand. Phase 2 records these signs as `unknown`, or as a
+    `chosen` sign with its register entry, unless a source that ties the senses to the
+    crystal is found (Q2).
 
 **LBO** (LiB₃O₅, orthorhombic, point group $mm2$):
 - **Velsko et al. 1991** (p. 1) state that the two-fold axis coincides with $c$, which
@@ -297,7 +356,7 @@ curated measurement (Q7).
 | [1] | Eimerl et al. 1987 | Library | BBO structure and axes; dn/dT (Table IV, 20–80 °C); d relative to KDP, a check |
 | [2] | Shoji et al. 1999 | Library | BBO $d_{22}$ absolute at four wavelengths; $d_{31}, d_{33}, d_{15}$ as ratios at 1.064 µm. **The BBO default** |
 | [3] | Bache et al. 2013 | Library | BBO frame convention and the trail to sign measurements; not a source of values |
-| [4] | Klein et al. 2003, *Opt. Mater.* **22**, 163 (not yet curated) <!-- codespell:ignore mater --> | PDF; entering the library | BBO $d_{22}$ and $d_{31}$ magnitudes, absolute at 1.064 µm; the only measured relative sign (4.5) |
+| [4] | Klein et al. 2003, *Opt. Mater.* **22**, 163 (not yet curated) <!-- codespell:ignore mater --> | PDF; entering the library | BBO $d_{22}$ and $d_{31}$ magnitudes, absolute at 1.064 µm; the only sign evidence, inconclusive against stated senses (4.5); held-out $d_{\text{eff}}$ validators |
 | [5] | Nikogosyan 1991, *Appl. Phys. A* **52**, 359 (not yet curated; a review, not a data source) | PDF; entering the library | The two BBO axis conventions and their conversion, a lead only |
 | [16] | Kato, Umemura and Mikami 2010, doi:10.1117/12.841913 (not yet curated) | Entering the library | BBO Sellmeier and thermo-optic formulas, with temperature-dependent phase-matching angles; BBO's temperature dependence in a later phase |
 | [17] | Banks et al. 2002, *J. Opt. Soc. Am. B* **19**, 102 (not yet curated) | PDF; entering the library | $d_{\text{eff}}$ for every point group (Tables 6–8), the source Bache cites; a check on the setting, not a source of values |
@@ -328,19 +387,28 @@ with two quantities:
     - `component`, in the source's own labels (`d22`);
     - `frame`, the id of one of the record's source frames (below);
     - `convention`, `d` or `chi2`;
-    - `process`, such as `shg` or `sfg`;
-    - `sign`, one of `measured`, `convention` or `unknown`.
+    - `process`, one of `shg`, `sfg`, `dfg` or `opa`;
+    - `sign`, one of `measured`, `convention` or `unknown`, relative to the senses the
+      source frame states (4.3).
 - **`second_order_coefficient_ratio`**: one component over a reference.
-  - Required parameters: `component`, `frame`, `reference_material`,
+  - Abscissa: `wavelength`, as above (Shoji's ratios are at 1.064 µm), or `none`.
+  - Required parameters: `component`, `frame`, `process`, `reference_material`,
     `reference_component` and `sign`.
   - The reference may be the same material (Shoji's ratios) or another (KDP).
+
+The dataset validator today checks `process` against the third-order `PROCESSES` and
+`convention` against the third-order `CONVENTIONS` whenever a quantity requires them
+(`optmat.datasets`). The vocabulary gains `SECOND_ORDER_PROCESSES` and
+`SECOND_ORDER_CONVENTIONS`, and the validator picks the set by the quantity's family.
+The third-order sets stay as they are.
 
 **Source frames.** A source record that prints second-order coefficients declares each
 frame it uses, as a `[[frames]]` table. Each table holds:
 - the source's own axis labels;
 - the page that defines them;
 - the signed map of its axes onto optmat's symmetry setting of that point group, with
-  its register entry.
+  its register entry;
+- how the source fixes the sense of each polar axis, or that it does not.
 
 Where the source does not define its frame, that is recorded, and the map is a register
 decision.
@@ -356,10 +424,31 @@ decision.
     one number (a wavelength, a ratio times a reference);
   - **neglected**, with its reason and register entry;
   - **unavailable**, with its register entry;
+- for each value, its **sign status** against the record's sense convention:
+  - `measured`;
+  - `convention`: the sense is defined by this coefficient's sign;
+  - `chosen`: a sign adopted without a measurement, with its register entry;
+  - `unknown`: such a coefficient cannot enter the tensor until a sign is chosen;
+- the sense convention of each polar axis (4.3);
 - the name of the Kleinman rule.
 
+**Statuses.** These follow OEP 1:
+- The tensors are `quadratic_tensor` identities and the bundle a `crystal_bundle`.
+- A tensor is `validated` only when every value has a `measured` or `convention` sign
+  and a stated uncertainty. With any `chosen` sign it is `provisional`, its reason
+  naming the register entry.
+- The bundle takes the least trusted status of its parts.
+- A bundle with no usable tensor (Phase 1's BBO) keeps the status of its linear models.
+  Its `d` raises.
+
 **Validators.** These are held out of everything above:
-- BBO: the pinned type I SHG angle of 800 nm, 29.23° (`tests/solid/test_crystals.py`).
+- BBO, regression only: the pinned type I SHG angle of 800 nm, 29.23°
+  (`tests/solid/test_crystals.py`). It is not independent, since Tamošauskas et al.'s
+  nominal cut was itself computed (TC-1095).
+- BBO's tensor (Phase 2): Klein et al.'s absolute $d_{\text{eff}}$ values at 1.064 µm,
+  held out of the Shoji-based default. These are type II 1.50 ± 0.07 pm/V, type I in
+  $XZ$ 0.10 ± 0.02 pm/V and type I in $YZ$ 1.76 ± 0.08 pm/V. The $YZ$ disagreement of
+  about 13 % (4.5) is registered.
 - LBO: the measured noncritical phase-matching temperatures of [9] and [10], when in
   hand. Velsko's Table III gives only computed room-temperature wavelengths, not
   measurements.
@@ -386,25 +475,30 @@ bbo.frame.point_group        # "3m"
 bbo.frame.setting_to_dielectric   # 3x3 signed rotation R (4.2)
 bbo.frame.axis_names         # ("o", "o", "e"): the model of each dielectric axis
 bbo.axis_models              # (Model, Model, Model), dielectric x, y, z
-bbo.principal_permittivity(lam)   # (..., 3), dielectric x, y, z
+bbo.principal_permittivity(lam)   # (..., 3), dielectric x, y, z, at bbo.temperature
+bbo.temperature              # K: the temperature the axis models are evaluated at
+bbo.at_temperature(T)        # the bundle with every axis model at T (K), via the
+                             # models' own at_temperature; refused outside their range
+bbo.validity                 # the joint wavelength intervals (m) and temperature
+                             # interval (K) over which all axis models are qualified
 
-bbo.measured                 # QuadraticTensor: the data, unsymmetrised, setting frame
-bbo.measured.states          # 3x6: forbidden | value | neglected | unavailable
-bbo.measured.coefficients    # each with value, sign status, wavelengths, T, method, source
+bbo.data                     # QuadraticTensor: the data, unsymmetrised, setting frame
+bbo.data.states              # 3x6: forbidden | value | neglected | unavailable
+bbo.data.coefficients        # each with value, sign status, wavelengths, T, method, source
 bbo.conservative             # QuadraticTensor: Kleinman-derived, named rule
-bbo.departure                # measured.d - conservative.d, m/V
+bbo.departure                # data.d - conservative.d, m/V
 bbo.d                        # conservative tensor in the dielectric frame, 3x6, m/V
 bbo.chi2                     # 2 d, full 3x3x3, dielectric frame, m/V
 ```
 
 - **Errors.** `d` and `chi2` raise `DataError` while any coefficient they depend on is
-  unavailable. The states and the frame are still readable, so a code can report what
+  unavailable or of unknown sign. The states and the frame are still readable, so a code can report what
   is missing.
 - **Overrides** follow OEP 1:
   - `QuadraticTensor.with_parameters(coefficients=...)` gives a `user` tensor;
-  - `CrystalBundle.with_parameters(axis_models=..., measured=...)` gives a `user`
+  - `CrystalBundle.with_parameters(axis_models=..., data=...)` gives a `user`
     bundle whose identity records the change and the curated digest in `base`;
-  - `CrystalBundle.from_parts(frame, axis_models, measured, rule)` builds a bundle for a
+  - `CrystalBundle.from_parts(frame, axis_models, data, rule)` builds a bundle for a
     crystal optmat does not curate, checked the same way. This is the route for SEP 8's
     core, in which the user supplies the tensor and the frame.
 - **Refused:**
@@ -426,9 +520,9 @@ Only the vocabulary and the material's point group go into the core. The point-g
 machinery moves to the core only when a second medium needs it (AGENTS.md, *A new
 medium*).
 
-**A prototype** of `point_groups`, `quadratic` and `crystal` has been written against
-optmat at `19aadc4`, with synthetic coefficients only, to test this design. It
-confirms the following:
+**What Phase 1 must show under the gate.** An exploratory prototype of these modules was
+written while drafting. It is not evidence for this proposal; Phase 1 rebuilds the
+modules and must show the following:
 - the invariant projector reproduces the forbidden patterns and the counts of
   independent components;
 - naming independent coefficients determines the tensor;
@@ -437,9 +531,8 @@ confirms the following:
 - the Kleinman derivation is fully symmetric and reports its departure;
 - an $mm2$ tensor rotated into a frame whose polar axis is $y$ stays invariant under
   the rotated group;
-- a bundle's digest changes when any part changes.
-
-It is not proposed for merging as is. Phase 1 rebuilds it under the gate.
+- a bundle's digest changes when any part changes;
+- each reversal of 4.3 reverses exactly the coefficients it names.
 
 **Options for storing the tensor:**
 - **(A) The full 3×6 array in the dielectric frame**, as SEP 8's contract first
@@ -483,13 +576,15 @@ dataset is declared.
 |---|---|---|
 | Point-group invariance | Stored and derived tensors under every element of the declared group, in the setting and, rotated, in the dielectric frame | Rounding only (1e-12 relative), as the operations are exact signed permutations or rotations by multiples of 60° |
 | Forbidden entries | Every entry the projector forbids is exactly zero, and its state is `forbidden` | Exact |
-| Projector | Idempotent; the counts of independent components for every listed group agree with Boyd's tables (Fig. 1.5.3, p. 70) | Exact counts |
+| Projector | Idempotent; the counts of independent components for every listed group agree with Boyd's tables (Table 1.5.2 and Fig. 1.5.3, pp. 70–71) | Exact counts |
+| Senses | Each sense reversal of 4.3 maps the setting onto itself and reverses exactly the coefficients 4.3 names | Exact |
 | Units | A coefficient printed in pm/V reaches the model × 1e-12 | Exact |
 | d versus χ⁽²⁾ | Worked example: a field along $Y$ in $3m$ gives $P_Y = 2\epsilon_0 d_{22}E^2$ | Rounding |
 | Kleinman | The derived tensor is invariant under all six permutations of $ijk$, and the reported departure equals data minus derived | Rounding |
 | Source frames | Each source's coefficients mapped into the setting reproduce the source's own $d_{\text{eff}}$ expressions (Eimerl Eqs. 17–18, p. 11; Shoji's type I and II expressions in Table 2) at sampled angles | Rounding; a failure means a wrong map |
-| BBO linear | The 800 nm type I angle stays 29.226° (`tests/solid/test_crystals.py`) | As pinned now |
+| BBO linear | The 800 nm type I angle stays 29.226° (`tests/solid/test_crystals.py`); a regression pin, not an independent check | As pinned now |
 | BBO tensor | The coefficients transcribed from Shoji's Table 2 and text; the ratios times $d_{22}$ against Eimerl's relative values converted to the same reference | Transcription exact; agreement judged against the stated uncertainties, any disagreement registered |
+| BBO $d_{\text{eff}}$ | Klein et al.'s three absolute $d_{\text{eff}}$ values at 1.064 µm, from the default tensor | Against their stated uncertainty; the expected $YZ$ type I disagreement (about 13 %, 4.5) registered, not tuned away |
 | LBO NCPM | The measured noncritical phase-matching temperatures of [9] and [10], computed from the curated indices and thermo-optic relation | Within the papers' stated uncertainty |
 | Identity | The bundle digest changes when any part's digest changes, and is stable across processes (OEP 1) | Exact |
 
@@ -540,22 +635,24 @@ own.
   - the vocabulary, `[[frames]]` and the crystal record format;
   - `point_groups`, `quadratic` and `crystal`, under the gate;
   - `point_group` in `materials.toml` for BBO;
-  - BBO's frame from Eimerl, Shoji and Bache, with its register decision (Q1);
+  - BBO's setting from Shoji, Bache, Klein and Boyd, and its sense convention or the
+    record that none is sourced, with their register decisions (Q1, Q2);
   - `crystal_bundle("BBO")` with its two ray models and every coefficient
     `unavailable`;
   - `from_parts` for user-supplied tensors;
   - the manual page.
-- **Register:** BBO's setting map and the reading of Eimerl's mirror plane.
-- **Verifies:** invariance, forbidden entries, units, d versus χ⁽²⁾, identity, and the
-  pinned BBO angle.
+- **Register:** BBO's setting and sense convention.
+- **Verifies:** invariance, forbidden entries, sense reversals, units, d versus χ⁽²⁾,
+  identity, temperature handling of the axis models, and the pinned BBO angle.
 
 **Phase 2 — BBO's tensor.**
 - **Deliverables:**
   - source records for Shoji 1999, mapping its frame, with $d_{22}$ at four wavelengths
     and the three ratios;
-  - Eimerl 1987's d as a check;
-  - Klein et al. 2003 for the relative sign, once acquired;
-  - the measured and conservative tensors;
+  - Eimerl 1987's d as a check, with the reading of its mirror plane;
+  - Klein et al. 2003: its $d_{22}$ and $d_{31}$, its sign evidence, and its
+    $d_{\text{eff}}$ values as validators;
+  - the data and conservative tensors;
   - the reference wavelength of the constant model (Q4) and the Kleinman rule (Q3).
 - **Register:** each transcription, the frame maps, the sign status of each
   coefficient, and the reference-wavelength and Kleinman decisions.
@@ -565,12 +662,12 @@ own.
 **Phase 3 — LBO.**
 - **Deliverables:**
   - LBO registered;
-  - its three axis models and thermo-optic relation (Kato 1994 with Kato et al. 2018,
-    coordinated with the parallel LBO curation);
+  - its three axis models and thermo-optic relation (Kato 1994 with Kato et al. 2018),
+    curated as ordinary source records first;
   - its frame from Velsko, Chen and Lin (Q5);
   - a curated KDP $d_{36}$ reference (Q7);
   - Lin's and Velsko's ratios;
-  - the measured and conservative tensors.
+  - the data and conservative tensors.
 - **Register:** the frame map with its signs, the KDP reference, each ratio, and the
   noncritical-matching comparison.
 - **Verifies:** the noncritical phase-matching temperatures.
@@ -579,42 +676,55 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 
 ### 13. Open questions
 
-- **Q1. BBO's setting.** The proposal is that the mirror is normal to $X$, so $d_{22}$
-  is allowed (Boyd p. 68; Shoji; Bache; Klein; Nikogosyan's traditional frame). This
-  setting reproduces their $d_{\text{eff}}$ form (4.5). Eimerl's $d_{11}$, whose p. 7
-  places the mirror normal to $y$, is then mapped into it, as Nikogosyan's conversion
-  does. To settle in Phase 1.
-- **Q2. The sign of $d_{22}$.** It is fixed by a choice of the $+X$ direction. Which
-  physical direction should the record name, so that the sign is reproducible against
-  a cut crystal? The relative sign of $d_{31}$ rests on Klein et al. 2003 alone, whose
-  inference is marginal and whose $|d_{31}|$ is about seven times Shoji's (4.5). Should
-  it be recorded as `measured`, or as `unknown` with Klein's sign as the stated choice?
-  And which $|d_{31}|$ is the default: Shoji's or Klein's? A different $d_{31}$ moves
-  the type I $d_{\text{eff}}$ by about 6 % at 800 nm SHG (with $d_{22}$ = 2.2 pm/V and opposite signs: 1.90 against 1.79 pm/V).
-- **Q3. The Kleinman rule.** Options:
-  - the mean of the tied entries (the prototype);
+- **Q1. BBO's setting** (Phase 1). The proposal is that the mirror is normal to $X$, so
+  $d_{22}$ is allowed (Boyd, Table 1.5.2; Shoji; Bache; Klein; Nikogosyan's traditional
+  frame). The sources' $d_{\text{eff}}$ form follows from it (4.5). Eimerl's $d_{11}$,
+  whose p. 7 places the mirror normal to $y$, is then mapped into it in Phase 2, as
+  Nikogosyan's conversion does.
+- **Q2. The senses and the signs** (convention in Phase 1, signs in Phase 2).
+  - Which physical property fixes BBO's $+Z$, and which its $+Y$, so that a sign is
+    reproducible against a cut crystal? One candidate is a piezoelectric sign
+    convention (from memory, not checked); the standard is to be identified and cited.
+  - No source in hand ties the senses of its samples to the crystal, so no relative
+    sign of $d_{31}$ and $d_{22}$ is established (4.5). Klein's result says which of
+    the two inequivalent $YZ$ cuts their sample was, its $|d_{31}|$ is about seven times
+    Shoji's, and its $YZ$ value is about 13 % below Shoji's prediction.
+  - Should the default carry a `chosen` relative sign (making the tensor
+    `provisional`), or refuse until a sourced sign exists?
+  - Which $|d_{31}|$ is the default, Shoji's or Klein's? A different $d_{31}$ moves the
+    type I $d_{\text{eff}}$ by about 6 % at 800 nm SHG: with $d_{22}$ = 2.2 pm/V and
+    opposite signs, 1.90 against 1.79 pm/V.
+- **Q3. The Kleinman rule** (Phase 2). Options:
+  - the permutation mean, $(2d_{15} + d_{31})/3$ in $3m$;
+  - the pairwise mean, $(d_{15} + d_{31})/2$;
   - a weighted mean by stated uncertainty, which is undefined for Shoji's ratios, which
     state none;
   - a preferred measured coefficient.
 
   Which should be the default, and should the bundle offer more than one?
-- **Q4. The constant model's reference wavelength.** Shoji's $d_{22}$ is 2.6 pm/V at
+- **Q4. The constant model's reference wavelength** (Phase 2). Shoji's $d_{22}$ is 2.6 pm/V at
   0.532 µm and 1.9 pm/V at 1.313 µm. The three ratios are at 1.064 µm only. The
   proposal is 1.064 µm, stated on the model, until Miller scaling is curated
   (Alford and Smith 2001).
-- **Q5. LBO's setting map.** The polar axis is the dielectric $y$ (Velsko p. 1). The
+- **Q5. LBO's setting map** (Phase 3). The polar axis is the dielectric $y$ (Velsko p. 1). The
   assignment of $a$ and $b$ to $x$ and $z$ differs between Chen and Lin on one side and
-  Wu on the other (as Velsko reports). The signs must come from Chen 1989 and Lin 1990
-  once in hand.
-- **Q6. Index order for a biaxial crystal.** Does $n_x < n_y < n_z$ hold for LBO across
+  Wu on the other (as Velsko reports). In $mm2$ the relative signs are properties of the
+  crystal (4.3), and Velsko's fringes suggest opposite signs of $d_{32}$ and $d_{15}$.
+  The common sign follows $+Z$, whose sense must be sourced as for BBO. The signs must
+  come from Chen 1989 and Lin 1990 once in hand.
+- **Q6. Index order for a biaxial crystal** (Phase 3). Does $n_x < n_y < n_z$ hold for LBO across
   its whole qualified wavelength and temperature range? If it does not, the labelling
   is fixed at one stated point and kept elsewhere.
-- **Q7. KDP's $d_{36}$.** Eimerl and Velsko assume 0.39 pm/V. A primary absolute
+- **Q7. KDP's $d_{36}$** (Phase 3). Eimerl and Velsko assume 0.39 pm/V. A primary absolute
   measurement is to be identified and curated as its own source, with its wavelength
   and convention, before any relative coefficient is made absolute.
-- **Q8. The handoff to solprop.** SEP 8's core takes a user tensor and frame. Should
-  solprop consume `CrystalBundle` directly, or only its arrays and its digest? This is
-  to be agreed with SEP 8's author before Phase 1 fixes the public names.
+- **Q8. The handoff to solprop** (before acceptance). SEP 8's core takes a user tensor
+  and frame. Should solprop consume `CrystalBundle` directly, or only its arrays and its
+  digest? The answer shapes the public names Phase 1 fixes, so it is agreed with SEP 8's
+  author before this OEP is accepted.
+- **Q9. Uncurated citations** (before acceptance). The DOIs of refs. 4, 5 and 17 are to
+  be resolved, and refs. 4, 5, 16 and 17 checked in the library, before acceptance
+  (OEP 0 §7).
 
 ### 14. References
 
@@ -658,3 +768,17 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 - 2026-12-01: Drafted. Tracking issue [#51](https://github.com/LupoLab/optmat/issues/51).
 - 2026-12-01: Klein et al. 2003, Nikogosyan 1991, Banks et al. 2002 and Kato et al. 2010
   read from their PDFs; BBO sign evidence and Q1–Q2 revised.
+- 2026-12-01: Reviewed by Opus 5.5 (AI). Revised accordingly:
+  - the setting now fixes the senses of polar axes, and the relative sign of $d_{31}$
+    and $d_{22}$ in $3m$ is shown to depend on both senses, so Klein's evidence no
+    longer establishes it;
+  - second-order process and convention sets, kept apart from the third-order ones;
+  - temperature and joint validity in the interface;
+  - sign statuses, including `chosen`, and the status rule;
+  - the $d_{\text{eff}}$ form derived, no longer resting on the unmerged prototype;
+  - every open question assigned to a phase or to acceptance;
+  - Klein's $d_{\text{eff}}$ values made held-out validators;
+  - the Kleinman rules defined precisely;
+  - Boyd's general tables cited;
+  - the complete list of settings;
+  - `measured` renamed `data`.
