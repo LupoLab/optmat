@@ -788,12 +788,12 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
   places the mirror normal to $y$, is then mapped into it in Phase 2, as Nikogosyan's
   conversion does.
 - **Q2. The senses and the signs** (convention in Phase 1, signs in Phase 2).
-  - Should BBO's senses be fixed by its coefficients ($d_{22} > 0$, $d_{31} > 0$; the
-    recommendation of 4.3), or by a physical property? A physical property would be
-    needed only to say which cut a real crystal is. The piezoelectric standards
-    [18, 19] provide one: positive piezoelectric $d_{33}$ and $d_{22}$ (4.3). Under it,
-    every optical sign of BBO would be `unknown` until a source ties a sample's optical
-    signs to its piezoelectric senses.
+  - **Decided (2026-12-01, the author):** BBO's senses are fixed by its coefficients,
+    $d_{22} > 0$ and $d_{31} > 0$ (4.3), both signs `convention`. The piezoelectric
+    standards [18, 19] were the alternative: under them every optical sign of BBO would
+    be `unknown` until a source ties a sample's optical signs to its piezoelectric
+    senses. A literature search for a measured sign of $d_{33}$ or $d_{15}$ relative
+    to $d_{31}$ is under way.
   - No source in hand ties its samples' senses to the crystal, so no relative sign of
     $d_{31}$ and $d_{22}$ is measured (4.5). Klein's result says which of the two
     inequivalent $YZ$ cuts their sample was. Its $|d_{31}|$ is about seven times
