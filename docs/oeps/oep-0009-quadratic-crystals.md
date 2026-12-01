@@ -413,9 +413,9 @@ record, and the 0.39 pm/V the sources assume is their choice, not a curated meas
 | [15] | Armstrong et al. 1962 | Library (not yet curated) | Permutation symmetry and energy exchange |
 | — | A primary absolute measurement of KDP's $d_{36}$ | **To identify** | The reference for every coefficient relative to KDP (Q7) |
 
-The DOIs of [7]–[11] are taken from SEP 8's reference list, which records them as
-checked against the registry. They are re-checked when each paper is curated. [4] and
-[5] are cited as printed in [3].
+The DOIs of [4], [5], [7]–[11] and [17] were checked against Crossref on 2026-12-01
+(title and authors match). The papers are in the group library; their content is checked
+there when each is curated.
 
 **Vocabulary.** A new family, `second_order` (directory `data/values/second_order/`),
 with two quantities:
