@@ -809,7 +809,6 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
   author before this OEP is accepted.
 - **Q9. Uncurated citations and statements from memory** (before acceptance). Before
   acceptance (OEP 0 §7):
-  - the DOIs of refs. 4, 5 and 17 are resolved;
   - refs. 4, 5, 16 and 17 are checked in the library, and Nikogosyan's frame re-read
     against the page;
   - the two statements from memory are checked or removed: that KGW is monoclinic
@@ -824,9 +823,9 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 3. Bache et al., *Opt. Mater. Express* **3**, 357 (2013). <!-- codespell:ignore mater -->
    doi:10.1364/ome.3.000357
 4. R. S. Klein, G. E. Kugel, A. Maillard, A. Sifi and K. Polgar, *Opt. Mater.* **22**, <!-- codespell:ignore mater -->
-   163 (2003). PII S0925-3467(02)00360-9 as printed; DOI to resolve. Not yet curated.
-5. D. N. Nikogosyan, *Appl. Phys. A* **52**, 359 (1991). DOI to resolve. A review; not
-   yet curated.
+   163 (2003). doi:10.1016/S0925-3467(02)00360-9. Not yet curated.
+5. D. N. Nikogosyan, *Appl. Phys. A* **52**, 359 (1991). doi:10.1007/BF00323647. A
+   review; not yet curated.
 6. Velsko et al., *IEEE J. Quantum Electron.* **27**, 2182 (1991).
    doi:10.1109/3.135177
 7. Chen et al., *J. Opt. Soc. Am. B* **6**, 616 (1989). doi:10.1364/JOSAB.6.000616.
@@ -848,7 +847,7 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 16. K. Kato, N. Umemura and T. Mikami, Proc. SPIE **7582**, 75821L (2010).
     doi:10.1117/12.841913 (as printed on its first page). Not yet curated.
 17. P. S. Banks, M. D. Feit and M. D. Perry, *J. Opt. Soc. Am. B* **19**, 102 (2002).
-    DOI to resolve. Not yet curated.
+    doi:10.1364/JOSAB.19.000102. Not yet curated.
 
 ## Part II — Implementation record
 
