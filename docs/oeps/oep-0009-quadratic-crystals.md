@@ -655,6 +655,6 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 
 ## Part III — History
 
-- 2026-12-01: Drafted.
+- 2026-12-01: Drafted. Tracking issue [#51](https://github.com/LupoLab/optmat/issues/51).
 - 2026-12-01: Klein et al. 2003, Nikogosyan 1991, Banks et al. 2002 and Kato et al. 2010
   read from their PDFs; BBO sign evidence and Q1–Q2 revised.

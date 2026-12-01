@@ -81,3 +81,4 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
   BBO first (Shoji et al.'s coefficients; relative signs still to be acquired), LBO
   second, with its noncritical phase-matching temperatures as the validator. For
   solprop's SEP 8. Relates to [#28](https://github.com/LupoLab/optmat/issues/28).
+  Tracked in [#51](https://github.com/LupoLab/optmat/issues/51).
