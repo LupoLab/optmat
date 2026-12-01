@@ -202,7 +202,8 @@ mean over the six permutations of $ijk$.
 
 #### 4.5 What the sources in hand say about frames and signs
 
-These readings were made in the group library for this draft. Each must be re-read and
+These readings were made for this draft: refs. 1–3, 6, 13 and 14 in the group library,
+refs. 4, 5 and 17 from the PDFs before they reached it. Each must be re-read and
 registered when its record is curated.
 
 **BBO** ($\beta$-BaB₂O₄, space group R3c, point group $3m$):
@@ -216,6 +217,10 @@ registered when its record is curated.
   normal to $X$.
   - Bache (pp. 6–7) notes a persistent confusion in which the mirror was taken parallel
     to $X$ instead of perpendicular.
+  - Nikogosyan 1991 (pp. 361–362), a review, takes $Z \parallel c$ with the mirror
+    normal to $X$ as the traditional frame. He lists Eimerl's paper among the works
+    that use a non-traditional frame instead, converted by exchanging $d_{11}$ with
+    $d_{22}$ and $\cos 3\phi$ with $\sin 3\phi$.
   - Eimerl's $d_{11}$ is therefore the $d_{22}$ of this OEP's setting, up to a frame
     convention and a sign. Curating it needs a signed map from Eimerl's labels.
 - **Shoji et al. 1999** measured $d_{22}$ absolutely, with a ±5 % accuracy:
@@ -223,11 +228,35 @@ registered when its record is curated.
     1.313 µm (Table 2, p. 4; p. 3);
   - $d_{33}$, $d_{31}$ and $d_{15}$ only as ratios to $d_{22}$, at 1.064 µm (p. 3);
   - magnitudes only ("absolute magnitudes", p. 4), with no temperature stated.
-- **Signs.** The only sign evidence in hand is secondary. Bache et al. state that
-  $d_{31}d_{22} < 0$ (p. 26), citing Klein et al. 2003 (ref. 58), which is not yet in
-  hand. The absolute sign of $d_{22}$ is a frame convention: reversing $X$ and $Y$
+- **The $d_{\text{eff}}$ form.** Klein (Eq. 1, p. 164), Shoji (Table 2), Bache (Eqs. 3–6,
+  after Banks et al. 2002) and Nikogosyan (Eq. 7, with $d_{15}$ for $d_{31}$ under Kleinman symmetry) all write type I as
+  $d_{31}\sin\theta - d_{22}\cos\theta\sin 3\phi$, with $\theta$ from $Z$ and $\phi$
+  from $X$. Computed from this OEP's $3m$ setting, the prototype gives exactly this
+  form. Their $d_{22}$ and $d_{31}$ therefore enter the setting with their signs as
+  printed.
+- **Signs.** The absolute sign of $d_{22}$ is a frame convention: reversing $X$ and $Y$
   (a rotation by π about $Z$) reverses it and leaves $d_{31}$ unchanged. The relative
-  sign of $d_{31}$ and $d_{22}$ is physical, and must be measured.
+  sign of $d_{31}$ and $d_{22}$ is physical, and must be measured. Klein et al. 2003 is
+  the one measurement in hand. All four of their measurements are SHG of 1.064 µm,
+  continuous-wave, with absolute conversion efficiency analysed for focused Gaussian
+  beams (pp. 164–166).
+  - $d_{\text{eff}}^{II} = 1.50 \pm 0.07$ pm/V in the $XZ$ plane gives
+    $|d_{22}| = 2.11 \pm 0.1$ pm/V.
+  - Type I in the $XZ$ plane, $0.10 \pm 0.02$ pm/V, gives $|d_{31}| = 0.26 \pm 0.05$
+    pm/V.
+  - Type I in the $YZ$ plane they measure as $1.76 \pm 0.08$ pm/V. Their values
+    predict 2.04 pm/V for equal signs and 1.84 pm/V for opposite signs, hence opposite
+    signs (p. 166; conclusions, p. 169).
+- **How firm the sign is.** This reading is this draft's own, not the paper's.
+  - The inference rests on comparing absolute calibrations of different samples and
+    geometries at the 5–10 % level: the $d_{22}$ term alone, 1.94 pm/V, already exceeds
+    the measured 1.76 pm/V.
+  - Their $d_{31}$ is also about seven times Shoji's: a ratio $d_{31}/d_{22}$ of 0.12,
+    against Shoji's 0.018. An azimuth error of about 1° in the $XZ$ type I sample would
+    add a $d_{22}$ term of the size of their whole $d_{31}$ signal. The paper does not
+    discuss this.
+  - The sign is therefore supported by one measurement whose $d_{31}$ disagrees with
+    Shoji's. Phase 2 records it as `measured` only if the maintainers accept this (Q2).
 
 **LBO** (LiB₃O₅, orthorhombic, point group $mm2$):
 - **Velsko et al. 1991** (p. 1) state that the two-fold axis coincides with $c$, which
@@ -268,8 +297,10 @@ curated measurement (Q7).
 | [1] | Eimerl et al. 1987 | Library | BBO structure and axes; dn/dT (Table IV, 20–80 °C); d relative to KDP, a check |
 | [2] | Shoji et al. 1999 | Library | BBO $d_{22}$ absolute at four wavelengths; $d_{31}, d_{33}, d_{15}$ as ratios at 1.064 µm. **The BBO default** |
 | [3] | Bache et al. 2013 | Library | BBO frame convention and the trail to sign measurements; not a source of values |
-| [4] | Klein et al. 2003, *Opt. Mater.* **22**, 163 (as printed in [3]; not yet curated, DOI to resolve) | **No** | BBO relative signs; must be acquired before a sign is recorded as measured <!-- codespell:ignore mater --> |
-| [5] | Nikogosyan 1991, *Appl. Phys. A* **52**, 359 (as printed in [3]; review, not a data source) | **No** | The axis confusion, a lead only |
+| [4] | Klein et al. 2003, *Opt. Mater.* **22**, 163 (not yet curated) <!-- codespell:ignore mater --> | PDF; entering the library | BBO $d_{22}$ and $d_{31}$ magnitudes, absolute at 1.064 µm; the only measured relative sign (4.5) |
+| [5] | Nikogosyan 1991, *Appl. Phys. A* **52**, 359 (not yet curated; a review, not a data source) | PDF; entering the library | The two BBO axis conventions and their conversion, a lead only |
+| [16] | Kato, Umemura and Mikami 2010, doi:10.1117/12.841913 (not yet curated) | Entering the library | BBO Sellmeier and thermo-optic formulas, with temperature-dependent phase-matching angles; BBO's temperature dependence in a later phase |
+| [17] | Banks et al. 2002, *J. Opt. Soc. Am. B* **19**, 102 (not yet curated) | PDF; entering the library | $d_{\text{eff}}$ for every point group (Tables 6–8), the source Bache cites; a check on the setting, not a source of values |
 | [6] | Velsko et al. 1991 | Library | LBO axes, indices, dn/dT, d relative to KDP; a check |
 | [7] | Chen et al. 1989, doi:10.1364/JOSAB.6.000616 (not yet curated) | **No** (being fetched) | LBO axes and original characterisation |
 | [8] | Lin et al. 1990, doi:10.1063/1.345765 (not yet curated) | **No** (being fetched) | LBO Maker fringes relative to KDP, relative signs |
@@ -549,13 +580,17 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 ### 13. Open questions
 
 - **Q1. BBO's setting.** The proposal is that the mirror is normal to $X$, so $d_{22}$
-  is allowed (Boyd p. 68; Shoji; Bache). Eimerl's $d_{11}$, whose p. 7 places the
-  mirror normal to $y$, is then mapped into it. To settle in Phase 1.
+  is allowed (Boyd p. 68; Shoji; Bache; Klein; Nikogosyan's traditional frame). This
+  setting reproduces their $d_{\text{eff}}$ form (4.5). Eimerl's $d_{11}$, whose p. 7
+  places the mirror normal to $y$, is then mapped into it, as Nikogosyan's conversion
+  does. To settle in Phase 1.
 - **Q2. The sign of $d_{22}$.** It is fixed by a choice of the $+X$ direction. Which
   physical direction should the record name, so that the sign is reproducible against
-  a cut crystal? The relative sign of $d_{31}$ must come from a measurement (Klein et
-  al. 2003, not yet in hand). If none is in hand by Phase 2, should the conservative
-  tensor be refused, or published with that sign `unknown` and a stated choice?
+  a cut crystal? The relative sign of $d_{31}$ rests on Klein et al. 2003 alone, whose
+  inference is marginal and whose $|d_{31}|$ is about seven times Shoji's (4.5). Should
+  it be recorded as `measured`, or as `unknown` with Klein's sign as the stated choice?
+  And which $|d_{31}|$ is the default: Shoji's or Klein's? A different $d_{31}$ moves
+  the type I $d_{\text{eff}}$ by about 6 % at 800 nm SHG (with $d_{22}$ = 2.2 pm/V and opposite signs: 1.90 against 1.79 pm/V).
 - **Q3. The Kleinman rule.** Options:
   - the mean of the tied entries (the prototype);
   - a weighted mean by stated uncertainty, which is undefined for Shoji's ratios, which
@@ -590,9 +625,9 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 3. Bache et al., *Opt. Mater. Express* **3**, 357 (2013). <!-- codespell:ignore mater -->
    doi:10.1364/ome.3.000357
 4. R. S. Klein, G. E. Kugel, A. Maillard, A. Sifi and K. Polgar, *Opt. Mater.* **22**, <!-- codespell:ignore mater -->
-   163 (2003), as printed in ref. 3 (ref. 58 there). Not yet curated; not in hand.
-5. D. N. Nikogosyan, *Appl. Phys. A* **52**, 359 (1991), as printed in ref. 3 (ref. 29
-   there). A review; not yet curated; not in hand.
+   163 (2003). PII S0925-3467(02)00360-9 as printed; DOI to resolve. Not yet curated.
+5. D. N. Nikogosyan, *Appl. Phys. A* **52**, 359 (1991). DOI to resolve. A review; not
+   yet curated.
 6. Velsko et al., *IEEE J. Quantum Electron.* **27**, 2182 (1991).
    doi:10.1109/3.135177
 7. Chen et al., *J. Opt. Soc. Am. B* **6**, 616 (1989). doi:10.1364/JOSAB.6.000616.
@@ -611,9 +646,15 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 14. Boyd, *Nonlinear Optics*, Elsevier (2020). doi:10.1016/c2015-0-05510-1
 15. Armstrong et al., *Phys. Rev.* **127**, 1918 (1962).
     doi:10.1103/physrev.127.1918
+16. K. Kato, N. Umemura and T. Mikami, Proc. SPIE **7582**, 75821L (2010).
+    doi:10.1117/12.841913 (as printed on its first page). Not yet curated.
+17. P. S. Banks, M. D. Feit and M. D. Perry, *J. Opt. Soc. Am. B* **19**, 102 (2002).
+    DOI to resolve. Not yet curated.
 
 ## Part II — Implementation record
 
 ## Part III — History
 
 - 2026-12-01: Drafted.
+- 2026-12-01: Klein et al. 2003, Nikogosyan 1991, Banks et al. 2002 and Kato et al. 2010
+  read from their PDFs; BBO sign evidence and Q1–Q2 revised.
