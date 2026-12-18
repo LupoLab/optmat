@@ -71,3 +71,18 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
   polarisation, electron accounting, plasma coupling and propagation energy balance
   (TC-1057). The internal atomic fixtures test material coefficients and conventions.
   Tracked in [#36](https://github.com/LupoLab/optmat/issues/36).
+- [OEP 10 — The complex index above the first resonance in the registry, and thin
+  films](oeps/oep-0010-harmonic-band-index-and-thin-films.md) (Draft). Two things for a
+  code that propagates high harmonics and for the design of harmonic sources:
+  - the oscillator-strength models of He, Ne, Ar, Kr and Xe become registry entries
+    `euv/<gas>`, with a record of the resonance lines, the thresholds and the
+    intervals in which the entry is not a model of the absorption, and an uncertainty
+    of the complex polarizability returned with its components;
+  - `optmat.solid` gains the optics of a stack of films (the transmission of a filter
+    with its oxide, the reflectance of a mirror at grazing incidence), a `reflectance`
+    quantity, and optical constants for the usual filter materials.
+
+  The default models do not change. The measured optical constants of most filter
+  materials, and the primary sources for interface roughness, are still to be
+  requested (its section 5). Tracked in
+  [#56](https://github.com/LupoLab/optmat/issues/56).
