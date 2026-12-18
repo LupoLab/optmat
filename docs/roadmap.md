@@ -71,3 +71,22 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
   polarisation, electron accounting, plasma coupling and propagation energy balance
   (TC-1057). The internal atomic fixtures test material coefficients and conventions.
   Tracked in [#36](https://github.com/LupoLab/optmat/issues/36).
+- [OEP 11 — Ions of helium, neon and argon: ionisation stages, rates and optical
+  response](oeps/oep-0011-rare-gas-ions.md) (Draft). For helium, neon and argon it
+  proposes:
+  - the ionisation energies of the first six stages, with the terms of the ion each
+    stage leaves;
+  - a rate model for each stage: He⁺ from hydrogen's by scaling, Ne⁺ and Ar⁺ with Tong
+    and Lin's constants, the higher stages from the tunnelling formula alone;
+  - the ions' polarizability, cubic response and photoabsorption: He⁺ exactly; every
+    ion with a published static polarizability through a band that two sum rules
+    bound; the cubic response from one published calculation.
+
+  Each quantity is graded exact, calibrated or uncalibrated, and carries a status and
+  an uncertainty. The rate of the second stage depends on where the first stage left
+  the hole of the ion, which moves under spin-orbit coupling, so the alignment of the
+  ion is a declared input, a constant or a function of the time since the ion was
+  made. It serves solprop's proposal for high-harmonic generation
+  ([solprop #1032](https://github.com/LupoLab/solprop/issues/1032)), and its response in
+  the harmonic band waits for OEP 10. Tracked in
+  [#57](https://github.com/LupoLab/optmat/issues/57).
