@@ -1687,13 +1687,17 @@ def ion_models() -> dict[str, Model]:
 
 _ION_DEFAULTS: Final = {
     "He+": "exact/He+",
-    # OEP 11, phase 5: the band of two sum rules, validated or provisional (TC-1153).
-    **{
-        ion: f"sum-rule-band/{ion}"
-        for ion in ("Ne+", "Ne+2", "Ne+3", "Ne+6", "Ar+", "Ar+2", "Ar+3")
-    },
+    # OEP 11, phase 5: the band of two sum rules where it is validated or provisional;
+    # Ne+3's and Ar+3's are untested and obtained by name (Q13; TC-1153).
+    **{ion: f"sum-rule-band/{ion}" for ion in ("Ne+", "Ne+2", "Ne+6", "Ar+", "Ar+2")},
 }
 """The recommended polarizability model of each ion that has one."""
+
+_UNTESTED_ION_MODELS: Final = {
+    "Ne+3": "sum-rule-band/Ne+3",
+    "Ar+3": "sum-rule-band/Ar+3",
+}
+"""The ions whose only polarizability model is ``untested``: obtained by name (Q13)."""
 
 
 def ion_default(ion: str) -> str:
@@ -1712,13 +1716,22 @@ def ion_default(ion: str) -> str:
     Raises
     ------
     UnavailableModelError
-        For an ion optmat has no polarizability of yet.
+        For an ion optmat has no polarizability of yet, and for one whose only model
+        is ``untested``, which is never a default and is obtained by name (OEP 11,
+        Q13): Ne+3 and Ar+3.
 
     Examples
     --------
     >>> ion_default("He+")
     'exact/He+'
     """
+    if ion in _UNTESTED_ION_MODELS:
+        msg = (
+            f"no recommended polarizability of {ion}: its model is untested and is "
+            f"never a default; obtain it by name, model({_UNTESTED_ION_MODELS[ion]!r}) "
+            "(OEP 11, Q13)"
+        )
+        raise UnavailableModelError(msg)
     if ion not in _ION_DEFAULTS:
         msg = (
             f"no polarizability of {ion}: optmat gives those of He+ and of the ions "

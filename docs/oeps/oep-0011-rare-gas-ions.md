@@ -2084,8 +2084,12 @@ that cite them and have no reference here, because none has been read.
   not stated until $\lambda_\text{min}$ is in hand (TC-1154). Phase 1's question 2:
   the first line of the band is the lowest electric-dipole line, an intercombination
   line where it is lowest (Ne⁶⁺): only it makes the band a bound (TC-1153). Statuses:
-  Ne⁺ and Ar⁺ `validated`, the other five `provisional` (TC-1153); the cubic responses
-  `untested`. Every band model is its ion's default.
+  Ne⁺ and Ar⁺ `validated`; Ne²⁺, Ne⁶⁺ and Ar²⁺ `provisional`; Ne³⁺ and Ar³⁺
+  `untested`, by section 4.1's grades: one published calculation with no independent
+  test of the ion, Ne³⁺'s being the only value there is and Ar³⁺'s one comparison
+  contradicting it (TC-1153); the cubic responses `untested`. Q13: the five band
+  models that are `validated` or `provisional` are their ions' defaults; Ne³⁺'s and
+  Ar³⁺'s are obtained by name, and `ion_default` refuses with the model's name.
 - **Register entries:** TC-1150 to TC-1155.
 - **Verification:** V5 for the neutrals (He, Ne and Ar inside their bands from 2000 to
   125 nm, 0.24 to 0.45 of the way up); V11 (Ar⁺ and Ar²⁺ inside, Ar³⁺ 15 % below the
@@ -2110,9 +2114,10 @@ that cite them and have no reference here, because none has been read.
      is taken, which keeps the band a bound but makes it about four times wider at
      270 nm than the line that keeps the multiplicity (26.65 eV) would. Should the weak
      line be treated as a small, separately bounded term instead? For the maintainer.
-  2. The statuses of Ne²⁺, Ne³⁺, Ne⁶⁺, Ar²⁺ and Ar³⁺: `provisional` (one coupled-cluster
-     calculation against lower-level ones), or `untested` as "one calculation, with no
-     independent test" (section 4.1)? Ne³⁺ has no second value at all.
+  2. Should Ne²⁺, Ne⁶⁺ and Ar²⁺ also be `untested` (section 4.1: "one calculation,
+     with no independent test")? Their second values are a quoted calculation (Ne²⁺),
+     Hartree-Fock values (Ne⁶⁺), and quoted calculations with one calculation at 270 nm
+     (Ar²⁺). Ne³⁺ and Ar³⁺ are `untested` already.
   3. Ne⁶⁺'s static uncertainty, 16.7 %, is set by a Hartree-Fock value against the
      coupled-cluster one; should the rule exclude values of a lower level than the
      model's?

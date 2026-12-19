@@ -30070,8 +30070,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   `tests/data/golden_models.json` (fourteen records added), `docs/ions.md`,
   `docs/gallery/dispersion/plot_ar_plus_band.py`; OEP 11, sections 4.1, 4.7, Q5, Q7.
 - **Claim:** each of the seven ions whose static polarizability `wang_2021` holds
-  (TC-19, TC-1150) has the registry model `sum-rule-band/<ion>`, its recommended
-  model: the band of two sum rules (OEP 11, eq. (8)) from Wang et al.'s CCSD(T) value,
+  (TC-19, TC-1150) has the registry model `sum-rule-band/<ion>`: the band of two sum rules (OEP 11, eq. (8)) from Wang et al.'s CCSD(T) value,
   NIST's first line (`level_<ion>_first_line`, TC-1098) and the ion's electrons, its
   value the bounds' geometric mean (Q7), from zero frequency to the first line. Its
   uncertainty is the band's half-width plus the static value's relative uncertainty,
@@ -30084,9 +30083,14 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   half-width at 270 nm is 6.0 % with it and 1.4 % with the other (OEP 11 Part II,
   phase 1, question 2). Status: Ne+ and Ar+ `validated` (the static value tested
   against other calculations of the ion, and for Ar+ a measurement: calibrated at zero
-  frequency, the dispersion bounded, not calibrated); Ne2+, Ne3+, Ne6+, Ar2+, Ar3+
-  `provisional` (one coupled-cluster calculation, compared at most with calculations
-  at a lower level; none for Ne3+). An ion has no equation of state: `refractivity` and
+  frequency, the dispersion bounded, not calibrated); Ne2+, Ne6+, Ar2+ `provisional`
+  (one coupled-cluster calculation, compared with other calculations of the ion, at
+  most at a lower level); Ne3+ and Ar3+ `untested` (section 4.1: one published
+  calculation with no independent test for the ion; Ne3+'s is the only value there
+  is, and Ar3+'s one comparison, Popmintchev et al.'s at 270 nm, contradicts it,
+  TC-1155). An `untested` model is never a default (Q13): Ne+, Ne2+, Ne6+, Ar+ and Ar2+
+  have theirs as the recommended model, and `ion_default("Ne+3")` and
+  `ion_default("Ar+3")` refuse, naming the model to obtain by name. An ion has no equation of state: `refractivity` and
   `refractive_index` refuse. The value is the mean over the sublevels of a P term; an
   ion aligned by its ionisation has a value of its own, not in hand and not in the
   uncertainty (`reasons`). Ne4+, Ne5+ and Ar4+ to Ar6+ have no model.
@@ -30096,8 +30100,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   half-widths at 800 nm (under 0.65 %) and 270 nm (Ar+ 5.9 %, Ne+ 1.3 %, Ne6+ 6.0 %).
   V5 for the neutrals is TC-1155. No neutral gas's value or identity moved: the golden
   records gain the fourteen of the ions and change nowhere else.
-- **Open:** whether the higher ions should be `untested` rather than `provisional`,
-  and Ne6+'s 17 % (OEP 11 Part II, phase 5, questions 1 to 3).
+- **Decision amended (2026-12-19, on review):** Ne3+ and Ar3+, first `provisional`,
+  are `untested` and no longer defaults, by section 4.1's grades and Q13; their
+  identity digests changed with the reason added to `reasons`.
+- **Open:** whether Ne2+, Ne6+ and Ar2+ should also be `untested`, and Ne6+'s 17 %
+  (OEP 11 Part II, phase 5, questions 1 to 3).
 - **Status:** decided (2026-12-19).
 
 ## TC-1154 The cubic response of the ions of neon and argon (2026-12-19)

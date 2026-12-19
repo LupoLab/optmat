@@ -120,8 +120,25 @@ calculation (OEP 11, section 4.7).
 
 _VALIDATED: Final = frozenset({"Ne+", "Ar+"})
 """The ions whose static value is tested against another calculation or a measurement
-of that ion (OEP 11, section 4.1: calibrated at zero frequency); the others are one
-calculation, compared at most with calculations at a lower level (TC-1153)."""
+of that ion (OEP 11, section 4.1: calibrated at zero frequency); Ne2+, Ne6+ and Ar2+
+are one calculation, compared at most with calculations at a lower level, and
+``provisional`` (TC-1153)."""
+
+_UNTESTED: Final[Mapping[str, str]] = {
+    "Ne+3": (
+        "One published calculation of the static value, Wang et al.'s, the only "
+        "value there is: no independent test for the ion, so uncalibrated (OEP 11, "
+        "section 4.1); never a default, obtained by name (Q13; TC-1153)."
+    ),
+    "Ar+3": (
+        "One published calculation of the static value, and its only comparison, "
+        "Popmintchev et al.'s alpha_zz at 270 nm, contradicts the band built on it "
+        "(15 % below the lower bound): no independent test that holds, so "
+        "uncalibrated (OEP 11, section 4.1 and V11); never a default, obtained by "
+        "name (Q13; TC-1153)."
+    ),
+}
+"""The ions whose band model is ``untested``, with the reason (TC-1153)."""
 
 _CM1: Final = 2 * math.pi * HBAR * C * 100
 """One cm^-1 as an energy, J."""
@@ -558,7 +575,13 @@ def _band_model(ion: str) -> SumRuleBandModel:
     line, line_dataset = _first_line(ion)
     electrons = info(gas).electrons - charge
     shortest = 2 * math.pi * HBAR * C / line
-    status: Status = "validated" if ion in _VALIDATED else "provisional"
+    status: Status = (
+        "validated"
+        if ion in _VALIDATED
+        else "untested"
+        if ion in _UNTESTED
+        else "provisional"
+    )
     reasons = {
         "band": (
             "Below the first line every oscillator strength is positive, so the "
@@ -602,18 +625,26 @@ def _band_model(ion: str) -> SumRuleBandModel:
         reasons["comparison"] = (
             "Popmintchev et al.'s alpha_zz at 270 nm, 3.03 a.u., lies below the lower "
             "bound, where no polarizability below the first line can lie; that row is "
-            "contradicted and not used (OEP 11, section 4.7 and V11)."
+            "contradicted, and the static value has no other test, so the model is "
+            "untested (OEP 11, sections 4.1 and 4.7, and V11)."
+        )
+    if ion == "Ne+3":
+        reasons["comparison"] = (
+            "Wang et al. quote no other value of Ne3+, and none is curated: the "
+            "static value is untested (OEP 11, section 4.1)."
         )
     status_reason = {
+        "untested": _UNTESTED.get(ion, ""),
         "validated": (
             "Calibrated at zero frequency: the static value is compared with other "
             "calculations of the ion (and for Ar+ with a measurement); the dispersion "
             "is bounded, not calibrated (OEP 11, section 4.1; TC-1153)."
         ),
         "provisional": (
-            "One coupled-cluster calculation of the static value, compared at most "
-            "with calculations of the ion at a lower level, with no measurement; the "
-            "dispersion is bounded, not calibrated (OEP 11, section 4.1; TC-1153)."
+            "One coupled-cluster calculation of the static value, compared with "
+            "other calculations of the ion, at most at a lower level, with no "
+            "measurement; the dispersion is bounded, not calibrated (OEP 11, section "
+            "4.1; TC-1153)."
         ),
     }[status]
     return SumRuleBandModel(

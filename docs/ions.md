@@ -345,7 +345,7 @@ any other species `ion_hyperpolarizability` raises `UnavailableModelError`.
 Seven ions have a static polarizability from one coupled-cluster calculation,
 Wang et al.'s (2021) CCSD(T): Ne⁺, Ne²⁺, Ne³⁺, Ne⁶⁺, Ar⁺, Ar²⁺ and Ar³⁺ (`wang_2021`;
 TC-1150). For each, the registry model `sum-rule-band/<ion>`
-({class}`~optmat.gas.ion_optics.SumRuleBandModel`, the recommended model of the ion) is
+({class}`~optmat.gas.ion_optics.SumRuleBandModel`) is
 the band of two sum rules from that static value, the ion's first line and its
 number of electrons (OEP 11, eq. (8)): its value is the geometric mean of the two
 bounds, and it holds from zero frequency to the first line (TC-1153).
@@ -370,11 +370,11 @@ u = argon_ion.polarizability_uncertainty(270e-9).real  # C m^2/V
 |---|---|---|---|---|---|---|
 | Ne+ | 1.311 | 2 % | 26.91 | 0.14 % | 1.3 % | validated |
 | Ne+2 | 0.8373 | 2.1 % | 25.33 | 0.17 % | 1.5 % | provisional |
-| Ne+3 | 0.68325 | 2 % | 22.80 | 0.22 % | 2 % | provisional |
+| Ne+3 | 0.68325 | 2 % | 22.80 | 0.22 % | 2 % | untested |
 | Ne+6 | 0.45 | 17 % | 13.85 | 0.62 % | 6 % | provisional |
 | Ar+ | 6.834 | 5.4 % | 13.48 | 0.6 % | 5.9 % | validated |
 | Ar+2 | 4.747 | 2 % | 14.11 | 0.56 % | 5.5 % | provisional |
-| Ar+3 | 3.549 | 2 % | 14.58 | 0.53 % | 5.1 % | provisional |
+| Ar+3 | 3.549 | 2 % | 14.58 | 0.53 % | 5.1 % | untested |
 <!-- ion-band-models:end -->
 
 **The uncertainty** (`polarizability_uncertainty`) is the band's half-width,
@@ -392,10 +392,29 @@ taken, not the lowest line that keeps the multiplicity, at 26.65 eV, which would
 narrow the band's half-width at 270 nm from 6 % to about 1.4 %.
 
 **The status.** Ne⁺ and Ar⁺ are `validated`: their static value is tested against
-other calculations of the ion, and Ar⁺'s against a measurement. The other five are
-`provisional`: one coupled-cluster calculation, compared at most with calculations at
-a lower level, and for Ne³⁺ with none. For all seven the dispersion is bounded, not
-calibrated: no dynamic polarizability of these ions is curated.
+other calculations of the ion, and Ar⁺'s against a measurement. Ne²⁺, Ne⁶⁺ and Ar²⁺
+are `provisional`: one coupled-cluster calculation, compared with other calculations
+of the ion, at most at a lower level. Ne³⁺ and Ar³⁺ are `untested`: one published
+calculation with no independent test of the ion, Ne³⁺'s because it is the only value
+there is, Ar³⁺'s because its one comparison contradicts it (below). For all seven the
+dispersion is bounded, not calibrated: no dynamic polarizability of these ions is
+curated.
+
+**The defaults.** The model of Ne⁺, Ne²⁺, Ne⁶⁺, Ar⁺ and Ar²⁺ is the ion's recommended
+model, `default_model(ion)`. An `untested` model is never a default (OEP 11, Q13):
+`default_model("Ne+3")` and `default_model("Ar+3")` raise `UnavailableModelError`, and
+the models are obtained by name.
+
+```python
+from optmat.exceptions import UnavailableModelError
+
+untested = model("sum-rule-band/Ar+3")  # by name
+assert untested.status == "untested"
+try:
+    default_model("Ar+3")
+except UnavailableModelError:
+    pass  # never a default
+```
 
 **The checks.** The neutral fits of helium, neon and argon, with each fit's own static
 value and NIST's first odd $J = 1$ level, lie inside their bands from 2000 nm to 125

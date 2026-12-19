@@ -10,6 +10,7 @@ section 8 are named where they are made: V5 (for the neutrals), V11 and V20.
 """
 
 import math
+import re
 import warnings
 from pathlib import Path
 
@@ -155,10 +156,24 @@ def test_the_band_models_in_the_registry():
     assert set(ion_models()) == {"exact/He+", *band_models()}
     for ion in BAND_IONS:
         name = f"sum-rule-band/{ion}"
-        assert ion_default(ion) == name
-        assert default_model(ion) is model(name) is band_models()[name]
+        assert model(name) is band_models()[name]
         assert models(ion) == {name: band_models()[name]}
         assert isinstance(model(name), SumRuleBandModel)
+        if ion in ("Ne+3", "Ar+3"):
+            continue
+        assert ion_default(ion) == name
+        assert default_model(ion) is model(name)
+
+
+@pytest.mark.parametrize("ion", ["Ne+3", "Ar+3"])
+def test_an_untested_band_is_no_default(ion):
+    # OEP 11, Q13: an untested model is never a default; it is obtained by name.
+    name = f"sum-rule-band/{ion}"
+    assert model(name).status == "untested"
+    with pytest.raises(UnavailableModelError, match=rf"model\('{re.escape(name)}'\)"):
+        ion_default(ion)
+    with pytest.raises(UnavailableModelError, match="untested"):
+        default_model(ion)
 
 
 @pytest.mark.parametrize("ion", list(BAND_IONS))
@@ -184,14 +199,18 @@ def test_the_statuses():
     assert statuses == {
         "Ne+": "validated",
         "Ne+2": "provisional",
-        "Ne+3": "provisional",
+        "Ne+3": "untested",
         "Ne+6": "provisional",
         "Ar+": "validated",
         "Ar+2": "provisional",
-        "Ar+3": "provisional",
+        "Ar+3": "untested",
     }
     assert "bounded, not calibrated" in default_model("Ar+").status_reason
     assert "lower level" in default_model("Ar+2").status_reason
+    # Section 4.1: one published calculation, with no independent test that holds.
+    assert "the only value there is" in _band("Ne+3").status_reason
+    assert "contradicts" in _band("Ar+3").status_reason
+    assert "comparison" in _band("Ne+3").reasons
 
 
 @pytest.mark.parametrize(
