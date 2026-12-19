@@ -13,8 +13,9 @@ infrared bands (:mod:`optmat.gas.infrared`), the second hyperpolarizability
 (:mod:`optmat.gas.raman`, :mod:`optmat.gas.linewidths`,
 :mod:`optmat.gas.raman_response`), the ionisation parameters and the strong-field
 ionisation rates of atoms and molecules (:mod:`optmat.gas.ionisation`,
-:mod:`optmat.gas.ionisation_rates`, :mod:`optmat.gas.molecular_ionisation_rates`) and
-the composition of dry air (:mod:`optmat.gas.composition`). The gas models'
+:mod:`optmat.gas.ionisation_rates`, :mod:`optmat.gas.molecular_ionisation_rates`), the
+photorecombination amplitudes (:mod:`optmat.gas.photorecombination`) and the
+composition of dry air (:mod:`optmat.gas.composition`). The gas models'
 configurations and stored fits are in :data:`GAS_DATA_DIRECTORY`.
 """
 
@@ -53,6 +54,7 @@ _SUBMODULES: Final = (
     "molecular_ionisation_rates",
     "molecular_ionisation_validation",
     "nonlinear",
+    "photorecombination",
     "raman",
     "raman_response",
     "raman_response_validation",
