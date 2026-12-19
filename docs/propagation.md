@@ -14,6 +14,7 @@ signatures (`tests/data/public_api.json`). What a propagation code needs:
 | Need | Call |
 |---|---|
 | A gas's linear response | `optmat.gas.models.registry.default_model(gas)`: `polarizability`, `complex_polarizability`, `dpolarizability_domega`, `refractivity(wavelength, state)`, `refractive_index(wavelength, state)` |
+| A noble gas above its first resonance | `optmat.gas.models.registry.model("euv/<gas>")`: `complex_polarizability`, `absorption_cross_section`, `dpolarizability_domega`, `support(wavelength)`, `gaps`; its structure without evaluating anything: `spectral_structure(gas)` ({doc}`euv`) |
 | Air | `optmat.gas.air.air_model()` |
 | A gas's density | `optmat.gas.eos.equation_of_state(gas)`: `number_density(state)`, `pressure(N, T)`, `phase_domain(T)`, `speed_of_sound(state)`, `molar_mass`; air's: `optmat.gas.eos.air_equation_of_state()` |
 | A mixture | `optmat.gas.mixture.mixture_optics(species)` and `optmat.gas.mixture_eos.mixture_equation_of_state(composition)` ({doc}`mixtures`) |
@@ -117,6 +118,16 @@ results as such.
   beyond the data is the code's own decision; store the record's digest beside the
   model's ({doc}`user-guide/nonlinear-support`;
   {doc}`OEP 5 <oeps/archive/oep-0005-hyperpolarizability-support>`).
+- **Above the first resonance.** An `euv/<gas>` entry says where it is a model of the
+  atom without evaluating anything: `support(wavelength)` gives, per frequency,
+  whether it is strictly inside a qualified interval, its class (`qualified`,
+  `averaged`, `series`, `lines`, `outside`), what the absorption is, and whether it is
+  exactly on a pole or step, where the values are NaN. In a `lines` or `series` gap the
+  complex value is NaN in both parts. A grid point on a threshold, a gap's edge or
+  within the guard above a step is never `qualified`; a point on a knot is, with a
+  finite value. Store `spectral_structure(gas).digest` beside the model's digest; the
+  record lists every line, threshold, singular point and gap as vacuum wavelengths
+  ({doc}`euv`; {doc}`OEP 10 <oeps/oep-0010-harmonic-band-index-and-thin-films>`).
 - **Warnings are part of the answer.** A propagation code should surface them, not
   silence them.
 
