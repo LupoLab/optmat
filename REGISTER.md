@@ -29679,7 +29679,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   models); no golden value changed.
 - **Status:** decided (2026-11-17).
 
-## TC-1097 Photorecombination amplitudes: the conventions, checked on hydrogen (2026-12-19)
+## TC-1115 Photorecombination amplitudes: the conventions, checked on hydrogen (2026-12-19)
 
 - **Where:** `optmat.gas.photorecombination` (`CONVENTIONS`, `RecombinationTable`,
   `HydrogenicTable`, `PartialWaveTable`, `plane_wave`, `amplitudes`),

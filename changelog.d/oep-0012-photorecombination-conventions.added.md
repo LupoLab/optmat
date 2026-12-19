@@ -1,4 +1,4 @@
-Photorecombination amplitudes, conventions and hydrogen (OEP 12, phase 1; TC-1097):
+Photorecombination amplitudes, conventions and hydrogen (OEP 12, phase 1; TC-1115):
 `optmat.gas.photorecombination` fixes the normalisation, phase and time-dependence
 conventions of the amplitude with which a returning electron recombines, and supplies
 the analytic hydrogen-like table (`hydrogenic(charge)`, exact for H and He⁺), the

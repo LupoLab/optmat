@@ -1422,7 +1422,7 @@ before acceptance.
   - **`amplitudes("H")` and `amplitudes("He+")`** are refused with a pointer to
     `hydrogenic(charge)` rather than served: section 6 names no gas key for them.
   - **Charge 0** is accepted by `PartialWaveTable`, for the no-potential limit of V3.
-- **Decisions** (TC-1097):
+- **Decisions** (TC-1115):
   - linear interpolation of $R_{l'}$ and $\delta_{l'}$ in electron energy;
   - a gap of the phase where the modulus at a grid energy is at most $10^{-12}$ of its
     largest on the grid, or the phase changes by more than $\pi/2$ between neighbouring
@@ -1435,7 +1435,7 @@ before acceptance.
   - Q1 as resolved: no keyword for the boundary condition. Q2 as decided: `plane_wave`
     is the hydrogen-like form of C7 only. Q9: no ion other than hydrogen-like, and
     those only through `hydrogenic`.
-- **Register entries:** TC-1097.
+- **Register entries:** TC-1115.
 - **Verification:** `uv run poe check` (the full gate) on the branch's tree. The rows of
   section 8 owned by this phase:
   - **V2:** the hydrogen $1s$ amplitude assembled from the closed form against a
