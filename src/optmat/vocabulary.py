@@ -416,6 +416,12 @@ QUANTITIES: Final = MappingProxyType(
             "absorption",
             _POLARIZABILITY_UNITS,
         ),
+        "polarizability_real": Quantity(
+            "real part of the complex polarizability above threshold, beside "
+            "polarizability_imaginary; it may be negative, unlike polarizability",
+            "absorption",
+            _POLARIZABILITY_UNITS,
+        ),
         "oscillator_strength": Quantity(
             "absorption oscillator strength of the transition at the abscissa, or of "
             "the labelled transition",
