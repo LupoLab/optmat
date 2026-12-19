@@ -21,6 +21,7 @@ signatures (`tests/data/public_api.json`). What a propagation code needs:
 | The Raman response of a gas | `optmat.gas.raman_response.raman_response(gas, temperature)`: `response`, `spectrum`, `groups()`; its status alone, or None for none: `raman_response_status(gas)` |
 | Ionisation | `optmat.gas.ionisation_rates.ionisation_rate_model(gas, wavelength)`, and the molecules' `molecular_rate_model` |
 | Two-photon ionisation of a noble gas | `optmat.gas.two_photon.two_photon_ionisation_model(gas, polarization)`: `cross_section`, `available`, `region`, `rate`, `loss_coefficient`, `pair_cross_section`; NaN where unavailable, never an error on a grid ({doc}`two_photon`) |
+| Photorecombination amplitudes | `optmat.gas.photorecombination`: `hydrogenic(charge)` (H, He⁺), `plane_wave`, and `amplitudes(gas)`, which refuses every gas: none has a table yet. A table's `amplitude(omega, direction)`, `phase`, `cross_section`, `asymmetry_parameter`, `electrons`, `threshold`, `partial_waves`, `intervals`, `gaps` ({doc}`photorecombination`) |
 | Transport | `optmat.gas.transport.transport_model(gas)`: `viscosity`, `heat_capacity`, `molar_mass` |
 | Fused silica | `optmat.solid.bundle.silica_bundle()`, and the solids' `optmat.solid.models.registry` |
 
@@ -196,6 +197,27 @@ w = rate.instantaneous_rate(field)  # 1/s
 energy = rate.energy_per_event(field)  # J
 assert rate.energy_kind == "adiabatic"
 assert np.isclose(rate.energy_loss_rate(field), w * energy, rtol=1e-12)
+```
+
+## Photorecombination amplitudes
+
+A harmonic-generation model that takes the atom's continuum into account multiplies its
+dipole by the photorecombination amplitude $D_\mathrm{rec}(\omega)$
+({doc}`photorecombination`). `amplitude(omega)` is complex, in m$^{5/2}$, that of one
+electron returning along the polarisation axis; it multiplies the component
+$e^{-i\omega t}$ of the dipole, so the delay the atom adds is $+d\arg D/d\omega$, and a
+code whose spectrum uses $e^{-i\omega t}$ in its forward transform takes its complex
+conjugate. No gas has a table yet: `amplitudes(gas)` refuses each with the reason.
+The hydrogen-like table is exact and is the reference for a code's own conventions.
+
+```python
+from optmat.constants import HBAR
+from optmat.gas.photorecombination import hydrogenic, plane_wave
+
+hydrogen = hydrogenic()
+omega = 3 * hydrogen.threshold / HBAR  # rad/s
+ratio = hydrogen.amplitude(omega) / plane_wave(omega, hydrogen.threshold)
+assert np.isclose(np.angle(ratio), hydrogen.phase(omega) - np.pi / 2, rtol=0, atol=1e-12)
 ```
 
 ## Fused silica

@@ -33,6 +33,7 @@ PAGES = (
     "docs/ionisation_rates.md",
     "docs/user-guide/ionisation-theory.md",
     "docs/two_photon.md",
+    "docs/photorecombination.md",
     "docs/user-guide/two-photon-excitation.md",
     "docs/molecular_ionisation_rates.md",
     "docs/silica.md",
