@@ -2042,9 +2042,13 @@ def _clebsch_gordan(
     float
         The coefficient, in the Condon-Shortley convention; zero where it vanishes.
     """
-    if m1 + m2 != m or not abs(j1 - j2) <= j <= j1 + j2:
-        return 0.0
-    if abs(m1) > j1 or abs(m2) > j2 or abs(m) > j:
+    if (
+        m1 + m2 != m
+        or not abs(j1 - j2) <= j <= j1 + j2
+        or abs(m1) > j1
+        or abs(m2) > j2
+        or abs(m) > j
+    ):
         return 0.0
 
     def factorial(x: Fraction) -> int:
@@ -2130,7 +2134,7 @@ def p_hole_channels(hole: int) -> dict[tuple[int, str], float]:
     der Hart 2013):
 
     >>> {k: round(v, 4) for k, v in p_hole_channels(0).items()}
-    {(0, '1D'): 0.6667, (0, '1S'): 0.3333, (1, '3P'): 3.0, (1, '1D'): 1.0}
+    {(1, '3P'): 3.0, (1, '1D'): 1.0, (0, '1D'): 0.6667, (0, '1S'): 0.3333}
     """
     if hole not in {-1, 0, 1}:
         msg = f"a p hole is in m = -1, 0 or 1, not {hole!r}"

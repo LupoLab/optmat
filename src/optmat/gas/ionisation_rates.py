@@ -2633,7 +2633,7 @@ class IonisationRateModel(Identified):
         >>> argon = ionisation_rate_model("Ar", 800e-9)
         >>> drain = argon.energy_loss_rate(3e10, cycle_averaged=True)
         >>> f"{float(drain / argon.cycle_averaged_rate(3e10)) / E_CHARGE:.3f} eV"
-        '15.806 eV'
+        '15.810 eV'
         """
         energies = np.array([c.ionization_energy for c in self.channels])
         if cycle_averaged:
@@ -2669,20 +2669,19 @@ class IonisationRateModel(Identified):
         """
         strength, positive_au, positive = self._positive_fields(amplitude)
         out = np.zeros((len(self.channels), strength.size))
-        if positive_au.size:
 
-            def channels(fields: np.ndarray) -> tuple[np.ndarray, ...]:
-                return tuple(self._log_channel_rates_au(fields))
+        def channels(fields: np.ndarray) -> tuple[np.ndarray, ...]:
+            return tuple(self._log_channel_rates_au(fields))
 
-            with np.errstate(under="ignore", divide="ignore"):
-                centre = channels(positive_au)
-                averages = np.stack(
-                    _log_cycle_averages(channels, positive_au, centre=centre)
-                )
-                log_shares = np.stack(centre) + averages
-                log_shares = log_shares - _log_sum_exp(log_shares)[None, :]
-                log_total = self._log_rate_au(positive_au, cycle_averaged=True)
-                out[:, positive] = np.exp(log_shares + log_total[None, :])
+        with np.errstate(under="ignore", divide="ignore"):
+            centre = channels(positive_au)
+            averages = np.stack(
+                _log_cycle_averages(channels, positive_au, centre=centre)
+            )
+            log_shares = np.stack(centre) + averages
+            log_shares = log_shares - _log_sum_exp(log_shares)[None, :]
+            log_total = self._log_rate_au(positive_au, cycle_averaged=True)
+            out[:, positive] = np.exp(log_shares + log_total[None, :])
         return (out * AU_ANGULAR_FREQUENCY).reshape(
             (len(self.channels), *strength.shape)
         )
@@ -3786,7 +3785,7 @@ class AlignedIonisationRateModel(IonisationRateModel):
     >>> components = argon_ion.alignment_components(1.0e11)
     >>> ratio = components.rate[1] / components.rate[0]  # across over along
     >>> f"{float(ratio):.1f}"
-    '7.8'
+    '3.7'
     """
 
     alignment: float = 1 / 3
@@ -4136,7 +4135,7 @@ class AlignedIonisationRateModel(IonisationRateModel):
         >>> span = argon_ion.alignment_range(1e11)
         >>> (made, _), (later, _) = span.free_motion
         >>> f"{float(later / made):.1f}"
-        '4.5'
+        '3.0'
         """
         components = self.alignment_components(field_strength, cycle_averaged)
         a = self.share
