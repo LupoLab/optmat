@@ -29679,7 +29679,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   models); no golden value changed.
 - **Status:** decided (2026-11-17).
 
-## TC-1097 The registry entries euv/He, euv/Ne, euv/Ar, euv/Kr and euv/Xe (2026-12-19)
+## TC-1106 The registry entries euv/He, euv/Ne, euv/Ar, euv/Kr and euv/Xe (2026-12-19)
 
 - **Where:** `optmat.gas.models.euv` (`EUVModel`, `euv_entry`, `euv_entries`, `Gap`,
   `Support`, `SpectralStructure`), `optmat.gas.models.registry` (`spectral_structure`,
@@ -29704,7 +29704,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   The magnetic term is added where the configuration gives one (He, Ne, Ar).
 - **Status:** provisional (2026-12-19).
 
-## TC-1098 Helium's doubly excited resonances below 66 eV: six points out, resonance terms in (2026-12-19)
+## TC-1107 Helium's doubly excited resonances below 66 eV: six points out, resonance terms in (2026-12-19)
 
 - **Where:** `data/gas/euv/He.toml` (`exclude_rows`, `[[resonances]]`),
   `optmat.gas.euv` (`_continuum_part`, `_resonances`).
@@ -29729,7 +29729,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the uncertainty this carries (OEP 10's 10 %) belongs to phase 2.
 - **Status:** provisional (2026-12-19).
 
-## TC-1099 Helium's series continued to n = 3000 (2026-12-19)
+## TC-1108 Helium's series continued to n = 3000 (2026-12-19)
 
 - **Where:** `data/gas/euv/He.toml` (`[lines] rydberg_to_n`), `optmat.gas.euv`
   (`_rydberg_continuation`, `_lines`).
@@ -29746,12 +29746,12 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   illustrative uncertainty there.
 - **Doubt:** the continued series' density at the threshold (f n*^3 per hartree, 1.849)
   is 0.8 % above the measured continuum's first value before the constraint (1.835);
-  OEP 10 prints 0.04 %. Not reproduced: TC-1105.
+  OEP 10 prints 0.04 %. Not reproduced: TC-1114.
 - **Decision:** n = 3000; the change closes issue #62 (the real part's artificial
   rise at the threshold).
 - **Status:** provisional (2026-12-19).
 
-## TC-1100 The guard above a step and the distance eta at a knot (2026-12-19)
+## TC-1109 The guard above a step and the distance eta at a knot (2026-12-19)
 
 - **Where:** `data/gas/euv/<gas>.toml` (`[structure] guard_ev`, `knot_eta`),
   `optmat.gas.models.euv`, `optmat.gas.euv`
@@ -29771,7 +29771,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the guard belongs to the `series` gap, so `qualified` is false throughout it.
 - **Status:** provisional (2026-12-19).
 
-## TC-1101 Every continuum starts at its gas's curated first threshold; neon's absorption from 21.5645 eV (2026-12-19)
+## TC-1110 Every continuum starts at its gas's curated first threshold; neon's absorption from 21.5645 eV (2026-12-19)
 
 - **Where:** `data/gas/euv/<gas>.toml` (`[[thresholds]]`), `optmat.gas.euv`
   (`construction`, `_threshold`).
@@ -29792,7 +29792,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   continuum that starts more than 2 eV above it is refused (`DataError`).
 - **Status:** provisional (2026-12-19).
 
-## TC-1102 The EUV quadrature, segment by segment with the pole term in closed form (2026-12-19)
+## TC-1111 The EUV quadrature, segment by segment with the pole term in closed form (2026-12-19)
 
 - **Where:** `optmat.gas.euv` (`OscillatorDistribution`: `_segments`,
   `_continuum_real`, `_near_terms`, `_far_tail`, `sum_rule`, `density`,
@@ -29816,13 +29816,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   registry entries.
 - **Status:** provisional (2026-12-19).
 
-## TC-1103 Helium's averaged gaps: 59-66 eV and 71 eV to double ionisation (2026-12-19)
+## TC-1112 Helium's averaged gaps: 59-66 eV and 71 eV to double ionisation (2026-12-19)
 
 - **Where:** `data/gas/euv/He.toml` (`[[gaps]]`), `optmat.gas.models.euv`.
 - **Transcribed:** the bounds are measured energies of `samson_1994/measured` and a
   threshold computed from the curated ionisation energies.
 - **Checked:** 59 and 66 eV are the measured points kept on either side of the six
-  left out (TC-1098), around the first listed resonance (60.151 eV) and the N = 2
+  left out (TC-1107), around the first listed resonance (60.151 eV) and the N = 2
   threshold (65.40 eV). 71 eV is the measured point below the first listed member of
   the series below N = 3 (71.225 eV). Samson et al. state no resolution, so no margin
   is added beyond the measured points.
@@ -29835,7 +29835,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   conservative (wider) choice of OEP 10, Q5.
 - **Status:** provisional (2026-12-19).
 
-## TC-1104 The averaged gaps of neon, argon, krypton and xenon: sources and margins (2026-12-19)
+## TC-1113 The averaged gaps of neon, argon, krypton and xenon: sources and margins (2026-12-19)
 
 - **Where:** `data/gas/euv/{Ne,Ar,Kr,Xe}.toml` (`[[gaps]]`), `optmat.gas.models.euv`.
 - **Transcribed:** the bounds, each widened by the 1 eV resolution of Chan et al.'s
@@ -29871,9 +29871,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   missing; every gap `averaged` with a `mean` absorption.
 - **Status:** provisional (2026-12-19).
 
-## TC-1105 Figures of OEP 10, part I, reproduced and not (2026-12-19)
+## TC-1114 Figures of OEP 10, part I, reproduced and not (2026-12-19)
 
-- **Where:** `tests/test_euv_entries.py`, the work behind TC-1098 to TC-1104.
+- **Where:** `tests/test_euv_entries.py`, the work behind TC-1107 to TC-1113.
 - **Transcribed:** nothing.
 - **Checked:** reproduced from the repository's data: the corrections' sizes, the
   scales, S(0), the real-part changes of section 4.4 and section 10 (helium's at 24.60,

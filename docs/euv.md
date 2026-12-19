@@ -33,7 +33,7 @@ A distribution is configured in `data/gas/euv/<gas>.toml`: the limits of the ion
 lines and their Rydberg continuation, helium's resonance terms, the continuum sources,
 the constraint, and the structure of the registry entry (its gaps, the guard above a
 step and the distance at a knot). Every continuum starts at the gas's curated first
-threshold, with its first tabulated density carried down to it (TC-1101).
+threshold, with its first tabulated density carried down to it (TC-1110).
 
 The principal-value integral is taken segment by segment between the tabulated
 energies, on which the density is a power law: by an 8-point Gauss-Legendre rule, and
@@ -41,7 +41,7 @@ next to the frequency with the pole term $g(\omega)\ln|(b-\omega)/(a-\omega)|$ t
 out in closed form. The $E^{-3.5}$ tail beyond the last energy is integrated the same
 way to $10^4$ times it and in closed form beyond; the dipole sums are in closed form.
 $10^4$ frequencies take about 0.1 s, and the frequency derivative, analytic, about
-0.2 s (TC-1102).
+0.2 s (TC-1111).
 
 The continuum constraint uses a bounded local secant iteration for small adjustments
 within the measured uncertainty. If the sum does not respond to scaling, or a step
@@ -70,7 +70,7 @@ polarizability. Checks:
   (as Henke et al. state).
 
 The resonance terms come from a curated compilation that reproduces works not in the
-library: the primary measurements were not read (TC-1098; {doc}`wanted`).
+library: the primary measurements were not read (TC-1107; {doc}`wanted`).
 
 Between the first line (58.4 nm) and the threshold (50.4 nm) the Rydberg lines make the
 index singular; the model gives the real part between the lines but carries no line
@@ -124,7 +124,7 @@ Each distribution is also a registry model, `euv/<gas>` for He, Ne, Ar, Kr and X
 refractive polarizability, with the magnetic term where the configuration gives one
 (He, Ne, Ar); its index is Lorentz-Lorenz with the refractivity virial ratio set to zero,
 which is curated at optical wavelengths, and recorded so in its identity. Its status is
-`provisional`, "its uncertainty is not yet stated" (TC-1097); its kind is
+`provisional`, "its uncertainty is not yet stated" (TC-1106); its kind is
 `distribution`, a model constructed from a measured distribution.
 
 ```python
@@ -158,8 +158,8 @@ the scattering factors' and the lines', returned with a warning.
 
 **The averaged gaps.** Each is widened by the 1 eV resolution of Chan et al.'s tables
 and, where its bound is a printed energy rather than a threshold, rounded out to the
-next tabulated energy; where a source is missing the gap is the wider one (TC-1103,
-TC-1104):
+next tabulated energy; where a source is missing the gap is the wider one (TC-1112,
+TC-1113):
 
 | Gas | Gap (eV) | What it holds | Absorption |
 |---|---|---|---|
@@ -182,7 +182,7 @@ at every tabulated energy (a knot); every line is a pole. At a stored pole or st
 derivative are NaN, and `support().singular` is true. Next to one they are returned as
 computed, large and finite, and never inside a qualified interval: the step of each
 heavier gas lies in its `averaged` gap, and helium's is followed by a guard of 10 meV
-that belongs to the `series` gap (TC-1100). At a knot the value is finite and the
+that belongs to the `series` gap (TC-1109). At a knot the value is finite and the
 derivative of the real part diverges logarithmically: within a relative distance
 $\eta = 10^{-6}$ of a knot the derivative is the mean of the two sides at that distance.
 The guard and $\eta$ are data of the configuration.
@@ -209,18 +209,18 @@ change `euv_model`'s numbers for helium and neon, and no default (OEP 10, sectio
 - **Neon's onset.** The continuum started at Chan et al.'s first tabulated energy,
   21.6 eV, so the model absorbed nothing from the ionisation energy (21.5645 eV) to
   there. It now starts at the curated threshold; the scale moves from 1.054 to 1.052
-  and the absorption by about $-0.2$ % (TC-1101).
+  and the absorption by about $-0.2$ % (TC-1110).
 - **Helium's resonance region.** Six measured points inside the doubly excited
   resonances made a window some tens of meV wide into a dip 3.9 eV wide. They are left
   out, and the resonances' excess strengths added as resonance terms; the scale moves
   from 1.012 to 1.004, the absorption by $-0.8$ % outside the gap, and the real part by
-  up to $+0.07$ a.u. below it (TC-1098).
+  up to $+0.07$ a.u. below it (TC-1107).
 - **Helium's series.** It stopped at $n = 60$, 3.8 meV below the threshold, and the
   strength left out made the real part rise artificially towards the threshold
   ([#62](https://github.com/LupoLab/optmat/issues/62)): $+0.17$ a.u. 10 meV above it. It
   is now continued to $n = 3000$, which changes the real part by 0.33 a.u. at 10 meV
-  above the threshold and 0.04 a.u. at 0.1 eV (TC-1099).
+  above the threshold and 0.04 a.u. at 0.1 eV (TC-1108).
 
 The new quadrature moves the other gases' scales by less than $10^{-4}$ and their
 absorption by up to 0.06 % next to the tabulated energies, which the released fixed grid
-smoothed over; two printed digits above move with it (TC-1102).
+smoothed over; two printed digits above move with it (TC-1111).

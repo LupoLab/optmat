@@ -1782,7 +1782,7 @@ reference 22 is held there and was not read.
 - The manual: {doc}`../euv` (the registry entries, the classes, the gaps per gas, the
   singular points, the support mask, the structure record, the three corrections, the
   changed numbers), {doc}`../gas_models`, {doc}`../propagation` and {doc}`../wanted`.
-- Register: TC-1097 to TC-1105.
+- Register: TC-1106 to TC-1114.
 
 **Rows of section 8 and their tests** (all in `tests/test_euv_entries.py`): the entry
 against `euv_model` (`test_the_entry_is_the_released_construction_in_its_intervals`,
@@ -1816,7 +1816,7 @@ points, analytic (`test_a_step_gives_a_logarithm_and_its_derivative_a_pole`,
    18.5049), its $S(-4)$ 27.933 to 27.934, and xenon's scale 1.0005 to 1.0004 (1.00047
    to 1.00044). The released fixed grid smoothed the density over about $10^{-3}$ of the
    energy at each tabulated point; the new quadrature integrates the interpolant
-   exactly, which moves the absorption by up to 0.06 % next to those points (TC-1102).
+   exactly, which moves the absorption by up to 0.06 % next to those points (TC-1111).
 2. The quadrature row compares with QUADPACK on the same density (the returned
    imaginary part times $2\omega/\pi$), converged to $10^{-12}$ per segment, rather
    than by halving a grid: the new rule has no grid to halve.
@@ -1830,19 +1830,19 @@ points, analytic (`test_a_step_gives_a_logarithm_and_its_derivative_a_pole`,
    section 4.4).
 
 **Decisions, with their register entries.** Status `provisional` and kind
-`distribution` (Q1, TC-1097); NaN in both parts in `lines` and `series` gaps (Q2);
-helium's resonance terms from the compilation (Q17, TC-1098); helium's series to
-$n = 3000$ (TC-1099); the guard (10 meV for helium, zero elsewhere since every other
+`distribution` (Q1, TC-1106); NaN in both parts in `lines` and `series` gaps (Q2);
+helium's resonance terms from the compilation (Q17, TC-1107); helium's series to
+$n = 3000$ (TC-1108); the guard (10 meV for helium, zero elsewhere since every other
 step lies in an `averaged` gap) and $\eta = 10^{-6}$ as configuration data (Q18,
-TC-1100); every continuum from the curated first threshold (TC-1101); the quadrature
-(TC-1102); the margins of the `averaged` gaps (Q5): helium's 59-66 eV and 71 eV to
-double ionisation (TC-1103), the other gases' widened by the 1 eV resolution of Chan et
+TC-1109); every continuum from the curated first threshold (TC-1110); the quadrature
+(TC-1111); the margins of the `averaged` gaps (Q5): helium's 59-66 eV and 71 eV to
+double ionisation (TC-1112), the other gases' widened by the 1 eV resolution of Chan et
 al.'s tables and rounded out to tabulated energies, wider where a source is missing
-(TC-1104). A wide segment of a distribution is split before the rule is applied, and
+(TC-1113). A wide segment of a distribution is split before the rule is applied, and
 the derivative leaves out the end terms shared by two near segments, so that nothing
 large cancels next to a knot.
 
-**Figures of Part I reproduced, and not** (TC-1105). Reproduced from the repository's
+**Figures of Part I reproduced, and not** (TC-1114). Reproduced from the repository's
 data: the corrections' sizes (helium's scale 1.0058 and 1.0041 for the first two steps,
 $S(0)$ 1.995; neon's 1.0543 to 1.0525 and $-0.17$ % in the absorption), helium's
 real-part changes at 24.60 and 27-100 eV, the released real part 10, 1 and 0.1 meV

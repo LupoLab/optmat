@@ -17,20 +17,20 @@ it is curated, with its register entry
   - G. I. Chashchina and E. Ya. Shreider, Opt. Spectrosc. 27, 79 (1969), krypton and
     xenon;
   - R. Abjean, A. Mehu and A. Johannin-Gilles, C. R. Acad. Sci. B 271 (1970).
-- **Helium's doubly excited resonances** (OEP 10, section 5; TC-1098, TC-1103): the
+- **Helium's doubly excited resonances** (OEP 10, section 5; TC-1107, TC-1112): the
   primary measurements behind the curated compilation of their excess oscillator
   strengths, with the widths and profile indices of the resonances, for the series
   below the $N = 2$ threshold of He$^+$ (added to the model from the compilation) and
   for the series below $N = 3$ and the higher thresholds, which no curated record lists
   and whose gap therefore runs to double ionisation.
-- **The inner-shell thresholds of argon, krypton and xenon** (TC-1104): argon's 2p and
+- **The inner-shell thresholds of argon, krypton and xenon** (TC-1113): argon's 2p and
   2s, krypton's 3p and 3s and xenon's 4p and 4s ionisation energies, with an
   uncertainty. Without them the gaps around argon's and krypton's edges are wide and
   xenon's 4p and 4s edges have none.
-- **Neon's autoionising resonances up to the Ne$^{2+}$ threshold** (TC-1104):
+- **Neon's autoionising resonances up to the Ne$^{2+}$ threshold** (TC-1113):
   photoabsorption spectra above 53 eV, for where neon's
   averaged gap around 2s ends.
-- **The resolution of Samson et al.'s helium cross section** (TC-1103): not stated in
+- **The resolution of Samson et al.'s helium cross section** (TC-1112): not stated in
   the paper; it would set a margin on helium's gaps.
 - **The electronic absorption onsets and two-photon states of the polyatomic gases**
   (TC-865): CO2's weak absorption below its first band near 147.5 nm, SF6's onset (only

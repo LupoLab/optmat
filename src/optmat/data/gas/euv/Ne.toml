@@ -40,11 +40,11 @@ region_max_ev = 250.5
 # lines and series gaps follow from the lines and the first threshold; the averaged
 # gaps are listed here, each widened by the 1 eV resolution of the tabulation and,
 # where its bound comes from a printed energy rather than a threshold, rounded out to
-# the next tabulated energy (TC-1104). A bound is a threshold's label or an energy in
+# the next tabulated energy (TC-1113). A bound is a threshold's label or an energy in
 # eV, with an optional offset in eV.
 [structure]
 # The relative distance from a knot within which the frequency derivative is the mean
-# of the two sides (OEP 10, Q18; TC-1100).
+# of the two sides (OEP 10, Q18; TC-1109).
 knot_eta = 1e-6
 
 [[gaps]]
