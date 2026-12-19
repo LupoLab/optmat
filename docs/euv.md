@@ -183,10 +183,18 @@ at every tabulated energy (a knot); every line is a pole. At a stored pole or st
 (a wavelength equal to it bit for bit) the complex value, the real part and the
 derivative are NaN, and `support().singular` is true. Next to one they are returned as
 computed, large and finite, and never inside a qualified interval: the step of each
-heavier gas lies in its `averaged` gap, and helium's is followed by a guard of 0.5 meV
-that belongs to the `series` gap (TC-1109). The guard is the distance from the step
-at which continuing the series ten times further moves the real part by less than 1 %
-of its stated uncertainty: 0.23 meV, rounded up (TC-1177). At a knot the value is finite and the
+heavier gas lies in its `averaged` gap, and helium's is followed by a guard of 10 meV
+that belongs to the `series` gap (TC-1109). The guard is meant to be the distance from
+the step at which continuing the series ten times further moves the real part by less
+than 1 % of its stated uncertainty. Recomputed from the uncertainty below it would be
+0.23 meV, but that uncertainty is dominated next to the threshold by the 10 % scale on
+the continued series, which reintroduces the step at the threshold; without that
+component the criterion is met only from about 2 meV. The guard is kept at 10 meV
+until the scale is tied to the continuum's error at the threshold (TC-1177). A
+`bound` point is a resonance that is not in the model but is counted in its
+uncertainty as a bound (helium's second complex, at 71.2-72.5 eV, inside its
+`averaged` gap): the values there are finite, `support().singular` is false, and the
+uncertainty of the real part has a pole. At a knot the value is finite and the
 derivative of the real part diverges logarithmically: within a relative distance
 $\eta = 10^{-6}$ of a knot the derivative is the mean of the two sides at that distance.
 The guard and $\eta$ are data of the configuration.
@@ -249,14 +257,22 @@ by any NIST source in hand and take the next wider grade's (TC-1170). Chan et al
 lines share their continuum's normalisation (to Samson and Yin at 21.218 eV for argon
 and krypton, 16.848 eV for xenon), so each line carries the continuum's relative error
 there as well as its printed uncertainty, which may count the normalisation twice
-(TC-1174).
+(TC-1174). The pseudo-line, which stands for the unlisted members, takes the whole
+printed uncertainty of the discrete total as an independent input (about a third of
+its strength), although the total shares the lines' normalisation and the pseudo-line
+is the total less the listed lines. The stated uncertainty next to the lines is
+therefore conservative: for argon at 17.5 eV it is 0.86 a.u. in the real part, against
+0.66 with the pseudo-line at 5 %, and for neon at 22.66 eV 0.34 against 0.14; krypton
+changes by about 1 % and xenon not at all.
 
 **Where it is given.** In a qualified interval both parts. In a `lines` gap the real
 part, with the line positions counted; the imaginary part is NaN. In a `series` gap
 both are NaN. At a stored pole or step both are infinite; next to one they are finite
-and large. The fill makes the real part's uncertainty diverge logarithmically at the
-first measured energy, which lies in each heavier gas's `averaged` gap; there it is
-infinite. In an `averaged` gap the uncertainty is that of the band mean or the
+and large. At a stored `bound` point the real part's uncertainty is infinite and the
+imaginary part's finite. The fill makes the real part's uncertainty diverge
+logarithmically at the first measured energy, a knot that lies in each heavier gas's
+`averaged` gap; there it is infinite, although the structure record lists the point
+as a knot. In an `averaged` gap the uncertainty is that of the band mean or the
 background the gap supplies, not of the atom's response.
 
 **Per interval.** The correlation length $\ell$ is 1 by default (Q3), the scale on which
@@ -285,9 +301,9 @@ next to helium's guard and the edges of the averaged gaps.
 <!-- euv-uncertainty-intervals-He:start -->
 | Interval (eV) | $\ell$ | Largest $u(\operatorname{Re}\alpha)$ (a.u.) at (eV) | Largest $u(\operatorname{Im}\alpha)/\operatorname{Im}\alpha$ at (eV) | Leading shares of $u^2(\operatorname{Re}\alpha)$ there |
 |---|---|---|---|---|
-| 24.59-59 | 0.3 | 0.572 at 24.59 | 1.73 % at 59 | continued scale 94 %, continuum 5 %, offset 1 % |
-| 24.59-59 | 1 | 0.573 at 24.59 | 1.37 % at 59 | continued scale 97 %, continuum 3 %, offset 0 % |
-| 24.59-59 | 3 | 0.573 at 24.59 | 0.969 % at 59 | continued scale 98 %, continuum 2 %, offset 0 % |
+| 24.6-59 | 0.3 | 0.273 at 24.6 | 1.73 % at 59 | continued scale 94 %, continuum 5 %, offset 1 % |
+| 24.6-59 | 1 | 0.273 at 24.6 | 1.37 % at 59 | continued scale 96 %, continuum 3 %, offset 0 % |
+| 24.6-59 | 3 | 0.272 at 24.6 | 0.969 % at 59 | continued scale 97 %, continuum 2 %, offset 0 % |
 | 66-71 | 0.3 | 0.00264 at 66 | 1.89 % at 66 | continuum 81 %, resonance scale 13 %, tail 3 % |
 | 66-71 | 1 | 0.00206 at 71 | 1.56 % at 71 | continuum 49 %, bound sakamoto_2010/excess_He 37 %, tail 5 % |
 | 66-71 | 3 | 0.0017 at 71 | 1.13 % at 71 | bound sakamoto_2010/excess_He 54 %, continuum 26 %, tail 7 % |

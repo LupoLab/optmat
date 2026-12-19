@@ -296,8 +296,15 @@ def test_helium_series_reaches_the_threshold(variant):
         here = m.polarizability(wavelength) / AU_POLARIZABILITY
         there = further.polarizability(wavelength) / AU_POLARIZABILITY
     # A series continued ten times further moves the real part by less than 1 % of
-    # its stated uncertainty at each (OEP 10, section 8).
-    stated = m.polarizability_uncertainty(wavelength).real / AU_POLARIZABILITY
+    # its stated uncertainty at each (OEP 10, section 8), the scale of the continued
+    # series left out of it: that component reintroduces the step at the threshold
+    # and makes the stated uncertainty diverge there, so it would test the criterion
+    # against an artefact of the error model (TC-1177).
+    u = m.polarizability_uncertainty(wavelength)
+    stated = (
+        np.sqrt(u.real**2 - np.real(u.components["continued scale"]) ** 2)
+        / AU_POLARIZABILITY
+    )
     assert np.all(np.abs(here - there) < 0.01 * stated)
     continued = [x for x in m.structure.lines if x.kind == "continued"]
     assert len(continued) == 2990
@@ -757,7 +764,8 @@ def test_every_stored_point_and_its_neighbours(gas):
     at = m.support(stored)
     alpha = m.complex_polarizability(stored, warn=False)
     derivative = m.dpolarizability_domega(stored, warn=False)
-    singular = kinds != "knot"
+    # A bound point (a resonance counted only in the uncertainty) has finite values.
+    singular = (kinds == "pole") | (kinds == "step")
     assert np.all(at.singular == singular)
     assert not np.any(at.qualified[singular])
     assert np.all(np.isnan(alpha[singular])) and np.all(np.isnan(derivative[singular]))
@@ -888,7 +896,7 @@ def test_a_bad_configuration_is_refused(variant):
         )
     with pytest.raises(DataError, match="without a guard"):
         entries._structure(
-            variant("He", lambda t: t.replace("guard_ev = 0.0005", "guard_ev = 0.0"))
+            variant("He", lambda t: t.replace("guard_ev = 0.010", "guard_ev = 0.0"))
         )
     with pytest.raises(DataError, match="only averaged"):
         entries._structure(

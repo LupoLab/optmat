@@ -1908,15 +1908,16 @@ neon, krypton and xenon; all five are delivered.
   response of the polarizability and of the dipole sums to relative changes of the
   table, with the pole term taken out next to the frequency), `nist_line_accuracy`,
   and `Line.energy_sigma_ev` and `Line.grade`, which reach the structure record's
-  `SpectralLine.energy_sigma_ev`.
-- `data/gas/euv/<gas>.toml`: the `[uncertainty]` tables; helium's guard 0.5 meV; the
-  status reasons.
+  `SpectralLine.energy_sigma_ev`. The structure record gains the singular kind `bound`
+  (helium's six resonances counted only in the uncertainty).
+- `data/gas/euv/<gas>.toml`: the `[uncertainty]` tables and the status reasons;
+  helium's guard stays at 10 meV.
 - Liu's real parts as `liu_1997/alpha_real`, the new quantity `polarizability_real`
   (Q12), written by `tools/extract/liu_1997.py`.
 - `tools/euv_uncertainty_tables.py`: the per-interval tables, for $\ell$ = 0.3, 1 and
   3, and the coverage tables of {doc}`../euv`, by the `--update-docs` pattern.
-- Tests: `tests/test_euv_uncertainty.py` (44 tests); `tests/test_euv_entries.py`
-  follows the guard and the status reason; the golden file's EUV digests (values
+- Tests: `tests/test_euv_uncertainty.py` (45 tests); `tests/test_euv_entries.py`
+  follows the status reason and the `bound` kind; the golden file's EUV digests (values
   unchanged) and the surface snapshot are re-recorded.
 - The manual: {doc}`../euv` (*The uncertainty*), {doc}`../propagation`,
   {doc}`../wanted`, {doc}`../the-data/quantities`.
@@ -1925,8 +1926,11 @@ neon, krypton and xenon; all five are delivered.
 
 **Rows of section 8 and their tests** (in `tests/test_euv_uncertainty.py` unless
 named). The sensitivities: `test_each_sensitivity_against_rebuilt_distributions`
-(each $a_j$, $g_j$ and, for helium, whose every ingredient is rebuilt, $K$ and the sum
-of squared components against $a^{\mathsf T}\Sigma a - (a^{\mathsf T}\Sigma g)^2/V$),
+(each $a_j$ and $g_j$, and $K$ and the sum of squared components against
+$a^{\mathsf T}\Sigma a - (a^{\mathsf T}\Sigma g)^2/V$, for helium and argon; argon's fill
+column is the module's, checked against its closed form),
+`test_the_modes_reproduce_the_stated_covariance` (the parametrisation itself: the
+nodes, their stated accuracy and the covariance written out independently),
 `test_the_continuum_response_is_the_derivative_of_a_rebuilt_distribution`,
 `test_the_fill_against_its_closed_form`. The linearisation:
 `test_the_linearisation_against_an_ensemble` (1000 draws, helium and argon). The
@@ -1939,7 +1943,13 @@ components: no test, see deviation 1. The correlation length:
 `test_the_coverage_as_the_page_states_it`. The singular points' uncertainty column:
 `test_the_uncertainty_at_every_stored_point_and_next_to_it`; the grid that hits a knot:
 `test_a_qualified_knot_on_a_fourier_grid_has_a_finite_uncertainty`. Helium's series at
-1 % of the stated uncertainty: `tests/test_euv_entries.py::test_helium_series_reaches_the_threshold`.
+1 % of the stated uncertainty: `tests/test_euv_entries.py::test_helium_series_reaches_the_threshold`,
+against the stated uncertainty less the continued series' component (TC-1177).
+Two tests are snapshots of the tool's own output, not independent checks:
+`test_the_page_holds_the_tool_output` (the page holds what the tool writes) and, for the
+z-values, `test_the_coverage_as_the_page_states_it` (it checks the page's statements
+against the same computation); the independent checks of the numbers are the
+sensitivity, ensemble and closed-form tests.
 
 **Deviations, and why.**
 1. The sensitivities are evaluated directly, not interpolated: $10^4$ frequencies take
@@ -1953,17 +1963,33 @@ components: no test, see deviation 1. The correlation length:
    rather than random draws; it rebuilds and constrains the model at each position,
    and the quadrature is compared through the single-factor gain the constraint
    applies (the estimator uses the least-variance gain).
-4. The fill is a constant density on [threshold, first measured energy]. Its real part
-   diverges logarithmically at the first measured energy, so the uncertainty is
-   infinite exactly there; that energy lies in each heavier gas's `averaged` gap.
+4. Section 4.4 promises a finite uncertainty at a knot. At the first measured energy
+   of argon (16.0 eV), krypton (14.7), xenon (13.5) and neon (21.6 eV), a knot of the
+   structure record, the real part's uncertainty is infinite: the fill is a constant
+   density on [threshold, first measured energy] that stops there, and its contribution
+   diverges logarithmically. The point lies in each gas's `averaged` gap.
+5. Helium's six resonances of the second complex (71.225-72.549 eV), counted as a bound,
+   make the real part's uncertainty infinite at their energies although the values are
+   smooth there. They are added to the structure record as singular points of the new
+   kind `bound` (values finite, `support().singular` false), so that a grid can be
+   checked against them as section 4.4 says it can; this follows section 4.4 more
+   directly than smoothing the uncertainty inside the gap. The bound enters as a
+   symmetric input (1/sqrt(3) of the whole) although it is one-sided.
+6. Helium's guard is not changed: recomputed from the stated uncertainty it would be
+   0.23 meV, but that rests on an artefact of the error model (TC-1177).
 
 **Decisions, with their register entries.** The grades read as standard uncertainties,
 the plus grades at the next wider grade's limit (TC-1170); the inputs per gas (TC-1171
-helium; TC-1172 argon, krypton and xenon, with the shared normalisation confirmed in
-Chan et al.; TC-1173 neon, 5 % a labelled choice, Q16); the estimator's decisions
+helium; TC-1172 argon, krypton and xenon, the lines normalised separately to the same
+absolute data at the same energies as the continuum; TC-1173 neon, 5 % a labelled choice, Q16); the estimator's decisions
 (TC-1174); $\ell = 1$ with 0.3 and 3 printed (Q3); the fill uniform from nothing to
 twice the present fill (Q4); a real-part quantity (Q12, TC-1175); the released central
-value kept and the offset counted (Q14); helium's guard 0.5 meV (TC-1177). Every entry
+value kept and the offset counted (Q14); helium's guard kept at 10 meV (TC-1177).
+The discrete total's printed uncertainty goes whole to the pseudo-line, as section
+4.3 prescribes; this is conservative next to the lines (argon's u(Re) at 17.5 eV 0.86
+a.u. against 0.66 with the pseudo-line at 5 %, u(Im)/Im at 20 eV 2.20 % against
+1.89 %; neon 0.34 against 0.14 a.u. at 22.66 eV; krypton about 1 %, xenon nothing;
+TC-1174). Every entry
 stays `provisional` (TC-1176).
 
 **Coverage** (TC-1176). Helium against Liu's complex polarizability, with the model's
@@ -1975,28 +2001,32 @@ $-0.13$ and $+0.15$. The illustration of section 4.3 is reproduced: helium 0.44 
 0.94 % and 1.8 % in the absorption at 30, 50 and 100 eV, 0.021 a.u. in the real part
 at 25.3 eV; argon 2.2 %, 4.5 % and 5.0 %.
 
-**Verification.** `uv run poe check` (2026-12-19): lint, format, types, docstrings,
-spelling, licences and the changelog pass; 22,038 tests pass with one skipped, 100 %
-statement and branch coverage. Three failed and were fixed: the front pages' counts
-of curated values (one new dataset) and a doctest bound; those tests and the manual's
-build were then run alone and pass. The library lane (`poe test-library`, the extracted
-data changed) passes, 512 tests.
+**Verification.** `uv run poe check` (2026-12-19), before the review's changes: lint,
+format, types, docstrings, spelling, licences and the changelog pass; 22,038 tests
+pass with one skipped, 100 % statement and branch coverage. Three failed and were
+fixed: the front pages' counts of curated values (one new dataset) and a doctest
+bound; those tests and the manual's build were then run alone and pass. The library
+lane (`poe test-library`, the extracted data changed) passes, 512 tests. After the
+review's changes (the guard, the `bound` points, the tests) only the cheap steps and
+the two EUV test files were run, single-process; the full gate is to be rerun.
 
 **Sources checked, and not.** Read in the library: Wiese & Fuhr (2009), the grades'
-definitions (verified quote); Chan et al.'s argon, krypton and xenon paper, the
-normalisation energies and the 5 % (verified quote); Liu's Table II, checked against its
+definitions (verified quote); Chan et al.'s argon, krypton and xenon paper: the
+continuum's ~5 % (journal p. 151), the lines' separate normalisation at the same
+energies (p. 160, verified quote) and their estimated uncertainties (p. 161); Liu's Table II, checked against its
 image; `savukov_2018`'s captions for C+ and D+ (a secondary source). Not in hand: NIST's
 definitions of the plus grades; Samson and Yin's normalisation accuracy; a measured
 mean of the autoionising region ({doc}`../wanted`).
 
 **Limitations.** Neon's uncertainty rests on a choice (5 %) and on the plus grades.
 Chan et al.'s printed line uncertainties may already contain the normalisation, which
-is then counted twice. Only helium has a validator of the complex polarizability, and
+is then counted twice, and the discrete total's uncertainty is given whole to the
+pseudo-line. Only helium has a validator of the complex polarizability, and
 it lies outside twice the uncertainty in two places.
 
 **Phase 1's open questions.**
-1. Helium's guard: answered by its recomputation. At 0.5 meV the guard is a tenth of
-   a percent of the first interval, so it stays in the `series` gap (NaN both parts).
+1. Helium's guard: it stays in the `series` gap (NaN both parts) and at 10 meV; its
+   recomputation is open question 2 below.
 2. Neon's 2s gap: carried forward; no spectra above 53 eV are in hand.
 3. Xenon's 4p and 4s edges: carried forward; no source.
 4. The continued series' density at helium's threshold: carried forward, not
@@ -2005,17 +2035,26 @@ it lies outside twice the uncertainty in two places.
 **Open questions.**
 1. NIST's plus grades: should B+, C+ and D+ keep the next wider grade's limit, or take
    the secondary source's 18 % and 40 % for C+ and D+ (TC-1170)?
-2. Should the normalisation be removed from Chan et al.'s line uncertainties, if their
-   printed values contain it (TC-1172, TC-1174)?
-3. Helium's coverage fails at two of Liu's sixteen points. Should Liu's own accuracy be
+2. Should the scale on helium's continued series be tied to the continuum's error at
+   the threshold, so that it does not reintroduce the step, and the guard then be
+   recomputed (TC-1177)? Recomputed today it would be 0.23 meV; without the scale's
+   component, about 2 meV.
+3. Should the pseudo-line take only an independent remainder of the discrete total's
+   uncertainty, the total's 5 % being the normalisation shared with the listed lines,
+   and should the normalisation then be removed from the printed line uncertainties if
+   they contain it (TC-1172, TC-1174)? It would lower argon's u(Re) next to the lines
+   by about a quarter and neon's by more than half.
+4. Should the fill ramp to zero at the first measured energy, so that the uncertainty
+   is finite at that knot as section 4.4 promises?
+5. Helium's coverage fails at two of Liu's sixteen points. Should Liu's own accuracy be
    established from the paper (its basis convergence) before helium's reason is
    revisited?
-4. The status is per entry, while the validators cover only some intervals. Should a
+6. The status is per entry, while the validators cover only some intervals. Should a
    status per interval be considered?
 
 **Handoff.** The entries remain `provisional`, so no default changes. Lifting a status
 needs an independent validator in each qualified interval, or a status per interval
-(open question 4). solprop takes the components and the offset as they are returned.
+(open question 6). solprop takes the components and the offset as they are returned.
 
 ## Part III — History
 

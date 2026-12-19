@@ -79,9 +79,11 @@ region_max_ev = 120.5
 [structure]
 # The guard above the onset step: the distance at which the step's remaining artefact
 # (the series continued to n = 3000 against one continued ten times further) is below
-# 1 % of the stated uncertainty of the real part (section 4.4, Q18; TC-1109). With the
-# uncertainty of section 4.3 that is 0.23 meV, rounded up to 0.5 meV (TC-1177).
-guard_ev = 0.0005
+# 1 % of the stated uncertainty of the real part (section 4.4, Q18; TC-1109). Kept at
+# OEP 10's 10 meV: the recomputation from the stated uncertainty (0.23 meV) rests on
+# the scale of the continued series, which reintroduces the step at the threshold;
+# without it the criterion is met only from about 2 meV (TC-1177).
+guard_ev = 0.010
 # The relative distance from a knot within which the frequency derivative is the mean
 # of the two sides (OEP 10, Q18; TC-1109).
 knot_eta = 1e-6

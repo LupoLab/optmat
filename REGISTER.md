@@ -30081,7 +30081,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   guard is recomputed from it.
 - **Decision:** both are data of the configuration, not constants of the code (Q18);
   the guard belongs to the `series` gap, so `qualified` is false throughout it.
-- **Note (2026-12-19):** recomputed from the stated uncertainty: 0.5 meV (TC-1177).
+- **Note (2026-12-19):** recomputed from the stated uncertainty in phase 2 and kept at
+  10 meV: the recomputation rests on an artefact of the error model (TC-1177).
 - **Status:** provisional (2026-12-19).
 
 ## TC-1110 Every continuum starts at its gas's curated first threshold; neon's absorption from 21.5645 eV (2026-12-19)
@@ -30254,12 +30255,18 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Where:** `data/gas/euv/{Ar,Kr,Xe}.toml` (`[uncertainty]`),
   `optmat.gas.models.euv_uncertainty`.
 - **Transcribed:** Chan et al.'s continuum, "estimated to be ~5 %" (`chan_1992`, p. 151,
-  level not stated: one standard deviation); their printed uncertainty of each line
-  strength and of the discrete total; their line energies, printed to 1 meV, read as
-  a standard uncertainty of 1 meV in each position. The normalisation is confirmed in
-  the same paragraph: the relative spectra were normalised at 21.218 eV for argon and
-  krypton and at 16.848 eV for xenon, so every line and the discrete total carry the
-  continuum's relative error at that energy. The static polarizabilities' stated
+  level not stated: one standard deviation); that sentence is about the low-resolution
+  continuum. Their printed uncertainty of each line strength and of the discrete total
+  (journal p. 161, the text before Tables IV-IX: about 5 % for resolved
+  transitions, up to 10 % for unresolved peaks); their line energies, printed to
+  1 meV, read as a standard uncertainty of 1 meV in each position. The lines are
+  normalised separately from the continuum: the high-resolution spectra "normalized in
+  the smooth continuum regions at 21.218 eV for argon and krypton, and at 16.848 eV for
+  xenon using the absolute data determined by Samson and Yin" (journal p. 160, checked
+  in the group library), the same energies and the same absolute data as the
+  low-resolution continuum. So every line and the discrete total are taken to carry
+  the continuum's relative error at that energy. The paper does not say whether the
+  printed line uncertainties include the normalisation. The static polarizabilities' stated
   uncertainties (`lesiuk_2023/cauchy_Ar`, `kumar_2010/huot_bose_1991_Kr` and `_Xe`).
 - **Choices:** the autoionising region between the two limits of the ion is filled at
   the first tabulated density (TC-99); no measured mean is curated, so the fill is
@@ -30269,7 +30276,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   that reproduces 1024 nodes within 1 % from 1 meV above each threshold (32 nodes miss
   by 3 %). The tail as for helium: 20 % (Ar), 5.7 % (Kr), 5.8 % (Xe).
 - **Doubt:** Chan et al.'s printed line uncertainties may already contain the
-  normalisation, which is then counted twice (TC-1174).
+  normalisation, which is then counted twice; and the discrete total's printed
+  uncertainty goes whole to the pseudo-line (TC-1174).
 - **Status:** decided (2026-12-19).
 
 ## TC-1173 Neon's uncertainty inputs (2026-12-19)
@@ -30310,8 +30318,28 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   against an ensemble of 1000 draws (within its sampling error), the position against
   an ensemble that rebuilds and constrains the model, and the closed-form moments of
   1/(x^2 - w^2) (`tests/test_euv_uncertainty.py`).
+  The eigenmodes against the stated covariance, written out independently.
+- **Also:** (8) a stored `bound` singular point (kind added to the structure record)
+  at each pole of a bound, helium's six resonances at 71.225-72.549 eV inside its
+  `averaged` gap: the uncertainty of the real part has a pole there, the values are
+  finite and `support().singular` is false; the record lists them so that a grid can
+  be checked against them as against the other singular points (section 4.4). The
+  bound enters as a symmetric input of standard uncertainty 1/sqrt(3) of the whole,
+  although it is one-sided (from nothing to the whole). (9) The first measured energy
+  of argon, krypton, xenon and neon is a knot in the structure record, where section
+  4.4 promises a finite uncertainty; the fill, a constant density that stops there,
+  makes the real part's uncertainty infinite at it: a deviation, recorded.
 - **Doubt:** (4) may count the normalisation twice if Chan et al.'s line
-  uncertainties contain it; the conservative reading is kept.
+  uncertainties contain it; the conservative reading is kept. (3) gives the discrete
+  total's whole printed uncertainty to the pseudo-line as an independent input (Ar
+  0.1357 +- 0.043, 32 %; Kr 33 %; Xe 37 %; Ne 33 %), although for argon, krypton and
+  xenon the total shares the 5 % normalisation the listed lines carry and, with the
+  total fixed, the pseudo-line is the total less the listed lines, an anticorrelation
+  the parametrisation leaves out. Checked: argon's u(Re) at 17.5 eV is 0.859 a.u.
+  against 0.657 with the pseudo-line at 5 % (+31 %), and u(Im)/Im at 20 eV 2.20 %
+  against 1.89 %; krypton at 15.7 eV 2.620 against 2.587; xenon at 14.5 eV 3.893
+  against 3.886; neon at 22.66 eV 0.340 against 0.143, the discrete total 57 % of
+  u^2(Re) there. Conservative, and what section 4.3 prescribes; not changed.
 - **Status:** decided (2026-12-19).
 
 ## TC-1175 Liu's real parts above threshold curated as polarizability_real (2026-12-19)
@@ -30334,8 +30362,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   model's uncertainty alone, as Liu states none: at ell = 1 two of the sixteen values
   lie outside twice it, the real part at 55 eV (z = +2.7) and the imaginary part at
   45 eV (-2.2); the real part at 58 eV is at +1.95. The agreement worsens with ell
-  (z = +3.8 at 55 eV for ell = 3). A reduced-mass difference of Liu's frequency axis
-  (TC-16) would move the real part by about 1e-4 a.u. The dipole sums S(-4) and S(-6)
+  (z = +3.8 at 55 eV for ell = 3). Liu's values are for an infinite nuclear mass
+  (TC-16): the reduced-mass scaling of the frequency axis would move the real part by
+  about 1e-4 a.u. at 55 eV, and the scaling of the polarizability itself, a factor of
+  about (1 + 3 m/M), by a further -1.9e-4 a.u.; together at most 0.1 standard
+  uncertainty, so the conclusion stands. The dipole sums S(-4) and S(-6)
   against the ab initio values: helium +0.73 and +0.50, neon -0.58 and -1.83, argon
   -0.13 and +0.15.
 - **Decision:** every entry stays `provisional` (OEP 10, section 8: an interval whose
@@ -30345,14 +30376,22 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   while the validators cover only some intervals.
 - **Status:** open (2026-12-19).
 
-## TC-1177 Helium's guard recomputed from the stated uncertainty: 0.5 meV (2026-12-19)
+## TC-1177 Helium's guard: the recomputation from the stated uncertainty, and why 10 meV is kept (2026-12-19)
 
 - **Where:** `data/gas/euv/He.toml` (`[structure] guard_ev`).
 - **Checked:** the real part of the series continued to n = 3000 against one continued
   to n = 30000, against 1 % of the stated uncertainty of the real part: the ratio is
-  3.7 % at 0.05 meV above the threshold, 1.1 % at 0.2 meV, 0.53 % at 0.5 meV, 0.06 %
-  at 10 meV; the 1 % criterion is met from 0.23 meV.
-- **Decision:** the guard is 0.5 meV (rounded up), replacing the illustrative 10 meV
-  (TC-1109). The first qualified interval of helium starts 0.5 meV above the
-  threshold; the entry's values are unchanged, its structure record and digest change.
-- **Status:** decided (2026-12-19).
+  1.0 % at 0.23 meV above the threshold, 0.53 % at 0.5 meV, 0.06 % at 10 meV, so the
+  criterion is met from 0.23 meV. But next to the threshold the stated uncertainty is
+  dominated by the 10 % scale on the continued series (97 % of u^2(Re) at 24.59 eV),
+  applied with the continuum unchanged: it reintroduces the density step that section
+  4.4 removed and makes the uncertainty diverge logarithmically at the threshold
+  (0.50 a.u. at 1 meV, 0.27 at 10 meV, against Re alpha of about -0.19). Without that
+  component it is 0.091 a.u. at 1 meV and 0.054 at 10 meV, and the criterion is met
+  only from about 2 meV (0.96 % at 2 meV, 1.7 % at 1 meV), later with a perturbation
+  that keeps the density continuous.
+- **Decision:** kept at 10 meV (TC-1109), the conservative choice, until the scale of
+  the continued series is tied to the continuum's error at the threshold and the guard
+  recomputed (OEP 10, phase 2, open question). The test of section 8 compares the
+  artefact with the stated uncertainty less the continued series' component.
+- **Status:** open (2026-12-19).

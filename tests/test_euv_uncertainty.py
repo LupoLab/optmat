@@ -259,24 +259,60 @@ def test_each_sensitivity_against_rebuilt_distributions(gas):
         linear.values[:, columns], fd_values, rtol=1e-6, atol=1e-10
     )
     np.testing.assert_allclose(linear.static[columns], fd_static, rtol=1e-6, atol=1e-10)
-    if gas == "He":
-        # Every ingredient was rebuilt: K, and the sum of the squared components
-        # against a'a - (a'g)^2/V, from the rebuilt columns alone.
-        variance = fd_static @ fd_static + linear.sigma0**2
-        gain = fd_values @ fd_static / variance
-        names, components, offset = eu.evaluate(m, omega, inputs.correlation_length)
-        got_gain, _ = eu._estimate(linear)
-        np.testing.assert_allclose(got_gain, gain, rtol=1e-6, atol=1e-12)
-        for part in (np.real, np.imag):
-            a = part(fd_values)
-            expected = np.sum(a**2, axis=1) - (a @ fd_static) ** 2 / variance
-            # The squared components cancel to a'a - (a'g)^2/V; their sum agrees to
-            # the rebuilt columns' accuracy squared (1e-6 relative).
-            np.testing.assert_allclose(
-                np.sum(part(components) ** 2, axis=1), expected, rtol=1e-6, atol=1e-16
+    # K, and the sum of the squared components against a'a - (a'g)^2/V, from the
+    # rebuilt columns; argon's fill column is the module's, checked against its
+    # closed form below.
+    full_values, full_static = linear.values.copy(), linear.static.copy()
+    full_values[:, columns], full_static[columns] = fd_values, fd_static
+    variance = full_static @ full_static + linear.sigma0**2
+    gain = full_values @ full_static / variance
+    got_gain, components = eu._estimate(linear)
+    np.testing.assert_allclose(got_gain, gain, rtol=1e-6, atol=1e-12)
+    for part in (np.real, np.imag):
+        a = part(full_values)
+        expected = np.sum(a**2, axis=1) - (a @ full_static) ** 2 / variance
+        # The squared components cancel to a'a - (a'g)^2/V; their sum agrees to the
+        # rebuilt columns' accuracy squared (1e-6 relative).
+        np.testing.assert_allclose(
+            np.sum(part(components) ** 2, axis=1), expected, rtol=1e-6, atol=1e-16
+        )
+    names, everything, offset = eu.evaluate(m, omega, inputs.correlation_length)
+    assert len(names) == everything.shape[1]
+    assert np.all(np.isfinite(offset))
+
+
+def test_the_modes_reproduce_the_stated_covariance():
+    # The parametrisation itself: the continuum's nodes, their stated accuracy and the
+    # covariance sigma_i sigma_j exp(-|ln E_i/E_j|/ell), written out independently.
+    for gas, stated in (("He", {0.01, 0.015, 0.02}), ("Ar", {0.05})):
+        m = _entry(gas)
+        inputs = m.uncertainty_inputs
+        nodes = inputs.node_energies_ev
+        threshold = euv.construction(gas).thresholds[0].energy_ev
+        last = euv.construction(gas).last_measured_ev
+        assert nodes[0] == pytest.approx(threshold, rel=1e-12, abs=0.0)
+        assert nodes[-1] == pytest.approx(last, rel=1e-12, abs=0.0)
+        assert np.all(np.diff(np.log(nodes)) <= 0.1 + 1e-12)
+        assert {round(float(x), 6) for x in inputs.node_sigma} <= stated
+        for length in (0.3, 1.0, 3.0):
+            modes, _ = eu._modes(inputs, length)
+            covariance = np.array(
+                [
+                    [
+                        si * sj * math.exp(-abs(math.log(ei / ej)) / length)
+                        for ej, sj in zip(nodes, inputs.node_sigma, strict=True)
+                    ]
+                    for ei, si in zip(nodes, inputs.node_sigma, strict=True)
+                ]
             )
-        assert len(names) == components.shape[1]
-        assert np.all(np.isfinite(offset))
+            # An eigen-decomposition reproduces its matrix to rounding of the
+            # largest entry (sigma^2 <= 2.5e-3).
+            np.testing.assert_allclose(modes @ modes.T, covariance, rtol=0, atol=1e-15)
+        # The interpolation is a partition of unity on the measured rows, nothing above.
+        table_ev = m.distribution.continuum_energies * EV_PER_HARTREE
+        hats = eu._hats(table_ev, nodes)
+        measured = np.arange(len(table_ev)) < inputs.measured_rows
+        np.testing.assert_allclose(hats[measured].sum(axis=1), 1.0, rtol=0, atol=1e-12)
 
 
 def test_the_fill_against_its_closed_form():
@@ -448,9 +484,14 @@ def test_the_uncertainty_is_stated_in_every_qualified_interval(gas):
         alpha = m.complex_polarizability(wavelength)
         assert np.all(np.isfinite(u.real)) and np.all(u.real > 0)
         assert np.all(np.isfinite(u.imag)) and np.all(u.imag > 0)
-        # Never more than the absorption itself; never under 0.1 % of it.
+        # The imaginary part is local: its relative uncertainty is the continuum's
+        # stated accuracy there, reduced by the constraint (to 0.38 of it at least,
+        # helium at 30 eV) and raised by the fill, the normalisation and the offset
+        # (to 1.19 of it at most, neon); 0.25 and 1.25 of the stated range.
         absorption = np.imag(alpha)
-        assert np.all((u.imag < absorption) & (u.imag > 1e-3 * absorption))
+        sigma = m.uncertainty_inputs.node_sigma
+        relative = u.imag / absorption
+        assert np.all((relative > 0.25 * sigma.min()) & (relative < 1.25 * sigma.max()))
         assert np.all(np.abs(u.correlation) <= 1)
         total = (
             sum(np.real(c) ** 2 for c in u.components.values()) + np.real(u.offset) ** 2
@@ -492,15 +533,23 @@ def test_the_uncertainty_at_every_stored_point_and_next_to_it(gas):
     points = m.structure.singular_points
     stored = np.array([p.wavelength for p in points])
     kinds = np.array([p.kind for p in points])
-    singular = kinds != "knot"
+    singular = (kinds == "pole") | (kinds == "step")
+    bound = kinds == "bound"
     u = m.polarizability_uncertainty(stored, warn=False)
     assert np.all(np.isinf(u.real[singular])) and np.all(np.isinf(u.imag[singular]))
+    # A resonance counted as a bound: the real part's uncertainty has a pole, the
+    # imaginary part's does not (the model gives it no absorption), and the values
+    # are finite and not marked singular by the support mask.
+    assert np.all(np.isinf(u.real[bound])) and np.all(np.isfinite(u.imag[bound]))
+    assert np.all(np.isfinite(m.complex_polarizability(stored[bound], warn=False)))
+    assert not np.any(m.support(stored[bound]).singular)
+    assert bound.sum() == (6 if gas == "He" else 0)
     first_measured = euv.construction(gas).continuum_energies_ev[1]
     fill = np.array([p.energy_ev == first_measured for p in points]) & (
         "fill" in {x.kind for x in m.uncertainty_inputs.ingredients}
     )
     support = m.support(stored)
-    given = ~singular & (support.kind != "lines") & (support.kind != "series")
+    given = ~singular & ~bound & (support.kind != "lines") & (support.kind != "series")
     # At a knot finite, except the real part where the fill's density steps: the
     # first measured energy, in each heavier gas's averaged gap.
     assert np.all(np.isfinite(u.real[given & ~fill]))

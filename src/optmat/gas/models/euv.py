@@ -85,7 +85,7 @@ SUPPORT_KINDS: Final = ("qualified", "averaged", "series", "lines", "outside")
 LINE_KINDS: Final = ("measured", "continued", "pseudo", "resonance")
 """The kinds of pole (:class:`SpectralLine`)."""
 
-SINGULAR_KINDS: Final = ("pole", "step", "knot")
+SINGULAR_KINDS: Final = ("pole", "step", "knot", "bound")
 """The kinds of singular point (:class:`SingularPoint`)."""
 
 _GAP_ABSORPTION: Final = {"lines": ("none",), "series": ("none",)}
@@ -267,9 +267,12 @@ class SingularPoint:
         Its photon energy, eV.
     kind : str
         ``pole`` (a line: the real part has a simple pole), ``step`` (where the
-        density jumps: the real part diverges logarithmically) or ``knot`` (a
+        density jumps: the real part diverges logarithmically), ``knot`` (a
         tabulated energy where the slope of the density jumps: the value is finite and
-        the derivative of the real part diverges logarithmically).
+        the derivative of the real part diverges logarithmically) or ``bound`` (a
+        resonance that is not in the model but is counted in its uncertainty as a
+        bound, inside an ``averaged`` gap: the value is finite and the uncertainty of
+        the real part has a simple pole).
     source : str
         The dataset or file it comes from.
     energy_sigma_ev : float
@@ -507,6 +510,30 @@ def _qualified(
     return intervals
 
 
+def _bound_points(built: euv.Construction) -> list[SingularPoint]:
+    """Return the resonances counted in the uncertainty as a bound, as singular points.
+
+    Parameters
+    ----------
+    built : Construction
+        The gas's construction.
+
+    Returns
+    -------
+    list of SingularPoint
+        One per pole of each ``[[uncertainty.bounds]]`` table, of kind ``bound``.
+    """
+    points = []
+    for bound in built.config.get("uncertainty", {}).get("bounds", []):
+        dataset = _catalogue.dataset(str(bound["dataset"]))
+        for row in bound["rows"]:
+            energy = float(dataset.abscissa_values()[dataset.rows.index(str(row))])
+            points.append(
+                SingularPoint(float(_wavelength(energy)), energy, "bound", dataset.key)
+            )
+    return points
+
+
 def _structure(built: euv.Construction) -> SpectralStructure:
     """Return the structure record of a construction.
 
@@ -603,6 +630,7 @@ def _structure(built: euv.Construction) -> SpectralStructure:
                 built.thresholds[0].sigma_ev,
             ),
             *knots,
+            *_bound_points(built),
         ],
         key=lambda p: p.energy_ev,
     )
@@ -1092,7 +1120,9 @@ class EUVModel(Model):
         -------
         PolarizabilityUncertainty
             The standard uncertainties of the two parts (C m^2/V; NaN where a part is
-            not given, infinite at a pole or a step), their correlation, the
+            not given; both infinite at a stored pole or step; the real part's
+            infinite at a stored ``bound`` point and at the first measured energy of
+            a gas whose autoionising region is filled), their correlation, the
             components and the offset, each the shape of ``wavelength``.
 
         Raises
@@ -1148,6 +1178,12 @@ class EUVModel(Model):
         real = np.sqrt(np.sum(re_full**2, axis=1) + re_shift**2)
         imag = np.sqrt(np.sum(im_full**2, axis=1) + im_shift**2)
         real[singular], imag[singular] = math.inf, math.inf
+        # A resonance counted as a bound has no absorption in the model: only the real
+        # part's uncertainty has a pole there.
+        bound = [
+            p.wavelength for p in self.structure.singular_points if p.kind == "bound"
+        ]
+        real[np.isin(flat, bound)] = math.inf
         with np.errstate(divide="ignore", invalid="ignore"):
             # An infinite part (the fill at the first measured energy) times a zero
             # component is NaN: the correlation is then not stated.

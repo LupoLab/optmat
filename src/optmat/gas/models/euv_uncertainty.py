@@ -170,7 +170,14 @@ class PolarizabilityUncertainty:
     real, imag : numpy.ndarray
         The standard uncertainties of the real and imaginary parts, C m^2/V, the shape
         of the wavelength: NaN where the part is not given (both in a ``series`` gap,
-        the imaginary part in a ``lines`` gap), infinite at a pole or a step.
+        the imaginary part in a ``lines`` gap); both infinite at a stored pole or step.
+        The real part's is also infinite at two kinds of point where the value is
+        finite: a stored ``bound`` point (a resonance not in the model, counted as a
+        bound: helium's second complex, inside its ``averaged`` gap), and the first
+        measured energy of argon, krypton, xenon and neon, which the structure record
+        lists as a knot. There the fill, a constant density from the first threshold,
+        stops, and its contribution diverges logarithmically; the point lies in the
+        gas's ``averaged`` gap.
     correlation : numpy.ndarray
         The correlation between the two parts, per wavelength (NaN where either is
         not finite or zero).
