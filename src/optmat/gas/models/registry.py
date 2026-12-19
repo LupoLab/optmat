@@ -27,6 +27,7 @@ from optmat.gas.models._defaults import DEFAULTS_FILE
 from optmat.gas.models._defaults import defaults as _defaults
 from optmat.gas.models.base import Model
 from optmat.gas.models.compact import compact_models
+from optmat.gas.models.euv import SpectralStructure, euv_entries, euv_entry
 from optmat.gas.models.fitted import fitted_model, fitted_models
 from optmat.gas.models.formulas import published_model, published_models
 
@@ -37,6 +38,7 @@ __all__ = [
     "models",
     "refractive_index",
     "refractivity",
+    "spectral_structure",
 ]
 
 
@@ -44,6 +46,7 @@ _LOOKUPS: Final[dict[str, Callable[[str], Model]]] = {
     "fit": fitted_model,
     "compact": lambda name: compact_models()[name],
     "refractiveindex.info": lambda name: database_models()[name],
+    "euv": euv_entry,
 }
 """How a name of each prefix is found; any other name is a published formula's
 (``<source>/<formula>``). A fit reads only its own record."""
@@ -56,13 +59,14 @@ def _all_models() -> dict[str, Model]:
     Returns
     -------
     dict of str to Model
-        Fitted, compact, published and comparison models.
+        Fitted, compact, published, comparison and EUV models.
     """
     return {
         **fitted_models(),
         **compact_models(),
         **published_models(),
         **database_models(),
+        **euv_entries(),
     }
 
 
@@ -78,8 +82,9 @@ def models(gas: Gas | str) -> dict[str, Model]:
     -------
     dict of str to Model
         The fitted models (``fit/<gas>``), the compact models of the molecules
-        (``compact/<gas>``), the published formulas (``<source>/<formula>``) and the
-        refractiveindex.info entries.
+        (``compact/<gas>``), the published formulas (``<source>/<formula>``), the
+        refractiveindex.info entries and the complex index above the first resonance
+        of the noble gases (``euv/<gas>``).
 
     Examples
     --------
@@ -96,7 +101,7 @@ def model(name: str) -> Model:
     Parameters
     ----------
     name : str
-        ``fit/<gas>``, ``compact/<gas>``, ``<source>/<formula>`` or
+        ``fit/<gas>``, ``compact/<gas>``, ``euv/<gas>``, ``<source>/<formula>`` or
         ``refractiveindex.info/<gas>/<entry>``.
 
     Returns
@@ -230,3 +235,36 @@ def refractive_index(
     """
     chosen = default_model(gas) if model_name is None else model(model_name)
     return chosen.refractive_index(wavelength, state)
+
+
+def spectral_structure(gas: Gas | str) -> SpectralStructure:
+    """Return the resonance structure of a gas's EUV entry, evaluating nothing.
+
+    The lowest listed line, the thresholds, every pole, step and knot of the model, its
+    gaps and its qualified intervals, with a digest (OEP 10, section 6). It warns of
+    nothing and evaluates no polarizability, so a propagation code can test its grid
+    against it.
+
+    Parameters
+    ----------
+    gas : Gas or str
+        A gas with an entry ``euv/<gas>``: He, Ne, Ar, Kr or Xe.
+
+    Returns
+    -------
+    SpectralStructure
+        The record of ``euv/<gas>``.
+
+    Raises
+    ------
+    OptmatError
+        If the gas has no EUV entry.
+
+    Examples
+    --------
+    >>> s = spectral_structure("Ar")
+    >>> f"{s.first_resonance.energy_ev:.3f} eV, {s.thresholds[0].energy_ev:.4f} eV"
+    '11.624 eV, 15.7596 eV'
+    """
+    entry = model(f"euv/{as_gas(gas).value}")
+    return entry.structure  # pyright: ignore[reportAttributeAccessIssue]
