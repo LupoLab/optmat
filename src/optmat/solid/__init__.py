@@ -8,7 +8,8 @@ The dielectric-function models (:mod:`optmat.solid.models`: the interface, the
 published formulas, the metals' tables and the registry of recommended models), Franta
 et al.'s universal dispersion model (:mod:`optmat.solid.udm`), and fused silica's Kerr
 coefficient and Raman response (:mod:`optmat.solid.kerr`,
-:mod:`optmat.solid.raman_response`). The solid models' configurations and stored
+:mod:`optmat.solid.raman_response`), and the optics of a plane stack of films
+(:mod:`optmat.solid.films`). The solid models' configurations and stored
 fits are in :data:`SOLID_DATA_DIRECTORY`.
 """
 
@@ -24,6 +25,7 @@ SOLID_DATA_DIRECTORY: Final = Path(__file__).parents[1] / "data" / "solid"
 
 _SUBMODULES: Final = (
     "bundle",
+    "films",
     "fitting",
     "kerr",
     "models",
