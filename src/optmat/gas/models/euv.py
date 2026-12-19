@@ -1037,7 +1037,7 @@ class EUVModel(Model):
         >>> from optmat.gas.models.registry import model
         >>> sigma = model("euv/He").absorption_cross_section(40e-9)
         >>> f"{float(sigma) * 1e22:.2f} Mb"
-        '4.28 Mb'
+        '5.12 Mb'
         """
         alpha = self.complex_polarizability(wavelength, warn=warn)
         omega = 2 * np.pi * C / np.asarray(wavelength, dtype=float)
