@@ -109,7 +109,7 @@ def _qualified_grid(m, count=40):
 
 @pytest.mark.parametrize("gas", GASES)
 def test_the_entry_is_the_released_construction_in_its_intervals(gas):
-    m = model(f"euv/{gas}")
+    m = entries.euv_entry(f"euv/{gas}")
     released = euv.euv_model(gas)
     wavelength = np.concatenate(
         [_qualified_grid(m, 12)]
@@ -130,7 +130,7 @@ def test_the_entry_is_the_released_construction_in_its_intervals(gas):
 
 @pytest.mark.parametrize("pressure", [101325.0, 10e5, 50e5])
 def test_the_index_is_lorentz_lorenz_without_the_virial_term(pressure):
-    m = model("euv/Ar")
+    m = entries.euv_entry("euv/Ar")
     state = State(pressure, 293.15)
     wavelength = _qualified_grid(m, 5)
     alpha = m.complex_polarizability(wavelength)
@@ -147,6 +147,7 @@ def test_the_index_is_lorentz_lorenz_without_the_virial_term(pressure):
 def test_the_entries_are_listed_and_provisional_with_no_second_default():
     for gas in GASES:
         m = model(f"euv/{gas}")
+        assert m is entries.euv_entry(f"euv/{gas}")
         assert f"euv/{gas}" in models(gas)
         assert default_model(gas).name == f"fit/{gas}"
         assert (m.status, m.kind) == ("provisional", "distribution")
@@ -182,21 +183,21 @@ def test_an_unknown_prefix_is_not_an_entry():
     ],
 )
 def test_the_manual_page_numbers(gas, factor, trk):
-    m = model(f"euv/{gas}")
+    m = entries.euv_entry(f"euv/{gas}")
     digits = len(factor.split(".")[1])
     assert f"{m.factor:.{digits}f}" == factor
     assert f"{m.distribution.sum_rule(0):.{len(trk.split('.')[1])}f}" == trk
 
 
 def test_neon_and_argon_moments_as_printed():
-    ne = model("euv/Ne").distribution
+    ne = entries.euv_entry("euv/Ne").distribution
     assert (f"{ne.sum_rule(-4):.3f}", f"{ne.sum_rule(-6):.3f}") == ("2.829", "4.772")
-    assert f"{model('euv/Ar').distribution.sum_rule(-4):.3f}" == "27.934"
+    assert f"{entries.euv_entry('euv/Ar').distribution.sum_rule(-4):.3f}" == "27.934"
 
 
 def test_argon_real_part_changes_sign_above_threshold():
     # OEP 10, section 4.2: +5.3, +1.4, -5.2 and -8.3 a.u. at 18, 20, 25 and 30 eV.
-    m = model("euv/Ar")
+    m = entries.euv_entry("euv/Ar")
     alpha = m.polarizability(_wavelength([18.0, 20.0, 25.0, 30.0]), warn=False)
     values = (alpha / AU_POLARIZABILITY - m.chi0_au).tolist()
     assert [f"{v:.1f}" for v in values] == ["5.3", "1.4", "-5.2", "-8.3"]
@@ -247,7 +248,7 @@ def test_helium_integrated_strength_against_samsons_printed_value():
     # the listed excess strength, an identity of the record.
     (gap,) = [
         g
-        for g in model("euv/He").gaps
+        for g in entries.euv_entry("euv/He").gaps
         if g.excess_strength and g.excess_strength.in_model
     ]
     low, high = float(_energy(gap.upper)), float(_energy(gap.lower))
@@ -263,10 +264,12 @@ def test_helium_integrated_strength_against_samsons_printed_value():
         low,
         high,
     )
+    excess = gap.excess_strength
+    assert excess is not None
     assert _strength(measured, low, high) == pytest.approx(
-        interpolant + gap.excess_strength.value, rel=1e-14, abs=0.0
+        interpolant + excess.value, rel=1e-14, abs=0.0
     )
-    assert f"{gap.excess_strength.value:.4g}" == "0.006355"
+    assert f"{excess.value:.4g}" == "0.006355"
 
 
 def test_helium_series_reaches_the_threshold(variant):
@@ -275,7 +278,7 @@ def test_helium_series_reaches_the_threshold(variant):
             "He", lambda t: t.replace("rydberg_to_n = 3000", "rydberg_to_n = 30000")
         )
     )
-    m = model("euv/He")
+    m = entries.euv_entry("euv/He")
     threshold = m.structure.thresholds[0].energy_ev
     lower_edge = float(_energy(m.intervals[-1][1]))
     assert lower_edge == pytest.approx(threshold + 0.010, rel=1e-15, abs=0.0)
@@ -300,7 +303,9 @@ def test_helium_absorption_agrees_with_liu():
     wavelength = _wavelength([float(x) for x in liu.abscissae])
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", ModelRangeWarning)
-        imaginary = np.imag(model("euv/He").complex_polarizability(wavelength))
+        imaginary = np.imag(
+            entries.euv_entry("euv/He").complex_polarizability(wavelength)
+        )
     # OEP 10, section 4.4: "within 1.3 %" of Liu's ab initio values after the
     # corrections; the largest, 1.32 % at 45 eV, rounds to the printed figure.
     np.testing.assert_allclose(
@@ -359,7 +364,7 @@ def _independent_real(distribution, omega):
 
 @pytest.mark.parametrize("energy_ev", [24.65, 33.3, 77.7])
 def test_the_quadrature_against_an_independent_one(energy_ev):
-    distribution = model("euv/He").distribution
+    distribution = entries.euv_entry("euv/He").distribution
     omega = energy_ev / EV_PER_HARTREE
     real, _ = distribution.complex_polarizability_au(np.array([omega]))
     # QUADPACK converged to 1e-12 per segment; the closed form of the pole term and
@@ -371,7 +376,7 @@ def test_the_quadrature_against_an_independent_one(energy_ev):
 
 @pytest.mark.parametrize("gas", GASES)
 def test_the_static_limit_is_the_constraint_target(gas):
-    m = model(f"euv/{gas}")
+    m = entries.euv_entry(f"euv/{gas}")
     built = euv.construction(gas)
     constraint = built.config["constraint"]
     dataset = _catalogue.dataset(constraint["dataset"])
@@ -386,7 +391,7 @@ def test_the_static_limit_is_the_constraint_target(gas):
 def test_ten_thousand_frequencies_take_well_under_a_second():
     import time  # noqa: PLC0415
 
-    m = model("euv/Ar")
+    m = entries.euv_entry("euv/Ar")
     wavelength = np.linspace(2.5e-9, 100e-9, 10_000)
     start = time.perf_counter()
     m.complex_polarizability(wavelength, warn=False)
@@ -402,7 +407,7 @@ def test_ten_thousand_frequencies_take_well_under_a_second():
 @pytest.mark.parametrize("gas", GASES)
 def test_the_structure_record_against_the_curated_datasets(gas):
     s = spectral_structure(gas)
-    assert s is model(f"euv/{gas}").structure
+    assert s is entries.euv_entry(f"euv/{gas}").structure
     ie = _catalogue.dataset(f"nist_asd_2026/ie_{gas}_I").scaled_values()[0]
     assert s.thresholds[0].energy_ev == ie
     assert s.thresholds[0].wavelength == _wavelength(ie)
@@ -439,7 +444,7 @@ def test_the_lowest_lines_and_upper_limits_as_curated():
 
 @pytest.mark.parametrize("gas", GASES)
 def test_every_frequency_is_in_exactly_one_class(gas):
-    m = model(f"euv/{gas}")
+    m = entries.euv_entry(f"euv/{gas}")
     s = m.structure
     low = s.first_resonance.energy_ev
     high = float(_energy(s.last_measured))
@@ -459,19 +464,21 @@ def test_every_frequency_is_in_exactly_one_class(gas):
     assert np.all(in_gap <= 2)
     alpha = m.complex_polarizability(wavelength, warn=False)
     blank = (support.kind == "lines") | (support.kind == "series")
-    assert np.all(np.isnan(alpha[blank].real)) and np.all(np.isnan(alpha[blank].imag))
+    assert np.all(np.isnan(np.real(alpha[blank])))
+    assert np.all(np.isnan(np.imag(alpha[blank])))
     assert np.all(np.isfinite(alpha[~blank & ~support.singular]))
     above = energy > s.thresholds[0].energy_ev
-    finite = np.isfinite(alpha.imag)
+    imaginary = np.imag(alpha)
+    finite = np.isfinite(imaginary)
     # No finite zero of the absorption above the threshold.
-    assert np.all(alpha.imag[above & finite] > 0)
+    assert np.all(imaginary[above & finite] > 0)
     real = m.polarizability(wavelength[support.kind == "lines"], warn=False)
     assert np.all(np.isfinite(real[~support.singular[support.kind == "lines"]]))
 
 
 @pytest.mark.parametrize("gas", GASES)
 def test_a_boundary_and_its_neighbours_are_in_their_classes(gas):
-    m = model(f"euv/{gas}")
+    m = entries.euv_entry(f"euv/{gas}")
     rank = {"series": 0, "lines": 1, "averaged": 2}
     for gap in m.gaps:
         for end in (gap.lower, gap.upper):
@@ -499,7 +506,7 @@ def test_a_boundary_and_its_neighbours_are_in_their_classes(gas):
 
 
 def test_the_support_mask_absorption_and_warnings():
-    m = model("euv/He")
+    m = entries.euv_entry("euv/He")
     energy = np.array([10.0, 22.0, 24.59, 40.0, 62.0, 75.0, 200.0])
     support = m.support(_wavelength(energy))
     assert support.kind.tolist() == [
@@ -566,14 +573,15 @@ def test_the_support_mask_absorption_and_warnings():
 
 
 def test_helium_absorption_decreases_across_its_background_gaps():
-    m = model("euv/He")
+    m = entries.euv_entry("euv/He")
     for low, high in [(59.0, 66.0), (71.0, 73.0)]:
         energy = np.linspace(low, high, 701)
         imaginary = np.imag(m.complex_polarizability(_wavelength(energy), warn=False))
         assert np.all(np.diff(imaginary) < 0)
-    background = [g for g in m.gaps if g.absorption == "background"]
-    assert [g.excess_strength.in_model for g in background] == [True, False]
-    assert [f"{g.excess_strength.value:.3e}" for g in background] == [
+    background = [g.excess_strength for g in m.gaps if g.absorption == "background"]
+    assert all(x is not None for x in background)
+    assert [x.in_model for x in background if x] == [True, False]
+    assert [f"{x.value:.3e}" for x in background if x] == [
         "6.355e-03",
         "2.430e-04",
     ]
@@ -583,7 +591,7 @@ def test_helium_resonance_terms_are_poles_and_a_constrained_continuum(variant):
     without = variant(
         "He", lambda t: re.sub(r"\[\[resonances\]\]\ndataset = .*\nrows = .*\n", "", t)
     )
-    m = model("euv/He")
+    m = entries.euv_entry("euv/He")
     omega = np.array([58.0, 66.0]) / EV_PER_HARTREE
     with_terms, _ = m.distribution.complex_polarizability_au(omega)
     plain, _ = without.distribution.complex_polarizability_au(omega)
@@ -734,7 +742,7 @@ def test_the_distribution_refuses_bad_inputs():
 
 @pytest.mark.parametrize("gas", GASES)
 def test_every_stored_point_and_its_neighbours(gas):
-    m = model(f"euv/{gas}")
+    m = entries.euv_entry(f"euv/{gas}")
     points = m.structure.singular_points
     stored = np.array([p.wavelength for p in points])
     kinds = np.array([p.kind for p in points])
@@ -788,7 +796,7 @@ def test_every_stored_point_and_its_neighbours(gas):
 
 
 def test_helium_guard_is_never_qualified():
-    m = model("euv/He")
+    m = entries.euv_entry("euv/He")
     threshold = m.structure.thresholds[0].energy_ev
     energy = threshold + np.linspace(0.0, 0.010, 1001)
     support = m.support(_wavelength(energy))
@@ -799,7 +807,7 @@ def test_helium_guard_is_never_qualified():
 
 def test_the_derivative_is_the_difference_between_knots():
     for gas in ("He", "Ar"):
-        m = model(f"euv/{gas}")
+        m = entries.euv_entry(f"euv/{gas}")
         knots = np.sort(
             [p.energy_ev for p in m.structure.singular_points if p.kind == "knot"]
         )
@@ -830,7 +838,7 @@ def _bins_through(omega_target, k0=4096):
 
 
 def test_a_fourier_grid_that_hits_a_threshold_a_gap_edge_and_a_knot():
-    m = model("euv/Ar")
+    m = entries.euv_entry("euv/Ar")
     s = m.structure
     averaged = next(g for g in m.gaps if g.kind == "averaged")
     knot = next(
@@ -948,7 +956,7 @@ def test_a_gap_may_end_at_the_last_measured_energy(variant):
 
 
 def test_the_released_index_is_the_registry_index():
-    m = model("euv/Ar")
+    m = entries.euv_entry("euv/Ar")
     state = State(101325.0, 273.15)
     wavelength = _qualified_grid(m, 4)
     released = euv.euv_model("Ar").refractive_index(wavelength, state)
