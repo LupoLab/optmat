@@ -8,6 +8,10 @@ All notable changes are recorded here, in the style of
 
 ## Unreleased
 
+### Changed
+
+- New sources are curated from the research group's paper library, which supersedes the earlier one (TC-1097): `tools/extract/_library.py` gains `archive_table`, which checks the table's printed label and refuses cells the library marks as unresolved until the script lists them as compared with the page, and `archive_original`. `poe test-library` reads `GROUP_LIBRARY` beside `PAPER_LIBRARY` and skips the scripts of a library that is not configured. No data change.
+
 ## 0.10.0 (2026-11-17)
 
 BBO gains recommended models of both rays, and the first real-gas density loads
