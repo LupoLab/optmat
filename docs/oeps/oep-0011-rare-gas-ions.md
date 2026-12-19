@@ -1957,6 +1957,29 @@ that cite them and have no reference here, because none has been read.
 - **Decisions:** the stage's status (`provisional` where NIST marks an energy as
   semi-empirical or ab initio); the names (TC-1099).
 - **Register entries:** TC-1097 to TC-1100.
+- **Verification:** section 8 gives phase 1 no check of its own. Run: every stage's
+  energy, final state and levels against NIST's kept files (to rounding); every level
+  of the ground configurations and every first line re-derived from the kept files;
+  the first stage's coefficient against the neutral's default rate model; Hartree's
+  formula for the later stages; `mironov_2025`'s equation (11), its hydrogen row and
+  its table read with $\kappa^{3/2}$ against Ammosov et al.'s formula and handbook
+  value; the manual's tables against the module. All pass.
+- **Checked against the primary:** the NIST values against the service's responses,
+  which are themselves the primary; `mironov_2025`'s rows against the paper's table
+  image. Not checked: the evaluations behind NIST's values.
+- **Limitations:** NIST marks the energies of Ne³⁺, Ar²⁺, Ar³⁺ and Ar⁴⁺ as
+  semi-empirical, with uncertainties up to 0.18 eV; Mironov et al.'s Hartree and ADK
+  columns use an energy for Ar⁺ about 0.8 eV below NIST's (TC-1098); the removal of an
+  s electron at the later stages is not described.
+- **Open questions:** (1) whether `He+2` should be a material; (2) which first line
+  bounds the band of the ions whose lowest line is an intercombination line; (3)
+  whether a stage whose energy NIST marks should be `provisional`, or `validated` with
+  NIST's uncertainty.
+- **Handoff:** phase 3 reads the levels of Ne²⁺ and Ar²⁺ (and the fine structure of
+  Ne⁺ and Ar⁺) from `ionisation_stage(gas, 2).terms` and `ionisation_stage(gas,
+  1).terms`, and sets the second stage's coefficient. Phase 4 has Mironov et al.'s
+  coefficients of Ar²⁺ to Ar⁶⁺ in ADK's normalisation (twice the table's) and the
+  levels for V16. Phase 5 has the first lines in `nist_asd_2026`.
 
 ## Part III — History
 
