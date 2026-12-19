@@ -6,12 +6,12 @@
 | **Title** | Ions of helium, neon and argon: ionisation stages, rates and optical response |
 | **Author** | John Travers |
 | **Drafting agent** | Fable 5.2 (2026-12-18) |
-| **Status** | Draft |
-| **Review status** | In review |
-| **Reviewers** | GPT-6 (AI) |
+| **Status** | Accepted |
+| **Review status** | Reviewed |
+| **Reviewers** | John Travers (human); GPT-6 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-18 |
-| **Resolution** | — |
+| **Resolution** | Accepted 2026-12-19 by John Travers in [#60](https://github.com/LupoLab/optmat/pull/60). Q1: the multiply charged ions are named `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6`, as recommended, with `N2++` and `O2++` kept. Every other question is settled in the phase section 12 names for it. |
 | **Requires** | OEP 10: the complex index above the first resonance as a model of the gas registry, the form the ions' response in the harmonic band takes (phase 7 only) |
 | **Supersedes** | — |
 | **Superseded-by** | — |
@@ -2100,3 +2100,10 @@ None yet.
     static part of either independently. The numbers of sections 4.3 and 4.4 added
     in this revision are single calculations made for it, to be repeated as
     reviewed code in phase 3.
+- 2026-12-19: Reviewed by John Travers (human), who is satisfied with the proposal as
+  revised.
+- 2026-12-19: Accepted by John Travers in
+  [#60](https://github.com/LupoLab/optmat/pull/60). Settled at acceptance: Q1, the
+  names `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6` as recommended, with `N2++` and `O2++`
+  kept. Every other question is settled in the phase section 12 names for it. The
+  header reads `Accepted`, review status `Reviewed`.
