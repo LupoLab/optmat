@@ -142,7 +142,8 @@ class SumRuleBandModel(Model):
     which is :math:`\alpha(0)` at zero frequency and lies inside the band at every
     frequency below the first line, where the range ends. An ion has no equation of
     state: :meth:`refractivity` and :meth:`refractive_index` refuse, and a consumer
-    weights :meth:`polarizability` by its own population of ions.
+    weights :meth:`~optmat.gas.models.base.Model.polarizability` by its own population
+    of ions.
 
     Attributes
     ----------
@@ -702,7 +703,7 @@ def _gamma(dataset_id: str) -> float:
     Returns
     -------
     float
-        n2 (cm^2/W) over the paper's 8.28e-23.
+        The n2 (cm^2/W) over the paper's 8.28e-23.
     """
     dataset = _catalogue.dataset(f"tarazkar_2016/{dataset_id}")
     return float(dataset.scaled_values()[0]) / _N2_PER_AU
