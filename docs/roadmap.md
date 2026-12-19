@@ -49,7 +49,7 @@ being implemented.
   sections 4.6 and 5). Tracked in
   [#56](https://github.com/LupoLab/optmat/issues/56).
 - [OEP 11 — Ions of helium, neon and argon: ionisation stages, rates and optical
-  response](oeps/oep-0011-rare-gas-ions.md) (Accepted). For helium, neon and argon it
+  response](oeps/oep-0011-rare-gas-ions.md) (In progress). For helium, neon and argon it
   proposes:
   - the ionisation energies of the first six stages, with the terms of the ion each
     stage leaves;

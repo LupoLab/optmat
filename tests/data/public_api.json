@@ -1654,6 +1654,236 @@
    "kind": "class",
    "members": {}
   },
+  "IonLevel": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "configuration",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "term",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "j",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "energy",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "energy_sigma",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "source",
+     "type": "str"
+    }
+   ],
+   "init": "(configuration: 'str', term: 'str', j: 'str', energy: 'float', energy_sigma: 'float', source: 'str') -> 'None'",
+   "kind": "class",
+   "members": {
+    "energy_ev": "property",
+    "label": "property"
+   }
+  },
+  "IonisationStage": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "gas",
+     "type": "Gas"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "stage",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "initial",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "final",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "charge",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "ionization_energy",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "ionization_energy_sigma",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "orbital",
+     "type": "tuple[int, int]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "terms",
+     "type": "tuple[IonLevel, ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "structure_coefficient",
+     "type": "StructureCoefficient | None"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": false,
+     "name": "sources",
+     "type": "Mapping[str, str]"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": false,
+     "name": "reasons",
+     "type": "Mapping[str, str]"
+    }
+   ],
+   "init": "(gas: 'Gas', stage: 'int', initial: 'str', final: 'str', charge: 'int', ionization_energy: 'float', ionization_energy_sigma: 'float', orbital: 'tuple[int, int]', terms: 'tuple[IonLevel, ...]', structure_coefficient: 'StructureCoefficient | None', status: 'Status', status_reason: 'str', sources: 'Mapping[str, str]' = <factory>, reasons: 'Mapping[str, str]' = <factory>) -> 'None'",
+   "kind": "class",
+   "members": {
+    "ionization_energy_ev": "property",
+    "kappa": "property",
+    "n_star": "property"
+   }
+  },
+  "StructureCoefficient": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "value",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "normalisation",
+     "type": "Literal['tong_2002', 'adk']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "kappa_l_squared",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "formula",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "source",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "status_reason",
+     "type": "str"
+    }
+   ],
+   "init": "(value: 'float', normalisation: \"Literal['tong_2002', 'adk']\", kappa_l_squared: 'float', formula: 'str', source: 'str', status: 'Status', status_reason: 'str') -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "charge_states": {
+   "kind": "function",
+   "signature": "(gas: 'Gas | str') -> 'tuple[str, ...]'"
+  },
   "hydrogen_continuum_density_au": {
    "kind": "function",
    "signature": "(energy_au: 'ArrayLike') -> \"Float[np.ndarray, ' *shape']\""
@@ -1697,6 +1927,10 @@
   "ion_models": {
    "kind": "function",
    "signature": "() -> 'dict[str, HydrogenLikeModel]'"
+  },
+  "ionisation_stage": {
+   "kind": "function",
+   "signature": "(gas: 'Gas | str', stage: 'int') -> 'IonisationStage'"
   },
   "polarizability_band": {
    "kind": "function",
