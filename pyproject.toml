@@ -191,7 +191,7 @@ quiet-level = 3
 # "commun" abbreviates Optics Communications, "lond" London (Proc. Phys. Soc. Lond.); the
 # rest are author names and German words in the historical references (Lorenz, "Ann. Physik"...);
 # "bloc" is newAD2's name of a localised state's width (Bloc1, ...).
-ignore-words-list = "commun,te,nd,ans,ser,fo,theses,lond,bloc,flem,querry,zink,lepard,hass,hart"
+ignore-words-list = "commun,te,nd,ans,ser,fo,theses,lond,bloc,flem,querry,zink,lepard,hass,hart,harth"
 
 # --------------------------------------------------------------------------- task runner
 [tool.poe.tasks]
