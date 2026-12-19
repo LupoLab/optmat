@@ -29776,7 +29776,14 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   A = 5.4, B = 1, C = 3.682, with the statement that the eigenenergies 'faithfully
   reproduce the configuration averages of the binding energies of the singly excited
   states'. The coefficients are typed into the formula entry (four numbers, no table).
-- **Checked:** the equation image shows no minus sign; Higuet et al. print the same
+- **Checked:** the equation image shows no minus sign. Within the paper a positive
+  potential is repulsive: Eq. (2), W(r) = F{[(R_x - r)/G]^5 - [(R_x - r)/G]^4} with
+  F = 2.5, is 'a soft repulsive core' (p. 1342). Toma and Muller (J. Phys. B 35, 3435
+  (2002), read in the group library) print the same expression unsigned, Eq. (20),
+  V(r) = (1 + 5.4 e^(-r) + 11.6 e^(-3.682 r))/r (Sec. 5), beside the radial
+  Hamiltonian H_l = -(1/2) d^2/dr^2 + V(r) + l(l+1)/(2r^2), Eq. (5), and say it gives
+  'the correct binding energies of all K, L and M-shell electrons': the unsigned form is
+  the authors' habit, and only -V binds. Higuet et al. print the same
   potential with the attractive sign and the same A, B, C (higuet_2011, Eq. (1), citing
   this paper as ref. 34; TC-1191), and Zhang et al. tabulate the same parameters
   (zhang_2014, Table III, Ar: Z = 18, Z_c = 1, A = 5.40, B = 1.000, C = 3.682). With the
@@ -29840,11 +29847,18 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Checked:** the test regenerates the block and finds it in the record, and checks the
   configurations' completeness and cores. Helium's defect at n = 35 is -0.012136,
   continuing section 5's -0.01207 (n = 10) and -0.01212 (n = 20).
-- **Doubt:** none of these levels is bracketed by NIST; the gate uses one configuration
-  per wave, the highest complete one, where the defects have converged in n to a few
-  hundredths (Ar s: 0.4949/pi at n = 5 to 0.4472/pi at n = 9 in pi mu).
-- **Decision:** curated as `use = "primary"` level energies, one level per dataset, as
-  OEP 11's levels are; no file added.
+- **Doubt:** the neon and argon levels are not bracketed by NIST. Helium's 1s35p 1P1 is:
+  NIST gives every singly excited level of He I in square brackets, 'determined by
+  interpolation, extrapolation, or other semi-empirical procedure relying on some known
+  experimental values' (levels help page), so helium's defect is that of a
+  semi-empirical level, not a measured one. The gate uses one configuration per wave,
+  the highest complete one, where the defects have converged in n to a few hundredths
+  (Ar s: 0.4949 at n = 5 to 0.4472 at n = 9 in pi mu modulo pi).
+- **Decision:** curated as level energies, one level per dataset, as OEP 11's levels
+  are: the 34 neon and argon levels `use = "primary"`, helium's `use = "check"`, as the
+  record's other bracketed helium levels; no file added.
+- **Corrected (2026-12-19, after review):** the first version of this entry said that
+  no level is bracketed and that all are primary; helium's is bracketed and a check.
 - **Status:** decided (2026-12-19), OEP 12 phase 2.
 
 ## TC-1193 The one-electron solver and the calculated tables' grids (2026-12-19)
@@ -29893,10 +29907,18 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   Muller's s 0.001 against 0.073 and d 0.007 against 0.291, both pass.
 - **Doubt:** the row says 'the scatter of the defects over the levels' without fixing
   the statistic or the configuration; the weighted standard deviation of the highest
-  complete configuration is the choice made here (phase report, question). Argon's d
-  levels split widely (scatter 0.24 rad), so Tong and Lin's d wave passes by a margin
-  of 0.015 rad; with the scatter as the half-range or another n the verdict could
-  change.
+  complete configuration is the choice made here (phase report, Q18). The robust
+  verdicts are Muller's argon passing (both waves, every variant from n = 5), neon
+  failing (every n) and helium failing. Tong and Lin's argon d wave is marginal: it
+  passes at 7d by 0.015 rad, fails at 3d to 6d (0.653, 0.438, 0.341, 0.355 against
+  0.239, 0.266, 0.291, 0.354), fails at 7d without the J = 1 levels (0.245 against
+  0.223) or with the standard error (tolerance 0.120). The gate compares delta(0) with a
+  defect about 0.3 eV below threshold; compared like with like (the potential's own
+  defect at the same n) the distances are Muller d 0.059 and s 0.011, Tong and Lin d
+  0.239 and s 0.116, neon s 0.126 and d 0.192, with no verdict changed (Q21). Helium's
+  scatter is that of one level, zero (Part I, section 7 speaks of 0.001 rad over n = 5
+  to 20; it is 0.00025 rad there, with the distance unchanged, 0.1382). Checked with a
+  single-process script against the NIST files (2026-12-19).
 - **Decision:** the rule above, recorded with every number on each table; no table is
   recommended in this phase, so no verdict moves a value.
 - **Status:** decided (2026-12-19), OEP 12 phase 2.
@@ -29935,7 +29957,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Where:** `src/optmat/data/gas/models/photorecombination/Ar_tong_2005.json`.
 - **Claim:** the 3p -> s, d radial dipoles and phase shifts of argon in Tong and Lin's
   potential, threshold 15.759612 eV, status `comparison`; eigenvalue 15.774 eV against
-  the 0.579 hartree (15.755 eV) stated; s fails the gate, d passes (TC-1194). The minimum
+  the 0.579 hartree (15.755 eV) stated; s fails the gate, d passes marginally (TC-1194).
+  The minimum
   of |D|^2 on the axis is at a photon energy of 42.3 eV.
 - **Checked:** V8: Le et al. (Phys. Rev. A 80, 013401 (2009), read in the group library,
   p. 23) say the Tong-Lin potential 'shows a Cooper minimum near 42 eV': within 1 eV.

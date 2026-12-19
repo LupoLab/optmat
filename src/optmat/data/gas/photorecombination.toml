@@ -14,7 +14,7 @@
 # grid of electron wavenumbers (atomic units: uniform in k from 0, OEP 12 phase 1's
 # handoff), and the second grid and matching radius of the convergence check.
 #
-# [gate]: the tolerance of V7, rad, to which the scatter of the measured defects over the
+# [gate]: the tolerance of V7, rad, to which the scatter of the levels' defects over the
 # levels of a configuration is added.
 #
 # Per gas: the subshell (n, l), the electrons the cross-section counts, the measured
@@ -39,7 +39,7 @@ tolerance = 0.05
 subshell = "1s"
 electrons = 2
 threshold = "nist_asd_2026/ie_He_I"
-status_reason = "a one-electron calculation in a local potential, kept for comparison (OEP 12, table A); its p-wave phase shift at threshold misses the measured 1snp 1P quantum defect by more than the gate of V7 allows, as a potential without exchange does for helium (OEP 12, section 7)"
+status_reason = "a one-electron calculation in a local potential, kept for comparison (OEP 12, table A); its p-wave phase shift at threshold misses the quantum defect of the 1snp 1P levels by more than the gate of V7 allows (levels NIST gives in square brackets, as semi-empirical values), as a potential without exchange does for helium (OEP 12, section 7)"
 
 [He.gate]
 1 = ["nist_asd_2026/rydberg_He_1s35p_1P1"]

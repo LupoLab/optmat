@@ -264,7 +264,7 @@ potential's source record; `amplitudes(gas)` never falls back to it.
 |---|---|---|---|---|---|
 | He | `tong_2005` | Tong and Lin's, Eq. (4) and Table 1 | 24.594 | 24.587 | fails: $p$ by 0.138 rad against 0.050 |
 | Ne | `tong_2005` | Tong and Lin's | 21.587 | 21.565 | fails: $s$ by 0.121 against 0.076, $d$ by 0.194 against 0.069 |
-| Ar | `tong_2005` | Tong and Lin's | 15.774 | 15.760 | $s$ fails by 0.103 against 0.073; $d$ passes, 0.276 against 0.291 |
+| Ar | `tong_2005` | Tong and Lin's | 15.774 | 15.760 | $s$ fails by 0.103 against 0.073; $d$ passes marginally, 0.276 against 0.291 |
 | Ar | `muller_1999` | Muller's, Eq. (1), sign corrected | 15.820 | 15.760 | passes: $s$ 0.001 against 0.073, $d$ 0.007 against 0.291 |
 
 ```python
@@ -302,15 +302,27 @@ compare it with the stored one, and compare the interpolated table with the solv
 at the midpoints of its grid (V15, $10^{-3}$).
 
 **The gate on the threshold phase** (V7) compares each wave's phase shift at
-threshold, $\delta_{l'}(0)$, with $\pi\mu$, modulo $\pi$, where $\mu$ is the measured
-quantum defect of the Rydberg series the wave continues: helium's $1s35p\ ^1P_1$;
-neon's $2p^5 10s$ and $10d$ and argon's $3p^5 9s$ and $7d$, the highest configurations
-for which NIST lists every level. Each level's defect is taken against its own ion
+threshold, $\delta_{l'}(0)$, with $\pi\mu$, modulo $\pi$, where $\mu$ is the quantum
+defect of NIST's levels of the Rydberg series the wave continues: neon's $2p^5 10s$
+and $10d$ and argon's $3p^5 9s$ and $7d$, the highest configurations for which NIST
+lists every level, all measured; and helium's $1s35p\ ^1P_1$, which NIST gives, as
+every singly excited level of helium, in square brackets: a semi-empirical value,
+not a measured one. Each level's defect is taken against its own ion
 core's threshold, $^2P_{3/2}$ or $^2P_{1/2}$, with the Rydberg constant of the
 reduced mass; $\mu$ is their $(2J+1)$-weighted mean, and the gate is 0.05 rad plus
 $\pi$ times their weighted standard deviation, the scatter of a configuration that a
 one-electron potential cannot split. Each table's `gate` holds the numbers. A phase
 that fails is still a comparison; it never enters a recommended table.
+
+The robust verdicts are that Muller's argon passes for both waves, and that neon and
+helium fail. Tong and Lin's argon $d$ wave is marginal: it passes with the $7d$
+levels by 0.015 rad, but fails with the $3d$ to $6d$ configurations, without the
+$J = 1$ levels of $7d$, or with the standard error in place of the standard
+deviation. The gate also compares the phase at zero energy with a defect about 0.3 eV
+below threshold, where the $d$-wave phase still changes by 0.04 to 0.05 rad, the size
+of the base tolerance; Muller's small $d$-wave distance, 0.007 rad, is partly that
+(OEP 12, Part II, phase 2 report). The tests check the sign and branch of every
+threshold phase against the potential's own bound states (Seaton's relation).
 
 **What the tables show.** Muller's potential reproduces what Higuet et al. print for
 argon in it (V14), compared in electron energy: the zero of $R_2$ at 30.66 eV against

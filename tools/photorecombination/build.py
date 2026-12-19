@@ -14,8 +14,9 @@ potentials of ``tong_2005`` and ``muller_1999``, the thresholds and Rydberg leve
    electron wavenumbers (``solver.py``), with the radial dipoles in the length and the
    velocity form;
 2. runs the gate of V7 for every partial wave before anything is built on a phase: the
-   short-range phase shift at threshold against pi times the measured quantum defect,
-   modulo pi, within the tolerance plus the scatter of the defects over the levels;
+   short-range phase shift at threshold against pi times the quantum defect of
+   NIST's levels, modulo pi, within the tolerance plus the scatter of the defects
+   over the levels;
 3. repeats the solution on a second grid and matching radius, at every tenth
    wavenumber, for the convergence it records;
 4. writes ``data/gas/models/photorecombination/<gas>_<potential>.json``.
@@ -152,7 +153,7 @@ def threshold_cm(gas: str, core: str) -> float:
 
 
 def defects(gas: str, wave: int) -> list[tuple[str, float, float]]:
-    """Return the measured quantum defects the gate compares with ``wave``.
+    """Return the quantum defects of NIST's levels the gate compares with ``wave``.
 
     Returns
     -------
