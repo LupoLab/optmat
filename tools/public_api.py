@@ -46,6 +46,7 @@ SURFACE_MODULES = (
     "optmat.gas.mixture_validation",
     "optmat.gas.models.base",
     "optmat.gas.models.compact",
+    "optmat.gas.models.euv",
     "optmat.gas.models.fitted",
     "optmat.gas.models.formulas",
     "optmat.gas.models.oscillator",

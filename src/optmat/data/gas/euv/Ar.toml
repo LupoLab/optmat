@@ -1,6 +1,19 @@
 gas = "Ar"
 description = "Chan et al.'s (1992) discrete lines (with the unlisted members to the 2P3/2 limit as one pseudo-line), their absolute continuum from 16 to 500 eV, Henke's f2 above 500 eV; the measured continuum scaled to Lesiuk & Jeziorski's static polarizability."
 chi0_au = -2.30e-4
+status = "provisional"
+status_reason = "its uncertainty is not yet stated"
+
+# The limits of the ion: the continuum starts at the first, with its first tabulated
+# density carried down to it (OEP 10, section 4.4).
+[[thresholds]]
+label = "3p5 2P3/2"
+dataset = "nist_asd_2026/ie_Ar_I"
+
+[[thresholds]]
+label = "3p5 2P1/2"
+dataset = "nist_asd_2026/ie_Ar_I"
+level = "nist_asd_2026/level_Ar+_2P12"
 
 [lines]
 dataset = "chan_1992/present_Ar"
@@ -9,7 +22,6 @@ pseudo_line_ev = 15.70          # just below the 2P3/2 limit, 15.760 eV
 
 [[continuum]]
 dataset = "chan_1992/continuum_Ar"
-extend_to_ev = 15.760           # the 2P3/2 limit: the autoionising region at the first tabulated density
 
 [[continuum]]
 henke = "ar"
@@ -19,3 +31,47 @@ min_ev = 501.0
 dataset = "lesiuk_2023/cauchy_Ar"
 row = "-2"
 region_max_ev = 501.0
+
+# Where the registry entry is not a model of the absorption (OEP 10, section 4.4). The
+# lines and series gaps follow from the lines and the first threshold; the averaged
+# gaps are listed here, each widened by the 1 eV resolution of the tabulation and,
+# where its bound comes from a printed energy rather than a threshold, rounded out to
+# the next tabulated energy (TC-1113). A bound is a threshold's label or an energy in
+# eV, with an optional offset in eV.
+[structure]
+# The relative distance from a knot within which the frequency derivative is the mean
+# of the two sides (OEP 10, Q18; TC-1109).
+knot_eta = 1e-6
+
+[[gaps]]
+kind = "averaged"
+absorption = "mean"
+lower = "3p5 2P3/2"
+upper = "3p5 2P1/2"
+upper_plus_ev = 1.0
+reason = "between and just above the two limits of the ion, where the autoionising series is replaced by the first tabulated density and the first tabulated points are averages across it at 1 eV resolution"
+sources = ["nist_asd_2026", "chan_1992"]
+
+[[gaps]]
+kind = "averaged"
+absorption = "mean"
+lower = 25.0
+upper = 30.5
+reason = "the 3s -> np window resonances preceding the 3s threshold, at 26-29.2 eV in Chan et al.'s Fig. 1, which their table averages at 1 eV resolution"
+sources = ["chan_1992", "sakamoto_2010/window_Ar"]
+
+[[gaps]]
+kind = "averaged"
+absorption = "mean"
+lower = 243.0
+upper = 254.0
+reason = "the 2p edge: from the 2p -> 4s resonance at 244.4 eV (the gas column of Haensel et al.'s Table III) through the rise of Chan et al.'s table to its maximum at 253 eV; the 2p thresholds are in no source in hand"
+sources = ["chan_1992", "Haensel et al., Phys. Rev. B 7, 1577 (1973), doi:10.1103/physrevb.7.1577"]
+
+[[gaps]]
+kind = "averaged"
+absorption = "mean"
+lower = 321.0
+upper = 327.0
+reason = "the 2s edge, seen as a step of Chan et al.'s table from 322 to 326 eV; the 2s threshold is in no source in hand"
+sources = ["chan_1992"]
