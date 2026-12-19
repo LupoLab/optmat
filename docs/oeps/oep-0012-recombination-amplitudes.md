@@ -7,8 +7,8 @@
 | **Author** | John Travers |
 | **Drafting agent** | Fable 5.2 |
 | **Status** | Draft |
-| **Review status** | Not reviewed |
-| **Reviewers** | — |
+| **Review status** | In review |
+| **Reviewers** | GPT-6 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-18 |
 | **Resolution** | — |
@@ -40,10 +40,13 @@ judged by the analytic hydrogen atom, by the plane-wave limit, by the reproducti
 published one-electron values, by the identities that tie the assembled amplitude to
 the cross-section and the asymmetry parameter it implies, by measured quantum defects
 and asymmetry parameters held out of the table, and by a stated uncertainty of the
-modulus and of the phase at every tabulated energy. With the data in hand the
-recommended table can be built for helium from 24.59 to 60.15 eV and for no other gas:
-the measured asymmetry parameters, and the partial cross-sections above the $ns$
-thresholds, are still to be identified (section 5).
+modulus and of the phase at every tabulated energy. With the data in hand no
+recommended table can yet be built. The measured modulus exists for helium alone, from
+24.59 to 59 eV: for the other gases the measured asymmetry parameters, and the partial
+cross-sections above the $ns$ thresholds, are still to be identified (section 5). And
+helium's phase in the one potential in hand misses the measured quantum defect at
+threshold by 0.138 rad, against a gate of 0.05 rad, so it is shipped as a comparison
+and not as a recommended phase (section 7).
 
 ### 2. Motivation and scope
 
@@ -234,6 +237,27 @@ The second is Le et al.'s Eq. (33) for argon with the upper sign [8]. For the
 opposite direction, $D^{(\pm)}(-k\hat{\mathbf z}) = (-1)^{l+1} D^{(\pm)}(k\hat{\mathbf
 z})$: odd for helium, even for a $p$ shell.
 
+**The phase, and the zeros.** The radial dipoles are real and signed, and C1 and C2
+fix their signs. The phase of the amplitude is the argument of the complex sum above
+as it stands, tabulated continuous in energy and compared modulo $2\pi$. Only the
+comparison of a phase shift with a quantum defect is modulo $\pi$ (section 4.8). The
+phase is not the phase of one wave plus the argument of a ratio of the dipoles: where
+$R_{l-1} < 0$ that expression is wrong by $\pi$, and where $R_{l-1} = 0$ the ratio
+does not exist although the amplitude is finite. The case is not hypothetical. In
+Muller's potential for argon, with C1 and C2, a solution made for this proposal
+(section 5) finds $R_0$ negative, $-0.33$, $-0.23$ and $-0.17$ atomic units at
+electron energies of 20, 30 and 40 eV, while $R_2$ passes from positive to negative.
+Higuet et al. find their $p \to s$ integral positive at every energy [10], the
+opposite sign, from a different convention for the sign of the orbitals. Neither
+$\sigma$ nor $\beta$ sees a common sign (section 4.4); a coherent sum of fields does.
+
+The amplitude of a $p$ shell vanishes only where $\Delta$ is a multiple of $\pi$ and
+$|R_2/R_0| = 1/2$ at the same energy, and the amplitude of helium only where $R_1$
+changes sign. Where a calculated amplitude does vanish, to within the solver's
+convergence, its phase is not defined and jumps by $\pi$ across the zero. The
+assembled amplitude there is zero, and that energy carries no phase: it is a gap of
+the phase with that reason, and is not bridged by unwrapping.
+
 #### 4.3 Photoionisation, photorecombination and the boundary condition
 
 **C6.** An electron that arrives as a plane wave of momentum $\mathbf k$ and
@@ -356,19 +380,31 @@ the radial dipoles or on a phase common to the two waves.
 
 #### 4.5 What measurement fixes, and what it does not
 
-On the axis ($\theta = 0$) only $m' = 0$ contributes, so only the two electrons of the
-sublevel $m = 0$ do, and $d\sigma/d\Omega(0) = 4\pi^2\alpha\,\omega k \cdot 2|D|^2$.
-Equating this with $(\sigma/4\pi)(1 + \beta)$ gives
+$D$ is the amplitude of one electron of the sublevel $m = 0$ (section 4.2). A
+cross-section is that of the whole subshell, with however many electrons it holds. On
+the axis ($\theta = 0$) only $m' = 0$ contributes, so only the electrons of the
+sublevel $m = 0$ do. Let $g = N_{nl}/(2l+1)$ be their number, with $N_{nl}$ the number
+of electrons the cross-section counts, spread evenly over the sublevels: $g = 2$ for
+the closed subshells of the five gases, and $g = 1$ for hydrogen and for a
+hydrogen-like ion. Then $d\sigma/d\Omega(0) = 4\pi^2\alpha\,\omega k \cdot
+g\,|D|^2$, and equating this with $(\sigma/4\pi)(1 + \beta)$ gives
 
 $$
 |D^{(\pm)}(k)|^2 = \frac{\sigma_{nl}(\omega)\,[1 + \beta_{nl}(\omega)]}
-{32\pi^3\alpha\,\omega k} .
+{16\pi^3 g\,\alpha\,\omega k},
+\qquad g = \frac{N_{nl}}{2l+1} .
 $$
+
+The denominator is $32\pi^3\alpha\,\omega k$ for helium, neon, argon, krypton and
+xenon, and $16\pi^3\alpha\,\omega k$ for hydrogen and for He$^+$. Every table of this
+OEP exposes the same two things: the amplitude of one electron, and the cross-section
+of the subshell with the number of electrons it counts (`electrons`, section 6). How
+many electrons of an emitter radiate together is not in the amplitude. It is the
+count of whoever multiplies the amplitude by a density.
 
 - **The modulus on the axis is measurable.** A measured partial cross-section and
   asymmetry parameter give it with no calculation. For helium $\beta = 2$ and the
-  cross-section alone gives it. For one electron (hydrogen) the denominator is
-  $16\pi^3\alpha\,\omega k$.
+  cross-section alone gives it.
 - **It holds beyond the central-field model.** In LS coupling with linear
   polarisation the total projection $M_L$ stays zero, so an electron on the axis
   leaves a hole with $m = 0$ whatever the coupling between channels. The identity then
@@ -382,7 +418,7 @@ $$
 
 $$
 D_\mathrm{rec}(\omega) = \left[\frac{\sigma_{nl}(\omega)\,[1 + \beta_{nl}(\omega)]}
-{32\pi^3\alpha\,\omega k}\right]^{1/2} e^{\,i\varphi_\mathrm{calc}(\varepsilon)},
+{16\pi^3 g\,\alpha\,\omega k}\right]^{1/2} e^{\,i\varphi_\mathrm{calc}(\varepsilon)},
 \qquad
 \varphi_\mathrm{calc} = \arg D^{(+)}_\mathrm{calc},
 \qquad \varepsilon = \omega - I_p = k^2/2 .
@@ -391,12 +427,13 @@ $$
   $\sigma$ and $\beta$ are the measured ones, $I_p$ is the measured threshold of
   {doc}`../ionisation`, and $\varphi_\mathrm{calc}$ is the phase of the amplitude
   assembled from the calculated radial dipoles and phases (section 4.2), taken at
-  the same electron energy and unwrapped in energy. There is no inversion, no root to
-  choose and no fit. The modulus is the measured one by construction. The phase is the
-  calculation's, and it swings where the calculation has its minimum, which is not
-  where the measured modulus has its own (sections 4.6 and 4.10). This table is an
-  amplitude on the axis. It is not a pair of radial dipoles, and it says nothing away
-  from the axis.
+  the same electron energy and unwrapped in energy. It is the argument of the whole
+  complex sum, signs of the radial dipoles included (section 4.2). There is no
+  inversion, no root to choose and no fit. The modulus is the measured one by
+  construction. The phase is the calculation's, and it swings where the calculation
+  has its minimum, which is not where the measured modulus has its own (sections 4.6
+  and 4.10). This table is an amplitude on the axis. It is not a pair of radial
+  dipoles, and it says nothing away from the axis.
 - **An inversion is possible, and is not used.** With $c = \cos\Delta$ from a
   calculation, the two measurements determine two radial dipoles of a $p$ shell:
 
@@ -432,8 +469,9 @@ Four energies lie close together in a $p$ shell and are not the same.
 4. **The minimum of a harmonic spectrum**, which contains the returning wave packet
    as well.
 
-In Muller's potential for argon Higuet et al. calculate the first at a photon energy
-of 46.3 eV, the second at 50.1 eV and the third at 51.6 eV. They put the measured
+In Muller's potential for argon Higuet et al. calculate the first at an electron
+energy of 30.6 eV, for which they give a photon energy of 46.3 eV, the second at a
+photon energy of 50.1 eV and the third at 51.6 eV. They put the measured
 minimum of the cross-section between 48 and 49 eV and measure the minimum of their
 harmonic spectra at 53.8 eV [10]. The phase of $D$ swings across the third, by less
 than $\pi$ because the $s$ wave remains: Le et al. find jumps "of about 2 radians" in
@@ -531,10 +569,12 @@ With states normalised per unit wavevector ($\mathbf k$ in rad m$^{-1}$) the amp
 is a length times the square root of a volume, $D_\mathrm{SI} = a_0^{5/2} D$, and
 
 $$
-|D_\mathrm{SI}|^2 = \frac{\hbar\,\sigma\,(1 + \beta)}{32\pi^3\alpha\, m_e\,\omega k},
+|D_\mathrm{SI}|^2 = \frac{\hbar\,\sigma\,(1 + \beta)}
+{16\pi^3 g\,\alpha\, m_e\,\omega k},
 $$
 
-with $\omega$ in rad s$^{-1}$ and $\sigma$ in m$^2$. The energy-normalised radial
+with $\omega$ in rad s$^{-1}$, $\sigma$ in m$^2$ and $g$ the occupancy of section 4.5:
+2 for the five gases, 1 for hydrogen and He$^+$. The energy-normalised radial
 dipole is $a_0 E_h^{-1/2} R_{l'}$ in m J$^{-1/2}$. Phases are in radians.
 
 #### 4.10 Uncertainty
@@ -552,17 +592,21 @@ dipole is $a_0 E_h^{-1/2} R_{l'}$ in m J$^{-1/2}$. Phases are in radians.
   calculated quantity enters. The modulus is least certain where $\beta \to -1$,
   where the amplitude on the axis vanishes: an error of 0.05 in $\beta$ is 1.3 % of
   the modulus at $\beta = 1$, 2.5 % at $\beta = 0$ and 5 % at $\beta = -0.5$.
-- **Phase.** For a $p$ shell $\arg D_\mathrm{rec} = \eta_0 + \arg(1 - 2x
-  e^{i\Delta})$, and for helium $\pi/2 + \eta_1$. All of it is the calculation's. It
-  has two parts, which different things bound.
+- **Phase.** $\arg D_\mathrm{rec}$ is the argument of the complex sum of section 4.2.
+  For a $p$ shell with $R_0 \ne 0$ it is $\eta_0 + \arg R_0 + \arg(1 - 2x
+  e^{i\Delta})$, and for helium $\pi/2 + \eta_1 + \arg R_1$, with the argument of a
+  real radial dipole equal to 0 or $\pi$. All of it is the calculation's. It has two
+  parts, which different things bound.
   - *The common phase*, $\eta_0 = \sigma_0 + \delta_0$ ($\eta_1$ for helium). The
     Coulomb phase is exact. The short-range shift is bounded at threshold, where
     $\delta_{l'}(0)$ is $\pi$ times the measured quantum defect $\mu_{l'}$ of the
     Rydberg series, modulo $\pi$ (section 4.8). The distance
-    $|\delta_{l'}^\mathrm{calc}(0) - \pi\mu_{l'}|$ is a floor of the phase
-    uncertainty at every energy. Above threshold $\sigma$ and $\beta$ do not contain
-    the common phase. A measured photoemission delay bounds its energy derivative
-    (section 4.3), and none is in hand as data.
+    $|\delta_{l'}^\mathrm{calc}(0) - \pi\mu_{l'}|$, taken modulo $\pi$, is a floor
+    of the phase uncertainty at every energy for a potential that passes the gate of
+    V7. A potential that exceeds the gate supplies no recommended phase, so the floor
+    never exceeds the gate (section 7). Above threshold $\sigma$ and $\beta$ do not
+    contain the common phase. A measured photoemission delay bounds its energy
+    derivative (section 4.3), and none is in hand as data.
   - *The relative part*, $\arg(1 - 2x e^{i\Delta})$, which holds the swing at the
     Cooper minimum. Measurement bounds it in four ways: at threshold, through
     $\delta_2(0) - \delta_0(0)$ against $\pi(\mu_d - \mu_s)$; through the
@@ -607,7 +651,7 @@ threshold and outside the resonances. The modulus also needs $\beta$.
 
 | Gas | Total cross-section in hand | It is the valence partial cross-section on | What ends that interval | $\beta$ in hand |
 |---|---|---|---|---|
-| He | `samson_1994`, 24.587 to 120 eV | 24.587 to 60.15 eV | the two-electron resonances, 60.15 to 72.55 eV; He$^+(n=2)$ opens inside them at 65.40 eV, and double ionisation at 79.01 eV | exact, $\beta = 2$ |
+| He | `samson_1994`, 24.587 to 120 eV | 24.587 to 60.15 eV, of which the samples support 24.587 to 59 eV | the two-electron resonances, 60.15 to 72.55 eV; He$^+(n=2)$ opens inside them at 65.40 eV, and double ionisation at 79.01 eV | exact, $\beta = 2$ |
 | Ne | `chan_1992_neon`, 21.6 to 250 eV | 21.66 to 44.98 eV | the $2s \to np$ resonances, 44.98 to 48.83 eV, and the $2s$ threshold at 48.48 eV | none |
 | Ar | `chan_1992`, 16.0 to 500 eV | 16.0 to 26.61 eV | the $3s \to np$ window resonances, 26.61 to 29.10 eV, and the $3s$ threshold at 29.24 eV | none |
 | Kr | `chan_1992`, 14.7 to 380 eV | 14.7 eV to below the $4s$ threshold at 27.51 eV | the $4s \to np$ resonances, whose interval is not curated | none |
@@ -619,8 +663,20 @@ The $ns$ thresholds are the ionisation energy plus the $ns\,np^6\ ^2S$ level of 
 ion in the external NIST files [7]. Helium's total above 72.55 eV always contains the
 $n = 2$ channel, so no interval above its resonances qualifies.
 
+**The upper end of helium's interval.** The last sample of [1] below the resonances
+is at 59 eV (1.56 Mb). The next, at 60.19 eV (0.55 Mb), is the window of the first
+resonance, a measured point inside the autoionising structure. An interpolation from
+59 eV to that point would carry the dip into the smooth modulus below 60.15 eV, so
+the window point is not a node, and nothing in hand says how the cross-section runs
+between 59 and 60.15 eV. The measured modulus of helium therefore stops at 59 eV, and
+59 to 60.15 eV is a gap with the reason "no sample between the last smooth point and
+the first resonance". Between samples the cross-section is interpolated linearly in
+the logarithms of cross-section and photon energy, the rule of `optmat.gas.euv`. It
+is the cross-section as measured; the continuum of `optmat.gas.euv` is the same
+measurement scaled to a static polarizability, and the two stay distinct (section 6).
+
 With the data in hand the measured modulus therefore exists for helium from 24.587
-to 60.15 eV and for no other gas, because no measured $\beta$ of neon, argon,
+to 59 eV and for no other gas, because no measured $\beta$ of neon, argon,
 krypton or xenon is in hand. No source in hand gives the modulus of any gas above its
 $ns$ threshold. Argon's interval ends 21 eV below the 48 to 49 eV of its measured
 cross-section minimum [10], which is the feature the consumer tests.
@@ -632,9 +688,26 @@ Codling [12], Pazourek et al. [13], Schmidt et al. [14] and Hassouneh et al. [15
 None of them prints a table of radial dipoles or phase shifts; their amplitudes are in
 figures. Higuet et al. print Muller's one-electron potential for argon,
 $V(r) = -1/r - [A e^{-Br} + (17 - A) e^{-Cr}]/r$ with $A = 5.4$, $B = 1$ and
-$C = 3.682$ in atomic units, and three energies calculated in it (section 4.6) [10].
+$C = 3.682$ in atomic units, and four energies calculated in it (section 4.6) [10].
 Le et al. use Muller's potential as their second [8]. Muller's own paper [26] is not
 in hand, and the parameters are to be checked against it.
+
+**What a solution in the printed potential gives.** Two radial solutions were made
+for this proposal and its review, independently, and agree to the digits quoted.
+They are scratch calculations, not validated code. The $3p$ eigenvalue of the
+potential with the printed parameters is 15.820 eV, 0.060 eV above the measured
+threshold of 15.7596 eV. The parameters are printed to too few digits to settle that
+difference: a change of $A$ by half its last printed digit, 0.05, moves the
+eigenvalue by 0.29 eV, and a change of $C$ by 0.0005 moves it by 0.004 eV. The zero
+of the $d$-wave radial dipole is at an electron energy of 30.66 eV, the minimum of
+the cross-section at 34.40 eV and the minimum of $|D|^2$ on the axis at 35.82 eV. The
+first agrees with the 30.6 eV that [10] prints. The photon energies [10] prints are
+those electron energies plus 15.7 eV to within their rounding: its own pair, 30.6 and
+46.3 eV, differs by 15.7 eV, which is neither the eigenvalue found here nor the
+measured threshold, although [10] writes $\omega = I_p + k^2/2$. With the eigenvalue
+the three photon energies are 46.48, 50.22 and 51.64 eV, and the first two miss the
+printed 46.3 and 50.1 eV by more than 0.1 eV. A reproduction of [10] therefore
+compares electron energies (V14).
 
 **To be requested.** None of the following is in hand, and each is listed as its
 citing paper prints it; every one is to be checked against the paper itself before
@@ -705,13 +778,17 @@ table of this module is one of the model statuses of {doc}`../identity`:
 **Validators, held out:**
 
 - the hydrogen atom, $1s$ and $2p_0$ (section 4.8);
-- the three energies Higuet et al. print for argon in Muller's potential [10], and the
-  position near 42 eV that Le et al. print for Tong and Lin's [8], which test the
-  solver and not the atom;
+- the energies Higuet et al. print for argon in Muller's potential [10], compared as
+  electron energies, and the position near 42 eV that Le et al. print for Tong and
+  Lin's [8], which test the solver and not the atom;
 - a measured $\beta$ not used in the table: a second measurement where two exist, and
   otherwise every other energy point;
 - the quantum defects of the Rydberg series [7], against $\delta_{l'}$ at threshold.
-  For helium they are those of the $1snp\ ^1P$ series. For a $p$ shell the levels of
+  For helium they are those of the $1snp\ ^1P$ series, which the external NIST file
+  of He I levels gives from $n = 2$ to 35: with the limit of that file and the
+  reduced-mass Rydberg constant the defect is $-0.01207$ at $n = 10$ and $-0.01212$
+  at $n = 20$, and $\pi$ times it varies by 0.001 rad from $n = 5$ to 20. For a $p$
+  shell the levels of
   the configurations $np^5\,n's$ and $np^5\,n'd$ are resolved by $J$ and by the level
   of the ion core; each level is referred to its own core's threshold, and the
   defects are averaged over the levels of a configuration with the weights $2J + 1$.
@@ -736,8 +813,10 @@ an array and returns the same shape.
 ```text
 from optmat.gas import photorecombination as pr
 
-table = pr.amplitudes("He")                # the recommended table of helium's 1s
+table = pr.amplitudes("He")                # the recommended table of helium's 1s,
+                                           # once one exists (section 7)
 table.subshell                             # "1s"
+table.electrons                            # 2; the electrons cross_section counts
 table.threshold                            # J; the threshold the table is referred to
 table.partial_waves                        # (1,)
 table.status                               # "provisional"
@@ -753,8 +832,12 @@ table.cross_section(omega)                 # m^2
 table.asymmetry_parameter(omega)           # dimensionless
 table.calculation                          # the calculated table its phase comes from
 
-calc = pr.amplitudes("Ar", source="calculated")   # one-electron; status "comparison"
-calc.potential                             # the potential's source record
+calc = pr.amplitudes("Ar", source="calculated", potential="tong_2005")
+                                           # one-electron; status "comparison"
+calc.potential                             # "tong_2005", the potential's source record
+calc.threshold                             # J; the measured threshold, as above
+calc.eigenvalue                            # J; the potential's own binding energy
+calc.electrons                             # 6
 calc.radial_dipole(l, omega)               # real; energy-normalised; m J^-1/2
 calc.phase_shift(l, omega)                 # short-range delta_l, rad, continuous
 calc.coulomb_phase(l, omega)               # sigma_l = arg Gamma(l + 1 - iZ/k), rad
@@ -772,16 +855,35 @@ pr.hydrogenic(charge=1)                    # the analytic table of section 4.8
   $(-1)^{l+1}$ times its complex conjugate (section 4.3); the manual page gives
   both relations.
 - **`direction`** is the sign of the electron's momentum along the polarisation.
+- **`electrons`** is $N_{nl}$, the number of electrons that the table's
+  `cross_section` counts: 2 for helium, 6 for a $p$ shell and 1 for a table of
+  `hydrogenic`. `amplitude` is that of one electron in every table, and the identity
+  of section 4.5 joins the two with $g = N_{nl}/(2l+1)$. The module multiplies no
+  amplitude by a number of electrons.
 - **The recommended table** holds an amplitude on the axis: the measured modulus and
   the calculated phase (section 4.5). Its `cross_section` and `asymmetry_parameter`
   are the measured ones the modulus rests on. It has no `radial_dipole`: it holds no
   pair of radial dipoles and gives nothing away from the axis. `pr.amplitudes(gas)`
-  returns it, and raises if the gas has none. It never falls back to the calculated
-  table.
+  returns it, and raises an `UnavailableModelError` if the gas has none. It never
+  falls back to the calculated table. The message of the error says why there is
+  none and names the comparison that exists. For helium after phase 2 it says that
+  helium has no recommended table because the phase calculated in the potential
+  `tong_2005` fails the gate on the threshold phase, by 0.138 rad against 0.05 rad,
+  and that the one-electron table is available for comparison as
+  `pr.amplitudes("He", source="calculated", potential="tong_2005")`.
 - **The calculated table** holds the radial dipoles and phase shifts of one potential
   and assembles the amplitude from them. Its `cross_section` and
-  `asymmetry_parameter` are what those imply. It is asked for by name, with the
-  potential where a gas has two.
+  `asymmetry_parameter` are what those imply. It is asked for by name, with
+  `source="calculated"`, and the potential is selected by the id of its source
+  record: `potential="tong_2005"` for Tong and Lin's, and `potential="higuet_2011"`
+  for Muller's argon potential, which phase 2 curates from the paper that prints it
+  [10]. Where a gas has two potentials and none is named, the call raises an
+  `ArgumentError` that lists them; no potential is a default. Where a gas has one,
+  `potential` may be omitted, but a caller whose result must not change when a second
+  arrives names it. The table records the choice: `potential`, the measured
+  `threshold` with which $\varepsilon = \omega - I_p$ is formed, and the potential's
+  own `eigenvalue`. Its identity also records the result of the gate of V7 for each
+  partial wave, so that a consumer can read whether the phase passed.
 - **Composition.** The modulus rests on the curated cross-section as measured. The
   continuum of `optmat.gas.euv` is that measurement scaled to a static
   polarizability, so the two differ by the model's scale factor; the manual shows
@@ -792,8 +894,11 @@ pr.hydrogenic(charge=1)                    # the analytic table of section 4.8
     $k \le 0$. The table applies no margin above the threshold: the consumer's
     margin is its own;
   - with an `UnavailableModelError`, a frequency beyond the qualified intervals; a
-    frequency in a gap; a gas with no table of the kind asked for; a molecule; an ion
-    other than a hydrogen-like one.
+    frequency in a gap; a gas with no table of the kind asked for, which includes a
+    gas whose only calculated phase failed the gate; a potential the gas does not
+    have; a molecule; an ion other than a hydrogen-like one;
+  - with an `ArgumentError`, a calculated table asked for without a potential where
+    the gas has two.
 - **`gaps="background"`** on `amplitude` joins the modulus and the unwrapped phase of
   the recommended table linearly in photon energy between the two edges of a gap,
   with a `ModelRangeWarning`; the uncertainties are not a number there. In the
@@ -818,6 +923,8 @@ wherever both measurements exist with stated uncertainties, and nowhere else. Ta
 is the calculated table of section 6, with the status `comparison`. It is asked for
 by name and is never returned in place of E. Calculations of type C are curated as
 validators of the phase. For helium $\beta = 2$, so E needs the cross-section alone.
+E also needs a calculated phase that passes the gate of V7, and for helium none in
+hand does (below).
 
 The request leaves to this OEP whether $\beta$ enters the table (section 2). It
 enters the modulus, through the identity, and it does not enter the phase. A measured
@@ -829,13 +936,45 @@ it (V8), and a second measurement checks the first (V10).
 | After phase | `pr.amplitudes(gas)` | `pr.amplitudes(gas, source="calculated")` |
 |---|---|---|
 | 1 | raises for every gas; `pr.hydrogenic` is exact | raises |
-| 2 | He from 24.587 to 60.15 eV, `provisional`; raises for Ne, Ar, Kr and Xe | He, Ne and Ar from threshold to the solver's upper energy, `comparison`; argon in Tong and Lin's and in Muller's potential |
-| 3 | also Ne and Ar, on the intervals where a measured partial cross-section and $\beta$ both exist, less the gaps | unchanged |
+| 2 | raises for every gas. For He the error says that the phase failed the gate and names the comparison table; for Ne, Ar, Kr and Xe that no measured $\beta$ is curated | He, Ne and Ar from threshold to the solver's upper energy, `comparison`, each with the result of the gate in its identity; argon in Tong and Lin's (`tong_2005`) and in Muller's potential (`higuet_2011`), selected by name |
+| 3 | Ne and Ar, on the intervals where a measured partial cross-section and $\beta$ both exist, less the gaps, for each whose potential passes the gate for both partial waves; He from 24.587 to 59 eV if a phase that passes the gate has been found | unchanged; a second potential for neon, if one is found |
 | 4 | also Kr and Xe, likewise | also Kr and Xe |
 | 5 | `validated` on the intervals where a many-electron phase agrees within the stated uncertainty | unchanged |
 
-Until phase 3 a consumer that needs argon has the calculated table alone, and has
-to ask for it by name.
+After phase 2 no gas has a recommended table. A consumer has the calculated tables
+alone, and has to ask for each by name and potential.
+
+**Helium's phase fails the gate.** In Tong and Lin's helium potential the
+short-range phase shift of the $p$ wave at threshold is $+0.1003$ rad. Independent
+calculations made for this proposal and its review agree on that number: a match of
+the continuum to Coulomb functions at electron energies from 0.03 to 1.2 eV, the
+quantum defects of the potential's own $np$ levels up to $n = 8$, a match of the
+zero-energy solution to its Bessel-function form, and an integration of the
+variable-phase equation at zero energy. The measured $1snp\ ^1P$
+series gives $\pi\mu = -0.038$ rad (section 5). The two are 0.138 rad apart, against
+a gate of 0.05 rad plus a scatter of 0.001 rad. The cause is the model and not the
+arithmetic. A local potential has no exchange, so it has one $p$ series where helium
+has two, and its defect lies between the measured singlet, $-0.038$ rad, and the
+measured triplet, $+0.21$ rad. Photoionisation of the ground state reaches the
+singlet. What follows:
+
+- The gate is kept as written. Its 0.05 rad was set by a coherent sum of partial
+  waves, which helium's single wave does not have. But the error here is known in
+  size and in cause, and a constant phase matters wherever the emission of different
+  species or charge states is added coherently (Q2).
+- Helium's calculated table ships in phase 2 with the status `comparison`, and its
+  identity records the failed gate. `pr.amplitudes("He")` raises (section 6).
+- No other potential for helium is in hand, and none of the same kind is likely to
+  pass, since the missing exchange is the cause. A phase that passes needs a
+  calculation of the two-electron $^1P$ channel: the phase shifts of an electron
+  scattered by He$^+$ below the $n = 2$ threshold, or a two-electron photoionisation
+  calculation that tabulates its phase. No such table is in hand, and none has been
+  looked for yet. It is sought in phase 3 (Q5), and a published one takes precedence
+  over a calculation of optmat's own (below).
+- Whether the gate passes for neon and argon has not been computed. Phase 2 runs the
+  gate for every potential before it builds anything on a phase.
+- Helium's measured modulus does not depend on any of this. Whether it should be
+  served alone while the phase is missing is open question Q13.
 
 **A calculation of optmat's own in a recommended table.** optmat's data rule is
 provenance for every number: a source record that names a paper. Its precedent for
@@ -874,9 +1013,10 @@ follows, and needs the maintainers' agreement (Q11).
   threshold. The request asks for the pieces against photon energy; they are stored
   against electron energy and evaluated against photon energy, which is a departure
   in the storage and not in what the consumer calls. The potential's own eigenvalue
-  differs from the measured threshold, and it is used in two places only: the
-  comparison of the length and velocity forms (V6) and the reproduction of energies
-  printed by a paper that formed its photon energy that way (V14).
+  differs from the measured threshold, by 0.060 eV for argon in Muller's potential as
+  printed (section 5). It is used in one place only, the comparison of the length and
+  velocity forms (V6), and it is recorded on the table. A reproduction of energies
+  printed by a paper is made in electron energy, which needs no threshold (V14).
 - **Vocabulary and format.** The quantities, the family `continuum` and the abscissa
   kind of section 5, each added with the first dataset that needs it. No change to
   the source schema.
@@ -893,7 +1033,7 @@ follows, and needs the maintainers' agreement (Q11).
 | V1 | The solver's hydrogen $R_1$, $\delta_1 = 0$ and $\sigma$ against section 4.8, from threshold to 1 keV | fixed here: $10^{-4}$ relative in $R_1$ and $\sigma$, $10^{-4}$ rad in $\delta_1$, two orders below the 1 % of the best cross-section in hand |
 | V2 | The assembled hydrogen $1s$ amplitude against the closed form, both directions; the conjugate relations of section 4.3 | rounding |
 | V3 | The plane-wave limit: the solver with no potential, and `plane_wave`, against $+i\hat d$ | rounding |
-| V4 | For every table and energy: $32\pi^3\alpha\omega k\,\lvert D\rvert^2 = \sigma(1+\beta)$ with the table's own `cross_section` and `asymmetry_parameter`; the parity in `direction` | rounding |
+| V4 | For every table and energy: $16\pi^3 g\,\alpha\omega k\,\lvert D\rvert^2 = \sigma(1+\beta)$ with the table's own `cross_section`, `asymmetry_parameter` and `electrons`, $g = N_{nl}/(2l+1)$; hydrogen and hydrogen-like He$^+$ ($g = 1$) beside closed-shell helium ($g = 2$), in atomic units and in the SI form of section 4.9; the parity in `direction` | rounding |
 | V5 | $\sigma$ and $\beta$ of section 4.4 against a direct sum over sublevels and a quadrature over directions | rounding |
 | V6 | Length against velocity form in each potential, with the photon energy formed from the potential's own eigenvalue | fixed here: $10^{-4}$ relative |
 | V7 | $\delta_{l'}(0)$ against $\pi$ times the measured quantum defects (section 5); the bound eigenvalue against the potential's stated ionisation energy | gated for the first: 0.05 rad plus the scatter of the defects over the levels. 0.05 rad is the phase error that changes a coherent sum by the 5 % of the cross-sections in hand. A potential that fails gives no recommended phase. The eigenvalue is reported |
@@ -903,14 +1043,23 @@ follows, and needs the maintainers' agreement (Q11).
 | V11 | The phase, the phase difference $\Delta$ and the delay against many-electron calculations and measured delays, each traced to its form (section 4.3) | reported; it revises the phase uncertainty and the status |
 | V12 | The stated uncertainty of the modulus against a Monte Carlo of $\sigma$ and $\beta$ | the sampling error |
 | V13 | Hydrogen $2p_0$: the assembled amplitude, with radial dipoles and phases by quadrature against Coulomb functions, against a direct three-dimensional integral of $\langle\phi\lvert z\rvert\psi^{(\pm)}\rangle$ with the closed-form Coulomb scattering state | $10^{-6}$ relative. It tests the relative sign and phase of the $s$ and $d$ waves and the factor 2, which hydrogen $1s$ does not |
-| V14 | Argon in Muller's potential as printed in [10]: the zero of the $d$-wave radial dipole, the minimum of $\sigma$ and the minimum of $\lvert D\rvert^2$ on the axis against 46.3, 50.1 and 51.6 eV, the photon energy formed from the potential's own eigenvalue | 0.1 eV, the printed digit |
+| V14 | Argon in Muller's potential with the parameters as printed in [10], compared in electron energy. The zero of the $d$-wave radial dipole against the printed 30.6 eV. The minimum of $\sigma$ and the minimum of $\lvert D\rvert^2$ on the axis against the printed photon energies 50.1 and 51.6 eV less 15.7 eV, the offset of the paper's own pair (30.6 and 46.3 eV). The $3p$ eigenvalue against the measured threshold | 0.1 eV for the zero, one unit of the printed digit. 0.15 eV for the two minima: 0.05 eV for the rounding of each printed energy and 0.1 eV for an offset formed from two rounded numbers. The eigenvalue is reported, with its sensitivity to the last printed digit of each parameter |
 | V15 | The shipped grid: the interpolated $R_{l'}$, $\delta_{l'}$, modulus and phase at the midpoints of the grid against the solver run there, from threshold through the Cooper minimum; $\delta_{l'}$ and the phase continuous, with no step of $2\pi$ | fixed here: $10^{-3}$ relative and $10^{-3}$ rad |
-| V16 | Each refusal of section 6 raises the exception named there, and `amplitudes` never returns the calculated table unasked | exact |
+| V16 | Each refusal of section 6 raises the exception named there, and `amplitudes` never returns the calculated table unasked. After phase 2, `amplitudes("He")` raises and its message names the failed gate and the comparison call; a calculated table of argon asked for with no potential raises and lists the two; each named potential returns its own table, with `potential`, `threshold` and `eigenvalue` recorded | exact |
 | V17 | The sign of the delay: for hydrogen $d\arg D_\mathrm{rec}/d\omega = +d\eta_1/d\varepsilon$, which has the sign of the photoemission delay of [13], Eq. (2.26); a wave packet built from the table with the time dependence of C8 peaks at that time | rounding; the quadrature of the wave packet |
+| V18 | The phase of the assembled amplitude against a direct complex assembly, modulo $2\pi$, on synthetic tables: $R_0 < 0$ with $R_2$ of either sign; $R_0 = 0$ at one energy with $R_2$ finite; $R_1 < 0$ for an $s$ shell; a table whose amplitude passes through zero. The same for the phase of the ratio to `plane_wave`. For argon in Muller's potential, the sign of $R_0$ against section 4.2 | rounding; the energy of a zero is refused for the phase and is not bridged |
+| V19 | Helium's measured modulus: at 58.9 eV against the log-log interpolation of the samples at 58 and 59 eV; the same value whether or not the window point at 60.19 eV is in the dataset; a frequency between 59 and 60.15 eV refused with the reason of section 5 | rounding; exact for the refusal |
 
-No tolerance above is set after the result is seen. The analytic tests of the
-assembly are V2 and V13, the reproductions of printed values are V8 and V14, and the
-gated check of a calculated phase against measurement is V7.
+No tolerance above is set after the result is seen, with one exception that is
+stated here. V14 first compared photon energies formed from the potential's own
+eigenvalue, to 0.1 eV. Solutions of the printed potential then showed that the paper
+does not form its photon energies that way (section 5), so that a correct solver
+would have failed. V14 was restated in electron energy. Its tolerances are the
+rounding of the printed numbers and were not fitted to the solutions, which meet them
+with differences of 0.06, 0.00 and 0.08 eV. The analytic tests of the assembly are
+V2, V13 and V18, the reproductions of printed values are V8 and V14, and the gated
+check of a calculated phase against measurement is V7. V7 is unchanged, and helium in
+Tong and Lin's potential fails it (section 7).
 
 **solprop's qualification.** Its proposal tests the Cooper minimum of argon against
 optmat's cross-section and a factor of one when the model's own dipole is the table
@@ -922,8 +1071,9 @@ cross-section's and attribute part of it to the returning wave packet [10], and
 Hassouneh et al. calculate the same ordering in Ar$^+$, the harmonic minimum above
 the photoionisation one [15]. The recommended table of argon does not exist near
 50 eV until a measured partial cross-section and $\beta$ of the $3p$ shell are
-curated there (section 5): until phase 3 that test can use the calculated table
-alone, whose minimum is the potential's. And a test that recovers $\beta$ from a
+curated there (section 5): until phase 3 that test can use a calculated table
+alone, which it has to select by potential (`tong_2005` or `higuet_2011`) and whose
+minimum is that potential's. And a test that recovers $\beta$ from a
 table that took $\beta$ as its input tests nothing: the tests of $\beta$ are V8, of
 the calculated table against measurement, and V10.
 
@@ -958,9 +1108,20 @@ the calculated table against measurement, and V10.
   proposals are to be read against each other before either is accepted. The one
   error to guard against is the complex conjugate, which reverses that delay and
   which a paper that prints the conjugate form invites (section 4.3, V17).
-- **What the consumer gets, and when.** Helium's recommended table after phase 2;
-  neon's and argon's after phase 3, on the intervals the measurements cover; before
-  that, the calculated tables by name (section 7).
+- **What the consumer gets, and when.** After phase 2, no recommended table for any
+  gas: helium's phase fails the gate, and the other gases have no measured modulus.
+  The calculated tables of helium, neon and argon exist as comparisons and are
+  selected by name and potential. After phase 3, neon's and argon's recommended
+  tables on the intervals the measurements cover, if their potentials pass the gate,
+  and helium's from 24.587 to 59 eV if a phase that passes has been found
+  (section 7). A consumer therefore has to carry the selection of a comparison table
+  through its own interface, must never take one by default, and has to read the
+  table's intervals and gaps before it uses a frequency.
+- **The count of electrons.** Every amplitude here is that of one electron of the
+  sublevel $m = 0$, and `electrons` says how many the subshell's cross-section counts
+  (sections 4.5 and 6). A consumer that multiplies an amplitude by a density of
+  emitters chooses how many electrons of each emitter it counts, and applies that
+  count itself, once.
 - **Register.** No entry is superseded. Each curated source and each generated table
   gets its entry in the phase that adds it.
 
@@ -1009,6 +1170,15 @@ the calculated table against measurement, and V10.
   matrix element is the complex conjugate up to a sign, a caller who wants it can
   conjugate, and a keyword that reverses the delay invites the error of section 4.3.
 - **Source D**, a fit with no calculation. Underdetermined.
+- **A wider gate on the threshold phase for a shell with one partial wave.** The
+  0.05 rad of V7 comes from a coherent sum of two waves, and helium has one, so its
+  phase error does not change its own spectrum. Not adopted: the gate is one of the
+  conditions under which a calculation of optmat's own may enter a recommended table
+  (section 7), the error found for helium is known in size and in cause, and the
+  constant phase matters in a coherent sum over species (Q2).
+- **Helium's measured modulus with a phase that failed the gate, labelled.** It would
+  put a phase known to be wrong by 0.14 rad at threshold into a recommended table.
+  Rejected. Serving the modulus with no phase at all is left open (Q13).
 - **A many-electron calculation of optmat's own.** Out of proportion to the need
   until the phase uncertainty of E is shown to matter; deferred to phase 5.
 - **Resolving the amplitude by the ion's fine-structure level from the start.** Five
@@ -1021,23 +1191,32 @@ Each phase is independently mergeable with a green gate.
 
 1. **Conventions and hydrogen.** The module, the assembly of the amplitude, the
    Coulomb phase, `plane_wave`, `hydrogenic`, the refusals and the conventions
-   section. Verifies V2 to V5, V13, V16 and V17 for hydrogen and for synthetic
-   tables. No curated data; one register entry for the conventions. Every gas is
+   section. Verifies V2 to V5, V13, V16, V17 and V18 for hydrogen, He$^+$ and
+   synthetic tables. No curated data; one register entry for the conventions. Every gas is
    refused.
-2. **One-electron tables for He, Ne and Ar, and helium's recommended table.** The
-   solver script; Muller's argon potential curated from [10], as reproduced there;
-   the $ns$ thresholds and the Rydberg levels curated from the external NIST files;
-   the generated tables in Tong and Lin's potentials and, for argon, in Muller's
-   (table A, status `comparison`); helium's table E from 24.587 to 60.15 eV (status
-   `provisional`). Verifies V1, V6 to V8, V14 and V15, and V9 and V12 for helium.
-   Register entries for each source and each generated table. The phase sensitivity
-   to the potential is available for argon alone.
+2. **One-electron tables for He, Ne and Ar, and the gate.** The solver script;
+   Muller's argon potential curated from [10], as reproduced there, under the record
+   `higuet_2011`; the $ns$ thresholds and the Rydberg levels curated from the
+   external NIST files; the gate of V7 run for every potential and partial wave
+   before anything is built on a phase; the generated tables in Tong and Lin's
+   potentials and, for argon, in Muller's (table A, status `comparison`), each with
+   the result of the gate in its identity and selected by potential. No recommended
+   table is shipped: helium's phase fails the gate (section 7), and
+   `pr.amplitudes("He")` raises with the message of section 6. Verifies V1, V6 to
+   V8, V14, V15 and V19, and the refusals of V16 that concern these tables. V9 and
+   V12 are verified on a table built inside the tests from helium's measured
+   cross-section and the comparison phase, which is not registered and which no call
+   returns. Register entries for each source and each generated table. The phase
+   sensitivity to the potential is available for argon alone.
 3. **Measured partial cross-sections and asymmetry parameters, and table E for neon
    and argon.** The sources of section 5 obtained and curated, with the two measured
    quantities of the vocabulary; table E for Ne and Ar on the intervals the
-   measurements cover, with its uncertainty, intervals and gaps. Verifies V9, V10
-   and V12. A second potential for helium and for neon, if one is found (Q5).
-   Register entries for each source and table. Settles Q10 and Q12.
+   measurements cover, with its uncertainty, intervals and gaps, for each whose
+   potential passed the gate. A search for a helium phase that passes the gate (a
+   tabulated two-electron $^1P$ phase, Q5), and with it helium's table E from 24.587
+   to 59 eV; if none is found helium stays a comparison and the phase says so.
+   Verifies V9, V10 and V12. A second potential for neon, if one is found (Q5).
+   Register entries for each source and table. Settles Q10, Q12 and Q13.
 4. **Krypton and xenon.** Their potentials (Q5), the decision on spin–orbit (Q4) and
    xenon's upper limit below the $4d$ coupling (Q7). Refused until then. A
    one-electron table is a poor guide for krypton: Bhardwaj et al. put its measured
@@ -1077,10 +1256,15 @@ Each question is resolved, or carries the phase or the point at which it is sett
    splittings are 0.67 and 1.31 eV, or are their tables resolved by level? To settle
    in phase 4.
 5. **Q5, the potentials.** For argon the second potential is Muller's, as printed in
-   [10], and arrives in phase 2. No second potential for helium or neon is
-   identified, so their phase has a threshold floor and a displacement term and no
-   sensitivity; one is sought in phase 3. Which potentials serve krypton and xenon?
-   None is in hand. To settle in phase 4.
+   [10], and arrives in phase 2 under the record `higuet_2011`; whether that record
+   becomes one of Muller's own paper [26] once it is in hand, and what then happens
+   to the selector, is to be settled when it is. Helium's one potential fails the
+   gate on the threshold phase (section 7), and no local potential without exchange
+   is expected to pass: which tabulated two-electron $^1P$ phase can serve helium is
+   to be settled in phase 3. No second potential for neon is identified, so its
+   phase has a threshold floor and a displacement term and no sensitivity; one is
+   sought in phase 3. Which potentials serve krypton and xenon? None is in hand. To
+   settle in phase 4.
 6. **Q6, the measurements.** Which measured partial cross-sections and asymmetry
    parameters exist as tables with uncertainties for each gas, above and below the
    $ns$ threshold, and how are satellites counted? The survey is owed before
@@ -1090,7 +1274,7 @@ Each question is resolved, or carries the phase or the point at which it is sett
 7. **Q7, the upper energy.** How far must each table reach? The least that serves
    the consumer's test is argon through its Cooper minimum, which the survey of Q6
    has to show is covered; that part is settled before acceptance. Helium's
-   recommended table ends at 60.15 eV with the data in hand. The reach to the
+   measured modulus ends at 59 eV with the data in hand (section 5). The reach to the
    several hundred electronvolts of harmonics from long-wavelength drivers, and
    whether xenon is refused above the onset of the $4d$ coupling or supplied there
    from a many-electron calculation, are settled in phases 4 and 5.
@@ -1116,6 +1300,14 @@ Each question is resolved, or carries the phase or the point at which it is sett
     the displacement from the measured minimum enters the uncertainty. Should the
     axis of the relative part be shifted so that the two minima coincide? To settle
     in phase 3, when the first measured minimum on the axis is in hand.
+13. **Q13, a measured modulus with no phase.** Helium's measured modulus exists from
+    24.587 to 59 eV and depends on no potential, and a spectrum or a yield of one
+    species needs nothing else of the table. Should the module serve it while no
+    phase passes the gate, as a table whose `amplitude` is refused and whose modulus
+    is given, or under another name? As proposed it does not: the recommended lookup
+    raises, and the modulus can be formed by the caller from the curated
+    cross-section and the identity of section 4.5. The maintainers' to decide; to
+    settle in phase 3 at the latest.
 
 ### 14. References
 
@@ -1215,6 +1407,16 @@ None yet.
   under the reviewer's numbers. The header fields **Review status** and
   **Reviewers** are unchanged: whether a review by the drafting model counts as the
   AI review that OEP 0 requires is left to the maintainers.
+- 2026-12-19: Independent AI review by GPT-6 (Codex), posted as a summary and six
+  comments on pull request [#61](https://github.com/LupoLab/optmat/pull/61). It read
+  this draft beside the two companion materials proposals and solprop's proposal, and
+  made numerical checks of its own: four findings of high severity and two of medium.
+  The header now records it: **Review status** `In review`, **Reviewers**
+  `GPT-6 (AI)`. On the same day John Travers decided the consequence of the first
+  finding: the gate on the threshold phase stays as written, and if the mismatch is
+  reproduced helium ships as comparison data only until another phase passes. It was
+  reproduced, and Part I was revised against all six findings; the findings and the
+  responses are at the end of this part.
 
 ### Review of 2026-12-18: findings and responses
 
@@ -1330,3 +1532,74 @@ numbers.
 **R20 (note).** The search for open issues was not re-run.
 *Not done.* The statement of section 3 stands as drafted and was not checked again
 at this revision.
+
+### Review of 2026-12-19 by GPT-6 (Codex): findings and responses
+
+The findings keep the reviewer's numbers, with G for this review. Scratch
+calculations made for the responses are not part of the repository.
+
+**G1 (high).** In the curated Tong and Lin potential of helium the $p$-wave phase
+shift at threshold is $+0.1003$ rad by two independent integrations, and the measured
+$1snp\ ^1P$ defects give a distance of 0.138 rad, far beyond the gate of V7. Under
+the conditions of section 7 a failing phase precludes even a provisional recommended
+table; the proposal should say what `amplitudes("He")` and the consumer do then.
+*Accepted; reproduced.* A third calculation gives $+0.1003$ rad from a match to
+Coulomb functions between 0.03 and 1.2 eV and $+0.1004$ rad from the potential's own
+$np$ levels. The defects were recomputed from the external NIST file of He I levels,
+with its limit and the reduced-mass Rydberg constant: $-0.01207$ at $n = 10$ and
+$-0.01212$ at $n = 20$, distances of 0.1382 and 0.1384 rad. The potential's defect
+lies between the measured singlet and triplet, which is what a local potential
+without exchange gives. By the maintainer's decision the gate stands. Helium ships as
+a comparison only, `pr.amplitudes("He")` raises and names the comparison, no gas has a
+recommended table after phase 2, and a phase that passes is sought in phase 3
+(abstract, sections 6, 7, 10, 12 and 13; Q5). Whether the measured modulus is served
+alone is the new Q13. The gate has not been computed for neon or argon.
+
+**G2 (high).** V14 compared the printed photon energies with ones formed from the
+model eigenvalue. A solution with the printed parameters gives an eigenvalue of
+15.819966 eV and photon energies of 46.4790, 50.2195 and 51.6432 eV, of which the
+first two miss by more than 0.1 eV, while the paper pairs a 30.6 eV electron with a
+46.3 eV photon.
+*Accepted; reproduced.* An independent solution gives the same eigenvalue and the
+same three energies, unchanged between radial steps of 0.002 and 0.001 bohr and
+matching radii of 40 to 45 and 60 to 66 bohr: electron energies of 30.659, 34.400
+and 35.823 eV. The pairing of 30.6 and 46.3 eV was confirmed in the library copy of
+[10]. The eigenvalue moves by 0.29 eV for half the last printed digit of $A$, so the
+printed parameters do not fix it to the 0.06 eV by which it differs from the measured
+threshold. V14 now compares electron energies, with tolerances from the rounding of
+the printed numbers, and the eigenvalue is reported (sections 4.6, 5, 7 and 8).
+Section 8 states that this tolerance was changed after a result was seen, and why.
+
+**G3 (high).** Factoring the signed $R_0$ out of the amplitude loses $\pi$ where
+$R_0 < 0$ and leaves the ratio undefined where $R_0 = 0$; the same holds for $R_1$
+in helium. Neither $\sigma$ nor $\beta$ detects a common sign.
+*Accepted.* The case is real: in Muller's potential with conventions C1 and C2 the
+solution made for G2 has $R_0 < 0$ at every energy computed. The phase is now defined
+as the argument of the whole complex sum, compared modulo $2\pi$, with the defect
+comparison alone modulo $\pi$; a true zero of a calculated amplitude is a gap of the
+phase; V18 tests negative and vanishing radial dipoles and the ratio to the plane
+wave (sections 4.2, 4.5, 4.10 and 8).
+
+**G4 (high).** V4 specified $32\pi^3\alpha\omega k$ for every table, and phase 1
+runs it for hydrogen, where the factor is $16\pi^3\alpha\omega k$; the SI identity
+needs the same qualification.
+*Accepted.* The identity is written with the occupancy $g = N_{nl}/(2l+1)$ of the
+sublevel $m = 0$ that the cross-section counts, in atomic units and in SI. Every
+table exposes the amplitude of one electron and a new attribute `electrons`; V4 runs
+hydrogen, He$^+$ and helium side by side. The count of electrons of an emitter is
+the consumer's (sections 4.5, 4.9, 6, 8 and 10).
+
+**G5 (medium).** Helium's stated support ends at 60.15 eV, but the last smooth sample
+is at 59 eV and the next, at 60.19 eV, is the depressed window point.
+*Accepted.* Confirmed in the curated dataset (1.56 Mb at 59 eV, 0.55 Mb at
+60.19 eV). The measured modulus stops at 59 eV, 59 to 60.15 eV is a gap with its
+reason, the window point is not a node, the interpolation rule is stated, and V19
+tests a point just below the edge and the refusal above it (sections 5 and 8).
+
+**G6 (medium).** The example of a calculated table selects no potential although
+argon has two.
+*Accepted.* The selector is the id of the potential's source record, `tong_2005` or
+`higuet_2011`; with two potentials and none named the call raises an `ArgumentError`
+that lists them; the table records the potential, the measured threshold and the
+potential's own eigenvalue, and its identity the result of the gate (sections 6, 7
+and 8, V16).
