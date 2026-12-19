@@ -211,3 +211,246 @@ polarization = "unpolarized"
 angle_from = "grazing"
 mass_density_g_cm3 = 19.30
 atomic_weight = 196.967
+
+# The mass of one atom (OEP 10, phase 4; TC-1211): each element's page of Table I prints
+# 'mu_a(barns/atom) = mu(cm^2/gm) x X', and X is the atom's mass in units of 1e-24 g.
+# The page is identified by comparing its f1 and f2 with the held .nff file.
+
+[[datasets]]
+id = "atom_mass_H"
+material = "H"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "1.67"]]
+notes = "Table I, p. 213 (pdf p. 33), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 1.67', so the atom's mass is 1.67 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held h.nff by a median of 0.06 % and 0.08 % (the files are a later revision; TC-1211). The page's 'Atomic Weight = 1.008' agrees: X N_A 1e-24 = 1.006."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Be"
+material = "Be"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "14.97"]]
+notes = "Table I, p. 216 (pdf p. 36), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 14.97', so the atom's mass is 14.97 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held be.nff by a median of 0.06 % and 0.11 % (the files are a later revision; TC-1211). The page's 'Atomic Weight = 9.012 (on the page image; not in the library's text)' agrees: X N_A 1e-24 = 9.015."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_C"
+material = "C"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "19.95"]]
+notes = "Table I, p. 218 (pdf p. 38), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 19.95', so the atom's mass is 19.95 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held c.nff by a median of 0.04 % and 0.05 % (the files are a later revision; TC-1211). The page's 'Atomic Weight = 12.011' agrees: X N_A 1e-24 = 12.014."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_N"
+material = "N"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "23.26"]]
+notes = "Table I, p. 219 (pdf p. 39), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 23.26', so the atom's mass is 23.26 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held n.nff by a median of 0.05 % and 0.08 % (the files are a later revision; TC-1211). The page's atomic weight is not in the library's text; X N_A 1e-24 = 14.007."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_O"
+material = "O"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "26.57"]]
+notes = "Table I, p. 220 (pdf p. 40), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 26.57', so the atom's mass is 26.57 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held o.nff by a median of 0.03 % and 0.09 % (the files are a later revision; TC-1211). The page's 'Atomic Weight = 15.999' agrees: X N_A 1e-24 = 16.001."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Al"
+material = "Al"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "44.80"]]
+notes = "Table I, p. 225 (pdf p. 45), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 44.80', so the atom's mass is 44.80 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held al.nff by a median of 0.03 % and 0.13 % (the files are a later revision; TC-1211). The page's 'Atomic Weight = 26.982' agrees: X N_A 1e-24 = 26.979."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Si"
+material = "Si"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "46.64"]]
+notes = "Table I, p. 226 (pdf p. 46), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 46.64', so the atom's mass is 46.64 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held si.nff by a median of 0.5 % and 2.7 % (the files are a later revision; TC-1211). The page's atomic weight is not in the library's text; X N_A 1e-24 = 28.087."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Ti"
+material = "Ti"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "79.51"]]
+notes = "Table I, p. 234 (pdf p. 54), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 79.51', so the atom's mass is 79.51 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held ti.nff by a median of 0.06 % and 0.10 % (the files are a later revision; TC-1211). The page's atomic weight is not in the library's text; X N_A 1e-24 = 47.882."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Ni"
+material = "Ni"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "97.46"]]
+notes = "Table I, p. 240 (pdf p. 60), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 97.46', so the atom's mass is 97.46 x 1e-24 g. The library could not order this page's table, so the page is identified by its position (Z + 32) and its printed atomic weight (TC-1211). The page's 'Atomic Weight = 58.693' agrees: X N_A 1e-24 = 58.692."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Zr"
+material = "Zr"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "151.48"]]
+notes = "Table I, p. 252 (pdf p. 72), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 151.48', so the atom's mass is 151.48 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held zr.nff by a median of 0.8 % and 1.7 % (the files are a later revision; TC-1211). The page's atomic weight is not in the library's text; X N_A 1e-24 = 91.223."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Mo"
+material = "Mo"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "159.31"]]
+notes = "Table I, p. 254 (pdf p. 74), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 159.31', so the atom's mass is 159.31 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held mo.nff by a median of 0.4 % and 4.6 % (the files are a later revision; TC-1211). The page's atomic weight is not in the library's text; X N_A 1e-24 = 95.939."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_In"
+material = "In"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "190.67"]]
+notes = "Table I, p. 261 (pdf p. 81), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 190.67', so the atom's mass is 190.67 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held in.nff by a median of 0.09 % and 0.04 % (the files are a later revision; TC-1211). Against sn.nff, the neighbouring element's, the medians are 3 % and 9 %. The page's atomic weight is not in the library's text; X N_A 1e-24 = 114.824."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Sn"
+material = "Sn"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "197.13"]]
+notes = "Table I, p. 262 (pdf p. 82), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 197.13', so the atom's mass is 197.13 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held sn.nff by a median of 0.07 % and 0.04 % (the files are a later revision; TC-1211). Against in.nff, the neighbouring element's, the medians are 3 % and 9 %. The page's 'Atomic Weight = 118.710' agrees: X N_A 1e-24 = 118.714."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Pt"
+material = "Pt"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "323.94"]]
+notes = "Table I, p. 290 (pdf p. 110), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 323.94', so the atom's mass is 323.94 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held pt.nff by a median of 0.7 % and 0.14 % (the files are a later revision; TC-1211). The page's atomic weight is not in the library's text; X N_A 1e-24 = 195.081."
+[datasets.uncertainty]
+level = "not stated"
+
+# The densities printed over Table III's mirrors, for the scattering-factor models of the
+# filter materials (OEP 10, Q9; TC-1212): the authors' choice for an ideal mirror, not a
+# measurement of a film.
+
+[[datasets]]
+id = "mass_density_Be"
+material = "Be"
+table = "text"
+quantity = "mass_density"
+unit = "g/cm3"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "1.85"]]
+notes = "Table III, p. 306 (pdf p. 126), the mirror's heading: 'Beryllium (Be), rho = 1.85 gm/cm3', the density the paper's reflectivities of that mirror are calculated with. No form is stated and the paper gives no source for it: the bulk density it assumes, not a measurement of a film (TC-1212)."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "mass_density_C"
+material = "C"
+table = "text"
+quantity = "mass_density"
+unit = "g/cm3"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "2.00"]]
+notes = "Table III, p. 307 (pdf p. 127), the mirror's heading: 'Carbon (C), rho = 2.00 gm/cm3', the density the paper's reflectivities of that mirror are calculated with. No form is stated and the paper gives no source for it: the bulk density it assumes, not a measurement of a film (TC-1212)."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "mass_density_Al"
+material = "Al"
+table = "text"
+quantity = "mass_density"
+unit = "g/cm3"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "2.70"]]
+notes = "Table III, p. 308 (pdf p. 128), the mirror's heading: 'Aluminum (Al), rho = 2.70 gm/cm3', the density the paper's reflectivities of that mirror are calculated with. No form is stated and the paper gives no source for it: the bulk density it assumes, not a measurement of a film (TC-1212)."
+[datasets.uncertainty]
+level = "not stated"
