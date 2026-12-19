@@ -6,12 +6,12 @@
 | **Title** | The complex index above the first resonance in the registry, and thin films |
 | **Author** | John Travers |
 | **Drafting agent** | Fable 5.2 |
-| **Status** | Draft |
-| **Review status** | In review |
-| **Reviewers** | GPT-6 (AI) |
+| **Status** | Accepted |
+| **Review status** | Reviewed |
+| **Reviewers** | John Travers (human); GPT-6 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-18 |
-| **Resolution** | — |
+| **Resolution** | Accepted 2026-12-19 by John Travers, both parts, in [#59](https://github.com/LupoLab/optmat/pull/59). Q1, Q2, Q17 and Q18 are settled as recommended. Q15 does not arise: the whole document is accepted. Q10: the ten further scattering-factor files are redistributed on the same basis as the fifteen held. The other questions are settled in the phases section 13 names. |
 | **Requires** | — |
 | **Supersedes** | — |
 | **Superseded-by** | — |
@@ -1981,3 +1981,10 @@ None yet.
   figure was computed in scratch scripts on the worktree's code and data, with the
   illustrative uncertainty inputs of section 4.3; none is yet a test of the
   repository.
+- 2026-12-19: Reviewed by John Travers (human), who is satisfied with the proposal as
+  revised.
+- 2026-12-19: Accepted by John Travers, both parts, in
+  [#59](https://github.com/LupoLab/optmat/pull/59). Settled at acceptance: Q1, Q2, Q17
+  and Q18 as recommended; Q10, the ten further scattering-factor files are redistributed
+  on the same basis as the fifteen held; Q15 does not arise, the whole document being
+  accepted. The header reads `Accepted`, review status `Reviewed`.
