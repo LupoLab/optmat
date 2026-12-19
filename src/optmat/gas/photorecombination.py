@@ -1616,14 +1616,14 @@ def amplitudes(
         For the recommended table of every gas; for a calculated table of a gas with
         none, or in a potential the gas does not have; for a molecule; for an ion (a
         hydrogen-like one is :func:`hydrogenic`).
+    OptmatError
+        If ``gas`` names no species at all.
 
     Examples
     --------
     >>> table = amplitudes("Ar", source="calculated", potential="muller_1999")
     >>> table.identity.status, table.partial_waves, table.gate_passed
     ('comparison', (0, 2), True)
-    OptmatError
-        If ``gas`` names no species at all.
     """
     if source not in _SOURCES:
         msg = f"source must be one of {_SOURCES}, got {source!r}"

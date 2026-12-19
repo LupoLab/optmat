@@ -154,7 +154,9 @@ def test_a_missing_or_foreign_record_is_a_data_error(tmp_path, monkeypatch):
         with pytest.raises(DataError, match="missing"):
             pr._calculated_table(Gas.He, "tong_2005")
         record = _record("Ar", "tong_2005")
-        (tmp_path / "He_tong_2005.json").write_text(json.dumps(record), "utf-8")
+        (tmp_path / "He_tong_2005.json").write_text(
+            json.dumps(record), encoding="utf-8"
+        )
         with pytest.raises(DataError, match="another table"):
             pr._calculated_table(Gas.He, "tong_2005")
     finally:
