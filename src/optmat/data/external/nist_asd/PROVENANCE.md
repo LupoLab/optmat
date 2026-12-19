@@ -112,6 +112,73 @@ of Ne, 4s-4p of Ar, 5s-5p of Kr, 6s-6p of Xe), NIST gives Aki for 30 of 30 (Ne),
 29 (Ar), 29 of 30 (Kr) and 22 of 26 (Xe). The source record is `nist_asd_2026`
 (TC-983, corrected by TC-985).
 
+## The ionisation stages of helium, neon and argon
+
+Queried 2026-12-19 (OEP 11, TC-1098), database version 5.12 (7 November 2024), as
+NIST's version-history page named the current version that day. The files are kept as
+returned.
+
+**Ionisation energies of stages three to six.** `ionization_energies_stages.csv`: Ne III,
+Ne IV, Ne V, Ne VI, Ar III, Ar IV, Ar V and Ar VI, with the ionization-energies form and
+the options of `ionization_energies.csv` above (CSV, `format=2`, cells written as
+`="..."`). This query's header names the ground-shells column `Ground Shells (a)` and
+the output ends with a note on the `[Ne]` abbreviation. sha256
+`a924b5dc771e52440a883be9d60de3a1a764cb590d84a359aa80c589a495d1e7`. The query was
+`https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=Ne+III%3B+Ne+IV%3B+Ne+V%3B+Ne+VI%3B+Ar+III%3B+Ar+IV%3B+Ar+V%3B+Ar+VI&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&ion_conf_out=on&e_out=0&unc_out=on&biblio=on`.
+
+**Levels of the ions the stages leave.** With the levels form and the options of the
+ions' levels above (tab-delimited, `format=3`), the spectrum substituted:
+
+| File | Spectrum | Lines | sha256 |
+|---|---|---|---|
+| `He_II_levels.tsv` | He II | 150 | `c5d3b8a52a64cf6c25300eb099ada2ca94593ee2911809c820cd23d0e2ed5216` |
+| `Ne_III_levels.tsv` | Ne III | 284 | `4e36fb4321904cded464a347bd50cbff9f4994db67fc026687abfc129b522f89` |
+| `Ne_IV_levels.tsv` | Ne IV | 216 | `20e41d1e382b0b25a2b7226e934c486bd14180afe9b9cabae29fc6492e0795ba` |
+| `Ne_V_levels.tsv` | Ne V | 162 | `30f3c47b59121021c523ea7a01979b733179192856b8be89394ed83bb66a0ca2` |
+| `Ne_VI_levels.tsv` | Ne VI | 136 | `5f116e7562ff26064435ebd5f478b19289eaacd85f208f47faa0b6008fb58a5e` |
+| `Ne_VII_levels.tsv` | Ne VII | 209 | `02692f44e183fbbf794ba57787869776c2e5789ec41e87470ecedc57144b0187` |
+| `Ar_III_levels.tsv` | Ar III | 126 | `f171316586e33782a6b5144eac04e8e18cf079250d5136907af592d54812e815` |
+| `Ar_IV_levels.tsv` | Ar IV | 59 | `06f7446cbb8e9a2cfdf9264cf78bb7cb34b6c093dfc870307902639802b6cd51` |
+| `Ar_V_levels.tsv` | Ar V | 50 | `d01f55909a54e72d4dd87fed806893fdd563632375c38466cd139c2c7ac4ec2c` |
+| `Ar_VI_levels.tsv` | Ar VI | 45 | `df50c32b7746a893266d473be7883aed68635363029cfe928169570afb318445` |
+| `Ar_VII_levels.tsv` | Ar VII | 96 | `07ac11f46f6decda82b58cf0737da0f81b4121ef3e81b75dfca101c9ca193fc9` |
+
+The query was
+`https://physics.nist.gov/cgi-bin/ASD/energy1.pl?de=0&spectrum=Ar+III&units=0&format=3&output=0&page_size=15&multiplet_ordered=0&conf_out=on&term_out=on&level_out=on&unc_out=1&j_out=on&lande_out=on&perc_out=on&biblio=on&temp=&submit=Retrieve+Data`,
+the spectrum substituted. The columns are those of the ions' files above; Ar V has no
+Landé or leading-percentage column, and Ar III has both. The first row is the ground
+level; the rows that share its configuration are the levels of the ground
+configuration. NIST writes the configurations of Ne VII and Ar VII with an inner shell
+(`1s2.2s2`, `2p6.3s2`).
+
+**Lines from the ground level.** With the lines form and the options of the
+near-infrared lines above (vacuum wavelengths throughout, `show_av=3`), a window of 1 to
+10000 nm, and the lower level limited to the ground level (`max_low_enrg=0`, cm⁻¹):
+
+| File | Spectrum | Lines | sha256 |
+|---|---|---|---|
+| `He_II_lines_ground.tsv` | He II | 11 | `28d58e9031e37a2016a835d53bada047f6d6dd538be4de3fd27cc93f9963a7ce` |
+| `Ne_II_lines_ground.tsv` | Ne II | 97 | `4197fcf004c4b1c4a2a56a9a4171b14c6599f6c4ee6575634fb60c0983e05ebe` |
+| `Ne_III_lines_ground.tsv` | Ne III | 40 | `d7cf49f57231793347404cd17a0f41d0ab13b102fc370337b3e71f20ce081434` |
+| `Ne_IV_lines_ground.tsv` | Ne IV | 35 | `cf62a533c9b03ff17f044f95d39c61318bd4199dc9f455ff175fba5bf82e592a` |
+| `Ne_V_lines_ground.tsv` | Ne V | 15 | `e5a97d1dbde7b708f19303822ebdc2180f766d8587d0984d601ecedd2c39062d` |
+| `Ne_VI_lines_ground.tsv` | Ne VI | 21 | `2d7bbd79f4c4bd4bdc9ab402efc6955c9b197e71d3501751d11fa192c681bc8b` |
+| `Ne_VII_lines_ground.tsv` | Ne VII | 16 | `a92fff2ba6526b0a202c7441aff300c3a4b83f8103456fa0ccfdecaef87e621a` |
+| `Ar_II_lines_ground.tsv` | Ar II | 58 | `bdebebe3f88329a02c387ad1f7ec11a4c705972bdacba9a7c728c3faaaa0e30d` |
+| `Ar_III_lines_ground.tsv` | Ar III | 37 | `54f55f2a7bbb0b61ae020416701d83df16ab2ab1db1f17401617974623cca11a` |
+| `Ar_IV_lines_ground.tsv` | Ar IV | 25 | `f9497e04d1935f3740386ba572a2a011d0041394a26b93194a665e6405595f65` |
+| `Ar_V_lines_ground.tsv` | Ar V | 12 | `9cd56814bb5abd340f7520d0635420169916e9ed48bb4e76be3eca328a9b75df` |
+| `Ar_VI_lines_ground.tsv` | Ar VI | 11 | `0f9c3f8f37691a9db7aac5829b5c05383dcddde0b2aeb4f089221afa9fa86eae` |
+| `Ar_VII_lines_ground.tsv` | Ar VII | 7 | `9cdae7129333e22b3d358b4e80784b169d61aab366eb19ddc1b313f3464efc88` |
+
+The query was, the spectrum substituted:
+`https://physics.nist.gov/cgi-bin/ASD/lines1.pl?spectra=Ar+III&limits_type=0&low_w=1&upp_w=10000&unit=1&submit=Retrieve+Data&de=0&format=3&line_out=0&en_unit=0&output=0&bibrefs=1&page_size=15&show_obs_wl=1&show_calc_wl=1&unc_out=1&order_out=0&max_low_enrg=0&show_av=3&max_upp_enrg=&tsb_value=0&min_str=&A_out=0&f_out=on&intens_out=on&max_str=&allowed_out=1&forbid_out=1&min_accur=&min_intens=&conf_out=on&term_out=on&enrg_out=on&J_out=on&g_out=on`.
+Every line of these files starts at the ion's ground level. The `Type` column is empty
+for an electric-dipole line and names the others (M1, E2, M2). Some upper levels carry
+NIST's marks, `+x` or `+z` (known only relative to an unconnected system of levels)
+and `?` (questionable). The source record `nist_asd_2026` holds the upper level of each
+ion's lowest electric-dipole line, as the source record's notes define it.
+
 ## Terms
 
 NIST Standard Reference Data. In the United States, works of the federal government

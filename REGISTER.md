@@ -9962,7 +9962,7 @@ TC-276 to TC-293 (293.15 K assumed for "1 atm"; Maryland n2 are self coefficient
   hydrogen-like rate with C = 1: the table follows kappa^(3/2), not sqrt(kappa). The two
   readings differ by a factor kappa: 8 % for Ar, 43 % for Ar+. With kappa^(3/2), 2 C of
   this paper = ADK's C_n*l*. This must be settled before converting.
-- **Status:** open.
+- **Status:** open; resolved by TC-1099 (2026-12-19): the table follows kappa^(3/2).
 
 ## TC-451 wang_2021 (existing record, extended) (2026-09-26)
 
@@ -29711,4 +29711,150 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   values a script extracts from the group library are the reading the library chose for
   an unmarked cell; an error common to all of its readings is not marked, so the checks
   against a paper's own derived numbers remain necessary.
+- **Status:** decided (2026-12-19).
+
+## TC-1098 nist_asd_2026: the ionisation stages of helium, neon and argon (2026-12-19)
+
+- **Where:** `src/optmat/data/external/nist_asd/` (`ionization_energies_stages.csv`,
+  `<He II, Ne III ... Ne VII, Ar III ... Ar VII>_levels.tsv`,
+  `<He II, Ne II ... Ne VII, Ar II ... Ar VII>_lines_ground.tsv`; PROVENANCE.md, with
+  each query and sha256), `src/optmat/data/sources/nist_asd_2026.toml`,
+  `tests/test_nist_asd.py`; used by `optmat.gas.ions` (OEP 11, TC-1101).
+- **Transcribed:** NIST ASD 5.12 (the version-history page read on 2026-12-19 names it
+  current), queried 2026-12-19 with the forms and options of TC-443, TC-862 and TC-983,
+  and the lines limited to the ground level. Files kept byte for byte. 51 inline points,
+  NIST's strings:
+  - the ionisation energies of stages three to six of neon and argon (Ne III ... Ne VI,
+    Ar III ... Ar VI, eV), each recorded as the initial ion's (`Ne+2` ... `Ne+5`,
+    `Ar+2` ... `Ar+5`), as TC-443 recorded the cations': 63.4233, [97.1900], 126.247,
+    157.934 eV for neon and [40.735], [59.58], [74.84], 91.290 eV for argon;
+  - every level of the ground configuration of `Ne+2` ... `Ne+6` and `Ar+2` ... `Ar+6`
+    above its ground level (26 levels, cm⁻¹): the three terms of p⁴, p³ and p² with
+    their fine structure, the 2P*<3/2> level of p, none for s² (one level);
+  - the upper level of each ion's lowest electric-dipole line from its ground level
+    (13: He⁺, Ne⁺ ... Ne⁶⁺, Ar⁺ ... Ar⁶⁺): the lowest upper level among the lines NIST
+    lists from the ground level with no transition type, leaving out upper levels marked
+    `+x`/`+z` (relative to an unconnected system) or `?`. For Ne⁺ and Ar⁺ this is the
+    lowest even level of the files of TC-663, 2s.2p6 2S<1/2> (217047.598 cm⁻¹, 26.911 eV)
+    and 3s.3p6 2S<1/2> (108721.537 cm⁻¹, 13.480 eV). For Ne⁵⁺, Ne⁶⁺, Ar⁵⁺ and Ar⁶⁺ that
+    line changes the multiplicity (2P* to 4P, 1S to 3P*; f = 2.04e-6 and 6.6e-6 for
+    neon, none given for argon), and a second dataset holds the lowest line that keeps
+    it (`_first_line_same_spin`).
+- **Checked:** `tests/test_nist_asd.py` compares every string, uncertainty, final state
+  and configuration, term and J with the files, re-derives the selection of the levels
+  and of the first lines from the files, checks the sha256 of each file against
+  PROVENANCE.md, and that each first line's level agrees with the line file's upper
+  level within 0.01 cm⁻¹. `tests/gas/test_ions_stages.py` checks that each energy's
+  final state is the next ion's ground level in its levels file. Against the numbers
+  OEP 11 took from the literature for its estimates (not sources here): Ar²⁺'s ¹D2 and
+  ¹S0 at 1.737 and 4.124 eV above ³P2 (Hassouneh et al.'s Table I, quoted in OEP 11
+  §4.4: 1.73 and 4.12 eV); Ar²⁺'s lowest odd level, 3s.3p5 3P*<2> at 14.110 eV (Brown
+  and van der Hart's 14.10 eV, OEP 11 §4.7); Ne⁺'s and Ar⁺'s first lines at 26.91 and
+  13.48 eV, as OEP 11 §4.7 read them from the files of TC-663.
+- **Doubt:**
+  - **Semi-empirical:** NIST brackets the energies of Ne IV, Ar III, Ar IV and Ar V
+    (their uncertainties 0.0025, 0.012, 0.18 and 0.17 eV) and parenthesises every
+    excited level of He II (ab initio): those datasets are `check`, as TC-443 did.
+  - **Level:** the confidence level of NIST's uncertainties is not stated ("not stated").
+  - **Which first line:** for an ion whose lowest dipole line is an intercombination
+    line, which of the two bounds its polarizability below the first line is a choice
+    for the band of OEP 11 §4.7; both are curated.
+  - **For OEP 11 §4.5 (V16):** the ²D term of Ar³⁺ lies 2.615 eV (J = 3/2) above its
+    ⁴S ground level, and the ¹D2 level of Ar²⁺ 1.737 eV above its ³P2; for neon 5.112
+    eV (²D, J = 5/2) and 3.204 eV.
+- **Status:** verified (2026-12-19).
+
+## TC-1099 mironov_2025: the normalisation of the structure coefficients settled (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/mironov_2025.toml` (the `normalisation` parameter
+  of its five datasets, and its notes), `tests/test_mironov_2025.py`; resolves the doubt
+  of TC-450. Required by OEP 11 (§4.5) before the coefficients of argon's ions are
+  compared with Hartree's formula.
+- **Finding:** Mironov et al.'s coefficients follow
+  ψ ≈ 2 C κ^(3/2) (κr)^(n*−1) e^(−κr) Y_lm, not the printed 2 C √κ (κr)^(n*−1) e^(−κr)
+  Y_lm of their Eq. (8) (p. 4, page image checked: √κ). So 2 C of this paper is ADK's
+  C_n*l* of `ammosov_1986` Eq. (3), and |C_κl|² of the manual's rate is 4 C².
+- **Checked** (`tests/test_mironov_2025.py`, against the paper in the library, pp. 4,
+  5 and 17):
+  - their Eq. (11), 2^(2n*−2)/(n* Γ(n*+l+1) Γ(n*−l)), is ADK's Eq. (19) divided by 4:
+    half ADK's coefficient, to rounding;
+  - a hydrogen-like 1s orbital, 2 Z^(3/2) e^(−Zr), has C = 1 for every Z with κ^(3/2)
+    and C = Z with √κ. Eq. (11) gives 1 there and Table III prints 1.0 (Hartree) and
+    1.003 (exact) for Ar17+ (Z* = 18); their rate Eq. (6) with C = 1 is hydrogen's exact
+    static rate 4/F e^(−2/3F);
+  - Table III's Hartree (0.426) and ADK (0.869) values for Ar⁺ are Eq. (11) at one n*,
+    1.383 (the two agree within the 2.7e-3 that their printed digits allow): the
+    columns are that formula. The n* is not that of NIST's 27.630 eV (1.403, where Eq.
+    (11) gives 0.435 and 0.860); the energy the table used is not stated. The same
+    holds for Ar²⁺ and Ar³⁺; beyond, the Hartree value passes through a maximum near
+    the n* in question and fixes nothing;
+  - the exact coefficient of Ar⁺, 0.914, doubled is 1.828, within the handbook value
+    `ammosov_1986` converts to ADK's normalisation, 1.73 ± 0.15; read with √κ it is
+    2.605, 5.8 times that error away. OEP 11 §4.3's one-off calculation in Tong and
+    Lin's potential, 1.82 in the same normalisation, agrees (not a record).
+- **Doubt:** for neutral argon (κ = 1.076) the two readings differ by 8 % and the
+  independent values do not decide: 2.002 (κ^(3/2)) and 2.155 (√κ) against the
+  handbook's 1.90 ± 0.04 and Tong, Zhao & Lin's C_l = 2.44 (`tong_2002`), which is
+  2.20 in ADK's normalisation (C_l/κ^(n*+1/2)). The conclusion rests on the ion and on
+  the paper's internal consistency. The values are unchanged; only their stated
+  normalisation is.
+- **Transcribed (with the materials of TC-1100):** Table III's rows for Ar²⁺ ... Ar⁵⁺
+  (3p⁴ ... 3p¹, row l = 1) and Ar⁶⁺ (3s², the 3s orbital, row l = 0), exact, Hartree
+  and ADK: 15 datasets by `tools/extract/mironov_2025.py`, the table image checked for
+  these rows (`check`).
+- **Status:** corrected (2026-12-19).
+
+## TC-1100 The multiply charged ions of helium, neon and argon as materials; their names (2026-12-19)
+
+- **Where:** `src/optmat/data/materials.toml`; used by `nist_asd_2026` (TC-1098),
+  `mironov_2025` (TC-1099) and `optmat.gas.ions` (TC-1101).
+- **Decision:** following TC-440 (an ion is a material of kind `ion`, not a `charge`
+  argument on the gas), eleven materials: `Ne+2` ... `Ne+6`, `Ar+2` ... `Ar+6`, and
+  `He+2`, the bare helium nucleus, the final state of helium's second stage, so that
+  the ladder of `optmat.gas.ions.charge_states` names every population of the rate
+  equations. The names are OEP 11's Q1, decided by John Travers at acceptance: a
+  charge above one is written `+q`. `Ar2+` would read as the dimer cation beside `N2+`,
+  and repeated signs do not scale. `He+`, `Ne+` and `Ar+` are unchanged, and the
+  molecular dications keep `N2++` and `O2++`, so a double charge has two spellings in
+  one registry. The species is the ion (OEP 11 Q6, strategy A): the stage is reached
+  through its ions. Krypton's and xenon's higher ions are not added (Q9).
+- **Doubt:** `He+2` is this branch's choice; OEP 11 names `Ne+2` to `Ne+6` and `Ar+2`
+  to `Ar+6`, and its interface lists the ladder of argon only. A bare nucleus has no
+  bound electron and no data of its own.
+- **Status:** decided (2026-12-19).
+
+## TC-1101 optmat.gas.ions: the stage records (2026-12-19)
+
+- **Where:** `src/optmat/gas/ions.py` (`charge_states`, `ionisation_stage`,
+  `IonisationStage`, `IonLevel`, `StructureCoefficient`), `tests/gas/test_ions_stages.py`;
+  the manual page *Ions of the rare gases* (`docs/ions.md`). OEP 11 phase 1.
+- **Decision:**
+  - **What a stage holds:** the ionisation energy from the lowest level of the initial
+    ion to the lowest of the final one (`nist_asd_2026`, TC-443, TC-1098); the levels of
+    the final ion's ground configuration with their energies, the lowest read from the
+    energy's final state and the others from the level datasets of the ion whose
+    configuration is the ground one with closed subshells before it; the ionising
+    shell (1s, 2p, 3p: the last subshell NIST lists for each initial ion, which the
+    tests check).
+  - **Status:** `validated` when every energy and level of the stage is an evaluated
+    NIST datum, `provisional` when one is marked semi-empirical (brackets: stages four
+    of neon and three to five of argon) or ab initio (parentheses: helium's second
+    stage). The grade of OEP 11 §4.1 for these quantities is *spectroscopic*.
+  - **Structure coefficient:** stage one, the neutral's default rate model's (Tong,
+    Zhao & Lin's C_l, `validated`); stage two, none, since no rate model of He⁺, Ne⁺ or
+    Ar⁺ is chosen; stages three to six, Hartree's formula with l* = n* − 1 at NIST's
+    energy (Ammosov et al. Eq. 19, ADK's normalisation, `untested`), OEP 11 §4.3 and
+    §4.5. Each states its normalisation and |C_κl|² of the manual's rate.
+  - **What is refused:** krypton, xenon and the molecules (`UnavailableModelError`),
+    and a stage outside 1–2 (helium) or 1–6. No rate of a stage beyond the first is
+    given.
+- **Finding (for OEP 11 Q5, phase 4):** at NIST's energies Hartree's formula with
+  l* = n* − 1 gives 0.84, 0.71, 0.67 and 0.63 of Mironov et al.'s Hartree-Fock
+  coefficients of Ar²⁺, Ar³⁺, Ar⁴⁺ and Ar⁵⁺ (twice their values, TC-1099), so 0.70 to
+  0.40 of the rate that their coefficients would give. The test holds the ratios.
+- **Checked:** each stage's energy against NIST's file to rounding, its final state
+  against the first row of the final ion's levels file, its levels against the rows of
+  that file's ground configuration (count, order, energies), the first stage's
+  coefficient against the default rate model's, the later stages' against Hartree's
+  formula.
 - **Status:** decided (2026-12-19).

@@ -14,6 +14,7 @@ continues with {doc}`solids`.
 
 ../ionisation
 ../ionisation_rates
+../ions
 ionisation-theory
 ionisation-static
 ionisation-laser
