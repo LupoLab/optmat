@@ -29711,6 +29711,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   values a script extracts from the group library are the reading the library chose for
   an unmarked cell; an error common to all of its readings is not marked, so the checks
   against a paper's own derived numbers remain necessary.
+- **Status:** decided (2026-12-19).
 
 ## TC-1098 nist_asd_2026: the ionisation stages of helium, neon and argon (2026-12-19)
 
