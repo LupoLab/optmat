@@ -115,6 +115,8 @@ Status: `open`, `verified (date)`, `corrected (date)`, `decided (date)`.
   B+ <= 7 %, B <= 10 %, C+ <= 18 %, C <= 25 %, D+ <= 40 %, D <= 50 %, E > 50 %) are
   written from memory of the ASD documentation; they will set the priors of the
   resonance oscillator strengths.
+- **Note (2026-12-19):** confirmed for AAA, AA, A, B, C, D and E from Wiese & Fuhr
+  (2009); C+ and D+ only from a secondary source; A+ and B+ not confirmed (TC-1170).
 - **Status:** open.
 
 ## TC-8 mansfield_peck_1969 (identity unverified)
@@ -265,6 +267,8 @@ Status: `open`, `verified (date)`, `corrected (date)`, `decided (date)`.
   quantity (polarizability must be > 0.5 a.u. in the tests); not extracted.
 - To confirm: infinite-mass frequency axis (reduced-mass scaling ~1.4e-4 matters near
   0.75 a.u.); use = primary for an ab initio theory.
+- **Note (2026-12-19):** the real parts of Table II are now extracted, as
+  `polarizability_real` (TC-1175); the frequency axis is still to confirm.
 - **Status:** open.
 
 ## TC-17 migneron_1965
@@ -1701,6 +1705,9 @@ Status: `open`, `verified (date)`, `corrected (date)`, `decided (date)`.
   - No line widths: between the first line and the threshold the index is given between
     the lines only.
   - Neon: built from `chan_1992_neon` and NIST's lines (TC-126).
+- **Note (2026-12-19):** the fill of the autoionising region now carries an
+  uncertainty, uniform from nothing to twice the present fill, and the pseudo-line's
+  position is integrated over (TC-1172, TC-1174).
 - **Status:** open.
 
 ## TC-100: parity with solprop's gas formulas
@@ -2239,6 +2246,9 @@ Status: `open`, `verified (date)`, `corrected (date)`, `decided (date)`.
 - **Also (TC-125):** `lesiuk_2020/chan_1992_Ne` attributes S(-4) and S(-6) to
   Chan et al. 1992, but that paper prints no S(k); the values are presumably Lesiuk's
   own integration of Chan's data. The record is left as reproduced; to review.
+- **Note (2026-12-19):** with the model's own uncertainty (TC-1173, TC-1176), S(-4)
+  and S(-6) are -0.58 and -1.83 combined standard uncertainties from Lesiuk's values,
+  the pseudo-line's position, the scale and the grades included.
 - **Status:** open.
 
 ## TC-127: Kumar & Thakkar's 2010 pseudospectra against the fits
@@ -30071,6 +30081,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   guard is recomputed from it.
 - **Decision:** both are data of the configuration, not constants of the code (Q18);
   the guard belongs to the `series` gap, so `qualified` is false throughout it.
+- **Note (2026-12-19):** recomputed from the stated uncertainty: 0.5 meV (TC-1177).
 - **Status:** provisional (2026-12-19).
 
 ## TC-1110 Every continuum starts at its gas's curated first threshold; neon's absorption from 21.5645 eV (2026-12-19)
@@ -30192,4 +30203,156 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   measured continuum's first value against the printed 0.04 %. The comparisons with
   Liu's real parts need them curated (TC-16): not reproduced.
 - **Decision:** no value tuned to match; reported in OEP 10's implementation record.
+- **Note (2026-12-19):** Liu's real parts are curated (TC-1175) and compared
+  (TC-1176).
 - **Status:** open (2026-12-19).
+
+## TC-1170 NIST's accuracy grades read as standard uncertainties; the plus grades unconfirmed (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml`, `data/gas/euv/Ne.toml` (`[uncertainty] line_grades`),
+  `optmat.gas.euv` (`nist_line_accuracy`, `_lines`).
+- **Transcribed:** the grades AAA, AA, A, B, C, D and E, with the limits <= 0.3 %, 1 %,
+  3 %, 10 %, 25 % and 50 % and E > 50 %, from the definitions printed in Wiese & Fuhr,
+  J. Phys. Chem. Ref. Data 38, 565 (2009), section 1.4, "List of Symbols"
+  (doi:10.1063/1.3077727), checked word for word against the group library's copy. Each
+  limit is read as a standard uncertainty of the oscillator strength (OEP 10, section
+  4.3).
+- **Checked:** helium's ten NIST lines carry AAA (1s np, n = 2-10) and AA (the
+  intercombination line); argon, krypton and xenon use Chan et al.'s printed
+  uncertainties, so no grade enters them.
+- **Doubt:** neon's lines also carry B+, C+ and D+. No NIST source in hand defines
+  their limits: Wiese & Fuhr define none, and a secondary source (`savukov_2018`, the
+  captions of its Tables 7 and 8) quotes C+ as 18 % and D+ as 40 %, which supports
+  TC-7's values for those two only. A+ and B+ are not confirmed anywhere.
+- **Decision:** the most conservative reading: a plus grade takes the limit of the
+  next wider grade it qualifies (B+ as B, 10 %; C+ as C, 25 %; D+ as D, 50 %). Neon's
+  coverage is marked provisional until NIST's definitions of the plus grades are in
+  hand (OEP 10, phase 2, question 1).
+- **Status:** open (2026-12-19): the plus grades.
+
+## TC-1171 Helium's uncertainty inputs (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`[uncertainty]`),
+  `optmat.gas.models.euv_uncertainty`.
+- **Transcribed:** the continuum's accuracy, `samson_1994/measured` as curated (1 %, 1.5 %
+  and 2 % by row, level not stated, read as one standard deviation); the line strengths
+  at their grade limits (TC-1170); the line positions from NIST's Ritz-wavelength
+  uncertainties (1.3e-7 to 1.5e-7 eV); the static polarizability's
+  `puchalski_2016/cauchy_total` uncertainty (1.4e-7 a.u.).
+- **Choices:** one 10 % scale on the members continued above n = 10 (labelled a choice;
+  OEP 10, section 4.3); one 10 % scale on the resonance terms, the spread between the
+  two curated compilations of the excess strengths (`sakamoto_2010`,
+  `berkowitz_1997`: 8 % in the sum of the nine members both list); the second complex
+  at 71.2-72.5 eV, not in the model, as a bound from nothing to its whole listed
+  strength; the scattering factors above 120 eV as one scale whose standard
+  uncertainty is their relative difference from the measured density at the join,
+  7.4 %.
+- **Status:** decided (2026-12-19).
+
+## TC-1172 Argon's, krypton's and xenon's uncertainty inputs (2026-12-19)
+
+- **Where:** `data/gas/euv/{Ar,Kr,Xe}.toml` (`[uncertainty]`),
+  `optmat.gas.models.euv_uncertainty`.
+- **Transcribed:** Chan et al.'s continuum, "estimated to be ~5 %" (`chan_1992`, p. 151,
+  level not stated: one standard deviation); their printed uncertainty of each line
+  strength and of the discrete total; their line energies, printed to 1 meV, read as
+  a standard uncertainty of 1 meV in each position. The normalisation is confirmed in
+  the same paragraph: the relative spectra were normalised at 21.218 eV for argon and
+  krypton and at 16.848 eV for xenon, so every line and the discrete total carry the
+  continuum's relative error at that energy. The static polarizabilities' stated
+  uncertainties (`lesiuk_2023/cauchy_Ar`, `kumar_2010/huot_bose_1991_Kr` and `_Xe`).
+- **Choices:** the autoionising region between the two limits of the ion is filled at
+  the first tabulated density (TC-99); no measured mean is curated, so the fill is
+  uniform from nothing to twice the present fill (OEP 10, Q4: a labelled choice). The
+  pseudo-line's position is uniform from the last listed line to the first threshold
+  and integrated by a 64-node Gauss-Legendre rule, the smallest of 8, 16, 32, 64
+  that reproduces 1024 nodes within 1 % from 1 meV above each threshold (32 nodes miss
+  by 3 %). The tail as for helium: 20 % (Ar), 5.7 % (Kr), 5.8 % (Xe).
+- **Doubt:** Chan et al.'s printed line uncertainties may already contain the
+  normalisation, which is then counted twice (TC-1174).
+- **Status:** decided (2026-12-19).
+
+## TC-1173 Neon's uncertainty inputs (2026-12-19)
+
+- **Where:** `data/gas/euv/Ne.toml` (`[uncertainty]`).
+- **Transcribed:** the NIST line strengths at their grade limits (TC-1170) and the
+  positions from the Ritz-wavelength uncertainties; the discrete total's printed
+  uncertainty (`chan_1992_neon/present_total_Ne`, 0.015); `lesiuk_2020/cauchy_Ne`.
+- **Choices:** `chan_1992_neon` states no accuracy for its continuum: 5 %, labelled a
+  choice (OEP 10, Q16), the accuracy Chan et al. state for the heavier gases measured
+  the same way. The fill and the tail as for argon (tail 7.4 %).
+- **Doubt:** the plus grades (TC-1170). Neon's coverage is provisional.
+- **Status:** decided (2026-12-19).
+
+## TC-1174 The estimator's decisions (2026-12-19)
+
+- **Where:** `optmat.gas.models.euv_uncertainty`, `optmat.gas.euv`
+  (`OscillatorDistribution.continuum_response_au`), `EUVModel.polarizability_uncertainty`
+  and `dipole_sum`.
+- **Decisions:** (1) the continuum's relative error lives on nodes 0.1 apart in ln E
+  from the first threshold to the last measured energy, each taking the stated accuracy
+  of the measured row nearest it, interpolated linearly in ln E and zero above; its
+  prior covariance exp(-|ln E/E'|/ell) is expanded in independent eigenmodes. (2) A
+  bound (helium's second complex) counts by its root mean square about the model's
+  value, nothing: 1/sqrt(3) of the whole. (3) The pseudo-line's strength enters with
+  the discrete total's printed uncertainty, separately from the measured lines'. (4)
+  The normalisation is shared by every Chan line and the discrete total. (5) The fill
+  is a constant density on [threshold, first measured energy], in closed form; its real
+  part diverges logarithmically at the first measured energy, which lies in each
+  heavier gas's `averaged` gap, and the uncertainty is infinite exactly there. (6) The
+  sensitivities are computed directly, not interpolated: 1e4 frequencies take about
+  0.3 s, so OEP 10's interpolated-components check does not apply. (7) The offset
+  (Q14) is the released single-factor value's difference from the least-variance
+  estimate plus the mean shift over the pseudo-line's position, counted in the
+  uncertainty and fully correlated between frequencies with its sign.
+- **Checked:** the sensitivities against rebuilt distributions (second order in the
+  step), the sum of the squared components against a'a - (a'g)^2/V, the linearisation
+  against an ensemble of 1000 draws (within its sampling error), the position against
+  an ensemble that rebuilds and constrains the model, and the closed-form moments of
+  1/(x^2 - w^2) (`tests/test_euv_uncertainty.py`).
+- **Doubt:** (4) may count the normalisation twice if Chan et al.'s line
+  uncertainties contain it; the conservative reading is kept.
+- **Status:** decided (2026-12-19).
+
+## TC-1175 Liu's real parts above threshold curated as polarizability_real (2026-12-19)
+
+- **Where:** `data/sources/liu_1997.toml` (`alpha_real`),
+  `data/values/absorption/He/liu_1997__alpha_real.csv`, `tools/extract/liu_1997.py`,
+  `optmat.vocabulary` (`polarizability_real`).
+- **Transcribed:** Table II tbl_936a0db2e146, the real parts of the eight complex
+  polarizabilities at 27-58 eV (-0.57 to -0.426 a.u.), written by the extraction
+  script from the same printed cells as the imaginary parts, and checked against the
+  table's image. A new quantity, the real part of the complex polarizability above
+  threshold, which may be negative (OEP 10, Q12). No uncertainty is stated.
+- **Status:** verified (2026-12-19).
+
+## TC-1176 Coverage of the EUV entries against the held-out validators (2026-12-19)
+
+- **Where:** `docs/euv.md` (the tables written by `tools/euv_uncertainty_tables.py`),
+  `tests/test_euv_uncertainty.py`, `data/gas/euv/<gas>.toml` (`status_reason`).
+- **Checked:** helium against Liu's complex polarizability (TC-1175), counted with the
+  model's uncertainty alone, as Liu states none: at ell = 1 two of the sixteen values
+  lie outside twice it, the real part at 55 eV (z = +2.7) and the imaginary part at
+  45 eV (-2.2); the real part at 58 eV is at +1.95. The agreement worsens with ell
+  (z = +3.8 at 55 eV for ell = 3). A reduced-mass difference of Liu's frequency axis
+  (TC-16) would move the real part by about 1e-4 a.u. The dipole sums S(-4) and S(-6)
+  against the ab initio values: helium +0.73 and +0.50, neon -0.58 and -1.83, argon
+  -0.13 and +0.15.
+- **Decision:** every entry stays `provisional` (OEP 10, section 8: an interval whose
+  validator lies outside twice the uncertainty keeps the status, and the uncertainty
+  is not widened). Helium's reason names Liu and the ratios; the others have no
+  independent validator of the complex polarizability, and the status is per entry
+  while the validators cover only some intervals.
+- **Status:** open (2026-12-19).
+
+## TC-1177 Helium's guard recomputed from the stated uncertainty: 0.5 meV (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`[structure] guard_ev`).
+- **Checked:** the real part of the series continued to n = 3000 against one continued
+  to n = 30000, against 1 % of the stated uncertainty of the real part: the ratio is
+  3.7 % at 0.05 meV above the threshold, 1.1 % at 0.2 meV, 0.53 % at 0.5 meV, 0.06 %
+  at 10 meV; the 1 % criterion is met from 0.23 meV.
+- **Decision:** the guard is 0.5 meV (rounded up), replacing the illustrative 10 meV
+  (TC-1109). The first qualified interval of helium starts 0.5 meV above the
+  threshold; the entry's values are unchanged, its structure record and digest change.
+- **Status:** decided (2026-12-19).

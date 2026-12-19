@@ -1890,6 +1890,128 @@ edges of argon and krypton are wide for want of sources.
 guard is recomputed, carries the line positions' uncertainties into the record, and
 can lift the status when coverage passes.
 
+### Phase 2 — The uncertainty above the first resonance (2026-12-19)
+
+**Scope.** Phase 2 of section 12, 2026-12-19, implemented by Claude Opus 5.5 (AI) for
+John Travers, on `feature/oep-0010-euv-uncertainty`. Helium and argon first, then
+neon, krypton and xenon; all five are delivered.
+
+**Delivered.**
+- `optmat.gas.models.euv_uncertainty` (new, `EVALUATION_VERSION` 1): the uncertainty
+  inputs (`UncertaintyInputs`, `Ingredient`, `INGREDIENT_KINDS`, `uncertainty_inputs`),
+  the estimator of section 4.3 (`evaluate`, `dipole_sum`, `checked_length`) and its
+  results (`PolarizabilityUncertainty`, `DipoleSum`).
+- `EUVModel.polarizability_uncertainty(wavelength, correlation_length=None, warn=True)`
+  and `EUVModel.dipole_sum(order, correlation_length=None)`; the entry carries its
+  inputs (`uncertainty_inputs`, part of its identity).
+- `optmat.gas.euv`: `OscillatorDistribution.continuum_response_au` (the linear
+  response of the polarizability and of the dipole sums to relative changes of the
+  table, with the pole term taken out next to the frequency), `nist_line_accuracy`,
+  and `Line.energy_sigma_ev` and `Line.grade`, which reach the structure record's
+  `SpectralLine.energy_sigma_ev`.
+- `data/gas/euv/<gas>.toml`: the `[uncertainty]` tables; helium's guard 0.5 meV; the
+  status reasons.
+- Liu's real parts as `liu_1997/alpha_real`, the new quantity `polarizability_real`
+  (Q12), written by `tools/extract/liu_1997.py`.
+- `tools/euv_uncertainty_tables.py`: the per-interval tables, for $\ell$ = 0.3, 1 and
+  3, and the coverage tables of {doc}`../euv`, by the `--update-docs` pattern.
+- Tests: `tests/test_euv_uncertainty.py` (44 tests); `tests/test_euv_entries.py`
+  follows the guard and the status reason; the golden file's EUV digests (values
+  unchanged) and the surface snapshot are re-recorded.
+- The manual: {doc}`../euv` (*The uncertainty*), {doc}`../propagation`,
+  {doc}`../wanted`, {doc}`../the-data/quantities`.
+- Register: TC-1170 to TC-1177; dated notes on TC-7, TC-16, TC-99, TC-126, TC-1109 and
+  TC-1114.
+
+**Rows of section 8 and their tests** (in `tests/test_euv_uncertainty.py` unless
+named). The sensitivities: `test_each_sensitivity_against_rebuilt_distributions`
+(each $a_j$, $g_j$ and, for helium, whose every ingredient is rebuilt, $K$ and the sum
+of squared components against $a^{\mathsf T}\Sigma a - (a^{\mathsf T}\Sigma g)^2/V$),
+`test_the_continuum_response_is_the_derivative_of_a_rebuilt_distribution`,
+`test_the_fill_against_its_closed_form`. The linearisation:
+`test_the_linearisation_against_an_ensemble` (1000 draws, helium and argon). The
+pseudo-line's position: `test_the_position_against_an_ensemble_that_rebuilds_and_constrains`
+(one frequency below the lowest line, two above the threshold; mean, variances and
+covariances), `test_the_position_factor_against_its_closed_form_moments`,
+`test_sixty_four_nodes_are_the_smallest_rule_within_one_percent`. The interpolated
+components: no test, see deviation 1. The correlation length:
+`test_the_correlation_length` and `test_the_page_holds_the_tool_output`. Coverage:
+`test_the_coverage_as_the_page_states_it`. The singular points' uncertainty column:
+`test_the_uncertainty_at_every_stored_point_and_next_to_it`; the grid that hits a knot:
+`test_a_qualified_knot_on_a_fourier_grid_has_a_finite_uncertainty`. Helium's series at
+1 % of the stated uncertainty: `tests/test_euv_entries.py::test_helium_series_reaches_the_threshold`.
+
+**Deviations, and why.**
+1. The sensitivities are evaluated directly, not interpolated: $10^4$ frequencies take
+   about 0.3 s with their uncertainty, under the 1 s target, so the row "the
+   interpolated components" has nothing to test (TC-1174).
+2. The linearisation is also checked draw by draw. The tolerance there is second
+   order in the draw's largest relative change of the density, because a rebuilt
+   distribution interpolates $g(1+\varepsilon)$ as a power law, which is linear in
+   $\ln(1+\varepsilon)$, not in $\varepsilon$.
+3. The pseudo-line's ensemble is a midpoint rule over 1000 positions, deterministic,
+   rather than random draws; it rebuilds and constrains the model at each position,
+   and the quadrature is compared through the single-factor gain the constraint
+   applies (the estimator uses the least-variance gain).
+4. The fill is a constant density on [threshold, first measured energy]. Its real part
+   diverges logarithmically at the first measured energy, so the uncertainty is
+   infinite exactly there; that energy lies in each heavier gas's `averaged` gap.
+
+**Decisions, with their register entries.** The grades read as standard uncertainties,
+the plus grades at the next wider grade's limit (TC-1170); the inputs per gas (TC-1171
+helium; TC-1172 argon, krypton and xenon, with the shared normalisation confirmed in
+Chan et al.; TC-1173 neon, 5 % a labelled choice, Q16); the estimator's decisions
+(TC-1174); $\ell = 1$ with 0.3 and 3 printed (Q3); the fill uniform from nothing to
+twice the present fill (Q4); a real-part quantity (Q12, TC-1175); the released central
+value kept and the offset counted (Q14); helium's guard 0.5 meV (TC-1177). Every entry
+stays `provisional` (TC-1176).
+
+**Coverage** (TC-1176). Helium against Liu's complex polarizability, with the model's
+uncertainty alone: at $\ell = 1$ the real part at 55 eV lies at $z = +2.7$ and the
+imaginary part at 45 eV at $-2.2$; the other fourteen are within twice the uncertainty
+(the real part at 58 eV at $+1.95$). The agreement worsens as $\ell$ grows. The dipole
+sums $S(-4)$ and $S(-6)$: helium $+0.73$ and $+0.50$, neon $-0.58$ and $-1.83$, argon
+$-0.13$ and $+0.15$. The illustration of section 4.3 is reproduced: helium 0.44 %,
+0.94 % and 1.8 % in the absorption at 30, 50 and 100 eV, 0.021 a.u. in the real part
+at 25.3 eV; argon 2.2 %, 4.5 % and 5.0 %.
+
+**Verification.** (filled in after the gate.)
+
+**Sources checked, and not.** Read in the library: Wiese & Fuhr (2009), the grades'
+definitions (verified quote); Chan et al.'s argon, krypton and xenon paper, the
+normalisation energies and the 5 % (verified quote); Liu's Table II, checked against its
+image; `savukov_2018`'s captions for C+ and D+ (a secondary source). Not in hand: NIST's
+definitions of the plus grades; Samson and Yin's normalisation accuracy; a measured
+mean of the autoionising region ({doc}`../wanted`).
+
+**Limitations.** Neon's uncertainty rests on a choice (5 %) and on the plus grades.
+Chan et al.'s printed line uncertainties may already contain the normalisation, which
+is then counted twice. Only helium has a validator of the complex polarizability, and
+it lies outside twice the uncertainty in two places.
+
+**Phase 1's open questions.**
+1. Helium's guard: answered by its recomputation. At 0.5 meV the guard is a tenth of
+   a percent of the first interval, so it stays in the `series` gap (NaN both parts).
+2. Neon's 2s gap: carried forward; no spectra above 53 eV are in hand.
+3. Xenon's 4p and 4s edges: carried forward; no source.
+4. The continued series' density at helium's threshold: carried forward, not
+   investigated in this phase.
+
+**Open questions.**
+1. NIST's plus grades: should B+, C+ and D+ keep the next wider grade's limit, or take
+   the secondary source's 18 % and 40 % for C+ and D+ (TC-1170)?
+2. Should the normalisation be removed from Chan et al.'s line uncertainties, if their
+   printed values contain it (TC-1172, TC-1174)?
+3. Helium's coverage fails at two of Liu's sixteen points. Should Liu's own accuracy be
+   established from the paper (its basis convergence) before helium's reason is
+   revisited?
+4. The status is per entry, while the validators cover only some intervals. Should a
+   status per interval be considered?
+
+**Handoff.** The entries remain `provisional`, so no default changes. Lifting a status
+needs an independent validator in each qualified interval, or a status per interval
+(open question 4). solprop takes the components and the offset as they are returned.
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
