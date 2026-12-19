@@ -22,12 +22,15 @@ suffixes. He, Ne and Ar are taken.
 
 Table 3 (three library tables, image checked): the polarizabilities of the free ions,
 rows HF, "Ours." (CCSD(T), per the caption), ECC, CHF, UHF, Calc. and Expt. He+ is in
-the first part (``tbl_82ace8ce2dca``, p. 5), Ne+ in the continuation
-(``tbl_eede931cbc2d``, p. 6), Ar+ in the unlabelled last part (``tbl_0bf0dd86ab78``,
-p. 7, cells only). The first part's cells break numbers with spaces ("0. 281 1" for the
+the first part (``tbl_82ace8ce2dca``, p. 5), Ne+, Ne2+, Ne3+ and Ne6+ in the
+continuation (``tbl_eede931cbc2d``, p. 6), Ar+, Ar2+ and Ar3+ in the unlabelled last
+part (``tbl_0bf0dd86ab78``, p. 7, cells only). The UHF row carries its footnote on its
+label ("UHF^y", Ref. [104]) and prints its values bare: Ne6+'s 0.471 is read with the
+row's mark. The first part's cells break numbers with spaces ("0. 281 1" for the
 printed 0.2811) and run footnote letters on without a caret ("0. 281 19e"); the spaces
 are removed and the letter read as the footnote. In the last part the library reads the
-footnote of Ar+'s Calc. value as "ijj"; the image prints "jjj" (Ref. [96]).
+footnote of the Calc. values of Ar+ and Ar2+ as "ijj"; the image prints "jjj" (Ref.
+[96]).
 """
 
 import re
@@ -91,6 +94,13 @@ TABLE_3 = {
     "He+": ("tbl_82ace8ce2dca", "He+"),
     "Ne+": ("tbl_eede931cbc2d", "Ne^+"),
     "Ar+": ("tbl_0bf0dd86ab78", "Ar^+"),
+    # The higher ions of the same parts (OEP 11, phase 5): Ne2+, Ne3+, Ne6+ beside
+    # Ne+; Ar2+ and Ar3+ beside Ar+.
+    "Ne+2": ("tbl_eede931cbc2d", "Ne^{2+}"),
+    "Ne+3": ("tbl_eede931cbc2d", "Ne^{3+}"),
+    "Ne+6": ("tbl_eede931cbc2d", "Ne^{6+}"),
+    "Ar+2": ("tbl_0bf0dd86ab78", "Ar^{2+}"),
+    "Ar+3": ("tbl_0bf0dd86ab78", "Ar^{3+}"),
 }
 TABLE_3_QUOTED = {
     ("He+", "e"): "calc_tang_2012_He+",
@@ -99,9 +109,19 @@ TABLE_3_QUOTED = {
     ("Ar+", "rrr"): "chf_stewart_1975_Ar+",
     ("Ar+", "jjj"): "calc_medved_2000_Ar+",
     ("Ar+", "qqq"): "expt_bristow_1972_Ar+",
+    ("Ne+2", "dd"): "calc_medved_2000_Ne+2",
+    ("Ne+6", "w"): "chf_markiewicz_1981_Ne+6",
+    ("Ne+6", "y"): "uhf_drake_1968_Ne+6",
+    ("Ar+2", "rrr"): "chf_stewart_1975_Ar+2",
+    ("Ar+2", "jjj"): "calc_medved_2000_Ar+2",
+    ("Ar+3", "rrr"): "chf_stewart_1975_Ar+3",
 }
-# The Ar+ Calc. footnote: the cells file reads "ijj", the image "jjj".
-FOOTNOTE_FIXES = {("Ar+", "ijj"): "jjj"}
+# The Calc. footnote of Ar+ and of Ar2+: the cells file reads "ijj", the image "jjj"
+# (Ref. [96]).
+FOOTNOTE_FIXES = {("Ar+", "ijj"): "jjj", ("Ar+2", "ijj"): "jjj"}
+# A row whose footnote is on its label, not on its values: "UHF^y" (Ref. [104]), the
+# one value of Ne6+ in that row printed without a mark of its own.
+_LABEL_MARK = re.compile(r"\^\{?([a-z]+)\}?$")
 _QUOTED_3 = re.compile(r"([\d.]+)(?:\((\d+)\))?(?:\^\{([a-z]+)\}|\^([a-z]+)|([a-z]+))")
 
 
@@ -161,7 +181,7 @@ def _table_3_part(table_id: str) -> list[list[str]]:
 
 
 def _table_3() -> dict[str, list[Point]]:
-    """Return the HF, CCSD(T) and quoted polarizabilities of He+, Ne+ and Ar+."""
+    """Return the HF, CCSD(T) and quoted polarizabilities of the ions of Table 3."""
     files: dict[str, list[Point]] = {}
     for ion, (table_id, heading) in TABLE_3.items():
         grid = _table_3_part(table_id)
@@ -170,11 +190,15 @@ def _table_3() -> dict[str, list[Point]]:
         )
         column = [c.strip() for c in grid[block]].index(heading)
         rows: dict[str, str] = {}
+        marks: dict[str, str] = {}
         for cells in grid[block + 1 :]:
             name = cells[0].strip().rstrip(".").split("^")[0].rstrip("d").strip()
             if not name or name in rows:
                 break
             rows[name] = cells[column].replace(" ", "")
+            label = _LABEL_MARK.search(cells[0].strip())
+            if label:
+                marks[name] = label.group(1)
         printed = f"{heading} | " + " | ".join(f"{k}: {v}" for k, v in rows.items())
         files[f"{ion}/wang_2021__hf_{ion}.csv"] = [
             Point("1", "inf", number(rows["HF"]), "", printed)
@@ -182,8 +206,13 @@ def _table_3() -> dict[str, list[Point]]:
         files[f"{ion}/wang_2021__ccsdt_{ion}.csv"] = [
             Point("1", "inf", number(rows["Ours"]), "", printed)
         ]
-        for row in ("CHF", "Calc", "Expt"):
-            for match in _QUOTED_3.finditer(rows.get(row, "")):
+        for row, cell in rows.items():
+            if row not in ("CHF", "UHF", "Calc", "Expt"):
+                continue
+            if cell and row in marks:
+                # The row's footnote (UHF^y): its values are printed bare.
+                cell = f"{cell}^{{{marks[row]}}}"
+            for match in _QUOTED_3.finditer(cell):
                 value, sigma = match.group(1), match.group(2) or ""
                 mark = match.group(3) or match.group(4) or match.group(5)
                 mark = FOOTNOTE_FIXES.get((ion, mark), mark)
