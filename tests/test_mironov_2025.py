@@ -70,18 +70,37 @@ def test_the_hydrogen_like_ion_has_c_equal_to_one_with_kappa_to_three_halves():
     assert eq6 == pytest.approx(4 / field * math.exp(-2 / (3 * field)), rel=1e-15)
 
 
-def test_table_iii_hartree_and_adk_columns_are_eq_11_at_one_n_star():
-    # Ar+: the Hartree column (l = 1) and the ADK column (l* = n* - 1) of Table III are
-    # Eq. (11) at the same n*, within what their three printed digits allow (half a unit
-    # in the last digit moves the Hartree n* by 1.0e-3 and the ADK n* by 1.7e-3); that
-    # n* is 1.383 (I_p near 28.4 eV), not the 1.403 of NIST's 27.630 eV.
-    hartree = _value("mironov_2025", "hartree_Ar+")
-    adk = _value("mironov_2025", "adk_Ar+")
-    n_hartree = brentq(lambda n: _eq11(n, 1.0) - hartree, 1.2, 1.6)
-    n_adk = brentq(lambda n: _eq11(n, n - 1.0) - adk, 1.2, 1.6)
-    assert abs(n_hartree - n_adk) < 1.0e-3 + 1.7e-3
-    n_nist = 2 / _kappa("ie_Ar_II")
-    assert abs(n_hartree - n_nist) > 0.015
+@pytest.mark.parametrize(
+    ("ion", "charge", "energy"),
+    [("Ar+", 2, "ie_Ar_II"), ("Ar+2", 3, "ie_Ar_III"), ("Ar+3", 4, "ie_Ar_IV")],
+)
+def test_table_iii_hartree_and_adk_columns_are_eq_11_at_one_n_star(ion, charge, energy):
+    # The Hartree column (l = 1) and the ADK column (l* = n* - 1) of Table III are
+    # Eq. (11) at one n*, within what their three printed digits allow: half a unit in
+    # the last digit of each moves its n* by the amounts summed below. (Beyond Ar+3
+    # the Hartree value passes through a maximum near the n* in question and does not
+    # fix it.) For Ar+ that n* is 1.383 (I_p near 28.4 eV), not the 1.403 of NIST's
+    # 27.630 eV: the energy the table used is not stated.
+    hartree = _value("mironov_2025", f"hartree_{ion}")
+    adk = _value("mironov_2025", f"adk_{ion}")
+    nist = charge / _kappa(energy)
+
+    def root(f, target: float) -> float:
+        return brentq(lambda n: f(n) - target, nist - 0.15, nist + 0.15)
+
+    def eq11_l(n: float) -> float:
+        return _eq11(n, 1.0)
+
+    def eq11_lstar(n: float) -> float:
+        return _eq11(n, n - 1.0)
+
+    n_hartree = root(eq11_l, hartree)
+    n_adk = root(eq11_lstar, adk)
+    digits = abs(root(eq11_l, hartree + 5e-4) - n_hartree)
+    digits += abs(root(eq11_lstar, adk + 5e-4) - n_adk)
+    assert abs(n_hartree - n_adk) < digits
+    if ion == "Ar+":
+        assert abs(n_hartree - nist) > 0.015
 
 
 @pytest.mark.parametrize(

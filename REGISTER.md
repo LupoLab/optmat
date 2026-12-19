@@ -29751,7 +29751,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   - Table III's Hartree (0.426) and ADK (0.869) values for Ar⁺ are Eq. (11) at one n*,
     1.383 (the two agree within the 2.7e-3 that their printed digits allow): the
     columns are that formula. The n* is not that of NIST's 27.630 eV (1.403, where Eq.
-    (11) gives 0.435 and 0.860); the energy the table used is not stated;
+    (11) gives 0.435 and 0.860); the energy the table used is not stated. The same
+    holds for Ar²⁺ and Ar³⁺; beyond, the Hartree value passes through a maximum near
+    the n* in question and fixes nothing;
   - the exact coefficient of Ar⁺, 0.914, doubled is 1.828, within the handbook value
     `ammosov_1986` converts to ADK's normalisation, 1.73 ± 0.15; read with √κ it is
     2.605, 5.8 times that error away. OEP 11 §4.3's one-off calculation in Tong and
@@ -29762,4 +29764,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   2.20 in ADK's normalisation (C_l/κ^(n*+1/2)). The conclusion rests on the ion and on
   the paper's internal consistency. The values are unchanged; only their stated
   normalisation is.
+- **Transcribed (with the materials of TC-1099):** Table III's rows for Ar²⁺ ... Ar⁵⁺
+  (3p⁴ ... 3p¹, row l = 1) and Ar⁶⁺ (3s², the 3s orbital, row l = 0), exact, Hartree
+  and ADK: 15 datasets by `tools/extract/mironov_2025.py`, the table image checked for
+  these rows (`check`).
 - **Status:** corrected (2026-12-19).

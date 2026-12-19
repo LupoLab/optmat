@@ -456,7 +456,7 @@
 "milam_1998": {"size": 23483, "datasets": [["SiO2", "nonlinear_index"]], "formulas": []},
 "millot_1992": {"size": 36727, "datasets": [["O2", "raman_linewidth"], ["O2", "raman_line_shift"]], "formulas": ["O2"]},
 "milosavljevic_2006": {"size": 5366, "datasets": [], "formulas": []},
-"mironov_2025": {"size": 10454, "datasets": [["Ar", "tunnelling_structure_coefficient"], ["Ar+", "tunnelling_structure_coefficient"]], "formulas": []},
+"mironov_2025": {"size": 28250, "datasets": [["Ar", "tunnelling_structure_coefficient"], ["Ar+", "tunnelling_structure_coefficient"], ["Ar+2", "tunnelling_structure_coefficient"], ["Ar+3", "tunnelling_structure_coefficient"], ["Ar+4", "tunnelling_structure_coefficient"], ["Ar+5", "tunnelling_structure_coefficient"], ["Ar+6", "tunnelling_structure_coefficient"]], "formulas": []},
 "mitrofanov_2017": {"size": 6763, "datasets": [], "formulas": []},
 "mizrahi_1985_arn2o2": {"size": 11660, "datasets": [["Ar", "hyperpolarizability_ratio"], ["N2", "hyperpolarizability_ratio"], ["O2", "hyperpolarizability_ratio"]], "formulas": ["Ar", "N2", "O2", "H2", "D2", "He"]},
 "mizrahi_1985_h2d2": {"size": 17319, "datasets": [["H2", "hyperpolarizability_ratio"], ["H2", "hyperpolarizability"], ["D2", "hyperpolarizability"], ["He", "hyperpolarizability"]], "formulas": ["H2", "D2"]},
