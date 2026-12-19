@@ -1975,7 +1975,12 @@ $-0.13$ and $+0.15$. The illustration of section 4.3 is reproduced: helium 0.44 
 0.94 % and 1.8 % in the absorption at 30, 50 and 100 eV, 0.021 a.u. in the real part
 at 25.3 eV; argon 2.2 %, 4.5 % and 5.0 %.
 
-**Verification.** (filled in after the gate.)
+**Verification.** `uv run poe check` (2026-12-19): lint, format, types, docstrings,
+spelling, licences and the changelog pass; 22,038 tests pass with one skipped, 100 %
+statement and branch coverage. Three failed and were fixed: the front pages' counts
+of curated values (one new dataset) and a doctest bound; those tests and the manual's
+build were then run alone and pass. The library lane (`poe test-library`, the extracted
+data changed) passes, 512 tests.
 
 **Sources checked, and not.** Read in the library: Wiese & Fuhr (2009), the grades'
 definitions (verified quote); Chan et al.'s argon, krypton and xenon paper, the
