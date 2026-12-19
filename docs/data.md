@@ -14,7 +14,7 @@ A **source** is one paper, compilation, theory table or database. Its record,
 |---|---|
 | `citation` | The citation as it should be printed. |
 | `doi` | The DOI, or omitted. |
-| `library` | The key of the paper in the curators' private paper library, from which the extraction scripts read its tables (`$PAPER_LIBRARY/<library>/tables/`); omitted if the work is not in the library. Nothing but the extraction needs it. |
+| `library` | The key of the paper in the curators' private paper library, from which the extraction scripts read its tables: `$PAPER_LIBRARY/<library>/tables/` for a source curated from the earlier library, the archive `$GROUP_LIBRARY/<library>.zip` for one curated from the group's library (*Data files*, below). Omitted if the work is not in the library. Nothing but the extraction needs it. |
 | `identity` | How firmly the library copy's bibliographic identity was established (`VALIDATED`, `VALIDATED_WITH_WARNINGS`, `UNVERIFIED`). |
 | `kind` | `measurement`, `theory`, `compilation`, `fit` or `database`. |
 | `technique` | How the values were obtained: instrument, method, source of light, conditions. |
@@ -84,9 +84,15 @@ loader refuses them there (TC-318).
 
 ## Data files
 
-The curators' paper library is prepared with
-[paperextract](https://github.com/jtravs/paperextract), which keeps structured tables,
-equations and figures linked to their source pages. Source-specific extraction scripts
+The curators' paper library keeps structured tables, equations and figures linked to
+their source pages. It has had two forms (TC-1097). The sources curated up to release
+0.10.0 were extracted from a library prepared with
+[paperextract](https://github.com/jtravs/paperextract). That library is superseded by
+the research group's own paper library, from which new sources are curated: it reads
+each page independently more than once, and marks the table cells on which the readings
+disagree. An extraction script that reads a table with marked cells states that each
+was compared with the table's image, and is refused otherwise. Source-specific
+extraction scripts
 and checks against the original tables and published numerical results establish the
 values used here; {doc}`about` describes the extraction and verification process.
 
