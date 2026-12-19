@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The ionisation stages of helium, neon and argon (OEP 11; TC-1097, TC-1100)."""
+"""The ionisation stages of helium, neon and argon (OEP 11; TC-1098, TC-1101)."""
 
 import csv
 import math
@@ -152,7 +152,7 @@ def test_the_status_marks_nists_semi_empirical_and_ab_initio_values():
     }
     # NIST brackets the energies of Ne IV, Ar III, Ar IV, Ar V (semi-empirical) and
     # parenthesises He II's (ab initio); every level of the ground configurations used
-    # is an evaluated datum (TC-1097).
+    # is an evaluated datum (TC-1098).
     assert provisional == {("He", 2), ("Ne", 4), ("Ar", 3), ("Ar", 4), ("Ar", 5)}
     assert "ab initio" in ionisation_stage("He", 2).status_reason
     assert "semi-empirical" in ionisation_stage("Ar", 4).status_reason
@@ -197,7 +197,7 @@ def test_hartrees_formula_against_mironovs_hartree_fock_coefficients():
     # An observation for the later stages' uncertainty (OEP 11 §4.5, Q5): Hartree's
     # formula with l* = n* - 1 at NIST's energy against Mironov et al.'s Hartree-Fock
     # coefficients of argon's ions, both in ADK's normalisation (twice theirs,
-    # TC-1098). The ratio of the coefficients falls from 0.84 (Ar+2) to 0.63 (Ar+5);
+    # TC-1099). The ratio of the coefficients falls from 0.84 (Ar+2) to 0.63 (Ar+5);
     # the rate goes as its square. Bounds at the third digit, the table's.
     ratios = []
     for stage in (3, 4, 5, 6):

@@ -6,7 +6,7 @@ r"""The ions of helium, neon and argon (OEP 11).
 
 A gas driven beyond its first ionisation passes through a ladder of ions. Each ion is
 a material of its own (kind ``ion``): ``He+`` and ``He+2`` (the bare nucleus), ``Ne+``
-and ``Ne+2`` to ``Ne+6``, ``Ar+`` and ``Ar+2`` to ``Ar+6`` (TC-1099). This module
+and ``Ne+2`` to ``Ne+6``, ``Ar+`` and ``Ar+2`` to ``Ar+6`` (TC-1100). This module
 describes the steps between them.
 
 The *stage* :math:`q` removes the :math:`q`-th electron, X\ :sup:`(q-1)+` to
@@ -15,7 +15,7 @@ stages and neon and argon six; krypton and xenon are not covered. For each stage
 :func:`ionisation_stage` returns an :class:`IonisationStage`:
 
 - the **ionisation energy**, from the lowest level of the initial ion to the lowest
-  level of the final one (NIST ASD, ``nist_asd_2026``; TC-443, TC-1097);
+  level of the final one (NIST ASD, ``nist_asd_2026``; TC-443, TC-1098);
 - the **ionising shell**, the outer shell of the initial ion: 1s for helium, 2p for
   neon and 3p for argon at every stage;
 - the **levels of the final ion's ground configuration** with their energies above its
@@ -73,7 +73,7 @@ __all__ = [
 # ----------------------------------------------------------------------------------
 
 _SOURCE: Final = "nist_asd_2026"
-"""The record of the energies and levels (TC-443, TC-663, TC-1097)."""
+"""The record of the energies and levels (TC-443, TC-663, TC-1098)."""
 
 _ROMAN: Final = ("I", "II", "III", "IV", "V", "VI", "VII")
 
@@ -96,7 +96,7 @@ _SUBSHELL: Final = re.compile(r"^(\d+)([spdf])(\d*)$")
 
 
 def _ion(gas: Gas, charge: int) -> str:
-    """Return the material name of a gas's ion of a charge (TC-1099).
+    """Return the material name of a gas's ion of a charge (TC-1100).
 
     Parameters
     ----------
@@ -352,7 +352,7 @@ def charge_states(gas: Gas | str) -> tuple[str, ...]:
 
 
 def _dataset(key: str) -> Dataset:
-    """Return one curated dataset of the record (TC-1097).
+    """Return one curated dataset of the record (TC-1098).
 
     Parameters
     ----------
@@ -526,7 +526,7 @@ def _levels(ion: str, ground: IonLevel) -> tuple[IonLevel, ...]:
 def _coefficient(
     species: Gas, stage: int, kappa: float, n_star: float
 ) -> tuple[StructureCoefficient | None, str]:
-    """Choose a stage's structure coefficient (OEP 11 §4.3; TC-1100).
+    """Choose a stage's structure coefficient (OEP 11 §4.3; TC-1101).
 
     Parameters
     ----------
@@ -653,11 +653,11 @@ def ionisation_stage(gas: Gas | str, stage: int) -> IonisationStage:
     reasons = {
         "ionization_energy": (
             "NIST ASD 5.12, from the lowest level of the initial ion to the lowest "
-            "level of the final one (TC-443, TC-1097)."
+            "level of the final one (TC-443, TC-1098)."
         ),
         "terms": (
             "Every level of the final ion's ground configuration that NIST lists, "
-            "above its lowest level (TC-663, TC-1097)."
+            "above its lowest level (TC-663, TC-1098)."
         ),
         "structure_coefficient": coefficient_reason,
     }

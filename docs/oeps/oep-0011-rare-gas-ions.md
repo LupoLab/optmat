@@ -1931,15 +1931,15 @@ that cite them and have no reference here, because none has been read.
     II to VII. In `nist_asd_2026`, 51 datasets: the eight energies, the 26 levels of
     the ground configurations not yet curated, and the upper level of each ion's
     lowest dipole line from its ground level, with the lowest line that keeps the
-    multiplicity where the first one changes it (TC-1097).
-  - The materials `He+2`, `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6` (Q1, Q6, Q9; TC-1099).
+    multiplicity where the first one changes it (TC-1098).
+  - The materials `He+2`, `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6` (Q1, Q6, Q9; TC-1100).
   - `src/optmat/gas/ions.py` (new): `charge_states`, `ionisation_stage` and the records
-    `IonisationStage`, `IonLevel` and `StructureCoefficient` (TC-1100).
+    `IonisationStage`, `IonLevel` and `StructureCoefficient` (TC-1101).
     `ionisation_stage(gas, stage).terms` holds the levels of the final ion's ground
     configuration for phase 3. No rate of a stage beyond the first.
   - The normalisation of `mironov_2025` settled: the table follows
     $\kappa^{3/2}$, and its coefficient is half of ADK's; its coefficients of Ar²⁺ to
-    Ar⁶⁺ extracted (TC-1098).
+    Ar⁶⁺ extracted (TC-1099).
   - Tests: `tests/gas/test_ions_stages.py`, `tests/test_mironov_2025.py`, and the
     stages' checks in `tests/test_nist_asd.py`.
   - The manual page {doc}`../ions`; the ions' parameters on {doc}`../ionisation`; the
@@ -1955,8 +1955,8 @@ that cite them and have no reference here, because none has been read.
   - The structure coefficient of the second stage is left unset until phases 2 and 3
     choose one; stages three to six carry Hartree's formula, `untested`.
 - **Decisions:** the stage's status (`provisional` where NIST marks an energy as
-  semi-empirical or ab initio); the names (TC-1099).
-- **Register entries:** TC-1097 to TC-1100.
+  semi-empirical or ab initio); the names (TC-1100).
+- **Register entries:** TC-1098 to TC-1101.
 - **Verification:** section 8 gives phase 1 no check of its own. Run: every stage's
   energy, final state and levels against NIST's kept files (to rounding); every level
   of the ground configurations and every first line re-derived from the kept files;
@@ -1969,7 +1969,7 @@ that cite them and have no reference here, because none has been read.
   image. Not checked: the evaluations behind NIST's values.
 - **Limitations:** NIST marks the energies of Ne³⁺, Ar²⁺, Ar³⁺ and Ar⁴⁺ as
   semi-empirical, with uncertainties up to 0.18 eV; Mironov et al.'s Hartree and ADK
-  columns use an energy for Ar⁺ about 0.8 eV below NIST's (TC-1098); the removal of an
+  columns use an energy for Ar⁺ about 0.8 eV below NIST's (TC-1099); the removal of an
   s electron at the later stages is not described.
 - **Open questions:** (1) whether `He+2` should be a material; (2) which first line
   bounds the band of the ions whose lowest line is an intercombination line; (3)

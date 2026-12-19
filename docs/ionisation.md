@@ -105,9 +105,9 @@ The parameters of every gas:
 
 The ions of helium, neon and argon have their own ionisation energies, the energies of
 the levels each stage leaves, and the first allowed line of each ion, all from NIST
-(TC-1097). {func}`optmat.gas.ions.ionisation_stage` gives them per stage
+(TC-1098). {func}`optmat.gas.ions.ionisation_stage` gives them per stage
 ({doc}`ions`). The higher ions are materials `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6`
-(TC-1099). Per ion, its own ionisation (the stage it is the initial species of):
+(TC-1100). Per ion, its own ionisation (the stage it is the initial species of):
 
 <!-- ion-parameters:start -->
 | Ion | Its ionisation (stage) | I_p (eV) | Source | n* | First line (eV) |

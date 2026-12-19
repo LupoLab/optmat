@@ -8,7 +8,7 @@ Table III (``tbl_bcc8c2bd802b``, CSV; image checked, p. 17) lists, per argon ion
 0-17 and configuration, C_n*l "exact" (from the Hartree-Fock asymptotic tail), in the
 Hartree approximation (Eq. (11)) and in the ADK approximation (l -> l* = n* - 1), with
 the relative errors of the last two. Charges 0 to 6 (Ar, 3p^6, ... Ar+6, 3s^2) are
-curated materials (the last five since OEP 11, TC-1100); the coefficient is that of
+curated materials (the last five since OEP 11, TC-1101); the coefficient is that of
 the outer orbital, 3p (row l = 1) up to Ar+5 and 3s (row l = 0) for Ar+6.
 The neutral atom's Hartree value, "1.0*", 'is set manually' (p. 17) and is not a
 calculated coefficient: it is not written. The relative errors are not written.

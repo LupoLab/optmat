@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The normalisation of Mironov et al.'s structure coefficients (TC-1098).
+"""The normalisation of Mironov et al.'s structure coefficients (TC-1099).
 
 Their Eq. (8) prints the asymptote ``2 C sqrt(kappa) (kappa r)^(n* - 1) e^(-kappa r)``;
 their rate Eq. (6), their Hartree formula Eq. (11) and their Table III follow

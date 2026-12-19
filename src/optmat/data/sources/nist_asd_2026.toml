@@ -54,7 +54,7 @@ The strings are NIST's, checked against the files by tests/test_nist_asd.py. NIS
 brackets every helium level (semi-empirical): those datasets are checks. Where NIST \
 gives no uncertainty or no bibliographic key the cell is empty (TC-862).
 
-THE IONISATION STAGES (queried 2026-12-19; OEP 11, TC-1097). The files as returned \
+THE IONISATION STAGES (queried 2026-12-19; OEP 11, TC-1098). The files as returned \
 are data/external/nist_asd/ionization_energies_stages.csv, <He II, Ne III ... Ne VII, \
 Ar III ... Ar VII>_levels.tsv and <He II, Ne II ... Ne VII, Ar II ... Ar VII>\
 _lines_ground.tsv (PROVENANCE.md there, with the queries and the sha256 of each). The \

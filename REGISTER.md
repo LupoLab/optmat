@@ -9962,7 +9962,7 @@ TC-276 to TC-293 (293.15 K assumed for "1 atm"; Maryland n2 are self coefficient
   hydrogen-like rate with C = 1: the table follows kappa^(3/2), not sqrt(kappa). The two
   readings differ by a factor kappa: 8 % for Ar, 43 % for Ar+. With kappa^(3/2), 2 C of
   this paper = ADK's C_n*l*. This must be settled before converting.
-- **Status:** open; resolved by TC-1098 (2026-12-19): the table follows kappa^(3/2).
+- **Status:** open; resolved by TC-1099 (2026-12-19): the table follows kappa^(3/2).
 
 ## TC-451 wang_2021 (existing record, extended) (2026-09-26)
 
@@ -29679,13 +29679,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   models); no golden value changed.
 - **Status:** decided (2026-11-17).
 
-## TC-1097 nist_asd_2026: the ionisation stages of helium, neon and argon (2026-12-19)
+## TC-1098 nist_asd_2026: the ionisation stages of helium, neon and argon (2026-12-19)
 
 - **Where:** `src/optmat/data/external/nist_asd/` (`ionization_energies_stages.csv`,
   `<He II, Ne III ... Ne VII, Ar III ... Ar VII>_levels.tsv`,
   `<He II, Ne II ... Ne VII, Ar II ... Ar VII>_lines_ground.tsv`; PROVENANCE.md, with
   each query and sha256), `src/optmat/data/sources/nist_asd_2026.toml`,
-  `tests/test_nist_asd.py`; used by `optmat.gas.ions` (OEP 11, TC-1100).
+  `tests/test_nist_asd.py`; used by `optmat.gas.ions` (OEP 11, TC-1101).
 - **Transcribed:** NIST ASD 5.12 (the version-history page read on 2026-12-19 names it
   current), queried 2026-12-19 with the forms and options of TC-443, TC-862 and TC-983,
   and the lines limited to the ground level. Files kept byte for byte. 51 inline points,
@@ -29730,7 +29730,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
     eV (²D, J = 5/2) and 3.204 eV.
 - **Status:** verified (2026-12-19).
 
-## TC-1098 mironov_2025: the normalisation of the structure coefficients settled (2026-12-19)
+## TC-1099 mironov_2025: the normalisation of the structure coefficients settled (2026-12-19)
 
 - **Where:** `src/optmat/data/sources/mironov_2025.toml` (the `normalisation` parameter
   of its five datasets, and its notes), `tests/test_mironov_2025.py`; resolves the doubt
@@ -29764,16 +29764,16 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   2.20 in ADK's normalisation (C_l/κ^(n*+1/2)). The conclusion rests on the ion and on
   the paper's internal consistency. The values are unchanged; only their stated
   normalisation is.
-- **Transcribed (with the materials of TC-1099):** Table III's rows for Ar²⁺ ... Ar⁵⁺
+- **Transcribed (with the materials of TC-1100):** Table III's rows for Ar²⁺ ... Ar⁵⁺
   (3p⁴ ... 3p¹, row l = 1) and Ar⁶⁺ (3s², the 3s orbital, row l = 0), exact, Hartree
   and ADK: 15 datasets by `tools/extract/mironov_2025.py`, the table image checked for
   these rows (`check`).
 - **Status:** corrected (2026-12-19).
 
-## TC-1099 The multiply charged ions of helium, neon and argon as materials; their names (2026-12-19)
+## TC-1100 The multiply charged ions of helium, neon and argon as materials; their names (2026-12-19)
 
-- **Where:** `src/optmat/data/materials.toml`; used by `nist_asd_2026` (TC-1097),
-  `mironov_2025` (TC-1098) and `optmat.gas.ions` (TC-1100).
+- **Where:** `src/optmat/data/materials.toml`; used by `nist_asd_2026` (TC-1098),
+  `mironov_2025` (TC-1099) and `optmat.gas.ions` (TC-1101).
 - **Decision:** following TC-440 (an ion is a material of kind `ion`, not a `charge`
   argument on the gas), eleven materials: `Ne+2` ... `Ne+6`, `Ar+2` ... `Ar+6`, and
   `He+2`, the bare helium nucleus, the final state of helium's second stage, so that
@@ -29789,14 +29789,14 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   bound electron and no data of its own.
 - **Status:** decided (2026-12-19).
 
-## TC-1100 optmat.gas.ions: the stage records (2026-12-19)
+## TC-1101 optmat.gas.ions: the stage records (2026-12-19)
 
 - **Where:** `src/optmat/gas/ions.py` (`charge_states`, `ionisation_stage`,
   `IonisationStage`, `IonLevel`, `StructureCoefficient`), `tests/gas/test_ions_stages.py`;
   the manual page *Ions of the rare gases* (`docs/ions.md`). OEP 11 phase 1.
 - **Decision:**
   - **What a stage holds:** the ionisation energy from the lowest level of the initial
-    ion to the lowest of the final one (`nist_asd_2026`, TC-443, TC-1097); the levels of
+    ion to the lowest of the final one (`nist_asd_2026`, TC-443, TC-1098); the levels of
     the final ion's ground configuration with their energies, the lowest read from the
     energy's final state and the others from the level datasets of the ion whose
     configuration is the ground one with closed subshells before it; the ionising
@@ -29816,7 +29816,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
     given.
 - **Finding (for OEP 11 Q5, phase 4):** at NIST's energies Hartree's formula with
   l* = n* − 1 gives 0.84, 0.71, 0.67 and 0.63 of Mironov et al.'s Hartree-Fock
-  coefficients of Ar²⁺, Ar³⁺, Ar⁴⁺ and Ar⁵⁺ (twice their values, TC-1098), so 0.70 to
+  coefficients of Ar²⁺, Ar³⁺, Ar⁴⁺ and Ar⁵⁺ (twice their values, TC-1099), so 0.70 to
   0.40 of the rate that their coefficients would give. The test holds the ratios.
 - **Checked:** each stage's energy against NIST's file to rounding, its final state
   against the first row of the final ion's levels file, its levels against the rows of

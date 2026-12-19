@@ -115,7 +115,7 @@ it is curated, with its register entry
     model potentials behind Batishchev et al.'s and Trinh et al.'s rates.
 - **The ions of helium, neon and argon** ({doc}`ions`; the requests of
   [OEP 11](oeps/oep-0011-rare-gas-ions.md), §5.3, by the works that cite them). Their
-  stages, levels and first lines are curated from NIST (TC-1097); still wanted:
+  stages, levels and first lines are curated from NIST (TC-1098); still wanted:
   - **many-electron ionisation yields or rates of Ar⁺ and Ne⁺ by sublevel** in the
     tunnelling regime, including the deposited data of Hassouneh et al., Phys. Rev. A
     98, 043419 (2018) (their reference 50), and the earlier calculation for Ne⁺ they

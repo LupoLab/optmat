@@ -114,7 +114,7 @@ of Ne, 4s-4p of Ar, 5s-5p of Kr, 6s-6p of Xe), NIST gives Aki for 30 of 30 (Ne),
 
 ## The ionisation stages of helium, neon and argon
 
-Queried 2026-12-19 (OEP 11, TC-1097), database version 5.12 (7 November 2024), as
+Queried 2026-12-19 (OEP 11, TC-1098), database version 5.12 (7 November 2024), as
 NIST's version-history page named the current version that day. The files are kept as
 returned.
 

@@ -120,7 +120,7 @@ def test_the_record_holds_the_ions_neutrals_and_energies():
     record = sources()["nist_asd_2026"]
     levels = [d for d in record.datasets if d.quantity == "level_energy"]
     # Four ion levels; three for helium and four for each heavier atom; and the
-    # levels of the stages (TC-1097): 26 of the ground configurations, 13 first lines
+    # levels of the stages (TC-1098): 26 of the ground configurations, 13 first lines
     # and 4 first lines that keep the multiplicity.
     assert len(levels) == len(IONS) + 3 + 4 * len(IONS) + 26 + 13 + 4
     assert len(record.datasets) == 10 + 8 + len(levels)
@@ -217,7 +217,7 @@ def test_the_near_infrared_lines_are_kept_as_returned(gas, low, high):
     assert low <= min(wavelengths) and max(wavelengths) <= high
 
 
-# The ionisation stages of helium, neon and argon (OEP 11, TC-1097).
+# The ionisation stages of helium, neon and argon (OEP 11, TC-1098).
 ROMAN = ("I", "II", "III", "IV", "V", "VI", "VII")
 STAGE_FILE = DIRECTORY / "ionization_energies_stages.csv"
 

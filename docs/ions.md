@@ -5,7 +5,7 @@ describes the ions of helium, neon and argon in {mod}`optmat.gas.ions`. Each ion
 material of its own, of kind `ion`: `He+` and `He+2` (the bare nucleus), `Ne+` and
 `Ne+2` to `Ne+6`, `Ar+` and `Ar+2` to `Ar+6`. A charge above one is written `+q`, so
 that `Ar+2` cannot be read as a dimer cation beside `N2+`; the molecular dications keep
-the names `N2++` and `O2++` (TC-1099). Krypton and xenon are not covered.
+the names `N2++` and `O2++` (TC-1100). Krypton and xenon are not covered.
 
 The *stage* $q$ removes the $q$-th electron, X$^{(q-1)+}\to$ X$^{q+}$, and leaves the
 charge $Z=q$ behind. Helium has two stages, neon and argon six.
@@ -27,7 +27,7 @@ assert [level.label for level in stage.terms][:2] == ["3P<2>", "3P<1>"]
 
 Each stage gives the ionisation energy from the lowest level of the initial ion to the
 lowest level of the final one, from the NIST Atomic Spectra Database (TC-443,
-TC-1097). The ionising shell is the outer shell of the initial ion: 1s for helium,
+TC-1098). The ionising shell is the outer shell of the initial ion: 1s for helium,
 2p for neon and 3p for argon at every stage, since neon's and argon's ions from p⁶ to
 p¹ all keep an outer p electron. The removal of an s electron of the same shell is
 not described.
@@ -53,7 +53,7 @@ not described.
 
 The uncertainty is NIST's, at a confidence level NIST does not state. The structure
 coefficient is the one the stage's tunnelling rate would use, with its normalisation
-(TC-1100):
+(TC-1101):
 
 - **Stage one:** the coefficient of the neutral's default rate model, Tong, Zhao and
   Lin's $C_l$ ({doc}`ionisation_rates`).
@@ -63,7 +63,7 @@ coefficient is the one the stage's tunnelling rate would use, with its normalisa
   potential of these ions is curated, and nothing tests it (`untested`). For argon's
   ions the formula gives 0.84, 0.71, 0.67 and 0.63 of the Hartree-Fock coefficients of
   Ar²⁺ to Ar⁵⁺ that Mironov et al. tabulate (`mironov_2025`, whose normalisation is
-  settled in TC-1098), and so 0.70 to 0.40 of the rate.
+  settled in TC-1099), and so 0.70 to 0.40 of the rate.
 
 `StructureCoefficient.kappa_l_squared` gives $|C_{\kappa l}|^2$ of the manual's rate in
 either normalisation.
@@ -74,7 +74,7 @@ A stage can leave the next ion in any level of its ground configuration. For neo
 argon the second, third and fourth stages leave an ion of p⁴, p³ or p² with three
 terms; the first and fifth leave a ²P term with its fine structure, and the sixth an
 s² ion with one level. `IonisationStage.terms` holds them, lowest first, with their
-energies above the lowest level, from NIST's levels (TC-663, TC-1097). The lowest is
+energies above the lowest level, from NIST's levels (TC-663, TC-1098). The lowest is
 read from the ionisation energy's final state; NIST's ionisation-energies form omits
 the closed subshells of a configuration that its levels form lists.
 
@@ -122,7 +122,7 @@ its number of electrons and its first allowed line. `nist_asd_2026` holds, for e
 ion, the upper level of its lowest electric-dipole line from the ground level
 (`level_<ion>_first_line`). For Ne⁵⁺, Ne⁶⁺, Ar⁵⁺ and Ar⁶⁺ that line changes the
 multiplicity and is weak, and the lowest line that keeps it is also held
-(`level_<ion>_first_line_same_spin`; TC-1097).
+(`level_<ion>_first_line_same_spin`; TC-1098).
 
 <!-- ion-first-lines:start -->
 | Ion | Upper level | Energy (eV) | Dataset |
