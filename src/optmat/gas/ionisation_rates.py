@@ -117,7 +117,7 @@ from optmat.constants import (
     C,
 )
 from optmat.datasets import Dataset
-from optmat.exceptions import DataError, ModelRangeWarning
+from optmat.exceptions import DataError, ModelRangeWarning, UnavailableModelError
 from optmat.gas import GAS_DATA_DIRECTORY
 from optmat.gas.gases import Gas, as_gas
 from optmat.gas.ionisation import (
@@ -126,6 +126,7 @@ from optmat.gas.ionisation import (
     ionisation_parameters,
 )
 from optmat.identity import Identified, parse_status, source_ids
+from optmat.materials import materials
 
 __all__ = [
     "EVALUATION_VERSION",
@@ -232,7 +233,17 @@ _MINIMUM_WAVELENGTH: Final = 350e-9
 """Shortest wavelength, m, at which the rates were compared with references (390 nm).
 
 In the vacuum ultraviolet the rate fails: for argon at 140 nm it is an order of
-magnitude above a time-dependent Schrödinger calculation (TC-653).
+magnitude above a time-dependent Schrödinger calculation (TC-653). It is the limit of a
+neutral atom (a charge of one); an ion's is :data:`_MAXIMUM_PHOTON_FRACTION`.
+"""
+
+_MAXIMUM_PHOTON_FRACTION: Final = 0.225
+"""Largest photon energy, as a fraction of the ionisation energy, of an ion's rate.
+
+Argon's 350 nm (:data:`_MINIMUM_WAVELENGTH`) written in the variable the rate depends
+on, omega / I_p, for every charge above one (OEP 11, Q15; TC-1097): the limit counts the
+photons an ionisation takes, which the scaling of a hydrogen-like ion leaves unchanged.
+101 nm for He+. The neutrals keep 350 nm.
 """
 
 
@@ -1691,6 +1702,12 @@ class IonisationRateModel(Identified):
         The curated dataset or decision behind each constant.
     reasons : dict of str to str
         Why each choice was made (from ``ionisation_rates.toml``).
+    charge : int
+        Charge :math:`Z` of the ion the electron leaves behind: 1 for a neutral atom,
+        2 for He+ (OEP 11). It enters :math:`n^* = Z/\kappa`, the Coulomb factor, the
+        static correction and the barrier-suppression field :math:`I_p^2/4Z`, and it
+        sets the range in frequency: 350 nm for a charge of one, :math:`\omega/I_p \le
+        0.225` above (:attr:`wavelength_range`).
 
     Examples
     --------
@@ -1717,6 +1734,7 @@ class IonisationRateModel(Identified):
     uncertainty_factor: float
     sources: Mapping[str, str] = field(default_factory=dict)
     reasons: Mapping[str, str] = field(default_factory=dict)
+    charge: int = 1
 
     IDENTITY_KIND: ClassVar[str] = "ionisation_rate"
     EVALUATION_VERSION: ClassVar[int] = 1
@@ -1757,15 +1775,40 @@ class IonisationRateModel(Identified):
             source_ids(*self.sources.values(), *(c.source for c in self.channels)),
         )
 
+    def identity_record(self) -> dict[str, Any]:
+        """Return the canonical record the digest is taken of.
+
+        The charge was added for the ions (OEP 11). At one, the value every model had
+        before it existed, it is left out of the record, so that a neutral's digest is
+        the one it had before.
+
+        Returns
+        -------
+        dict
+            The record of :meth:`optmat.identity.Identified.identity_record`, without
+            ``charge`` for a charge of one.
+        """
+        record = super().identity_record()
+        if self.charge == 1:
+            del record["fields"]["charge"]
+        return record
+
     def __post_init__(self) -> None:
-        """Check the settings.
+        r"""Check the settings.
 
         Raises
         ------
         ValueError
             If a setting is not one the model knows; the wavelength, the number of
             electrons, a channel's energy or a Tong-Lin constant is not positive; the
-            orbital's l is negative; or the weights do not sum to 1.
+            orbital's l is negative; the charge is not a positive integer; or the
+            weights do not sum to 1.
+
+        Warns
+        -----
+        ModelRangeWarning
+            Below 350 nm for a charge of one, and above :math:`\omega/I_p = 0.225` for
+            a charge above one (:attr:`wavelength_range`).
         """
         super().__post_init__()
         for name, value, allowed in (
@@ -1805,13 +1848,39 @@ class IonisationRateModel(Identified):
         if (self.structure == "tong_2002") != (self.structure_coefficient is not None):
             msg = "structure_coefficient goes with structure = 'tong_2002' only"
             raise ValueError(msg)
-        if self.wavelength < _MINIMUM_WAVELENGTH:
+        if isinstance(self.charge, bool) or not (
+            isinstance(self.charge, int) and self.charge >= 1
+        ):
+            msg = f"the charge must be a positive integer, not {self.charge!r}"
+            raise ValueError(msg)
+        self._warn_outside_range()
+
+    def _warn_outside_range(self) -> None:
+        """Warn when the wavelength is outside :attr:`wavelength_range`.
+
+        Warns
+        -----
+        ModelRangeWarning
+            Below 350 nm for a charge of one; above omega / I_p = 0.225 for a charge
+            above one (OEP 11, Q15).
+        """
+        if self.charge == 1 and self.wavelength < _MINIMUM_WAVELENGTH:
             warnings.warn(
                 f"{self.wavelength * 1e9:.0f} nm is below the shortest wavelength, "
                 f"{_MINIMUM_WAVELENGTH * 1e9:.0f} nm, at which the ionisation rates "
                 "were compared with references",
                 ModelRangeWarning,
-                stacklevel=3,
+                stacklevel=4,
+            )
+        if self.charge > 1 and self.wavelength < self.wavelength_range[0]:
+            energy = min(c.ionization_energy_au for c in self.channels)
+            warnings.warn(
+                f"{self.wavelength * 1e9:.0f} nm is a photon of "
+                f"{self.omega_au / energy:.3f} of the ionisation energy of "
+                f"{self.gas}, above {_MAXIMUM_PHOTON_FRACTION}, the largest at which "
+                "an ion's rate holds (OEP 11, Q15)",
+                ModelRangeWarning,
+                stacklevel=4,
             )
 
     @property
@@ -1828,7 +1897,12 @@ class IonisationRateModel(Identified):
 
     @property
     def wavelength_range(self) -> tuple[float, float]:
-        """The wavelengths over which the model was compared with references.
+        r"""The wavelengths over which the model holds.
+
+        For a charge of one, those over which the rates were compared with references:
+        from 350 nm. For a charge above one, those at which the photon carries at most
+        0.225 of the lowest channel's ionisation energy, argon's limit written in
+        :math:`\omega/I_p` (OEP 11, Q15): from 101 nm for He+.
 
         Returns
         -------
@@ -1836,14 +1910,18 @@ class IonisationRateModel(Identified):
             The shortest and the longest wavelength, m (the longest is a static
             field).
         """
-        return (_MINIMUM_WAVELENGTH, math.inf)
+        if self.charge == 1:
+            return (_MINIMUM_WAVELENGTH, math.inf)
+        energy = min(c.ionization_energy for c in self.channels)
+        shortest = 2 * math.pi * HBAR * C / (_MAXIMUM_PHOTON_FRACTION * energy)
+        return (shortest, math.inf)
 
     @property
     def barrier_suppression_field(self) -> float:
         r"""The field at which the barrier falls to the lowest channel's level.
 
         :math:`F_b = I_p^2 / 4Z` in atomic units (Tong and Lin 2005, eq. 1, as
-        :math:`\kappa^4/16Z`).
+        :math:`\kappa^4/16Z`), with the model's charge :math:`Z`.
 
         Returns
         -------
@@ -1851,7 +1929,7 @@ class IonisationRateModel(Identified):
             The field, V/m.
         """
         energy = min(c.ionization_energy_au for c in self.channels)
-        return energy**2 / 4 * AU_FIELD
+        return energy**2 / (4 * self.charge) * AU_FIELD
 
     @property
     def maximum_field(self) -> float:
@@ -1902,6 +1980,13 @@ class IonisationRateModel(Identified):
             "tong_2002": "C_l of Tong et al., Phys. Rev. A 66, 033402 (2002)",
             "hartree": "C of Ammosov et al., Sov. Phys. JETP 64, 1191 (1986), eq. (19)",
         }[self.structure]
+        computed = self.sources.get("structure_coefficient", "tong_2002/")
+        if self.structure == "tong_2002" and "tong_2002/" not in computed:
+            # A coefficient in Tong et al.'s form from elsewhere (He+'s, OEP 11).
+            structure = (
+                f"C_l = {self.structure_coefficient:.6g} in the form of Tong et al., "
+                f"Phys. Rev. A 66, 033402 (2002): {computed}"
+            )
         given = f"{self.sources['citation']}; " if "citation" in self.sources else ""
         return (
             f"{given}Perelomov, Popov & Terent'ev, Sov. Phys. JETP 23, 924 (1966), eq. "
@@ -1942,7 +2027,8 @@ class IonisationRateModel(Identified):
         Tong et al.'s :math:`C_l` multiplies :math:`r^{n^*-1} e^{-\kappa r}` and
         Perelomov et al.'s :math:`C_{\kappa l}` multiplies :math:`\kappa^{3/2}
         (\kappa r)^{n^*-1} e^{-\kappa r}`, so :math:`|C_{\kappa l}|^2 = C_l^2 /
-        \kappa^{2n^* + 1}`. The same :math:`C_l` is used for both levels of the ion.
+        \kappa^{2n^* + 1}`, :math:`n^* = Z/\kappa`. The same :math:`C_l` is used for
+        both levels of the ion.
 
         Parameters
         ----------
@@ -1955,7 +2041,7 @@ class IonisationRateModel(Identified):
             The coefficient squared.
         """
         kappa = math.sqrt(2 * energy_au)
-        n_star = 1 / kappa
+        n_star = self.charge / kappa
         if self.structure_coefficient is None:
             return hartree_coefficient_squared(n_star, n_star - 1)
         return self.structure_coefficient**2 / kappa ** (2 * n_star + 1)
@@ -1980,10 +2066,11 @@ class IonisationRateModel(Identified):
         if self.static_correction == "tong-lin":
             (alpha,) = self.static_constants
             kappa = math.sqrt(2 * energy_au)
-            return np.asarray(-alpha / energy_au * field_au / kappa**3)
+            # Tong and Lin's eq. (2), with Z^2 (exactly 1 for a neutral).
+            return np.asarray(-alpha * self.charge**2 / energy_au * field_au / kappa**3)
         if self.static_correction == "zhang":
             a1, a2, a3 = self.static_constants
-            return np.log(zhang_factor(field_au, energy_au, (a1, a2, a3)))
+            return np.log(zhang_factor(field_au, energy_au, (a1, a2, a3), self.charge))
         return np.zeros_like(field_au)
 
     def _log_terms(
@@ -2051,7 +2138,7 @@ class IonisationRateModel(Identified):
                 self._coefficient_squared(energy),
                 self.orbital_l,
                 0,
-                1.0,
+                float(self.charge),
             )
             + self._log_static_correction(field_au, energy)
         )
@@ -2109,7 +2196,9 @@ class IonisationRateModel(Identified):
             squared = self._coefficient_squared(energy)
             log_cycle_averaged = _log_short_range_rate(
                 field_au, omega, energy, squared, self.orbital_l, 0, self.channel_sum
-            ) + _log_coulomb_factor(field_au, omega, energy, self.coulomb, 1.0)
+            ) + _log_coulomb_factor(
+                field_au, omega, energy, self.coulomb, float(self.charge)
+            )
             enhanced.append(
                 math.log(channel.weight)
                 + log_cycle_averaged
@@ -2408,7 +2497,7 @@ class IonisationRateModel(Identified):
                         self._coefficient_squared(energy),
                         self.orbital_l,
                         0,
-                        1.0,
+                        float(self.charge),
                     )
                     + self._log_static_correction(field, energy)
                 )
@@ -2419,9 +2508,15 @@ class IonisationRateModel(Identified):
                             field, self.omega_au, energy, self.orbital_l
                         )
                         + _log_coulomb_factor(
-                            field, self.omega_au, energy, self.coulomb, 1.0
+                            field,
+                            self.omega_au,
+                            energy,
+                            self.coulomb,
+                            float(self.charge),
                         )
-                        - _log_coulomb_factor(field, 0.0, energy, "static", 1.0)
+                        - _log_coulomb_factor(
+                            field, 0.0, energy, "static", float(self.charge)
+                        )
                     )
                 terms.append(log_term)
             with np.errstate(under="ignore"):
@@ -2540,16 +2635,22 @@ class IonisationRateModel(Identified):
         -------
         str
             ``adiabatic`` or ``vertical`` as the curated dataset states it (the two
-            coincide for an atom); ``not stated`` for a custom species or an
-            overridden energy.
+            coincide for an atom or an atomic ion); ``not stated`` for a custom
+            species or an overridden energy.
         """
         overridden = {name for name, _ in self.modified} & {
             "channels",
             "ionization_energy",
         }
-        if not isinstance(self.gas, Gas) or overridden:
+        if overridden:
             return "not stated"
-        return ionisation_parameters(self.gas).ionization_energy_kind
+        if isinstance(self.gas, Gas):
+            return ionisation_parameters(self.gas).ionization_energy_kind
+        if self.status == "user" or "ionization_energy" not in self.sources:
+            return "not stated"
+        # A curated ion's energy names its dataset (OEP 11).
+        dataset, _ = _value(_catalogue.by_key(), self.sources["ionization_energy"])
+        return str(dataset.parameters["kind"])
 
     @classmethod
     def from_parameters(  # noqa: PLR0913 - the model's parameters
@@ -2573,6 +2674,7 @@ class IonisationRateModel(Identified):
         model: str = "user",
         sources: Mapping[str, str] | None = None,
         reasons: Mapping[str, str] | None = None,
+        charge: int = 1,
     ) -> "IonisationRateModel":
         """Return a rate model from explicit parameters, checked as a curated one is.
 
@@ -2617,6 +2719,9 @@ class IonisationRateModel(Identified):
             The source of each constant.
         reasons : Mapping or None, optional
             Why each choice was made.
+        charge : int, optional
+            Charge :math:`Z` of the ion left behind, >= 1: 1 (the default) for a
+            neutral atom, 2 for the second electron of helium (OEP 11).
 
         Returns
         -------
@@ -2636,6 +2741,24 @@ class IonisationRateModel(Identified):
         ...     electrons=2.0, static_constants=(9.0,), citation="a test")
         >>> model.identity.material, model.identity.status
         ('Ar*', 'user')
+
+        A hydrogen-like ion is hydrogen with lengths scaled by :math:`1/Z`, times by
+        :math:`1/Z^2` and fields by :math:`Z^3`; with the energy and the structure
+        coefficient scaled too, the model is hydrogen's, four times faster, at an
+        eighth of the field (OEP 11, equation 1):
+
+        >>> from optmat.constants import AU_ENERGY
+        >>> common = dict(orbital_l=0, electrons=1.0, structure="tong_2002",
+        ...               coulomb="frequency", static_constants=(6.0,))
+        >>> hydrogen = IonisationRateModel.from_parameters(
+        ...     "H", 3.2e-6, ionization_energy=0.5 * AU_ENERGY,
+        ...     structure_coefficient=2.0, **common)
+        >>> ion = IonisationRateModel.from_parameters(
+        ...     "He+", 800e-9, ionization_energy=2.0 * AU_ENERGY,
+        ...     structure_coefficient=2 * 2**1.5, charge=2, **common)
+        >>> ratio = ion.cycle_averaged_rate(8e10) / hydrogen.cycle_averaged_rate(1e10)
+        >>> f"{float(ratio):.9f}"
+        '4.000000000'
         """
         ground = Channel("ground level of the ion", ionization_energy, 1.0, citation)
         given = (ground,) if channels is None else channels
@@ -2656,6 +2779,7 @@ class IonisationRateModel(Identified):
             uncertainty_factor=uncertainty_factor,
             sources=({"citation": citation} if citation else {}) | dict(sources or {}),
             reasons=dict(reasons or {}),
+            charge=charge,
         )
 
     def _override(self, changes: Mapping[str, Any]) -> "IonisationRateModel":
@@ -2691,6 +2815,7 @@ class IonisationRateModel(Identified):
             model=self.model,
             sources=self.sources,
             reasons=self.reasons,
+            charge=self.charge,
             **inputs,
         )
 
@@ -3048,6 +3173,183 @@ def _rate_model(name: str, gas: Gas) -> IonisationRateModel:
     )
 
 
+@functools.cache
+def _ions_table() -> dict[str, Mapping[str, Any]]:
+    """Read the ions' models of ``ionisation_rates.toml``.
+
+    Returns
+    -------
+    dict of str to mapping
+        Each ion's models, by the ion's name (OEP 11).
+    """
+    with IONISATION_RATES_FILE.open("rb") as handle:
+        table = tomllib.load(handle)
+    return {str(ion): models for ion, models in table.get("ions", {}).items()}
+
+
+def _ion_energy(by_key: Mapping[str, Dataset], ion: str, reference: str) -> float:
+    """Return an ion's ionisation energy from its dataset, J.
+
+    Parameters
+    ----------
+    by_key : mapping of str to Dataset
+        The curated datasets.
+    ion : str
+        The ion.
+    reference : str
+        The dataset, ``source/dataset``.
+
+    Returns
+    -------
+    float
+        The energy, J.
+
+    Raises
+    ------
+    DataError
+        If the dataset is not an ionisation energy of the ion in eV or hartree.
+    """
+    dataset, row = _value(by_key, reference)
+    units = {"eV": E_CHARGE, "hartree": AU_ENERGY}
+    if (
+        dataset.quantity != "ionization_energy"
+        or dataset.material != ion
+        or dataset.unit not in units
+    ):
+        msg = f"{reference} is not an ionisation energy of {ion} in eV or hartree"
+        raise DataError(msg)
+    return float(dataset.scaled_values()[row]) * units[dataset.unit]
+
+
+def _build_ion(
+    ion: str, name: str, entry: Mapping[str, Any], by_key: Mapping[str, Dataset]
+) -> IonisationRateModel:
+    """Build an ion's model from its entry in ``ionisation_rates.toml``.
+
+    Parameters
+    ----------
+    ion : str
+        The ion.
+    name : str
+        The model's name.
+    entry : mapping
+        The model's table.
+    by_key : mapping of str to Dataset
+        The curated datasets.
+
+    Returns
+    -------
+    IonisationRateModel
+        The model at 800 nm, with its status.
+
+    Raises
+    ------
+    DataError
+        If the form is not one the builder knows, a dataset is not what the entry
+        says, or a model named ``default`` is not validated or provisional.
+    """
+    # Imported here: optmat.gas.ions builds on the rate model's neighbours.
+    from optmat.gas.ions import hydrogen_like_structure_coefficient  # noqa: PLC0415
+
+    where = f"ionisation_rates.toml (ions.{ion}.{name})"
+    if entry.get("form") != "hydrogen-like":
+        msg = f"{where}: form {entry.get('form')!r} is not one the builder knows"
+        raise DataError(msg)
+    status, reason = parse_status(entry, where, default="comparison")
+    if name == "default" and status not in {"validated", "provisional"}:
+        # OEP 11, Q13: an untested model is obtained by name, never as the default.
+        msg = f"{where}: the default of an ion is validated or provisional"
+        raise DataError(msg)
+    charge = int(entry["charge"])
+    energy_key = str(entry["ionization_energy"])
+    energy = _ion_energy(by_key, ion, energy_key)
+    alpha_key = str(entry["tong_lin_alpha"])
+    alpha_set, alpha_row = _value(by_key, alpha_key)
+    channel = Channel("the bare nucleus", energy, 1.0, energy_key)
+    model = IonisationRateModel.from_parameters(
+        ion,
+        800e-9,
+        model=name,
+        channels=(channel,),
+        ionization_energy=energy,
+        orbital_l=0,
+        structure="tong_2002",
+        structure_coefficient=hydrogen_like_structure_coefficient(charge),
+        electrons=float(entry["electrons"]),
+        coulomb=str(entry["coulomb"]),  # pyright: ignore[reportArgumentType] - checked on construction
+        static_correction=str(entry["static_correction"]),  # pyright: ignore[reportArgumentType]
+        static_constants=(float(alpha_set.scaled_values()[alpha_row]),),
+        channel_sum=str(entry.get("channel_sum", "integral")),  # pyright: ignore[reportArgumentType]
+        averaging=str(entry.get("averaging", "consistent")),  # pyright: ignore[reportArgumentType]
+        uncertainty_factor=float(entry.get("uncertainty_factor", math.nan)),
+        sources={
+            "ionization_energy": energy_key,
+            "static_correction": alpha_key,
+            "structure_coefficient": (
+                "2 Z^(3/2), the hydrogen-like 1s orbital (optmat.gas.ions)"
+            ),
+            "electrons": where,
+        },
+        reasons=_text(entry, "reasons"),
+        charge=charge,
+    )
+    return replace(model, status=status, status_reason=reason)
+
+
+@functools.cache
+def _ion_rate_model(ion: str, name: str) -> IonisationRateModel:
+    """Build one model of one ion, reading only the datasets it cites.
+
+    Parameters
+    ----------
+    ion : str
+        An ion of the table.
+    name : str
+        One of its models.
+
+    Returns
+    -------
+    IonisationRateModel
+        The model at 800 nm.
+    """
+    return _build_ion(ion, name, _ions_table()[ion][name], _catalogue.by_key())
+
+
+def _ion_model(ion: str, model: str) -> IonisationRateModel:
+    """Return an ion's named model, or refuse.
+
+    Parameters
+    ----------
+    ion : str
+        A material of kind ``ion``.
+    model : str
+        The model's name.
+
+    Returns
+    -------
+    IonisationRateModel
+        The model at 800 nm.
+
+    Raises
+    ------
+    UnavailableModelError
+        If the ion has no rate model.
+    DataError
+        If the ion has no model of that name.
+    """
+    ions = _ions_table()
+    if ion not in ions:
+        msg = (
+            f"no ionisation rate of {ion}: optmat gives the rate of He+; those of the "
+            "other ions of neon and argon are to come (OEP 11, phases 3 and 4)"
+        )
+        raise UnavailableModelError(msg)
+    if model not in ions[ion]:
+        msg = f"no ionisation-rate model {model!r} of {ion}; it has {sorted(ions[ion])}"
+        raise DataError(msg)
+    return _ion_rate_model(ion, model)
+
+
 def ionisation_rate_coverage() -> dict[str, tuple[Gas, ...]]:
     """Return the gases each atomic rate model covers, building none of them.
 
@@ -3082,6 +3384,25 @@ def ionisation_rate_models() -> dict[str, dict[Gas, IonisationRateModel]]:
     }
 
 
+def _is_ion(species: Gas | str) -> bool:
+    """Return whether a species is a material of kind ``ion``.
+
+    Parameters
+    ----------
+    species : Gas or str
+        The species.
+
+    Returns
+    -------
+    bool
+        True for ``He+``, ``Ar+`` and the other ions of the material registry.
+    """
+    if isinstance(species, Gas):
+        return False
+    known = materials()
+    return str(species) in known and known[str(species)].kind == "ion"
+
+
 def ionisation_rate_model(
     gas: Gas | str, wavelength: float, model: str = "default"
 ) -> IonisationRateModel:
@@ -3090,12 +3411,15 @@ def ionisation_rate_model(
     Parameters
     ----------
     gas : Gas or str
-        The gas: He, Ne, Ar, Kr or Xe.
+        The gas, He, Ne, Ar, Kr or Xe, for the rate of its first electron; or an
+        ion, ``He+``, for the rate of its next (OEP 11).
     wavelength : float
         Vacuum wavelength of the field, m; ``math.inf`` for a static field.
     model : str, optional
         A model of ``data/gas/ionisation_rates.toml``. ``default`` is the validated
-        one; the others reproduce forms of the literature, for comparison.
+        one; the others reproduce forms of the literature, for comparison. An ion's
+        ``default`` is the model it has when that is validated or provisional, never
+        an untested one (OEP 11, Q13): He+'s is hydrogen's model scaled, validated.
 
     Returns
     -------
@@ -3106,6 +3430,8 @@ def ionisation_rate_model(
     ------
     DataError
         If the model does not exist or does not cover the gas.
+    UnavailableModelError
+        If the species is an ion without a rate model.
 
     Warns
     -----
@@ -3123,7 +3449,15 @@ def ionisation_rate_model(
     >>> rate = model.instantaneous_rate(0.1 * AU_FIELD) / AU_ANGULAR_FREQUENCY
     >>> f"{float(rate):.2e}"
     '2.79e-06'
+
+    He+ at 800 nm is hydrogen at 3.2 um:
+
+    >>> helium_ion = ionisation_rate_model("He+", 800e-9)
+    >>> helium_ion.charge, helium_ion.status, helium_ion.uncertainty_factor
+    (2, 'validated', 1.4)
     """
+    if _is_ion(gas):
+        return _ion_model(str(gas), model).at_wavelength(wavelength)
     models = _models_table()
     if model not in models:
         msg = f"no ionisation-rate model {model!r}; the models are {sorted(models)}"
