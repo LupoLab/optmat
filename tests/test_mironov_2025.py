@@ -103,9 +103,7 @@ def test_table_iii_hartree_and_adk_columns_are_eq_11_at_one_n_star(ion, charge, 
         assert abs(n_hartree - nist) > 0.015
 
 
-@pytest.mark.parametrize(
-    ("gas", "energy"), [("Ar", "ie_Ar_I"), ("Ar+", "ie_Ar_II")]
-)
+@pytest.mark.parametrize(("gas", "energy"), [("Ar", "ie_Ar_I"), ("Ar+", "ie_Ar_II")])
 def test_the_exact_column_read_with_kappa_to_three_halves_meets_the_handbook(
     gas, energy
 ):

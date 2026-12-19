@@ -29769,3 +29769,58 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   and ADK: 15 datasets by `tools/extract/mironov_2025.py`, the table image checked for
   these rows (`check`).
 - **Status:** corrected (2026-12-19).
+
+## TC-1099 The multiply charged ions of helium, neon and argon as materials; their names (2026-12-19)
+
+- **Where:** `src/optmat/data/materials.toml`; used by `nist_asd_2026` (TC-1097),
+  `mironov_2025` (TC-1098) and `optmat.gas.ions` (TC-1100).
+- **Decision:** following TC-440 (an ion is a material of kind `ion`, not a `charge`
+  argument on the gas), eleven materials: `Ne+2` ... `Ne+6`, `Ar+2` ... `Ar+6`, and
+  `He+2`, the bare helium nucleus, the final state of helium's second stage, so that
+  the ladder of `optmat.gas.ions.charge_states` names every population of the rate
+  equations. The names are OEP 11's Q1, decided by the maintainer at acceptance: a
+  charge above one is written `+q`. `Ar2+` would read as the dimer cation beside `N2+`,
+  and repeated signs do not scale. `He+`, `Ne+` and `Ar+` are unchanged, and the
+  molecular dications keep `N2++` and `O2++`, so a double charge has two spellings in
+  one registry. The species is the ion (OEP 11 Q6, strategy A): the stage is reached
+  through its ions. Krypton's and xenon's higher ions are not added (Q9).
+- **Doubt:** `He+2` is this branch's choice; OEP 11 names `Ne+2` to `Ne+6` and `Ar+2`
+  to `Ar+6`, and its interface lists the ladder of argon only. A bare nucleus has no
+  bound electron and no data of its own.
+- **Status:** decided (2026-12-19).
+
+## TC-1100 optmat.gas.ions: the stage records (2026-12-19)
+
+- **Where:** `src/optmat/gas/ions.py` (`charge_states`, `ionisation_stage`,
+  `IonisationStage`, `IonLevel`, `StructureCoefficient`), `tests/gas/test_ions_stages.py`;
+  the manual page *Ions of the rare gases* (`docs/ions.md`). OEP 11 phase 1.
+- **Decision:**
+  - **What a stage holds:** the ionisation energy from the lowest level of the initial
+    ion to the lowest of the final one (`nist_asd_2026`, TC-443, TC-1097); the levels of
+    the final ion's ground configuration with their energies, the lowest read from the
+    energy's final state and the others from the level datasets of the ion whose
+    configuration is the ground one with closed subshells before it; the ionising
+    shell (1s, 2p, 3p: the last subshell NIST lists for each initial ion, which the
+    tests check).
+  - **Status:** `validated` when every energy and level of the stage is an evaluated
+    NIST datum, `provisional` when one is marked semi-empirical (brackets: stages four
+    of neon and three to five of argon) or ab initio (parentheses: helium's second
+    stage). The grade of OEP 11 §4.1 for these quantities is *spectroscopic*.
+  - **Structure coefficient:** stage one, the neutral's default rate model's (Tong,
+    Zhao & Lin's C_l, `validated`); stage two, none, since no rate model of He⁺, Ne⁺ or
+    Ar⁺ is chosen; stages three to six, Hartree's formula with l* = n* − 1 at NIST's
+    energy (Ammosov et al. Eq. 19, ADK's normalisation, `untested`), OEP 11 §4.3 and
+    §4.5. Each states its normalisation and |C_κl|² of the manual's rate.
+  - **What is refused:** krypton, xenon and the molecules (`UnavailableModelError`),
+    and a stage outside 1–2 (helium) or 1–6. No rate of a stage beyond the first is
+    given.
+- **Finding (for OEP 11 Q5, phase 4):** at NIST's energies Hartree's formula with
+  l* = n* − 1 gives 0.84, 0.71, 0.67 and 0.63 of Mironov et al.'s Hartree-Fock
+  coefficients of Ar²⁺, Ar³⁺, Ar⁴⁺ and Ar⁵⁺ (twice their values, TC-1098), so 0.70 to
+  0.40 of the rate that their coefficients would give. The test holds the ratios.
+- **Checked:** each stage's energy against NIST's file to rounding, its final state
+  against the first row of the final ion's levels file, its levels against the rows of
+  that file's ground configuration (count, order, energies), the first stage's
+  coefficient against the default rate model's, the later stages' against Hartree's
+  formula.
+- **Status:** decided (2026-12-19).

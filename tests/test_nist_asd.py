@@ -223,7 +223,9 @@ STAGE_FILE = DIRECTORY / "ionization_energies_stages.csv"
 
 
 def _ion(element: str, charge: int) -> str:
-    return element if charge == 0 else f"{element}+" + (str(charge) if charge > 1 else "")
+    return (
+        element if charge == 0 else f"{element}+" + (str(charge) if charge > 1 else "")
+    )
 
 
 def _stage_rows() -> dict[str, list[str]]:
@@ -350,7 +352,9 @@ def test_the_first_line_is_the_lowest_dipole_line_from_the_ground_level(
     expected = {"first_line": dipole[0]}
     if _multiplicity(dipole[0]["term_k"]) != _multiplicity(ground["Term"]):
         expected["first_line_same_spin"] = next(
-            r for r in dipole if _multiplicity(r["term_k"]) == _multiplicity(ground["Term"])
+            r
+            for r in dipole
+            if _multiplicity(r["term_k"]) == _multiplicity(ground["Term"])
         )
     ion = _ion(element, charge)
     datasets = {
@@ -384,7 +388,9 @@ def test_the_first_line_of_the_cation_is_its_lowest_even_level(element):
     rows = _levels(element)
     even = next(r for r in rows[1:] if r["Term"] and "*" not in r["Term"])
     (dataset,) = [
-        d for d in sources()["nist_asd_2026"].datasets if d.id == f"level_{element}+_first_line"
+        d
+        for d in sources()["nist_asd_2026"].datasets
+        if d.id == f"level_{element}+_first_line"
     ]
     assert (even["Term"], even["J"]) == ("2S", "1/2")
     assert dataset.values == (even["Level (cm-1)"],)
