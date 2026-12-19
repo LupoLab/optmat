@@ -1946,6 +1946,18 @@ medium other than vacuum; the SiO2 and Al2O3 tables of TC-385; spreads for silic
 silicon (their kind is `none`). `mpmath` was added to the development group for the
 50-digit checks.
 
+**Open questions.**
+1. Should the film uncertainty also offer a direct evaluation at the ends of each
+   range? The linear result fails for a metal thickness uncertain by about a fringe.
+2. `table/Al2O3_amorphous` is not the registry default of `Al2O3_amorphous`; a layer
+   names it. Should it become the default?
+3. The oxide uncertainty "from the documented range, by name" of section 4.7 is not
+   implemented: the caller states the thickness uncertainty.
+4. The incidence medium is vacuum only.
+5. `reflectance` and `transmittance` sit in the `absorption` family of quantities.
+   Should they have a family of their own?
+6. The SiO2 and Al2O3 tables of TC-385 are not extracted; the quantity now exists.
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
