@@ -29,14 +29,33 @@ define the required evidence; this page gathers the workflow.
 
 ## Reproducing extraction
 
-Extraction scripts read the curators' paper library, prepared with
-[paperextract](https://github.com/jtravs/paperextract). The source record's `library`
-key identifies its directory. The package does not need this private library at
-runtime.
+Extraction scripts read the curators' paper library. The package does not need this
+private library at runtime. The library has two forms, and a script reads the one its
+paper was curated from (TC-1097):
+
+- **The earlier library** (`$PAPER_LIBRARY`), prepared with
+  [paperextract](https://github.com/jtravs/paperextract): a directory per paper, named by
+  the source record's `library` key. Its scripts call `table` and `attachment` of
+  `tools/extract/_library.py`. It is superseded, and no new source is curated from it.
+- **The research group's library** (`$GROUP_LIBRARY`), from which every new source is
+  curated: one archive per paper, `<library>.zip`. Its scripts call `archive_table`,
+  which takes the table's printed label as well as its id, because the archive's ids are
+  positional and the label catches a renumbering. The library marks the cells on which
+  its independent readings of the page disagree, and a table whose structure it could
+  not confirm. `archive_table` refuses such a table until the script lists the marked
+  cells as `checked` (or sets `structure_checked`): compare each with the table's image
+  first, and record the comparison in the register entry. `archive_original` returns the
+  paper's PDF, for a figure that is read from the drawing.
+
+The table ids of the two forms differ, so a source is not moved from one to the other by
+changing a path: its script is rewritten against the group library's tables and its
+committed files must come out unchanged.
 
 ```sh
-PAPER_LIBRARY=<path> uv run poe test-library
+PAPER_LIBRARY=<path> GROUP_LIBRARY=<path> uv run poe test-library
 ```
+
+A script whose library is not configured is skipped, and the summary says which.
 
 The tests re-run the scripts into temporary output and compare with the committed
 files. If the paper is unavailable in the library, state that limitation; a maintainer
