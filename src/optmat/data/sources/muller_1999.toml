@@ -8,7 +8,7 @@ time-dependent Schrodinger equation (Sec. II A, p. 1342): one nonrelativistic el
 in the local potential well of Eq. (1), with three parameters A, B and C, spin-orbit \
 coupling neglected."""
 notes = """Journal pages 1341-1350. Identity checked against the first page (H. G. \
-Muller, FOM Institute for Atomic and Molecular Physics, Amsterdam).
+Muller, Amsterdam).
 
 THE POTENTIAL (p. 1342). Eq. (1) prints V(r) = [1 + A e^(-Br) + (17 - A) e^(-Cr)]/r, \
 'a (three-dimensional) potential well', in atomic units; the text gives A = 5.4, B = 1, \
