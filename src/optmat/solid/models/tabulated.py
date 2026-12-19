@@ -414,11 +414,11 @@ def _dataset(key: str, where: str) -> Dataset:
     DataError
         If there is no such dataset.
     """
-    found = _catalogue.by_key().get(key)
-    if found is None:
+    try:
+        return _catalogue.dataset(key)
+    except KeyError:
         msg = f"{where}: no dataset {key!r}"
-        raise DataError(msg)
-    return found
+        raise DataError(msg) from None
 
 
 def _shared(

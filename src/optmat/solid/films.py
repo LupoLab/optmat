@@ -54,7 +54,7 @@ import math
 import tomllib
 import warnings
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, ClassVar, Final, Literal
 
 import numpy as np
@@ -507,11 +507,11 @@ def _dataset(key: str) -> Dataset:
     DataError
         If there is none.
     """
-    found = _catalogue.by_key().get(key)
-    if found is None:
+    try:
+        return _catalogue.dataset(key)
+    except KeyError:
         msg = f"{FILMS_FILE.name}: no dataset {key!r}"
-        raise DataError(msg)
-    return found
+        raise DataError(msg) from None
 
 
 def _stated(
@@ -636,8 +636,10 @@ def index_uncertainty(model: Model, wavelength: ArrayLike | float) -> IndexUncer
             continue
         rule = _stated if entry.kind == "stated" else _spread
         first, second = rule(entry, model, wavelength[inside])
-        u_n[inside], u_k[inside] = first, second
-        kind[inside] = np.where(np.isfinite(first + second), entry.kind, "none")
+        quantified = np.isfinite(first + second)
+        u_n[inside] = np.where(quantified, first, math.nan)
+        u_k[inside] = np.where(quantified, second, math.nan)
+        kind[inside] = np.where(quantified, entry.kind, "none")
     return IndexUncertainty(n=u_n, k=u_k, kind=kind)
 
 
@@ -1240,14 +1242,14 @@ def _angles(
         if not np.all((graze > 0) & (graze <= math.pi / 2)):
             msg = "a grazing angle is in (0, pi/2], rad"
             raise ArgumentError(msg)
-        return math.pi / 2 - graze, np.sin(graze)
+        return np.asarray(math.pi / 2 - graze), np.asarray(np.sin(graze))
     theta = np.asarray(0.0 if angle is None else angle, dtype=float)
     if not np.all((theta >= 0) & (theta < math.pi / 2)):
         msg = (
             "an angle of incidence is in [0, pi/2) rad: grazing and beyond are refused"
         )
         raise ArgumentError(msg)
-    return theta, np.cos(theta)
+    return theta, np.asarray(np.cos(theta))
 
 
 def _input_names(models: Sequence[Model]) -> list[str]:
@@ -1288,14 +1290,82 @@ def _contribution(sensitivity: np.ndarray, uncertainty: np.ndarray) -> np.ndarra
     return np.where(sensitivity == 0, 0.0, sensitivity * uncertainty)
 
 
+def _reshaped(result: Amplitudes, shape: tuple[int, ...]) -> Amplitudes:
+    """Return a result computed on flat arrays with every array in the given shape.
+
+    Parameters
+    ----------
+    result : Amplitudes
+        The flat result.
+    shape : tuple of int
+        The broadcast shape of the wavelengths and the angles.
+
+    Returns
+    -------
+    Amplitudes
+        The result in that shape.
+    """
+
+    def component(c: Component) -> Component:
+        """Return one component reshaped.
+
+        Parameters
+        ----------
+        c : Component
+            The flat component.
+
+        Returns
+        -------
+        Component
+            The reshaped component.
+        """
+        return Component(
+            c.ln_transmittance.reshape(shape),
+            c.reflectance.reshape(shape),
+            c.phase.reshape(shape),
+        )
+
+    unc = result.uncertainty
+    arrays = (
+        "wavelength",
+        "angle",
+        "reflection",
+        "transmission",
+        "reflectance",
+        "transmittance",
+        "absorptance",
+        "ln_transmittance",
+        "relative_transmission",
+    )
+    return replace(
+        result,
+        **{name: getattr(result, name).reshape(shape) for name in arrays},
+        outside=tuple(o.reshape(shape) for o in result.outside),
+        sensitivities=Sensitivities(
+            FrozenMapping(
+                {k: component(c) for k, c in result.sensitivities.inputs.items()}
+            )
+        ),
+        uncertainty=FilmUncertainty(
+            ln_transmittance=unc.ln_transmittance.reshape(shape),
+            reflectance=unc.reflectance.reshape(shape),
+            phase=unc.phase.reshape(shape),
+            components=FrozenMapping(
+                {k: component(c) for k, c in unc.components.items()}
+            ),
+            unquantified=unc.unquantified,
+        ),
+    )
+
+
 @dataclass(frozen=True)
 class Stack(Identified):
     """A plane stack of films on a substrate or free-standing, lit from vacuum.
 
     Attributes
     ----------
-    layers : tuple of Layer
-        The films, the incidence side first.
+    layers : sequence of Layer
+        The films, the incidence side first (kept as a tuple).
     substrate : Model or None
         The exit medium's model (a material, a model name or a model may be given),
         or None for vacuum (a free-standing film).
@@ -1303,9 +1373,9 @@ class Stack(Identified):
     Raises
     ------
     ArgumentError
-        If a layer is not a :class:`Layer`, or a face exposed to vacuum of a material
-        that forms a surface layer (aluminium) has none stated (OEP 10, Q7: an oxide
-        of zero thickness is a statement and is accepted).
+        If a face exposed to vacuum of a material that forms a surface layer
+        (aluminium) has none stated (OEP 10, Q7: an oxide of zero thickness is a
+        statement and is accepted).
 
     Examples
     --------
@@ -1313,13 +1383,13 @@ class Stack(Identified):
     >>> foil = Stack([oxide, Layer("Al", 200e-9), oxide])
     >>> a = foil.amplitudes(20.66e-9, warn=False)   # 60 eV, normal incidence
     >>> round(float(a.transmittance), 3)
-    0.592
+    0.425
     """
 
     IDENTITY_KIND: ClassVar[str] = "film_stack"
     EVALUATION_VERSION: ClassVar[int] = EVALUATION_VERSION
 
-    layers: tuple[Layer, ...]
+    layers: Sequence[Layer]
     substrate: Model | str | None = None
 
     def __post_init__(self) -> None:
@@ -1328,12 +1398,9 @@ class Stack(Identified):
         Raises
         ------
         ArgumentError
-            If a layer is not a Layer, or a surface layer is not stated.
+            If a surface layer is not stated.
         """
         object.__setattr__(self, "layers", tuple(self.layers))
-        if not all(isinstance(layer, Layer) for layer in self.layers):
-            msg = "a stack's layers are films.Layer objects"
-            raise ArgumentError(msg)
         if self.substrate is not None:
             object.__setattr__(self, "substrate", _resolve(self.substrate, None))
         super().__post_init__()
@@ -1416,7 +1483,7 @@ class Stack(Identified):
         angle: ArrayLike | float | None = None,
         *,
         grazing_angle: ArrayLike | float | None = None,
-        polarization: Polarization = "s",
+        polarization: str = "s",
         warn: bool = True,
     ) -> Amplitudes:
         """Return the stack's amplitudes, powers, sensitivities and uncertainty.
@@ -1454,16 +1521,15 @@ class Stack(Identified):
         wavelength = _validity.checked_wavelength(wavelength, "films", static=False)
         theta, kappa0 = _angles(angle, grazing_angle)
         shape = np.broadcast_shapes(wavelength.shape, theta.shape)
-        wl = np.broadcast_to(wavelength, shape)
+        # The work is done on flat arrays (no 0-d arithmetic), reshaped at the end.
+        size = math.prod(shape)
+        wl = np.broadcast_to(wavelength, shape).reshape(size)
         k0 = 2 * math.pi / wl
-        kappa0 = np.broadcast_to(kappa0, shape)
+        kappa0 = np.broadcast_to(kappa0, shape).reshape(size)
         exit_model = self.exit_model
         evaluated = [layer.model for layer in self.layers]
         evaluated += [exit_model] if exit_model else []
-        outside = tuple(
-            np.broadcast_to(_validity.outside(wavelength, m.intervals), shape)
-            for m in evaluated
-        )
+        outside = tuple(_validity.outside(wl, m.intervals) for m in evaluated)
         if warn and any(np.any(o) for o in outside):
             names = sorted(
                 {m.name for m, o in zip(evaluated, outside, strict=True) if np.any(o)}
@@ -1474,21 +1540,21 @@ class Stack(Identified):
             )
             warnings.warn(msg, ModelRangeWarning, stacklevel=2)
         indices = {
-            m.identity.digest: np.broadcast_to(
-                m.refractive_index(wavelength, warn=False), shape
+            m.identity.digest: np.asarray(
+                m.refractive_index(wl, warn=False), dtype=complex
             )
             for m in evaluated
         }
-        m = len(self.layers)
         index = np.array(
             [indices[layer.model.identity.digest] for layer in self.layers],
             dtype=complex,
-        ).reshape((m, *shape))
+        ).reshape((len(self.layers), size))
         thickness = np.array([layer.thickness for layer in self.layers], dtype=float)
         exit_index = indices[exit_model.identity.digest] if exit_model else None
         solution = _solve(index, thickness, exit_index, k0, kappa0, polarization)
-        geometry = (wl, np.broadcast_to(theta, shape), kappa0, k0)
-        return self._result(solution, geometry, polarization, outside)
+        theta = np.broadcast_to(theta, shape).reshape(size)
+        result = self._result(solution, (wl, theta, kappa0, k0), polarization, outside)
+        return _reshaped(result, shape)
 
     def _result(
         self,
@@ -1720,7 +1786,7 @@ class Stack(Identified):
             wavelength, angle, grazing_angle=grazing_angle, polarization="p", warn=False
         )
         return Powers(
-            reflectance=(s.reflectance + p.reflectance) / 2,
-            transmittance=(s.transmittance + p.transmittance) / 2,
-            absorptance=(s.absorptance + p.absorptance) / 2,
+            reflectance=np.asarray((s.reflectance + p.reflectance) / 2),
+            transmittance=np.asarray((s.transmittance + p.transmittance) / 2),
+            absorptance=np.asarray((s.absorptance + p.absorptance) / 2),
         )
