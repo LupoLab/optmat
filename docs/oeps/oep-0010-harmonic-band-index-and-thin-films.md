@@ -1856,7 +1856,10 @@ effect at 0.72 eV, 0.0062 against 0.005 a.u.; and the continued series' density 
 threshold, 0.8 % above the measured continuum's first value against 0.04 %. The
 comparisons with Liu's real parts need them curated (TC-16).
 
-**Verification.** `uv run poe check`: see the phase's pull request for the run.
+**Verification.** `uv run poe check` (2026-12-19): lint, format, types, docstrings,
+spelling, licences, changelog and the manual pass; 21,656 tests pass with one skipped,
+100 % statement and branch coverage. The extracted data did not change, so the library
+lane was not run.
 
 **Sources checked, and not.** Read in the library for the gap margins: Chan et al.'s
 argon, krypton and xenon paper (the thresholds "about" 90, 220 and 290 eV of krypton,
