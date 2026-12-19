@@ -959,8 +959,8 @@ class EUVModel(Model):
             If ``warn`` and any wavelength is not strictly inside a qualified interval.
         ModelAbsorptionWarning
             If ``warn`` and ``|Im alpha / Re alpha|`` exceeds
-            :attr:`absorption_warning_threshold` at any wavelength where the
-            absorption is given.
+            :attr:`~optmat.gas.models.base.Model.absorption_warning_threshold` at any
+            wavelength where the absorption is given.
         """
         wavelength = _validity.checked_wavelength(wavelength, self.name, static=True)
         if warn:
@@ -1018,7 +1018,8 @@ class EUVModel(Model):
         wavelength : array_like or float
             Vacuum wavelength, m.
         warn : bool, optional
-            Warn outside the qualified intervals (see :meth:`complex_polarizability`).
+            Warn outside the qualified intervals (see
+            :meth:`~optmat.gas.models.base.Model.complex_polarizability`).
 
         Returns
         -------
