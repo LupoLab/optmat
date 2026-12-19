@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-r"""Extract Popmintchev et al. (2015), supplement Table S2: argon and its ions at 270 nm.
+r"""Extract Popmintchev et al. (2015), Table S2: argon and its ions at 270 nm.
 
 Table S2 (supplement p. 8; the group library's ``si1_tbl_S2``, read with
 :func:`archive_table`): for Ar, Ar+1, Ar+2, Ar+3, Ar+5 and Ar+6, the active space, the
@@ -26,7 +26,13 @@ MATERIALS = {
     "Ar+5": "Ar+5",
     "Ar+6": "Ar+6",
 }
-HEADER = ["Element", "active spaces", "αzz(a.u)", "(n0-1) (10-4)", "n2 (10-8 cm2/TW)"]
+HEADER = [
+    "Element",
+    "active spaces",
+    "\N{GREEK SMALL LETTER ALPHA}zz(a.u)",
+    "(n0-1) (10-4)",
+    "n2 (10-8 cm2/TW)",
+]
 
 
 def extract() -> dict[str, list[Point]]:

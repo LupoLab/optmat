@@ -1662,24 +1662,37 @@ def _helium_ion_model() -> HydrogenLikeModel:
 
 
 @functools.cache
-def ion_models() -> dict[str, HydrogenLikeModel]:
+def ion_models() -> dict[str, Model]:
     """Return the registry models of the ions, by name.
 
     Returns
     -------
-    dict of str to HydrogenLikeModel
-        ``exact/He+``.
+    dict of str to Model
+        ``exact/He+`` (:class:`HydrogenLikeModel`) and the band models of the ions
+        with a static value, ``sum-rule-band/<ion>``
+        (:class:`optmat.gas.ion_optics.SumRuleBandModel`; OEP 11, phase 5).
 
     Examples
     --------
-    >>> sorted(ion_models())
-    ['exact/He+']
+    >>> sorted(ion_models())[:2]
+    ['exact/He+', 'sum-rule-band/Ar+']
     """
+    # The band models live in their own module, which imports this one (OEP 11,
+    # phase 5).
+    from optmat.gas.ion_optics import band_models  # noqa: PLC0415 - a cycle
+
     model = _helium_ion_model()
-    return {model.name: model}
+    return {model.name: model, **band_models()}
 
 
-_ION_DEFAULTS: Final = {"He+": "exact/He+"}
+_ION_DEFAULTS: Final = {
+    "He+": "exact/He+",
+    # OEP 11, phase 5: the band of two sum rules, validated or provisional (TC-1153).
+    **{
+        ion: f"sum-rule-band/{ion}"
+        for ion in ("Ne+", "Ne+2", "Ne+3", "Ne+6", "Ar+", "Ar+2", "Ar+3")
+    },
+}
 """The recommended polarizability model of each ion that has one."""
 
 
@@ -1708,8 +1721,9 @@ def ion_default(ion: str) -> str:
     """
     if ion not in _ION_DEFAULTS:
         msg = (
-            f"no polarizability of {ion}: optmat gives He+'s; those of the other "
-            "ions of neon and argon are to come (OEP 11, phases 5 and 6)"
+            f"no polarizability of {ion}: optmat gives those of He+ and of the ions "
+            "of neon and argon with a published static value; Ne+4, Ne+5 and Ar+4 "
+            "to Ar+6 have none in hand (OEP 11, sections 4.7 and 5.3)"
         )
         raise UnavailableModelError(msg)
     return _ION_DEFAULTS[ion]
@@ -1748,7 +1762,9 @@ class IonHyperpolarizability:
         response lies on :attr:`support`, atomic units.
     support : tuple of float
         The vacuum wavelengths on which :attr:`band` holds, m: ``(inf, inf)`` where
-        only the static limit is given.
+        only the static limit is given; ``(nan, inf)`` where the band's shortest
+        wavelength is not curated, so that no finite wavelength is claimed (the ions
+        of neon and argon; OEP 11, Q10).
     uncertainty : float
         Absolute, atomic units: the response changes sign along a series of ions, so
         no relative uncertainty is stated.
@@ -1780,12 +1796,15 @@ def ion_hyperpolarizability(ion: str) -> IonHyperpolarizability:
     equation 2), with Boyle et al.'s exact :math:`\gamma_\mathrm{H} = 10665/8`, so
     10665/8192 = 1.3019 a.u. at zero frequency. Its dispersion would follow from
     hydrogen's, whose curated sum rules (``bishop_1996``) are not yet extracted: only
-    the static limit is given. The other ions are to come (OEP 11, phase 5).
+    the static limit is given. The ions of neon and argon are Tarazkar et al.'s
+    multiconfiguration values, ``untested``, with a band to the value near the
+    two-photon resonance (:func:`optmat.gas.ion_optics.tarazkar_cubic_response`;
+    OEP 11, section 4.8).
 
     Parameters
     ----------
     ion : str
-        The ion: ``"He+"``.
+        The ion: ``"He+"``, ``"Ne+"`` to ``"Ne+6"`` or ``"Ar+"`` to ``"Ar+6"``.
 
     Returns
     -------
@@ -1802,13 +1821,14 @@ def ion_hyperpolarizability(ion: str) -> IonHyperpolarizability:
     >>> response = ion_hyperpolarizability("He+")
     >>> response.gamma3 == 10665 / 8192, response.status
     (True, 'validated')
+    >>> ion_hyperpolarizability("Ar+").status
+    'untested'
     """
     if ion != "He+":
-        msg = (
-            f"no cubic response of {ion!r}: optmat gives He+'s; the other ions of "
-            "helium, neon and argon are to come (OEP 11, phase 5)"
-        )
-        raise UnavailableModelError(msg)
+        # OEP 11, phase 5: the ions of neon and argon, or the refusal.
+        from optmat.gas.ion_optics import tarazkar_cubic_response  # noqa: PLC0415
+
+        return tarazkar_cubic_response(ion)
     charge, mass_ratio = 2, HELIUM_NUCLEUS_MASS_RATIO
     gamma = _HYDROGEN_GAMMA / charge**10
     # Left out: the reduced mass, gamma ~ lengths^4 / energies^3, (1 + m_e/M)^7, and

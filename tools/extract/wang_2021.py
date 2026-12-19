@@ -209,10 +209,9 @@ def _table_3() -> dict[str, list[Point]]:
         for row, cell in rows.items():
             if row not in ("CHF", "UHF", "Calc", "Expt"):
                 continue
-            if cell and row in marks:
-                # The row's footnote (UHF^y): its values are printed bare.
-                cell = f"{cell}^{{{marks[row]}}}"
-            for match in _QUOTED_3.finditer(cell):
+            # The row's footnote (UHF^y): its values are printed bare.
+            marked = f"{cell}^{{{marks[row]}}}" if cell and row in marks else cell
+            for match in _QUOTED_3.finditer(marked):
                 value, sigma = match.group(1), match.group(2) or ""
                 mark = match.group(3) or match.group(4) or match.group(5)
                 mark = FOOTNOTE_FIXES.get((ion, mark), mark)

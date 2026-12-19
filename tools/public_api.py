@@ -40,6 +40,7 @@ SURFACE_MODULES = (
     "optmat.gas.gases",
     "optmat.gas.ionisation",
     "optmat.gas.ionisation_rates",
+    "optmat.gas.ion_optics",
     "optmat.gas.ions",
     "optmat.gas.mixture",
     "optmat.gas.mixture_eos",

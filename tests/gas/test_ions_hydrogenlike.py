@@ -631,15 +631,18 @@ def test_an_ion_has_no_density_and_no_index():
 
 
 def test_the_ions_without_a_model():
-    assert models("Ne+") == {}
-    with pytest.raises(UnavailableModelError, match="Ne\\+"):
-        default_model("Ne+")
+    # Ne+ and Ar+ to Ar+3 have band models since OEP 11, phase 5; Ar+4 has no static
+    # value in hand.
+    assert models("Ar+4") == {}
+    with pytest.raises(UnavailableModelError, match="Ar\\+4"):
+        default_model("Ar+4")
 
 
 def test_the_uncertainty_of_he_plus():
     # Relativity, (Z alpha_fs)^2 = 2.1e-4, and the charged pair's dipole, 2.7e-4:
     # 4.9e-4 at zero frequency, widened by E_1^2 / (E_1^2 - omega^2) towards the line.
     helium = ion_models()["exact/He+"]
+    assert isinstance(helium, HydrogenLikeModel)  # the registry's type is Model
     assert helium.relative_uncertainty == pytest.approx(4.87e-4, abs=0.01e-4)
     wavelength = np.array([math.inf, 800e-9, 40e-9])
     u = helium.polarizability_uncertainty(wavelength)
@@ -696,14 +699,17 @@ def test_the_static_cubic_response_of_he_plus():
     # (2.1e-4), absolute.
     assert response.uncertainty == pytest.approx(2.24e-3, abs=0.01e-3)
     assert "0.74 %" in response.reasons["comparison"]
-    with pytest.raises(UnavailableModelError, match="Ar\\+"):
-        ion_hyperpolarizability("Ar+")
+    # The ions of neon and argon have Tarazkar et al.'s values since OEP 11, phase 5;
+    # krypton's ions are not covered.
+    with pytest.raises(UnavailableModelError, match="Kr\\+"):
+        ion_hyperpolarizability("Kr+")
 
 
 def test_the_derivative_of_he_plus():
     # Against a central difference at 1e-6 relative in frequency: truncation
     # (1e-12 of the curvature) and rounding (1e-10 of the value over 1e-6) under 1e-7.
     helium = ion_models()["exact/He+"]
+    assert isinstance(helium, HydrogenLikeModel)  # the registry's type is Model
     wavelength = np.array([800e-9, 200e-9, 40e-9])
     omega = 2 * math.pi * C / wavelength
     step = 1e-6 * omega

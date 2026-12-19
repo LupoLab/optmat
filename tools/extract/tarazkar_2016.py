@@ -2,16 +2,16 @@
 #
 # SPDX-License-Identifier: MIT
 
-r"""Extract Tarazkar, Romanov & Levis (2016): static n2 of the noble gases and their ions.
+r"""Extract Tarazkar, Romanov & Levis (2016): n2 of the noble gases and their ions.
 
 Table II (``tbl_53f14a8f3c08``, CSV; image checked, every cell agrees): n2 in 10^-9
 cm^2/TW for He, Ne, Ar, Kr and their ions, in the static limit and at a species-specific
 shortest wavelength, lambda_min, "about 100 nm above the two-photon absorption
-resonance" (the caption, p. 9), which the paper does not state numerically. The neutral atoms'
-static column is written, and for the ions of helium, neon and argon (materials since
-TC-440 and TC-1100; OEP 11, phase 5) both columns, the second with the wavelength
-``not stated``. The ions of krypton are not written (OEP 11, Q9). The image prints the
-negative values with a dash, the CSV with a hyphen.
+resonance" (the caption, p. 9), which the paper does not state numerically. The
+neutral atoms' static column is written, and for the ions of helium, neon and argon
+(materials since TC-440 and TC-1100; OEP 11, phase 5) both columns, the second with the
+wavelength ``not stated``. The ions of krypton are not written (OEP 11, Q9). The image
+prints the negative values with a dash, the CSV with a hyphen.
 """
 
 import re
