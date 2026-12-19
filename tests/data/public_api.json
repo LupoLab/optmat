@@ -4323,6 +4323,7 @@
    "init": "(*, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', material: 'str', subshell: 'str', electrons: 'int', charge: 'int', threshold_au: 'float') -> 'None'",
    "kind": "class",
    "members": {
+    "EVALUATION_VERSION": "attribute: int",
     "nuclear_charge": "property"
    }
   },
@@ -4447,6 +4448,7 @@
    "init": "(*, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', material: 'str', subshell: 'str', electrons: 'int', charge: 'int', threshold_au: 'float', energies: \"Float[np.ndarray, ' n']\", radial_dipoles: \"Mapping[int, Float[np.ndarray, ' n']]\", phase_shifts: \"Mapping[int, Float[np.ndarray, ' n']]\", potential: 'str' = '', eigenvalue_au: 'float | None' = None, sources: 'tuple[str, ...]' = (), amplitude_gaps: 'tuple[tuple[float, float, str], ...]' = ()) -> 'None'",
    "kind": "class",
    "members": {
+    "EVALUATION_VERSION": "attribute: int",
     "eigenvalue": "property"
    }
   },

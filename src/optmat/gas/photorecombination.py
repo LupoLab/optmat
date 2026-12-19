@@ -1001,6 +1001,8 @@ class HydrogenicTable(RecombinationTable):
     (:math:`Z^2/2`) are those of every table, and are checked to agree.
     """
 
+    EVALUATION_VERSION: ClassVar[int] = EVALUATION_VERSION
+
     def __post_init__(self) -> None:
         """Take ownership, and check that the fields describe a hydrogen-like 1s.
 
@@ -1165,6 +1167,8 @@ class PartialWaveTable(RecombinationTable):
         ``(lower, upper, reason)``: open intervals of electron energy, hartree, inside
         the grid, where the table is refused.
     """
+
+    EVALUATION_VERSION: ClassVar[int] = EVALUATION_VERSION
 
     energies: Float[np.ndarray, " n"]
     radial_dipoles: Mapping[int, Float[np.ndarray, " n"]]
