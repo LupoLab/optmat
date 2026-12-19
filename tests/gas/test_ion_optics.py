@@ -11,6 +11,7 @@ section 8 are named where they are made: V5 (for the neutrals), V11 and V20.
 
 import math
 import warnings
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -487,3 +488,34 @@ def test_v20_the_two_calculations_of_argon(ion):
     earlier = _value(f"popmintchev_2015/n2_270nm_{ion}") / _N2_PER_AU
     low, high = sorted(response.band)
     assert low - response.uncertainty <= earlier <= high + response.uncertainty
+
+
+# ------------------------------------------------------------------------------------
+# The manual's table
+# ------------------------------------------------------------------------------------
+
+_DOCS = Path(__file__).resolve().parents[2] / "docs"
+
+
+def _band_table():
+    lines = [
+        "| Ion | Static (a.u.) | Its uncertainty | First line (eV) "
+        "| Half-width at 800 nm | at 270 nm | `status` |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for ion in BAND_IONS:
+        m = _band(ion)
+        lines.append(
+            f"| {ion} | {float(_au(m.static)):g} "
+            f"| {100 * m.static_relative_uncertainty:.2g} % "
+            f"| {m.first_line / E_CHARGE:.2f} "
+            f"| {100 * float(m.relative_half_width(800e-9)):.2g} % "
+            f"| {100 * float(m.relative_half_width(270e-9)):.2g} % | {m.status} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def test_the_manuals_table_is_current():
+    text = (_DOCS / "ions.md").read_text(encoding="utf-8")
+    start, end = "<!-- ion-band-models:start -->\n", "<!-- ion-band-models:end -->"
+    assert text[text.index(start) + len(start) : text.index(end)] == _band_table()

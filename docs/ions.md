@@ -335,5 +335,119 @@ assert cubic.gamma3 == 10665 / 8192 and cubic.status == "validated"
 ```
 
 The value is static: the dispersion of hydrogen's $\gamma$ has been calculated but is
-not curated. For the other ions, `ion_hyperpolarizability` raises
-`UnavailableModelError`.
+not curated. For the ions of neon and argon see
+{ref}`the cubic response of the ions of neon and argon <ion-cubic-response>`; for
+any other species `ion_hyperpolarizability` raises `UnavailableModelError`.
+
+(ion-band-models)=
+## The polarizability of the ions of neon and argon: the band of two sum rules
+
+Seven ions have a static polarizability from one coupled-cluster calculation,
+Wang et al.'s (2021) CCSD(T): Ne⁺, Ne²⁺, Ne³⁺, Ne⁶⁺, Ar⁺, Ar²⁺ and Ar³⁺ (`wang_2021`;
+TC-1150). For each, the registry model `sum-rule-band/<ion>`
+({class}`~optmat.gas.ion_optics.SumRuleBandModel`, the recommended model of the ion) is
+the band of two sum rules from that static value, the ion's first line and its
+number of electrons (OEP 11, eq. (8)): its value is the geometric mean of the two
+bounds, and it holds from zero frequency to the first line (TC-1153).
+
+```python
+import math
+
+from optmat.constants import AU_POLARIZABILITY
+from optmat.gas.models.registry import default_model, model
+
+argon_ion = model("sum-rule-band/Ar+")
+assert default_model("Ar+") is argon_ion and argon_ion.electrons == 17
+low, high = argon_ion.bounds(270e-9)  # C m^2/V
+alpha = argon_ion.polarizability(270e-9)  # the bounds' geometric mean
+assert low < alpha < high
+static = float(argon_ion.polarizability(math.inf)) / AU_POLARIZABILITY  # 6.834
+u = argon_ion.polarizability_uncertainty(270e-9).real  # C m^2/V
+```
+
+<!-- ion-band-models:start -->
+| Ion | Static (a.u.) | Its uncertainty | First line (eV) | Half-width at 800 nm | at 270 nm | `status` |
+|---|---|---|---|---|---|---|
+| Ne+ | 1.311 | 2 % | 26.91 | 0.14 % | 1.3 % | validated |
+| Ne+2 | 0.8373 | 2.1 % | 25.33 | 0.17 % | 1.5 % | provisional |
+| Ne+3 | 0.68325 | 2 % | 22.80 | 0.22 % | 2 % | provisional |
+| Ne+6 | 0.45 | 17 % | 13.85 | 0.62 % | 6 % | provisional |
+| Ar+ | 6.834 | 5.4 % | 13.48 | 0.6 % | 5.9 % | validated |
+| Ar+2 | 4.747 | 2 % | 14.11 | 0.56 % | 5.5 % | provisional |
+| Ar+3 | 3.549 | 2 % | 14.58 | 0.53 % | 5.1 % | provisional |
+<!-- ion-band-models:end -->
+
+**The uncertainty** (`polarizability_uncertainty`) is the band's half-width,
+$(\text{upper}/\text{lower} - 1)/2$, plus the relative uncertainty of the static value
+(OEP 11, section 4.7). That is the largest relative departure of the other values
+Wang et al. quote for the ion, not less than 2 % and 5 % for Ar⁺ (OEP 11, Q5). For Ar⁺
+the quoted measurement, 7.2(3) a.u., sets it; for Ne⁶⁺ the two quoted values are
+both at the Hartree-Fock level, 4.7 % and 16.7 % above the coupled-cluster value,
+and the second sets it.
+
+**The first line** is NIST's lowest electric-dipole line from the ground level
+(the table of first lines above). For Ne⁶⁺ it is the intercombination line
+at 13.85 eV: the band is a bound only if no line lies below $E_1$, so the weak line is
+taken, not the lowest line that keeps the multiplicity, at 26.65 eV, which would
+narrow the band's half-width at 270 nm from 6 % to about 1.4 %.
+
+**The status.** Ne⁺ and Ar⁺ are `validated`: their static value is tested against
+other calculations of the ion, and Ar⁺'s against a measurement. The other five are
+`provisional`: one coupled-cluster calculation, compared at most with calculations at
+a lower level, and for Ne³⁺ with none. For all seven the dispersion is bounded, not
+calibrated: no dynamic polarizability of these ions is curated.
+
+**The checks.** The neutral fits of helium, neon and argon, with each fit's own static
+value and NIST's first odd $J = 1$ level, lie inside their bands from 2000 nm to 125
+nm, 0.24 to 0.45 of the way from the lower bound to the upper (OEP 11, V5). Popmintchev
+et al.'s multiconfiguration $\alpha_{zz}$ at 270 nm (`popmintchev_2015`, Table S2;
+TC-1151) lies inside the band for Ar⁺ (7.18 a.u.) and Ar²⁺ (5.01 a.u.); for Ar³⁺ it
+is 3.03 a.u., 15 % below the band's lower bound, where no polarizability below the
+first line can lie, and the row is recorded as contradicted. Their neutral argon is
+0.8 % above optmat's fit (V11; TC-1155). The value is the mean over the sublevels of a
+P term, which a gas of ions with statistical sublevels has; an ion with its hole
+along the field has a value of its own, which is not in hand.
+
+The gallery's
+{ref}`Ar⁺ in its band, beside the free electron <sphx_glr_auto_gallery_dispersion_plot_ar_plus_band.py>`
+sets the model beside the polarizability of the electron the ion freed,
+$-e^2/m_e\omega^2$: 1.3 % of it at 1030 nm, 2.2 % at 800 nm and 21 % at 270 nm.
+
+**What is refused.** Ne⁴⁺, Ne⁵⁺, Ar⁴⁺, Ar⁵⁺ and Ar⁶⁺ have no static value in hand:
+`models` is empty for them and `default_model` raises `UnavailableModelError`. Like
+He⁺'s, the band models give the polarizability of one ion and refuse `refractivity`
+and `refractive_index`.
+
+(ion-cubic-response)=
+## The cubic response of the ions of neon and argon
+
+{func}`~optmat.gas.ions.ion_hyperpolarizability` gives the ions of neon and argon,
+Ne⁺ to Ne⁶⁺ and Ar⁺ to Ar⁶⁺, from Tarazkar et al.'s multiconfiguration cubic response
+(`tarazkar_2016`, Table II; TC-1152), read back to atomic units with their conversion
+$n_2 = 8.28\times10^{-23}\,\gamma$ (cm²/W). The value is the static $\gamma$, for the
+ground term (for a P term the mean over the sublevels); the band runs from it to the
+value at the shortest wavelength they explored, about 100 nm above the ion's
+two-photon resonance. Each is `untested`: one calculation, with no independent test of
+the ion (TC-1154).
+
+```python
+from optmat.gas.ions import ion_hyperpolarizability
+
+cubic = ion_hyperpolarizability("Ar+")
+cubic.gamma3  # 199.8 a.u., static
+cubic.band  # (199.8, 417.1) a.u.: static, and near the two-photon resonance
+assert cubic.status == "untested" and cubic.uncertainty == 100.0  # a.u., absolute
+assert math.isnan(cubic.support[0])  # the band's shortest wavelength: not stated
+```
+
+The uncertainties are absolute, because the values change sign along the series (OEP
+11, Q5): Ar⁺ ±100, Ar²⁺ ±15, Ar³⁺ ±20, Ar⁴⁺ to Ar⁶⁺ ±4, Ne⁺ ±5, Ne²⁺ to Ne⁶⁺ ±1 a.u.
+For argon they cover the disagreement with the same group's earlier calculation at
+270 nm (`popmintchev_2015`), which the later paper calls preliminary; for the
+closed-shell neutrals the same table lies within 1.3 % of optmat's fits (V20).
+
+**The band's support is not stated.** The shortest wavelength of each ion's band is
+not printed: it is in the paper's figures and supplement, neither of which is curated
+yet (the supplement has been requested; OEP 11, Q10). Until it is, `support` is
+`(nan, inf)`, so that the band is not claimed at any finite wavelength; a consumer
+that needs the response at the driver uses the band with that caveat.
