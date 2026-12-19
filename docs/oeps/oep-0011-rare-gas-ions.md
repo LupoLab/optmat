@@ -7,8 +7,8 @@
 | **Author** | John Travers |
 | **Drafting agent** | Fable 5.2 (2026-12-18) |
 | **Status** | Draft |
-| **Review status** | Not reviewed |
-| **Reviewers** | — |
+| **Review status** | In review |
+| **Reviewers** | GPT-6 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-18 |
 | **Resolution** | — |
@@ -32,14 +32,21 @@ argon:
 - **The stages.** The ionisation energies of the first six stages (two for helium), with
   the terms of the ion each stage leaves and their energies.
 - **The rates.** A rate model for each stage, in the form of today's first-stage model:
-  He⁺ from hydrogen's rate by the scaling of a hydrogen-like ion; Ne⁺ and Ar⁺ with the
-  barrier-suppression constants Tong and Lin fitted for them; the higher stages from
-  the tunnelling formula alone, compared with measured yields.
+  He⁺ from hydrogen's rate by the scaling of a hydrogen-like ion; Ar⁺ with the static
+  correction Zhang et al. fitted to their one-electron rates of that ion, because the
+  constant Tong and Lin give for it falls short of those rates by up to a factor of
+  two below the barrier; Ne⁺ with Tong and Lin's constant, which nothing in hand
+  tests; the higher stages from the tunnelling formula alone, compared with measured
+  yields. For an ion whose rate depends on where its hole lies, the model returns the
+  rate and the energy it drains from the field for each orientation.
 - **The optics.** The polarizability, the cubic response and the photoabsorption of the
   ions: He⁺ exactly at every frequency; every ion with a published static
   polarizability (Ne⁺, Ar⁺, Ar²⁺, Ar³⁺ and three higher neon ions) through a band that
   two sum rules bound below the ion's first line; the cubic response from the one
-  published calculation of the series.
+  published calculation of the series. In the harmonic band a measured or calculated
+  cross-section gives the absorption where it was measured or calculated; the complex
+  polarizability is given only where the oscillator strength outside that interval
+  has a documented completion with its uncertainty, and is refused elsewhere.
 
 Every quantity carries a status in optmat's existing vocabulary, the reasons for it and
 an uncertainty stated in the interface. The proposal sorts the evidence into three
@@ -212,10 +219,11 @@ so that a model makes one statement of its quality and not two.
 | Quantity | He⁺ | Ne⁺, Ar⁺ | Higher stages |
 |---|---|---|---|
 | Ionisation energy and terms | exact (and spectroscopic) | spectroscopic | spectroscopic |
-| Rate | scaled from hydrogen: the same model as hydrogen's, with that model's error (section 4.3); `validated` | Ar⁺: calibrated in its static one-electron part. Ne⁺: the shape of that part only. For both, the many-electron factor, the frequency dependence and the dependence on alignment uncalibrated; `provisional` | uncalibrated; `untested` |
+| Rate | scaled from hydrogen: the same model as hydrogen's, with that model's error (section 4.3); `validated` | Ar⁺: its static one-electron part fitted to one calculation of that ion in one potential, with no independent test (section 4.3). Ne⁺: the shape of that part only, with a constant that the comparison for Ar⁺ contradicts. For both, the many-electron factor, the frequency dependence and the dependence on alignment uncalibrated; `provisional` | uncalibrated; `untested` |
 | Polarizability at the driver | exact | calibrated at zero frequency; the dispersion bounded, not calibrated | Ne²⁺, Ne³⁺, Ne⁶⁺, Ar²⁺, Ar³⁺: one calculation at zero frequency, the dispersion bounded. Ar⁵⁺, Ar⁶⁺: uncalibrated. Ne⁴⁺, Ne⁵⁺, Ar⁴⁺: no value (section 4.7) |
 | Cubic response | exact at zero frequency | uncalibrated | uncalibrated |
 | Photoabsorption | exact | Ne⁺ measured from 40 to 71 eV; Ar⁺ calculated | none until a calculation for each ion is curated |
+| Complex polarizability in the harmonic band | exact | none until the strength outside the measured or calculated interval has a documented completion (section 4.9) | none |
 
 *Spectroscopic* means a measured or critically evaluated level, with the uncertainty of
 its record. *Scaled from hydrogen* is not *exact*: the rate of He⁺ is identically
@@ -357,37 +365,112 @@ coefficient for an ion: `tong_2002` tabulates the neutrals, and `zhang_2014` doe
 print it for Ar⁺. The candidates in hand, as $C$ in the normalisation of Ammosov,
 Delone and Krainov, are:
 
-| | Handbook value (`ammosov_1986`) | Their Eq. (11) | Hartree's formula, $l^*=n^*-1$ | Hartree's formula, $l=1$ |
-|---|---|---|---|---|
-| Ne⁺ | 1.37 ± 0.08 | 2.22 | 1.91 | 0.55 |
-| Ar⁺ | 1.73 ± 0.15 | 2.25 | 1.72 | 0.87 |
+| | Handbook value (`ammosov_1986`) | Their Eq. (11) | Hartree's formula, $l^*=n^*-1$ | Hartree's formula, $l=1$ | Computed here in Tong and Lin's potential |
+|---|---|---|---|---|---|
+| Ne⁺ | 1.37 ± 0.08 | 2.22 | 1.91 | 0.55 | 1.29 |
+| Ar⁺ | 1.73 ± 0.15 | 2.25 | 1.72 | 0.87 | 1.82 |
 
 Hartree's formula is optmat's `hartree_coefficient_squared`; the rate goes as $C^2$.
-For Ar⁺ the handbook value and the formula with $l^*=n^*-1$ agree within the handbook's
-uncertainty. For Ne⁺ they differ by a factor 1.95 in the rate. The other reading of the
-formula, with the true $l$, is lower by 3.9 (Ar⁺) and 12 (Ne⁺) in the rate. A fifth
-number exists for Ar⁺: Zhang et al.'s fitted static rates imply $C_l=3.75$ in Tong and
-Lin's normalisation (TC-509), which is 1.91 in that of the table, by the conversion
-the rate code uses, $|C_{\kappa l}|^2=C_l^2/\kappa^{2n^*+1}$. The proposal is:
+The last column is a calculation made for this proposal and not yet a record: the
+valence p orbital of the curated potential, integrated from both ends, normalised, and
+matched to the Coulomb function beyond 35 bohr. The same script gives hydrogen's 2p
+coefficient, $2/\sqrt3$, to 3×10⁻⁹, and the orbital energies 27.649 eV for Ar⁺ and
+40.959 eV for Ne⁺, beside the tabulated 27.630 and 40.963 eV. For Ar⁺ it agrees with the
+handbook value and with Hartree's formula with $l^*=n^*-1$ within the handbook's
+uncertainty. For Ne⁺ it agrees with the handbook value, and Hartree's formula with
+$l^*=n^*-1$ is a factor 2.2 above it in the rate. The other reading of the formula,
+with the true $l$, is lower by 4.4 (Ar⁺) and 5.5 (Ne⁺) in the rate than the computed
+value.
 
-- the coefficient of every ion is Hartree's formula with $l^*=n^*-1$, the choice the
-  function documents, and each stage record states it with its normalisation;
-- in phase 3 the coefficient of the ionising orbital is computed in the curated
-  potentials of Ne⁺ and Ar⁺, the ones $\alpha$ was fitted with, and compared;
-- until then the factor 1.95 is carried in the uncertainty factor of Ne⁺, and its rate
-  is `provisional`.
+Two cautions go with the computed column. First, a coefficient taken from the far
+asymptote is not the number Tong et al. print. For the neutrals in the potentials of
+the same paper the script gives $C_l=2.27$ for argon and 1.77 for neon, where
+`tong_2002` prints 2.44 and 2.10, a difference of 15 % and 40 % in the rate. Theirs
+come from the orbitals of a density-functional calculation and not from these
+parametrised potentials, and the record does not say at what radii they were taken.
+Second, a fifth number exists for Ar⁺: with a constant
+$C_l=3.75$ in Tong and Lin's normalisation, Zhang et al.'s fitted formula follows
+their tabulated rates within 0.90 to 1.05 from 0.95 to 3.1 times the
+barrier-suppression field (TC-509), which is 1.91 in the normalisation of the table,
+by the conversion the rate code uses, $|C_{\kappa l}|^2=C_l^2/\kappa^{2n^*+1}$. The
+proposal is:
+
+- the coefficient of Ne⁺ and of Ar⁺ is the one computed in the curated potential of
+  each, by a script kept with the data, with the radius of the match and the
+  difference from the handbook value in its record (phase 3). The values above are
+  that calculation made once, to be repeated and reviewed there;
+- the coefficient of every higher stage, which has no curated potential, is Hartree's
+  formula with $l^*=n^*-1$, the choice the function documents. The factor 2.2 found
+  for Ne⁺ is the measure in hand of what that formula can miss, and enters the
+  uncertainty factor of those stages (Q5);
+- each stage record states its coefficient with its formula or script and its
+  normalisation.
+
+**The direct comparison for Ar⁺.** Zhang et al. tabulate the static rate of one
+electron of Ar⁺ in Tong and Lin's potential, by complex scaling, at fifteen fields
+from 0.58 to 3.07 times $F_b$ (their Table X; the record `zhang_2014` holds it as
+half-rates, and the rate is twice the tabulated number). The quantity compared is the
+rate of one p electron with $m=0$ at the ground-term energy, $w_0(F;I_p)\,S(F)$ of
+(6), with no count of electrons, no channel weights and no alignment. With optmat's
+own functions, as the ratio of the model to the table:
+
+| Coefficient | Tong and Lin's $S$, $\alpha=8$, to its limit of $2F_b$ | Zhang et al.'s fitted factor, all fifteen fields |
+|---|---|---|
+| Hartree's formula, 1.720 | 0.58 at 0.58 $F_b$, 0.51 at 0.95 $F_b$, then 0.55 rising to 0.76 | 1.23 at 0.58 $F_b$, then 0.73 to 0.85 |
+| Computed in the potential, 1.824 | 0.65, 0.57, then 0.62 rising to 0.86 | 1.39, then 0.82 to 0.95 |
+| Implied by the fit, 1.911 | 0.72, 0.63, then 0.68 rising to 0.94 | 1.52, then 0.90 to 1.05 |
+
+Three things follow.
+
+1. **Tong and Lin's constant does not reproduce these rates below the barrier.** With
+   either coefficient this proposal can justify, the rate is 0.51 to 0.65 of the
+   table at the two fields below $F_b$, and it stays outside a factor 1.5 up to
+   1.2 to 1.4 times $F_b$. The fields at which the second stage of argon matters,
+   0.10 to 0.20 a.u., are 0.8 to 1.6 times $F_b$.
+2. **The coefficient does not explain it.** The coefficient that would make
+   $\alpha=8$ exact is 2.26 and 2.41 at the two fields below the barrier and 1.92 to
+   2.0 above $2F_b$: it is not one number. At a fixed coefficient the table asks for
+   $\alpha$ near 3 to 5 below the barrier and 7.5 above it. Why Tong and Lin's fit
+   gives 8 is not known here. Their own rates of Ar⁺ are a figure that is not
+   digitised, so whether the two calculations agree is not known either (section 5.3).
+3. **Zhang et al.'s factor follows the table, because it was fitted to it.** It is
+   within a factor 1.4 at every field with the computed coefficient. It is high at
+   the lowest field: its polynomial is held at one below about 0.55 $F_b$, where the
+   bare tunnelling formula is already 1.5 above the table. That agreement is a
+   reproduction of a fit and not a test of it.
+
+The proposal for the static part is therefore:
+
+- *Ar⁺:* Zhang et al.'s fitted factor (their Table XI, with the sign TC-509
+  corrects), with the coefficient computed in the potential. Tong and Lin's
+  $\alpha=8$ for Ar⁺ stays a `check` dataset, with the ratios above in its record as
+  a contradiction between two sources. The factor was fitted from 0.5 to 4.5 times
+  $F_b$, of which the table covers 0.58 to 3.07. Below about 0.55 $F_b$ the factor is
+  one and the rate is the tunnelling formula's, which is 1.5 above the table at its
+  lowest field; `reasons` say so.
+- *Ne⁺:* Tong and Lin's $\alpha=8$, the only constant in hand, with the coefficient
+  computed in the potential. No static rate of Ne⁺ is curated, so nothing tests it,
+  and the same construction is low by up to a factor of two for Ar⁺. That factor
+  enters the uncertainty factor of Ne⁺ (Q5) until a static calculation of Ne⁺ in its
+  potential exists (V18).
+- *What decides.* V6 is the gate, and Q16 records the choice. A static correction
+  that fails V6 is not the default of its ion. It is kept by name, `untested`, with
+  the measured ratios in its `reasons`.
 
 **The calibration policy of the first stage, and how far it extends.**
 
 | Part of the model | Tested, for the neutrals, against | For Ne⁺ and Ar⁺ | For the higher stages |
 |---|---|---|---|
-| The static rate and $S$ | Exact one-electron static rates | Ar⁺: Tong and Lin's $\alpha=8.0$ and Zhang et al.'s static rates in three potentials, whose spread is the uncertainty of the potential. Ne⁺: $\alpha=8.0$ only; no static rate of Ne⁺ is curated | Nothing. $\alpha=9$, outside the fitted range for the later stages |
+| The static rate and $S$ | Exact one-electron static rates | Ar⁺: fitted to Zhang et al.'s static rates in Tong and Lin's potential and so not tested by them; the spread of their three potentials, 0.76 to 1.10 of that one, is the uncertainty of the potential; Tong and Lin's $\alpha=8$ contradicted by the same rates below the barrier. Ne⁺: $\alpha=8$ only; no static rate of Ne⁺ is curated | Nothing. $\alpha=9$, outside the fitted range for the later stages |
 | The frequency dependence, $c=5.25$ in $Q$ | One-electron time-dependent calculations of argon | Nothing in hand. The form is covariant and $c$ is a pure number, so it is carried over; a calculation of Ar⁺ in its curated potential would test it | Nothing |
 | The many-electron factor $N_\mathrm{eff}$ | All-electron calculations and measured yields | Nothing isolates it. Published many-electron calculations of Ar⁺ give harmonic spectra and one ratio of ionisation yields (section 4.4), not rates | Measured yields, which test the ratios between stages only (section 4.5) |
 
-The policy extends in its first row only, and fully only for Ar⁺. This is why Ar⁺ is
-graded *calibrated in the static one-electron part* and not simply *calibrated*, and
-Ne⁺ one step lower.
+The policy does not extend intact in any row. For the neutrals the static part is
+tested against a calculation other than the one its constant was fitted to. For Ar⁺
+the one calculation in hand is the one the factor was fitted to, so the static part
+is *fitted* and has no independent test until V18's calculation exists. That is the
+grade of section 4.1, and it is one step above Ne⁺, whose constant nothing in hand
+supports.
 
 **The range in frequency.** Today's model warns below 350 nm for every gas. The limit
 was set on argon, where it is $\omega/I_p=0.225$, and its reason is a statement about
@@ -465,6 +548,46 @@ W_2={}&P_0\Big[\tfrac23w_0(I_D)+\tfrac13w_0(I_S)+3\,w_1(I_P)+w_1(I_D)\Big]\\
 $W_2$ is linear in $P_0$. The spin of the hole does not enter, because the field does
 not act on it, so (7) holds for a hole that is entangled with its spin, as the next
 paragraph makes it. The factor $\eta$ of Q4 multiplies the whole.
+
+**The energy drain, and the order of the operations.** Write the two brackets of (7)
+as $W_\parallel$, the rate of an ion with its hole along the field, and $W_\perp$,
+that of an ion with its hole across it. Each is a sum over channels, and each channel
+leaves a term with its own ionisation energy, so each orientation also has an energy
+drain, $L_\parallel=\sum_cI_c\Gamma_c$ over the channels of the first bracket and
+$L_\perp$ over those of the second. For a population with the probability $P_0$,
+
+$$W_2=P_0\,W_\parallel+(1-P_0)\,W_\perp,\qquad
+L_2=P_0\,L_\parallel+(1-P_0)\,L_\perp,\tag{10}$$
+
+and the energy of an event is $L_2/W_2$ where $W_2$ is not zero. Three points fix what
+(10) means.
+
+- *The two rates do not determine the drain.* The channels of the two orientations
+  leave different terms. By the estimate below, at 0.100 a.u. an event of the ion
+  with its hole along the field takes 1.25 eV more than the ground-term energy, and
+  one of the ion with its hole across it 0.09 eV more. The model therefore returns
+  $L$ beside $W$ for each orientation.
+- *$W$ and $L$ are mixed separately, and the ratio is formed last.* For the averaged
+  ion at that field (10) gives 0.22 eV above the ground term. Mixing the two energies
+  of an event with the weights $P_0$ and $1-P_0$ would give 0.72 eV, because nine in
+  ten of the events are of ions with their hole across the field, which ionise ten
+  times faster.
+- *Each orientation is normalised before the two are mixed.* Ions with the hole along
+  the field and ions with it across are different initial states, and a population
+  of both ionises at the sum of what each does. So every rate of a mixture is the
+  same mixture of the rates of the two orientations, at any frequency. The
+  frequency dependence and the factor that turns a cycle-averaged rate into an
+  instantaneous one (TC-828) are ratios of sums over channels, and are applied to
+  each orientation before the mixing. The other order, mixing the channel weights
+  at a given $P_0$ and normalising the sum, does not give the mixture. Take two
+  orientations with the same static rate, proportional to $F^4$ and with the cycle
+  factor 3/8, whose rates with the frequency go as $F^2$ and $F^4$, with the cycle
+  factors 1/2 and 3/8. Their instantaneous rates at the peak are 3/4 and 1 of a
+  common unit, and an equal mixture ionises at 7/8. Normalising the mixed sum gives
+  $(3/8)/(7/16)=6/7$. Today's class normalises the sum over its channels, which is
+  harmless for the two fine-structure channels of a neutral and wrong for a mixture
+  of orientations. (10) is exact for the static rate in either order, which is why a
+  test in a static field cannot tell the two apart (V21).
 
 **The hole moves.** A hole along the field is not a stationary state of the ion. In the
 levels of the ²P term it is
@@ -549,7 +672,10 @@ motion of the hole. The numbers are this proposal's own estimate, made with a
 leading-order static rate. They move with choices:
 
 - *The factor $S$.* Without it the first column is 0.22, 0.30 and 0.46, and its ratio
-  to the statistical column 0.20 to 0.36.
+  to the statistical column 0.20 to 0.36. With Zhang et al.'s factor, which section
+  4.3 proposes for Ar⁺, in place of Tong and Lin's, no entry of the table moves by
+  more than 0.01: the factor is nearly common to the channels and cancels in the
+  ratios.
 - *What is held equal between channels.* Equal $C_{\kappa l}$ is used. Equal $C_l$ in
   Tong and Lin's normalisation, which today's code holds between the two
   fine-structure channels, lowers the ¹D channels by 8 % and the ¹S channels by 17 %.
@@ -597,18 +723,65 @@ the averaged value, which is the least sensitive to the estimate (Q3, V10).
 
 - *Ions made over a time longer than the spin-orbit period* (23 fs for Ar⁺, 43 fs for
   Ne⁺): the averaged value, $(2+3a)/9$. This is the default.
-- *A shorter pulse.* No constant applies: $P_0$ falls from $a$ by 0.1 within 2.6 fs in
-  Ar⁺ and 4.8 fs in Ne⁺. The consumer supplies $P_0$ at each time from (9) and its own
-  record of when the ions were made. With $b(t')$ the rate at which they are made,
+- *A shorter pulse, while few ions have been ionised again.* No constant applies:
+  $P_0$ falls from $a$ by 0.1 within 2.6 fs in Ar⁺ and 4.8 fs in Ne⁺. The consumer
+  supplies $P_0$ at each time from (9) and its own record of when the ions were made.
+  With $b(t')$ the rate at which they are made,
 
   $$P_0(t)=\frac13+\frac{3a-1}{9}\Big[1+2\,\mathrm{Re}\,
   \frac{c(t)}{\int^tb\,dt'}\Big],\qquad \dot c=i\Delta\,c+b,$$
 
-  which is one complex number at each point beside the populations. It leaves out that
-  the second stage removes the ions with the hole across the field faster than the
-  others, which is negligible while few ions have been ionised again.
-- *The range.* Since $W_2$ is linear in $P_0$, the rate at any time lies between its
-  values at $P_0=a$ and $P_0=(4-3a)/9$.
+  which is one complex number at each point beside the populations. This is an
+  average over every ion that was made. The rate of the second stage acts on the ions
+  that remain, and those with the hole across the field are removed faster, so the
+  average is biased once an appreciable share has been ionised again.
+- *Any pulse, with the ions that remain.* Let $\rho$ be the density matrix of the hole
+  over its six states $|m_l,m_s\rangle$, with its trace equal to the population of
+  the ion per original atom. With $H_\mathrm{so}$ the spin-orbit coupling, which
+  separates the two levels by $\Delta$, $\Pi_\parallel$ and $\Pi_\perp$ the projectors on $m_l=0$ and on
+  $|m_l|=1$, and the instantaneous rates of (10),
+
+  $$\dot\rho=-i\,[H_\mathrm{so},\rho]-\tfrac12\{\Gamma,\rho\}+b(t)\,\rho_\mathrm{made},
+  \qquad \Gamma=W_\parallel\Pi_\parallel+W_\perp\Pi_\perp,\qquad
+  \rho_\mathrm{made}=\tfrac a2\,\Pi_\parallel+\tfrac{1-a}{4}\,\Pi_\perp.\tag{11}$$
+
+  The next ion is made at the rate $\mathrm{Tr}(\Gamma\rho)$, and the energy drained
+  is $L_\parallel\mathrm{Tr}(\Pi_\parallel\rho)+L_\perp\mathrm{Tr}(\Pi_\perp\rho)$.
+  The rate is diagonal in $m_l$ because, for the same outgoing electron, the two
+  components of a superposed hole leave the next ion with different $M_L$, so they
+  do not interfere. By the symmetry about the field and between the two
+  spin directions, $\rho$ has five independent real numbers: a 2×2 block for
+  $m_j=\pm\tfrac12$ and the population of $m_j=\pm\tfrac32$. They replace the
+  population of the ion and the complex number $c$. (11) was derived for this
+  proposal. With $\Gamma=0$ it reproduces (9), which was checked numerically. It
+  keeps the assumptions of (7) and of $g=1$, and adds none.
+- *How far the average over the ions made can be trusted.* The two were compared for
+  bursts 2 % of the spin-orbit period long, with the rates of the 0.100 a.u. row
+  above (a calculation made for this proposal, not a record). Let $f_2$ be the share
+  of the ions that have been ionised again.
+  - Ions made in one burst and ionised again in a burst half a period later: the
+    average over the ions made gives the doubly ionised share 0.4 % high at
+    $f_2=0.07$, 2 % high at 0.34 and 6 % high at 0.72. The constant averaged value
+    gives 0.60 to 0.79 of the exact share there, and the as-made value 0.17 to 0.30.
+  - Ions made and ionised again in each of two bursts half a period apart: 1.4 % high
+    at $f_2=0.04$, 2.8 % at 0.08, 8 % at 0.20, 23 % at 0.43 and 38 % at 0.59.
+
+  The error has one sign, and in these cases it is at most two thirds of $f_2$. The
+  consumer knows $f_2$ at each point from its populations. The proposed
+  limit is $f_2\le0.1$ (Q17): below it the average over the ions made is within 4 %
+  in the cases computed, far inside the uncertainty of the rate. Above it the
+  consumer uses (11), or reports its result as a sensitivity to the alignment and
+  not as a bound.
+- *Three ranges, which mean different things.* Since $W_2$ is linear in $P_0$:
+  - the rate lies between $W_\parallel$ and $W_\perp$ whatever the state of the hole.
+    Within the model that is a bound, and it holds with depletion;
+  - for ions made with the share $a$ and moving freely, it lies between its values
+    at $P_0=a$ and at $P_0=(4-3a)/9$, the extremes of (9). That is a bound only
+    while few ions have been ionised again, since the ions that remain are enriched
+    in those with the hole along the field;
+  - the values as made and averaged are two points inside that range. Comparing them
+    is a sensitivity study. It does not bound the effect: at 0.100 a.u. they are
+    0.24 and 0.83, and a burst half a period after the ions were made meets 1.43.
 
 For Ne⁺ the same estimate follows when the terms of Ne²⁺ are curated.
 
@@ -627,9 +800,9 @@ The proposal for these stages is the formula of section 4.3 with:
 
 - the ionisation energies and term energies from the NIST database; none beyond the
   second stage is in optmat today, and no number for them is given in this proposal;
-- the structure coefficient from Hartree's formula with $l^*=n^*-1$, as for Ne⁺ and
-  Ar⁺ (section 4.3), compared with the Hartree-Fock values Mironov et al. tabulate for
-  argon's ions. The record `mironov_2025` notes a doubt about the normalisation as
+- the structure coefficient from Hartree's formula with $l^*=n^*-1$, since no
+  potential of these ions is curated (section 4.3), compared with the Hartree-Fock
+  values Mironov et al. tabulate for argon's ions. The record `mironov_2025` notes a doubt about the normalisation as
   printed. Settling it is part of phase 1, because the comparison means nothing until
   it is;
 - $\alpha=9$ in $S$, Tong and Lin's suggestion for a p electron, outside the range of
@@ -691,11 +864,26 @@ uncalibrated stage is not set by this test. It is built from named parts (Q5).
 #### 4.6 What the rate equations need
 
 For populations $p_Z$ with $\dot p_Z=w_{Z-1}p_{Z-1}-w_Zp_Z$ a propagation code needs,
-for each stage: the cycle-averaged and instantaneous rates for a field; the energy per
-event, which is the weighted energy of the channels (section 4.4, point 4); and the
-maximum field to which the model holds. All of these exist for the first stage
-(`cycle_averaged_rate`, `instantaneous_rate`, `channel_rates`, `energy_per_event`,
-`energy_loss_rate`) and are simply required of every stage.
+for each stage: the cycle-averaged and instantaneous rates for a field; the energy the
+ionisation drains from the field, $L=\sum_cI_c\Gamma_c$ over the channels, and the
+energy per event, $L/W$ (section 4.4, point 4); and the maximum field to which the
+model holds. All of these exist for the first stage (`cycle_averaged_rate`,
+`instantaneous_rate`, `channel_rates`, `energy_per_event`, `energy_loss_rate`) and are
+required of every stage. Two things are added for a stage whose rate depends on the
+alignment of its initial ion.
+
+- *$W$ and $L$ for each orientation.* A consumer that follows the motion of the hole
+  combines them by (10) or uses them in (11). The two rates alone do not give the
+  drain.
+- *Both meanings of each.* For a carrier-resolved field, $W$ is the instantaneous rate
+  and $L$ the sum over the channels' instantaneous rates, as `energy_loss_rate` is
+  today. For an envelope, $W$ is the cycle-averaged rate at the amplitude, and $L$ is
+  that rate times the mean energy of the events of one cycle, which is the average
+  over the cycle of the instantaneous $L$ divided by that of the instantaneous $W$.
+  Today's class has no cycle-averaged drain, and this definition is added to it for
+  every stage. For neutral argon at 800 nm the mean energy of a cycle's events
+  differs from `energy_per_event` at the amplitude by less than 0.001 eV between 2 and
+  4×10¹⁰ V/m (checked with today's class), so nothing existing changes meaning.
 
 The equations above carry the charge and nothing else. The alignment of each ion, the
 time since it was made and the term in which it was left are a memory they do not
@@ -926,7 +1114,35 @@ $S(-2)=\alpha(0)$, which tie the harmonic band to the static polarizability of s
 4.7. The form is the one OEP 10 gives the neutrals, as that proposal stands when phase
 7 starts; OEP 10 is itself a draft.
 
-- **He⁺: exact**, from (3) and (4), at every frequency, lines included.
+**A cross-section over an interval gives the absorption there and not the real
+part.** The real part at a frequency $\omega$ is a sum over the whole spectrum,
+$\mathrm{Re}\,\alpha(\omega)=\sum f/(E^2-\omega^2)$ with a principal value through the
+continuum. Oscillator strength outside the measured interval changes it and leaves
+every measured cross-section as it was. For Ne⁺ at 55 eV, in the middle of its
+measured interval, a strength of one at 30 eV contributes −0.35 a.u. to the real part
+and the same strength at 100 eV contributes +0.11 a.u.: two completions that agree on
+every measured point differ by 0.45 a.u. for each unit of strength moved, where the
+term of the free electrons the ion has lost, $-1/\omega^2$ each, is −0.24 a.u. A
+harmonic field summed coherently along a medium depends on that real part. Each
+model of an ion in the harmonic band therefore declares two coverages:
+
+- *absorption*, the intervals on which the cross-section comes from a curated
+  measurement or calculation;
+- *complex response*, the intervals on which the real part is also qualified. That
+  needs a documented **completion**: the oscillator strength outside the absorption
+  intervals, as lines or pseudo-lines and a continuum with their sources, such that
+  the whole distribution satisfies $S(0)=N$ and $S(-2)=\alpha(0)$ within their
+  uncertainties, and an uncertainty of the real part obtained by varying the
+  completion over what those constraints and the positions of the ion's levels
+  admit. The uncertainty has the name and form OEP 10 gives the neutrals'.
+
+Where the absorption is covered and the complex response is not, the model returns
+the cross-section and refuses the complex polarizability: NaN in both parts, as in an
+excluded interval, so that no consumer can use an unconstrained phase without asking
+for it. A completion is never implied by a cross-section.
+
+- **He⁺: exact**, from (3) and (4), at every frequency, lines included. Both
+  coverages are the whole spectrum.
 - **Ne⁺: measured, over part of the band.** Kjeldsen's review reports absolute
   cross-sections by Covington et al. from 40 to 71 eV, that is from the threshold at
   41 eV, with a resolution of 2 to 22 meV, and gives 10 to 20 % as the typical
@@ -936,7 +1152,10 @@ $S(-2)=\alpha(0)$, which tie the harmonic band to the static polarizability of s
   the calculation compared there is almost a factor of two above the measurement at
   70 eV. Above 71 eV, where many harmonics of an ionised neon medium lie, nothing is
   curated: the model declares that interval excluded until a calculation is. With a
-  cross-section over part of the spectrum the sum rules cannot be applied.
+  cross-section over part of the spectrum the sum rules cannot be applied, and no
+  completion is in hand: the strengths of the lines below 41 eV and the continuum
+  above 71 eV are both missing. Ne⁺ therefore has absorption coverage from 41 to
+  71 eV and no complex coverage in the harmonic band.
 - **Ar⁺: calculated.** Hassouneh et al. give the cross-section in four R-matrix models
   that differ in the number of states of Ar²⁺ and of configurations. In the two
   smallest the Cooper minimum is at 59 and at 55 eV, and by the authors' account they
@@ -945,7 +1164,15 @@ $S(-2)=\alpha(0)$, which tie the harmonic band to the static polarizability of s
   (its reference 50), and the deposit is the source to curate. The largest model is
   curated, with its difference from the others as the uncertainty. The review states
   that no cross-section of an argon ion had been measured at its date (2006); Brown
-  and van der Hart cite a later experiment, to be requested.
+  and van der Hart cite a later experiment, to be requested. Its absorption coverage
+  is the range of the deposited cross-section above the threshold, which is to be
+  read from the deposit. Its complex coverage is none until a completion is made and
+  recorded: the strength between the first line, 13.5 eV, and the threshold,
+  27.6 eV, as pseudo-lines whose positions are varied over that interval; the
+  continuum above the deposit's last energy and the inner shells, from a named
+  source; and the two sum rules as the test (V13, V24). Whether the completion's
+  uncertainty leaves a real part worth publishing is not known until it is made
+  (Q18).
 - **The higher argon ions: none.** Popmintchev et al. show opacities of argon from a
   radiative-atomic code with screened-hydrogenic levels: steady-state populations of all
   levels of all ions at electron temperatures of 4 to 12 eV, chosen to give integer mean
@@ -965,7 +1192,9 @@ neutrals. He⁺ carries its lines exactly. For Ne⁺ and Ar⁺ no curated source
 strengths of the lines, so the interval from the first line to the threshold, 26.9 to
 41.0 eV in Ne⁺ and 13.5 to 27.6 eV in Ar⁺, is declared excluded through `intervals`,
 and the model returns NaN there, as OEP 10's models do in such a gap. Carrying the
-lines is the alternative deferred in section 11.
+lines is the alternative deferred in section 11. A model with complex coverage above
+the threshold still needs the strength of that interval, as the completion above
+says. Excluding the interval from the output does not remove it from the sum.
 
 **A consistency check.** The static polarizability computed from the curated
 absorption and lines of an ion, by $S(-2)$, can be compared with the value of section
@@ -1048,13 +1277,20 @@ The levels of Ne⁺ and Ar⁺ are those of the NIST files in the repository.
 - **A source for the hydrogen formulas (4)**, a textbook or the original papers.
 - **One-electron calculations.** Time-dependent: hydrogen at 1.1 to 4.1 µm (He⁺ at 270
   to 1030 nm under the scaling), and Ar⁺ in its curated potential at 270 to 1030 nm.
-  Static: Ne⁺ in its curated potential, or Tong and Lin's fitted curve digitised from
-  their figure; hydrogen, by digitising Scrinzi et al.'s Fig. 1 or by recomputing it.
+  Static: Ne⁺ in its curated potential; Ar⁺ in its curated potential by a calculation
+  other than Zhang et al.'s, as the independent test of its static part; Tong and
+  Lin's Fig. 2, the errors of the tunnelling and corrected formulas for Ne⁺ and Ar⁺
+  against the field, digitised, to learn whether their rates of Ar⁺ agree with Zhang
+  et al.'s; hydrogen, by digitising Scrinzi et al.'s Fig. 1 or by recomputing it.
   The time-dependent ones can be made with the code behind the curated hydrogen yields
   of `travers_2026_trecx`, or with another one-electron solver.
 - **Photoionisation cross-sections of Ar²⁺ to Ar⁶⁺ and Ne²⁺ to Ne⁶⁺** in their ground
   states from a named calculation, such as the Opacity Project's; a record of the data
   service, with the version and the query, is to be made.
+- **For the completions of section 4.9:** the oscillator strengths of the lines of
+  Ne⁺ and Ar⁺ between the first line and the threshold, and a cross-section of each
+  above the last energy in hand and for the inner shells, each from a named
+  calculation or evaluation.
 
 ### 6. Proposed interface
 
@@ -1083,6 +1319,17 @@ ionisation_stage("Ar", 2)  -> IonisationStage
 
 hole_alignment("Ar+", delay, share=0.95, coherence=1.0)
                            -> P0 of equation (9); delay in s, scalar or array
+
+hole_motion("Ar+", share=0.95) -> HoleMotion      equation (11)
+    .splitting, .period    rad/s and s, from the curated fine structure
+    .made                  the state of ions as they are made, per ion: five real
+                           numbers, in a documented order
+    .derivative(state, rate_along, rate_across, birth_rate)
+                           the right-hand side of (11); rates in 1/s
+    .population(state)     the ions that remain
+    .alignment(state)      P0 among them
+    .history_limit         0.1: the share ionised again, f2, above which the
+                           average over the ions made is a sensitivity only (Q17)
 ```
 
 **The rates.** The existing function and class, extended to an ion.
@@ -1094,16 +1341,29 @@ ionisation_rate_model("Ar+", wavelength, model="default", alignment="averaged")
     -> IonisationRateModel             today's class
        .charge                         2
        .channels                       Channel(label, ionization_energy, weight,
-                                       source, m): one per sublevel removed and
-                                       residual term
+                                       source, m): one per orientation of the hole,
+                                       sublevel removed and residual term
        .alignment                      P0, as given or as the name resolves
-       .alignment_components(E)        the rates of the ion with its hole along the
-                                       field and across it; the rate at any P0 is
-                                       P0 * along + (1 - P0) * across
-       .alignment_range(E)             the rates at P0 = a and at P0 = (4 - 3a)/9
+       .alignment_components(E, cycle_averaged=False) -> AlignmentComponents
+           .labels                     ("along", "across")
+           .rate                       1/s per ion, shape (2,) + shape(E): W of the
+                                       ion with its hole along the field, and across
+           .energy_loss                W per ion, same shape: L = sum of I_c Gamma_c
+                                       over that orientation's channels
+           .channel_rates              1/s, one array per orientation, shape
+                                       (channels,) + shape(E); each sums to its rate
+           .channels                   the Channel records of each orientation
+           .cycle_averaged             as asked
+           .mix(P0)                    (W, L) of equation (10); P0 scalar or an
+                                       array broadcast against E
+       .alignment_range(E, cycle_averaged=False) -> AlignmentRange
+           .free_motion                (W, L) at P0 = a and at P0 = (4 - 3a)/9
+           .any_state                  (W, L) at P0 = 1 and at P0 = 0
+           .share                      a
        .status, .uncertainty_factor, .reasons
        cycle_averaged_rate, instantaneous_rate, channel_rates,
-       energy_per_event, energy_loss_rate, maximum field: unchanged in meaning
+       energy_per_event, energy_loss_rate, maximum field: unchanged in meaning;
+       energy_loss_rate gains cycle_averaged=False
 
 ionisation_ladder("Ar", wavelength, stages=3, alignment="averaged",
                   allow_untested=False)
@@ -1117,9 +1377,29 @@ is 0.95 unless given (Q14). The argument applies to the second stage of neon and
 the one stage for which the dependence is worked out. It is refused, if given, for a
 species whose stage has no such dependence in the model: a neutral, He⁺, and the ions
 of the later stages, which are taken with statistical sublevels of their ground term
-(section 4.5). In `ionisation_ladder` it is passed to the second stage only. A code
-that follows the motion of the hole asks once for `alignment_components` and combines
-them with its own $P_0(t)$, from `hole_alignment` or from the equation of section 4.4.
+(section 4.5). In `ionisation_ladder` it is passed to the second stage only.
+
+**What the two orientations mean, and the one route.** With `cycle_averaged=False`,
+`E` is the instantaneous field: `rate` is each orientation's `instantaneous_rate` and
+`energy_loss` its `energy_loss_rate`. With `cycle_averaged=True`, `E` is the amplitude:
+`rate` is each orientation's `cycle_averaged_rate`, and `energy_loss` is that rate
+times the mean energy of the events of one cycle (section 4.6). At zero field both are
+zero, and `energy_per_event` returns the energy of the lowest channel, as today.
+
+A model built with a given `alignment` is the mixture (10) of the same two
+orientations: its `instantaneous_rate`, `cycle_averaged_rate`, `channel_rates` and
+`energy_loss_rate` are `mix(P0)` of the components, with nothing normalised after
+the mixing (section 4.4). There is therefore one route, and the model at $P_0=0.5$
+agrees with half the sum of its components at any wavelength (V21). `energy_per_event`
+is $L/W$ of the mixture. A code that follows the motion of the hole asks once for
+`alignment_components` and combines them with its own $P_0(t)$, from `hole_alignment`
+or the average of section 4.4 while $f_2$ is below `history_limit`, or uses them as the
+rates of (11) through `hole_motion`.
+
+`alignment_range` returns both ranges of section 4.4 under their own names, so that a
+consumer cannot take one for the other. `any_state` is a bound within the model for
+every state of the hole. `free_motion` is a bound only while few ions have been
+ionised again. Neither includes the model's `uncertainty_factor`.
 
 `ionisation_rate_model("Ar", ...)` is unchanged, and the ladder's first element is that
 model, to the last bit.
@@ -1131,6 +1411,15 @@ model, to the last bit.
 - The channel weights keep their invariant, a sum of one. For an ion they are the
   coefficients of (7) at the declared $P_0$, divided by five (each bracket of (7) sums
   to five, the electrons of the shell), and $N_\mathrm{eff}=5\eta$ carries the count.
+- A model whose rate depends on the alignment holds two component models, one for
+  each bracket of (7), each an `IonisationRateModel` with its own channels, and
+  evaluates every rate as their mixture. Today's single normalisation over the summed
+  channels is kept inside each component and is not applied across them.
+- `energy_loss_rate` gains `cycle_averaged=False`, for every stage, with the meaning
+  of section 4.6.
+- The static correction of a stage is named in its record. For Ar⁺ it is Zhang et
+  al.'s factor, with its range of 0.5 to 4.5 times $F_b$; for Ne⁺ and the higher
+  stages Tong and Lin's (section 4.3, Q16).
 - `barrier_suppression_field` becomes $I_p^2/4Z$; today it is written for $Z=1$.
 - `IonisationRateModel.from_parameters` gains `charge=1`.
 - The range in frequency is $\omega/I_p\le0.225$ for a charge above one (section 4.3),
@@ -1158,6 +1447,18 @@ models("Ar+5")  -> {"single-value/Ar+5": ...}        untested, and not a default
     .static, .first_line, .electrons        the three inputs of the band
     .intervals, .absorbing, .status, .reasons   as every model
 
+    in the harmonic band (phase 7), beside those:
+    .intervals                              where complex_polarizability is qualified:
+                                            both parts, with a completion
+    .absorption_intervals                   where the cross-section is from a curated
+                                            source; contains .intervals
+    .absorption_cross_section(wavelength)   m2, on .absorption_intervals; the name
+                                            OEP 10 proposes
+    .completion                             None, or the record of the strength
+                                            outside the absorption intervals: its
+                                            lines and continuum, their sources, the
+                                            two sum rules and the range varied
+
 optmat.gas.ions
 
 ion_hyperpolarizability("Ar+") -> IonHyperpolarizability
@@ -1176,6 +1477,17 @@ dispersion of a gas, so it is an object of its own and is not an entry of
 `hyperpolarizability_models()`, whose keys remain gases. In the harmonic band the
 ion's model is of the form OEP 10 gives the neutrals', under the same registry.
 
+In the harmonic band `complex_polarizability` is finite only on `intervals`. On the
+rest of `absorption_intervals` it returns NaN in both parts, with the registry's
+warning naming the missing completion, and `absorption_cross_section` returns the
+cross-section. A consumer that needs only the absorption asks for the
+cross-section. One that sums fields coherently asks for the complex polarizability
+and is refused where the real part is not constrained. `polarizability_uncertainty`
+on `intervals` includes the spread over the admissible completions. After phase 7
+as it stands, He⁺ has both coverages everywhere, Ne⁺ has absorption from 41 to 71 eV
+and no complex coverage, and Ar⁺ has absorption over the range of the deposited
+cross-section and complex coverage only if its completion is made (section 4.9).
+
 **Uncertainty, and what is outside a range.**
 
 - A rate carries `uncertainty_factor`, as today.
@@ -1186,7 +1498,8 @@ ion's model is of the form OEP 10 gives the neutrals', under the same registry.
 - Outside a model's range the behaviour is the one its class has today: the rate model
   and the registry's models warn (`ModelRangeWarning`) and return the formula's value.
   NaN is returned only inside an excluded interval of the harmonic band, as OEP 10
-  specifies for its gaps.
+  specifies for its gaps, and by `complex_polarizability` where only the absorption
+  is covered.
 - A species or quantity optmat does not have raises `UnavailableModelError` with the
   reason.
 - Today the rate model named `"default"` is `validated` by construction. For an ion
@@ -1248,23 +1561,29 @@ feeds. The last column is the phase of section 12.
 | V3 | observation | He⁺ in the infrared | Hydrogen at 1.1 to 4.1 µm, to be calculated (section 5.3); the static limit against Scrinzi et al.'s rates of hydrogen, to be digitised from their figure | The range the status of He⁺'s rate covers, and its uncertainty factor there (Q5) | 2, when the calculations exist |
 | V4 | test | (4) and (5) | The sums of section 4.2: 1, 9/2 and 319/12 | 10⁻⁸, the accuracy of the quadrature | 2 |
 | V5 | test | The band (8) | Cases where the answer is known: the exact He⁺ of (5) from 2000 to 140 nm; optmat's fitted models of neutral helium, neon and argon from 2000 nm to 125 nm, with each model's static value and the first odd level with $J=1$ of the NIST levels | The known curve lies between the bounds at every wavelength: an inequality, with no tolerance beyond rounding and the stated uncertainty of each fitted model | 2 for He⁺, 5 |
-| V6 | test | The static rate of Ar⁺ | Zhang et al.'s tabulated rates of Ar⁺ in Tong and Lin's potential, up to the barrier-suppression field | A factor 1.5. Hartree's coefficient gives 0.81 of the rate the tabulated values imply (1.72 against 1.91 in $C$), and the fitted formula scatters by 10 % about the table (TC-509); 1.5 is those with a margin. The spread of the three potentials is recorded beside it as the uncertainty of the potential | 3 |
+| V6 | test | The static one-electron rate of Ar⁺ | The rate of one p electron with $m=0$ at the ground-term energy, $w_0(F;I_p)\,S(F)$ of (6) with the model's coefficient and static correction and with no count of electrons, channel weights or alignment, against twice the tabulated half-rate of Zhang et al. in Tong and Lin's potential, at every tabulated field up to the correction's limit: $2F_b$ for Tong and Lin's factor, the end of the table for Zhang et al.'s | A factor 1.5 at every such field. The number was set before the comparison was made and is kept; its origin is that the three potentials differ by up to 1.3. It gates the default: a correction that fails is kept by name, `untested`, with its ratios in `reasons`. Known now (section 4.3): Tong and Lin's $\alpha=8$ fails, at 0.51 to 0.65 below $F_b$ with either coefficient; Zhang et al.'s factor passes, at 0.82 to 1.39 with the computed coefficient, and for it the check reproduces a fit and tests nothing. If no correction passes, the rate is `provisional`, the largest ratio enters its uncertainty factor and its static part is graded uncalibrated. The spread of the three potentials is recorded as the uncertainty of the potential | 3 |
 | V7 | test | The channel table | The statistical shares 3/5, 1/3, 1/15 for every sublevel; the rate of a statistical ion against a direct sum; the weights against five | 10⁻¹², rounding | 3 |
 | V8 | test | The first stage | Today's model through the ladder | Bit for bit | 3 |
 | V9 | observation | The ladder | The measured yields of Ar⁺ to Ar⁶⁺ across a focus and the appearance intensities at 1053 nm, by rate equations over the focal volume. Both are figures, to be digitised | The ratios between stages only (section 4.5): the spacing of the appearance intensities and the order of the yield curves. It can reject a stage whose rate is wrong relative to its neighbours by more than the factor of section 4.5; it does not set an uncertainty factor | 4 |
 | V10 | observation | The dependence on alignment | The ratio of the rates of the sublevels of Ar⁺ from a many-electron calculation in the tunnelling regime (section 4.4), when one is obtained; meanwhile the one published ratio of yields, four, beside the estimate's 8.6 | Q3 and Q4, and whether the alignment dependence leaves `reasons` as uncalibrated | 3, when the data exist |
 | V11 | test | The static values against the values at 270 nm | For each ion with both, the 270 nm value against the band of the static value | Inside the band, or the 270 nm row is recorded as contradicted and unused. Known now: Ar⁺ and Ar²⁺ inside, Ar³⁺ 15 % below. For neutral argon the 270 nm value is 0.8 % above optmat's model, beside that model's stated uncertainty | 5, 6 |
 | V12 | test | The cubic response of He⁺ | 10665/8192 | Exact, for optmat's value. The published calculation is 0.74 % low, which is recorded as the method's error for one electron | 2 |
-| V13 | test | The absorption | $S(0)=N$ and $S(-2)=\alpha(0)$ | He⁺: 10⁻⁸. Ar⁺: an observation, the completeness of the curated cross-section and lines. Ne⁺: cannot be made | 7 |
+| V13 | test | The absorption | $S(0)=N$ and $S(-2)=\alpha(0)$ | He⁺: 10⁻⁸. Ar⁺: with a completion, both within the stated uncertainties of $N$ and of $\alpha(0)$, which is the condition of its complex coverage (section 4.9); without one, an observation of how incomplete the cross-section is. Ne⁺: cannot be made | 7 |
 | V14 | observation | The frequency dependence for an ion | A one-electron calculation of Ar⁺ in its curated potential, to be made | Whether $c$ is carried over, and the uncertainty factor of Ne⁺ and Ar⁺ | 3, when the calculation exists |
 | V15 | test | The range of an ion's rate | The warning is raised for $\omega/I_p>0.225$ and not below; a neutral warns below 350 nm as today | Exact | 2, 3 |
 | V16 | observation | The memory of terms | The rate of the third stage with the shares of the terms the second stage leaves, against the rate from the ground term | Q11, and the part of the uncertainty factor of section 4.5 | 4 |
 | V17 | test | He⁺'s energy with the reduced mass | The NIST value | 3×10⁻⁴ relative: the size of the relativistic term, $(Z\alpha_\mathrm{fs})^2=2.1\times10^{-4}$, with a margin. The difference is 4.5×10⁻⁵ | 2 |
-| V18 | observation | The static rate and the structure coefficient of Ne⁺ and Ar⁺ | A static calculation in the curated potential of each (section 5.3) | The coefficient of section 4.3, and whether Ne⁺ leaves `provisional` | 3 |
+| V18 | observation | The static rate and the structure coefficient of Ne⁺ and Ar⁺ | A static calculation in the curated potential of each (section 5.3), and the script of section 4.3 for the coefficient, which must give $2/\sqrt3$ for hydrogen's 2p | The coefficient of section 4.3; the independent test of the static part of Ar⁺; whether Tong and Lin's constant holds for Ne⁺; and whether Ne⁺ leaves `provisional` | 3 |
 | V19 | test | `hole_alignment` | The evolution of the six states of the hole under $\mathbf l\cdot\mathbf s$; the values 5/9 and 1/9 | 10⁻¹², rounding | 3 |
 | V20 | observation | The cubic response of the ions | The neutrals of the same table against optmat's fits; the two calculations of the ions against each other | The absolute uncertainties of Q5 | 5 |
+| V21 | test | One route for an aligned ion | The model built with `alignment=0.5` against half the sum of its `alignment_components`: the instantaneous rate, the cycle-averaged rate, the channel rates and the energy drain, at 270, 800 and 1030 nm and at fields from 0.3 to 2 $F_b$. The mixing routine alone on two synthetic orientations with a common static rate as $F^4$ and rates with the frequency as $F^2$ and $F^4$ | 10⁻¹², rounding: the model is the mixture by construction. The synthetic case must give 7/8 and not 6/7 (section 4.4). A test in a static field cannot tell the two orders apart and does not count | 3 |
+| V22 | test | $W$ and $L$ by orientation | A direct sum over the channels of each bracket of (7), with their energies: $W$, $L$ and $L/W$ at $P_0=1$, 0 and 0.539 and at zero field, instantaneous and cycle-averaged; `energy_per_event` of the mixture against $L/W$ formed after the mixing | 10⁻¹² for the instantaneous values; 3×10⁻⁵, the accuracy of the class's quadrature over a cycle, for the cycle-averaged ones. At zero field $W$ and $L$ are zero and the energy per event is that of the lowest channel | 3 |
+| V23 | test | `hole_motion` | With no loss, (9) at every delay. With loss, an integration of the six states of the hole. The average over the ions made against (11) for two bursts half a period apart, with $f_2$ from 0.01 to 0.6 | 10⁻⁸ for the first two, the accuracy of the integration. The third reproduces the errors of section 4.4 within a tenth of each and fixes `history_limit` (Q17) | 3 |
+| V24 | test | The two coverages | A synthetic ion with a cross-section on an interval and two completions, both of which satisfy $S(0)=N$ and $S(-2)=\alpha(0)$: the cross-sections agree on the interval; the real parts differ by the analytic sum; `complex_polarizability` is NaN where no completion is recorded and finite where one is; the stated uncertainty of the real part covers the difference between the two; `absorption_cross_section` is the same in all three cases | 10⁻¹⁰ for the identities; the coverage is exact | 7 |
 
-Nothing proposed is fitted to a measurement of an ion. Phase 6 has V11 as its check.
+Nothing proposed is fitted to a measurement of an ion. The static factor of Ar⁺ was
+fitted by its authors to their own calculation, which V6 reproduces and V18 tests.
+Phase 6 has V11 as its check.
 The observations V3, V10 and V14, and the static rates of V18, wait for data that do
 not exist yet; the phases they are attached to can be merged without them, with the
 status and `reasons` saying what has not been tested.
@@ -1272,8 +1591,12 @@ status and `reasons` saying what has not been tested.
 ### 9. Documentation
 
 - A manual page, *Ions of the rare gases*: the stages and their terms; the grades and
-  the status each maps to; the scaling; the aligned ion, the motion of its hole and the
-  channel table; the band of the polarizability; what is refused and why.
+  the status each maps to; the scaling; the comparison of the two static corrections
+  of Ar⁺ with the tabulated rates; the aligned ion, the motion of its hole and the
+  channel table; the rate and the energy drain by orientation, the order of mixing
+  and normalising, and the three ranges; the equation for the ions that remain and
+  the limit of the average over the ions made; the band of the polarizability; the
+  two coverages in the harmonic band; what is refused and why.
 - {doc}`../ionisation_rates` and the theory chapter: the paragraph "The second
   electron" is replaced by a section on the stages, with the comparison of V9.
 - {doc}`../ionisation`: the parameters of the ions, including the higher stages.
@@ -1291,23 +1614,39 @@ status and `reasons` saying what has not been tested.
 - **Nothing existing changes value.** The neutral's rate, parameters and optics are
   untouched; V8 holds the first stage bit for bit.
 - **The public surface grows**: `optmat.gas.ions`; `m` on `Channel`; `charge` on
-  `from_parameters`; `alignment` on `ionisation_rate_model`; ion species accepted where
-  only gases were. The snapshot of signatures records each.
+  `from_parameters`; `alignment` on `ionisation_rate_model`; `alignment_components`
+  and `alignment_range`; `cycle_averaged` on `energy_loss_rate`;
+  `absorption_intervals` and `completion` on a model of the harmonic band; ion
+  species accepted where only gases were. The snapshot of signatures records each.
 - **New materials**: the multiply charged ions of neon and argon (Q1 for their names).
 - **Vocabulary**: a quantity for a term's share of a rate channel if `level_energy`
   and the existing parameter kinds do not cover it.
-- **Datasets change use, and new ones are extracted.** Tong and Lin's $\alpha$ of the
-  ions, marked `check`, become inputs. The ions' rows of Tarazkar et al.'s table, the
+- **Datasets change use, and new ones are extracted.** Tong and Lin's $\alpha$ of Ne⁺,
+  marked `check`, becomes an input, and that of Ar⁺ stays a `check` with the
+  contradiction of section 4.3 in its record. Zhang et al.'s coefficients for Ar⁺
+  become an input. The coefficients computed in the two potentials are new datasets
+  of optmat's own calculation, with their script. The ions' rows of Tarazkar et al.'s table, the
   static polarizabilities of the higher ions in `wang_2021` and the first even levels
   of Ne⁺ and Ar⁺ become datasets. The measured polarizability of Ar⁺, marked
   `reproduced`, enters an uncertainty. Each is a register entry.
 - **Cost.** The rates are those of the first stage, a few times over. The exact He⁺
   polarizability is a sum and a quadrature, tabulated once.
-- **For solprop.** A code that asks for one stage gets today's model. Four things
+- **For solprop.** A code that asks for one stage gets today's model. Seven things
   differ from what the request describes:
+  - the rate of Ar⁺ is not calibrated by Tong and Lin's constant, as the request
+    supposes: that constant is contradicted by the one-electron rates in hand, and
+    the static part is a fit with no independent test (section 4.3);
+  - for the second stage the model returns the rate and the energy drain of each
+    orientation of the hole, mixed separately by (10); the as-made and averaged
+    values are two points of a range and not its ends, and the average over the
+    ions made holds while the share ionised again is below 0.1 (section 4.4);
+  - in the harmonic band a cross-section gives absorption only. The complex
+    polarizability of Ne⁺ is refused there, and that of Ar⁺ waits for a completion
+    (section 4.9);
   - the probability that the hole lies along the field is a function of the time since
     the ion was made, not a constant; a consumer with a short pulse carries one
-    complex number beside each population (section 4.4);
+    complex number beside each population, or the five real numbers of (11) in
+    place of the ion's population (section 4.4);
   - the request's model for Ne⁺ and Ar⁺ is one resonance through a static and an
     ultraviolet value. No ultraviolet value exists for Ne⁺, and the argon values at
     270 nm are one component of the tensor, so the band of section 4.7 is supplied in
@@ -1346,6 +1685,19 @@ status and `reasons` saying what has not been tested.
   by 6.5 % at 270 nm for Ar⁺ if the centre of the band is right; the band costs nothing.
 - **A field for the grades.** Rejected: `status`, `reasons` and the uncertainty already
   say it, and two vocabularies of quality would have to be kept consistent.
+- **Tong and Lin's constant as the static correction of Ar⁺.** Rejected as the
+  default: it is 0.51 to 0.65 of the tabulated one-electron rates below the barrier
+  (section 4.3). Kept by name for comparison.
+- **The channel weights of (7) at a given $P_0$ handed to today's class as one list.**
+  Rejected: the class normalises the sum over its channels, and the result is not the
+  mixture of the two orientations at a finite frequency (section 4.4).
+- **Only the two rates of the orientations, with one energy per event.** Rejected:
+  the two orientations leave different terms, and the drain of a mixture is not
+  fixed by its rate.
+- **The complex polarizability wherever a cross-section exists, with the real part
+  from the measured interval alone.** Rejected: the real part depends on strength
+  outside the interval, and a coherent sum would use a phase nothing constrains
+  (section 4.9).
 
 ### 12. Phases
 
@@ -1364,10 +1716,13 @@ named.
    10's registry form exists (phase 7); the static cubic response. V1, V2, V4, V5 for
    He⁺, V12, V15, V17; V3 when its calculations exist. Independent of phase 1.
 3. **Ne⁺ and Ar⁺ rates.** Term channels, the sublevel on a channel and the alignment
-   with `hole_alignment`; the constants of Tong and Lin as inputs; the structure
-   coefficient computed in the curated potentials. V6, V7, V8, V15, V18, V19; V10 and
-   V14 when their data exist. Settles Q2, Q3, Q4 and Q14, on the estimate if V10 has
-   no data, and says so. Needs phase 1's term energies for two ions.
+   with `hole_alignment` and `hole_motion`; the structure coefficient computed in the
+   curated potentials, first; then the static correction of each ion, chosen by V6
+   for Ar⁺; the two orientations with their rates and drains, and the model as their
+   mixture; `cycle_averaged` on `energy_loss_rate`. V6, V7, V8, V15, V18, V19, V21,
+   V22, V23; V10 and V14 when their data exist. Settles Q2, Q3, Q4, Q14, Q16 and Q17,
+   on the estimate if V10 has no data, and says so. Needs phase 1's term energies for
+   two ions.
 4. **The higher stages and the ladder.** The untested models; the comparison with
    measured yields, V9; the cost of dropping the memory of terms, V16. Settles Q11 and
    Q13, and the rates' part of Q5. Needs phases 1 and 3.
@@ -1379,9 +1734,11 @@ named.
 6. **The argon ions without a static value.** The values at 270 nm curated as
    comparisons, with Ar³⁺ recorded as contradicted; the single-value models of Ar⁵⁺
    and Ar⁶⁺; Ar⁴⁺ as Q12 decides. V11. Settles Q12.
-7. **The harmonic band.** He⁺ exactly, as a registry model; Ar⁺ from the deposited
-   cross-sections and Ne⁺ from the measured ones, each with its excluded intervals;
-   the higher ions when a calculation is curated. V13. Settles Q8. Requires OEP 10's
+7. **The harmonic band.** He⁺ exactly, as a registry model with both coverages; the
+   absorption of Ar⁺ from the deposited cross-sections and of Ne⁺ from the measured
+   ones, each with its excluded intervals and with no complex coverage; the
+   completion of Ar⁺ and, if it passes V13, its complex coverage; the higher ions
+   when a calculation is curated. V13, V24. Settles Q8 and Q18. Requires OEP 10's
    registry form, which is itself a draft, and the papers of section 5.3.
 
 Phases 2 and 3 serve the first use, a driver that reaches the second stage. Q7 is
@@ -1404,7 +1761,8 @@ Each question is settled in the phase section 12 names for it.
 - **Q3. The default alignment.** *Recommended:* `"averaged"`, $P_0=(2+3a)/9$, which is
   right for ions made over a time longer than the spin-orbit period and is the value
   least sensitive to the estimate of section 4.4; `alignment_range` gives the extremes
-  of the motion. A code that follows pulses shorter than the period supplies $P_0(t)$.
+  of the free motion and the bound for any state of the hole. A code that follows
+  pulses shorter than the period supplies $P_0(t)$, or integrates (11).
 - **Q4. The many-electron factor of an ion.** For neutral neon and argon
   $N_\mathrm{eff}$ is half the number of electrons along the field; for helium, krypton
   and xenon it is not half. *Recommended:* $\eta=1/2$ on the whole of (7), so that
@@ -1415,10 +1773,13 @@ Each question is settled in the phase section 12 names for it.
   - *Rates.* He⁺: a factor 1.4 for $\gamma_\mathrm K\le2$, from the hydrogen comparison,
     with the factor 2.7 found above $\gamma_\mathrm K=2$ stated in `reasons`. Ar⁺: 2.5,
     beside 1.5 for neutral neon and argon, for the alignment as declared; the range
-    over the motion of the hole is separate. Ne⁺: 3, until its coefficient is computed.
+    over the motion of the hole is separate. Its static part contributes 1.4, the
+    largest departure of the fitted factor from the table. Ne⁺: 3, of which a factor
+    2 is the shortfall Tong and Lin's constant shows for Ar⁺ below the barrier.
     The later stages: 5, from $\eta$ (2), $S$ with $\alpha=9$ outside its fitted range
-    (1.5) and the coefficient (2), which is 2.9 in quadrature, widened for the memory
-    of terms until V16 gives its size.
+    (2, the shortfall found for Ar⁺) and the coefficient (2.2, what Hartree's formula
+    misses for Ne⁺), which is 3.5 in quadrature, widened for the memory of terms until
+    V16 gives its size.
   - *Polarizabilities.* The half-width of the band, combined with the spread of the
     static values in the record, not less than 2 %; 5 % for Ar⁺. Ar⁵⁺ and Ar⁶⁺: 20 %.
   - *Cubic responses, absolute, in atomic units.* Ar⁺ ±100; Ar²⁺ ±15; Ar³⁺ ±20; Ar⁴⁺ to
@@ -1466,6 +1827,30 @@ Each question is settled in the phase section 12 names for it.
   argon's limit expressed in the scaled variable, for every charge above one. The
   neutrals keep 350 nm, which is the same number for argon and a stricter one for
   helium and neon.
+- **Q16. The static correction of Ar⁺.** Tong and Lin's $\alpha=8$ fails V6 with every
+  coefficient this proposal can justify, and Zhang et al.'s factor passes it only as
+  the fit it is (section 4.3). *Recommended:* Zhang et al.'s factor with the
+  coefficient computed in the potential, `provisional`, until the static calculation
+  of V18 tests it; Tong and Lin's constant kept by name. Two things are open. Whether
+  Tong and Lin's own rates of Ar⁺ agree with Zhang et al.'s, which their Fig. 2 would
+  show. And whether the coefficient is the one of the far asymptote, as computed
+  here, or one fitted nearer the barrier, as Tong et al.'s printed values for the
+  neutrals appear to be: the two differ by 15 to 40 % in the rate for neutral argon
+  and neon. Settled in phase 3.
+- **Q17. The limit of the average over the ions made, and who integrates (11).**
+  *Recommended:* `history_limit` of 0.1 in the share ionised again, from the two
+  cases of section 4.4, reviewed when V23 has run more of them; `hole_motion` in
+  optmat, so that a consumer does not derive the five-number form itself, with the
+  integration left to the consumer. The alternative is to document (11) and ship
+  nothing. Settled in phase 3.
+- **Q18. The completion of Ar⁺, and whether to offer a real part at all.** A
+  completion with pseudo-lines between 13.5 and 27.6 eV may leave an uncertainty of
+  the real part as large as the real part near the threshold. *Recommended:* make
+  it, record it, and publish the complex coverage only on the intervals where the
+  spread over the admissible completions is below a stated fraction of the
+  free-electron term, proposed as a quarter; elsewhere absorption only. For Ne⁺
+  nothing is offered until a continuum above 71 eV and the lines are curated.
+  Settled in phase 7.
 
 ### 14. References
 
@@ -1646,3 +2031,72 @@ None yet.
     it belonged to.
   - **R23.** Library flags met during the checks. *Noted;* section 5.2 states the
     library's mark on each table read.
+- 2026-12-19: Independent AI review by GPT-6 (Codex), made with solprop's proposal
+  and the companion proposals beside it and posted as five comments on pull request
+  [#60](https://github.com/LupoLab/optmat/pull/60). The header records it: review
+  status `In review`, reviewer `GPT-6 (AI)`. The human review is outstanding.
+- 2026-12-19: Revised in Draft against that review. Each numerical claim of the
+  review was recomputed before it was acted on, with optmat's own rate functions and
+  curated data where they apply. The findings, under the reviewer's numbers, and the
+  responses:
+  - **1 (high).** V6 already fails: with Hartree's coefficient and Tong and Lin's
+    $\alpha=8$ the one-electron static rate of Ar⁺ is 0.581 and 0.508 of Zhang et
+    al.'s tabulated rates at the two fields below the barrier, outside the factor
+    1.5; the residuals of Zhang et al.'s fit cannot establish the accuracy of Tong
+    and Lin's factor. *Accepted.* Both ratios were reproduced to the digits given.
+    The earlier origin of the tolerance, 0.81 from the coefficient the fit implies
+    and 10 % of scatter, was wrong on both counts: it was not a comparison with Tong
+    and Lin's factor, and the fit is 1.52 of the table at its lowest field. The
+    coefficient was then computed in the curated potentials for this revision (1.82
+    for Ar⁺, 1.29 for Ne⁺; the script gives hydrogen's 2p exactly), which lifts the
+    ratios to 0.65 and 0.57 and does not remove the failure. Section 4.3 now holds
+    the comparison for both static corrections and three coefficients. Ar⁺ takes
+    Zhang et al.'s fitted factor, graded as fitted and untested; Tong and Lin's
+    constant for Ar⁺ stays a check, recorded as contradicted. V6 is defined on the
+    rate of one $m=0$ electron with no occupancy or alignment, gates the default, and
+    states what follows a failure. The uncertainty factors of Ne⁺ and of the later
+    stages now carry the factor of two (Q5), and Q16 records what is still open: why
+    the two sources disagree, and which definition of the coefficient is meant.
+  - **2 (high).** Mixing the channel weights before the finite-frequency
+    normalisation does not give the mixture of the two orientations' rates (7/8
+    against 6/7 in the reviewer's example), so the two interface routes could differ.
+    *Accepted.* The example was checked, and the class's instantaneous rate was read:
+    it normalises the sum over channels. Section 4.4 fixes the order: each
+    orientation is normalised, then the two are mixed, because they are different
+    initial states. Section 6 makes a model at a given alignment the mixture of two
+    component models, so there is one route, and V21 tests it at finite frequency and
+    on the reviewer's example.
+  - **3 (high).** The two rates of the orientations do not determine the energy
+    drain. *Accepted.* Equation (10) mixes $W$ and $L$ separately and forms $L/W$
+    last; by the estimate, the averaged ion at 0.100 a.u. loses 0.22 eV above the
+    ground term an event where mixing the two energies would give 0.72 eV.
+    `alignment_components` returns the rate, the drain and the channel rates of each
+    orientation, instantaneous or cycle-averaged, with both meanings defined
+    (sections 4.6 and 6); `energy_loss_rate` gains a cycle-averaged form for every
+    stage. V22 checks the endpoints, an intermediate value and zero field against a
+    direct channel sum.
+  - **4 (medium).** The average over the ions made ignores that the next stage acts
+    on the survivors, and the as-made and averaged values miss the other extreme,
+    1.43 at 0.100 a.u. *Accepted.* Section 4.4 adds equation (11), the density
+    matrix of the hole with loss, which is exact within the model and costs five
+    real numbers a point, and compares the two for bursts half a period apart: the
+    average over the ions made is 1.4 % high in the doubly ionised share when 4 % of
+    the ions have been ionised again and 23 % high at 43 %. The limit proposed is a
+    share of 0.1 (Q17). `alignment_range` now returns the range of the free motion
+    and the bound for any state of the hole under separate names, and the text says
+    that comparing the as-made and averaged values is a sensitivity study. V23
+    tests it.
+  - **5 (high).** A cross-section over an interval fixes the absorption there and
+    not the real part, so a support mask for the measured interval would let a
+    coherent sum use an unconstrained phase. *Accepted.* Section 4.9 separates
+    absorption coverage from complex coverage and defines the completion the second
+    needs; the reviewer's formula gives 0.45 a.u. for a unit of strength moved from
+    30 to 100 eV in Ne⁺ at 55 eV, beside 0.24 a.u. for a free electron. Section 6
+    adds `absorption_intervals` and `completion`, and `complex_polarizability` is
+    NaN where only the absorption is covered. Ne⁺ has no complex coverage in the
+    harmonic band; Ar⁺ has it only if a completion is made and passes the sum rules
+    (Q18). V24 holds the measured interval fixed and varies the completion.
+  - Not done: no static rate of Ar⁺ or Ne⁺ was calculated, so nothing yet tests the
+    static part of either independently. The numbers of sections 4.3 and 4.4 added
+    in this revision are single calculations made for it, to be repeated as
+    reviewed code in phase 3.
