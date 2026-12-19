@@ -2671,6 +2671,18 @@ class IonisationRateModel(Identified):
         out = np.zeros((len(self.channels), strength.size))
 
         def channels(fields: np.ndarray) -> tuple[np.ndarray, ...]:
+            """Return the logarithms of the channels' rates, one array a channel.
+
+            Parameters
+            ----------
+            fields : numpy.ndarray
+                Positive field strengths, in atomic units.
+
+            Returns
+            -------
+            tuple of numpy.ndarray
+                The natural logarithm of each channel's rate, in atomic units.
+            """
             return tuple(self._log_channel_rates_au(fields))
 
         with np.errstate(under="ignore", divide="ignore"):

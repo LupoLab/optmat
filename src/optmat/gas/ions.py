@@ -2025,6 +2025,22 @@ def _computed_coefficient(
     )
 
 
+def _factorial(x: Fraction) -> int:
+    """Return the factorial of a non-negative integer held as a fraction.
+
+    Parameters
+    ----------
+    x : fractions.Fraction
+        An integer.
+
+    Returns
+    -------
+    int
+        ``x!``.
+    """
+    return math.factorial(int(x))
+
+
 def _clebsch_gordan(
     j1: Fraction, m1: Fraction, j2: Fraction, m2: Fraction, j: Fraction, m: Fraction
 ) -> float:
@@ -2051,34 +2067,19 @@ def _clebsch_gordan(
     ):
         return 0.0
 
-    def factorial(x: Fraction) -> int:
-        """Return the factorial of a non-negative integer held as a fraction.
-
-        Parameters
-        ----------
-        x : fractions.Fraction
-            An integer.
-
-        Returns
-        -------
-        int
-            ``x!``.
-        """
-        return math.factorial(int(x))
-
     front = Fraction(
         (2 * j + 1)
-        * factorial(j1 + j2 - j)
-        * factorial(j1 - j2 + j)
-        * factorial(-j1 + j2 + j),
-        factorial(j1 + j2 + j + 1),
+        * _factorial(j1 + j2 - j)
+        * _factorial(j1 - j2 + j)
+        * _factorial(-j1 + j2 + j),
+        _factorial(j1 + j2 + j + 1),
     ) * (
-        factorial(j1 + m1)
-        * factorial(j1 - m1)
-        * factorial(j2 + m2)
-        * factorial(j2 - m2)
-        * factorial(j + m)
-        * factorial(j - m)
+        _factorial(j1 + m1)
+        * _factorial(j1 - m1)
+        * _factorial(j2 + m2)
+        * _factorial(j2 - m2)
+        * _factorial(j + m)
+        * _factorial(j - m)
     )
     total = Fraction(0)
     for k in range(int(j1 + j2 - j) + 1):
@@ -2091,7 +2092,7 @@ def _clebsch_gordan(
         )
         if min(terms) < 0:
             continue
-        denominator = math.factorial(k) * math.prod(factorial(t) for t in terms)
+        denominator = math.factorial(k) * math.prod(_factorial(t) for t in terms)
         total += Fraction((-1) ** k, denominator)
     return float(math.copysign(math.sqrt(front * total**2), total))
 
