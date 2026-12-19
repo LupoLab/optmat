@@ -4,11 +4,12 @@
 
 """Every dispersion model of a gas, and the recommended one.
 
-Models come from four places: the fits (``models.fitted``), their compact forms
+Models come from five places: the fits (``models.fitted``), their compact forms
 (``models.compact``, OEP 2), the published formulas of the source records
-(``models.formulas``) and the refractiveindex.info comparison entries (``comparison``).
-The recommended model of each gas is chosen, with its reason, in
-``data/gas/defaults.toml``.
+(``models.formulas``), the refractiveindex.info comparison entries (``comparison``) and
+the ions' models (``optmat.gas.ions``, OEP 11). The recommended model of each gas is
+chosen, with its reason, in ``data/gas/defaults.toml``; an ion's, in
+``optmat.gas.ions``.
 """
 
 import functools
@@ -23,12 +24,14 @@ from optmat.conditions import ONE_ATM_0C, State
 from optmat.exceptions import OptmatError
 from optmat.gas.comparison import database_models
 from optmat.gas.gases import Gas, as_gas
+from optmat.gas.ions import ion_default, ion_models
 from optmat.gas.models._defaults import DEFAULTS_FILE
 from optmat.gas.models._defaults import defaults as _defaults
 from optmat.gas.models.base import Model
 from optmat.gas.models.compact import compact_models
 from optmat.gas.models.fitted import fitted_model, fitted_models
 from optmat.gas.models.formulas import published_model, published_models
+from optmat.materials import materials
 
 __all__ = [
     "DEFAULTS_FILE",
@@ -44,6 +47,7 @@ _LOOKUPS: Final[dict[str, Callable[[str], Model]]] = {
     "fit": fitted_model,
     "compact": lambda name: compact_models()[name],
     "refractiveindex.info": lambda name: database_models()[name],
+    "exact": lambda name: ion_models()[name],
 }
 """How a name of each prefix is found; any other name is a published formula's
 (``<source>/<formula>``). A fit reads only its own record."""
@@ -56,14 +60,34 @@ def _all_models() -> dict[str, Model]:
     Returns
     -------
     dict of str to Model
-        Fitted, compact, published and comparison models.
+        Fitted, compact, published and comparison models, and the ions'.
     """
     return {
         **fitted_models(),
         **compact_models(),
         **published_models(),
         **database_models(),
+        **ion_models(),
     }
+
+
+def _is_ion(species: Gas | str) -> bool:
+    """Return whether a species is a material of kind ``ion``.
+
+    Parameters
+    ----------
+    species : Gas or str
+        The species.
+
+    Returns
+    -------
+    bool
+        True for ``He+`` and the other ions of the material registry.
+    """
+    if isinstance(species, Gas):
+        return False
+    known = materials()
+    return str(species) in known and known[str(species)].kind == "ion"
 
 
 def models(gas: Gas | str) -> dict[str, Model]:
@@ -72,20 +96,25 @@ def models(gas: Gas | str) -> dict[str, Model]:
     Parameters
     ----------
     gas : Gas or str
-        The species.
+        The species: a gas, or an ion (``He+``).
 
     Returns
     -------
     dict of str to Model
         The fitted models (``fit/<gas>``), the compact models of the molecules
         (``compact/<gas>``), the published formulas (``<source>/<formula>``) and the
-        refractiveindex.info entries.
+        refractiveindex.info entries; for an ion, its models (``exact/He+``), none
+        for an ion optmat has no model of yet.
 
     Examples
     --------
     >>> "fit/Ar" in models("Ar")
     True
+    >>> list(models("He+"))
+    ['exact/He+']
     """
+    if _is_ion(gas):
+        return {name: m for name, m in ion_models().items() if m.gas == str(gas)}
     wanted = as_gas(gas)
     return {name: m for name, m in _all_models().items() if m.gas is wanted}
 
@@ -96,8 +125,8 @@ def model(name: str) -> Model:
     Parameters
     ----------
     name : str
-        ``fit/<gas>``, ``compact/<gas>``, ``<source>/<formula>`` or
-        ``refractiveindex.info/<gas>/<entry>``.
+        ``fit/<gas>``, ``compact/<gas>``, ``<source>/<formula>``,
+        ``refractiveindex.info/<gas>/<entry>`` or an ion's ``exact/<ion>``.
 
     Returns
     -------
@@ -125,23 +154,30 @@ def default_model(gas: Gas | str) -> Model:
     Parameters
     ----------
     gas : Gas or str
-        The species.
+        The species: a gas, or an ion.
 
     Returns
     -------
     Model
-        The model ``data/gas/defaults.toml`` names for it.
+        The model ``data/gas/defaults.toml`` names for a gas; an ion's, which
+        :mod:`optmat.gas.ions` names (``exact/He+``).
 
     Raises
     ------
     OptmatError
         If no model is recommended for the gas (TC-733).
+    UnavailableModelError
+        If the species is an ion optmat has no polarizability of yet.
 
     Examples
     --------
     >>> default_model("He").name
     'fit/He'
+    >>> default_model("He+").name
+    'exact/He+'
     """
+    if _is_ion(gas):
+        return model(ion_default(str(gas)))
     choice = _defaults().get(as_gas(gas))
     if choice is None:
         msg = f"no dispersion model is recommended for {as_gas(gas).value} yet"
