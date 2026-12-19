@@ -2048,6 +2048,18 @@ def _clebsch_gordan(
         return 0.0
 
     def factorial(x: Fraction) -> int:
+        """Return the factorial of a non-negative integer held as a fraction.
+
+        Parameters
+        ----------
+        x : fractions.Fraction
+            An integer.
+
+        Returns
+        -------
+        int
+            ``x!``.
+        """
         return math.factorial(int(x))
 
     front = Fraction(
