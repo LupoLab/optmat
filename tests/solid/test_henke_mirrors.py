@@ -13,6 +13,7 @@ the agreement asserted is the one measured (2026-12-19), region by region.
 """
 
 import math
+from typing import cast
 
 import numpy as np
 import pytest
@@ -93,7 +94,8 @@ def _recomputed(dataset: Dataset) -> np.ndarray:
     theta = dataset.column_values("angle") * 1e-3
     # Atoms per m^3 from the printed density (g/cm^3) and atomic weight (g/mol).
     parameters = dataset.parameters
-    atoms = parameters["mass_density_g_cm3"] * 1e6 / parameters["atomic_weight"] * N_A
+    density = cast("float", parameters["mass_density_g_cm3"])
+    atoms = density * 1e6 / cast("float", parameters["atomic_weight"]) * N_A
     wavelength = 2 * math.pi * HBAR * C / (energy * E_CHARGE)
     # delta, beta = r_e lambda^2 N (f1, f2) / (2 pi): Eq. (3), p. 184 (record notes).
     factor = CLASSICAL_ELECTRON_RADIUS * wavelength**2 * atoms / (2 * math.pi)

@@ -615,7 +615,7 @@ def index_uncertainty(model: Model, wavelength: ArrayLike | float) -> IndexUncer
     Returns
     -------
     IndexUncertainty
-        u(n), u(k) and the kind at each wavelength.
+        The uncertainties u(n), u(k) and the kind at each wavelength.
 
     Examples
     --------
@@ -952,12 +952,12 @@ def _psi(phi: np.ndarray, e2: np.ndarray) -> np.ndarray:
     phi : numpy.ndarray
         The layer's phase thickness.
     e2 : numpy.ndarray
-        e^{2i phi}.
+        The factor e^{2i phi}.
 
     Returns
     -------
     numpy.ndarray
-        psi.
+        The function psi.
     """
     z = 2j * phi
     series = np.zeros_like(z)
@@ -985,7 +985,7 @@ def _scaled_sinc_slope(
     phi : numpy.ndarray
         The layer's phase thickness.
     s : numpy.ndarray
-        phi^2.
+        The square of the phase thickness, phi^2.
     a, b : numpy.ndarray
         (1 + e^{2i phi}) / 2 and psi.
 
@@ -1012,12 +1012,12 @@ def _kappa(squared: np.ndarray) -> np.ndarray:
     Parameters
     ----------
     squared : numpy.ndarray
-        kappa^2.
+        The square kappa^2.
 
     Returns
     -------
     numpy.ndarray
-        kappa.
+        The root kappa.
     """
     root = np.sqrt(squared.astype(complex))
     return np.where(np.imag(root) < 0, -root, root)
@@ -1053,14 +1053,14 @@ def _medium(
     n : numpy.ndarray
         The complex index.
     kappa0_squared : numpy.ndarray
-        cos^2 theta_0.
+        The square of cos theta_0.
     polarization : {"s", "p"}
         The polarisation: c is 1 for s and n^2 for p.
 
     Returns
     -------
     tuple of numpy.ndarray
-        kappa^2, c and dc/dN.
+        The square kappa^2, c and dc/dN.
     """
     squared = (n - 1) * (n + 1) + kappa0_squared
     if polarization == "p":
@@ -1104,7 +1104,7 @@ def _layer(
     own : tuple of int
         The positions of the layer's index and thickness among the parameters.
     k0 : numpy.ndarray
-        omega / c, 1/m.
+        The vacuum wavenumber omega / c, 1/m.
     medium : tuple of numpy.ndarray
         The layer's complex index, and its kappa^2, c and dc/dN.
 
@@ -1161,9 +1161,9 @@ def _solve(
     exit_index : numpy.ndarray or None
         The substrate's complex index, or None for vacuum.
     k0 : numpy.ndarray
-        omega / c, 1/m.
+        The vacuum wavenumber omega / c, 1/m.
     kappa0 : numpy.ndarray
-        cos theta_0 (the incidence medium is vacuum), > 0.
+        The cosine of theta_0 (the incidence medium is vacuum), > 0.
     polarization : {"s", "p"}
         The polarisation.
 
@@ -1285,7 +1285,7 @@ def _contribution(sensitivity: np.ndarray, uncertainty: np.ndarray) -> np.ndarra
     Returns
     -------
     numpy.ndarray
-        sensitivity times uncertainty.
+        The sensitivity times the uncertainty.
     """
     return np.where(sensitivity == 0, 0.0, sensitivity * uncertainty)
 
@@ -1551,7 +1551,8 @@ class Stack(Identified):
         ).reshape((len(self.layers), size))
         thickness = np.array([layer.thickness for layer in self.layers], dtype=float)
         exit_index = indices[exit_model.identity.digest] if exit_model else None
-        solution = _solve(index, thickness, exit_index, k0, kappa0, polarization)
+        wave: Polarization = "p" if polarization == "p" else "s"
+        solution = _solve(index, thickness, exit_index, k0, kappa0, wave)
         theta = np.broadcast_to(theta, shape).reshape(size)
         result = self._result(solution, (wl, theta, kappa0, k0), polarization, outside)
         return _reshaped(result, shape)
@@ -1624,7 +1625,7 @@ class Stack(Identified):
         r : numpy.ndarray
             The reflection amplitude.
         vacuum_phase : numpy.ndarray
-            k0 cos theta_0, the vacuum path's phase per unit thickness, 1/m.
+            The vacuum path's phase per unit thickness, k0 cos theta_0, 1/m.
         real_exit : numpy.ndarray
             Re xi of the exit medium.
 

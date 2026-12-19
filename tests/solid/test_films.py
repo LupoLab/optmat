@@ -212,7 +212,7 @@ def test_power_is_conserved_where_every_index_is_real(polarization):
         m = int(rng.integers(1, 5))
         indices = rng.uniform(0.3, 3.0, m)
         depths = rng.uniform(0, 2e-6, m)
-        exit_index = rng.choice([None, float(rng.uniform(1.0, 3.0))])
+        exit_index = None if rng.integers(2) else float(rng.uniform(1.0, 3.0))
         theta = rng.uniform(0, 1.55)
         result = stack_of(indices, depths, exit_index).amplitudes(
             WAVELENGTH, theta, polarization=polarization
@@ -695,9 +695,9 @@ def test_the_exact_mirror_against_the_small_angle_equations():
     angles = np.array([5, 10, 15, 20, 30, 50, 80, 125, 200, 400]) * 1e-3
     for low, high, bound in ((72.0, 183.0, 0.05), (1500.0, 1600.0, 1e-3)):
         energy = np.geomspace(low, high, 40)[:, None]
-        index = model.refractive_index(photon(energy))
+        index = np.asarray(model.refractive_index(photon(energy)), dtype=complex)
         exact = mirror.unpolarized(photon(energy), grazing_angle=angles, warn=False)
-        small = _small_angle(1 - index.real, index.imag, angles)
+        small = _small_angle(1 - np.real(index), np.imag(index), angles)
         difference = np.abs(small / exact.reflectance - 1)
         # The difference of the two forms, measured (TC-1100): with the DESY table's
         # delta and beta, 4.3 % at 400 mrad and 72 eV (the OEP's 2 % is reproduced,
@@ -724,10 +724,11 @@ def test_the_alumina_table_against_aluminium_and_oxygen_factors():
     # files at Henke et al.'s 3.96 g/cm^3, between the Al L and O K edges. The table
     # prints n to three decimals, so 1 - n (0.002 to 0.03 here) is resolved to 0.001.
     energy = np.geomspace(100.0, 500.0, 60)
-    table = registry.model("table/Al2O3_amorphous").refractive_index(photon(energy))
+    alumina = registry.model("table/Al2O3_amorphous")
+    table = np.asarray(alumina.refractive_index(photon(energy)), dtype=complex)
     factors = _alumina_from_factors(energy)
-    delta = (1 - table.real) / (1 - factors.real)
-    k = table.imag / factors.imag
+    delta = (1 - np.real(table)) / (1 - np.real(factors))
+    k = np.imag(table) / np.imag(factors)
     # Measured: delta 0.71 to 1.18 (median 0.83), k 0.63 to 1.10 (median 0.83).
     assert delta.min() > 0.65 and delta.max() < 1.25
     assert k.min() > 0.6 and k.max() < 1.15
@@ -751,7 +752,7 @@ def test_the_foil_of_section_2():
     none = Layer("table/Al2O3_amorphous", 0.0)
     foil = Stack([none, Layer("Al", 200e-9), none])
     stack = foil.amplitudes(wavelength).transmittance
-    k = registry.model("table/Al").refractive_index(wavelength).imag
+    k = np.imag(registry.model("table/Al").refractive_index(wavelength))
     law = np.exp(-4 * math.pi * k * 200e-9 / wavelength)
     ratio = law / stack
     assert [round(float(ratio[0]), 1), *np.round(ratio[1:], 2)] == [1.6, 1.09, 1.01]
@@ -852,24 +853,35 @@ def test_unpolarized_is_the_mean_of_s_and_p():
 
 
 def test_the_oxide_helpers_convert_a_nominal_thickness():
-    kwargs = {"oxide_density": 2.0e28, "metal_density": 6.0e28}
-    after = films.metal_after_oxidation(200e-9, [5e-9, 5e-9], **kwargs)
-    assert after == pytest.approx(200e-9 - 10e-9 * 2 * 2.0 / 6.0, rel=1e-15)
-    assert films.metal_before_oxidation(after, [5e-9, 5e-9], **kwargs) == pytest.approx(
-        200e-9, rel=1e-15
+    after = films.metal_after_oxidation(
+        200e-9, [5e-9, 5e-9], oxide_density=2.0e28, metal_density=6.0e28
     )
+    assert after == pytest.approx(200e-9 - 10e-9 * 2 * 2.0 / 6.0, rel=1e-15)
+    assert films.metal_before_oxidation(
+        after, [5e-9, 5e-9], oxide_density=2.0e28, metal_density=6.0e28
+    ) == pytest.approx(200e-9, rel=1e-15)
     with pytest.raises(ArgumentError, match="no curated surface layer"):
-        films.metal_after_oxidation(1e-7, [1e-9], material="Au", **kwargs)
+        films.metal_after_oxidation(
+            1e-7, [1e-9], material="Au", oxide_density=2.0e28, metal_density=6.0e28
+        )
     with pytest.raises(ArgumentError, match="finite and >= 0"):
-        films.metal_after_oxidation(1e-7, [-1e-9], **kwargs)
+        films.metal_after_oxidation(
+            1e-7, [-1e-9], oxide_density=2.0e28, metal_density=6.0e28
+        )
     with pytest.raises(ArgumentError, match="finite and >= 0"):
         films.metal_after_oxidation(1e-7, [1e-9], oxide_density=1e28, metal_density=0.0)
     with pytest.raises(ArgumentError, match="more than the metal"):
-        films.metal_after_oxidation(1e-9, [5e-9], **kwargs)
+        films.metal_after_oxidation(
+            1e-9, [5e-9], oxide_density=2.0e28, metal_density=6.0e28
+        )
     with pytest.raises(ArgumentError, match="more than the metal"):
-        films.metal_after_oxidation(math.inf, [5e-9], **kwargs)
+        films.metal_after_oxidation(
+            math.inf, [5e-9], oxide_density=2.0e28, metal_density=6.0e28
+        )
     with pytest.raises(ArgumentError, match="metal's thickness"):
-        films.metal_before_oxidation(-1.0, [5e-9], **kwargs)
+        films.metal_before_oxidation(
+            -1.0, [5e-9], oxide_density=2.0e28, metal_density=6.0e28
+        )
 
 
 def test_the_surface_layer_of_aluminium_is_documented():
