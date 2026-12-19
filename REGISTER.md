@@ -7842,7 +7842,8 @@ TC-276 to TC-293 (293.15 K assumed for "1 atm"; Maryland n2 are self coefficient
 - **Decision for review:** add a `reflectance` quantity (grazing angle and polarization
   as parameters, unit percent) if these 700 values are wanted; the extraction is then a
   short script over the two JSON tables.
-- **Status:** open (vocabulary).
+- **Status:** decided (2026-12-19): the quantity is added (TC-1097); the two tables are
+  not yet extracted.
 
 ## TC-386 dubietis_2019 (2026-09-26)
 
@@ -29678,3 +29679,247 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   identities were re-recorded (equations of state, their mixtures, transport and air
   models); no golden value changed.
 - **Status:** decided (2026-11-17).
+
+## TC-1097 The reflectance and transmittance quantities: TC-385 decided (2026-12-19)
+
+- **Where:** `optmat.vocabulary.QUANTITIES` (`reflectance`, `transmittance`),
+  `optmat.datasets` (`_SOLID_PARAMETERS["angle_from"]`, the unit of the `angle`
+  column), the manual's *Quantities* page.
+- **Decision (OEP 10, phase 3):** TC-385 asked for a `reflectance` quantity. It is
+  added, with a film `transmittance`, both in the family `absorption` and with unit `1`
+  (a fraction; a source's percentages are kept as printed, with scale 0.01). Each row's
+  angle is in the extra column `angle` (`rad`, `mrad` or `deg`, checked), and
+  `parameters.angle_from` says which angle it is: `grazing` (from the surface, as x-ray
+  mirror tables print it) or `normal` (the angle of incidence). Both require
+  `polarization` (`s`, `p`, `unpolarized`). A transmittance also requires the film's
+  `thickness_nm` and its `mounting` (`free-standing` or what it is mounted on). Layers,
+  substrate and the density a source assumed are described in `notes` or further
+  parameters. These are the quantities `optmat.solid.films` computes; they hold checks
+  of it, never fitted values.
+- **Doubt:** the family `absorption` is the nearest of the closed list; a family of
+  its own (surfaces and films) would separate them from the bulk absorption
+  quantities. Not changed: a family is a grouping, not a meaning.
+- **Consequence:** the first datasets are Henke et al.'s C, Al, Cu and Au mirrors
+  (TC-1099). The SiO2 and Al2O3 tables of TC-385 can now be extracted the same way;
+  they are not part of this phase.
+- **Status:** decided (2026-12-19).
+
+## TC-1098 table/Al2O3_amorphous: amorphous alumina from the DESY report, and what it lacks (2026-12-19)
+
+- **Where:** `src/optmat/data/solid/tables/Al2O3_amorphous.toml`; the datasets
+  `hagemann_1974/n_Al2O3` and `hagemann_1974/k_Al2O3` (Table 9, 6 to 1600 eV, 100
+  rows, an evaporated film); `optmat.solid.models.tabulated.load_table` (a table may
+  now declare its status).
+- **Claim:** a table model of amorphous alumina, one segment, 0.77 to 207 nm, from the
+  report's n and k joined as for the other tables. It is the index of the oxide layer
+  of an aluminium filter (TC-1102).
+- **What it lacks, stated with the model (status `untested`):** one source, which
+  states no uncertainty, so its index uncertainty is of kind `none` (TC-1101) and every
+  stack with an oxide has an unquantified input; no density is printed, so the table
+  cannot be scaled to an oxide of another density; it is a composite of the report's
+  own measurements and of other works it collected, as the report's other tables are;
+  and it is the index of an evaporated film, used for an oxide grown in air on a foil,
+  which is an assumption. Its n is printed to three decimals, so above about 300 eV,
+  where 1 - n is 0.006 or less, 1 - n is resolved to 0.001 only (at 1500 eV the table
+  gives n = 1.000). Franta et al.'s evaporated film (franta_2015b) reaches 10.8 eV only
+  and is not joined.
+- **Checked (the alumina table against the held Al and O factors, reported):** at
+  Henke et al.'s density for their Al2O3 mirror, 3.96 g/cm3 (Table III, p. 309; Al 26.982
+  and O 15.999 from Table I), from 100 to 500 eV (between the Al L and O K edges): the
+  table's 1 - n is 0.71 to 1.18 times the factors' (median 0.83), its k 0.63 to 1.10 times
+  (median 0.83). From 600 to 1500 eV k is 1.39 to 1.67 times the factors', and 1 - n is
+  not resolved. A density of the amorphous oxide below the crystal's would scale the
+  factors' index down in proportion; no density of the grown oxide is curated.
+  `tests/solid/test_films.py::test_the_alumina_table_against_aluminium_and_oxygen_factors`.
+- **Decision:** the model is not the registry default of `Al2O3_amorphous`: a layer
+  names it (`"table/Al2O3_amorphous"`), and the film data name it as aluminium's
+  surface layer.
+- **Status:** open (a second source and the oxide's density).
+
+## TC-1099 henke_1993: the C, Al, Cu and Au mirror reflectivities of Table III (2026-12-19)
+
+- **Where:** Table III, "Specular Reflectivity for Mirrors": Carbon (C), rho = 2.00
+  g/cm3, p. 307 (`tbl_48a4e661770c`); Aluminum (Al), 2.70 g/cm3, p. 308
+  (`tbl_55b480c5451e`); Copper (Cu), 8.96 g/cm3, p. 312 (`tbl_601d97a07a4b`); Gold
+  (Au), 19.30 g/cm3, p. 315 (`tbl_b3ac70806d22`); all JSON only, the headers and
+  densities read on the page images. P(%) = 100 I/I_0 for unpolarized light on an
+  ideally smooth semi-infinite mirror, calculated with Eqs. (54)-(57), p. 193
+  (explanation of tables, p. 212). Atomic weights from Table I: C 12.011 (p. 218), Al
+  26.982 (p. 225), Cu 63.546 (p. 241), Au 196.967 (p. 291). It rests on the
+  `reflectance` quantity that TC-385 decided.
+- **Transcribed:** four `reflectance` datasets, `henke_1993/reflectance_<C, Al, Cu,
+  Au>`, each 35 line energies x 10 grazing angles (5, 10, 15, 20, 30, 50, 80, 125,
+  200, 400 mrad) = 350 values, written by `tools/extract/henke_1993.py`: the printed
+  percentages (scale 0.01), the printed E(eV) as abscissa, the angle in the column
+  `angle` (mrad), row id `<line>/<angle>` (`"Al L2,3/5"`). Parameters: polarization
+  unpolarized, angle_from grazing, the printed density and atomic weight. `use =
+  "check"`; no uncertainty is printed; no form applies (a calculated ideal surface).
+  The new material `C` (carbon, form not stated) holds the carbon mirror. Carbon's 35
+  lines differ from the metals' (Mo Mzeta, Fe, Ge, Nb and Mo Lalpha; it stops at Ge
+  Kalpha, 9886.4 eV); the metals run to Xe Kalpha, 29 779.0 eV. Not extracted: Be, Ni,
+  Mo, Pt (pp. 306, 311, 313, 314; their scattering-factor files are not held) and the
+  SiO2 and Al2O3 tables (TC-385).
+- **Checked:** both of the curators' libraries read every value cell of the four
+  tables identically; the group library marks each table as one whose readings
+  disagree but lists no unresolved cell, and its one alternative reading (copper) differs
+  in four cells, all wrong on the page image (F Kalpha 200 mrad 9.92E-2, Ni Lalpha
+  200 mrad 2.26E-2, Al Kalpha 200 mrad 9.16E-3, Ge Kalpha 5 mrad 66.5, read there as
+  "§92E-2", "§ 2.26E-2", 6.16E-3, 60.5). Every cell was compared with the page images,
+  and every row falls with the angle (no cell breaks it). The aluminium table's 200
+  mrad column prints the left half of its leading digit faintly from O Kalpha down, and
+  three cells are misread "3" by both libraries; corrected in the script from the
+  image: Cl Kalpha 3.71E-5 to **9.71E-5** (one smooth right arc with a stroke at
+  mid-height, the 9s' shape, not the notched 3s of the same column), Cr Kalpha 3.31E-6
+  to **5.31E-6** (a detached top bar over a bowl, as the column's 5.85E-5 and 5.52E-9),
+  Y Kalpha 3.68E-8 to **8.68E-8** (the faint left sides of both bowls show, where the
+  column's 3s show only the end strokes; the least clear of the three). Each corrected
+  value is what Eqs. (54)-(57) give with the held factors to the printed digits
+  (9.710e-5, 5.306e-6, 8.685e-8), and each row's 200/400 mrad ratio becomes its
+  neighbours' 18.4 (it was 7.0, 11.5 and 7.8). Copper's 200 mrad column is faint the
+  same way (F to Zn Lalpha, Al Kalpha); its readings agree with the image and with
+  the equations. The aluminium table prints "0." at 400 mrad for Sn and Xe Kalpha (on
+  the page; the equations give 5.8e-10 and 3.0e-10 %): kept in the file as printed and
+  left out of the dataset (`excluded_rows`).
+- **Checked (the equations):** the four tables recomputed with Eqs. (54)-(57) from
+  the held `.nff` files (f1 interpolated linearly, f2 log-log in energy; n = rho N_A/A
+  atoms per volume; delta, beta = r_e lambda^2 n (f1, f2)/(2 pi)): median relative
+  difference 0.054 % (C), 0.084 % (Al), 0.10 % (Cu), 0.68 % (Au). From 1 keV, away from
+  the mirror's own edges, C, Al and Cu agree within half a unit of the last printed
+  digit plus 0.10, 0.27 and 0.41 % (largest relative difference 0.54 %, Al, Sn Kalpha,
+  200 mrad), against TC-385's 0.3 % with the printed factors; gold from 14 keV within
+  half a unit plus 0.37 %. From 200 eV to 1 keV: up to 0.55 % (C), 0.81 % (Al), 1.49 %
+  (Cu), at the large angles. Below 200 eV: up to 9.1 % (C, 72.4 eV, 400 mrad; 0.15 %
+  at 80 mrad and below), 1.6 % (Al), 2.6 % (Cu). Gold: 1.42 % at 5.4-14 keV and up to
+  27.9 % below (B Kalpha 400 mrad; Zr Lalpha 30 mrad 27.7 %). The largest differences
+  are at the lines next to the mirror's own edges: 59 % (carbon, C Kalpha 277.0 eV,
+  50 mrad), 85 % (copper, Cu Lalpha 929.7 eV, 30 mrad), 10.5 % (aluminium, Al L2,3,
+  400 mrad), 4.3 % (aluminium, Al Kalpha, 20 mrad). They are the revision of the
+  factors since 1993 (TC-88): Table I prints carbon's f1 at 277.0 eV as 1.08 (files
+  1.31), copper's f1, f2 at 929.7 eV as 0.13, 12.91 (files -11.6, 2.18), aluminium's f2
+  at 72.4 eV as 0.48 (0.27), gold's f1 at 2042.4 eV as 45.01 (49.10); recomputed with
+  the printed Table I factors, these rows agree to 1.5 % (C 277.0 eV), 0.4 % (Cu
+  929.7 eV, Al 1486.7 eV), 3.0 % (Al 72.4 eV), 0.3 % (Au 2042.4 eV) and 1.1 % (Au
+  183.3 eV), the rest being the 3-4 digits of the printed factors.
+  `tests/solid/test_henke_mirrors.py` asserts these bounds region by region.
+- **Doubt:** Y Kalpha 200 mrad (aluminium) rests on the faint left half of one glyph;
+  the image favours 8 over 3 and the equations give 8.685e-8, but the image alone is
+  not as clear as for the other two.
+- **Decision:** the four tables are checks of the stack optics, never fitted; they
+  test the files and the equations together, and away from the edges they reproduce
+  the print to its digits.
+- **Status:** corrected (2026-12-19).
+
+## TC-1100 optmat.solid.films: the stack optics and their verification (2026-12-19)
+
+- **Where:** `optmat.solid.films` (`Layer`, `Stack`, `Amplitudes`, `Powers`,
+  `Sensitivities`, `FilmUncertainty`), `tests/solid/test_films.py`.
+- **Claim:** the amplitudes, powers and first-order sensitivities of a plane stack of
+  isotropic films lit from vacuum, s and p, at any angle, computed in the admittance
+  form of OEP 10, section 4.5 (the Airy recursion is the definition), so that a
+  layer's critical angle is an ordinary point and a layer of any thickness is finite.
+  The sensitivities of ln T, R and the phase of t exp(-i k0 kappa0 D) to every
+  thickness and to the n and k of every model are exact derivatives of the same form
+  (forward mode through entire functions of kappa^2); the uncertainty follows section
+  4.7 and Q6 (TC-1101). Roughness is not modelled: no parameter, nothing applied.
+- **Checked:**
+  - one interface against Fresnel's equations with the angle of refraction, one film
+    against the Airy formula, both to rounding; R + T = 1 for 400 random lossless
+    stacks to 1e-13; reciprocity of T; a quarter-wave layer; r_p = 0 at Brewster's
+    angle and r_p = -r_s at normal incidence;
+  - 1000 random absorbing stacks of one to four layers at 0 to 89 degrees, both
+    polarisations, against a characteristic-matrix product written in the tests: at
+    most 2.0e-15 apart (the OEP's 2e-15);
+  - a layer whose amplitude exponent is 2514, where the matrix product overflows: r is
+    the single interface's and ln T its closed form, to rounding;
+  - a film of index 1/2 (moved by a few units in the last place, so that kappa^2 is 0
+    exactly in double), thickness lambda/4, at sin theta0 = 1/2: T = 0.6836963 (s) and
+    0.9718977 (p), equal to 1/[1 + (k0 d xi0 c/2)^2] to 1e-15, R + T = 1; with
+    sin^2 theta0 moved by +-1e-6, +-1e-10 and +-1e-14, against a 50-digit matrix product
+    (mpmath, development only), at most 3.3e-16 apart; a critical layer inside five
+    absorbing layers on an absorbing substrate against the 50-digit product of matrices
+    written with sin(phi)/phi: 2.4e-16 in r, 7.4e-16 relative in t;
+  - the thin-absorber limit at 0 and 60 degrees, both polarisations: ln T against the
+    exponential law and the phase against k0 Re(n - 1) d / cos theta0, within the
+    second-order bound and falling a hundredfold for a tenfold smaller n - 1;
+  - every sensitivity against central differences, with and without a substrate, and
+    at a layer's critical angle;
+  - grazing incidence, the form: the exact mirror against Henke et al.'s small-angle
+    Eqs. (54)-(57) with the same delta and beta. With table/Al2O3_amorphous, at most
+    4.3 % apart at 400 mrad from 72 to 183 eV (at 72 eV) and 3e-5 from 1.5 to 1.6 keV;
+    0.04 % at 5 mrad throughout. The OEP's "up to 2 %" is reproduced as 2.4 % (72 eV,
+    400 mrad) with the index of the held Al and O factors at 3.96 g/cm3; the table's
+    larger 1 - n at 72 eV doubles it. The print against the equations is TC-1099.
+- **Checked (the motivating number of section 2):** a free-standing 200 nm aluminium
+  foil from `table/Al` (no oxide, stated as zero): the exponential law over the stack's
+  transmittance is 1.638, 1.088 and 1.012 at 16, 20 and 30 eV, printed in the OEP as
+  1.6, 1.09 and 1.01.
+- **Checked (linear propagation, reported):** the foil of section 2 with 5 +- 3 nm of
+  oxide on each face, 200 +- 5 nm of metal and the aluminium table's spread, at 16, 20,
+  30 and 50 eV. Against direct evaluation at the ends of each range, the first-order
+  part of the change of ln T agrees with the linear term to 0.7 % for the index and to
+  5.3 % for the oxide's thickness (50 eV). The metal's thickness is not in the linear
+  regime over +- 5 nm: ln T oscillates with it at the fringe period lambda/2n (13 to
+  90 nm here), and at 30 and 50 eV the linear term is about twice the direct change
+  (over +- 0.5 nm it agrees to 2 %). The combined uncertainty is therefore a
+  first-order figure: where a thickness's uncertainty is a sizeable fraction of
+  lambda/4n and fringes are visible, it can be wrong by a factor of 2.
+- **Doubt:** the incidence medium is vacuum only (a stack in a gas, or lit from a
+  substrate, is not offered). The phase sensitivities are of the relative
+  transmission, whose vacuum reference moves with every thickness.
+- **Status:** verified (2026-12-19).
+
+## TC-1101 The kind of index uncertainty of each material used in films (2026-12-19)
+
+- **Where:** `src/optmat/data/solid/films.toml` (`[[index_uncertainty]]`),
+  `optmat.solid.films.index_uncertainty`.
+- **Claim:** per model and interval, one of three kinds (OEP 10, section 4.7):
+  `stated` (the source's own, a bound read as uniform, a permittivity's carried to n
+  and k through dN = d epsilon / 2N), `spread` (half the range of n and of k over the
+  model and the other curated sources named, where at least one of them reaches the
+  wavelength, labelled as a spread) or `none`. A wavelength or a model that no interval
+  covers has none. The error of an index is taken as fully correlated over one
+  interval.
+- **The kinds:**
+  - `table/Al`: spread, 0.79 to 10.16 nm against the DESY report's 1 - n and k
+    (resolved to 0.001 in n), 10.33 to 95.4 nm against its n and k. Measured: u(n)/n
+    0.1 to 0.7 %, u(k)/k 0.6 to 4 % from 16 to 50 eV, 9 to 15 % from 72 to 150 eV.
+  - `table/Au`: spread 3.55 to 24.9 nm (the report's Tables 5 and 6, its own two
+    analyses, which it says cannot be chosen between); stated 25 to 70 nm (Werner et
+    al.'s REELS permittivity, "better than 10 %": about 2 to 3 % in n, 3 to 4 % in k);
+    spread 70.5 to 124 nm against Werner et al. Measured u(k)/k 17 to 50 % from 50 to
+    200 eV.
+  - `table/Ag`: none 4.13 to 24.9 nm (one source), stated 25 to 70 nm, spread 70.5 to
+    124 nm.
+  - `table/Cu`: none 3.1 to 17.5 nm, spread 17.6 to 124 nm against Werner et al. (u(k)/k
+    2 to 29 % from 15 to 70 eV).
+  - `table/Al2O3_amorphous`: none (TC-1098).
+  - `fit/SiO2`, `fit/Si`: none. A fit's covariance is its parameters' uncertainty
+    (`FittedModel.index_sigma`), not the model's, and no spread is computed yet.
+- **Doubt:** a spread is a lower estimate where the sources share data (the DESY report
+  and the tables built partly from it); it is labelled, never presented as stated.
+- **Status:** open (spreads for silica and silicon, and a second alumina source).
+
+## TC-1102 Aluminium's oxide: no default, a stated layer, and its documented range (2026-12-19)
+
+- **Where:** `src/optmat/data/solid/films.toml` (`[surface_layers.Al]`),
+  `optmat.solid.films.Stack` (the check), `surface_layer`, `metal_after_oxidation`,
+  `metal_before_oxidation`.
+- **Decision (OEP 10, Q7):** a stack whose aluminium has a face exposed to vacuum (the
+  first layer; the last too if free-standing; a bare substrate) is refused unless an
+  oxide layer is stated there; zero thickness is a statement and is accepted. There is
+  no default thickness. The oxide's index is `table/Al2O3_amorphous` (TC-1098).
+- **The range, from sources in hand only:** Hunter's review gives "the natural oxide
+  thickness for Al (30-40 A)" and shows a measured 80 nm unbacked film against
+  calculations with no oxide and with 40 A on both surfaces (Appl. Opt. 21, 2103
+  (1982), Fig. 10); Harth et al. say the layers "can vary between 2nm to 8nm" and assume
+  5 nm (+-3 nm) on both faces of a 200 nm filter, citing a work not in hand (J. Opt. 20,
+  014007 (2017), section 4 and Table 2); Higuet et al. compare a measured 200 nm filter
+  with the calculation for 5 nm of alumina on each side (Phys. Rev. A 83, 053401
+  (2011), section II). Each read in the group library and quoted from its page.
+- **The consumed metal:** an oxide of thickness d replaces a metal thickness
+  d a N_ox / N_metal, a = 2 atoms per formula unit for Al2O3; the helpers convert a
+  nominal thickness before and after oxidation with the caller's densities (no density
+  of the grown oxide is curated).
+- **Not implemented:** an oxide uncertainty "from the documented range by name"
+  (section 4.7): the caller states the thickness's uncertainty.
+- **Status:** decided (2026-12-19).
