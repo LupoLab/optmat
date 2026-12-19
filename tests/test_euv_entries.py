@@ -42,6 +42,7 @@ from optmat.gas.euv import EV_PER_HARTREE, MB_PER_INVERSE_EV, OscillatorDistribu
 from optmat.gas.gases import Gas
 from optmat.gas.lorentz_lorenz import refractive_index
 from optmat.gas.models import euv as entries
+from optmat.gas.models import euv_uncertainty
 from optmat.gas.models.registry import default_model, model, models, spectral_structure
 
 GASES = ["He", "Ne", "Ar", "Kr", "Xe"]
@@ -89,6 +90,7 @@ def _entry_from(built):
         chi0_au=built.chi0_au,
         factor=built.factor,
         structure=structure,
+        uncertainty_inputs=euv_uncertainty.uncertainty_inputs(built),
     )
 
 
@@ -151,7 +153,9 @@ def test_the_entries_are_listed_and_provisional_with_no_second_default():
         assert f"euv/{gas}" in models(gas)
         assert default_model(gas).name == f"fit/{gas}"
         assert (m.status, m.kind) == ("provisional", "distribution")
-        assert m.status_reason == "its uncertainty is not yet stated"
+        # OEP 10, phase 2 states the uncertainty; the coverage keeps every entry
+        # provisional (tests/test_euv_uncertainty.py).
+        assert m.status_reason.startswith("its uncertainty is stated")
         assert m.absorbing
         assert len(m.identity.digest) == 64
         assert m.identity.sources
@@ -281,7 +285,9 @@ def test_helium_series_reaches_the_threshold(variant):
     m = entries.euv_entry("euv/He")
     threshold = m.structure.thresholds[0].energy_ev
     lower_edge = float(_energy(m.intervals[-1][1]))
-    assert lower_edge == pytest.approx(threshold + 0.010, rel=1e-15, abs=0.0)
+    assert lower_edge == pytest.approx(
+        threshold + m.structure.guard_ev, rel=1e-15, abs=0.0
+    )
     wavelength = _wavelength(
         [lower_edge * (1 + 1e-9), threshold + 0.1, threshold + 0.72]
     )
@@ -290,9 +296,9 @@ def test_helium_series_reaches_the_threshold(variant):
         here = m.polarizability(wavelength) / AU_POLARIZABILITY
         there = further.polarizability(wavelength) / AU_POLARIZABILITY
     # A series continued ten times further moves the real part by less than 1 % of
-    # its uncertainty: 2.1e-4 a.u., 1 % of the 0.021 a.u. OEP 10 illustrates at
-    # 25.3 eV (section 4.3; phase 2 states the uncertainty itself).
-    assert np.all(np.abs(here - there) < 2.1e-4)
+    # its stated uncertainty at each (OEP 10, section 8).
+    stated = m.polarizability_uncertainty(wavelength).real / AU_POLARIZABILITY
+    assert np.all(np.abs(here - there) < 0.01 * stated)
     continued = [x for x in m.structure.lines if x.kind == "continued"]
     assert len(continued) == 2990
     assert threshold - continued[-1].energy_ev < 2e-6
@@ -507,7 +513,7 @@ def test_a_boundary_and_its_neighbours_are_in_their_classes(gas):
 
 def test_the_support_mask_absorption_and_warnings():
     m = entries.euv_entry("euv/He")
-    energy = np.array([10.0, 22.0, 24.59, 40.0, 62.0, 75.0, 200.0])
+    energy = np.array([10.0, 22.0, 24.5876, 40.0, 62.0, 75.0, 200.0])
     support = m.support(_wavelength(energy))
     assert support.kind.tolist() == [
         "outside",
@@ -798,11 +804,12 @@ def test_every_stored_point_and_its_neighbours(gas):
 def test_helium_guard_is_never_qualified():
     m = entries.euv_entry("euv/He")
     threshold = m.structure.thresholds[0].energy_ev
-    energy = threshold + np.linspace(0.0, 0.010, 1001)
+    guard = m.structure.guard_ev
+    energy = threshold + np.linspace(0.0, guard, 1001)
     support = m.support(_wavelength(energy))
     assert not np.any(support.qualified)
     assert set(support.kind.tolist()) == {"series"}
-    assert m.support(_wavelength(threshold + 0.0101)).qualified
+    assert m.support(_wavelength(threshold + 1.01 * guard)).qualified
 
 
 def test_the_derivative_is_the_difference_between_knots():
@@ -881,7 +888,7 @@ def test_a_bad_configuration_is_refused(variant):
         )
     with pytest.raises(DataError, match="without a guard"):
         entries._structure(
-            variant("He", lambda t: t.replace("guard_ev = 0.010", "guard_ev = 0.0"))
+            variant("He", lambda t: t.replace("guard_ev = 0.0005", "guard_ev = 0.0"))
         )
     with pytest.raises(DataError, match="only averaged"):
         entries._structure(

@@ -46,9 +46,15 @@ from optmat.constants import (
     HBAR,
     C,
 )
-from optmat.exceptions import DataError, ModelAbsorptionWarning, ModelRangeWarning
+from optmat.exceptions import (
+    ArgumentError,
+    DataError,
+    ModelAbsorptionWarning,
+    ModelRangeWarning,
+)
 from optmat.gas import GAS_DATA_DIRECTORY, euv
 from optmat.gas.gases import Gas, as_gas
+from optmat.gas.models import euv_uncertainty
 from optmat.gas.models.base import Model
 from optmat.gas.models.oscillator import angular_frequency_au
 from optmat.identity import canonical, parse_status, sha256_digest
@@ -204,12 +210,14 @@ class SpectralLine:
     source : str
         The dataset or file it comes from.
     strength_sigma : float
-        The standard uncertainty of its strength where the dataset states one, else
-        NaN.
+        The standard uncertainty of its strength: the dataset's where it states one,
+        the limit of a NIST line's accuracy grade read as a standard uncertainty, the
+        discrete total's for the pseudo-line; NaN where none is stated.
     energy_sigma_ev : float
-        The standard uncertainty of its position, eV: NaN in this phase, as no
-        dataset of a line position carries one (OEP 10 phase 2 states them: the
-        printed resolution of Chan et al.'s tables, the levels' uncertainties).
+        The standard uncertainty of its position, eV: NIST's uncertainty of the
+        Ritz wavelength for a NIST line, the printed resolution for a line of a
+        table (OEP 10, section 4.3); NaN for a continued member, a resonance term and
+        the pseudo-line, whose position is integrated over instead.
     """
 
     wavelength: float
@@ -532,6 +540,7 @@ def _structure(built: euv.Construction) -> SpectralStructure:
             kind=x.kind,
             source=x.source,
             strength_sigma=x.strength_sigma,
+            energy_sigma_ev=x.energy_sigma_ev,
         )
         for x in built.lines
     )
@@ -644,6 +653,8 @@ class EUVModel(Model):
         The scale the constraint applied to the measured continuum.
     structure : SpectralStructure
         The lines, thresholds, singular points and gaps.
+    uncertainty_inputs : UncertaintyInputs
+        What its uncertainty is computed from (OEP 10, section 4.3).
 
     Examples
     --------
@@ -659,11 +670,15 @@ class EUVModel(Model):
     chi0_au: float = field(kw_only=True, default=0.0)
     factor: float = field(kw_only=True, default=1.0)
     structure: SpectralStructure = field(kw_only=True, repr=False)
+    uncertainty_inputs: euv_uncertainty.UncertaintyInputs = field(
+        kw_only=True, repr=False
+    )
 
     EVALUATION_VERSION: ClassVar[int] = 1
     EVALUATES_THROUGH: ClassVar[tuple[str, ...]] = (
         *Model.EVALUATES_THROUGH,
         "optmat.gas.euv",
+        "optmat.gas.models.euv_uncertainty",
     )
     INPUTS: ClassVar[tuple[str, ...]] = ()
     DERIVED: ClassVar[tuple[str, ...]] = ("intervals", "wavelength_range")
@@ -1044,6 +1059,146 @@ class EUVModel(Model):
         omega = 2 * np.pi * C / np.asarray(wavelength, dtype=float)
         return np.asarray(omega * np.imag(alpha) / (EPS0 * C))
 
+    # ---- OEP 10, phase 2: the uncertainty ------------------------------------------
+
+    def polarizability_uncertainty(
+        self,
+        wavelength: ArrayLike | float,
+        *,
+        correlation_length: float | None = None,
+        warn: bool = True,
+    ) -> euv_uncertainty.PolarizabilityUncertainty:
+        """Return the standard uncertainty of the complex polarizability, by component.
+
+        The least-variance estimator that takes the static polarizability as one more
+        datum, with the pseudo-line's position integrated over and the known offset
+        of the central value counted (OEP 10, section 4.3;
+        :mod:`optmat.gas.models.euv_uncertainty`). It is an uncertainty of the atom's
+        response only where :meth:`support` is ``qualified``; in an ``averaged`` gap
+        it is that of the band mean or the background the gap supplies.
+
+        Parameters
+        ----------
+        wavelength : array_like or float
+            Vacuum wavelength, m, positive and finite.
+        correlation_length : float, optional
+            The correlation length of the continuum's relative error, in ``ln E``;
+            the configuration's (1) by default.
+        warn : bool, optional
+            Warn (:class:`~optmat.exceptions.ModelRangeWarning`) where a wavelength is
+            not strictly inside a qualified interval; True by default.
+
+        Returns
+        -------
+        PolarizabilityUncertainty
+            The standard uncertainties of the two parts (C m^2/V; NaN where a part is
+            not given, infinite at a pole or a step), their correlation, the
+            components and the offset, each the shape of ``wavelength``.
+
+        Raises
+        ------
+        ArgumentError
+            If a wavelength is not positive and finite, or the correlation length is
+            not.
+
+        Warns
+        -----
+        ModelRangeWarning
+            If ``warn`` and any wavelength is not strictly inside a qualified interval.
+
+        Examples
+        --------
+        >>> from optmat.gas.models.registry import model
+        >>> u = model("euv/He").polarizability_uncertainty(24.8e-9)  # 50 eV
+        >>> bool(u.real < 1e-3 * abs(model("euv/He").complex_polarizability(24.8e-9)))
+        True
+        """
+        length = euv_uncertainty.checked_length(
+            self.uncertainty_inputs.correlation_length
+            if correlation_length is None
+            else float(correlation_length)
+        )
+        wavelength = _validity.checked_wavelength(wavelength, self.name, static=False)
+        if warn:
+            self._check_range(wavelength)
+        shape = np.shape(wavelength)
+        flat = np.ravel(wavelength)
+        kind, _, singular = self._classes(flat)
+        series = kind == SUPPORT_KINDS.index("series")
+        lines = kind == SUPPORT_KINDS.index("lines")
+        given = ~(series | singular | np.isnan(flat))
+        names, components, offset = euv_uncertainty.evaluate(
+            self, self._omega_au(flat[given]), length
+        )
+        full = np.full((len(flat), len(names)), complex(math.nan, math.nan))
+        full[given] = components * AU_POLARIZABILITY
+        shift = np.full(len(flat), complex(math.nan, math.nan))
+        shift[given] = offset * AU_POLARIZABILITY
+        full[lines] = np.real(full[lines]) + 1j * math.nan
+        shift[lines] = np.real(shift[lines]) + 1j * math.nan
+        re_full, im_full = np.real(full), np.imag(full)
+        re_shift, im_shift = np.real(shift), np.imag(shift)
+        real = np.sqrt(np.sum(re_full**2, axis=1) + re_shift**2)
+        imag = np.sqrt(np.sum(im_full**2, axis=1) + im_shift**2)
+        covariance = np.sum(re_full * im_full, axis=1) + re_shift * im_shift
+        real[singular], imag[singular] = math.inf, math.inf
+        with np.errstate(divide="ignore", invalid="ignore"):
+            correlation = covariance / (real * imag)
+        correlation[~np.isfinite(correlation)] = math.nan
+        return euv_uncertainty.PolarizabilityUncertainty(
+            real=real.reshape(shape),
+            imag=imag.reshape(shape),
+            correlation=correlation.reshape(shape),
+            components={n: full[:, i].reshape(shape) for i, n in enumerate(names)},
+            offset=shift.reshape(shape),
+            correlation_length=length,
+        )
+
+    def dipole_sum(
+        self, order: float, *, correlation_length: float | None = None
+    ) -> euv_uncertainty.DipoleSum:
+        """Return a dipole sum ``S(k)`` of the distribution, with its uncertainty.
+
+        The same estimator as :meth:`polarizability_uncertainty` (OEP 10, section
+        4.3), for the moments that test the low-energy weighting of the distribution
+        against ab initio values.
+
+        Parameters
+        ----------
+        order : float
+            ``k``, below 2.5 (the ``E^-3.5`` tail).
+        correlation_length : float, optional
+            In ``ln E``; the configuration's by default.
+
+        Returns
+        -------
+        DipoleSum
+            The sum of the electric distribution (atomic units) and its standard
+            uncertainty.
+
+        Raises
+        ------
+        ArgumentError
+            If the order is not below 2.5, or the correlation length is not positive
+            and finite.
+
+        Examples
+        --------
+        >>> from optmat.gas.models.registry import model
+        >>> s = model("euv/He").dipole_sum(-4)
+        >>> round(s.value, 3), s.uncertainty < 0.01
+        (1.544, True)
+        """
+        if not float(order) < euv._TAIL_EXPONENT - 1:
+            msg = f"{self.name}: S(k) needs k < 2.5, got {order}"
+            raise ArgumentError(msg)
+        length = euv_uncertainty.checked_length(
+            self.uncertainty_inputs.correlation_length
+            if correlation_length is None
+            else float(correlation_length)
+        )
+        return euv_uncertainty.dipole_sum(self, float(order), length)
+
 
 def _entry(gas: Gas) -> EUVModel:
     """Build one gas's registry entry.
@@ -1075,6 +1230,7 @@ def _entry(gas: Gas) -> EUVModel:
         chi0_au=built.chi0_au,
         factor=built.factor,
         structure=structure,
+        uncertainty_inputs=euv_uncertainty.uncertainty_inputs(built),
         status=status,
         status_reason=reason,
     )
