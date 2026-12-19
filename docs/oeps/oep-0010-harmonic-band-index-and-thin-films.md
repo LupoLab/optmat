@@ -7,8 +7,8 @@
 | **Author** | John Travers |
 | **Drafting agent** | Fable 5.2 |
 | **Status** | Draft |
-| **Review status** | Not reviewed |
-| **Reviewers** | — |
+| **Review status** | In review |
+| **Reviewers** | GPT-6 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-18 |
 | **Resolution** | — |
@@ -37,8 +37,9 @@ and for the design of harmonic sources.
    registry, `euv/<gas>`, with:
    - the registry's interface, identity and digest;
    - qualified intervals, and a machine-readable record of the resonance lines, the
-     thresholds and the intervals in which the entry is not a model of the absorption
-     or holds only a mean over unresolved resonances;
+     thresholds, the points at which the model is singular, and the intervals in
+     which the entry is not a model of the absorption, or holds only a mean over
+     unresolved resonances or the background under them;
    - an uncertainty of the real and imaginary parts of the polarizability, derived from
      the stated accuracy of each ingredient with the static polarizability as one more
      datum, and returned with its components.
@@ -55,14 +56,15 @@ phased independently (section 12).
 
 Success is judged by:
 
-- the numbers of the existing construction unchanged, except for two corrections of
-  defects of the released model that this OEP must not carry into the registry
+- the numbers of the existing construction unchanged, except where three defects of
+  the released model are corrected, which this OEP must not carry into the registry
   (section 4.4);
 - a stated uncertainty that is tested against every independent held-out comparison
   (ab initio helium, the higher Cauchy moments), an interval in which a comparison
   fails staying `provisional` with the failure as its reason;
-- the stack optics reproducing analytic limits and Henke et al.'s grazing-incidence
-  reflectivities [1] to a tolerance that is computed, not assumed;
+- the stack optics reproducing analytic limits, among them the finite limit at a
+  layer's critical angle, and Henke et al.'s grazing-incidence reflectivities [1] to
+  a tolerance that is computed, not assumed;
 - each filter material stating where its index comes from and where it fails.
 
 ### 2. Motivation and scope
@@ -129,6 +131,13 @@ qualified intervals must not inherit (section 4.4):
   first tabulated point of its continuum at 21.6 eV;
 - helium's absorption has a dip 3.9 eV wide and about 60 % deep at 60 eV, where a measured
   point on a narrow window resonance is interpolated to its neighbours.
+
+A third defect was found while this proposal was revised and is not yet in that issue.
+Helium's series of lines stops at $n = 60$, 3.8 meV below the threshold, and nothing
+stands for the members above it. The strength left out is $2.5\times10^{-4}$, and
+because it lies next to the threshold the real part just above the threshold is too
+high: by 0.32 a.u. at 10 meV above it, by 0.037 a.u. at 0.1 eV and by 0.005 a.u. at
+25.3 eV, the seventh harmonic of a 343 nm driver (computed, section 4.4).
 
 **In scope.**
 - He, Ne, Ar, Kr, Xe above the first resonance: registry entries, the structure record,
@@ -366,8 +375,10 @@ labelled as a choice.
 | the normalisation shared by lines and continuum (Ar, Kr, Xe) | the lines and the continuum are normalised to the same absolute data at one energy (21.218 eV for argon and krypton, 16.848 eV for xenon) [2] | no number of its own: every line strength carries $\varepsilon$ at that energy |
 | line strengths | each $f_k$ | the printed uncertainty; for a compiled line the limit of its grade, read as a standard uncertainty (the grade table is to be confirmed, TC-7) |
 | the discrete total | the pseudo-line is the total less the listed lines | the total's printed uncertainty |
-| helium's continued series | one scale on the members $n = 11$ to 60 | a labelled choice, 10 % |
-| the position of the pseudo-line | anywhere from the last listed line to the first threshold | uniform over that interval; not linearised (below) |
+| helium's continued series | one scale on the members above $n = 10$ | a labelled choice, 10 % |
+| helium's resonance terms | one scale on the excess strengths of the doubly excited series below 66 eV (section 4.4) | 10 %, labelled as a spread: the two curated compilations [23, 24] differ by 8 % in the sum and by 3 to 10 % row by row |
+| helium's second complex | the strength of the six listed resonances from 71.2 to 72.5 eV, present or absent | a bound: uniform between nothing and the whole (section 4.4) |
+| the position of the pseudo-line | anywhere from the last listed line to the first threshold | uniform over that interval; integrated by quadrature, not linearised (below) |
 | line positions | each $\omega_k$ | the curated level's uncertainty, or the printed resolution (1 meV for the Chan et al. tables); they matter only in the `lines` class of section 4.4 |
 | the fill of the autoionising region | the mean density from the first threshold to the first measured point | a measured mean if one is curated; otherwise uniform between nothing and twice the present fill, labelled (Q4) |
 | the scattering-factor part and the tail | one scale above the last measured energy | its difference from the measured data at the join |
@@ -432,26 +443,63 @@ u^2(\operatorname{Re}\alpha) = u_D^2(\operatorname{Re}) + u_\mathrm{pos}^2 +
 (\operatorname{Re} b)^2,
 $$
 
-and the same for the imaginary part. $u_\mathrm{pos}$ is the pseudo-line's position:
-its effect is one-sided and not linear (the pseudo-line sits near the top of its
-interval), so it is the larger of the two excursions of $\alpha$ as the position runs
-to the ends of the interval, divided by $\sqrt3$, evaluated directly. Its effect on
-$S(-2)$, 0.25 % for argon, is small enough to stay linear and is kept in $V$. The
-covariance between the two
-parts, and between two frequencies, is the same sum with the two sets of
-sensitivities. The components $u_j D_j(\omega)$, $b$ and $u_\mathrm{pos}$ are returned,
-not only the sums: a consumer that integrates along a gas column or solves for a
-phase-matching pressure needs the correlation between harmonics.
+and the same for the imaginary part, with $b$ replaced by $b + m_\mathrm{pos}$ as
+defined next.
+
+**The position of the pseudo-line.** Its effect is one-sided and not linear, because
+the pseudo-line sits near the top of its interval, so it is not one of the linear
+ingredients: it is in neither $\Sigma$ nor $V$. It is carried through the same
+estimator by integration over its stated distribution. For a position $x$, uniform
+between the last listed line and the first threshold, the estimate moves by
+
+$$
+\delta(\omega; x) = \alpha(\omega; x) - \alpha(\omega; x_0)
+ - K(\omega)\,[S(-2)(x) - S(-2)(x_0)],
+$$
+
+with $x_0$ the position the model uses. The second term is the static readjustment:
+moving the pseudo-line changes $S(-2)$ (by $+0.028$ to $-0.003$ a.u. across argon's
+interval), and the datum takes that change back out of the continuum. It is counted
+once, here, and nowhere else. A Gauss–Legendre rule in $x$ gives the mean
+$m_\mathrm{pos}(\omega) = \langle\delta\rangle$ and the covariance
+$C_\mathrm{pos}(\omega, \omega') = \langle\delta\,\delta'\rangle -
+\langle\delta\rangle\langle\delta'\rangle$, with their signs, between the two parts
+and between any two frequencies, on either side of the pole. Then $u_\mathrm{pos}^2 =
+C_\mathrm{pos}(\omega, \omega)$, and the mean is a known offset of the central value,
+like $b$, with which it is counted.
+
+For the factor $1/(x^2 - \omega^2)$ alone, with argon's interval of 15.19 to
+15.7596 eV, a position of 15.70 eV and $\omega = 20$ eV, the standard deviation over
+the uniform distribution is $1.98\times10^{-4}$ eV$^{-2}$ and the mean lies
+$2.8\times10^{-4}$ eV$^{-2}$ from the value at 15.70 eV. The larger excursion to the
+ends divided by $\sqrt3$, $3.50\times10^{-4}$ eV$^{-2}$, is close to the root mean
+square about the off-centre position ($3.41\times10^{-4}$) and is not the standard
+deviation of the stated distribution, so it is not used. For the whole response of
+argon's real part the quadrature gives a standard deviation of 0.21, 0.020 and 0.0019
+a.u. and a mean of $+0.31$, $+0.028$ and $+0.0025$ a.u. at 17, 20 and 50 eV. Far from
+the threshold nearly all of it is the static readjustment.
+
+The covariance between the two parts, and between two frequencies, is the sum over the
+linear ingredients with the two sets of sensitivities, plus $C_\mathrm{pos}$. The
+components are returned, not only the sums: each $u_j D_j(\omega)$, the offset $b +
+m_\mathrm{pos}$, and for the position one component for each node of the rule,
+$\sqrt{w_k}\,[\delta(\omega; x_k) - m_\mathrm{pos}(\omega)]$, whose products summed
+over the nodes are $C_\mathrm{pos}$. A consumer that integrates along a gas column or
+solves for a phase-matching pressure needs the correlation between harmonics.
 
 **Sizes.** Computed for this proposal with the ingredients of the table as they are
-curated today, the grade limits of TC-7, $\ell = 1$, and helium's correction of
+curated today, the grade limits of TC-7, $\ell = 1$, and helium's corrections of
 section 4.4 (neon's changes nothing at this precision). They are an illustration of
 the method, to be replaced by phase 2's curated inputs. The lowest energy of each row
-is chosen outside the `averaged` gaps of section 4.4 that are listed today.
+is chosen outside the `averaged` gaps of section 4.4 that are listed today. The rows
+of neon, argon, krypton and xenon were computed with the position of the pseudo-line
+treated by its two excursions; with the quadrature above the position's part changes
+(for argon it stays 0.035 a.u. at 20 eV and rises from 0.0002 to 0.0031 a.u. at
+50 eV), and no figure of the table changes at the precision printed.
 
 | Gas | Energies, eV | $u(\operatorname{Im}\alpha)/\operatorname{Im}\alpha$ | $u(\operatorname{Re}\alpha)$, a.u. | $\operatorname{Re}\alpha$, a.u. |
 |---|---|---|---|---|
-| He | 30, 50, 100 | 0.4 %, 0.9 %, 1.8 % | 0.008, 0.003, 0.001 | $-0.77$, $-0.56$, $-0.17$ |
+| He | 30, 50, 100 | 0.4 %, 0.9 %, 1.8 % | 0.008, 0.003, 0.001 | $-0.76$, $-0.56$, $-0.17$ |
 | Ne | 25, 50, 100 | 2.8 %, 3.0 %, 4.8 % | 0.12, 0.049, 0.013 | $+1.91$, $-0.51$, $-0.45$ |
 | Ar | 20, 50, 100 | 2.0 %, 4.4 %, 5.0 % | 0.47, 0.030, 0.007 | $+1.35$, $-2.26$, $-0.47$ |
 | Kr | 20, 50, 100 | 3.4 %, 4.6 %, 4.8 % | 0.56, 0.049, 0.014 | $-6.10$, $-2.73$, $-0.30$ |
@@ -460,20 +508,22 @@ is chosen outside the `averaged` gaps of section 4.4 that are listed today.
 - The absorption is known best near the threshold, where $S(-2)$ has leverage, and no
   better than its source far from it.
 - With $\ell$ between 0.3 and 3 the argon figures at 20 eV run from 2.6 to 1.7 % and
-  from 0.62 to 0.38 a.u., and helium's at 50 eV from 1.3 to 0.7 %. As a pure scale
-  error ($\ell \to \infty$) the absorption would be stated to 0.2 to 0.6 % (He), 1.2 %
+  from 0.62 to 0.38 a.u., and helium's at 50 eV from 1.3 to 0.6 %. As a pure scale
+  error ($\ell \to \infty$) the absorption would be stated to 0.2 to 0.5 % (He), 1.2 %
   (Ne), 1.6 % (Ar), 3.1 % (Kr) and 4.4 % (Xe) at every energy.
 - The fill contributes 0.3 % (Ar), 0.6 % (Kr) and 0.4 % (Xe) to the absorption at
   100 eV, and what it does contribute it contributes where it is: just above the
   valence limits the real part is uncertain by 1.3 a.u. at 17.0 eV in argon
   ($\operatorname{Re}\alpha = 7.6$), 2.7 at 15.7 eV in krypton (5.3), 4.0 at 14.5 eV in
   xenon ($-4.9$) and 0.30 at 22.7 eV in neon (2.5), from the fill, the pseudo-line and
-  the continuum next to them.
+  the continuum next to them. In helium the real part is uncertain by 0.021 a.u. at
+  25.3 eV ($\operatorname{Re}\alpha = -0.33$), nearly all of it from the scale of
+  the continued series.
 - The difference $b$ of the central value is at most 2.2 % of the absorption (neon at
-  100 eV), 1.4 % for argon, 0.5 % for krypton, 0.2 % for helium and 0.04 % for xenon,
+  100 eV), 1.4 % for argon, 0.5 % for krypton, 0.1 % for helium and 0.04 % for xenon,
   and at most 0.20 a.u. in the real part (krypton at 15.7 eV).
 - The measured distributions agree with $\alpha_0$ before any adjustment: $[\alpha_0 -
-  S(-2)]/\sqrt V$ is $+0.6$ (He), $+1.2$ (Ne), $-0.4$ (Ar), $-0.1$ (Kr) and $0.0$
+  S(-2)]/\sqrt V$ is $+0.4$ (He), $+1.2$ (Ne), $-0.4$ (Ar), $-0.1$ (Kr) and $0.0$
   (Xe).
 
 **Statement per interval.** The uncertainty is a function of frequency, and each
@@ -501,7 +551,10 @@ lines, the real part.
 
 Every frequency from the lowest line to the last measured energy is in exactly one of
 four classes, and the interface states which. The boundaries are the curated
-thresholds [10], not the first energy of the continuum data.
+thresholds [10], not the first energy of the continuum data. A gap is a closed
+interval: a frequency exactly on the boundary between a gap and a qualified interval
+belongs to the gap, and one on the boundary between two gaps belongs to the one that
+returns less (`series` and `lines` before `averaged`).
 
 - **Qualified.** Where the continuum is measured and smooth on the scale of its
   tabulation: both parts, with the uncertainty of 4.3.
@@ -515,33 +568,107 @@ thresholds [10], not the first energy of the continuum data.
   helium above its last listed member). The atom has infinitely many lines there and
   the model has one pseudo-line, or an extrapolated series. Neither part is a model:
   NaN for both.
-- **`averaged`.** Where resonances exist that the data do not resolve and the model
-  holds a mean. Both parts are returned, are means over the interval and are flagged;
-  the uncertainty stated there is that of the mean. Three kinds, each widened by the
-  resolution of the tabulation (1 eV full width for the Chan et al. continua [2, 3]),
-  the margin to be fixed in phase 1:
-  - *between and just above the valence limits:* from the first threshold to the
-    upper limit and one resolution width beyond it, where the autoionising series is
-    replaced by a flat fill (TC-99) and the first tabulated points are themselves
-    averages across it. That is 21.56 to 22.66 eV in neon, 15.76 to 16.94 eV in argon,
-    14.00 to 15.67 eV in krypton and 12.13 to 14.44 eV in xenon;
-  - *the resonances inside the continua that the sources themselves name:* helium's
-    doubly excited $2snp$ series, whose measured points lie at 60.19 to 65.40 eV [5];
-    neon's $2s \to np$ series at 45.0 to 48.0 eV [3]; and the resonances that precede
-    the inner-valence edge, at 26 to 29.2 eV in argon, 24.5 to 27.5 eV in krypton and
-    20.5 to 27.4 eV in xenon [2];
-  - *inner-shell thresholds inside the measured range,* where the tabulation steps
-    over the structure at the edge. They are listed in phase 1 from the sources; no
-    energy is stated here.
+- **`averaged`.** Where resonances exist that the data do not resolve. Both parts are
+  returned and flagged, and the gap states which of two things its absorption is.
+  - *A band mean* (`mean`). The integral of the returned density over the gap is the
+    atom's integrated strength there, within the stated uncertainty: the tabulated
+    points are themselves averages over the structure at the resolution of the
+    measurement, or a mean is assumed and labelled as such. The absorption is right
+    for a band that is wide compared with the structure and optically thin, and the
+    real part outside the gap contains the strength. Inside the gap neither part says
+    anything about one resonance.
+  - *A background* (`background`). The returned density is the smooth continuum under
+    resonances that the tabulation does not sample. It is right between the
+    resonances and wrong at each of them, and its integral over the gap is smaller
+    than the atom's by the resonances' excess strength, which the gap records with
+    its dataset. Where that strength enters the model as resonance terms (below) the
+    real part outside the gap contains it; where it does not, the gap says so and the
+    omission is a component of the uncertainty.
+
+  The uncertainty stated in a gap is that of the mean or of the background, as the
+  gap says. The gaps, each widened by the resolution of the tabulation (1 eV full
+  width for the Chan et al. continua [2, 3]), the margin to be fixed in phase 1:
+
+  | Gap | Interval, eV | Absorption supplied | Excess strength of the listed resonances |
+  |---|---|---|---|
+  | Between and just above the valence limits, where the autoionising series is replaced by a flat fill (TC-99) and the first tabulated points are averages across it: from the first threshold to the upper limit and one resolution width beyond | Ne 21.56 to 22.66; Ar 15.76 to 16.94; Kr 14.00 to 15.67; Xe 12.13 to 14.44 | band mean: assumed below the first measured point (the fill), measured at 1 eV resolution above it | none listed |
+  | The resonances inside the continua of Chan et al., which their tables average at 1 eV resolution: neon's $2s \to np$ series [3], and the resonances that precede the inner-valence edge in argon, krypton and xenon [2] | Ne 45.0 to 48.0; Ar 26 to 29.2; Kr 24.5 to 27.5; Xe 20.5 to 27.4 | band mean, measured | none listed |
+  | Helium's doubly excited series below the $N = 2$ threshold of He⁺ (65.40 eV): the six measured points at 60.19 to 65.40 eV lie in the resonances and are left out (below) | He 59.0 to 66.0 | background | $6.36\times10^{-3}$ in twelve rows, 60.151 to 65.263 eV [23], 7.4 % of the background's integral over the gap; carried as resonance terms |
+  | Helium's series below the $N = 3$ threshold of He⁺ (72.96 eV): the measured points at 71, 72 and 73 eV are kept and show no structure | He 71.0 to 73.0 | background | $2.4\times10^{-4}$ in six rows, 71.225 to 72.549 eV [23], 1.5 % of the integral over the gap; not added (below) |
+  | Inner-shell thresholds inside the measured range, where the tabulation steps over the structure at the edge | listed in phase 1 from the sources; no energy is stated here | to be stated per gap | to be stated per gap |
+
+  The thresholds of He⁺ are computed here from the curated ionisation energies with
+  the hydrogenic levels of the ion. The series below its higher thresholds (75.60 eV
+  for $N = 4$, up to double ionisation at 79.01 eV) are in no curated record; phase 1
+  either lists them or extends the second helium gap to 79.01 eV (Q5).
 
 Below the lowest line the entry evaluates and is outside its intervals: the fitted
 models are better there ({doc}`../euv`), and the warning says so. Above the last
 measured energy the values are those of the scattering factors and are outside the
 intervals.
 
-**Two corrections to the released numbers.** The registry entry and `euv_model` share
-one distribution, so both change, in the same release, with a release note
-([#62](https://github.com/LupoLab/optmat/issues/62)).
+**Singular points.** The model is a sum of poles and a principal-value integral over
+a density tabulated at discrete energies, and it is singular at three kinds of point.
+With $g$ the density, $a$ the point and $\omega \to a$:
+
+| Point | $\operatorname{Im}\alpha$ | $\operatorname{Re}\alpha$ | $d\operatorname{Re}\alpha/d\omega$ |
+|---|---|---|---|
+| A pole: a line, a continued member, the pseudo-line, a resonance term | no contribution | a simple pole, $f/[2a(a-\omega)]$ | a double pole |
+| A step of the density: the onset at the first energy of the continuum, and any discontinuity of the tabulation | jumps by $\pi\,\Delta g/2a$ | diverges logarithmically, as $(\Delta g/2a)\ln[2a/\lvert\omega - a\rvert]$, from both sides | a simple pole, $-\Delta g/[2a(\omega - a)]$ |
+| A knot of the tabulation, where the density is continuous and its slope jumps by $\Delta g'$ | continuous, with a kink | finite and continuous | diverges logarithmically, as $(\Delta g'/2a)\ln[2a/\lvert\omega - a\rvert]$ |
+
+The middle row is written for a density that is constant on each side; the last for
+one that is linear on each side. Both were checked against the closed forms of a
+constant density and of a linear ramp on an interval (section 8).
+
+The poles belong to the model. The step at the onset is an artefact of how the model
+ends its series. In the atom the strength of a Rydberg series per unit energy joins
+the continuum's density at the threshold, so the real part averaged over the lines is
+smooth through it. In the model the series stops short and the continuum starts with
+a step, and the two do not cancel: the released helium model gives
+$\operatorname{Re}\alpha = +0.17$, $+1.4$ and $+3.6$ a.u. at 10, 1 and 0.1 meV above
+the threshold, where a series continued to the threshold gives $-0.15$ a.u. at 10 meV
+(computed). What the entry does about each:
+
+- *The onset.* Helium's series is continued to the threshold (the third correction
+  below), which moves the step into the `series` gap. In neon, argon, krypton and
+  xenon the pseudo-line holds the whole unlisted strength at one energy, so the
+  logarithm at the onset stays; it lies on the boundary between the `series` gap and
+  the `averaged` gap above it, and the uncertainty of the real part in that gap
+  carries it through the position of the pseudo-line (section 4.3), growing without
+  bound towards the threshold.
+- *Exactly at a pole or a step,* the complex value, the real part and the frequency
+  derivative are NaN, the uncertainty is infinite, and the point is not supported.
+  The comparison is with the stored position, bit for bit, so a grid point that
+  coincides with a threshold or a line is caught.
+- *Next to a pole or a step,* the values are returned as computed, large and finite.
+  They are never inside a qualified interval: every pole and every step lies in a
+  gap or on its boundary, a boundary belongs to its gap, and a qualified interval
+  begins a guard above the step it follows and ends a guard below one that follows
+  it. The guard is the distance at which what
+  remains of the artefact is below 1 % of the stated uncertainty of the real part.
+  For helium, with the series continued to $n = 3000$, it is about 10 meV; its value
+  is fixed in phase 1 (Q18). For the other gases the `averaged` gap above the first
+  threshold is more than 1 eV wide and already contains it.
+- *Exactly at a knot,* the value and its uncertainty are finite and are returned. The
+  derivative is returned as the mean of the derivatives at relative distances
+  $\pm\eta$ from the knot, and within that distance of a knot the same mean is used,
+  so the logarithm is bounded by its value at $\eta$. With $\eta = 10^{-6}$ that is 14
+  times $\Delta g'/2a$. On the released tables, at the knots from 2 eV above the
+  threshold to 150 eV, the median of that bound is 0.2 of the derivative itself for
+  helium and 0.6 to 2.9 for the other gases, whose tables are printed to two or
+  three digits (computed). The pointwise derivative of the real part is therefore a
+  property of the interpolation as much as of the atom, and it means something only
+  on a frequency scale no finer than the tabulation. It is defined and tested as
+  above; $\eta$, and whether the derivative should instead come from an interpolant
+  with a continuous slope, are Q18. A knot stays inside its qualified interval.
+- The list of singular points, with the kind of each, is part of the structure record
+  (section 6), so a consumer can test its grid against it without evaluating.
+
+**Three corrections to the released numbers.** The registry entry and `euv_model`
+share one distribution, so both change, in the same release, with a release note.
+The first two are tracked in [#62](https://github.com/LupoLab/optmat/issues/62); the
+third is to be added to it.
 
 - *Neon.* The continuum starts at the curated first threshold, 21.5645 eV, with the
   first tabulated density carried down to it, as the configurations of argon, krypton
@@ -550,19 +677,75 @@ one distribution, so both change, in the same release, with a release note
   it is measured, and the real part by 0.006 a.u. at 30 eV and less above. For the
   other gases the same rule moves the threshold by 0.4 meV or less and the absorption
   by less than 0.01 %.
-- *Helium.* The six rows at 60.19 to 65.40 eV of the continuum's dataset are measured
-  points inside the $2snp$ resonances, the first of them (0.55 Mb) in the window of the
-  first resonance; its neighbours are 1.56 Mb at 59 eV and 1.22 Mb at 62.87 eV.
-  Interpolation makes a window some tens of meV wide into a dip from 59.0 to 62.9 eV.
-  The model leaves the six rows out and interpolates from 59 to 66 eV, with an
-  `averaged` gap there; the dataset is not changed. The factor changes from 1.0117 to
-  1.0058 and $S(0)$ from 1.979 to 1.992; the absorption changes by $-0.6$ % outside the
-  gap and by up to a factor 2.6 inside it; the real part by $+0.006$, $+0.010$,
-  $+0.015$ and $+0.026$ a.u. at 30, 40, 50 and 55 eV, $+0.11$ at 59 eV and $-0.002$ at
-  100 eV. Against Liu's ab initio values [6] the real part then differs by $+0.005$,
-  $-0.007$, $-0.011$, $-0.010$, $-0.006$, $-0.005$, $0.000$ and $-0.011$ a.u. at 27,
-  30, 35, 40, 45, 50, 55 and 58 eV, where the released model differs by up to $-0.026$
-  and by $-0.064$ at 58 eV; the absorption agrees within 1.1 %.
+- *Helium, the resonance region.* The six rows at 60.19 to 65.40 eV of the
+  continuum's dataset are measured points inside the doubly excited resonances, the
+  first of them (0.55 Mb) in the window of the first resonance; its neighbours are
+  1.56 Mb at 59 eV and 1.22 Mb at 62.87 eV. Interpolation makes a window some tens of
+  meV wide into a dip from 59.0 to 62.9 eV. The model leaves the six rows out and
+  interpolates from 59 to 66 eV; the dataset is not changed. That interpolant is a
+  background, and by itself it would leave the series' strength out of the model: it
+  integrates to 0.0860 over the gap, and the listed resonances add
+  $6.36\times10^{-3}$ [23]. The strength is therefore carried as *resonance terms*:
+  poles at the twelve tabulated positions with the tabulated excess strengths, in
+  the sum rules and in the real part, with no absorption. What supports this, and
+  what does not:
+  - Samson et al. print their own integrated strength from 24.6 to 120 eV,
+    $1.4194 \pm 0.021$ (their Table 3, recorded in the source record and not
+    extracted). Their tabulated points integrate to 1.392 with the six rows, to
+    1.413 without them and to 1.419 with the excess strengths added (computed, with
+    the model's interpolation).
+  - $S(0)$ is 1.979 as released, 1.992 with the rows left out and 1.995 with the
+    resonance terms and the third correction, against 2.
+  - The excess strengths are a compilation's values, taken from two works that are
+    not in the library (`use = "reproduced"`), which the data rules admit when the
+    original is not held. The other curated compilation [24] gives
+    $5.8\times10^{-3}$ for the nine members it lists, 8 % less than the same nine
+    here; the terms carry 10 % for that (section 4.3).
+  - Not checked: the samples kept at 59 and 66 eV are measured totals and contain
+    whatever the wings of the resonance profiles contribute there, while an excess
+    strength is defined against a smooth continuum by its compiler. The widths and
+    profile indices are not curated, so the overlap is not computed. Phase 1 checks
+    it against the primary papers before the terms are added (Q17).
+
+  The terms alone move the real part outside the gap by $+0.002$, $+0.003$,
+  $+0.005$, $+0.008$, $+0.016$ and $+0.029$ a.u. at 30, 40, 50, 55, 58 and 59 eV, and
+  by $-0.009$, $-0.004$ and $-0.001$ a.u. at 66, 70 and 80 eV, against a stated
+  uncertainty of 0.003 a.u. at 50 eV. An interpolant without them would be wrong by
+  more than its uncertainty on both sides of the gap.
+- *Helium, the second complex.* The six rows at 71.225 to 72.549 eV are not added,
+  because the measured points at 71, 72 and 73 eV are kept and may already contain
+  part of that strength: their second differences are within the rounding of the
+  three printed digits, so nothing shows at the 0.3 % level, and one resonance is
+  listed 3 meV from the point at 72 eV. The interval is a `background` gap, and the
+  whole of the listed strength is a bound on what is missing: 1.5 % of the
+  absorption averaged over the gap, and in the real part $+0.0007$ a.u. at 70 eV,
+  $+0.0022$ at 71 eV, $-0.0014$ at 73 eV, $-0.0004$ at 75 eV and less than 0.0002
+  a.u. below 66 eV. It enters the uncertainty as a bound, read as a uniform
+  distribution between nothing and the whole.
+- *Helium, the series.* The listed lines end at $n = 10$ and the continuation stops
+  at $n = 60$, 3.78 meV below the threshold. The continuation's strength per unit
+  energy matches the continuum's density at the threshold to 0.04 %, so the members
+  above $n = 60$ hold $2.53\times10^{-4}$ that the model lacks. The series is
+  continued until what is left out changes the real part at the lower edge of the
+  first qualified interval by less than 1 % of its uncertainty ($n = 3000$ in the
+  figures here). The real part falls by 0.32 a.u. at 10 meV above the threshold, by
+  0.037 a.u. at 0.1 eV, by 0.005 a.u. at 25.3 eV and by 0.0006 a.u. at 30 eV, and
+  $S(-2)$ gains $3.1\times10^{-4}$ a.u. before the constraint.
+
+  With the three helium changes together the factor goes from 1.0117 to 1.0036
+  (1.0058 with the rows left out, 1.0041 with the resonance terms as well) and
+  $S(0)$ from 1.979 to 1.995. The absorption changes by $-0.8$ % outside the first
+  gap and by up to a factor 2.6 inside it. The real part changes by $-0.30$,
+  $-0.064$ and $-0.016$ a.u. at 24.60, 24.69 and 25.30 eV, by $-0.001$ a.u. at 27 eV,
+  by $+0.007$, $+0.013$, $+0.020$, $+0.033$ and $+0.070$ a.u. at 30, 40, 50, 55 and
+  58 eV, by $+0.14$ a.u. at 59 eV, and by $-0.034$, $-0.016$ and $-0.002$ a.u. at 66,
+  70 and 100 eV. Against Liu's ab initio values [6] the real part then differs by
+  $+0.004$, $-0.006$, $-0.008$, $-0.007$, $-0.002$, $0.000$, $+0.008$ and $+0.006$
+  a.u. at 27, 30, 35, 40, 45, 50, 55 and 58 eV, where the released model differs by
+  up to $-0.026$ and by $-0.064$ at 58 eV; the absorption agrees within 1.3 %.
+  Without the resonance terms the differences from 30 eV up are $-0.008$, $-0.011$,
+  $-0.010$, $-0.006$, $-0.005$, $0.000$ and $-0.011$ a.u.: the terms bring the model
+  closer at six of the eight energies, leave 27 eV as it was and take 55 eV farther.
 
 #### 4.5 A stack of films
 
@@ -609,6 +792,47 @@ exponent of a layer passes about 700. Its reflection part
 is the recursion usually named after Parratt (the primary paper is not in hand; the
 equations above are derived here and transcribe nothing).
 
+**At a layer's critical angle.** The recursion above defines the result but is not
+how it is computed, because it fails where $\kappa_j = 0$ in a layer. A transparent
+film of index $1/2$ and thickness $\lambda/4$ in vacuum at $\sin\theta_0 = 1/2$ has
+$\kappa_1 = 0$, $r_{01} = 1$, $r_{12} = -1$ and $e^{2i\phi_1} = 1$ for both
+polarisations, and both amplitudes are $0/0$; within $10^{-14}$ of that angle in
+$\sin^2\theta_0$ the recursion loses seven digits (computed). The physical limit is
+finite. The computation carries the admittance $Y_j$ seen at the top of layer $j$
+and the ratio of the field at its bottom to the field at its top, written with
+functions that are entire in $\kappa_j^2$:
+
+$$
+Y_{m+1} = \xi_{m+1}, \qquad
+Y_j = \frac{\tfrac12(1+E_j)\,Y_{j+1} - i\,(\kappa_j^2/c_j)\,k_0 d_j\,\psi_j}
+           {\tfrac12(1+E_j) - i\,c_j\,k_0 d_j\,\psi_j\,Y_{j+1}}, \qquad
+r = \frac{\xi_0 - Y_1}{\xi_0 + Y_1},
+$$
+
+$$
+t = \frac{2\xi_0}{\xi_0 + Y_1}\prod_{j=1}^{m}
+    \frac{e^{i\phi_j}}{\tfrac12(1+E_j) - i\,c_j\,k_0 d_j\,\psi_j\,Y_{j+1}},
+\qquad E_j = e^{2i\phi_j}, \quad \psi_j = \frac{e^{2i\phi_j} - 1}{2i\phi_j},
+$$
+
+with $c_j = 1$ for s and $n_j^2$ for p, so that $\xi_j = \kappa_j/c_j$. Here
+$\tfrac12(1+E_j) = e^{i\phi_j}\cos\phi_j$ and $\psi_j = e^{i\phi_j}\sin\phi_j/\phi_j$;
+$\psi_j$ is evaluated from its series for small $\lvert\phi_j\rvert$ and tends to 1.
+Only decaying exponentials appear, as before, and nothing is divided by $\kappa_j$
+or by $\xi_j$. Where no $\kappa_j$ vanishes it is the same result as the recursion
+above: over 2000 random absorbing stacks of one to four layers the two differ by
+$2\times10^{-15}$ at most (computed). For one transparent film in vacuum at its
+critical angle it gives
+
+$$
+T = \frac{1}{1 + (k_0 d\,\xi_0\,c/2)^2}, \qquad R = 1 - T,
+$$
+
+which is 0.6836963 for s and 0.9718977 for p in the example above. The sensitivities
+of section 4.7 are finite at a layer's critical angle for the same reason. At the
+critical angle of the exit medium $\xi_{m+1}$ itself vanishes, $T = 0$, and the
+sensitivities have the square-root singularity that total reflection has.
+
 The powers are
 
 $$
@@ -629,6 +853,15 @@ Henke et al.'s Eq. (44), given there for one uniform foil at normal incidence [1
 sum over layers and the factor $1/\cos\theta_0$ are this proposal's. This is the usual
 filter-transmission formula. Section 2 shows where it fails for aluminium: below about
 30 eV.
+
+The phase has the same factor. In vacuum $\kappa_j = \sqrt{n_j^2 - \sin^2\theta_0} =
+\cos\theta_0 + (n_j - 1)/\cos\theta_0 + O[(n_j - 1)^2/\cos^3\theta_0]$, so the
+transmission relative to the same thickness of vacuum is $\exp[i k_0 \sum_j (n_j - 1)
+d_j/\cos\theta_0]$ to first order, for both polarisations: a phase $k_0
+\operatorname{Re}(n_j - 1)\,d_j/\cos\theta_0$ and the attenuation above. The expansion
+is in $(n_j - 1)/\cos^2\theta_0$, not in $n_j - 1$, so it is not uniform towards
+grazing incidence: for $n - 1 = -10^{-3}$ the phase is 0.15 % from the limit at 60°
+and 1.6 % from it at 80° (computed).
 
 **Grazing incidence.** A mirror is the same stack with the substrate as the exit
 medium. At the grazing angle $\theta = \pi/2 - \theta_0$ from vacuum, $\kappa_0 =
@@ -777,6 +1010,10 @@ Three consequences:
   values compiled by Kumar and Thakkar for Kr and Xe [9];
 - Liu's ab initio complex polarizability of helium, 27 to 58 eV [6]: the imaginary
   parts are curated; the real parts above threshold are not (TC-16);
+- the excess oscillator strengths of helium's doubly excited series, in two
+  compilations: eighteen rows from 60.151 to 72.549 eV reproduced from works that are
+  not in the library [23], and nine rows of the first series derived from profile
+  parameters [24], held as a check;
 - aluminium: Rakić [12], Shiles et al. [13] through Weaver et al. [14];
 - amorphous alumina: the DESY report of Hagemann et al. [11], $n$ and $k$ from 6 eV to
   1.6 keV. It states no uncertainty and prints no density, and its table is a
@@ -799,6 +1036,10 @@ autoionising resonances, for the edges of neon's `averaged` gap.
 
 **To be requested.** None of these is in the library; none is cited from memory, and
 each is identified from a registry when it is requested.
+- *Helium's resonances (phase 1):* the primary measurements of the doubly excited
+  series behind the two compilations, with the widths and profile indices of the
+  resonances, for the check of section 4.4 and for the series below the higher
+  thresholds of He⁺.
 - *Stated accuracies for the uncertainty (phase 2):* a high-resolution photoabsorption
   measurement of Ar, Kr and Xe between their two fine-structure limits, for the mean of
   the autoionising region; the absolute data of Samson and Yin to which Chan et al.
@@ -856,21 +1097,24 @@ reported.
 |---|---|---|---|
 | Liu's ab initio $\operatorname{Re}\alpha$ and $\operatorname{Im}\alpha$ of helium, 27 to 58 eV [6] | both parts in the continuum | yes | none is stated (TC-16): the model's alone |
 | $S(-4)$ and $S(-6)$ against ab initio values, for He [7], Ne [20] and Ar [8], and for Kr and Xe if their compiled moments are admitted | the low-energy weighting of the distribution | yes: moments the construction does not use | the stated ones |
-| $S(0)$ against $Z$ (1.992 for helium after its correction; 9.72, 18.51, 34.51 and 50.85 for Ne to Xe as released) | the total strength | not for neon, whose continuum is normalised to a sum rule | none; reported |
+| $S(0)$ against $Z$ (1.995 for helium after its corrections; 9.72, 18.51, 34.51 and 50.85 for Ne to Xe as released) | the total strength | not for neon, whose continuum is normalised to a sum rule | none; reported |
+| Samson et al.'s printed strength of helium from 24.6 to 120 eV, $1.4194 \pm 0.021$ [5] | the continuum with its resonance terms, before the constraint | no: the same measurement | its own; reported |
 | Henke et al.'s $f_1$ for the gases above 70 eV | the real part | not above the join, where it is the transform of the same $f_2$ | none; reported |
 | the fitted models below the first line | the static limit and the dispersion | not in the static limit, which is $\alpha_0$ by construction | reported |
 | Henke et al.'s Table III | the stack optics | yes | computed (section 8) |
 | measured foil transmittances | the filter materials | yes | the measurement's |
 
 Where the independent validators stand today, with the illustrative inputs of 4.3 and
-helium's correction of 4.4 (the criterion is in section 8):
+helium's corrections of 4.4 (the criterion is in section 8):
 
-- Liu, real part: inside twice the model's uncertainty at six of the eight energies; a
-  ratio of 2.1 at 40 eV and of 4.7 at 58 eV, 1 eV below helium's `averaged` gap.
-  Imaginary part: inside at all eight, the largest ratio 1.9. The comparison depends on
-  the correlation length: with $\ell = 0.3$ only 58 eV is outside; with $\ell = 3$ four
-  energies are.
-- Helium's $S(-4)$ and $S(-6)$ are 0.0018 and 0.0021 above the ab initio values, for
+- Liu, real part: inside twice the model's uncertainty at seven of the eight
+  energies; a ratio of 2.7 at 55 eV, and the next largest 1.97 at 58 eV, 1 eV below
+  helium's first gap. Imaginary part: inside at seven, with a ratio of 2.2 at 45 eV.
+  The comparison depends on the correlation length: with $\ell = 0.3$ the largest
+  ratios are 2.01 (real part, 55 eV) and 1.6 (imaginary part, 45 eV); with $\ell = 3$
+  the real part is outside at 40, 55 and 58 eV and the imaginary part at 45 eV. Without the resonance terms the real part's
+  ratio at 58 eV is 4.6 and at 40 eV 2.1.
+- Helium's $S(-4)$ and $S(-6)$ are 0.0013 and 0.0016 above the ab initio values, for
   model uncertainties of 0.0017 and 0.0032.
 - Neon's are 0.024 and 0.167 below, for combined uncertainties of 0.031 and 0.076: a
   ratio of 0.8 and of 2.2. The second is the known discrepancy of TC-126 and would
@@ -896,16 +1140,24 @@ re = m.polarizability(wl)               # the real part; finite between the line
 n = m.refractive_index(wl, state)       # complex, Lorentz-Lorenz; NaN where alpha is
 sigma = m.absorption_cross_section(wl)  # m^2; NaN in a "lines" or "series" gap
 
+k = m.support(wl)                       # evaluates no polarizability, warns of nothing
+k.qualified                             # bool: strictly inside a qualified interval
+k.kind                                  # "qualified", "averaged", "series", "lines", "outside"
+k.absorption                            # "model", "mean", "background" or "none"
+k.singular                              # bool: exactly on a pole or a step of the density
+
 u = m.polarizability_uncertainty(wl)    # phase 2
 u.real, u.imag                          # standard uncertainties, C m^2/V
 u.correlation                           # between the two parts, per wavelength
 u.components                            # name -> complex component, per wavelength
+u.offset                                # the known offset of the central value, complex
 u.correlation_length                    # the value of ell used
 
 s = gm.spectral_structure("Ar")         # evaluates nothing, warns of nothing
 s.first_resonance                       # the lowest listed line
 s.thresholds                            # each limit of the ion
 s.lines                                 # every pole of the model, with its kind
+s.singular_points                       # every pole, step and knot, with its kind
 s.gaps                                  # the same tuple as m.gaps
 s.digest
 ```
@@ -913,15 +1165,31 @@ s.digest
 - Every position in the record is a vacuum wavelength in metres, with the dataset it
   comes from and that dataset's uncertainty.
 - A line has a position, a strength, its dataset and a `kind`: `measured`, `continued`
-  (helium's members above $n = 10$, extrapolated) or `pseudo` (the pole that stands for
-  the unlisted members, whose position is not a line position). `first_resonance` is
-  the lowest listed line whatever its strength: for helium the intercombination line
-  at 20.964 eV, and the `lines` gap starts there.
+  (helium's members above $n = 10$, extrapolated), `pseudo` (the pole that stands for
+  the unlisted members, whose position is not a line position) or `resonance` (a
+  resonance term above the threshold, which carries an excess strength and no
+  width). `first_resonance` is the lowest listed line whatever its strength: for
+  helium the intercombination line at 20.964 eV, and the `lines` gap starts there.
 - A `Gap` has `lower` and `upper` (vacuum wavelength, m), `kind` (`lines`, `series`
-  or `averaged`), `real_part` (whether the real part is given), `absorption` (`none` or
-  `mean`), `reason` and the dataset or source record it rests on. It is frozen and has
-  no register number in its text
+  or `averaged`), `real_part` (whether the real part is given), `absorption` (`none`,
+  `mean` or `background`, section 4.4), `excess_strength` (for a `background` gap:
+  the summed excess oscillator strength of the listed resonances, its dataset, and
+  whether it is in the model as resonance terms), `reason` and the dataset or source
+  record it rests on. It is closed: both ends belong to it. It is frozen and has no
+  register number in its text
   ([#50](https://github.com/LupoLab/optmat/issues/50)).
+- `support` is the mask a propagation needs before it uses a coefficient. `qualified`
+  is true only strictly inside a qualified interval, so it is false on every boundary,
+  in every gap, at every pole and step and within the guard above a step (section
+  4.4). `absorption` says what the imaginary part is at that frequency: the model's,
+  a band mean, a background, or nothing. `singular` marks a frequency that equals a
+  stored pole or step bit for bit; there the complex value, the real part and the
+  derivative are NaN and the uncertainty is infinite. Only where `qualified` is true
+  is optmat's stated uncertainty an uncertainty of the atom's response at that
+  frequency. What a `mean` or a `background` is worth to a consumer that reports a
+  flux is the consumer's decision.
+- A singular point has a position, a `kind` (`pole`, `step` or `knot`) and the
+  dataset it comes from.
 - On a grid nothing raises. Outside the intervals the model warns once
   (`ModelRangeWarning`, naming the gap and its kind) and returns what the gap's fields
   say. `warn=False` silences it, as for every registry model, and `spectral_structure`
@@ -932,7 +1200,7 @@ s.digest
 - `gm.models("Ar")` lists `euv/Ar`. `gm.default_model("Ar")` is unchanged, and there is
   no second default: the entry is asked for by name.
 - `optmat.gas.euv.euv_model` stays; its `ComplexModel` and the registry entry share one
-  distribution, so the two corrections of section 4.4 reach both.
+  distribution, so the corrections of section 4.4 reach both.
 - The value is the refractive polarizability, with the magnetic term of section 4.2,
   as for the other registry models.
 - A dense state is not refused, and nothing beyond Lorentz–Lorenz is applied to it:
@@ -940,10 +1208,17 @@ s.digest
   that in its identity, because the ratio is curated at optical wavelengths. For argon
   the term would change $n - 1$ by $2\times10^{-5}$ of itself at 1 atm and $9\times10^{-4}$
   at 50 bar.
-- The frequency derivative is defined inside the qualified and `averaged` intervals. It
-  is discontinuous at each tabulated energy of the continuum and logarithmically
-  singular where the density steps, and NaN in a `lines` or `series` gap. Exactly at a
-  line the real part and its uncertainty are infinite, as today.
+- The frequency derivative is defined inside the qualified and `averaged` intervals
+  and is NaN in a `lines` or `series` gap. Section 4.4 gives its behaviour at each
+  kind of singular point and what is returned there: NaN at a pole or a step, where
+  the value itself is singular, and at a knot of the tabulation, where the value is
+  finite and the derivative of the real part diverges logarithmically, the mean of
+  the two sides at a stated relative distance.
+- `u.components` holds one signed component for each linear ingredient and one for
+  each node of the quadrature over the pseudo-line's position (section 4.3); the sum
+  of the products of the components at two frequencies is their covariance. `u.offset`
+  is $b + m_\mathrm{pos}$, which is counted in `u.real` and `u.imag` and is fully
+  correlated between frequencies with its sign.
 
 **The films.**
 
@@ -1010,7 +1285,10 @@ ranges, and the interval between them is the one in which neither is a model.
   distribution per ingredient, evaluated with the existing quadrature and cached on
   the model's own grid. The continuum's relative error is represented on nodes about
   0.1 apart in $\ln E$ (17 to 36 nodes per gas), linear between them, with the
-  covariance of 4.3 between the nodes.
+  covariance of 4.3 between the nodes. The position of the pseudo-line is not one of
+  them: it is integrated by a Gauss–Legendre rule over its interval, one distribution
+  per node (64 nodes in the figures of 4.3; phase 2 takes the smallest rule that
+  reproduces them to 1 % of the stated uncertainty).
 - *The single factor of the released construction as the gain.* Rejected in 4.3.
 - *An ensemble*: resample the ingredients and rebuild the model each time. It needs no
   linearisation and costs a full construction per sample. It is kept as the test of the
@@ -1027,7 +1305,18 @@ second.
 
 **The frequency derivative** the base class requires is the analytic derivative of the
 same quadrature, checked against a finite difference at interior points of the
-qualified intervals, between the tabulated energies.
+qualified intervals, between the tabulated energies. The released quadrature
+interpolates the density on its own grid of 20 000 points, which rounds every knot
+over about $10^{-3}$ in relative energy (the onset alone is taken analytically); the
+vectorised quadrature of phase 1
+integrates each tabulated segment in closed form or with the singular term taken out,
+so that the behaviour of section 4.4 at the singular points is the model's and not
+the grid's.
+
+**The singular points.** Each pole, step and knot is stored once, as the vacuum
+wavelength and the energy that the configuration gives, and a frequency is compared
+with the stored value bit for bit. The guard above a step and the distance $\eta$ of
+the derivative at a knot are data of the configuration, not constants of the code.
 
 **The films: where the optics lives.**
 
@@ -1044,9 +1333,11 @@ only from scattering factors is registered as `henke/<element>`, `untested` unti
 comparison is held. Compounds and polymers are sums over their atoms at a stated
 composition and mass density.
 
-**Data format.** The EUV configuration files gain a table of gaps and a table of
-uncertainty inputs, each entry naming its dataset, and may name rows of a continuum
-dataset that the model leaves out (helium). A new `films.toml` under the solid data
+**Data format.** The EUV configuration files gain a table of gaps (with the kind of
+absorption each supplies and, for a background, its excess strength and dataset) and
+a table of uncertainty inputs, each entry naming its dataset. They may name rows of
+a continuum dataset that the model leaves out and a dataset of resonance terms
+(helium), and they state how far a continued series runs. A new `films.toml` under the solid data
 holds, per material, the surface layers known to form, their thickness ranges, the
 film densities and the kind of index uncertainty per interval, each with its dataset.
 The source schema is unchanged apart from the quantities of section 5.
@@ -1062,13 +1353,19 @@ characteristic-matrix product written in the test suite, not a package.
 |---|---|---|
 | The registry entry against `euv_model` | $\alpha(\omega)$ on a grid across the qualified and `averaged` intervals; the index at 1 atm, 10 bar and 50 bar against Lorentz–Lorenz with no virial term | rounding: they share the distribution |
 | The numbers of {doc}`../euv` | the factors, $S(0)$, the agreement with the fits | unchanged to the printed digits, except helium's and neon's, which change by the amounts of section 4.4 |
+| Helium's integrated strength | the continuum from 24.6 to 120 eV before the constraint, with the six rows left out and the resonance terms added, against Samson et al.'s printed $1.4194 \pm 0.021$; the integral of the interpolant over 59 to 66 eV against the same integral plus the listed excess strength | the printed uncertainty; the second is an identity of the record, exact |
+| Helium's series | the real part at the lower edge of the first qualified interval and at 0.1 eV and 0.72 eV above the threshold, against a series continued ten times further | 1 % of the stated uncertainty of the real part at each |
 | The quadrature | $\operatorname{Re}\alpha$ recomputed from the returned $\operatorname{Im}\alpha$ and the lines by an independent quadrature | the quadrature's convergence, measured by halving the grid. A regression test, not a validation |
 | The static limit | $\alpha(0) - \chi_0$ against the target of the constraint | the solver's tolerance (TC-736) |
 | The structure record | the lowest line and the thresholds against the curated level and ionisation-energy datasets; the first energy of each continuum against the first threshold | exact: the same datasets |
-| The classes | every frequency from the lowest line to the last measured energy in exactly one class; NaN across every `lines` and `series` gap; no finite zero of $\operatorname{Im}\alpha$ above the first threshold, on a 1 meV grid | exact |
-| Helium's resonance region | $\operatorname{Im}\alpha$ decreasing across 59 to 66 eV | exact |
+| The classes | every frequency from the lowest line to the last measured energy in exactly one class; NaN across every `lines` and `series` gap; no finite zero of $\operatorname{Im}\alpha$ above the first threshold, on a 1 meV grid; a frequency exactly on each boundary, and the floating-point numbers next to it on both sides, in the class section 4.4 gives them, with `support().qualified` false on the boundary | exact |
+| Helium's resonance regions | $\operatorname{Im}\alpha$ decreasing across 59 to 66 eV and across 71 to 73 eV; both gaps `background` with their excess strengths; the real part at 58 and 66 eV less that of the same model without the resonance terms, against the sum of the pole terms and the change of the constrained continuum | exact; rounding |
+| Singular points, analytic | the quadrature on a constant density on an interval and on a linear ramp, against their closed forms: the logarithm of the real part on both sides of the step and the pole of its derivative; the finite, continuous real part at the foot of the ramp and the logarithm of its derivative | rounding, at relative distances from $10^{-2}$ to $10^{-12}$ |
+| Singular points, the entries | for every stored pole, step and knot of every gas: the value, the derivative, the uncertainty and `support` at the stored position and at the floating-point numbers next to it on both sides | exact: NaN, infinite uncertainty and `singular` at a pole or step; finite values and the stated derivative at a knot; `qualified` false throughout the guard |
+| A grid that hits a boundary | a frequency grid of a discrete Fourier transform constructed so that one bin equals a threshold, one the edge of an `averaged` gap and one a knot | no bin on a threshold or on the edge of a gap is `qualified`; the bin on the knot is, with a finite value |
 | The sensitivities | each $a_j$, $g_j$ and $K$ against rebuilt distributions; the sum of squared components against $a^{\mathsf T}\Sigma a - (a^{\mathsf T}\Sigma g)^2/V$ | second order in the step; rounding |
 | The linearisation against an ensemble drawn from the same prior | $u(\operatorname{Re}\alpha)$, $u(\operatorname{Im}\alpha)$ | the ensemble's sampling error. It tests the arithmetic, not the error model |
+| The pseudo-line's position | the mean, the variance and the covariance between two frequencies, one below the lowest line and one above the threshold, from the quadrature against an ensemble that draws the position uniformly and rebuilds and constrains the model each time; the factor $1/(x^2 - \omega^2)$ alone against its closed-form moments | the ensemble's sampling error, which also shows whether the change of $S(-2)$ is counted once; rounding for the closed form |
 | The interpolated components | against direct evaluation | 1 % of the stated uncertainty |
 | The correlation length | the uncertainty for $\ell = 0.3$, 1 and 3 | none: printed in the manual |
 | Coverage | each independent validator of section 5 against the stated uncertainty | the difference lies within twice the combined standard uncertainty, the validator's being zero where it states none |
@@ -1088,7 +1385,8 @@ source, the ratio is recomputed.
 | Stack optics, analytic | one interface against Fresnel; one film against the Airy formula; $R + T = 1$ for real indices; reciprocity of $T$; a quarter-wave layer; the zero of $r_p$ at Brewster's angle | rounding |
 | Stack optics, independent | random absorbing stacks of one to four layers at 0 to 89°, both polarisations, against a characteristic-matrix product | rounding |
 | Stack optics, stability | a layer whose amplitude exponent exceeds 700, where the matrix product overflows, against the single-interface reflectance | rounding |
-| Thin-absorber limit | $T$ against the exponential law for $\lvert n - 1\rvert \to 0$; the phase of the relative transmission against $k_0\operatorname{Re}(n - 1)\,d$ | second order in $n - 1$, computed |
+| Stack optics, a layer's critical angle | one transparent film in vacuum with $\kappa = 0$ exactly, both polarisations and from both sides, against $T = 1/[1 + (k_0 d\,\xi_0 c/2)^2]$ (0.6836963 and 0.9718977 for index $1/2$, thickness $\lambda/4$, $\sin\theta_0 = 1/2$); the same film with $\sin^2\theta_0$ displaced by $\pm10^{-6}$, $\pm10^{-10}$ and $\pm10^{-14}$, against a 50-digit evaluation; a layer with $\kappa = 0$ inside a stack of five absorbing layers, against the 50-digit product of matrices written with $\sin\phi/\phi$; $R + T = 1$ where every index is real | rounding. A random angle does not find this case, so it is constructed |
+| Thin-absorber limit | $T$ against the exponential law for $\lvert n - 1\rvert \to 0$, and the phase of the relative transmission against $k_0\operatorname{Re}(n - 1)\,d/\cos\theta_0$, at normal incidence and at 60°, both polarisations | second order in $(n - 1)/\cos^2\theta_0$, computed at each angle |
 | Sensitivities | each derivative against a finite difference; the linear uncertainty of $\ln T$ against direct evaluation at the ends of each input's range | second order in the step; reported |
 | Grazing reflectance, the form | the exact stack, unpolarised, against Henke et al.'s small-angle equations with the same $\delta$ and $\beta$ | the difference of the two forms, computed at each angle and energy: for alumina up to 2 % at 400 mrad between 72 and 183 eV, below 0.1 % above about 1.5 keV |
 | Grazing reflectance, the print | Henke et al.'s printed Table III [1] against the small-angle equations with the held files | measured and stated per energy: the files are a later revision of the printed factors (TC-88), with which TC-385 reached 0.3 % at five line energies |
@@ -1103,12 +1401,14 @@ including the list of unquantified inputs.
 ### 9. Documentation
 
 - {doc}`../euv`: the registry entry, the four classes of interval with the list of
-  gaps per gas, the structure record, the uncertainty and its components with a table
-  per gas and interval for three correlation lengths; the comparison with each
-  validator; the two corrections.
+  gaps per gas and what each supplies, the singular points and what is returned at
+  and next to them, the support mask, the structure record, the uncertainty and its
+  components with a table per gas and interval for three correlation lengths; the
+  comparison with each validator; the three corrections.
 - {doc}`../gas_models`: `euv/<gas>` in the lists, and how it relates to `fit/<gas>`.
 - A new manual page, "Films, filters and mirrors": the stack optics and its
-  conventions (including the sign of $r_p$), the sensitivities and the uncertainty,
+  conventions (including the sign of $r_p$), the form in which it is computed and its
+  limit at a layer's critical angle, the sensitivities and the uncertainty,
   each filter material with the origin and range of its index and the kind of its
   uncertainty, the oxide and contamination layers with their documented ranges, what
   is not modelled (roughness), and worked examples (an aluminium filter with its
@@ -1127,12 +1427,14 @@ including the list of unquantified inputs.
   solid default is unchanged.
 - `euv_model` and `ComplexModel` keep their interface. Their numbers change for helium
   and neon by the amounts of section 4.4, with a release note; for the other gases by
-  less than 0.01 % of the absorption. In a `lines` or `series` gap the registry entry
+  less than 0.01 % of the absorption. Helium's change is the largest: $-0.8$ % in the
+  absorption and up to $+0.07$ a.u. in the real part below the first gap. In a `lines` or `series` gap the registry entry
   returns NaN where `ComplexModel` returns a zero imaginary part: the two differ there
   by design, and the manual says so.
 - No stored fit is re-run. The EUV configuration files change format (added tables).
 - The public surface grows: the registry names `euv/<gas>`, `Gap`, `spectral_structure`,
-  `absorption_cross_section`, `polarizability_uncertainty`, and `optmat.solid.films`.
+  `absorption_cross_section`, `support`, `polarizability_uncertainty`, and
+  `optmat.solid.films`.
   The snapshot of the declared surface is updated in the phase that adds each.
 - solprop consumes all of it through
   [solprop#1032](https://github.com/LupoLab/solprop/issues/1032), and the structure
@@ -1169,6 +1471,24 @@ including the list of unquantified inputs.
 - **Zero, or an error, in the gap.** Zero is what misleads today. An error breaks an
   evaluation on a grid, which optmat avoids (the two-photon models return NaN where
   they have no value, {doc}`../propagation`). Rejected.
+- **Helium's resonance strength spread over its gap as a band mean.** It would make
+  the gap a `mean` and keep the model a density with no poles above the threshold.
+  Three quarters of the strength lies in one resonance at 60.15 eV, 1.15 eV above
+  the lower edge of a gap 7 eV wide, so a uniform spread puts it in the wrong place:
+  at 58 eV it would give $+0.012$ a.u. where the terms give $+0.016$, a difference
+  larger than the uncertainty stated there (0.003 a.u.). Rejected for poles at the
+  tabulated positions.
+- **NaN throughout a `background` gap.** Safer for a consumer that ignores the flag,
+  but between the resonances the background is the atom's absorption, and a design
+  tool has a use for it. Rejected: the gap is flagged, `support().qualified` is false
+  there, and the record says what is missing.
+- **The larger excursion of the pseudo-line's position, divided by $\sqrt3$.** It is
+  not the standard deviation of the distribution the table states, it has no sign for
+  a covariance across the pole, and evaluated without the static readjustment it
+  understates the effect far from the threshold. Rejected for the quadrature of 4.3.
+- **The Airy recursion as the computed form.** It is $0/0$ at a layer's critical angle
+  and loses digits next to it. Kept as the definition; the admittance form of 4.5 is
+  what is computed.
 - **A finite real part with a NaN imaginary part.** Any product of such a value is NaN
   in both parts, so it protects nothing and promises a real part it cannot deliver
   through arithmetic. Rejected for NaN in both, with the real part from the real-valued
@@ -1206,20 +1526,25 @@ its own, so that part A does not wait for the film sources.
 **Part A — the gases.**
 
 **Phase 1 — the registry entries and the structure record.**
-- Deliverables: `euv/<gas>` for He, Ne, Ar, Kr, Xe; the two corrections of section 4.4
-  (or their release beforehand under
-  [#62](https://github.com/LupoLab/optmat/issues/62)); `gaps` with the four classes;
-  `spectral_structure`; `absorption_cross_section`; the frequency derivative; the
-  vectorised quadrature; identity and digest; the manual pages; the surface snapshot.
+- Before it starts: the definition of helium's excess strengths checked against the
+  primary papers, or Q17 decided without them; Q18 decided.
+- Deliverables: `euv/<gas>` for He, Ne, Ar, Kr, Xe; the three corrections of section
+  4.4 (or their release beforehand under
+  [#62](https://github.com/LupoLab/optmat/issues/62)); `gaps` with the four classes
+  and what each `averaged` gap supplies; the singular points, what is returned at and
+  next to them, and `support`; `spectral_structure`; `absorption_cross_section`; the
+  frequency derivative; the vectorised quadrature; identity and digest; the manual
+  pages; the surface snapshot.
 - Register: the gaps of each gas with their sources and margins; the status of the
-  entries (Q1); the two corrections.
-- Verifies: the first seven rows of part A in section 8.
+  entries (Q1); the three corrections; the guard and the distance $\eta$.
+- Verifies: the rows of part A in section 8 down to "A grid that hits a boundary".
 
 **Phase 2 — the uncertainty.**
 - Before it starts: the grade table confirmed (TC-7); Q3, Q4, Q14 and Q16 decided.
 - Deliverables: the uncertainty inputs curated per gas; `polarizability_uncertainty`
-  with its components; Liu's real parts as validators (Q12); the per-interval tables
-  in the manual, for three correlation lengths.
+  with its components, its offset and the quadrature over the pseudo-line's position;
+  Liu's real parts as validators (Q12); the per-interval tables in the manual, for
+  three correlation lengths.
 - Register: each ingredient's $u_j$ and its source; each coverage result; TC-99 and
   TC-126 updated.
 - Verifies: the remaining rows of part A.
@@ -1228,7 +1553,9 @@ its own, so that part A does not wait for the film sources.
 
 **Phase 3 — the stack optics, on materials already held.**
 - Deliverables: `optmat.solid.films` (`Layer`, `Stack`, `amplitudes`, `unpolarized`)
-  with sharp interfaces; the sensitivities and the uncertainty of section 4.7; the
+  with sharp interfaces, computed in the admittance form of section 4.5 so that a
+  layer's critical angle is an ordinary point; the sensitivities and the uncertainty
+  of section 4.7; the
   `reflectance` and `transmittance` quantities; a table model of amorphous alumina from
   the curated DESY datasets, with its assumptions stated; the mirrors of Henke et
   al.'s Table III whose files are held, extracted; the manual page with aluminium,
@@ -1282,9 +1609,12 @@ its own, so that part A does not wait for the film sources.
   choice, and the measurement requested. With the estimator of 4.3 its effect stays
   next to the fill. Phase 2.
 - **Q5 — the `averaged` gaps.** Settled in part: section 4.4 lists the gaps the sources
-  name. Open: their margins; the inner-shell thresholds; whether neon's gap is the
-  $2s \to np$ series alone or the wider region of doubly excited states that its source
-  also reports. Phase 1, with sources.
+  name and says of each whether it supplies a band mean or a background. Open: their
+  margins; the inner-shell thresholds; whether neon's gap is the $2s \to np$ series
+  alone or the wider region of doubly excited states that its source also reports;
+  and whether helium's second gap ends at 73.0 eV or runs to double ionisation at
+  79.01 eV, the series below the higher thresholds of He⁺ being in no curated
+  record. Phase 1, with sources.
 - **Q6 — whether optmat returns a combined uncertainty for a film.** *Recommended:*
   yes, wherever every input has one, with its components, and
   NaN with the list of unquantified inputs otherwise (section 4.7). Phase 3.
@@ -1323,6 +1653,22 @@ its own, so that part A does not wait for the film sources.
 - **Q16 — the accuracy of neon's continuum,** which its source does not state.
   *Recommended:* 5 %, the figure the same authors give for the same method on the
   heavier gases, labelled as a choice. Phase 2.
+- **Q17 — helium's resonance terms.** The excess strengths of the series below 66 eV
+  come from a compilation that reproduces works not in the library, and how they
+  overlap the wings contained in the measured points at 59 and 66 eV is not checked
+  (section 4.4). *Recommended:* add them, with the 10 % of section 4.3, because the
+  model without them is wrong by more than its stated uncertainty on both sides of
+  the gap and Samson et al.'s own integrated strength supports them; request the
+  primary papers and repeat the check when they are held. The strength of the second
+  complex is not added. Before phase 1.
+- **Q18 — the guard above a step, and the derivative at a knot.** *Recommended:* the
+  guard is the distance at which what remains of the step's artefact is below 1 % of
+  the stated uncertainty of the real part (about 10 meV for helium); the derivative
+  within a relative distance $\eta = 10^{-6}$ of a knot is the mean of the two sides
+  at that distance. The alternative for the derivative is an interpolant of the
+  density with a continuous slope, which removes the logarithm and changes the
+  central values between the tabulated points, and so the released numbers. Before
+  phase 1.
 
 ### 14. References
 
@@ -1402,6 +1748,13 @@ reference 22 is held there and was not read.
     doubly excited resonances in ground-state photoionization of neon," *Phys. Rev. A*
     **54**, 3095 (1996). doi:10.1103/physreva.54.3095 (in the library; not read for
     this proposal)
+23. N. Sakamoto, H. Tsuchida, T. Kato, S. Kamakura, H. Ogawa, K. Ishii, I. Murakami,
+    D. Kato, H. Sakaue, M. Kato, J. Berkowitz and M. Inokuti, "Oscillator strength
+    spectra and related quantities of 9 atoms and 23 molecules over the entire energy
+    region," NIFS-DATA-109 (National Institute for Fusion Science, Toki, 2010).
+    [sakamoto_2010]
+24. J. Berkowitz, "Sum rules and the oscillator strength distribution in helium,"
+    *J. Phys. B: At. Mol. Opt. Phys.* **30**, 881 (1997). [berkowitz_1997]
 
 ## Part II — Implementation record
 
@@ -1537,3 +1890,94 @@ None yet.
   which are not in hand; the DESY report itself, of which the library holds the 1975
   Letter and optmat the source record; the content of Schulz et al. [22]. The sizes of
   section 4.3 use the grade limits of TC-7, which are themselves unconfirmed.
+
+- 2026-12-19: Independent AI review by GPT-6 (Codex), posted as five comments and a
+  summary on the pull request
+  ([#59](https://github.com/LupoLab/optmat/pull/59)), at the draft of commit
+  `faa19d1`. The reviewer read this draft beside the consumer's proposal and the
+  other two materials proposals. Its summary asks that helium's support and the
+  policy for singular bins be settled before acceptance and that the stack's contract
+  include the exact critical-angle case. The header now records the review. Part I
+  was revised the same day; each numerical claim of the review was recomputed before
+  it was acted on. The findings, by the reviewer's numbers, and the responses:
+  - **1 (high).** Leaving out helium's six resonance rows gives a smooth background
+    with no constraint on the missing integrated strength, and a second complex at
+    71.2 to 72.5 eV (rows II-13 to II-18 of the curated excess strengths) is unmarked.
+    Asked for: an inventory, a definition of which intervals supply a background, a
+    band mean or neither, the integral of the interpolant against the excess
+    strengths, and the difference propagated through the dispersion integral outside
+    the gap, with the source's status checked before any strength is added.
+    *Accepted.* Reproduced: the interpolant integrates to 0.0860 over 59 to 66 eV
+    and the twelve listed resonances add $6.36\times10^{-3}$, 7.4 % of it; without
+    them the real part is wrong by $+0.005$ a.u. at 50 eV, $+0.016$ at 58 eV and
+    $-0.009$ at 66 eV, more than the stated uncertainty. Section 4.4 now
+    distinguishes a band mean from a background, tabulates every gap with what it
+    supplies and its excess strength, adds the second helium gap (71.0 to 73.0 eV),
+    carries the first complex as resonance terms and declares the second as a bound
+    without adding it, because its measured points are kept. Samson et al.'s printed
+    integrated strength (1.4194) is reproduced to 1.419 with the terms and to 1.413
+    without. The status of the excess strengths (a reproduction of works not in the
+    library, 8 % from the other compilation) is stated, and the overlap with the
+    wings in the kept points is named as not checked (Q17). Interface, section 8,
+    Q5 and references [23] and [24] follow. Helium's numbers in sections 4.3, 4.4
+    and 5 are recomputed.
+  - **2 (high).** At an uncompensated onset it is the real part that diverges
+    logarithmically and its derivative that has a pole; at a continuous knot with a
+    slope jump the derivative diverges logarithmically; truncating a series below the
+    threshold cancels neither. Asked for: what the exact knot, the threshold and the
+    adjacent floating-point bins return for the value, the derivative, the uncertainty
+    and the support mask, analytic step and ramp tests, and that an exact bin on an
+    averaged edge is never a usable coefficient. *Accepted.* The draft's sentence in
+    section 6 had the two singularities the wrong way round. Checked against the
+    closed forms of a constant density and of a linear ramp, and on the released
+    models. Section 4.4 has a new part on singular points: the three kinds, what is
+    returned at and next to each, closed gaps, and a guard above a step; section 6
+    adds `support` and the list of singular points; section 8 adds the analytic
+    tests, a test of every stored point and its floating-point neighbours, and a
+    Fourier grid constructed to hit a boundary. The check also found a third defect
+    of the released model: helium's series stops at $n = 60$ and the real part is
+    0.32 a.u. too high 10 meV above the threshold and 0.005 a.u. too high at 25.3 eV
+    (sections 2 and 4.4). It also found that the logarithm at the knots is not small:
+    bounded at a relative distance of $10^{-6}$, its median is 0.2 to 2.9 of the
+    derivative itself, so the pointwise derivative is a property of the
+    interpolation (Q18).
+  - **3 (high).** For a transparent film of index $1/2$ and thickness $\lambda/4$ at
+    $\sin\theta_0 = 1/2$ the recursion is $0/0$ for both polarisations and a near hit
+    loses digits, while the physical limit is finite, $T = 1/[1 + (k_0 d\,\xi_0
+    f/2)^2]$: 0.6836963 (s) and 0.9718977 (p). Asked for a stable layer limit and
+    tests at and near the critical angle, including a layer inside a larger stack.
+    *Accepted.* Reproduced: NaN at the exact angle, seven digits lost at $10^{-14}$
+    from it, and both limits to the digits given. Section 4.5 keeps the recursion as
+    the definition and gives the form that is computed, an admittance recursion in
+    functions entire in $\kappa_j^2$; it agrees with the recursion to
+    $2\times10^{-15}$ on 2000 random stacks and gives the two limits. Section 8 has
+    the constructed tests; phase 3 names the form.
+  - **4 (medium).** The table states a uniform position for the pseudo-line, and the
+    larger excursion from an off-centre position divided by $\sqrt3$ is a different
+    model: for argon's factor $1/(x^2 - 400)$ the standard deviation is
+    $1.981\times10^{-4}$ eV$^{-2}$ against $3.500\times10^{-4}$ by the rule, and an
+    unsigned maximum has no sign for a covariance across the pole. Asked for the
+    shared position integrated at both frequencies with the same static
+    readjustment, and a two-frequency test that counts the change of $S(-2)$ once.
+    *Accepted.* Reproduced ($1.9807\times10^{-4}$ and $3.5005\times10^{-4}$). The
+    draft's rule also left the static readjustment out of the direct term, so far
+    from the threshold it understated the effect (0.0002 against 0.0031 a.u. at
+    50 eV in argon). Section 4.3 now integrates the position by quadrature through
+    the estimator, with a signed mean and covariance, the change of $S(-2)$ entering
+    once; the components and the offset are in the interface; section 8 has the
+    two-frequency test against an ensemble. The printed sizes of the other four
+    gases do not change at their precision.
+  - **5 (medium).** The printed phase of the small-contrast limit is the
+    normal-incidence one; at oblique incidence the phase and the attenuation exponent
+    both carry $\sec\theta_0$, and the expansion is not uniform towards grazing.
+    *Accepted.* Checked at 0°, 60° and 80° for both polarisations. Section 4.5 states
+    the phase with the factor and the expansion parameter $(n - 1)/\cos^2\theta_0$;
+    the row of section 8 tests normal incidence and 60°.
+
+  Not verified in this revision: the primary papers behind helium's excess strengths
+  and the widths and profile indices of the resonances, which are not in the library;
+  whether Liu's calculation contains the doubly excited states, which its curated
+  record does not say; the series below the higher thresholds of He⁺. Every new
+  figure was computed in scratch scripts on the worktree's code and data, with the
+  illustrative uncertainty inputs of section 4.3; none is yet a test of the
+  repository.

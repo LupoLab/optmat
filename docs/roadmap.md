@@ -85,9 +85,9 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
     incidence) with its sensitivities and uncertainty, a `reflectance` quantity, and
     optical constants for the usual filter materials.
 
-  The default models do not change. Two defects of the released index for helium and
-  neon ([#62](https://github.com/LupoLab/optmat/issues/62)) are corrected with its
-  first phase. The measured optical constants of most filter materials are still to be
+  The default models do not change. Three defects of the released index for helium and
+  neon (two of them in [#62](https://github.com/LupoLab/optmat/issues/62)) are
+  corrected with its first phase. The measured optical constants of most filter materials are still to be
   identified and requested, and interface roughness waits for its primary sources (its
   sections 4.6 and 5). Tracked in
   [#56](https://github.com/LupoLab/optmat/issues/56).
