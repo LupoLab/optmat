@@ -1629,6 +1629,22 @@ def zhang_factor(
     return np.asarray(np.exp(np.minimum(a1 * x**2 + a2 * x + a3, 0.0)))
 
 
+def _channel_energies(model: "IonisationRateModel") -> np.ndarray:
+    """Return the ionisation energies of a model's channels.
+
+    Parameters
+    ----------
+    model : IonisationRateModel
+        The model.
+
+    Returns
+    -------
+    numpy.ndarray
+        The energies, J, in the order of its channels.
+    """
+    return np.array([c.ionization_energy for c in model.channels])
+
+
 @dataclass(frozen=True)
 class Channel:
     """One level of the ion that the ionisation can leave, with its weight.
@@ -2251,8 +2267,11 @@ class IonisationRateModel(Identified):
             Shape ``(channels, n)``.
         """
         enhanced = self._log_enhanced_terms(field_au)
-        total = self._log_rate_au(field_au, cycle_averaged=False)
-        return enhanced + (total - _log_sum_exp(enhanced))[None, :]
+        log_enhanced = _log_sum_exp(enhanced)
+        total = self._log_rate_from(
+            field_au, (self._log_term(0, field_au), log_enhanced), cycle_averaged=False
+        )
+        return enhanced + (total - log_enhanced)[None, :]
 
     def _log_rate_au(
         self, field_au: Float[np.ndarray, " n"], *, cycle_averaged: bool
@@ -2285,7 +2304,34 @@ class IonisationRateModel(Identified):
         numpy.ndarray
             The logarithm of the rate, shape ``(n,)``.
         """
-        centre = self._log_terms(field_au)
+        return self._log_rate_from(
+            field_au, self._log_terms(field_au), cycle_averaged=cycle_averaged
+        )
+
+    def _log_rate_from(
+        self,
+        field_au: Float[np.ndarray, " n"],
+        centre: tuple[np.ndarray, np.ndarray],
+        *,
+        cycle_averaged: bool,
+    ) -> Float[np.ndarray, " n"]:
+        """Return :meth:`_log_rate_au` from the channel sums at the fields.
+
+        Parameters
+        ----------
+        field_au : numpy.ndarray
+            Field, atomic units, shape ``(n,)``, > 0.
+        centre : tuple of numpy.ndarray
+            ``_log_terms(field_au)``, which a caller that has the channel terms
+            already sums without evaluating them again.
+        cycle_averaged : bool
+            The rate against the amplitude, or the instantaneous rate.
+
+        Returns
+        -------
+        numpy.ndarray
+            The logarithm of the rate, shape ``(n,)``.
+        """
         log_static, log_enhanced = centre
         log_rate = log_enhanced + math.log(self.electrons)
         if self.averaging == "tunnelling":
@@ -2635,12 +2681,11 @@ class IonisationRateModel(Identified):
         >>> f"{float(drain / argon.cycle_averaged_rate(3e10)) / E_CHARGE:.3f} eV"
         '15.810 eV'
         """
-        energies = np.array([c.ionization_energy for c in self.channels])
         if cycle_averaged:
             rates = self._cycle_channel_rates(field_strength)
         else:
             rates = self.channel_rates(field_strength)
-        return np.tensordot(energies, rates, axes=1)
+        return np.tensordot(_channel_energies(self), rates, axes=1)
 
     def _cycle_channel_rates(
         self, amplitude: ArrayLike
@@ -4108,7 +4153,11 @@ class AlignedIonisationRateModel(IonisationRateModel):
         else:
             rates = [m.instantaneous_rate(held) for m in models]
             channel_rates = [m.channel_rates(held) for m in models]
-        losses = [m.energy_loss_rate(held, cycle_averaged) for m in models]
+        # Each drain from its channel rates, as energy_loss_rate forms it.
+        losses = [
+            np.tensordot(_channel_energies(m), r, axes=1)
+            for m, r in zip(models, channel_rates, strict=True)
+        ]
         return AlignmentComponents(
             labels=_ORIENTATIONS,
             rate=np.stack(rates),
