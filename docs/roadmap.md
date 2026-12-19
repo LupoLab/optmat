@@ -28,7 +28,45 @@ redesigned interface. Accepted proposals are listed first, then drafts.
 OEPs that have been accepted and are not yet final, each waiting to be picked up or
 being implemented.
 
-None at present: OEPs 1-6 are Final (see the {doc}`OEP index <oeps/index>`).
+- [OEP 10 — The complex index above the first resonance in the registry, and thin
+  films](oeps/oep-0010-harmonic-band-index-and-thin-films.md) (Accepted). Two things for a
+  code that propagates high harmonics and for the design of harmonic sources, reviewed,
+  accepted and phased independently:
+  - the oscillator-strength models of He, Ne, Ar, Kr and Xe become registry entries
+    `euv/<gas>`, with a record of the resonance lines, the thresholds and the
+    intervals in which the entry is not a model of the absorption or holds only a
+    mean, and an uncertainty of the complex polarizability returned with its
+    components;
+  - `optmat.solid` gains the optics of a stack of films with sharp interfaces (the
+    transmission of a filter with its oxide, the reflectance of a mirror at grazing
+    incidence) with its sensitivities and uncertainty, a `reflectance` quantity, and
+    optical constants for the usual filter materials.
+
+  The default models do not change. Three defects of the released index for helium and
+  neon (two of them in [#62](https://github.com/LupoLab/optmat/issues/62)) are
+  corrected with its first phase. The measured optical constants of most filter materials are still to be
+  identified and requested, and interface roughness waits for its primary sources (its
+  sections 4.6 and 5). Tracked in
+  [#56](https://github.com/LupoLab/optmat/issues/56).
+- [OEP 11 — Ions of helium, neon and argon: ionisation stages, rates and optical
+  response](oeps/oep-0011-rare-gas-ions.md) (Accepted). For helium, neon and argon it
+  proposes:
+  - the ionisation energies of the first six stages, with the terms of the ion each
+    stage leaves;
+  - a rate model for each stage: He⁺ from hydrogen's by scaling, Ne⁺ and Ar⁺ with Tong
+    and Lin's constants, the higher stages from the tunnelling formula alone;
+  - the ions' polarizability, cubic response and photoabsorption: He⁺ exactly; every
+    ion with a published static polarizability through a band that two sum rules
+    bound; the cubic response from one published calculation.
+
+  Each quantity is graded exact, calibrated or uncalibrated, and carries a status and
+  an uncertainty. The rate of the second stage depends on where the first stage left
+  the hole of the ion, which moves under spin-orbit coupling, so the alignment of the
+  ion is a declared input, a constant or a function of the time since the ion was
+  made. It serves solprop's proposal for high-harmonic generation
+  ([solprop #1032](https://github.com/LupoLab/solprop/issues/1032)), and its response in
+  the harmonic band waits for OEP 10. Tracked in
+  [#57](https://github.com/LupoLab/optmat/issues/57).
 
 ## Draft enhancement proposals
 
