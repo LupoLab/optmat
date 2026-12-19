@@ -35,7 +35,7 @@ import sys
 import tomllib
 from pathlib import Path
 from types import ModuleType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 
@@ -92,7 +92,7 @@ def _cm_per_ev() -> float:
     return E_CHARGE / (2 * math.pi * HBAR * C) / 100
 
 
-def potential(gas: str, key: str) -> solver.Potential:
+def potential(gas: str, key: str) -> Any:
     """Return the solver's potential of a gas from its curated parameters.
 
     Parameters
@@ -121,7 +121,8 @@ def potential(gas: str, key: str) -> solver.Potential:
 
     source, formula = entry["formula"].split("/")
     (record,) = [f for f in sources()[source].formulas if f["id"] == formula]
-    c = {name: float(value) for name, value in record["coefficients"].items()}
+    coefficients = cast("dict[str, str]", record["coefficients"])
+    c = {name: float(value) for name, value in coefficients.items()}
     if c["leading_sign"] != -1:
         msg = f"{entry['formula']}: the potential must be attractive"
         raise ValueError(msg)
@@ -164,12 +165,14 @@ def defects(gas: str, wave: int) -> list[tuple[str, float, float]]:
     for key in configuration()[gas]["gate"][str(wave)]:
         d = _dataset(key)
         configuration_ = str(d.parameters["configuration"])
-        n = int(re.search(r"(\d+)[spdf]$", configuration_).group(1))
+        found = re.search(r"(\d+)[spdf]$", configuration_)
+        assert found is not None, key
+        n = int(found.group(1))
         core_match = re.search(r"<(\d)/2>\)", configuration_)
         core = f"{core_match.group(1)}/2" if core_match else "ground"
         energy = float(d.scaled_values()[0])
         effective = math.sqrt(rydberg / (threshold_cm(gas, core) - energy))
-        out.append((key, 2 * float(d.parameters["j"]) + 1, n - effective))
+        out.append((key, 2 * float(str(d.parameters["j"])) + 1, n - effective))
     return out
 
 
@@ -238,7 +241,7 @@ def _waves(l: int) -> tuple[int, ...]:  # noqa: E741 - the physicists' l
     return (1,) if l == 0 else (l - 1, l + 1)
 
 
-def solve(gas: str, key: str, grid: solver.Grid, k: np.ndarray) -> dict:
+def solve(gas: str, key: str, grid: Any, k: np.ndarray) -> dict:
     """Return the bound state and the pieces of every partial wave on one grid."""
     n, l = _subshell(gas)  # noqa: E741
     pot = potential(gas, key)

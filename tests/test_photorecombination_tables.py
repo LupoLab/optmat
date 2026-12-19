@@ -113,7 +113,9 @@ def test_v16_helium_has_no_recommended_table_and_names_the_comparison():
     )
     assert 'amplitudes("He", source="calculated", potential="tong_2005")' in reason
     # One potential: it may be omitted.
-    assert pr.amplitudes("He", source="calculated").potential == "tong_2005"
+    omitted = pr.amplitudes("He", source="calculated")
+    assert isinstance(omitted, pr.CalculatedTable)
+    assert omitted.potential == "tong_2005"
 
 
 @pytest.mark.parametrize("gas", ["Ne", "Ar"])
@@ -470,7 +472,6 @@ def _samson() -> list[tuple[float, float]]:
 
 def test_v9_table_e_modulus_and_phase():
     table = _table_e(_samson())
-    assert pr.amplitudes("He", source="calculated").potential == "tong_2005"
     photon_ev = np.array([25.0, 30.5, 40.0, 58.9])
     omega = photon_ev * EV * AU_ANGULAR_FREQUENCY
     sigma = table.cross_section(omega)
@@ -545,6 +546,7 @@ def test_the_manual_prints_the_tables_numbers():
             for line in page.splitlines()
             if line.startswith(f"| {gas} | `{potential}` |")
         )
+        assert table.eigenvalue is not None
         assert (
             f"| {table.eigenvalue / E_CHARGE:.3f} | {table.threshold / E_CHARGE:.3f} |"
             in (row)

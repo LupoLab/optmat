@@ -68,6 +68,13 @@ def complete(gas: str, wave: str) -> int:
     return max(full)
 
 
+def _group(pattern: str, text: str) -> str:
+    """Return the first group of a pattern that must match."""
+    found = re.search(pattern, text)
+    assert found is not None, (pattern, text)
+    return found.group(1)
+
+
 def _entry(
     ident: str, material: str, spectrum: str, row: dict[str, str], notes: str
 ) -> str:
@@ -145,8 +152,8 @@ def main() -> None:
         for wave in ("s", "d"):
             n = complete(gas, wave)
             for row in configurations(gas)[(wave, n)]:
-                core = re.search(r"<([13])/2>", row["Configuration"]).group(1)
-                kk = re.search(r"\[(\d)/2\]", row["Term"]).group(1)
+                core = _group(r"<([13])/2>", row["Configuration"])
+                kk = _group(r"\[(\d)/2\]", row["Term"])
                 ident = f"rydberg_{gas}_{n}{wave}_c{core}2_K{kk}2_J{row['J']}"
                 notes = (
                     f"{gas} I {row['Configuration']} {row['Term']}<{row['J']}> above "

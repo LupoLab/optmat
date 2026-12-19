@@ -152,7 +152,7 @@ _RARE_GASES: Final = (Gas.He, Gas.Ne, Gas.Ar, Gas.Kr, Gas.Xe)
 _SOURCES: Final = ("recommended", "calculated")
 _SUBSHELL: Final = re.compile(r"^([1-9][0-9]*)([spdf])$")
 _ORBITAL_L: Final = {"s": 0, "p": 1, "d": 2, "f": 3}
-_NO_TABLE: Final = dict.fromkeys(
+_NO_TABLE: Final[dict[Gas, str]] = dict.fromkeys(
     (Gas.Kr, Gas.Xe),
     "no measured asymmetry parameter of its valence shell is curated, and no "
     "calculated table is built",
@@ -1954,7 +1954,7 @@ def _calculated(species: Gas, potential: str | None) -> CalculatedTable:
                 "default"
             )
             raise ArgumentError(msg)
-        potential = available[0]
+        potential = next(iter(available))
     if potential not in available:
         hint = _RENAMED_POTENTIALS.get(potential, "")
         msg = (
