@@ -1919,7 +1919,71 @@ that cite them and have no reference here, because none has been read.
 
 ## Part II — Implementation record
 
-None yet.
+### Phase 2 report — He⁺
+
+- **Scope:** phase 2, 2026-12-19, implemented by Claude Opus 5.5 working for the
+  maintainer, branch `feature/oep-0011-he-plus`; merge commit to be recorded when merged.
+- **Delivered:** `src/optmat/gas/ions.py` (new: the hydrogen-like energies and scaling,
+  hydrogen's oscillator distribution, He⁺'s polarizability and the band of two sum
+  rules, He⁺'s cubic response); `src/optmat/gas/ionisation_rates.py` (`charge`, the
+  range in $\omega/I_p$, the ions' table and builder); `src/optmat/data/gas/ionisation_rates.toml`
+  (`[ions."He+".default]`); `src/optmat/gas/models/registry.py` (`exact/He+`, ion
+  species in `models` and `default_model`); `tests/gas/test_ions_hydrogenlike.py`;
+  `tests/data/golden_models.json` (two records added, none changed) and
+  `tests/data/public_api.json` (with `optmat.gas.ions` added to `tools/public_api.py`);
+  `docs/ions.md` (He⁺'s sections), `docs/ionisation_rates.md`,
+  `docs/user-guide/ionisation-theory.md`, `docs/propagation.md`, `docs/wanted.md`,
+  `docs/gallery/dispersion/plot_he_plus_band.py`.
+- **Deviations from the proposal:**
+  - The uncertainty of `exact/He+` adds $2m_e/(M+m_e) = 2.7\times10^{-4}$ to
+    relativity's $(Z\alpha_\text{fs})^2$: the induced dipole of the electron and
+    nucleus about their centre of mass is the electron's times $1 + m_e/(M+m_e)$, so the
+    polarizability exceeds the reduced-mass $(1+m_e/M)^3$ of section 4.2 by about
+    $2m_e/M$. The value follows section 4.2; the term is in the uncertainty only
+    (question 1 below). The cubic response's uncertainty treats it the same way.
+  - `polarizability_uncertainty` of `exact/He+` returns a complex array, as the gases'
+    models do, not OEP 10's uncertainty class, which does not exist yet.
+  - `IonHyperpolarizability` is static: its `band` is the one exact value and its
+    `support` infinite; the dispersion of hydrogen's $\gamma$ is not curated.
+  - `optmat.gas.ions.ion_models` and `ion_default` hold the ions' polarizability
+    models; `exact/He+` is reached through the registry like any other model, and an
+    ion's model refuses `refractivity` and `refractive_index` (no equation of state).
+  - `ionisation_rate_coverage` is unchanged: it lists gases.
+- **Decisions:** Q15, $\omega/I_p \le 0.225$ for every charge above one, as
+  recommended (TC-1097). Q13 for He⁺: its default is its validated model, and the
+  builder refuses a default of an ion that is not validated or provisional (TC-1098).
+  Q5 for He⁺: the factor 1.4 for $\gamma_K \le 2$, 2.7 above stated in `reasons`
+  (TC-1098). The charge stays out of a neutral's identity record, so no digest moves
+  (TC-1097).
+- **Register entries:** TC-1097 to TC-1100.
+- **Verification:** V1 (1e-12, four wavelengths and static), V2 (TC-833's ranges
+  reproduced; the exact-ratio model gives hydrogen's yields to 1e-10), V4 (the three
+  sums to 1e-8, line strengths against radial integrals to 1e-10), V5 for He⁺ (inside
+  the band from 2000 to 101 nm, 0.53 to 0.55 of the way up), V12 (exactly), V15 (an ion
+  warns above 0.225 and not below; a neutral keeps 350 nm), V17 (4.5e-5 against NIST);
+  the default of He, Ne and Ar at 800 nm pinned bit for bit, and every model of every
+  gas checked bitwise against the class before the change. V3 not run: its
+  calculations do not exist.
+- **Sources checked:** Boyle et al.'s fourth-order energy of hydrogen and Tarazkar et
+  al.'s Table II against the library's copies (TC-1100); NIST's ionisation energy of
+  He⁺ and CODATA's alpha-particle mass through their curated record and scipy. The
+  formulas (4) have no source in hand; they are derived and tested, and listed in
+  {doc}`../wanted`.
+- **Limitations:** He⁺'s rate is untested at 280 nm to 1 µm (hydrogen at 1.1 to
+  4.1 µm); the polarizability stops at the first line; the cubic response is static.
+  The other ions raise `UnavailableModelError` for the rate, the polarizability and
+  the cubic response.
+- **Open questions:**
+  1. Should `exact/He+` carry the $2m_e/M$ of the dipole about the centre of mass in
+     its value (it is in the uncertainty)? For the maintainer; it moves no recommended
+     value of a gas.
+  2. `nist_asd_2026/ie_He_II` is marked `use = "check"` but is now a model's input;
+     should its record say `input`? For the curation of phase 1 or the maintainer.
+- **Handoff:** phase 7 builds He⁺'s harmonic-band registry form on
+  `hydrogen_like_lines` and `hydrogen_like_cross_section`. Phases 3 and 4 add ions to
+  `[ions]` in `ionisation_rates.toml`; `_build_ion` knows only the form `hydrogen-like`
+  and will need a form for the many-electron ions. `polarizability_band` is the band
+  of phase 5.
 
 ## Part III — History
 

@@ -29678,3 +29678,125 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   identities were re-recorded (equations of state, their mixtures, transport and air
   models); no golden value changed.
 - **Status:** decided (2026-11-17).
+
+## TC-1097 The charge in the ionisation-rate model, and an ion's range in omega/I_p (2026-12-19)
+
+- **Where:** `optmat.gas.ionisation_rates` (`IonisationRateModel.charge`,
+  `identity_record`, `wavelength_range`, `_MAXIMUM_PHOTON_FRACTION`,
+  `from_parameters(charge=)`), `tests/gas/test_ions_hydrogenlike.py`,
+  `tests/data/public_api.json`; OEP 11, sections 4.3 and 6, Q15.
+- **Claim:** the rate model carries the charge $Z$ of the core the electron leaves
+  (default 1). It enters the effective quantum number $n^* = Z/\kappa$, the tunnelling
+  exponent's Coulomb term and the frequency Coulomb factor, Tong and Lin's static
+  correction as $-\alpha Z^2 F/(I_p \kappa^3)$, Zhang et al.'s correction through its
+  charge, and the barrier-suppression field $I_p^2/4Z$. A model with charge above one
+  holds up to $\omega/I_p = 0.225$ (argon's 350 nm in that variable; Q15, recommended
+  and adopted) and warns beyond; a charge of one keeps the 350 nm warning, word for word.
+- **Checked:** every model of `ionisation_rate_models()` for every gas, at 800 nm,
+  400 nm and a static field, on nine fields from 1e9 to 1e11 V/m: the cycle-averaged,
+  instantaneous, channel and circular rates, the energy per event and the energy loss
+  rate, the barrier-suppression and maximum fields, are bitwise those of the class
+  before the change (985cdec), and so are the identity fields; a test pins the default
+  of He, Ne and Ar at 800 nm bit for bit on the recording platform (V8's first stage,
+  V15). The charge is left out of the identity record when it is one, so no digest
+  moves (the golden fixture's identities are unchanged); a charge of two or three gives
+  different digests.
+- **Status:** decided (2026-12-19).
+
+## TC-1098 He+'s ionisation rate: hydrogen's model scaled (2026-12-19)
+
+- **Where:** `src/optmat/data/gas/ionisation_rates.toml` (`[ions."He+".default]`),
+  `optmat.gas.ionisation_rates` (`_ions_table`, `_build_ion`, `_ion_model`,
+  `ionisation_rate_model` for an ion, `energy_kind`),
+  `optmat.gas.ions.hydrogen_like_structure_coefficient`,
+  `tests/gas/test_ions_hydrogenlike.py`, `docs/ions.md`; OEP 11, sections 4.1 to 4.3,
+  Q5 and Q13.
+- **Claim:** He+'s default is hydrogen's model with the default's form (PPT, the
+  frequency Coulomb factor with $c = 5.25$, Tong and Lin's static correction with
+  hydrogen's $\alpha = 6$ from `tong_2005/alpha_H`, one electron, $l = 0$) carried to
+  $Z = 2$ by TC-1097, with $C_l = 2Z^{3/2}$, the hydrogen-like 1s orbital in Tong et
+  al.'s normalisation ($\lvert C_{\kappa l}\rvert^2 = 4$ at every charge), and NIST's
+  54.4177655282 eV (`nist_asd_2026/ie_He_II`). Status `validated`, uncertainty factor
+  1.4 for $\gamma_K \le 2$; its `reasons` state the factor 2.7 above $\gamma_K = 2$.
+  `model="default"` of an ion is refused at build time unless validated or
+  provisional (Q13); an ion with no rate raises `UnavailableModelError`.
+- **Checked:**
+  - V1: with the energy set to exactly 2 hartree, the model is four times hydrogen's
+    model (TC-833's `hydrogen_model(..., "frequency")`) at $F/8$ and $\omega/4$ to
+    1e-12, at 400, 800 and 1030 nm and static, for the cycle-averaged, instantaneous,
+    circular and channel rates and the energy per event; the curated model with its
+    energy overridden is the same. With NIST's energy the rate differs from the scaled
+    one by 0.26 % at 0.3 a.u. and 800 nm (0.67 % at 0.1 a.u., 0.15 % at 0.5 a.u.):
+    the reduced mass and relativity in the energy, stated, not tested.
+  - V2: each of TC-833's hydrogen calculations read as He+ (a quarter of the
+    wavelength, 64 times the intensity, the same number of cycles): the exact-ratio
+    model reproduces hydrogen's predicted yields to 1e-10, and the curated model's
+    within 1 %. The geometric means of model over calculation, by Keldysh parameter
+    at the peak, are 0.92 to 1.03 below 1, 0.76 to 1.44 from 1 to 2 (1.42 and 1.44
+    at hydrogen's 400 nm, Bauer's and Le's) and 0.37 to 0.83 above 2: TC-833's ranges.
+    The factor 1.4 covers the first two bands (with the 400 nm points at its edge),
+    2.7 the third.
+  - V17: the reduced-mass energy of ⁴He+ (`hydrogen_like_ionization_energy`, CODATA's
+    alpha-particle mass from scipy) is 54.41531 eV, 4.5e-5 below NIST's, inside the
+    3e-4 of the check.
+  - Hydrogen's 400 nm is He+ at 100 nm, $\omega/I_p = 0.228$, just beyond the range of
+    TC-1097; the comparison is made there deliberately.
+- **Open:** `nist_asd_2026/ie_He_II` is marked `use = "check"` and is here a model's
+  input; the record is not changed in this phase. No one-electron calculation of
+  hydrogen at 1.1 to 4.1 µm (He+ at 280 nm to 1 µm) is in hand (V3).
+- **Status:** decided (2026-12-19).
+
+## TC-1099 He+'s exact polarizability and hydrogen's oscillator distribution (2026-12-19)
+
+- **Where:** `optmat.gas.ions` (`hydrogen_line_strengths`,
+  `hydrogen_continuum_density_au`, `hydrogen_like_lines`, `hydrogen_like_cross_section`,
+  `hydrogen_like_dipole_sum`, `hydrogen_like_polarizability`, `polarizability_band`,
+  `HydrogenLikeModel`, `ion_models`, `ion_default`), `optmat.gas.models.registry`
+  (`exact/He+`, `models("He+")`, `default_model("He+")`),
+  `tests/data/golden_models.json` (two records added), `tests/gas/test_ions_hydrogenlike.py`,
+  `docs/ions.md`, `docs/gallery/dispersion/plot_he_plus_band.py`; OEP 11, sections 4.2
+  and 4.7.
+- **Claim:** hydrogen's distribution of equation (4) of OEP 11, derived from the radial
+  functions, with no published statement of it in hand (listed as wanted): the lines
+  $n = 2$ to 2000 summed, the lines above as one band at the threshold's density, and the
+  continuum by 96-node Gauss-Legendre quadrature in $t = k/(1+k)$. He+ is it scaled to
+  $Z = 2$ and to ⁴He's reduced mass (energies $/(1+m_e/M)$, $\alpha \times
+  (1+m_e/M)^3$, 4.1e-4). `exact/He+` is the polarizability from zero frequency to the
+  first line (40.81 eV, 30.38 nm), validated; the distribution above it is plain
+  functions, the registry form waiting for OEP 10's (OEP 11, phase 7). The
+  uncertainty is $(Z\alpha_\text{fs})^2 + 2m_e/(M+m_e)$, 4.9e-4 of the value, widened by
+  $E_1^2/(E_1^2-\omega^2)$: relativity, and the $2m_e/M$ by which the pair's dipole about
+  its centre of mass exceeds the electron's, which the proposal's $(1+m_e/M)^3$ omits.
+  An ion has no equation of state: `refractivity` and `refractive_index` are refused.
+- **Checked:** V4: $S(0) = 1$, $S(-2) = 9/2$, $S(-4) = 319/12$ to 1e-8 (the
+  distribution gives about 1e-12); the lines hold 0.5650 and the continuum 0.4350 (the
+  continuum by adaptive quadrature too); $f_2$, $f_3$, $f_4$ and $f_6$ against the
+  radial dipole integrals computed by quadrature from the Laguerre radial functions
+  (themselves checked to solve the radial equation), to 1e-10; $n^3 f_n$ meets the
+  continuum's density at threshold; hydrogen's threshold cross-section 6.304 Mb, He+'s
+  1.576 Mb. He+'s static polarizability is 9/32 a.u. with an infinite mass, 0.28424 a.u.
+  at 270 nm (OEP 11, 4.2). V5: the exact curve, with either mass, lies inside the band
+  (8) from 2000 to 101 nm, 0.53 to 0.55 of the way up. V17 is TC-1098's. The derivative
+  agrees with a central difference to 1e-7.
+- **Open:** the 2.7e-4 of the dipole about the centre of mass is in the uncertainty,
+  not the value (OEP 11 Part II, question 1).
+- **Status:** decided (2026-12-19).
+
+## TC-1100 He+'s static cubic response, 10665/8192 (2026-12-19)
+
+- **Where:** `optmat.gas.ions` (`IonHyperpolarizability`, `ion_hyperpolarizability`),
+  `tests/gas/test_ions_hydrogenlike.py`, `docs/ions.md`; OEP 11, section 4.8.
+- **Claim:** He+'s static second hyperpolarizability is hydrogen's over $Z^{10}$: Boyle
+  et al. (1966, p. 4 of the library's copy) give hydrogen's fourth-order Stark energy
+  $-3555/64\,Z^{-10}$, so $\gamma_\text{H} = 10665/8$ with $E = E_0 - \frac12\alpha F^2 -
+  \frac1{24}\gamma F^4$, and He+'s is 10665/8192 = 1.30188 a.u. exactly, validated. Its
+  uncertainty, 2.2e-3 a.u., is the reduced mass with the pair's dipole
+  ($(1+m_e/M)^7(1+m_e/(M+m_e))^4 - 1$, 1.5e-3) and relativity ($(Z\alpha_\text{fs})^2$).
+  The value is static; the band and support are that one value.
+- **Checked:** V12, exactly. Tarazkar et al. (2016), Table II, He¹⁺: $n_2 = 0.107$ at
+  infinite wavelength in 1e-9 cm²/TW, read on the table's image; with the conversion
+  of OEP 11, section 4.8, it is 1.292 a.u., 0.74 % below the exact value, more than its
+  rounding (0.47 %): their method's error for one electron, recorded and not applied.
+  One header cell of the table did not resolve in the library's reading; the values
+  agree with the image.
+- **Status:** decided (2026-12-19).
