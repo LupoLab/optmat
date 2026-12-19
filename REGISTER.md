@@ -29980,3 +29980,216 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   One header cell of the table did not resolve in the library's reading; the values
   agree with the image.
 - **Status:** decided (2026-12-19).
+
+## TC-1106 The registry entries euv/He, euv/Ne, euv/Ar, euv/Kr and euv/Xe (2026-12-19)
+
+- **Where:** `optmat.gas.models.euv` (`EUVModel`, `euv_entry`, `euv_entries`, `Gap`,
+  `Support`, `SpectralStructure`), `optmat.gas.models.registry` (`spectral_structure`,
+  the `euv` prefix), `data/gas/euv/<gas>.toml` (`status`, `[structure]`, `[[gaps]]`),
+  `tests/test_euv_entries.py`.
+- **Transcribed:** nothing new: each entry wraps the constrained distribution that
+  `optmat.gas.euv.euv_model` builds from the curated datasets of its configuration
+  (OEP 10, strategy A of section 7).
+- **Checked:** the entry against `euv_model` on a grid across the qualified and
+  `averaged` intervals (rounding, 1e-12); the index at 1 atm, 10 and 50 bar against
+  Lorentz-Lorenz with the refractivity virial ratio zero (rounding); the static limit
+  against each constraint's target (1e-12); the first threshold and the first energy
+  of each continuum against the curated ionisation energy (exact); every frequency
+  from the lowest listed line to the last measured energy, on a 1 meV grid, in
+  exactly one class; every stored pole, step and knot and the numbers next to it.
+- **Doubt:** the entries state no uncertainty yet (OEP 10, section 4.3, phase 2); a
+  line position's uncertainty is not carried in the record (NaN) until then.
+- **Decision:** status `provisional`, reason "its uncertainty is not yet stated"; kind
+  `distribution` (a model constructed from a measured distribution); no second default
+  (`default_model` still returns `fit/<gas>`); the refractivity virial ratio is zero
+  and recorded in the identity, as it is curated at optical wavelengths (OEP 10, Q1).
+  The magnetic term is added where the configuration gives one (He, Ne, Ar).
+- **Status:** provisional (2026-12-19).
+
+## TC-1107 Helium's doubly excited resonances below 66 eV: six points out, resonance terms in (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`exclude_rows`, `[[resonances]]`),
+  `optmat.gas.euv` (`_continuum_part`, `_resonances`).
+- **Transcribed:** nothing new. The twelve rows II-1 to II-12 of
+  `sakamoto_2010/excess_He` (60.151 to 65.263 eV, 6.355e-3 in all) are added as poles
+  with no width; the six measured points of `samson_1994/measured` at 60.19, 62.87,
+  64.31, 64.74, 65.20 and 65.40 eV are left out of the continuum.
+- **Checked:** the scale of the measured continuum moves from 1.0117 (the released
+  model with the new quadrature) to 1.0059 with the points left out and 1.0041 with
+  the terms added (OEP 10, section 4.4: 1.0058 and 1.0041). The measured continuum
+  before the constraint, from the threshold to 120 eV, with the points out and the
+  terms in, integrates to 1.419 against Samson et al.'s printed 1.4194 +- 0.021
+  (1.392 as released, 1.413 with the points out only). The terms change the real part
+  by +0.016 a.u. at 58 eV and -0.009 a.u. at 66 eV; the absorption across 59-66 eV now
+  decreases monotonically. The excess strength is 7.4 % of the interpolant's integral
+  over 59-66 eV (0.0855 before the constraint).
+- **Doubt:** the compilation reproduces the rows from works that are not in the
+  library; the primary measurements (the excess strengths and widths of the series)
+  were not read (OEP 10, Q17). The rows II-13 to II-18 (71.2-72.5 eV, 2.43e-4) are not
+  added: the measured points at 71, 72 and 73 eV are kept and may already contain them.
+- **Decision:** added from the curated compilation as the maintainer decided (Q17);
+  the uncertainty this carries (OEP 10's 10 %) belongs to phase 2.
+- **Status:** provisional (2026-12-19).
+
+## TC-1108 Helium's series continued to n = 3000 (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`[lines] rydberg_to_n`), `optmat.gas.euv`
+  (`_rydberg_continuation`, `_lines`).
+- **Transcribed:** nothing: the members above the NIST file's n = 10 follow the
+  constant-quantum-defect, n*^-3 law from the 1s10p line to the curated threshold.
+- **Checked:** the released series stopped at n = 60, 3.78 meV below the threshold;
+  the strength above it is 2.53e-4 and its S(-2) 3.09e-4 (OEP 10, section 4.4). With
+  the series to n = 3000 (1.5 ueV below the threshold) the real part at 10 meV above
+  the threshold falls by 0.14 a.u. from the released +0.17 a.u. (OEP 10: 0.15), with
+  the constraint by 0.33, 0.039, 0.0062 and 0.0006 a.u. at 10 meV, 0.1 eV, 0.72 eV
+  (25.3 eV) and 30 eV (OEP 10: 0.32, 0.037, 0.005, 0.0006). A series continued ten
+  times further (n = 30000) changes the real part by 1.5e-4 a.u. at the lower edge of
+  the first qualified interval and 1.6e-5 a.u. at 0.1 eV, below 1 % of the
+  illustrative uncertainty there.
+- **Doubt:** the continued series' density at the threshold (f n*^3 per hartree, 1.849)
+  is 0.8 % above the measured continuum's first value before the constraint (1.835);
+  OEP 10 prints 0.04 %. Not reproduced: TC-1114.
+- **Decision:** n = 3000; the change closes issue #62 (the real part's artificial
+  rise at the threshold).
+- **Status:** provisional (2026-12-19).
+
+## TC-1109 The guard above a step and the distance eta at a knot (2026-12-19)
+
+- **Where:** `data/gas/euv/<gas>.toml` (`[structure] guard_ev`, `knot_eta`),
+  `optmat.gas.models.euv`, `optmat.gas.euv`
+  (`OscillatorDistribution.dcomplex_polarizability_domega_au`).
+- **Transcribed:** helium's guard of 10 meV, OEP 10's illustrative figure (section 4.4,
+  Q18): the distance above the onset step at which the remaining artefact of the step
+  is below 1 % of the stated uncertainty of the real part.
+- **Checked:** with the series to n = 3000, the real part 10 meV above the threshold
+  differs from the series continued ten times further by 1.5e-4 a.u. No other gas
+  has a qualified interval that starts at its step: the step of each heavier gas is
+  inside its `averaged` gap between the two limits of the ion, so its guard is zero.
+  Within eta = 1e-6 of a knot the derivative is the mean of the two sides at that
+  distance: checked against closed forms on a ramp and at every knot of every gas.
+- **Doubt:** the guard rests on an uncertainty that phase 2 states; when it does, the
+  guard is recomputed from it.
+- **Decision:** both are data of the configuration, not constants of the code (Q18);
+  the guard belongs to the `series` gap, so `qualified` is false throughout it.
+- **Status:** provisional (2026-12-19).
+
+## TC-1110 Every continuum starts at its gas's curated first threshold; neon's absorption from 21.5645 eV (2026-12-19)
+
+- **Where:** `data/gas/euv/<gas>.toml` (`[[thresholds]]`), `optmat.gas.euv`
+  (`construction`, `_threshold`).
+- **Transcribed:** the thresholds from `nist_asd_2026/ie_<gas>_I` and, for the upper
+  limit of each heavier gas, `nist_asd_2026/level_<gas>+_2P12`; helium's limits of He+
+  from `ie_He_I` and `ie_He_II` with the ion's hydrogenic levels (its fine structure
+  left out).
+- **Checked:** neon's continuum started at Chan et al.'s first tabulated energy, 21.6
+  eV, so the released model absorbed nothing from the ionisation energy (21.5645 eV)
+  to 21.6 eV; carrying the first density down to the threshold changes the scale
+  from 1.0543 to 1.0525 (OEP 10: 1.0543 to 1.0525), S(0) from 9.719 to 9.709, the
+  absorption above 21.6 eV by -0.15 to -0.25 % (OEP 10: -0.17 %) and the real part at
+  30 eV by -0.006 a.u. Argon's, krypton's and xenon's continua started at a typed
+  limit (15.760, 14.000, 12.130 eV); they now start at the curated ones (15.7596,
+  13.9996, 12.1298 eV), 0.2-0.4 meV lower.
+- **Doubt:** none beyond the curated energies' own.
+- **Decision:** the onset of the density is the first `[[thresholds]]` entry; a
+  continuum that starts more than 2 eV above it is refused (`DataError`).
+- **Status:** provisional (2026-12-19).
+
+## TC-1111 The EUV quadrature, segment by segment with the pole term in closed form (2026-12-19)
+
+- **Where:** `optmat.gas.euv` (`OscillatorDistribution`: `_segments`,
+  `_continuum_real`, `_near_terms`, `_far_tail`, `sum_rule`, `density`,
+  `dcomplex_polarizability_domega_au`; `EVALUATION_VERSION` 1).
+- **Transcribed:** nothing.
+- **Checked:** against QUADPACK segment by segment for helium at 24.65, 33.3 and 77.7
+  eV (1e-10) and, during the work, for argon at 15.81, 17.76 and 25.3 eV (1e-13);
+  the static limit against S(-2) to 1e-14; the analytic derivative against a central
+  difference from 5 eV to 10 keV (1e-10). 10^4 frequencies take 0.07 s for the value
+  and 0.16 s for the derivative. Against the released model, which integrated on a
+  fixed grid, the change of the quadrature alone moves the scales by at most 7e-5
+  (helium; argon 0.98135 to 0.98131, krypton 0.99420 to 0.99415, xenon 1.00047 to
+  1.00044) and the absorption by up to 0.06 % next to the tabulated energies, which
+  the released grid smoothed over about 1e-3 of the energy. Two printed digits of the
+  manual move: argon's S(0) from 18.51 to 18.50 (18.5059 to 18.5049) and its S(-4)
+  from 27.933 to 27.934, and xenon's scale from 1.0005 to 1.0004 (both at a rounding
+  boundary).
+- **Doubt:** none for the tabulated distributions, whose segments are all narrower
+  than the tail's ratio 1.25; a wider segment is split, its power law kept.
+- **Decision:** the new quadrature replaces the released one for `euv_model` and the
+  registry entries.
+- **Status:** provisional (2026-12-19).
+
+## TC-1112 Helium's averaged gaps: 59-66 eV and 71 eV to double ionisation (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`[[gaps]]`), `optmat.gas.models.euv`.
+- **Transcribed:** the bounds are measured energies of `samson_1994/measured` and a
+  threshold computed from the curated ionisation energies.
+- **Checked:** 59 and 66 eV are the measured points kept on either side of the six
+  left out (TC-1107), around the first listed resonance (60.151 eV) and the N = 2
+  threshold (65.40 eV). 71 eV is the measured point below the first listed member of
+  the series below N = 3 (71.225 eV). Samson et al. state no resolution, so no margin
+  is added beyond the measured points.
+- **Doubt:** where the second gap ends. No curated record lists the series below
+  N = 4 or above; Chan et al. (1991) place the resonances "in the 59-72-eV energy
+  region", but the series converge on every N up to double ionisation.
+- **Decision:** both gaps `background` (the smooth continuum under unresolved
+  resonances), the first with its excess strength in the model (6.355e-3), the
+  second with it not (2.43e-4); the second ends at double ionisation (79.005 eV), the
+  conservative (wider) choice of OEP 10, Q5.
+- **Status:** provisional (2026-12-19).
+
+## TC-1113 The averaged gaps of neon, argon, krypton and xenon: sources and margins (2026-12-19)
+
+- **Where:** `data/gas/euv/{Ne,Ar,Kr,Xe}.toml` (`[[gaps]]`), `optmat.gas.models.euv`.
+- **Transcribed:** the bounds, each widened by the 1 eV resolution of Chan et al.'s
+  tables and, where it comes from a printed energy rather than a threshold, rounded
+  out to the next tabulated energy:
+  - every gas: from the 2P3/2 limit to 1 eV above the 2P1/2 limit (the autoionising
+    region carried at the first tabulated density);
+  - neon: 42.5-54.0 eV, from 1 eV below the lowest structure Chan et al. report
+    (43.735 eV) to 1 eV above the top of Schulz et al.'s range (53 eV), which holds
+    the 2s -> np series below the 2s2p6 threshold of Ne+ and the doubly excited
+    resonances (Phys. Rev. A 54, 3095, 1996);
+  - argon: 25.0-30.5 eV (the 3s window resonances, 26-29.2 eV in Chan et al.'s
+    figure), 243.0-254.0 eV (the 2p edge: the 2p -> 4s resonance at 244.4 eV in the gas
+    column of Haensel et al.'s Table III, Phys. Rev. B 7, 1577, 1973, to the table's
+    maximum at 253 eV) and 321.0-327.0 eV (the 2s edge, a step of the table from 322
+    to 326 eV);
+  - krypton: 23.5-28.5 eV (the 4s resonances, 24.5-27.5 eV in the figure), 90.0-96.0
+    eV (the 3d edge: Haensel et al.'s 3d -> 5p at 91.22 eV; Chan et al. place the 3d
+    thresholds at about 90 eV), 206.0-224.0 eV and 284.0-296.0 eV (the 3p and 3s
+    edges, which Chan et al. place at about 220 and 290 eV);
+  - xenon: 19.5-28.5 eV (the 5s resonances, 20.5-27.4 eV in the figure's caption)
+    and 64.0-72.0 eV (the 4d edge: Haensel et al.'s 4d -> 6p at 65.10 eV to 1 eV above
+    the 4d thresholds at 67.5 and 69.5 eV, Vinbladh et al., Atoms 10, 80, 2022).
+- **Checked:** each bound against the curated tables: every rise, step or peak of
+  Chan et al.'s continua inside a gap.
+- **Doubt:** argon's 2p and 2s, krypton's 3p and 3s thresholds have no source in
+  hand closer than "about"; the gaps around them are wide. Xenon's caption gives
+  20.5-27.4 eV, its text 20-24 eV for the same resonances: the wider range is kept.
+  Neon's 2s gap may extend to the Ne2+ threshold, which spectra above 53 eV would
+  settle (none in hand). Xenon's 4p and 4s edges show no step in the table and have no
+  source in hand: no gap is declared there.
+- **Decision:** the conservative (wider) option of OEP 10, Q5, where a source is
+  missing; every gap `averaged` with a `mean` absorption.
+- **Status:** provisional (2026-12-19).
+
+## TC-1114 Figures of OEP 10, part I, reproduced and not (2026-12-19)
+
+- **Where:** `tests/test_euv_entries.py`, the work behind TC-1107 to TC-1113.
+- **Transcribed:** nothing.
+- **Checked:** reproduced from the repository's data: the corrections' sizes, the
+  scales, S(0), the real-part changes of section 4.4 and section 10 (helium's at 24.60,
+  27-100 eV to their printed digits), the integrated strength against Samson et al.,
+  the excess strengths and their ratios, the released real part at 10, 1 and 0.1 meV
+  above the threshold (+0.17, +1.4, +3.6 a.u.), argon's real part at 18-30 eV, the
+  agreement of the absorption with Liu (1.3 %; 1.32 % at 45 eV), the agreement with
+  the fits below the first line (helium 0.04 % at 70 nm, neon 0.32 % at 120 nm, the
+  others unchanged).
+- **Doubt:** not reproduced beyond the last digit: helium's scale with all three
+  corrections, 1.0037 against the printed 1.0036 (the quadrature alone adds 7e-5);
+  helium's real-part change at 24.69 and 25.30 eV, -0.060 and -0.0154 a.u. against
+  -0.064 and -0.016; the continued series' density at the threshold, 0.8 % above the
+  measured continuum's first value against the printed 0.04 %. The comparisons with
+  Liu's real parts need them curated (TC-16): not reproduced.
+- **Decision:** no value tuned to match; reported in OEP 10's implementation record.
+- **Status:** open (2026-12-19).
