@@ -217,7 +217,9 @@ from optmat.gas.photorecombination import hydrogenic, plane_wave
 hydrogen = hydrogenic()
 omega = 3 * hydrogen.threshold / HBAR  # rad/s
 ratio = hydrogen.amplitude(omega) / plane_wave(omega, hydrogen.threshold)
-assert np.isclose(np.angle(ratio), hydrogen.phase(omega) - np.pi / 2, rtol=0, atol=1e-12)
+assert np.isclose(
+    np.angle(ratio), hydrogen.phase(omega) - np.pi / 2, rtol=0, atol=1e-12
+)
 ```
 
 ## Fused silica
