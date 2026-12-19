@@ -88,6 +88,7 @@ A gas's datasets may also state, in free form:
 | `refractive_index` | refractive | n, the real part of a solid's complex index n + ik (parameters.axis for an anisotropic crystal; .temperature_k, .grade, .form where stated) | `1` | `wavelength` | no |  |  |
 | `permittivity_real` | refractive | epsilon_1, the real part of a solid's relative permittivity epsilon_1 + i epsilon_2 = (n + ik)^2 (parameters as for refractive_index) | `1` | `wavelength` | no |  |  |
 | `refractive_index_decrement` | refractive | delta = 1 - n, the decrement of the real part of a solid's complex index below 1, as x-ray tables print it (parameters as for refractive_index) | `1` | `wavelength` | no |  |  |
+| `permittivity_decrement` | refractive | 1 - epsilon_1, the decrement of the real part of a solid's relative permittivity below 1, as soft x-ray tables print it (parameters as for refractive_index) | `1` | `wavelength` | no |  |  |
 | `refractive_index_deviation` | refractive | a solid's measured n minus the value of the formula parameters.reference (a formula id, source/formula) at the same wavelength | `1` | `wavelength` | no | `reference` |  |
 | `thermo_optic_coefficient` | refractive | dn/dT of a solid (parameters.temperature_k) | `1/K` | `wavelength` | no |  |  |
 | `absorption_cross_section` | absorption | total photoabsorption cross section per particle, below or above the ionisation threshold (parameters.temperature_k) | `Mb`, `cm2` | `wavelength` | no |  |  |
@@ -178,6 +179,8 @@ A gas's datasets may also state, in free form:
 | `damage_threshold_intensity` | damage | laser-induced damage or breakdown threshold intensity (parameters as for damage_threshold_fluence) | `W/cm2`, `W/m2` | `duration`, `wavelength` | no | `site` |  |
 | `damage_threshold_energy` | damage | pulse energy at the damage or breakdown threshold for a stated focusing (parameters as for damage_threshold_fluence, and .numerical_aperture) | `J`, `nJ`, `uJ` | `duration`, `wavelength` | no | `site` |  |
 | `mole_fraction` | composition | amount-of-substance fraction of the material (a gas) in a mixture (parameters.mixture: the mixture, as the source defines it, such as 'dry air') | `1`, `mol/mol`, `ppm` | `none` | no | `mixture` |  |
+| `atom_mass` | composition | the mass of one atom of the dataset's material (an element), as a source prints it | `g`, `kg` | `none` | no |  |  |
+| `mass_density` | thermodynamic | the mass density of a solid (parameters.form: bulk or film where the source says; how the source obtained it, measured, assumed or fitted, in notes) | `g/cm3`, `kg/m3` | `none` | no |  |  |
 | `dilute_viscosity` | transport | the shear viscosity of the gas in the limit of zero density, a function of temperature alone | `Pa s` | `temperature` | no |  |  |
 | `ideal_gas_heat_capacity` | transport | the molar isobaric heat capacity of the ideal gas, c_p0(T) | `J/(mol K)` | `temperature` | no |  |  |
 | `second_virial_coefficient` | thermodynamic | the second (pressure, density) virial coefficient B(T) of the pure gas, Z = 1 + B rho + ... | `cm3/mol` | `temperature` | no |  |  |

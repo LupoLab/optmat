@@ -307,6 +307,14 @@ QUANTITIES: Final = MappingProxyType(
             "refractive",
             _ONE,
         ),
+        # OEP 10, phase 4: soft x-ray tables of a film's permittivity print 1 - Re eps.
+        "permittivity_decrement": Quantity(
+            "1 - epsilon_1, the decrement of the real part of a solid's relative "
+            "permittivity below 1, as soft x-ray tables print it (parameters as for "
+            "refractive_index)",
+            "refractive",
+            _ONE,
+        ),
         "refractive_index_deviation": Quantity(
             "a solid's measured n minus the value of the formula parameters.reference "
             "(a formula id, source/formula) at the same wavelength",
@@ -1113,6 +1121,24 @@ QUANTITIES: Final = MappingProxyType(
             frozenset({"1", "ppm", "mol/mol"}),
             abscissae=frozenset({"none"}),
             required=("mixture",),
+        ),
+        # The inputs of a scattering-factor index (OEP 10, phase 4): the number density
+        # of each element follows from a mass density, a composition and the mass of
+        # each atom.
+        "atom_mass": Quantity(
+            "the mass of one atom of the dataset's material (an element), as a source "
+            "prints it",
+            "composition",
+            frozenset({"g", "kg"}),
+            abscissae=frozenset({"none"}),
+        ),
+        "mass_density": Quantity(
+            "the mass density of a solid (parameters.form: bulk or film where the "
+            "source says; how the source obtained it, measured, assumed or fitted, in "
+            "notes)",
+            "thermodynamic",
+            frozenset({"kg/m3", "g/cm3"}),
+            abscissae=frozenset({"none"}),
         ),
         # The dilute gases' transport and ideal-gas properties (OEP 1, section 4.3).
         "dilute_viscosity": Quantity(
