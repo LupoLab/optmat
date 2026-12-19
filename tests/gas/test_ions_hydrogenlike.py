@@ -155,7 +155,7 @@ def test_the_barrier_suppression_field_carries_the_charge():
     energy = ion.channels[0].ionization_energy_au
     # I_p^2 / 4Z, Z = 2: 0.5 au with I_p = 2 hartree, a little less with NIST's.
     assert ion.barrier_suppression_field == pytest.approx(
-        energy**2 / 8 * AU_FIELD, rel=1e-15
+        energy**2 / 8 * AU_FIELD, rel=1e-15, abs=0.0
     )
     assert ion.maximum_field == pytest.approx(2 * ion.barrier_suppression_field)
 
@@ -171,7 +171,7 @@ def test_an_ion_warns_above_omega_over_ip_of_0_225_and_not_below():
     edge = 2 * math.pi * HBAR * C / (0.225 * energy)
     shortest, longest = ion.wavelength_range
     # The edge from the definition, to rounding; 101 nm for He+ (OEP 11, 4.3).
-    assert shortest == pytest.approx(edge, rel=1e-9)
+    assert shortest == pytest.approx(edge, rel=1e-9, abs=0.0)
     assert 101e-9 < shortest < 101.5e-9
     assert math.isinf(longest)
     with warnings.catch_warnings():
@@ -236,8 +236,12 @@ def test_the_scaled_ion_is_four_times_hydrogen_at_an_eighth_of_the_field(wavelen
         4 * hydrogen.energy_per_event(fields / 8),
         rtol=1e-12,
     )
-    assert ion.keldysh(8e10) == pytest.approx(hydrogen.keldysh(1e10), rel=1e-12)
-    assert ion.maximum_field == pytest.approx(8 * hydrogen.maximum_field, rel=1e-12)
+    assert ion.keldysh(8e10) == pytest.approx(
+        hydrogen.keldysh(1e10), rel=1e-12, abs=0.0
+    )
+    assert ion.maximum_field == pytest.approx(
+        8 * hydrogen.maximum_field, rel=1e-12, abs=0.0
+    )
 
 
 def test_the_curated_ion_is_the_scaled_model_with_the_tabulated_energy():
@@ -253,9 +257,11 @@ def test_the_curated_ion_is_the_scaled_model_with_the_tabulated_energy():
         rtol=1e-12,
     )
     assert curated.channels[0].ionization_energy / E_CHARGE == pytest.approx(
-        54.4177655282, rel=1e-12
+        54.4177655282, rel=1e-12, abs=0.0
     )
-    assert curated.structure_coefficient == pytest.approx(4 * math.sqrt(2), rel=1e-15)
+    assert curated.structure_coefficient == pytest.approx(
+        4 * math.sqrt(2), rel=1e-15, abs=0.0
+    )
     assert curated.static_constants == (6.0,)
     assert (curated.orbital_l, curated.electrons, curated.coulomb) == (
         0,
@@ -394,7 +400,7 @@ def test_an_ion_entry_is_checked(changes, match):
 def test_an_ion_energy_in_hartree_is_read():
     by_key = ionisation_rates._catalogue.by_key()
     energy = ionisation_rates._ion_energy(by_key, "H", "tong_2005/ip_H")
-    assert energy == pytest.approx(0.5 * AU_ENERGY, rel=1e-12)
+    assert energy == pytest.approx(0.5 * AU_ENERGY, rel=1e-12, abs=0.0)
 
 
 def test_the_kind_of_an_energy():
@@ -423,7 +429,7 @@ def test_the_reduced_mass_energy_of_he_plus_against_nist():
     # the difference is 4.5e-5.
     nist = float(_dataset("nist_asd_2026/ie_He_II").scaled_values()[0]) * E_CHARGE
     energy = hydrogen_like_ionization_energy(2, HELIUM_NUCLEUS_MASS_RATIO)
-    assert energy == pytest.approx(nist, rel=3e-4)
+    assert energy == pytest.approx(nist, rel=3e-4, abs=0.0)
     assert abs(energy / nist - 1) == pytest.approx(4.5e-5, abs=0.05e-5)
     assert hydrogen_like_ionization_energy(1) == pytest.approx(0.5 * AU_ENERGY)
 
@@ -524,17 +530,19 @@ def test_the_line_strengths_from_the_radial_integrals(n):
         limit=200,
     )
     strength = 2 / 3 * 0.5 * (1 - 1 / n**2) * dipole**2
-    assert float(hydrogen_line_strengths(n)) == pytest.approx(strength, rel=1e-10)
+    assert float(hydrogen_line_strengths(n)) == pytest.approx(
+        strength, rel=1e-10, abs=0.0
+    )
 
 
 def test_the_lines_meet_the_continuum_at_threshold():
     # n^3 f_n -> g(1/2) = (2^8/3) e^-4: 1/n relative at n = 1e5.
     n = 1e5
     assert n**3 * float(hydrogen_line_strengths(n)) == pytest.approx(
-        float(hydrogen_continuum_density_au(0.5)), rel=1e-4
+        float(hydrogen_continuum_density_au(0.5)), rel=1e-4, abs=0.0
     )
     assert float(hydrogen_continuum_density_au(0.5)) == pytest.approx(
-        2**8 / 3 * math.exp(-4), rel=1e-15
+        2**8 / 3 * math.exp(-4), rel=1e-15, abs=0.0
     )
     np.testing.assert_array_equal(hydrogen_continuum_density_au([0.0, 0.49]), [0, 0])
     with pytest.raises(ValueError, match="n >= 2"):
@@ -548,9 +556,9 @@ def test_the_cross_sections_at_threshold():
     assert hydrogen == pytest.approx(6.304, abs=5e-4)
     per_ev = float(hydrogen_continuum_density_au(0.5)) * E_CHARGE / AU_ENERGY
     # The two conversions agree to the five figures euv.py prints.
-    assert hydrogen == pytest.approx(MB_PER_INVERSE_EV * per_ev, rel=1e-4)
+    assert hydrogen == pytest.approx(MB_PER_INVERSE_EV * per_ev, rel=1e-4, abs=0.0)
     helium = float(hydrogen_like_cross_section(2.0 * AU_ENERGY, 2)) / 1e-22
-    assert helium == pytest.approx(hydrogen / 4, rel=1e-14)
+    assert helium == pytest.approx(hydrogen / 4, rel=1e-14, abs=0.0)
     assert helium == pytest.approx(1.576, abs=5e-4)
     assert float(hydrogen_like_cross_section(1.9 * AU_ENERGY, 2)) == 0.0
 
@@ -576,7 +584,7 @@ def test_he_plus_statically_and_at_270_nm():
     # 9/32 exactly (Boyle et al.'s 9/2 over Z^4), and 0.28424 au at 270 nm
     # (OEP 11, 4.2); 1e-12, the distribution's accuracy.
     static, uv = hydrogen_like_polarizability([math.inf, 270e-9], 2) / AU_POLARIZABILITY
-    assert static == pytest.approx(9 / 32, rel=1e-12)
+    assert static == pytest.approx(9 / 32, rel=1e-12, abs=0.0)
     assert uv == pytest.approx(0.28424, abs=5e-6)
     # The scaling against hydrogen: alpha_Z(omega) = alpha_H(omega / Z^2) / Z^4.
     np.testing.assert_allclose(
@@ -602,7 +610,7 @@ def test_the_registry_model_of_he_plus():
     )
     assert helium.first_line / E_CHARGE == pytest.approx(40.811, abs=5e-4)
     assert helium.wavelength_range[0] == pytest.approx(
-        2 * math.pi * HBAR * C / helium.first_line, rel=1e-9
+        2 * math.pi * HBAR * C / helium.first_line, rel=1e-9, abs=0.0
     )
     np.testing.assert_allclose(
         helium.polarizability([800e-9, math.inf]),
