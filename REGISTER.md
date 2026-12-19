@@ -29678,3 +29678,57 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   identities were re-recorded (equations of state, their mixtures, transport and air
   models); no golden value changed.
 - **Status:** decided (2026-11-17).
+
+## TC-1097 Photorecombination amplitudes: the conventions, checked on hydrogen (2026-12-19)
+
+- **Where:** `optmat.gas.photorecombination` (`CONVENTIONS`, `RecombinationTable`,
+  `HydrogenicTable`, `PartialWaveTable`, `plane_wave`, `amplitudes`),
+  `tests/test_photorecombination_hydrogen.py`, `tests/test_photorecombination.py`,
+  `docs/photorecombination.md`, `docs/conventions.md`; OEP 12, sections 4 and 12
+  (phase 1).
+- **Claim:** the conventions C1 to C8 of OEP 12, section 4, as implemented: length
+  form; real energy-normalised radial functions, the bound one positive at large r, the
+  continuum one positive at the origin; Coulomb phase arg Gamma(l + 1 - iZ/k) on the
+  branch of `scipy.special.loggamma` continuous in k; the outgoing-wave amplitude
+  D_rec = <phi_nl0|z|psi(+)> on the axis, assembled as
+  [l i^(l-1) e^(i eta_(l-1)) R_(l-1) + (l+1) i^(l+1) e^(i eta_(l+1)) R_(l+1)] /
+  sqrt(4 pi (2l+1) k), times (-1)^(l+1) for return along -z; the plane wave +i d-hat;
+  the time dependence e^(-i omega t), delay +d arg D / d omega; the amplitude of one
+  electron of m = 0, with `electrons` counting the subshell in the cross-section and
+  g = N/(2l+1) in the identity 16 pi^3 g alpha omega k |D|^2 = sigma (1 + beta). Every
+  table records the conventions string in its identity.
+- **Checked:** independently of the printed closed forms of OEP 12, section 4.8, with
+  `mpmath` (dev group only):
+  - the hydrogen-like R_1 from sigma against the radial integral of P_1s r P_(eps,1)
+    with `mpmath.coulombf` normalised per unit energy (Z = 1 and 2, six energies):
+    1e-10 relative in the test, about 1e-16 in the quadrature itself; R_1 > 0; 6.30 Mb
+    at hydrogen's threshold;
+  - the amplitude against a three-dimensional integral of r cos(theta) times the
+    closed-form attractive Coulomb scattering state (2 pi)^(-3/2) e^(pi nu/2)
+    Gamma(1 - i nu) e^(ikz) 1F1(i nu; 1; i(kr - kz)), nu = Z/k, normalised per unit
+    wavevector (k = 0.5 and 1.0), both
+    directions: hydrogen 1s to 6e-14 and 2p_0 to 1e-8 (V2, V13), which fixes the
+    relative sign and phase of the s and d waves and the factor 2; with psi(-) the
+    photoionisation amplitude is (-1)^(l+1) D_rec and the conjugate form
+    (-1)^(l+1) D_rec*, as section 4.3 states;
+  - V3, V4 (hydrogen, He+, a synthetic closed shell with g = 2, atomic units and SI),
+    V5 (sigma and beta against a sum over sublevels and a quadrature over directions),
+    V17 (the delay of hydrogen is +d eta_1/d epsilon > 0, and a wave packet built with
+    e^(-i omega t) peaks at it) and V18 (synthetic tables).
+  No printed formula of Part I failed.
+- **Decided:** the rules the OEP leaves to the implementation, conservatively:
+  - linear interpolation of R_l' and delta_l' in electron energy;
+  - an amplitude whose modulus at a grid energy is at most 1e-12 of its largest on the
+    grid vanishes there; an interval whose phase changes by more than pi/2 between
+    neighbouring grid energies is unresolved; both are gaps of the phase (`Gap` with
+    `quantity="phase"`), refused by `phase` and not bridged; after one the phase restarts
+    at its principal value;
+  - a photon energy within 1e-12 (relative) of a table's end or of a grid energy is taken
+    as that energy, so that a value given back in rad/s is not refused for rounding;
+  - `hydrogenic(charge)` has the threshold Z^2/2 hartree of an infinitely heavy nucleus
+    and the status `validated` (analytic, nonrelativistic, dipole approximation); a
+    `PartialWaveTable` built by a caller has the status `user`;
+  - `amplitudes("H")` and `amplitudes("He+")` are refused with a pointer to
+    `hydrogenic`, other ions as OEP 11's, molecules as such, and each rare gas with its
+    reason; no recommended value exists and none moved.
+- **Status:** implemented (2026-12-19), OEP 12 phase 1.
