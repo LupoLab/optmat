@@ -28,7 +28,12 @@ import re
 from pathlib import Path
 
 DIRECTORY = (
-    Path(__file__).resolve().parents[2] / "src" / "optmat" / "data" / "external" / "nist_asd"
+    Path(__file__).resolve().parents[2]
+    / "src"
+    / "optmat"
+    / "data"
+    / "external"
+    / "nist_asd"
 )
 SHELL = {"Ne": "2p5", "Ar": "3p5"}
 LEVELS_PER_CONFIGURATION = {"s": 4, "d": 12}
@@ -57,8 +62,8 @@ def complete(gas: str, wave: str) -> int:
     """Return the highest n whose configuration np5 n<wave> has every level."""
     full = [
         n
-        for (l, n), levels in configurations(gas).items()
-        if l == wave and len(levels) == LEVELS_PER_CONFIGURATION[wave]
+        for (shell, n), levels in configurations(gas).items()
+        if shell == wave and len(levels) == LEVELS_PER_CONFIGURATION[wave]
     ]
     return max(full)
 
@@ -74,8 +79,13 @@ def _entry(
         if reference
         else "NIST gives no bibliographic key for this level."
     )
-    extra = "" if sigma else (
-        " NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."
+    extra = (
+        ""
+        if sigma
+        else (
+            " NIST gives no uncertainty for this level: "
+            "the sigma cell is empty as NIST's is."
+        )
     )
     if use == "check":
         extra += (
@@ -111,9 +121,9 @@ def main() -> None:
         notes = (
             f"The {row['Configuration']} 2S<1/2> level of {gas} II above the ion's "
             "ground level, cm^-1, from the levels form (queried 2026-09-28; "
-            f"data/external/nist_asd/{file}): the ion's lowest level with a hole in the "
-            "ns subshell, which added to the atom's first ionisation energy is the ns "
-            "threshold of photoionisation (OEP 12, section 5)."
+            f"data/external/nist_asd/{file}): the ion's lowest level with a hole "
+            "in the ns subshell, which added to the atom's first ionisation energy "
+            "is the ns threshold of photoionisation (OEP 12, section 5)."
         )
         blocks.append(_entry(f"level_{gas}+_2S12", f"{gas}+", f"{gas} II", row, notes))
     helium = [
@@ -140,11 +150,12 @@ def main() -> None:
                 ident = f"rydberg_{gas}_{n}{wave}_c{core}2_K{kk}2_J{row['J']}"
                 notes = (
                     f"{gas} I {row['Configuration']} {row['Term']}<{row['J']}> above "
-                    "the ground level, cm^-1, from the levels form (queried 2026-10-07; "
+                    "the ground level, cm^-1, from the levels form "
+                    "(queried 2026-10-07; "
                     f"data/external/nist_asd/{gas}_I_levels.tsv): a level of the "
-                    f"configuration {SHELL[gas]} {n}{wave}, the highest n for which the "
-                    "file lists every level, whose quantum defect against its own ion "
-                    "core's threshold enters the comparison with the calculated "
+                    f"configuration {SHELL[gas]} {n}{wave}, the highest n for which "
+                    "the file lists every level, whose quantum defect against its own "
+                    "ion core's threshold enters the comparison with the calculated "
                     f"{wave}-wave phase shift at threshold (OEP 12, V7)."
                 )
                 blocks.append(_entry(ident, gas, f"{gas} I", row, notes))

@@ -92,7 +92,7 @@ def coulomb(charge: float) -> Potential:
         residual_charge=charge,
         constant=0.0,
         function=lambda r: -charge / r,
-        short_range=lambda r: np.zeros_like(r),
+        short_range=np.zeros_like,
     )
 
 
@@ -119,7 +119,10 @@ def tong_lin(zc: float, a: Sequence[float], name: str = "tong_lin") -> Potential
     a1, a2, a3, a4, a5, a6 = (float(x) for x in a)
 
     def short(r: np.ndarray) -> np.ndarray:
-        return -(a1 * np.exp(-a2 * r) + a3 * r * np.exp(-a4 * r) + a5 * np.exp(-a6 * r)) / r
+        return (
+            -(a1 * np.exp(-a2 * r) + a3 * r * np.exp(-a4 * r) + a5 * np.exp(-a6 * r))
+            / r
+        )
 
     return Potential(
         name=name,
@@ -131,7 +134,9 @@ def tong_lin(zc: float, a: Sequence[float], name: str = "tong_lin") -> Potential
     )
 
 
-def muller(a: float, b: float, c: float, nuclear: float, name: str = "muller") -> Potential:
+def muller(
+    a: float, b: float, c: float, nuclear: float, name: str = "muller"
+) -> Potential:
     r"""Return Muller's potential for argon with the attractive sign (``muller_1999``).
 
     .. math:: V(r) = -[1 + A e^{-Br} + (Z - 1 - A) e^{-Cr}]/r,
@@ -206,11 +211,18 @@ class Grid:
         return {"step": self.step, "extent": self.extent, "matching": self.matching}
 
 
-def _series(potential: Potential, l: int, energy: np.ndarray | float, r: float):  # noqa: E741
+def _series(
+    potential: Potential,
+    l: int,  # noqa: E741 - the physicists' l
+    energy: np.ndarray | float,
+    r: float,
+) -> np.ndarray:
     """Return the regular solution's series at a small radius, leading coefficient 1."""
     z = potential.nuclear_charge
     c1 = -z / (l + 1)
-    c2 = (-2 * z * c1 + 2 * (potential.constant - np.asarray(energy))) / (2 * (2 * l + 3))
+    c2 = (-2 * z * c1 + 2 * (potential.constant - np.asarray(energy))) / (
+        2 * (2 * l + 3)
+    )
     return r ** (l + 1) * (1 + c1 * r + c2 * r**2)
 
 
@@ -247,7 +259,13 @@ def _nodes(potential: Potential, l: int, energy: float, grid: Grid) -> int:  # n
     return nodes
 
 
-def _outward(potential: Potential, l: int, energy: float, grid: Grid, stop: int):  # noqa: E741
+def _outward(
+    potential: Potential,
+    l: int,  # noqa: E741 - the physicists' l
+    energy: float,
+    grid: Grid,
+    stop: int,
+) -> np.ndarray:
     """Return the outward Numerov solution from the origin to index ``stop``."""
     r = grid.radii[: stop + 1]
     h2 = grid.step**2 / 12
@@ -266,8 +284,14 @@ def _outward(potential: Potential, l: int, energy: float, grid: Grid, stop: int)
     return np.array(ys)
 
 
-def _inward(potential: Potential, l: int, energy: float, grid: Grid, stop: int):  # noqa: E741
-    """Return the inward Numerov solution from the grid's edge down to index ``stop``."""
+def _inward(
+    potential: Potential,
+    l: int,  # noqa: E741 - the physicists' l
+    energy: float,
+    grid: Grid,
+    stop: int,
+) -> np.ndarray:
+    """Return the inward Numerov solution from the grid's edge down to ``stop``."""
     r = grid.radii
     n = len(r) - 1
     h2 = grid.step**2 / 12
@@ -451,9 +475,9 @@ def coulomb_functions(
             u = function(l, eta, rho)
             u1 = function(l + 1, eta, rho)
             # Abramowitz and Stegun 14.2.2, d/d(rho).
-            du = (((l + 1) ** 2 / rho + eta) * u - mp.sqrt((l + 1) ** 2 + eta**2) * u1) / (
-                l + 1
-            )
+            du = (
+                ((l + 1) ** 2 / rho + eta) * u - mp.sqrt((l + 1) ** 2 + eta**2) * u1
+            ) / (l + 1)
             norm = mp.sqrt(2 / (mp.pi * k))
             out += [float(norm * u), float(norm * du * k)]
     return out[0], out[1], out[2], out[3]
@@ -493,6 +517,78 @@ class Continuum:
     wronskian: np.ndarray
 
 
+def _kernels(
+    bound: BoundState, wave: int, grid: Grid, stop: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return the integrands of the length and velocity forms, up to index ``stop``."""
+    l = bound.l  # noqa: E741 - the physicists' l
+    r = grid.radii
+    h = grid.step
+    orbital = bound.orbital[: stop + 1]
+    # The derivative of the orbital, fourth order inside and second order at the ends.
+    derivative = np.gradient(bound.orbital, h, edge_order=2)[: stop + 1]
+    derivative[2:-2] = (
+        bound.orbital[0 : stop - 3]
+        - 8 * bound.orbital[1 : stop - 2]
+        + 8 * bound.orbital[3:stop]
+        - bound.orbital[4 : stop + 1]
+    ) / (12 * h)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        over_r = np.where(r[: stop + 1] > 0, orbital / r[: stop + 1], 0.0)
+    if wave == l + 1:
+        velocity_kernel = derivative - (l + 1) * over_r
+    else:
+        velocity_kernel = derivative + l * over_r
+    return orbital * r[: stop + 1], velocity_kernel
+
+
+def _integrate(
+    potential: Potential, bound: BoundState, wave: int, k: np.ndarray, grid: Grid
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Integrate the continuum outward at every ``k`` to the matching radius.
+
+    Returns
+    -------
+    tuple of numpy.ndarray
+        The unnormalised length and velocity integrals, and the value and the radial
+        derivative of the solution at the matching radius.
+    """
+    energy = k**2 / 2
+    r = grid.radii
+    h = grid.step
+    h2 = h**2 / 12
+    m = grid.match_index
+    stop = m + 2
+    potential_values = potential(r[1 : stop + 1])
+    centrifugal = wave * (wave + 1) / r[1 : stop + 1] ** 2
+    length_kernel, velocity_kernel = _kernels(bound, wave, grid, stop)
+    y = _series(potential, wave, energy, h) * np.ones_like(k)
+    f1 = 2 * (potential_values[0] - energy) + centrifugal[0]
+    w_prev = -h2 * _second_derivative_at_origin(potential, wave) * np.ones_like(k)
+    w = (1 - h2 * f1) * y
+    f_now = f1
+    length = length_kernel[1] * y
+    velocity = velocity_kernel[1] * y
+    stencil = np.zeros((5, len(k)))
+    for i in range(1, stop):
+        f_next = 2 * (potential_values[i] - energy) + centrifugal[i]
+        w_next = 2 * w - w_prev + 12 * h2 * f_now * y
+        y_next = w_next / (1 - h2 * f_next)
+        # Trapezoidal sums: the integrands vanish at the origin and the orbital has
+        # decayed by the matching radius, so the end corrections vanish.
+        if i + 1 <= m:
+            length += length_kernel[i + 1] * y_next
+            velocity += velocity_kernel[i + 1] * y_next
+        if i + 1 >= m - 2:
+            stencil[i + 1 - (m - 2)] = y_next
+        w_prev, w, y, f_now = w, w_next, y_next, f_next
+    length *= h
+    velocity *= h
+    value = stencil[2]
+    slope = (stencil[0] - 8 * stencil[1] + 8 * stencil[3] - stencil[4]) / (12 * h)
+    return length, velocity, value, slope
+
+
 def continuum(
     potential: Potential,
     bound: BoundState,
@@ -530,62 +626,15 @@ def continuum(
         msg = f"partial wave {wave} is not reached from l = {l}"
         raise ValueError(msg)
     k = np.asarray(k, dtype=float)
-    energy = k**2 / 2
-    r = grid.radii
-    h = grid.step
-    h2 = h**2 / 12
-    m = grid.match_index
-    stop = m + 2
-    potential_values = potential(r[1 : stop + 1])
-    centrifugal = wave * (wave + 1) / r[1 : stop + 1] ** 2
-    orbital = bound.orbital[: stop + 1]
-    # The derivative of the orbital, fourth order inside and second order at the ends.
-    derivative = np.gradient(bound.orbital, h, edge_order=2)[: stop + 1]
-    derivative[2:-2] = (
-        bound.orbital[0 : stop - 3]
-        - 8 * bound.orbital[1 : stop - 2]
-        + 8 * bound.orbital[3:stop]
-        - bound.orbital[4 : stop + 1]
-    ) / (12 * h)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        over_r = np.where(r[: stop + 1] > 0, orbital / r[: stop + 1], 0.0)
-    if wave == l + 1:
-        velocity_kernel = derivative - (l + 1) * over_r
-    else:
-        velocity_kernel = derivative + l * over_r
-    length_kernel = orbital * r[: stop + 1]
-
-    y_prev = np.zeros_like(k)
-    y = _series(potential, wave, energy, h) * np.ones_like(k)
-    f1 = 2 * (potential_values[0] - energy) + centrifugal[0]
-    w_prev = -h2 * _second_derivative_at_origin(potential, wave) * np.ones_like(k)
-    w = (1 - h2 * f1) * y
-    f_now = f1
-    length = length_kernel[1] * y
-    velocity = velocity_kernel[1] * y
-    stencil = np.zeros((5, len(k)))
-    for i in range(1, stop):
-        f_next = 2 * (potential_values[i] - energy) + centrifugal[i]
-        w_next = 2 * w - w_prev + 12 * h2 * f_now * y
-        y_next = w_next / (1 - h2 * f_next)
-        # Trapezoidal sums: the integrands vanish at the origin and the orbital has
-        # decayed by the matching radius, so the end corrections vanish.
-        if i + 1 <= m:
-            length += length_kernel[i + 1] * y_next
-            velocity += velocity_kernel[i + 1] * y_next
-        if i + 1 >= m - 2:
-            stencil[i + 1 - (m - 2)] = y_next
-        w_prev, w, y_prev, y, f_now = w, w_next, y, y_next, f_next
-    length *= h
-    velocity *= h
-    value = stencil[2]
-    slope = (stencil[0] - 8 * stencil[1] + 8 * stencil[3] - stencil[4]) / (12 * h)
-    radius = r[m]
+    length, velocity, value, slope = _integrate(potential, bound, wave, k, grid)
+    radius = grid.radii[grid.match_index]
     cos_part = np.empty_like(k)
     sin_part = np.empty_like(k)
     wronskian = np.empty_like(k)
     for j, kj in enumerate(k):
-        f, df, g, dg = coulomb_functions(wave, potential.residual_charge, float(kj), radius)
+        f, df, g, dg = coulomb_functions(
+            wave, potential.residual_charge, float(kj), radius
+        )
         wr = f * dg - df * g
         cos_part[j] = (value[j] * dg - slope[j] * g) / wr
         sin_part[j] = (f * slope[j] - df * value[j]) / wr

@@ -45,14 +45,18 @@ def _written() -> str:
 def test_the_record_holds_what_the_tool_writes():
     written = _written()
     assert written.strip() in RECORD.read_text(encoding="utf-8")
-    ids = [line.split('"')[1] for line in written.splitlines() if line.startswith("id =")]
+    ids = [
+        line.split('"')[1] for line in written.splitlines() if line.startswith("id =")
+    ]
     record = {d.id for d in sources()["nist_asd_2026"].datasets}
     assert set(ids) <= record
     assert len(ids) == 2 + 1 + 2 * (4 + 12)
 
 
-@pytest.mark.parametrize(("gas", "wave", "n"), [("Ar", "s", 9), ("Ar", "d", 7),
-                                                 ("Ne", "s", 10), ("Ne", "d", 10)])
+@pytest.mark.parametrize(
+    ("gas", "wave", "n"),
+    [("Ar", "s", 9), ("Ar", "d", 7), ("Ne", "s", 10), ("Ne", "d", 10)],
+)
 def test_the_gate_uses_the_highest_complete_configuration(gas, wave, n):
     # The highest n for which the file lists every level of np5 n<wave>: 4 for s
     # (J = 2, 1 on the 2P3/2 core; 0, 1 on 2P1/2) and 12 for d.

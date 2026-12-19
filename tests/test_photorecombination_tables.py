@@ -36,8 +36,8 @@ from optmat.constants import (
     M_E,
 )
 from optmat.exceptions import ArgumentError, DataError, UnavailableModelError
-from optmat.gas.gases import Gas
 from optmat.gas import photorecombination as pr
+from optmat.gas.gases import Gas
 
 _TOOLS = Path(__file__).resolve().parents[1] / "tools" / "photorecombination"
 EV = E_CHARGE / AU_ENERGY  # hartree per eV
@@ -420,7 +420,9 @@ class _TableE(pr.PartialWaveTable):
     def _pieces_au(self, energy):
         assert self.phase_table is not None
         omega = energy + self.threshold_au
-        radial = np.sqrt(3 * self._sigma_au(energy) / (8 * math.pi**2 * pr.ALPHA * omega))
+        radial = np.sqrt(
+            3 * self._sigma_au(energy) / (8 * math.pi**2 * pr.ALPHA * omega)
+        )
         (shift,) = [self.phase_table._pieces_au(energy)[1][1]]
         return {1: (radial, shift)}
 
@@ -533,17 +535,19 @@ def test_v12_the_modulus_uncertainty_against_a_monte_carlo():
 
 
 def test_the_manual_prints_the_tables_numbers():
-    page = (Path(__file__).resolve().parents[1] / "docs" / "photorecombination.md").read_text(
-        encoding="utf-8"
-    )
+    page = (
+        Path(__file__).resolve().parents[1] / "docs" / "photorecombination.md"
+    ).read_text(encoding="utf-8")
     for gas, potential in TABLES:
         table = _table(gas, potential)
         row = next(
-            line for line in page.splitlines()
+            line
+            for line in page.splitlines()
             if line.startswith(f"| {gas} | `{potential}` |")
         )
-        assert f"| {table.eigenvalue / E_CHARGE:.3f} | {table.threshold / E_CHARGE:.3f} |" in (
-            row
+        assert (
+            f"| {table.eigenvalue / E_CHARGE:.3f} | {table.threshold / E_CHARGE:.3f} |"
+            in (row)
         )
         for result in table.gate:
             assert f"{result.distance:.3f}" in row

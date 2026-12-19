@@ -35,8 +35,12 @@ import sys
 import tomllib
 from pathlib import Path
 from types import ModuleType
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from optmat.datasets import Dataset
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "src" / "optmat" / "data"
@@ -51,7 +55,9 @@ def _solver() -> ModuleType:
     name = "photorecombination_solver"
     if name in sys.modules:
         return sys.modules[name]
-    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name("solver.py"))
+    spec = importlib.util.spec_from_file_location(
+        name, Path(__file__).with_name("solver.py")
+    )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
@@ -68,7 +74,7 @@ def configuration() -> dict:
         return tomllib.load(handle)
 
 
-def _dataset(key: str):
+def _dataset(key: str) -> Dataset:
     from optmat._catalogue import dataset  # noqa: PLC0415
 
     return dataset(key)
@@ -81,12 +87,12 @@ def _hartree_per_ev() -> float:
 
 
 def _cm_per_ev() -> float:
-    from optmat.constants import HBAR, C, E_CHARGE  # noqa: PLC0415
+    from optmat.constants import E_CHARGE, HBAR, C  # noqa: PLC0415
 
     return E_CHARGE / (2 * math.pi * HBAR * C) / 100
 
 
-def potential(gas: str, key: str):
+def potential(gas: str, key: str) -> solver.Potential:
     """Return the solver's potential of a gas from its curated parameters.
 
     Parameters
@@ -119,7 +125,9 @@ def potential(gas: str, key: str):
     if c["leading_sign"] != -1:
         msg = f"{entry['formula']}: the potential must be attractive"
         raise ValueError(msg)
-    return solver.muller(c["A"], c["B"], c["C"], c["nuclear_charge"], name=f"{key}/{gas}")
+    return solver.muller(
+        c["A"], c["B"], c["C"], c["nuclear_charge"], name=f"{key}/{gas}"
+    )
 
 
 def rydberg_cm(gas: str) -> float:
@@ -191,7 +199,9 @@ def gate(gas: str, wave: int, threshold_phase: float, tolerance: float) -> dict:
     weights = np.array([w for _, w, _ in levels])
     mu = np.array([m for _, _, m in levels])
     mean = float(np.sum(weights * mu) / np.sum(weights))
-    spread = float(math.pi * math.sqrt(np.sum(weights * (mu - mean) ** 2) / np.sum(weights)))
+    spread = float(
+        math.pi * math.sqrt(np.sum(weights * (mu - mean) ** 2) / np.sum(weights))
+    )
     measured = math.pi * (mean % 1.0)  # the phase is defined modulo pi
     distance = abs((threshold_phase - measured + math.pi / 2) % math.pi - math.pi / 2)
     allowed = tolerance + spread
@@ -228,7 +238,7 @@ def _waves(l: int) -> tuple[int, ...]:  # noqa: E741 - the physicists' l
     return (1,) if l == 0 else (l - 1, l + 1)
 
 
-def solve(gas: str, key: str, grid, k: np.ndarray) -> dict:
+def solve(gas: str, key: str, grid: solver.Grid, k: np.ndarray) -> dict:
     """Return the bound state and the pieces of every partial wave on one grid."""
     n, l = _subshell(gas)  # noqa: E741
     pot = potential(gas, key)
@@ -261,7 +271,6 @@ def build(gas: str, key: str, *, convergence: bool = True) -> dict:
     k = np.arange(count + 1) * settings["wavenumber_step"]
     main = solve(gas, key, grid, k)
     bound = main["bound"]
-    n, l = _subshell(gas)  # noqa: E741
     energies = k**2 / 2
     tolerance = config["gate"]["tolerance"]
     ev = 1 / _hartree_per_ev()
@@ -274,7 +283,10 @@ def build(gas: str, key: str, *, convergence: bool = True) -> dict:
         "potential_data": config[gas]["potentials"][key].get("parameters")
         or config[gas]["potentials"][key]["formula"],
         "threshold": config[gas]["threshold"],
-        "solver": {"script": "tools/photorecombination/solver.py", "version": solver.VERSION},
+        "solver": {
+            "script": "tools/photorecombination/solver.py",
+            "version": solver.VERSION,
+        },
         "grid": grid.record(),
         "wavenumbers": {
             "step": settings["wavenumber_step"],
@@ -320,7 +332,9 @@ def build(gas: str, key: str, *, convergence: bool = True) -> dict:
             )
             shift = second.phase_shift - piece.phase_shift[::10]
             shift -= 2 * math.pi * np.round(shift / (2 * math.pi))
-            record["convergence"]["phase_shifts"][str(wave)] = float(np.max(np.abs(shift)))
+            record["convergence"]["phase_shifts"][str(wave)] = float(
+                np.max(np.abs(shift))
+            )
     return record
 
 
@@ -345,9 +359,11 @@ def main(arguments: list[str]) -> None:
             for result in record["gate"]:
                 verdict = "passes" if result["passed"] else "FAILS"
                 print(
-                    f"  wave {result['wave']}: delta(0) {result['threshold_phase']:+.4f}, "
+                    f"  wave {result['wave']}: "
+                    f"delta(0) {result['threshold_phase']:+.4f}, "
                     f"pi mu {result['measured_phase']:+.4f}, distance "
-                    f"{result['distance']:.4f} against {result['tolerance']:.4f}: {verdict}"
+                    f"{result['distance']:.4f} against {result['tolerance']:.4f}: "
+                    f"{verdict}"
                 )
             print(f"  velocity form {record['velocity_form']}")
             print(f"  convergence {record['convergence']}")

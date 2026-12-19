@@ -1664,6 +1664,7 @@ def amplitudes(
     )
     raise UnavailableModelError(msg)
 
+
 # == OEP 12, phase 2: the calculated tables and the gate on the threshold phase ========
 
 _CALCULATED_FILE: Final = GAS_DATA_DIRECTORY / "photorecombination.toml"
@@ -1875,7 +1876,9 @@ def _calculated_table(species: Gas, potential: str) -> CalculatedTable:
 
     path = _CALCULATED_DIRECTORY / f"{species.value}_{potential}.json"
     if not path.is_file():
-        msg = f"{path.name}: the calculated photorecombination table is missing; build it"
+        msg = (
+            f"{path.name}: the calculated photorecombination table is missing; build it"
+        )
         raise DataError(msg)
     record = json.loads(path.read_text(encoding="utf-8"))
     if (record.get("format"), record.get("gas"), record.get("potential")) != (
@@ -1896,10 +1899,12 @@ def _calculated_table(species: Gas, potential: str) -> CalculatedTable:
         threshold_au=threshold_au,
         energies=np.asarray(record["energies"], dtype=float),
         radial_dipoles={
-            int(w): np.asarray(v, dtype=float) for w, v in record["radial_dipoles"].items()
+            int(w): np.asarray(v, dtype=float)
+            for w, v in record["radial_dipoles"].items()
         },
         phase_shifts={
-            int(w): np.asarray(v, dtype=float) for w, v in record["phase_shifts"].items()
+            int(w): np.asarray(v, dtype=float)
+            for w, v in record["phase_shifts"].items()
         },
         potential=potential,
         eigenvalue_au=float(record["eigenvalue"]),
