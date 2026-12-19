@@ -29679,6 +29679,39 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   models); no golden value changed.
 - **Status:** decided (2026-11-17).
 
+## TC-1097 The paper library: the group's library supersedes the earlier one for new sources (2026-12-19)
+
+- **Where:** `tools/extract/_library.py` (`archive_table`, `archive_original`,
+  `UnresolvedCellsError`), `tests/test_extraction.py`, the manual pages *The curated
+  data*, *About* and *Adding and maintaining data*.
+- **Claim:** The sources curated up to release 0.10.0 (the extraction scripts that call
+  `table`) were read from a private library prepared with paperextract: a directory per
+  paper, each table under an id derived from its content. The research group now keeps
+  one paper library for all of its work, and new sources are curated from it. It holds
+  one archive per paper; each table carries its printed label, its cells, the cells on
+  which the library's independent readings of the page disagree, and whether its row and
+  column structure was confirmed. Its table ids are positional.
+- **Decision:** A script names the library it reads by the function it calls; no source
+  record changes, and the `library` key remains the paper's key in either library.
+  - `archive_table` takes the table's printed label besides its id and refuses a table
+    whose label differs, so that a paper processed again cannot silently hand a script
+    another table.
+  - It refuses a table with marked cells, or with an unconfirmed structure, until the
+    script lists those cells as compared with the table's image. This makes the data
+    rule *look at the page* a condition of the extraction and not a habit.
+  - The existing sources are not moved: their table ids differ between the two
+    libraries, so moving one means rewriting its script, with the committed files
+    required to come out unchanged. Until then re-running their extraction needs the
+    earlier library.
+- **Checked:** `archive_table` against the group library's copy of Samson et al.'s
+  Table 1 (`samson_1994`, TC-85): 44 rows, the first `24.587`, `7.40`, as the committed
+  file has them. It refuses the library's copy of Henke et al.'s Table I, which has
+  twelve marked cells, until they are listed.
+- **Doubt:** A paper is not guaranteed to have the same key in both libraries. The
+  values a script extracts from the group library are the reading the library chose for
+  an unmarked cell; an error common to all of its readings is not marked, so the checks
+  against a paper's own derived numbers remain necessary.
+
 ## TC-1098 nist_asd_2026: the ionisation stages of helium, neon and argon (2026-12-19)
 
 - **Where:** `src/optmat/data/external/nist_asd/` (`ionization_energies_stages.csv`,

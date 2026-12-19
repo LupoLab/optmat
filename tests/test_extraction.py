@@ -4,16 +4,20 @@
 
 """The committed data files are exactly what the extraction scripts make of the library.
 
-The library-marked test needs the curators' paper library (``$PAPER_LIBRARY``) and runs
-with ``poe test-library``; the others check the committed tree alone.
+The library-marked test needs the curators' paper library (``$PAPER_LIBRARY`` for the
+sources curated from the earlier library, ``$GROUP_LIBRARY`` for those curated from the
+group's) and runs with ``poe test-library``; the others check the committed tree alone,
+or a library made in a temporary directory.
 """
 
 import csv
 import importlib.util
 import io
 import itertools
+import json
 import os
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -51,12 +55,102 @@ def _render(relative: str, points) -> str:
 @pytest.mark.library
 @pytest.mark.parametrize("script", SCRIPTS, ids=lambda p: p.stem)
 def test_committed_files_match_a_fresh_extraction(script):
-    if "PAPER_LIBRARY" not in os.environ:
-        pytest.skip("set PAPER_LIBRARY to the paper library to re-run the extraction")
+    if not {"PAPER_LIBRARY", "GROUP_LIBRARY"} & set(os.environ):
+        pytest.skip("set PAPER_LIBRARY or GROUP_LIBRARY to re-run the extraction")
     library = _load(TOOLS / "_library.py")
-    for relative, points in _load(script).extract().items():
+    try:
+        extracted = _load(script).extract()
+    except FileNotFoundError as error:
+        # A path under an unset library names its variable ("...-is-not-set"): the
+        # script's paper is in the library that is not configured here.
+        if "-is-not-set" not in str(error):
+            raise
+        pytest.skip(f"this source's library is not configured: {error}")
+    for relative, points in extracted.items():
         committed = library.path(relative).read_text(encoding="utf-8")
         assert committed == _render(relative, points), relative
+
+
+def _group_library(tmp_path: Path, monkeypatch, **overrides):
+    """Return the helpers reading a one-paper group library made in ``tmp_path``."""
+    record = {
+        "label": "Table 2",
+        "caption": "A caption.",
+        "cells": [["E (eV)", "f"], ["21.6", "0.160"], ["22", 0.155]],
+        "structure": "agreed",
+        "unresolved_cells": [],
+    } | overrides
+    root = tmp_path / "library"
+    root.mkdir()
+    with zipfile.ZipFile(root / "Author_2000_Title.zip", "w") as archive:
+        archive.writestr("tables/tbl_2.json", json.dumps(record))
+    originals = tmp_path / "library-originals"
+    originals.mkdir()
+    (originals / "Author_2000_Title.pdf").write_bytes(b"%PDF")
+    (originals / "Author_2000_Title.si1.pdf").write_bytes(b"%PDF")
+    library = _load(TOOLS / "_library.py")
+    monkeypatch.setattr(library, "GROUP_LIBRARY", root)
+    return library
+
+
+def test_a_group_library_table_is_read_as_rows_of_printed_strings(
+    tmp_path, monkeypatch
+):
+    library = _group_library(tmp_path, monkeypatch)
+    rows = library.archive_table("Author_2000_Title", "tbl_2", label="Table 2")
+    assert rows == [["E (eV)", "f"], ["21.6", "0.160"], ["22", "0.155"]]
+
+
+def test_a_group_library_table_must_be_the_one_the_script_names(tmp_path, monkeypatch):
+    # The archive's ids are positional; the label catches a renumbering.
+    library = _group_library(tmp_path, monkeypatch)
+    with pytest.raises(ValueError, match="is 'Table 2', not 'Table 3'"):
+        library.archive_table("Author_2000_Title", "tbl_2", label="Table 3")
+
+
+def test_unresolved_cells_are_refused_until_the_script_has_checked_them(
+    tmp_path, monkeypatch
+):
+    library = _group_library(tmp_path, monkeypatch, unresolved_cells=[[1, 1], [2, 0]])
+    with pytest.raises(library.UnresolvedCellsError, match=r"\[\(2, 0\)\]"):
+        library.archive_table(
+            "Author_2000_Title", "tbl_2", label="Table 2", checked=[(1, 1)]
+        )
+    rows = library.archive_table(
+        "Author_2000_Title", "tbl_2", label="Table 2", checked=[(1, 1), (2, 0)]
+    )
+    assert rows[1][1] == "0.160"
+
+
+def test_an_unconfirmed_structure_is_refused_until_checked(tmp_path, monkeypatch):
+    library = _group_library(tmp_path, monkeypatch, structure="unchecked")
+    with pytest.raises(library.UnresolvedCellsError, match="structure"):
+        library.archive_table("Author_2000_Title", "tbl_2", label="Table 2")
+    rows = library.archive_table(
+        "Author_2000_Title", "tbl_2", label="Table 2", structure_checked=True
+    )
+    assert len(rows) == 3
+
+
+def test_a_group_library_original_is_found_beside_the_archives(tmp_path, monkeypatch):
+    library = _group_library(tmp_path, monkeypatch)
+    originals = tmp_path / "library-originals"
+    assert library.archive_original("Author_2000_Title") == (
+        originals / "Author_2000_Title.pdf"
+    )
+    assert library.archive_original("Author_2000_Title", "si1") == (
+        originals / "Author_2000_Title.si1.pdf"
+    )
+    with pytest.raises(FileNotFoundError, match="si2"):
+        library.archive_original("Author_2000_Title", "si2")
+
+
+def test_an_unset_group_library_names_its_variable():
+    library = _load(TOOLS / "_library.py")
+    if "GROUP_LIBRARY" in os.environ:
+        pytest.skip("the group library is configured here")
+    with pytest.raises(FileNotFoundError, match="GROUP_LIBRARY-is-not-set"):
+        library.archive_table("Author_2000_Title", "tbl_2", label="Table 2")
 
 
 def test_every_data_file_belongs_to_exactly_one_dataset():
