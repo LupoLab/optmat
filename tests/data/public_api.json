@@ -1136,6 +1136,279 @@
   }
  },
  "optmat.gas.ionisation_rates": {
+  "AlignedIonisationRateModel": {
+   "bases": [
+    "optmat.gas.ionisation_rates.IonisationRateModel"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "gas",
+     "type": "Gas | str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wavelength",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "model",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "channels",
+     "type": "tuple[Channel, ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "orbital_l",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "structure",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "structure_coefficient",
+     "type": "float | None"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "electrons",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "coulomb",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "static_correction",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "static_constants",
+     "type": "tuple[float, ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "channel_sum",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "averaging",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "uncertainty_factor",
+     "type": "float"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": false,
+     "name": "sources",
+     "type": "Mapping[str, str]"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": false,
+     "name": "reasons",
+     "type": "Mapping[str, str]"
+    },
+    {
+     "default": "1",
+     "init": true,
+     "kw_only": false,
+     "name": "charge",
+     "type": "int"
+    },
+    {
+     "default": "0.3333333333333333",
+     "init": true,
+     "kw_only": false,
+     "name": "alignment",
+     "type": "float"
+    },
+    {
+     "default": "0.95",
+     "init": true,
+     "kw_only": false,
+     "name": "share",
+     "type": "float"
+    },
+    {
+     "default": "((), ())",
+     "init": true,
+     "kw_only": false,
+     "name": "orientations",
+     "type": "tuple[tuple[Channel, ...], tuple[Channel, ...]]"
+    }
+   ],
+   "init": "(gas: 'Gas | str', wavelength: 'float', model: 'str', channels: 'tuple[Channel, ...]', orbital_l: 'int', structure: 'str', structure_coefficient: 'float | None', electrons: 'float', coulomb: 'str', static_correction: 'str', static_constants: 'tuple[float, ...]', channel_sum: 'str', averaging: 'str', uncertainty_factor: 'float', sources: 'Mapping[str, str]' = <factory>, reasons: 'Mapping[str, str]' = <factory>, charge: 'int' = 1, alignment: 'float' = 0.3333333333333333, share: 'float' = 0.95, orientations: 'tuple[tuple[Channel, ...], tuple[Channel, ...]]' = ((), ()), *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '') -> 'None'",
+   "kind": "class",
+   "members": {
+    "DERIVED": "attribute: tuple",
+    "EVALUATION_VERSION": "attribute: int",
+    "INPUTS": "attribute: tuple",
+    "alignment_components": "method(self, field_strength: 'ArrayLike', cycle_averaged: 'bool' = False) -> 'AlignmentComponents'",
+    "alignment_range": "method(self, field_strength: 'ArrayLike', cycle_averaged: 'bool' = False) -> 'AlignmentRange'",
+    "energy_loss_rate": "method(self, field_strength: 'ArrayLike', cycle_averaged: 'bool' = False) -> \"Float[np.ndarray, ' *shape']\"",
+    "from_orientations": "classmethod(cls, orientations: 'tuple[tuple[Channel, ...], tuple[Channel, ...]]', alignment: 'float', share: 'float', **fields: 'Any') -> 'AlignedIonisationRateModel'",
+    "orientation_models": "property",
+    "with_alignment": "method(self, alignment: 'float | str', share: 'float | None' = None) -> 'AlignedIonisationRateModel'"
+   }
+  },
+  "AlignmentComponents": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "labels",
+     "type": "tuple[str, str]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "rate",
+     "type": "Float[np.ndarray, ' 2 *shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "energy_loss",
+     "type": "Float[np.ndarray, ' 2 *shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "channel_rates",
+     "type": "tuple[np.ndarray, np.ndarray]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "channels",
+     "type": "tuple[tuple[Channel, ...], tuple[Channel, ...]]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "cycle_averaged",
+     "type": "bool"
+    }
+   ],
+   "init": "(labels: 'tuple[str, str]', rate: \"Float[np.ndarray, ' 2 *shape']\", energy_loss: \"Float[np.ndarray, ' 2 *shape']\", channel_rates: 'tuple[np.ndarray, np.ndarray]', channels: 'tuple[tuple[Channel, ...], tuple[Channel, ...]]', cycle_averaged: 'bool') -> 'None'",
+   "kind": "class",
+   "members": {
+    "mix": "method(self, alignment: 'ArrayLike') -> \"tuple[Float[np.ndarray, ' *shape'], Float[np.ndarray, ' *shape']]\""
+   }
+  },
+  "AlignmentRange": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "free_motion",
+     "type": "tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "any_state",
+     "type": "tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "share",
+     "type": "float"
+    }
+   ],
+   "init": "(free_motion: 'tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]', any_state: 'tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]', share: 'float') -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
   "Averaging": {
    "kind": "function",
    "signature": "(*args, **kwargs)"
@@ -1172,9 +1445,16 @@
      "kw_only": false,
      "name": "source",
      "type": "str"
+    },
+    {
+     "default": "0",
+     "init": true,
+     "kw_only": false,
+     "name": "m",
+     "type": "int"
     }
    ],
-   "init": "(label: 'str', ionization_energy: 'float', weight: 'float', source: 'str') -> 'None'",
+   "init": "(label: 'str', ionization_energy: 'float', weight: 'float', source: 'str', m: 'int' = 0) -> 'None'",
    "kind": "class",
    "members": {
     "ionization_energy_au": "property"
@@ -1363,7 +1643,7 @@
     "citation": "property",
     "cycle_averaged_rate": "method(self, amplitude: 'ArrayLike') -> \"Float[np.ndarray, ' *shape']\"",
     "energy_kind": "property",
-    "energy_loss_rate": "method(self, field_strength: 'ArrayLike') -> \"Float[np.ndarray, ' *shape']\"",
+    "energy_loss_rate": "method(self, field_strength: 'ArrayLike', cycle_averaged: 'bool' = False) -> \"Float[np.ndarray, ' *shape']\"",
     "energy_per_event": "method(self, field_strength: 'ArrayLike') -> \"Float[np.ndarray, ' *shape']\"",
     "from_parameters": "classmethod(cls, species: 'Gas | str', wavelength: 'float', *, ionization_energy: 'float', orbital_l: 'int', electrons: 'float', structure: 'Structure' = 'hartree', structure_coefficient: 'float | None' = None, coulomb: 'CoulombFactor' = 'static', static_correction: 'StaticCorrection' = 'tong-lin', static_constants: 'tuple[float, ...]' = (), channels: 'tuple[Channel, ...] | None' = None, channel_sum: 'ChannelSum' = 'integral', averaging: 'Averaging' = 'consistent', uncertainty_factor: 'float' = nan, citation: 'str' = '', model: 'str' = 'user', sources: 'Mapping[str, str] | None' = None, reasons: 'Mapping[str, str] | None' = None, charge: 'int' = 1) -> 'IonisationRateModel'",
     "identity_record": "method(self) -> 'dict[str, Any]'",
@@ -1410,13 +1690,17 @@
    "kind": "function",
    "signature": "(field_au: \"Float[np.ndarray, ' *shape']\", ionization_energy_au: 'float') -> \"Float[np.ndarray, ' *shape']\""
   },
+  "ionisation_ladder": {
+   "kind": "function",
+   "signature": "(gas: 'Gas | str', wavelength: 'float', stages: 'int' = 2, alignment: 'float | str | None' = None, share: 'float | None' = None) -> 'tuple[IonisationRateModel, ...]'"
+  },
   "ionisation_rate_coverage": {
    "kind": "function",
    "signature": "() -> 'dict[str, tuple[Gas, ...]]'"
   },
   "ionisation_rate_model": {
    "kind": "function",
-   "signature": "(gas: 'Gas | str', wavelength: 'float', model: 'str' = 'default') -> 'IonisationRateModel'"
+   "signature": "(gas: 'Gas | str', wavelength: 'float', model: 'str' = 'default', alignment: 'float | str | None' = None, share: 'float | None' = None) -> 'IonisationRateModel'"
   },
   "ionisation_rate_models": {
    "kind": "function",
@@ -1452,9 +1736,77 @@
   }
  },
  "optmat.gas.ions": {
+  "ALIGNMENT_NAMES": {
+   "kind": "constant",
+   "type": "tuple"
+  },
+  "DEFAULT_SHARE": {
+   "kind": "constant",
+   "type": "float"
+  },
   "HELIUM_NUCLEUS_MASS_RATIO": {
    "kind": "constant",
    "type": "float"
+  },
+  "HISTORY_LIMIT": {
+   "kind": "constant",
+   "type": "float"
+  },
+  "HoleMotion": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "ion",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "share",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "splitting",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "period",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "made",
+     "type": "Float[np.ndarray, ' 5']"
+    },
+    {
+     "default": "0.1",
+     "init": true,
+     "kw_only": false,
+     "name": "history_limit",
+     "type": "float"
+    }
+   ],
+   "init": "(ion: 'str', share: 'float', splitting: 'float', period: 'float', made: \"Float[np.ndarray, ' 5']\", history_limit: 'float' = 0.1) -> 'None'",
+   "kind": "class",
+   "members": {
+    "alignment": "method(self, state: 'ArrayLike') -> \"Float[np.ndarray, ' *shape']\"",
+    "derivative": "method(self, state: 'ArrayLike', rate_along: 'ArrayLike', rate_across: 'ArrayLike', birth_rate: 'ArrayLike') -> \"Float[np.ndarray, ' 5 *shape']\"",
+    "population": "method(self, state: 'ArrayLike') -> \"Float[np.ndarray, ' *shape']\""
+   }
   },
   "HydrogenLikeModel": {
    "bases": [
@@ -1580,6 +1932,10 @@
     "refractivity": "method(self, wavelength: 'ArrayLike | float', state: 'State' = State(pressure=101325.0, temperature=273.15), *, ideal: 'bool' = False, warn: 'bool' = True) -> \"Float[np.ndarray, '*shape']\"",
     "static": "property"
    }
+  },
+  "ION_STRUCTURE_FILE": {
+   "kind": "constant",
+   "type": "Path"
   },
   "IonHyperpolarizability": {
    "bases": [
@@ -1880,9 +2236,25 @@
    "kind": "class",
    "members": {}
   },
+  "alignment_probability": {
+   "kind": "function",
+   "signature": "(alignment: 'float | str', share: 'float' = 0.95) -> 'float'"
+  },
   "charge_states": {
    "kind": "function",
    "signature": "(gas: 'Gas | str') -> 'tuple[str, ...]'"
+  },
+  "computed_structure_coefficient": {
+   "kind": "function",
+   "signature": "(ion: 'str') -> 'StructureCoefficient'"
+  },
+  "hole_alignment": {
+   "kind": "function",
+   "signature": "(ion: 'str', delay: 'ArrayLike', share: 'float' = 0.95, coherence: 'float' = 1.0) -> \"Float[np.ndarray, ' *shape']\""
+  },
+  "hole_motion": {
+   "kind": "function",
+   "signature": "(ion: 'str', share: 'float' = 0.95) -> 'HoleMotion'"
   },
   "hydrogen_continuum_density_au": {
    "kind": "function",
@@ -1932,9 +2304,17 @@
    "kind": "function",
    "signature": "(gas: 'Gas | str', stage: 'int') -> 'IonisationStage'"
   },
+  "p_hole_channels": {
+   "kind": "function",
+   "signature": "(hole: 'int') -> 'dict[tuple[int, str], float]'"
+  },
   "polarizability_band": {
    "kind": "function",
    "signature": "(wavelength: 'ArrayLike', static: 'float', first_line: 'float', electrons: 'float') -> \"tuple[Float[np.ndarray, ' *shape'], Float[np.ndarray, ' *shape']]\""
+  },
+  "spin_orbit_splitting": {
+   "kind": "function",
+   "signature": "(ion: 'str') -> 'float'"
   }
  },
  "optmat.gas.mixture": {

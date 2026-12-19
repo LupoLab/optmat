@@ -94,6 +94,7 @@ References
   64, 1191 (1986).
 """
 
+import dataclasses
 import functools
 import math
 import tomllib
@@ -117,7 +118,12 @@ from optmat.constants import (
     C,
 )
 from optmat.datasets import Dataset
-from optmat.exceptions import DataError, ModelRangeWarning, UnavailableModelError
+from optmat.exceptions import (
+    ArgumentError,
+    DataError,
+    ModelRangeWarning,
+    UnavailableModelError,
+)
 from optmat.gas import GAS_DATA_DIRECTORY
 from optmat.gas.gases import Gas, as_gas
 from optmat.gas.ionisation import (
@@ -131,6 +137,9 @@ from optmat.materials import materials
 __all__ = [
     "EVALUATION_VERSION",
     "IONISATION_RATES_FILE",
+    "AlignedIonisationRateModel",
+    "AlignmentComponents",
+    "AlignmentRange",
     "Averaging",
     "Channel",
     "ChannelSum",
@@ -145,6 +154,7 @@ __all__ = [
     "coulomb_factor",
     "cycle_average",
     "cycle_average_factor",
+    "ionisation_ladder",
     "ionisation_rate_coverage",
     "ionisation_rate_model",
     "ionisation_rate_models",
@@ -1634,12 +1644,18 @@ class Channel:
         of a model's channels sum to 1.
     source : str
         The curated datasets the energy comes from.
+    m : int
+        The sublevel of the electron removed, about the field: 0 for every channel of a
+        neutral; 0 or 1 for the channels of Ne+ and Ar+, whose rate depends on the
+        alignment of the hole (OEP 11, section 4.4). The rate is that of tunnelling
+        from :math:`|m|`.
     """
 
     label: str
     ionization_energy: float
     weight: float
     source: str
+    m: int = 0
 
     @property
     def ionization_energy_au(self) -> float:
@@ -1778,19 +1794,22 @@ class IonisationRateModel(Identified):
     def identity_record(self) -> dict[str, Any]:
         """Return the canonical record the digest is taken of.
 
-        The charge was added for the ions (OEP 11). At one, the value every model had
-        before it existed, it is left out of the record, so that a neutral's digest is
-        the one it had before.
+        The charge and a channel's sublevel ``m`` were added for the ions (OEP 11). At
+        one and at zero, the values every model had before they existed, they are left
+        out of the record, so that a neutral's digest is the one it had before.
 
         Returns
         -------
         dict
             The record of :meth:`optmat.identity.Identified.identity_record`, without
-            ``charge`` for a charge of one.
+            ``charge`` for a charge of one and without ``m`` for a channel's zero.
         """
         record = super().identity_record()
         if self.charge == 1:
             del record["fields"]["charge"]
+        for channel in record["fields"]["channels"]:
+            if channel["m"] == 0:
+                del channel["m"]
         return record
 
     def __post_init__(self) -> None:
@@ -2137,7 +2156,7 @@ class IonisationRateModel(Identified):
                 energy,
                 self._coefficient_squared(energy),
                 self.orbital_l,
-                0,
+                channel.m,
                 float(self.charge),
             )
             + self._log_static_correction(field_au, energy)
@@ -2195,7 +2214,13 @@ class IonisationRateModel(Identified):
             energy = channel.ionization_energy_au
             squared = self._coefficient_squared(energy)
             log_cycle_averaged = _log_short_range_rate(
-                field_au, omega, energy, squared, self.orbital_l, 0, self.channel_sum
+                field_au,
+                omega,
+                energy,
+                squared,
+                self.orbital_l,
+                channel.m,
+                self.channel_sum,
             ) + _log_coulomb_factor(
                 field_au, omega, energy, self.coulomb, float(self.charge)
             )
@@ -2479,6 +2504,14 @@ class IonisationRateModel(Identified):
         >>> f"{float(ratio):.2f}"
         '2.85'
         """
+        if any(c.m != 0 for c in self.channels):
+            # OEP 11, section 4.4: a circularly polarised field turns the axis about
+            # which the sublevels of the hole are defined; that rate is not given.
+            msg = (
+                f"no rate of {self.gas} in a circularly polarised field: its channels "
+                "remove electrons of given sublevels about a fixed field"
+            )
+            raise UnavailableModelError(msg)
         strength = np.asarray(np.abs(np.asarray(field_strength, dtype=float)))
         strength = self._held(strength, stacklevel=3)
         flat = strength.ravel() / AU_FIELD
@@ -2561,17 +2594,28 @@ class IonisationRateModel(Identified):
         )
 
     def energy_loss_rate(
-        self, field_strength: ArrayLike
+        self, field_strength: ArrayLike, cycle_averaged: bool = False
     ) -> Float[np.ndarray, " *shape"]:
-        """Return the energy the ionisation takes from the field, per atom and second.
+        r"""Return the energy the ionisation takes from the field, per atom and second.
 
         ``L = sum_c I_c Gamma_c``, the quantity a consumer averages over a cycle
         beside the rate (OEP 1, section 4.6). For a linearly polarised field.
 
+        With ``cycle_averaged=True`` the field is the amplitude, and :math:`L` is the
+        cycle-averaged rate times the mean energy of the events of one cycle: the
+        average over the cycle of the instantaneous :math:`L` over that of the
+        instantaneous rate (OEP 11, section 4.6), each by the quadrature of
+        :attr:`averaging` (3e-5). For neutral argon at 800 nm that energy differs
+        from :meth:`energy_per_event` at the amplitude by less than 0.001 eV.
+
         Parameters
         ----------
         field_strength : array_like
-            The field, V/m; its sign is ignored.
+            The field, V/m, or with ``cycle_averaged`` its amplitude; its sign is
+            ignored.
+        cycle_averaged : bool, optional
+            False (the default): the instantaneous drain; True: the drain against
+            the amplitude (OEP 11).
 
         Returns
         -------
@@ -2582,10 +2626,66 @@ class IonisationRateModel(Identified):
         -----
         ModelRangeWarning
             If a field exceeds :attr:`maximum_field`.
+
+        Examples
+        --------
+        >>> from optmat.constants import E_CHARGE
+        >>> argon = ionisation_rate_model("Ar", 800e-9)
+        >>> drain = argon.energy_loss_rate(3e10, cycle_averaged=True)
+        >>> f"{float(drain / argon.cycle_averaged_rate(3e10)) / E_CHARGE:.3f} eV"
+        '15.806 eV'
         """
         energies = np.array([c.ionization_energy for c in self.channels])
-        rates = self.channel_rates(field_strength)
+        if cycle_averaged:
+            rates = self._cycle_channel_rates(field_strength)
+        else:
+            rates = self.channel_rates(field_strength)
         return np.tensordot(energies, rates, axes=1)
+
+    def _cycle_channel_rates(
+        self, amplitude: ArrayLike
+    ) -> Float[np.ndarray, " c *shape"]:
+        r"""Return the cycle-averaged rate split by each channel's share of the events.
+
+        :math:`\overline W\,\langle\Gamma_c\rangle / \sum_{c'} \langle\Gamma_{c'}
+        \rangle`, the averages over a cycle of the instantaneous channel rates by
+        the quadrature of :func:`_log_cycle_averages` (OEP 11, section 4.6).
+
+        Parameters
+        ----------
+        amplitude : array_like
+            The amplitude, V/m; its sign is ignored.
+
+        Returns
+        -------
+        numpy.ndarray
+            Rates per atom, 1/s, shape ``(len(channels),) + shape(amplitude)``; 0 at
+            zero field. They sum to :meth:`cycle_averaged_rate`.
+
+        Warns
+        -----
+        ModelRangeWarning
+            If a field exceeds :attr:`maximum_field`.
+        """
+        strength, positive_au, positive = self._positive_fields(amplitude)
+        out = np.zeros((len(self.channels), strength.size))
+        if positive_au.size:
+
+            def channels(fields: np.ndarray) -> tuple[np.ndarray, ...]:
+                return tuple(self._log_channel_rates_au(fields))
+
+            with np.errstate(under="ignore", divide="ignore"):
+                centre = channels(positive_au)
+                averages = np.stack(
+                    _log_cycle_averages(channels, positive_au, centre=centre)
+                )
+                log_shares = np.stack(centre) + averages
+                log_shares = log_shares - _log_sum_exp(log_shares)[None, :]
+                log_total = self._log_rate_au(positive_au, cycle_averaged=True)
+                out[:, positive] = np.exp(log_shares + log_total[None, :])
+        return (out * AU_ANGULAR_FREQUENCY).reshape(
+            (len(self.channels), *strength.shape)
+        )
 
     def energy_per_event(
         self, field_strength: ArrayLike
@@ -2622,10 +2722,28 @@ class IonisationRateModel(Identified):
         energies = np.array([c.ionization_energy for c in self.channels])
         out = np.full(strength.size, float(np.min(energies)))
         if positive_au.size:
-            terms = self._log_enhanced_terms(positive_au)
+            terms = self._log_event_weights(positive_au)
             weights = np.exp(terms - _log_sum_exp(terms)[None, :])
             out[positive] = np.tensordot(energies, weights, axes=1)
         return out.reshape(strength.shape)
+
+    def _log_event_weights(
+        self, field_au: Float[np.ndarray, " n"]
+    ) -> Float[np.ndarray, " c n"]:
+        """Return the logarithms of the channels' shares of the events, unnormalised.
+
+        Parameters
+        ----------
+        field_au : numpy.ndarray
+            Field, atomic units, shape ``(n,)``, > 0.
+
+        Returns
+        -------
+        numpy.ndarray
+            Each channel's term with the frequency (:meth:`_log_enhanced_terms`), shape
+            ``(channels, n)``: the factors common to the channels cancel.
+        """
+        return self._log_enhanced_terms(field_au)
 
     @property
     def energy_kind(self) -> str:
@@ -3245,14 +3363,15 @@ def _build_ion(
     Raises
     ------
     DataError
-        If the form is not one the builder knows, a dataset is not what the entry
-        says, or a model named ``default`` is not validated or provisional.
+        If the form is not one the builder knows (``hydrogen-like``, or
+        ``term-channels`` for Ne+ and Ar+), a dataset is not what the entry says, or a
+        model named ``default`` is not validated or provisional.
     """
     # Imported here: optmat.gas.ions builds on the rate model's neighbours.
     from optmat.gas.ions import hydrogen_like_structure_coefficient  # noqa: PLC0415
 
     where = f"ionisation_rates.toml (ions.{ion}.{name})"
-    if entry.get("form") != "hydrogen-like":
+    if entry.get("form") not in {"hydrogen-like", "term-channels"}:
         msg = f"{where}: form {entry.get('form')!r} is not one the builder knows"
         raise DataError(msg)
     status, reason = parse_status(entry, where, default="comparison")
@@ -3260,6 +3379,10 @@ def _build_ion(
         # OEP 11, Q13: an untested model is obtained by name, never as the default.
         msg = f"{where}: the default of an ion is validated or provisional"
         raise DataError(msg)
+    if entry["form"] == "term-channels":
+        # Ne+ and Ar+ (OEP 11, phase 3).
+        aligned = _build_aligned_ion(ion, name, entry, by_key, where)
+        return replace(aligned, status=status, status_reason=reason)
     charge = int(entry["charge"])
     energy_key = str(entry["ionization_energy"])
     energy = _ion_energy(by_key, ion, energy_key)
@@ -3340,8 +3463,9 @@ def _ion_model(ion: str, model: str) -> IonisationRateModel:
     ions = _ions_table()
     if ion not in ions:
         msg = (
-            f"no ionisation rate of {ion}: optmat gives the rate of He+; those of the "
-            "other ions of neon and argon are to come (OEP 11, phases 3 and 4)"
+            f"no ionisation rate of {ion}: optmat gives the rates of He+, Ne+ and "
+            "Ar+; those of the higher ions of neon and argon are to come (OEP 11, "
+            "phase 4)"
         )
         raise UnavailableModelError(msg)
     if model not in ions[ion]:
@@ -3404,7 +3528,11 @@ def _is_ion(species: Gas | str) -> bool:
 
 
 def ionisation_rate_model(
-    gas: Gas | str, wavelength: float, model: str = "default"
+    gas: Gas | str,
+    wavelength: float,
+    model: str = "default",
+    alignment: float | str | None = None,
+    share: float | None = None,
 ) -> IonisationRateModel:
     """Return the ionisation rate of a gas at a wavelength.
 
@@ -3412,22 +3540,34 @@ def ionisation_rate_model(
     ----------
     gas : Gas or str
         The gas, He, Ne, Ar, Kr or Xe, for the rate of its first electron; or an
-        ion, ``He+``, for the rate of its next (OEP 11).
+        ion, ``He+``, ``Ne+`` or ``Ar+``, for the rate of its next (OEP 11).
     wavelength : float
         Vacuum wavelength of the field, m; ``math.inf`` for a static field.
     model : str, optional
         A model of ``data/gas/ionisation_rates.toml``. ``default`` is the validated
         one; the others reproduce forms of the literature, for comparison. An ion's
         ``default`` is the model it has when that is validated or provisional, never
-        an untested one (OEP 11, Q13): He+'s is hydrogen's model scaled, validated.
+        an untested one (OEP 11, Q13): He+'s is hydrogen's model scaled, validated;
+        those of Ne+ and Ar+ are provisional.
+    alignment : float, str or None, optional
+        For Ne+ and Ar+: the probability :math:`P_0` that the hole lies along the
+        field, or ``"averaged"`` (the default, :math:`(2 + 3a)/9`), ``"as-made"``
+        (:math:`a`) or ``"statistical"`` (1/3) (OEP 11, Q3). Refused for any other
+        species.
+    share : float or None, optional
+        For Ne+ and Ar+: the share :math:`a` of the ions made with the hole along the
+        field, 0.95 by default (OEP 11, Q14). Refused for any other species.
 
     Returns
     -------
     IonisationRateModel
-        The model.
+        The model; for Ne+ and Ar+ an :class:`AlignedIonisationRateModel`.
 
     Raises
     ------
+    ArgumentError
+        If an alignment or a share is given for a species whose rate does not depend
+        on it, or is not a probability.
     DataError
         If the model does not exist or does not cover the gas.
     UnavailableModelError
@@ -3457,7 +3597,16 @@ def ionisation_rate_model(
     (2, 'validated', 1.4)
     """
     if _is_ion(gas):
-        return _ion_model(str(gas), model).at_wavelength(wavelength)
+        built = _ion_model(str(gas), model)
+        if isinstance(built, AlignedIonisationRateModel):
+            if alignment is not None or share is not None:
+                built = built.with_alignment(
+                    "averaged" if alignment is None else alignment, share
+                )
+        else:
+            _species_alignment(gas, alignment, share)
+        return built.at_wavelength(wavelength)
+    _species_alignment(gas, alignment, share)
     models = _models_table()
     if model not in models:
         msg = f"no ionisation-rate model {model!r}; the models are {sorted(models)}"
@@ -3467,3 +3616,863 @@ def ionisation_rate_model(
         msg = f"the ionisation-rate model {model!r} does not cover {species.value}"
         raise DataError(msg)
     return _rate_model(model, species).at_wavelength(wavelength)
+
+
+# ------------------------------------------------------------------------------------
+# Ne+ and Ar+: the rate by orientation of the hole and the alignment (OEP 11, phase 3;
+# sections 4.3, 4.4 and 6)
+# ------------------------------------------------------------------------------------
+
+_ORIENTATIONS: Final = ("along", "across")
+"""The two orientations of the hole of Ne+ and Ar+, in the order of every array."""
+
+
+@dataclass(frozen=True)
+class AlignmentComponents:
+    r"""The rate and the drain of Ne+ or Ar+ for each orientation of its hole.
+
+    Returned by :meth:`AlignedIonisationRateModel.alignment_components`. With
+    ``cycle_averaged=False`` the field was the instantaneous field and :attr:`rate`
+    holds each orientation's instantaneous rate; with ``cycle_averaged=True`` it was
+    the amplitude, :attr:`rate` holds the cycle-averaged rates and :attr:`energy_loss`
+    each rate times the mean energy of a cycle's events (OEP 11, section 4.6).
+
+    Attributes
+    ----------
+    labels : tuple of str
+        ``("along", "across")``: the hole in :math:`m_h = 0`, and in :math:`|m_h| = 1`.
+    rate : numpy.ndarray
+        :math:`W_\parallel` and :math:`W_\perp`, 1/s per ion, shape ``(2,) +
+        shape(E)``.
+    energy_loss : numpy.ndarray
+        :math:`L_\parallel` and :math:`L_\perp`, W per ion, the same shape:
+        :math:`\sum_c I_c \Gamma_c` over each orientation's channels.
+    channel_rates : tuple of numpy.ndarray
+        Each orientation's channel rates, 1/s, shape ``(channels,) + shape(E)``; each
+        sums to its rate. With ``cycle_averaged=True`` the cycle-averaged rate split
+        by each channel's share of the events of a cycle.
+    channels : tuple of tuple of Channel
+        The channels of each orientation; the weights of each sum to 1.
+    cycle_averaged : bool
+        As asked.
+    """
+
+    labels: tuple[str, str]
+    rate: Float[np.ndarray, " 2 *shape"]
+    energy_loss: Float[np.ndarray, " 2 *shape"]
+    channel_rates: tuple[np.ndarray, np.ndarray]
+    channels: tuple[tuple[Channel, ...], tuple[Channel, ...]]
+    cycle_averaged: bool
+
+    def mix(
+        self, alignment: ArrayLike
+    ) -> tuple[Float[np.ndarray, " *shape"], Float[np.ndarray, " *shape"]]:
+        r"""Return the rate and the drain of a mixture of the two orientations.
+
+        OEP 11, equation (10): :math:`W = P_0 W_\parallel + (1 - P_0) W_\perp` and
+        :math:`L = P_0 L_\parallel + (1 - P_0) L_\perp`. Each orientation's rate was
+        normalised (its cycle average, its frequency dependence) before the mixing,
+        and nothing is normalised after it (section 4.4): a population of the two
+        ionises at the sum of what each does.
+
+        Parameters
+        ----------
+        alignment : array_like
+            :math:`P_0`, in [0, 1], a scalar or an array broadcast against the field.
+
+        Returns
+        -------
+        tuple of numpy.ndarray
+            ``(W, L)``, 1/s and W per ion.
+
+        Raises
+        ------
+        ArgumentError
+            If a probability is outside [0, 1].
+        """
+        p0 = np.asarray(alignment, dtype=float)
+        if np.any((p0 < 0) | (p0 > 1)) or np.any(np.isnan(p0)):
+            msg = "the alignment P0 is a probability in [0, 1]"
+            raise ArgumentError(msg)
+        rate = p0 * self.rate[0] + (1 - p0) * self.rate[1]
+        loss = p0 * self.energy_loss[0] + (1 - p0) * self.energy_loss[1]
+        return np.asarray(rate), np.asarray(loss)
+
+
+@dataclass(frozen=True)
+class AlignmentRange:
+    r"""The rate and the drain of Ne+ or Ar+ at the extremes of its hole's alignment.
+
+    Returned by :meth:`AlignedIonisationRateModel.alignment_range`. Neither range
+    includes the model's ``uncertainty_factor`` (OEP 11, section 6).
+
+    Attributes
+    ----------
+    free_motion : tuple of tuple of numpy.ndarray
+        ``((W, L) at P0 = a, (W, L) at P0 = (4 - 3a)/9)``: the ions as made and half
+        a spin-orbit period later, the extremes of the free motion of equation (9).
+        A bound only while few ions have been ionised again (``history_limit``).
+    any_state : tuple of tuple of numpy.ndarray
+        ``((W, L) at P0 = 1, (W, L) at P0 = 0)``: a bound within the model for every
+        state of the hole.
+    share : float
+        :math:`a`.
+    """
+
+    free_motion: tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]
+    any_state: tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]
+    share: float
+
+
+def _mixed_channels(
+    orientations: tuple[tuple[Channel, ...], tuple[Channel, ...]], alignment: float
+) -> tuple[Channel, ...]:
+    """Return the channels of a mixture of the two orientations, weighted by P0.
+
+    Parameters
+    ----------
+    orientations : tuple of tuple of Channel
+        The channels of the hole along and across the field, each summing to one.
+    alignment : float
+        :math:`P_0`.
+
+    Returns
+    -------
+    tuple of Channel
+        Those along, with their weights times :math:`P_0`, then those across, times
+        :math:`1 - P_0`: the coefficients of OEP 11's equation (7) over five.
+    """
+    return tuple(
+        replace(c, label=f"hole {label}: {c.label}", weight=share * c.weight)
+        for label, share, channels in zip(
+            _ORIENTATIONS, (alignment, 1 - alignment), orientations, strict=True
+        )
+        for c in channels
+    )
+
+
+@dataclass(frozen=True)
+class AlignedIonisationRateModel(IonisationRateModel):
+    r"""The rate of Ne+ or Ar+, the mixture of the two orientations of its hole.
+
+    OEP 11, sections 4.4 and 6. The ion's hole lies along the field with probability
+    :attr:`alignment`, :math:`P_0`. Each orientation is a rate model of its own
+    (:attr:`orientation_models`), whose channels are the sublevels removed and the
+    terms of the next ion that equation (7) gives, with the weights of (7) over five,
+    and whose rate is normalised as any model's is. Every rate of this model is the
+    mixture (10) of the two: :meth:`instantaneous_rate`, :meth:`cycle_averaged_rate`,
+    :meth:`channel_rates` and :meth:`energy_loss_rate` are
+    ``alignment_components(E).mix(P0)``, and :meth:`energy_per_event` is :math:`L/W`
+    of the mixture. Its :attr:`channels` are those of the two orientations, weighted
+    by :math:`P_0` and :math:`1 - P_0`.
+
+    Attributes
+    ----------
+    alignment : float
+        :math:`P_0`, as given or as the name resolved (:data:`ALIGNMENT_NAMES
+        <optmat.gas.ions.ALIGNMENT_NAMES>`).
+    share : float
+        :math:`a`, the share made along the field, from which the named alignments
+        are resolved.
+    orientations : tuple of tuple of Channel
+        The channels of the hole along the field and across it; the weights of each
+        sum to 1.
+
+    Examples
+    --------
+    >>> argon_ion = ionisation_rate_model("Ar+", 800e-9)
+    >>> round(argon_ion.alignment, 4), argon_ion.charge, argon_ion.status
+    (0.5389, 2, 'provisional')
+    >>> components = argon_ion.alignment_components(1.0e11)
+    >>> ratio = components.rate[1] / components.rate[0]  # across over along
+    >>> f"{float(ratio):.1f}"
+    '7.8'
+    """
+
+    alignment: float = 1 / 3
+    share: float = 0.95
+    orientations: tuple[tuple[Channel, ...], tuple[Channel, ...]] = ((), ())
+
+    EVALUATION_VERSION: ClassVar[int] = 1
+    INPUTS: ClassVar[tuple[str, ...]] = (
+        "alignment",
+        *(name for name in IonisationRateModel.INPUTS if name != "channels"),
+    )
+    DERIVED: ClassVar[tuple[str, ...]] = ("channels", "orientations")
+
+    def __post_init__(self) -> None:
+        """Check the settings, and that the channels are the orientations' mixture.
+
+        Raises
+        ------
+        ValueError
+            As :class:`IonisationRateModel`'s checks do; if the alignment or the share
+            is outside [0, 1], an orientation's weights do not sum to one, or the
+            channels are not the orientations' mixed at the alignment.
+
+        Warns
+        -----
+        ModelRangeWarning
+            As :class:`IonisationRateModel`.
+        """
+        for name, value in (("alignment", self.alignment), ("share", self.share)):
+            if not 0 <= value <= 1:
+                msg = f"the {name} is in [0, 1], not {value!r}"
+                raise ValueError(msg)
+        for channels in self.orientations:
+            if not math.isclose(sum(c.weight for c in channels), 1.0, abs_tol=1e-12):
+                msg = "the weights of each orientation's channels must sum to 1"
+                raise ValueError(msg)
+        if tuple(self.channels) != _mixed_channels(self.orientations, self.alignment):
+            msg = "the channels must be the orientations' mixed at the alignment"
+            raise ValueError(msg)
+        super().__post_init__()
+
+    @classmethod
+    def from_orientations(
+        cls,
+        orientations: tuple[tuple[Channel, ...], tuple[Channel, ...]],
+        alignment: float,
+        share: float,
+        **fields: Any,
+    ) -> "AlignedIonisationRateModel":
+        """Return the model of two orientations mixed at an alignment.
+
+        Parameters
+        ----------
+        orientations : tuple of tuple of Channel
+            The channels of the hole along and across the field.
+        alignment : float
+            :math:`P_0`.
+        share : float
+            :math:`a`.
+        **fields
+            The other fields of :class:`IonisationRateModel`.
+
+        Returns
+        -------
+        AlignedIonisationRateModel
+            The model.
+        """
+        return cls(
+            channels=_mixed_channels(orientations, alignment),
+            alignment=alignment,
+            share=share,
+            orientations=orientations,
+            **fields,
+        )
+
+    def with_alignment(
+        self, alignment: float | str, share: float | None = None
+    ) -> "AlignedIonisationRateModel":
+        """Return the same model at another alignment, its status kept.
+
+        Parameters
+        ----------
+        alignment : float or str
+            :math:`P_0`, or a name of :data:`ALIGNMENT_NAMES
+            <optmat.gas.ions.ALIGNMENT_NAMES>`.
+        share : float or None, optional
+            :math:`a`; the model's own when None.
+
+        Returns
+        -------
+        AlignedIonisationRateModel
+            The model at that alignment.
+
+        Raises
+        ------
+        ArgumentError
+            If the alignment or the share is not one.
+        """
+        from optmat.gas.ions import alignment_probability  # noqa: PLC0415
+
+        a = self.share if share is None else share
+        p0 = alignment_probability(alignment, a)
+        return replace(
+            self,
+            alignment=p0,
+            share=a,
+            channels=_mixed_channels(self.orientations, p0),
+        )
+
+    @functools.cached_property
+    def orientation_models(self) -> tuple[IonisationRateModel, IonisationRateModel]:
+        """The rate models of the hole along the field and across it.
+
+        Each has the channels of one bracket of OEP 11's equation (7), and the
+        parameters of this model; their range warnings are this model's.
+
+        Returns
+        -------
+        tuple of IonisationRateModel
+            ``(along, across)``.
+        """
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", ModelRangeWarning)
+            return tuple(  # pyright: ignore[reportReturnType] - two orientations
+                IonisationRateModel(
+                    gas=self.gas,
+                    wavelength=self.wavelength,
+                    model=f"{self.model} (hole {label})",
+                    channels=channels,
+                    orbital_l=self.orbital_l,
+                    structure=self.structure,
+                    structure_coefficient=self.structure_coefficient,
+                    electrons=self.electrons,
+                    coulomb=self.coulomb,
+                    static_correction=self.static_correction,
+                    static_constants=self.static_constants,
+                    channel_sum=self.channel_sum,
+                    averaging=self.averaging,
+                    uncertainty_factor=self.uncertainty_factor,
+                    sources=self.sources,
+                    reasons=self.reasons,
+                    charge=self.charge,
+                    status=self.status,
+                    status_reason=self.status_reason,
+                )
+                for label, channels in zip(
+                    _ORIENTATIONS, self.orientations, strict=True
+                )
+            )
+
+    def _log_mixed(self, log_along: np.ndarray, log_across: np.ndarray) -> np.ndarray:
+        """Return the logarithm of the mixture of two logarithms of rates.
+
+        Parameters
+        ----------
+        log_along, log_across : numpy.ndarray
+            The logarithms of the two orientations' rates, broadcast together.
+
+        Returns
+        -------
+        numpy.ndarray
+            ``log(P0 exp(log_along) + (1 - P0) exp(log_across))``.
+        """
+        return np.logaddexp(
+            _log_share(self.alignment) + log_along,
+            _log_share(1 - self.alignment) + log_across,
+        )
+
+    def _log_rate_au(
+        self, field_au: Float[np.ndarray, " n"], *, cycle_averaged: bool
+    ) -> Float[np.ndarray, " n"]:
+        """Return the logarithm of the mixture of the two orientations' rates.
+
+        Parameters
+        ----------
+        field_au : numpy.ndarray
+            Field, atomic units, shape ``(n,)``, > 0.
+        cycle_averaged : bool
+            The rate against the amplitude, or the instantaneous rate.
+
+        Returns
+        -------
+        numpy.ndarray
+            The logarithm of the rate, atomic units.
+        """
+        along, across = self.orientation_models
+        return self._log_mixed(
+            along._log_rate_au(field_au, cycle_averaged=cycle_averaged),
+            across._log_rate_au(field_au, cycle_averaged=cycle_averaged),
+        )
+
+    def _log_channel_rates_au(
+        self, field_au: Float[np.ndarray, " n"]
+    ) -> Float[np.ndarray, " c n"]:
+        r"""Return the logarithms of the instantaneous channel rates of the mixture.
+
+        Parameters
+        ----------
+        field_au : numpy.ndarray
+            Field, atomic units, shape ``(n,)``, > 0.
+
+        Returns
+        -------
+        numpy.ndarray
+            Those of the hole along the field plus :math:`\\log P_0`, then those
+            across plus :math:`\\log(1 - P_0)`, shape ``(channels, n)``.
+        """
+        along, across = self.orientation_models
+        return np.concatenate(
+            [
+                _log_share(self.alignment) + along._log_channel_rates_au(field_au),
+                _log_share(1 - self.alignment) + across._log_channel_rates_au(field_au),
+            ]
+        )
+
+    def _log_event_weights(
+        self, field_au: Float[np.ndarray, " n"]
+    ) -> Float[np.ndarray, " c n"]:
+        """Return the logarithms of the channels' shares of the events, unnormalised.
+
+        The instantaneous channel rates of the mixture: :math:`L/W` is formed after
+        the mixing (OEP 11, section 4.4).
+
+        Parameters
+        ----------
+        field_au : numpy.ndarray
+            Field, atomic units, shape ``(n,)``, > 0.
+
+        Returns
+        -------
+        numpy.ndarray
+            Shape ``(channels, n)``.
+        """
+        return self._log_channel_rates_au(field_au)
+
+    def energy_loss_rate(
+        self, field_strength: ArrayLike, cycle_averaged: bool = False
+    ) -> Float[np.ndarray, " *shape"]:
+        """Return the energy drained, the mixture of the two orientations' drains.
+
+        Parameters
+        ----------
+        field_strength : array_like
+            The field, V/m, or with ``cycle_averaged`` its amplitude.
+        cycle_averaged : bool, optional
+            As :meth:`IonisationRateModel.energy_loss_rate`.
+
+        Returns
+        -------
+        numpy.ndarray
+            W per ion, the shape of the field; 0 at zero field.
+
+        Warns
+        -----
+        ModelRangeWarning
+            If a field exceeds :attr:`maximum_field`.
+        """
+        held = self._held(
+            np.asarray(np.abs(np.asarray(field_strength, dtype=float))), stacklevel=3
+        )
+        along, across = self.orientation_models
+        return np.asarray(
+            self.alignment * along.energy_loss_rate(held, cycle_averaged)
+            + (1 - self.alignment) * across.energy_loss_rate(held, cycle_averaged)
+        )
+
+    def alignment_components(
+        self, field_strength: ArrayLike, cycle_averaged: bool = False
+    ) -> AlignmentComponents:
+        r"""Return the rate, the drain and the channel rates of each orientation.
+
+        A code that follows the motion of the hole asks for them once and combines
+        them with its own :math:`P_0(t)` by :meth:`AlignmentComponents.mix`, or uses
+        them as the rates of :class:`~optmat.gas.ions.HoleMotion`.
+
+        Parameters
+        ----------
+        field_strength : array_like
+            The instantaneous field, V/m, or with ``cycle_averaged`` the amplitude;
+            its sign is ignored.
+        cycle_averaged : bool, optional
+            False (the default) or True, as for :meth:`energy_loss_rate`.
+
+        Returns
+        -------
+        AlignmentComponents
+            The two orientations' values.
+
+        Warns
+        -----
+        ModelRangeWarning
+            If a field exceeds :attr:`maximum_field`.
+
+        Examples
+        --------
+        >>> argon_ion = ionisation_rate_model("Ar+", 800e-9)
+        >>> components = argon_ion.alignment_components([5e10, 1e11])
+        >>> components.labels, components.rate.shape
+        (('along', 'across'), (2, 2))
+        """
+        held = self._held(
+            np.asarray(np.abs(np.asarray(field_strength, dtype=float))), stacklevel=3
+        )
+        models = self.orientation_models
+        if cycle_averaged:
+            rates = [m.cycle_averaged_rate(held) for m in models]
+            channel_rates = [m._cycle_channel_rates(held) for m in models]
+        else:
+            rates = [m.instantaneous_rate(held) for m in models]
+            channel_rates = [m.channel_rates(held) for m in models]
+        losses = [m.energy_loss_rate(held, cycle_averaged) for m in models]
+        return AlignmentComponents(
+            labels=_ORIENTATIONS,
+            rate=np.stack(rates),
+            energy_loss=np.stack(losses),
+            channel_rates=(channel_rates[0], channel_rates[1]),
+            channels=self.orientations,
+            cycle_averaged=cycle_averaged,
+        )
+
+    def alignment_range(
+        self, field_strength: ArrayLike, cycle_averaged: bool = False
+    ) -> AlignmentRange:
+        r"""Return the rate and the drain at the extremes of the alignment.
+
+        Parameters
+        ----------
+        field_strength : array_like
+            The instantaneous field, V/m, or with ``cycle_averaged`` the amplitude.
+        cycle_averaged : bool, optional
+            As for :meth:`alignment_components`.
+
+        Returns
+        -------
+        AlignmentRange
+            :math:`(W, L)` over the free motion, :math:`P_0 = a` and :math:`(4 -
+            3a)/9`, and for any state, :math:`P_0 = 1` and 0.
+
+        Warns
+        -----
+        ModelRangeWarning
+            If a field exceeds :attr:`maximum_field`.
+
+        Examples
+        --------
+        >>> argon_ion = ionisation_rate_model("Ar+", 800e-9)
+        >>> span = argon_ion.alignment_range(1e11)
+        >>> (made, _), (later, _) = span.free_motion
+        >>> f"{float(later / made):.1f}"
+        '4.5'
+        """
+        components = self.alignment_components(field_strength, cycle_averaged)
+        a = self.share
+        return AlignmentRange(
+            free_motion=(components.mix(a), components.mix((4 - 3 * a) / 9)),
+            any_state=(components.mix(1.0), components.mix(0.0)),
+            share=a,
+        )
+
+    def _override(self, changes: Mapping[str, Any]) -> "AlignedIonisationRateModel":
+        """Return the model with some inputs changed.
+
+        Parameters
+        ----------
+        changes : Mapping
+            Inputs to new values; ``ionization_energy`` moves every channel of both
+            orientations, ``alignment`` is a probability or a name.
+
+        Returns
+        -------
+        AlignedIonisationRateModel
+            The rebuilt model.
+        """
+        from optmat.gas.ions import alignment_probability  # noqa: PLC0415
+
+        given = dict(changes)
+        alignment = alignment_probability(
+            given.pop("alignment", self.alignment), self.share
+        )
+        along, across = self.orientations
+        if "ionization_energy" in given:
+            lowest = float(given.pop("ionization_energy"))
+            shift = lowest - min(c.ionization_energy for c in self.channels)
+            along, across = (
+                tuple(
+                    replace(c, ionization_energy=c.ionization_energy + shift)
+                    for c in channels
+                )
+                for channels in (along, across)
+            )
+        fields = {
+            f.name: getattr(self, f.name)
+            for f in dataclasses.fields(IonisationRateModel)
+            if f.init and f.name not in {"channels", "status", "status_reason"}
+        } | given
+        return type(self).from_orientations(
+            (along, across), alignment, self.share, **fields
+        )
+
+
+def _log_share(share: float) -> float:
+    """Return the logarithm of a probability, minus infinity at zero.
+
+    Parameters
+    ----------
+    share : float
+        A probability.
+
+    Returns
+    -------
+    float
+        ``log(share)``.
+    """
+    return math.log(share) if share > 0 else -math.inf
+
+
+def _term_energies(ion: str, terms: str) -> list[tuple[str, float, str]]:
+    """Return the terms of the next ion, with their energies above the ion's ground.
+
+    Parameters
+    ----------
+    ion : str
+        ``"Ne+"`` or ``"Ar+"``.
+    terms : str
+        ``"by-term"``: the lowest level of each term of the final ion, from its
+        stage record; ``"ground"``: every term at the ground term's energy.
+
+    Returns
+    -------
+    list of tuple
+        ``(term, energy above the final ion's ground level in J, source)``.
+
+    Raises
+    ------
+    DataError
+        If ``terms`` is not one of the two.
+    """
+    from optmat.gas.ions import ionisation_stage  # noqa: PLC0415
+
+    if terms not in {"by-term", "ground"}:
+        msg = f"terms = {terms!r} is 'by-term' or 'ground'"
+        raise DataError(msg)
+    stage = ionisation_stage(ion.removesuffix("+"), 2)
+    lowest: dict[str, tuple[float, str]] = {}
+    for level in stage.terms:
+        if level.term not in lowest or level.energy < lowest[level.term][0]:
+            lowest[level.term] = (level.energy, level.source)
+    ground_source = lowest["3P"][1]
+    return [
+        (
+            term,
+            energy if terms == "by-term" else 0.0,
+            ground_source
+            if terms == "ground" or source == ground_source
+            else f"{ground_source} + {source}",
+        )
+        for term, (energy, source) in ((t, lowest[t]) for t in ("3P", "1D", "1S"))
+    ]
+
+
+def _orientation_channels(
+    ion: str, energy: float, terms: str
+) -> tuple[tuple[Channel, ...], tuple[Channel, ...]]:
+    """Return the channels of the hole along and across the field.
+
+    The coefficients of OEP 11's equation (7), computed from the Clebsch-Gordan
+    coefficients by :func:`optmat.gas.ions.p_hole_channels`, over five.
+
+    Parameters
+    ----------
+    ion : str
+        ``"Ne+"`` or ``"Ar+"``.
+    energy : float
+        The ionisation energy of the stage, to the final ion's lowest level, J.
+    terms : str
+        ``"by-term"`` or ``"ground"`` (:func:`_term_energies`).
+
+    Returns
+    -------
+    tuple of tuple of Channel
+        ``(along, across)``, each ordered by term and then by :math:`|m|`.
+    """
+    from optmat.gas.ions import p_hole_channels  # noqa: PLC0415
+
+    levels = _term_energies(ion, terms)
+    orientations = []
+    for hole in (0, 1):
+        coefficients = p_hole_channels(hole)
+        orientations.append(
+            tuple(
+                Channel(
+                    label=f"{term}, |m| = {m}",
+                    ionization_energy=energy + above,
+                    weight=coefficients[m, term] / 5,
+                    source=source,
+                    m=m,
+                )
+                for term, above, source in levels
+                for m in (0, 1)
+                if (m, term) in coefficients
+            )
+        )
+    return orientations[0], orientations[1]
+
+
+def _build_aligned_ion(
+    ion: str,
+    name: str,
+    entry: Mapping[str, Any],
+    by_key: Mapping[str, Dataset],
+    where: str,
+) -> AlignedIonisationRateModel:
+    """Build the model of Ne+ or Ar+ from its entry (form ``term-channels``).
+
+    Parameters
+    ----------
+    ion : str
+        ``"Ne+"`` or ``"Ar+"``.
+    name : str
+        The model's name.
+    entry : mapping
+        The model's table.
+    by_key : mapping of str to Dataset
+        The curated datasets.
+    where : str
+        The entry, for messages.
+
+    Returns
+    -------
+    AlignedIonisationRateModel
+        The model at 800 nm and the averaged alignment, its status not yet set.
+
+    Raises
+    ------
+    DataError
+        If a dataset is not what the entry says.
+    """
+    from optmat.gas.ions import (  # noqa: PLC0415
+        DEFAULT_SHARE,
+        alignment_probability,
+        computed_structure_coefficient,
+    )
+
+    charge = int(entry["charge"])
+    energy_key = str(entry["ionization_energy"])
+    energy = _ion_energy(by_key, ion, energy_key)
+    correction = str(entry["static_correction"])
+    constants_key = str(entry["static_constants"])
+    constants_set = by_key.get(constants_key)
+    if constants_set is None:
+        msg = f"{where}: unknown dataset {constants_key!r}"
+        raise DataError(msg)
+    constants = tuple(float(v) for v in constants_set.scaled_values())
+    coefficient = computed_structure_coefficient(ion)
+    orientations = _orientation_channels(ion, energy, str(entry["terms"]))
+    eta = float(entry["eta"])
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", ModelRangeWarning)
+        return AlignedIonisationRateModel.from_orientations(
+            orientations,
+            alignment_probability("averaged", DEFAULT_SHARE),
+            DEFAULT_SHARE,
+            gas=ion,
+            wavelength=800e-9,
+            model=name,
+            orbital_l=1,
+            structure="tong_2002",
+            structure_coefficient=coefficient.value,
+            # The five electrons of the shell, each with its own sublevel and term,
+            # times eta (OEP 11, Q4).
+            electrons=5 * eta,
+            coulomb=str(entry["coulomb"]),
+            static_correction=correction,
+            static_constants=constants,
+            channel_sum=str(entry.get("channel_sum", "integral")),
+            averaging=str(entry.get("averaging", "consistent")),
+            uncertainty_factor=float(entry.get("uncertainty_factor", math.nan)),
+            sources={
+                "ionization_energy": energy_key,
+                "static_correction": constants_key,
+                "structure_coefficient": coefficient.source,
+                "electrons": where,
+                "channel_weights": (
+                    "OEP 11 equation (7), from the Clebsch-Gordan coefficients "
+                    "(optmat.gas.ions.p_hole_channels)"
+                ),
+            },
+            reasons=_text(entry, "reasons"),
+            charge=charge,
+        )
+
+
+def _species_alignment(
+    species: Gas | str, alignment: float | str | None, share: float | None
+) -> None:
+    """Refuse an alignment or a share for a species whose rate does not depend on it.
+
+    Parameters
+    ----------
+    species : Gas or str
+        The species.
+    alignment : float, str or None
+        As given.
+    share : float or None
+        As given.
+
+    Raises
+    ------
+    ArgumentError
+        If either is given.
+    """
+    if alignment is not None or share is not None:
+        msg = (
+            f"the rate of {species} does not depend on the alignment of a hole: "
+            "alignment and share apply to Ne+ and Ar+ (OEP 11, section 6)"
+        )
+        raise ArgumentError(msg)
+
+
+def ionisation_ladder(
+    gas: Gas | str,
+    wavelength: float,
+    stages: int = 2,
+    alignment: float | str | None = None,
+    share: float | None = None,
+) -> tuple[IonisationRateModel, ...]:
+    """Return the rate models of the successive stages of a gas, the first first.
+
+    The first element is :func:`ionisation_rate_model` of the neutral, to the last
+    bit (OEP 11, V8); the second is that of its first ion, Ne+ or Ar+ at the given
+    alignment, or He+. The higher stages, and ``allow_untested`` for those of them
+    whose rate is untested (Q13), are to come (OEP 11, phase 4).
+
+    Parameters
+    ----------
+    gas : Gas or str
+        He, Ne or Ar.
+    wavelength : float
+        Vacuum wavelength, m; ``math.inf`` for a static field.
+    stages : int, optional
+        How many stages, 1 or 2 (the default).
+    alignment : float, str or None, optional
+        The alignment of the second stage of neon and argon (``"averaged"`` when
+        None); refused for helium.
+    share : float or None, optional
+        The share made along the field, for the second stage of neon and argon.
+
+    Returns
+    -------
+    tuple of IonisationRateModel
+        One model per stage.
+
+    Raises
+    ------
+    ArgumentError
+        If ``stages`` is not a positive integer, or an alignment is given for helium.
+    UnavailableModelError
+        For more than two stages, or a gas without ions in optmat.
+
+    Warns
+    -----
+    ModelRangeWarning
+        As each stage's model does.
+
+    Examples
+    --------
+    >>> ladder = ionisation_ladder("Ar", 800e-9)
+    >>> [model.gas for model in ladder]
+    [<Gas.Ar: 'Ar'>, 'Ar+']
+    """
+    from optmat.gas.ions import charge_states  # noqa: PLC0415
+
+    if isinstance(stages, bool) or not isinstance(stages, int) or stages < 1:
+        msg = f"stages is a positive integer, not {stages!r}"
+        raise ArgumentError(msg)
+    species = as_gas(gas)
+    names = charge_states(species)
+    if stages > 2:  # the stages phase 3 gives
+        msg = (
+            f"optmat gives the first two stages of {species.value}; the higher ones "
+            "are to come (OEP 11, phase 4)"
+        )
+        raise UnavailableModelError(msg)
+    ladder: list[IonisationRateModel] = [ionisation_rate_model(species, wavelength)]
+    if stages == 2:
+        ion = names[1]
+        model = ionisation_rate_model(ion, wavelength, alignment=alignment, share=share)
+        ladder.append(model)
+    return tuple(ladder)

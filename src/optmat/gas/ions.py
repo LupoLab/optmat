@@ -89,9 +89,11 @@ Examples
 import functools
 import math
 import re
+import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import ClassVar, Final, Literal
+from fractions import Fraction
+from typing import Any, ClassVar, Final, Literal
 
 import numpy as np
 from jaxtyping import Complex, Float
@@ -109,20 +111,30 @@ from optmat.constants import (
     C,
 )
 from optmat.datasets import Dataset
-from optmat.exceptions import UnavailableModelError
+from optmat.exceptions import ArgumentError, UnavailableModelError
+from optmat.gas import GAS_DATA_DIRECTORY
 from optmat.gas.gases import Gas, as_gas
 from optmat.gas.ionisation import hartree_coefficient_squared, ionisation_parameters
 from optmat.gas.models.base import Model
 from optmat.identity import Status
 
 __all__ = [
+    "ALIGNMENT_NAMES",
+    "DEFAULT_SHARE",
     "HELIUM_NUCLEUS_MASS_RATIO",
+    "HISTORY_LIMIT",
+    "ION_STRUCTURE_FILE",
+    "HoleMotion",
     "HydrogenLikeModel",
     "IonHyperpolarizability",
     "IonLevel",
     "IonisationStage",
     "StructureCoefficient",
+    "alignment_probability",
     "charge_states",
+    "computed_structure_coefficient",
+    "hole_alignment",
+    "hole_motion",
     "hydrogen_continuum_density_au",
     "hydrogen_like_cross_section",
     "hydrogen_like_dipole_sum",
@@ -135,7 +147,9 @@ __all__ = [
     "ion_hyperpolarizability",
     "ion_models",
     "ionisation_stage",
+    "p_hole_channels",
     "polarizability_band",
+    "spin_orbit_splitting",
 ]
 
 # ----------------------------------------------------------------------------------
@@ -330,8 +344,9 @@ class IonisationStage:
         The levels of the final ion's ground configuration, lowest first; empty when
         the final state is a bare nucleus.
     structure_coefficient : StructureCoefficient or None
-        The coefficient the stage's tunnelling rate uses, or None where none is chosen
-        (``reasons["structure_coefficient"]`` says why).
+        The coefficient the stage's tunnelling rate uses
+        (``reasons["structure_coefficient"]`` says why); every stage of helium, neon
+        and argon has one (OEP 11, phase 3).
     status : str
         ``validated`` when every energy and level is NIST's evaluated datum;
         ``provisional`` when NIST marks one as semi-empirical or ab initio.
@@ -595,7 +610,7 @@ def _levels(ion: str, ground: IonLevel) -> tuple[IonLevel, ...]:
 
 def _coefficient(
     species: Gas, stage: int, kappa: float, n_star: float
-) -> tuple[StructureCoefficient | None, str]:
+) -> tuple[StructureCoefficient, str]:
     """Choose a stage's structure coefficient (OEP 11 §4.3; TC-1101).
 
     Parameters
@@ -611,8 +626,8 @@ def _coefficient(
 
     Returns
     -------
-    tuple of (StructureCoefficient or None, str)
-        The coefficient, or None, and the reason.
+    tuple of (StructureCoefficient, str)
+        The coefficient and the reason.
     """
     if stage == 1:
         parameters = ionisation_parameters(species)
@@ -635,14 +650,34 @@ def _coefficient(
             ),
             reason,
         )
-    if stage == 2:
+    if stage == 2 and species is Gas.He:
+        value = hydrogen_like_structure_coefficient(2)
         reason = (
-            "Not carried by the stage record yet. The rate model of He+ uses the "
-            "scaled hydrogen orbital (hydrogen_like_structure_coefficient); OEP 11 "
-            "§4.3 proposes the coefficient computed in the curated potential for "
-            "Ne+ and Ar+."
+            "The hydrogen-like 1s orbital scaled to Z = 2, C_l = 2 Z^(3/2) "
+            "(|C_kappa l|^2 = 4 at the exact energy): the coefficient of He+'s rate "
+            "model, hydrogen's scaled (OEP 11 §4.3; TC-1103)."
         )
-        return None, reason
+        return (
+            StructureCoefficient(
+                value=value,
+                normalisation="tong_2002",
+                kappa_l_squared=value**2 / kappa ** (2 * n_star + 1),
+                formula="2 Z^(3/2), the hydrogen-like 1s orbital",
+                source="optmat.gas.ions.hydrogen_like_structure_coefficient",
+                status="validated",
+                status_reason="The coefficient of a validated rate model, exact.",
+            ),
+            reason,
+        )
+    if stage == 2:
+        # OEP 11 phase 3: computed in the curated potential of Ne+ and Ar+.
+        reason = (
+            "Computed in Tong and Lin's potential of the ion (tong_2005 Table 1) by "
+            "tools/ion_structure_coefficients.py, which gives hydrogen's 2p "
+            "coefficient, 2/sqrt(3), to 3e-14; within the uncertainty of Ammosov et "
+            "al.'s handbook value (OEP 11 §4.3, V18)."
+        )
+        return _computed_coefficient(_ion(species, 1), kappa, n_star), reason
     squared = hartree_coefficient_squared(n_star, n_star - 1)
     reason = (
         "Hartree's formula with l* = n* - 1 (Ammosov, Delone & Krainov 1986, Eq. 19): "
@@ -719,8 +754,7 @@ def ionisation_stage(gas: Gas | str, stage: int) -> IonisationStage:
     sources.update(
         {f"terms[{i}]": level.source for i, level in enumerate(terms) if i > 0}
     )
-    if coefficient is not None:
-        sources["structure_coefficient"] = coefficient.source
+    sources["structure_coefficient"] = coefficient.source
     reasons = {
         "ionization_energy": (
             "NIST ASD 5.12, from the lowest level of the initial ion to the lowest "
@@ -1848,4 +1882,631 @@ def ion_hyperpolarizability(ion: str) -> IonHyperpolarizability:
                 "0.47 %: the method's error for one electron (TC-1105)."
             ),
         },
+    )
+
+
+# ------------------------------------------------------------------------------------
+# Ne+ and Ar+: the terms the second electron leaves, the alignment and the motion of
+# the hole (OEP 11, phase 3; sections 4.3 and 4.4)
+# ------------------------------------------------------------------------------------
+
+ION_STRUCTURE_FILE: Final = GAS_DATA_DIRECTORY / "ion_structure.toml"
+"""The structure coefficients of Ne+ and Ar+ computed in their curated potentials.
+
+Written by ``tools/ion_structure_coefficients.py`` (OEP 11, section 4.3 and V18); a test
+recomputes it.
+"""
+
+ALIGNMENT_NAMES: Final = ("averaged", "as-made", "statistical")
+"""The named values of :math:`P_0`: the hole's probability of lying along the field."""
+
+DEFAULT_SHARE: Final = 0.95
+r"""The share :math:`a` of the ions made with their hole along the field (OEP 11, Q14).
+
+Tunnelling from the closed shell removes an :math:`|m| = 1` electron with the relative
+probability :math:`F/F_0` (the neutral's :math:`F_0 = \kappa^3`), so :math:`a = 1/(1 +
+F/F_0)`: 0.96 to 0.94 for argon between 0.05 a.u. and its barrier-suppression field,
+0.95 to 0.93 for neon (section 4.4). A consumer that knows the field at which its ions
+were made may pass that value. For a neutral ionised by a few ultraviolet photons the
+share is not known.
+"""
+
+HISTORY_LIMIT: Final = 0.1
+r"""The share of the ions ionised again, :math:`f_2`, up to which the average over the
+ions made holds (OEP 11, Q17).
+
+Below it, the probability :math:`P_0(t)` averaged over every ion made (section 4.4)
+gives the doubly ionised share within about 4 % in the cases computed (two bursts of
+ionisation half a spin-orbit period apart; the error has one sign and is at most two
+thirds of :math:`f_2`). Above it the consumer integrates :class:`HoleMotion`, or reports
+its result as a sensitivity to the alignment and not as a bound.
+"""
+
+_HOLE_IONS: Final[Mapping[str, Gas]] = {"Ne+": Gas.Ne, "Ar+": Gas.Ar}
+"""The ions with one hole in a p shell whose rate depends on the alignment."""
+
+_TERMS: Final = (("3P", 1, 1), ("1D", 2, 0), ("1S", 0, 0))
+"""The terms of two equivalent p holes, (label, L, S): those with L + S even."""
+
+
+@functools.cache
+def _ion_structure() -> dict[str, dict[str, Any]]:
+    """Read the computed structure coefficients.
+
+    Returns
+    -------
+    dict of str to dict
+        Each ion's record of ``ion_structure.toml``.
+    """
+    with ION_STRUCTURE_FILE.open("rb") as handle:
+        return dict(tomllib.load(handle)["ions"])
+
+
+def computed_structure_coefficient(ion: str) -> StructureCoefficient:
+    r"""Return the structure coefficient of Ne+ or Ar+ computed in its potential.
+
+    The valence p orbital of Tong and Lin's single-active-electron potential of the ion
+    (``tong_2005``, Table 1), integrated from both ends, normalised, and matched to the
+    Coulomb function at 70 bohr; :math:`C_l` is the amplitude of its tail,
+    :math:`C_l r^{n^*-1} e^{-\kappa r}`, with the orbital's own energy (OEP 11, section
+    4.3; ``tools/ion_structure_coefficients.py``, which gives hydrogen's 2p coefficient,
+    :math:`2/\sqrt3`, to 3e-14). It is in Tong, Zhao and Lin's normalisation, as the
+    rate model's ``structure_coefficient``;
+    :attr:`StructureCoefficient.kappa_l_squared` is
+    :math:`|C_{\kappa l}|^2` at NIST's ionisation energy of the stage.
+
+    Parameters
+    ----------
+    ion : str
+        ``"Ne+"`` or ``"Ar+"``.
+
+    Returns
+    -------
+    StructureCoefficient
+        The coefficient, ``provisional``.
+
+    Raises
+    ------
+    UnavailableModelError
+        For another ion.
+
+    Examples
+    --------
+    >>> coefficient = computed_structure_coefficient("Ar+")
+    >>> round(coefficient.value, 3), coefficient.normalisation
+    (3.582, 'tong_2002')
+    >>> round(coefficient.kappa_l_squared**0.5, 3)  # ADK's normalisation
+    1.825
+    """
+    if ion not in _HOLE_IONS:
+        msg = f"no computed structure coefficient of {ion!r}: optmat has Ne+ and Ar+"
+        raise UnavailableModelError(msg)
+    stage = ionisation_stage(_HOLE_IONS[ion], 2)
+    return _computed_coefficient(ion, stage.kappa, stage.n_star)
+
+
+def _computed_coefficient(
+    ion: str, kappa: float, n_star: float
+) -> StructureCoefficient:
+    """Return an ion's computed coefficient, at a stage's kappa and n*.
+
+    Parameters
+    ----------
+    ion : str
+        ``"Ne+"`` or ``"Ar+"``.
+    kappa : float
+        ``sqrt(2 I_p)`` of the stage, atomic units.
+    n_star : float
+        ``Z / kappa``.
+
+    Returns
+    -------
+    StructureCoefficient
+        The coefficient of :func:`computed_structure_coefficient`.
+    """
+    record = _ion_structure()[ion]
+    value = float(record["coefficient_tong"])
+    return StructureCoefficient(
+        value=value,
+        normalisation="tong_2002",
+        kappa_l_squared=value**2 / kappa ** (2 * n_star + 1),
+        formula=(
+            f"computed in Tong and Lin's potential ({record['potential']}): the "
+            f"{record['orbital']} orbital's tail matched to the Coulomb function"
+        ),
+        source=f"ion_structure.toml (computed in {record['potential']})",
+        status="provisional",
+        status_reason=(
+            "A calculation in the curated model potential, at its far asymptote; Tong "
+            "et al.'s printed coefficients of the neutrals, from other orbitals, lie "
+            "16 % (Ar) and 40 % (Ne) above the same calculation in the rate (OEP 11, "
+            "section 4.3, Q16)."
+        ),
+    )
+
+
+def _clebsch_gordan(
+    j1: Fraction, m1: Fraction, j2: Fraction, m2: Fraction, j: Fraction, m: Fraction
+) -> float:
+    r"""Return the Clebsch-Gordan coefficient :math:`\langle j_1 m_1 j_2 m_2|jm\rangle`.
+
+    Racah's formula, in exact arithmetic up to the final square root.
+
+    Parameters
+    ----------
+    j1, m1, j2, m2, j, m : fractions.Fraction
+        Integer or half-integer angular momenta and projections.
+
+    Returns
+    -------
+    float
+        The coefficient, in the Condon-Shortley convention; zero where it vanishes.
+    """
+    if m1 + m2 != m or not abs(j1 - j2) <= j <= j1 + j2:
+        return 0.0
+    if abs(m1) > j1 or abs(m2) > j2 or abs(m) > j:
+        return 0.0
+
+    def factorial(x: Fraction) -> int:
+        return math.factorial(int(x))
+
+    front = Fraction(
+        (2 * j + 1)
+        * factorial(j1 + j2 - j)
+        * factorial(j1 - j2 + j)
+        * factorial(-j1 + j2 + j),
+        factorial(j1 + j2 + j + 1),
+    ) * (
+        factorial(j1 + m1)
+        * factorial(j1 - m1)
+        * factorial(j2 + m2)
+        * factorial(j2 - m2)
+        * factorial(j + m)
+        * factorial(j - m)
+    )
+    total = Fraction(0)
+    for k in range(int(j1 + j2 - j) + 1):
+        terms = (
+            j1 + j2 - j - k,
+            j1 - m1 - k,
+            j2 + m2 - k,
+            j - j2 + m1 + k,
+            j - j1 - m2 + k,
+        )
+        if min(terms) < 0:
+            continue
+        denominator = math.factorial(k) * math.prod(factorial(t) for t in terms)
+        total += Fraction((-1) ** k, denominator)
+    return float(math.copysign(math.sqrt(front * total**2), total))
+
+
+def p_hole_channels(hole: int) -> dict[tuple[int, str], float]:
+    r"""Return the coefficients of a p⁵ ion's rate by sublevel removed and term left.
+
+    The ion has one hole in the sublevel :math:`m_h` of its p shell (with either spin).
+    Removing a second electron, of sublevel :math:`m` and either spin, leaves two holes
+    in the same shell, whose state is a superposition of the terms :math:`^3P`,
+    :math:`^1D` and :math:`^1S` of p⁴. In LS coupling and one configuration, the
+    probability of the term :math:`(L, S)` is :math:`2\,\langle 1 m_h 1 m|L
+    M\rangle^2 \langle \tfrac12 \sigma_h \tfrac12 \sigma|S M_S\rangle^2` for two holes
+    :math:`(m_h, \sigma_h)` and :math:`(m, \sigma)`: the coupled state of two
+    equivalent holes is antisymmetric when :math:`L + S` is even. Summed over the five
+    electrons of the shell, these are the coefficients of OEP 11's equation (7): the
+    rate is :math:`\sum c_{|m|,T}\, w_{|m|}(I_T)`. Each orientation's coefficients sum
+    to five, and their mean over the three sublevels of the hole is the statistical
+    share
+    of each term, 3/5, 1/3 and 1/15, times five (V7).
+
+    Parameters
+    ----------
+    hole : int
+        :math:`m_h`: 0 for the hole along the field, 1 or -1 across it.
+
+    Returns
+    -------
+    dict of (int, str) to float
+        :math:`(|m|, \text{term})` to the coefficient, for the non-zero ones.
+
+    Raises
+    ------
+    ValueError
+        If ``hole`` is not -1, 0 or 1.
+
+    Examples
+    --------
+    The one electron left along the field cannot leave the ground term (Brown and van
+    der Hart 2013):
+
+    >>> {k: round(v, 4) for k, v in p_hole_channels(0).items()}
+    {(0, '1D'): 0.6667, (0, '1S'): 0.3333, (1, '3P'): 3.0, (1, '1D'): 1.0}
+    """
+    if hole not in {-1, 0, 1}:
+        msg = f"a p hole is in m = -1, 0 or 1, not {hole!r}"
+        raise ValueError(msg)
+    one, half = Fraction(1), Fraction(1, 2)
+    hole_spin = half  # the field does not act on the spin: either gives the same
+    coefficients: dict[tuple[int, str], float] = {}
+    for m in (-1, 0, 1):
+        for spin in (half, -half):
+            if (m, spin) == (hole, hole_spin):
+                continue  # that spin-orbital is the hole itself: no electron there
+            for term, big_l, big_s in _TERMS:
+                share = (
+                    2
+                    * _clebsch_gordan(
+                        one,
+                        Fraction(hole),
+                        one,
+                        Fraction(m),
+                        Fraction(big_l),
+                        Fraction(hole + m),
+                    )
+                    ** 2
+                    * _clebsch_gordan(
+                        half, hole_spin, half, spin, Fraction(big_s), hole_spin + spin
+                    )
+                    ** 2
+                )
+                if share > 0:
+                    key = (abs(m), term)
+                    coefficients[key] = coefficients.get(key, 0.0) + share
+    return coefficients
+
+
+def alignment_probability(
+    alignment: float | str, share: float = DEFAULT_SHARE
+) -> float:
+    r"""Return the probability :math:`P_0` that the hole lies along the field.
+
+    Parameters
+    ----------
+    alignment : float or str
+        A probability in [0, 1], or one of :data:`ALIGNMENT_NAMES`: ``"averaged"``,
+        :math:`(2 + 3a)/9`, the mean over the motion of the hole and the value for ions
+        made over longer than the spin-orbit period (the default, OEP 11 Q3);
+        ``"as-made"``, :math:`a`; ``"statistical"``, 1/3, no memory of the first stage.
+    share : float, optional
+        The share :math:`a` of the ions made with their hole along the field, in
+        [0, 1]; 0.95 by default (:data:`DEFAULT_SHARE`).
+
+    Returns
+    -------
+    float
+        :math:`P_0`.
+
+    Raises
+    ------
+    ArgumentError
+        If the name is unknown, or a probability or the share is outside [0, 1].
+
+    Examples
+    --------
+    >>> round(alignment_probability("averaged"), 4), alignment_probability("as-made")
+    (0.5389, 0.95)
+    """
+    if not 0 <= share <= 1:
+        msg = f"the share of the ions made along the field is in [0, 1], not {share!r}"
+        raise ArgumentError(msg)
+    if isinstance(alignment, str):
+        values = {
+            "averaged": (2 + 3 * share) / 9,
+            "as-made": share,
+            "statistical": 1 / 3,
+        }
+        if alignment not in values:
+            msg = f"alignment {alignment!r} is a number or one of {ALIGNMENT_NAMES}"
+            raise ArgumentError(msg)
+        return values[alignment]
+    if isinstance(alignment, bool) or not 0 <= alignment <= 1:
+        msg = f"the alignment is a probability in [0, 1], not {alignment!r}"
+        raise ArgumentError(msg)
+    return float(alignment)
+
+
+def _hole_ion(ion: str) -> Gas:
+    """Return the parent gas of an ion whose hole moves, or refuse.
+
+    Parameters
+    ----------
+    ion : str
+        The ion.
+
+    Returns
+    -------
+    Gas
+        Neon or argon.
+
+    Raises
+    ------
+    UnavailableModelError
+        For an ion other than Ne+ and Ar+.
+    """
+    if ion not in _HOLE_IONS:
+        msg = (
+            f"{ion!r} has no hole whose alignment optmat follows: Ne+ and Ar+ do "
+            "(OEP 11, section 4.4)"
+        )
+        raise UnavailableModelError(msg)
+    return _HOLE_IONS[ion]
+
+
+def spin_orbit_splitting(ion: str) -> float:
+    r"""Return the spin-orbit splitting of Ne+ or Ar+ as an angular frequency.
+
+    :math:`\Delta = E(^2P_{1/2}) / \hbar`, from the curated fine structure
+    (``nist_asd_2026``; the first stage's levels).
+
+    Parameters
+    ----------
+    ion : str
+        ``"Ne+"`` or ``"Ar+"``.
+
+    Returns
+    -------
+    float
+        :math:`\Delta`, rad/s.
+
+    Examples
+    --------
+    >>> period = 2 * math.pi / spin_orbit_splitting("Ar+")
+    >>> f"{period * 1e15:.1f} fs"
+    '23.3 fs'
+    """
+    (upper,) = [t for t in ionisation_stage(_hole_ion(ion), 1).terms if t.j == "1/2"]
+    return upper.energy / HBAR
+
+
+def hole_alignment(
+    ion: str,
+    delay: ArrayLike,
+    share: float = DEFAULT_SHARE,
+    coherence: float = 1.0,
+) -> Float[np.ndarray, " *shape"]:
+    r"""Return the probability that the hole lies along the field, a delay after birth.
+
+    OEP 11, equation (9): for ions made a time :math:`\tau` earlier, a share :math:`a`
+    of them with the hole along the field,
+
+    .. math::
+
+       P_0(\tau) = \frac13 + \frac{3a - 1}{9}\,\big(1 + 2g\cos\Delta\tau\big),
+
+    the free motion of the hole under spin-orbit coupling: a hole made along the field
+    is :math:`\sqrt{2/3}\,|^2P_{3/2}\rangle - \sqrt{1/3}\,|^2P_{1/2}\rangle`, and the
+    two levels beat at the splitting :math:`\Delta`. For :math:`a = 1` it runs from 1 to
+    1/9
+    half a period later. :math:`g` is 1 when the two levels are populated in phase, as
+    for an ion made in a burst short beside the period (Rohringer and Santra 2009, for
+    neon), and 0 when they are not; for argon :math:`g = 1` is an assumption no
+    calculation in hand tests (Q14).
+
+    Parameters
+    ----------
+    ion : str
+        ``"Ne+"`` or ``"Ar+"``.
+    delay : array_like
+        The time since the ions were made, s.
+    share : float, optional
+        :math:`a`, in [0, 1]; 0.95 by default.
+    coherence : float, optional
+        :math:`g`, in [0, 1]; 1 by default.
+
+    Returns
+    -------
+    numpy.ndarray
+        :math:`P_0`, the shape of ``delay``.
+
+    Raises
+    ------
+    ArgumentError
+        If the share or the coherence is outside [0, 1].
+    UnavailableModelError
+        For an ion other than Ne+ and Ar+.
+
+    Examples
+    --------
+    >>> half = math.pi / spin_orbit_splitting("Ar+")
+    >>> [round(float(hole_alignment("Ar+", t, share=1.0)), 6) for t in (0.0, half)]
+    [1.0, 0.111111]
+    """
+    if not 0 <= coherence <= 1:
+        msg = f"the coherence g is in [0, 1], not {coherence!r}"
+        raise ArgumentError(msg)
+    alignment_probability(share, share)  # checks the share
+    splitting = spin_orbit_splitting(ion)
+    tau = np.asarray(delay, dtype=float)
+    return np.asarray(
+        1 / 3 + (3 * share - 1) / 9 * (1 + 2 * coherence * np.cos(splitting * tau))
+    )
+
+
+@dataclass(frozen=True)
+class HoleMotion:
+    r"""The density matrix of the hole of Ne+ or Ar+, with loss (OEP 11, equation 11).
+
+    The hole of the ion has six states :math:`|m_l, m_s\rangle`. With
+    :math:`H_\text{so}` the spin-orbit coupling, the rates :math:`W_\parallel` and
+    :math:`W_\perp` of the ion with its hole along and across the field (the
+    projectors :math:`\Pi_\parallel` on
+    :math:`m_l = 0` and :math:`\Pi_\perp` on :math:`|m_l| = 1`), and :math:`b(t)` the
+    rate at which ions are made,
+
+    .. math::
+
+       \dot\rho = -i[H_\text{so}, \rho] - \tfrac12\{\Gamma, \rho\}
+           + b\,\rho_\text{made}, \qquad
+       \Gamma = W_\parallel \Pi_\parallel + W_\perp \Pi_\perp, \qquad
+       \rho_\text{made} = \tfrac a2 \Pi_\parallel + \tfrac{1-a}4 \Pi_\perp.
+
+    By the symmetry about the field and between the two signs of :math:`m_j`, the state
+    is five real numbers, per original atom, in this order:
+
+    0. the population with the hole along the field (:math:`m_l = 0`, both spins);
+    1. the population of the two states of :math:`m_j = \pm\tfrac12` with
+       :math:`|m_l| = 1`;
+    2. and 3. the real and imaginary parts of the coherence between those two pairs of
+       states, :math:`\langle m_l=0, m_s=\pm\tfrac12|\rho|m_l=\pm1, m_s=\mp\tfrac12
+       \rangle` summed over the sign;
+    4. the population of :math:`m_j = \pm\tfrac32`.
+
+    The next ion is made at the rate :math:`W_\parallel x_0 + W_\perp (x_1 + x_4)`, and
+    the energy drained is :math:`L_\parallel x_0 + L_\perp (x_1 + x_4)`; with
+    :meth:`alignment` and :meth:`population` that is the mixture of
+    :meth:`~optmat.gas.ionisation_rates.AlignmentComponents.mix`. The rate is diagonal
+    in :math:`m_l` because the two components of a superposed hole leave the next ion
+    with different :math:`M_L` for the same outgoing electron. optmat supplies the
+    right-hand side; the consumer integrates it with its populations (Q17).
+
+    Attributes
+    ----------
+    ion : str
+        ``"Ne+"`` or ``"Ar+"``.
+    share : float
+        :math:`a`.
+    splitting : float
+        :math:`\Delta`, rad/s, from the curated fine structure.
+    period : float
+        :math:`2\pi/\Delta`, s: 23.3 fs for Ar+, 42.7 fs for Ne+.
+    made : numpy.ndarray
+        The state of one ion as it is made, shape ``(5,)``: :math:`(a, (1-a)/2, 0, 0,
+        (1-a)/2)`.
+    history_limit : float
+        :data:`HISTORY_LIMIT`, 0.1: the share ionised again up to which the average over
+        the ions made may replace this equation.
+    """
+
+    ion: str
+    share: float
+    splitting: float
+    period: float
+    made: Float[np.ndarray, " 5"]
+    history_limit: float = HISTORY_LIMIT
+
+    def derivative(
+        self,
+        state: ArrayLike,
+        rate_along: ArrayLike,
+        rate_across: ArrayLike,
+        birth_rate: ArrayLike,
+    ) -> Float[np.ndarray, " 5 *shape"]:
+        r"""Return the right-hand side of equation (11).
+
+        Parameters
+        ----------
+        state : array_like
+            The five numbers, shape ``(5,) + shape``, per original atom.
+        rate_along : array_like
+            :math:`W_\parallel`, 1/s, broadcast against ``shape``.
+        rate_across : array_like
+            :math:`W_\perp`, 1/s.
+        birth_rate : array_like
+            :math:`b`, ions made per original atom and second.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`\dot x`, 1/s, the shape of ``state``.
+
+        Raises
+        ------
+        ArgumentError
+            If the state does not have five rows.
+        """
+        x = np.asarray(state, dtype=float)
+        if x.shape[:1] != (5,):
+            msg = f"the state of the hole is five numbers, not shape {x.shape}"
+            raise ArgumentError(msg)
+        along, across = np.asarray(rate_along), np.asarray(rate_across)
+        birth = np.asarray(birth_rate)
+        # H_so = -(2 Delta / 3) l.s in the block m_j = +1/2, basis |0, up>, |1, down>:
+        # [[0, -sqrt(2) Delta / 3], [-sqrt(2) Delta / 3, Delta / 3]], which puts 2P1/2
+        # Delta above 2P3/2; the block m_j = -1/2 is its mirror.
+        coupling = -math.sqrt(2) * self.splitting / 3
+        detuning = -self.splitting / 3
+        p, q, re, im, r = x
+        mean = 0.5 * (along + across)
+        return np.stack(
+            [
+                -2 * coupling * im - along * p + birth * self.share,
+                2 * coupling * im - across * q + birth * (1 - self.share) / 2,
+                detuning * im - mean * re,
+                -detuning * re - coupling * (q - p) - mean * im,
+                -across * r + birth * (1 - self.share) / 2,
+            ]
+        )
+
+    def population(self, state: ArrayLike) -> Float[np.ndarray, " *shape"]:
+        """Return the ions that remain, per original atom: the trace of the state.
+
+        Parameters
+        ----------
+        state : array_like
+            The five numbers.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`x_0 + x_1 + x_4`.
+        """
+        x = np.asarray(state, dtype=float)
+        return np.asarray(x[0] + x[1] + x[4])
+
+    def alignment(self, state: ArrayLike) -> Float[np.ndarray, " *shape"]:
+        """Return the probability that the hole lies along the field, among those ions.
+
+        Parameters
+        ----------
+        state : array_like
+            The five numbers, with a positive population.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`P_0 = x_0 / (x_0 + x_1 + x_4)`.
+        """
+        x = np.asarray(state, dtype=float)
+        return np.asarray(x[0] / self.population(x))
+
+
+def hole_motion(ion: str, share: float = DEFAULT_SHARE) -> HoleMotion:
+    """Return the equation of the hole's density matrix for Ne+ or Ar+ (equation 11).
+
+    Parameters
+    ----------
+    ion : str
+        ``"Ne+"`` or ``"Ar+"``.
+    share : float, optional
+        The share :math:`a` made along the field, in [0, 1]; 0.95 by default.
+
+    Returns
+    -------
+    HoleMotion
+        Its splitting, period, state as made and right-hand side.
+
+    Raises
+    ------
+    ArgumentError
+        If the share is outside [0, 1].
+    UnavailableModelError
+        For an ion other than Ne+ and Ar+.
+
+    Examples
+    --------
+    With no loss and no new ions the hole made along the field returns after a period:
+
+    >>> from scipy.integrate import solve_ivp
+    >>> motion = hole_motion("Ar+", share=1.0)
+    >>> run = solve_ivp(lambda t, x: motion.derivative(x, 0.0, 0.0, 0.0),
+    ...                 (0, motion.period / 2), motion.made, rtol=1e-10, atol=1e-12)
+    >>> round(float(motion.alignment(run.y[:, -1])), 6)
+    0.111111
+    """
+    alignment_probability(share, share)  # checks the share
+    splitting = spin_orbit_splitting(ion)
+    return HoleMotion(
+        ion=ion,
+        share=share,
+        splitting=splitting,
+        period=2 * math.pi / splitting,
+        made=np.array([share, (1 - share) / 2, 0.0, 0.0, (1 - share) / 2]),
     )
