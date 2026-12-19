@@ -1134,7 +1134,8 @@ class PartialWaveTable(RecombinationTable):
     most ``1e-12`` of its largest), or its phase changes by more than
     :math:`\pi/2` between two neighbouring grid energies, the amplitude passes through
     or near zero and the grid does not resolve its phase: those intervals are gaps of
-    the phase, refused by :meth:`phase` and not bridged by unwrapping.
+    the phase, refused by :meth:`~RecombinationTable.phase` and not bridged by
+    unwrapping.
 
     Attributes
     ----------
