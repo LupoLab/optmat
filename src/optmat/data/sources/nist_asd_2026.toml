@@ -569,3 +569,554 @@ notes = """Xe I 5p5.(2P*<3/2>).6p 2[1/2]<1> above the ground level, cm^-1, from 
 configuration = "5p5.(2P*<3/2>).6p"
 term = "2[1/2]"
 j = "1"
+
+# OEP 12, phase 2: the ns thresholds of neon and argon and the Rydberg levels of the
+# gate on the threshold phase (V7), written by tools/photorecombination/nist_levels.py
+# from the files held as returned; checked against them by tests/test_nist_asd.py.
+
+[[datasets]]
+id = "level_Ne+_2S12"
+material = "Ne+"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne II", "217047.598", "0.09"]]
+notes = """The 2s.2p6 2S<1/2> level of Ne II above the ion's ground level, cm^-1, from the levels form (queried 2026-09-28; data/external/nist_asd/Ne_II_levels.tsv): the ion's lowest level with a hole in the ns subshell, which added to the atom's first ionisation energy is the ns threshold of photoionisation (OEP 12, section 5). NIST bibliographic keys L9088."""
+[datasets.parameters]
+configuration = "2s.2p6"
+term = "2S"
+j = "1/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+_2S12"
+material = "Ar+"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar II", "108721.537", "0.012"]]
+notes = """The 3s.3p6 2S<1/2> level of Ar II above the ion's ground level, cm^-1, from the levels form (queried 2026-09-28; data/external/nist_asd/Ar_II_levels.tsv): the ion's lowest level with a hole in the ns subshell, which added to the atom's first ionisation energy is the ns threshold of photoionisation (OEP 12, section 5). NIST bibliographic keys L15349."""
+[datasets.parameters]
+configuration = "3s.3p6"
+term = "2S"
+j = "1/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_He_1s35p_1P1"
+material = "He"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "check"
+points = [["1", "He I", "198221.159249364", "0.000000004"]]
+notes = """He I 1s.35p 1P*<1> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/He_I_levels.tsv): the highest member of the 1snp 1P series in the file, whose quantum defect against the file's limit is compared with the calculated p-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L22715c201. NIST prints it in square brackets: 'determined by interpolation, extrapolation, or other semi-empirical procedure relying on some known experimental values' (levels help page)."""
+[datasets.parameters]
+configuration = "1s.35p"
+term = "1P*"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10s_c32_K32_J2"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "172475.321", "0.005"]]
+notes = """Ne I 2s2.2p5.(2P*<3/2>).10s 2[3/2]*<2> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10s, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated s-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<3/2>).10s"
+term = "2[3/2]*"
+j = "2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10s_c32_K32_J1"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "172481.8376", "0.0019"]]
+notes = """Ne I 2s2.2p5.(2P*<3/2>).10s 2[3/2]*<1> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10s, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated s-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<3/2>).10s"
+term = "2[3/2]*"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10s_c12_K12_J0"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "173255.24", "0.06"]]
+notes = """Ne I 2s2.2p5.(2P*<1/2>).10s 2[1/2]*<0> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10s, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated s-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<1/2>).10s"
+term = "2[1/2]*"
+j = "0"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10s_c12_K12_J1"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "173259.46", "0.06"]]
+notes = """Ne I 2s2.2p5.(2P*<1/2>).10s 2[1/2]*<1> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10s, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated s-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<1/2>).10s"
+term = "2[1/2]*"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10d_c32_K12_J0"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "172824.57", "0.12"]]
+notes = """Ne I 2s2.2p5.(2P*<3/2>).10d 2[1/2]*<0> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<3/2>).10d"
+term = "2[1/2]*"
+j = "0"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10d_c32_K12_J1"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "172825.54", "0.13"]]
+notes = """Ne I 2s2.2p5.(2P*<3/2>).10d 2[1/2]*<1> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<3/2>).10d"
+term = "2[1/2]*"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10d_c32_K72_J4"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "172827.13", "0.11"]]
+notes = """Ne I 2s2.2p5.(2P*<3/2>).10d 2[7/2]*<4> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<3/2>).10d"
+term = "2[7/2]*"
+j = "4"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10d_c32_K72_J3"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "172827.35", "0.10"]]
+notes = """Ne I 2s2.2p5.(2P*<3/2>).10d 2[7/2]*<3> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<3/2>).10d"
+term = "2[7/2]*"
+j = "3"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10d_c32_K32_J2"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "172827.93", "0.08"]]
+notes = """Ne I 2s2.2p5.(2P*<3/2>).10d 2[3/2]*<2> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<3/2>).10d"
+term = "2[3/2]*"
+j = "2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10d_c32_K32_J1"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "172829.30", "0.07"]]
+notes = """Ne I 2s2.2p5.(2P*<3/2>).10d 2[3/2]*<1> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<3/2>).10d"
+term = "2[3/2]*"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10d_c32_K52_J2"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "172830.20", "0.08"]]
+notes = """Ne I 2s2.2p5.(2P*<3/2>).10d 2[5/2]*<2> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<3/2>).10d"
+term = "2[5/2]*"
+j = "2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10d_c32_K52_J3"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "172830.25", "0.08"]]
+notes = """Ne I 2s2.2p5.(2P*<3/2>).10d 2[5/2]*<3> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<3/2>).10d"
+term = "2[5/2]*"
+j = "3"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10d_c12_K52_J2"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "173608.51", "0.05"]]
+notes = """Ne I 2s2.2p5.(2P*<1/2>).10d 2[5/2]*<2> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<1/2>).10d"
+term = "2[5/2]*"
+j = "2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10d_c12_K52_J3"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "173608.54", "0.07"]]
+notes = """Ne I 2s2.2p5.(2P*<1/2>).10d 2[5/2]*<3> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<1/2>).10d"
+term = "2[5/2]*"
+j = "3"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10d_c12_K32_J2"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "173608.51", "0.08"]]
+notes = """Ne I 2s2.2p5.(2P*<1/2>).10d 2[3/2]*<2> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<1/2>).10d"
+term = "2[3/2]*"
+j = "2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ne_10d_c12_K32_J1"
+material = "Ne"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne I", "173609.59", "0.11"]]
+notes = """Ne I 2s2.2p5.(2P*<1/2>).10d 2[3/2]*<1> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ne_I_levels.tsv): a level of the configuration 2p5 10d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST bibliographic keys L8826."""
+[datasets.parameters]
+configuration = "2s2.2p5.(2P*<1/2>).10d"
+term = "2[3/2]*"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "rydberg_Ar_9s_c32_K32_J2"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "124771.59", ""]]
+notes = """Ar I 3s2.3p5.(2P*<3/2>).9s 2[3/2]*<2> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 9s, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated s-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<3/2>).9s"
+term = "2[3/2]*"
+j = "2"
+
+[[datasets]]
+id = "rydberg_Ar_9s_c32_K32_J1"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "124782.61", ""]]
+notes = """Ar I 3s2.3p5.(2P*<3/2>).9s 2[3/2]*<1> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 9s, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated s-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<3/2>).9s"
+term = "2[3/2]*"
+j = "1"
+
+[[datasets]]
+id = "rydberg_Ar_9s_c12_K12_J0"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "126202.78", ""]]
+notes = """Ar I 3s2.3p5.(2P*<1/2>).9s 2[1/2]*<0> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 9s, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated s-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<1/2>).9s"
+term = "2[1/2]*"
+j = "0"
+
+[[datasets]]
+id = "rydberg_Ar_9s_c12_K12_J1"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "126211.52", ""]]
+notes = """Ar I 3s2.3p5.(2P*<1/2>).9s 2[1/2]*<1> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 9s, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated s-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<1/2>).9s"
+term = "2[1/2]*"
+j = "1"
+
+[[datasets]]
+id = "rydberg_Ar_7d_c32_K12_J0"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "124526.695", ""]]
+notes = """Ar I 3s2.3p5.(2P*<3/2>).7d 2[1/2]*<0> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 7d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<3/2>).7d"
+term = "2[1/2]*"
+j = "0"
+
+[[datasets]]
+id = "rydberg_Ar_7d_c32_K12_J1"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "124554.874", ""]]
+notes = """Ar I 3s2.3p5.(2P*<3/2>).7d 2[1/2]*<1> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 7d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<3/2>).7d"
+term = "2[1/2]*"
+j = "1"
+
+[[datasets]]
+id = "rydberg_Ar_7d_c32_K32_J2"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "124603.890", ""]]
+notes = """Ar I 3s2.3p5.(2P*<3/2>).7d 2[3/2]*<2> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 7d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<3/2>).7d"
+term = "2[3/2]*"
+j = "2"
+
+[[datasets]]
+id = "rydberg_Ar_7d_c32_K32_J1"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "124788.22", ""]]
+notes = """Ar I 3s2.3p5.(2P*<3/2>).7d 2[3/2]*<1> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 7d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<3/2>).7d"
+term = "2[3/2]*"
+j = "1"
+
+[[datasets]]
+id = "rydberg_Ar_7d_c32_K72_J4"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "124609.856", ""]]
+notes = """Ar I 3s2.3p5.(2P*<3/2>).7d 2[7/2]*<4> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 7d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<3/2>).7d"
+term = "2[7/2]*"
+j = "4"
+
+[[datasets]]
+id = "rydberg_Ar_7d_c32_K72_J3"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "124649.485", ""]]
+notes = """Ar I 3s2.3p5.(2P*<3/2>).7d 2[7/2]*<3> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 7d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<3/2>).7d"
+term = "2[7/2]*"
+j = "3"
+
+[[datasets]]
+id = "rydberg_Ar_7d_c32_K52_J2"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "124691.951", ""]]
+notes = """Ar I 3s2.3p5.(2P*<3/2>).7d 2[5/2]*<2> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 7d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<3/2>).7d"
+term = "2[5/2]*"
+j = "2"
+
+[[datasets]]
+id = "rydberg_Ar_7d_c32_K52_J3"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "124715.081", ""]]
+notes = """Ar I 3s2.3p5.(2P*<3/2>).7d 2[5/2]*<3> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 7d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<3/2>).7d"
+term = "2[5/2]*"
+j = "3"
+
+[[datasets]]
+id = "rydberg_Ar_7d_c12_K32_J2"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "126053.10", ""]]
+notes = """Ar I 3s2.3p5.(2P*<1/2>).7d 2[3/2]*<2> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 7d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<1/2>).7d"
+term = "2[3/2]*"
+j = "2"
+
+[[datasets]]
+id = "rydberg_Ar_7d_c12_K32_J1"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "126161.9", ""]]
+notes = """Ar I 3s2.3p5.(2P*<1/2>).7d 2[3/2]*<1> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 7d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<1/2>).7d"
+term = "2[3/2]*"
+j = "1"
+
+[[datasets]]
+id = "rydberg_Ar_7d_c12_K52_J2"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "126064.44", ""]]
+notes = """Ar I 3s2.3p5.(2P*<1/2>).7d 2[5/2]*<2> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 7d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<1/2>).7d"
+term = "2[5/2]*"
+j = "2"
+
+[[datasets]]
+id = "rydberg_Ar_7d_c12_K52_J3"
+material = "Ar"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar I", "126089.54", ""]]
+notes = """Ar I 3s2.3p5.(2P*<1/2>).7d 2[5/2]*<3> above the ground level, cm^-1, from the levels form (queried 2026-10-07; data/external/nist_asd/Ar_I_levels.tsv): a level of the configuration 3p5 7d, the highest n for which the file lists every level, whose quantum defect against its own ion core's threshold enters the comparison with the calculated d-wave phase shift at threshold (OEP 12, V7). NIST gives no bibliographic key for this level. NIST gives no uncertainty for this level: the sigma cell is empty as NIST's is."""
+[datasets.parameters]
+configuration = "3s2.3p5.(2P*<1/2>).7d"
+term = "2[5/2]*"
+j = "3"
