@@ -1,0 +1,49 @@
+citation = "J. Higuet, H. Ruf, N. Thire, R. Cireasa, E. Constant, E. Cormier, D. Descamps, E. Mevel, S. Petit, B. Pons, Y. Mairesse and B. Fabre, \"High-order harmonic spectroscopy of the Cooper minimum in argon: Experimental and theoretical study\", Phys. Rev. A 83, 053401 (2011)"
+doi = "10.1103/PhysRevA.83.053401"
+library = "Higuet_2011_HighorderHarmonicSpectroscopy"
+identity = "VALIDATED"
+kind = "theory"
+technique = """Harmonic spectra of argon driven at 1800-1980 nm, and a single-active-electron \
+calculation of the photoionisation cross-section and the recombination dipole of \
+argon's 3p electron in Muller's model potential (Sec. III, pp. 4-5): bound states by \
+diagonalisation in Slater-type orbitals, continuum radial functions and phase shifts \
+by Numerov integration of the radial Schrodinger equation."""
+notes = """Journal pages 053401-1 to -12. Identity checked against the first page.
+
+THE POTENTIAL (p. 4). Eq. (1): V(r) = -1/r - [A e^(-Br) + (17 - A) e^(-Cr)]/r with A = \
+5.4, B = 1 and C = 3.682, 'the model potential [34]', ref. 34 being H. G. Muller, Phys. \
+Rev. A 60, 1341 (1999) (muller_1999): reproduced from it, with the attractive sign that \
+Muller's own Eq. (1) leaves out (muller_1999's formula correction; TC-1191). The paper \
+says that 'In [34], the parameters A, B, and C were adjusted so as to provide the \
+correct I_p(Ar)'; Muller says instead that they reproduce the configuration averages \
+of the binding energies (muller_1999 notes), and the 3p eigenvalue, 15.82 eV, is the \
+configuration average of argon's two thresholds, 0.06 eV above the 2P3/2 threshold \
+(TC-1190).
+
+THE PRINTED ENERGIES (pp. 4-5), the validators of OEP 12's V14 (TC-1199): the p -> d \
+radial integral 'exhibits ... a sign change for an electron kinetic energy of 30.6 eV \
+(corresponding to a photon energy of 46.3 eV)' (p. 4); the calculated photoionisation \
+cross-section has 'a clear minimum ... for a photon energy of 50.1 eV, slightly above \
+the measured value (between 48 an 49 eV)' (p. 4); 'The Cooper minimum in the \
+recombination dipole moment is located at 51.6 eV, while it is at 50.1 eV in the total \
+photoionization cross section' (p. 5). The paper writes omega = I_p + k^2/2 (p. 4) but \
+does not print the I_p it used; its own pair, 30.6 and 46.3 eV, differs by 15.7 eV, \
+which is neither the potential's eigenvalue (15.82 eV) nor the 2P3/2 threshold \
+(15.7596 eV, nist_asd_2026), so the photon energies are compared after subtracting \
+15.7 eV (OEP 12, section 8, V14). The radial integrals I_(k,l) are drawn in Fig. 5 and \
+not tabulated; the p -> s integral is 'positive whatever the value of k' (p. 4), the \
+sign opposite to conventions C1 and C2 of OEP 12, which make the bound orbital \
+positive at large r and the continuum positive at the origin.
+
+The harmonic minimum is measured at 53.8 eV (p. 4 and conclusion, p. 11). No dataset \
+is curated: nothing is tabulated."""
+
+[[formulas]]
+id = "potential_Ar"
+material = "Ar"
+equation = "Eq. (1), p. 4"
+printed = "V(r) = -1/r - [A e^(-Br) + (17 - A) e^(-Cr)]/r"
+variable = "r: distance from the nucleus (bohr); V: hartree; A = 5.4, B = 1 and C = 3.682 from the text below Eq. (1)"
+coefficients = { leading_sign = "-1", A = "5.4", B = "1", C = "3.682", nuclear_charge = "18" }
+check = "The same coefficients and nuclear charge as muller_1999's Eq. (1) after its sign correction; 'V(r -> infinity) = -1/r' and 'V(r -> 0) = -18/r' are printed on p. 4."
+notes = "Reproduced from muller_1999 (ref. 34). Kept as the reading of the paper that prints the calculation V14 compares with; the generated tables take the potential from muller_1999."
