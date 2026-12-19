@@ -6,7 +6,7 @@
 | **Title** | Ions of helium, neon and argon: ionisation stages, rates and optical response |
 | **Author** | John Travers |
 | **Drafting agent** | Fable 5.2 (2026-12-18) |
-| **Status** | Accepted |
+| **Status** | In progress |
 | **Review status** | Reviewed |
 | **Reviewers** | John Travers (human); GPT-6 (AI) |
 | **Type** | Feature |
@@ -15,8 +15,8 @@
 | **Requires** | OEP 10: the complex index above the first resonance as a model of the gas registry, the form the ions' response in the harmonic band takes (phase 7 only) |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | — |
-| **Manual pages** | — |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0011-stages` |
+| **Manual pages** | {doc}`../ions`; {doc}`../ionisation` (*The ions' parameters*); {doc}`../propagation` |
 
 ## Part I — Proposal
 
@@ -1919,7 +1919,67 @@ that cite them and have no reference here, because none has been read.
 
 ## Part II — Implementation record
 
-None yet.
+### Phase 1 — Stages
+
+- **Scope:** Phase 1 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+  Travers, on `feature/oep-0011-stages`.
+- **Delivered:**
+  - From the NIST Atomic Spectra Database (version 5.12), queried 2026-12-19 and kept
+    byte for byte in `data/external/nist_asd/` with their queries and checksums: the
+    ionisation energies of Ne III to VI and Ar III to VI; the levels of He II, Ne III to
+    VII and Ar III to VII; the lines from the ground level of He II, Ne II to VII and Ar
+    II to VII. In `nist_asd_2026`, 51 datasets: the eight energies, the 26 levels of
+    the ground configurations not yet curated, and the upper level of each ion's
+    lowest dipole line from its ground level, with the lowest line that keeps the
+    multiplicity where the first one changes it (TC-1098).
+  - The materials `He+2`, `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6` (Q1, Q6, Q9; TC-1100).
+  - `src/optmat/gas/ions.py` (new): `charge_states`, `ionisation_stage` and the records
+    `IonisationStage`, `IonLevel` and `StructureCoefficient` (TC-1101).
+    `ionisation_stage(gas, stage).terms` holds the levels of the final ion's ground
+    configuration for phase 3. No rate of a stage beyond the first.
+  - The normalisation of `mironov_2025` settled: the table follows
+    $\kappa^{3/2}$, and its coefficient is half of ADK's; its coefficients of Ar²⁺ to
+    Ar⁶⁺ extracted (TC-1099).
+  - Tests: `tests/gas/test_ions_stages.py`, `tests/test_mironov_2025.py`, and the
+    stages' checks in `tests/test_nist_asd.py`.
+  - The manual page {doc}`../ions`; the ions' parameters on {doc}`../ionisation`; the
+    ladder on {doc}`../propagation`; the requests of section 5.3 on {doc}`../wanted`.
+- **Deviations from the proposal:**
+  - `He+2`, the bare nucleus, is a material too, so that the ladder names every
+    population; section 6 names the ions of neon and argon only.
+  - "The first allowed line" is read as the lowest electric-dipole line from the
+    ground level whose upper level NIST does not mark as uncertain or relative. For
+    Ne⁵⁺, Ne⁶⁺, Ar⁵⁺ and Ar⁶⁺ that line is an intercombination line, and the lowest line
+    that keeps the multiplicity is held beside it; which one bounds the band of
+    section 4.7 is phase 5's choice.
+  - The structure coefficient of the second stage is left unset until phases 2 and 3
+    choose one; stages three to six carry Hartree's formula, `untested`.
+- **Decisions:** the stage's status (`provisional` where NIST marks an energy as
+  semi-empirical or ab initio); the names (TC-1100).
+- **Register entries:** TC-1098 to TC-1101.
+- **Verification:** section 8 gives phase 1 no check of its own. Run: every stage's
+  energy, final state and levels against NIST's kept files (to rounding); every level
+  of the ground configurations and every first line re-derived from the kept files;
+  the first stage's coefficient against the neutral's default rate model; Hartree's
+  formula for the later stages; `mironov_2025`'s equation (11), its hydrogen row and
+  its table read with $\kappa^{3/2}$ against Ammosov et al.'s formula and handbook
+  value; the manual's tables against the module. All pass.
+- **Checked against the primary:** the NIST values against the service's responses,
+  which are themselves the primary; `mironov_2025`'s rows against the paper's table
+  image. Not checked: the evaluations behind NIST's values.
+- **Limitations:** NIST marks the energies of Ne³⁺, Ar²⁺, Ar³⁺ and Ar⁴⁺ as
+  semi-empirical, with uncertainties up to 0.18 eV; Mironov et al.'s Hartree and ADK
+  columns use an energy for Ar⁺ about 0.8 eV below NIST's (TC-1099); the removal of an
+  s electron at the later stages is not described.
+- **Open questions:** (1) whether `He+2` should be a material; (2) which first line
+  bounds the band of the ions whose lowest line is an intercombination line; (3)
+  whether a stage whose energy NIST marks should be `provisional`, or `validated` with
+  NIST's uncertainty.
+- **Handoff:** phase 3 reads the levels of Ne²⁺ and Ar²⁺ (and the fine structure of
+  Ne⁺ and Ar⁺) from `ionisation_stage(gas, 2).terms` and `ionisation_stage(gas,
+  1).terms`, and sets the second stage's coefficient. Phase 4 has Mironov et al.'s
+  coefficients of Ar²⁺ to Ar⁶⁺ in ADK's normalisation (twice the table's) and the
+  levels for V16. Phase 5 has the first lines in `nist_asd_2026`.
 
 ## Part III — History
 
@@ -2107,3 +2167,6 @@ None yet.
   names `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6` as recommended, with `N2++` and `O2++`
   kept. Every other question is settled in the phase section 12 names for it. The
   header reads `Accepted`, review status `Reviewed`.
+- 2026-12-19: Implementation started. Phase 1 (stages) implemented by Opus 5.5 (AI) on
+  `feature/oep-0011-stages`, reviewed and integrated by Fable 5.2 (AI); its report is in
+  Part II. The header reads `In progress`.

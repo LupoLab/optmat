@@ -44,6 +44,7 @@ _SUBMODULES: Final = (
     "ionisation",
     "ionisation_rates",
     "ionisation_validation",
+    "ions",
     "linewidths",
     "lorentz_lorenz",
     "mixture",

@@ -8,6 +8,10 @@ All notable changes are recorded here, in the style of
 
 ## Unreleased
 
+### Added
+
+- The ionisation stages of helium, neon and argon (OEP 11, phase 1): `optmat.gas.ions.charge_states` and `ionisation_stage`, giving each stage's ionisation energy, ionising shell, the levels of the final ion's ground configuration and the structure coefficient where one is chosen, with a status for the spectroscopic data ([Ions of the rare gases](docs/ions.md); TC-1101). New materials `He+2`, `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6` (TC-1100). From NIST ASD 5.12: the ionisation energies of stages three to six of neon and argon, every level of each ion's ground configuration and the upper level of each ion's lowest dipole line (TC-1098). The normalisation of `mironov_2025`'s structure coefficients is settled, and its coefficients of Ar+2 to Ar+6 are extracted (TC-1099). No recommended value moved: no rate of a stage beyond the first is given.
+
 ### Changed
 
 - New sources are curated from the research group's paper library, which supersedes the earlier one (TC-1097): `tools/extract/_library.py` gains `archive_table`, which checks the table's printed label and refuses cells the library marks as unresolved until the script lists them as compared with the page, and `archive_original`. `poe test-library` reads `GROUP_LIBRARY` beside `PAPER_LIBRARY` and skips the scripts of a library that is not configured. No data change.
