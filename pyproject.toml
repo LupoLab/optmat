@@ -82,6 +82,9 @@ dev = [
     "pytest-xdist>=3.8.0",
     # Every file states its copyright and licence (REUSE).
     "reuse>=5",
+    # Coulomb functions and arbitrary-precision quadrature for the tests of the
+    # photorecombination amplitudes (OEP 12); the package itself never imports it.
+    "mpmath>=1.4.1",
 ]
 
 # ------------------------------------------------------------------- build / version
