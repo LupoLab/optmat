@@ -198,6 +198,18 @@ assert rate.energy_kind == "adiabatic"
 assert np.isclose(rate.energy_loss_rate(field), w * energy, rtol=1e-12)
 ```
 
+The same function gives the rate of an ion's next electron where optmat has one, He⁺'s
+so far, with its `charge`; the ion's polarizability is a registry model, per ion, to be
+multiplied by the ions' number density ({doc}`ions`):
+
+```python
+from optmat.gas.models.registry import default_model
+
+helium_ion = ionisation_rate_model("He+", 800e-9)
+assert helium_ion.charge == 2
+alpha_ion = default_model("He+").polarizability(800e-9)  # C m^2/V, per ion
+```
+
 ## Fused silica
 
 `silica_bundle()` pairs the Kerr model and the Raman response that belong together. It

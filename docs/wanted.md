@@ -112,7 +112,12 @@ it is curated, with its register entry
     JETP 23, 924 (1966); A. M. Perelomov and V. S. Popov, Sov. Phys. JETP 25, 336
     (1967), which would settle the factor of 2 in Ilkov et al.'s Eq. (8);
   - R. H. Garvey, C. H. Jackman and A. E. S. Green, Phys. Rev. A 12, 1144 (1975): the
-    model potentials behind Batishchev et al.'s and Trinh et al.'s rates.
+    model potentials behind Batishchev et al.'s and Trinh et al.'s rates;
+  - one-electron calculations of hydrogen's yield at 1.1 to 4.1 µm, which are He⁺ at
+    280 nm to 1 µm by scaling, where its rate has no test (OEP 11, V3; TC-1098);
+  - a published statement of hydrogen's oscillator strengths, $f_n$ of its lines and
+    the continuum's density $df/dE$ (OEP 11, eq. (4)): optmat derives them and checks
+    them by quadrature and by the sum rules (TC-1099), but cites no source for them.
 - **Raman:**
   - **for Q-branch line mixing:** relaxation-matrix (exponential-gap or
     energy-corrected sudden) parameters of N2, O2 and CO2 fitted to Q-branch spectra up
