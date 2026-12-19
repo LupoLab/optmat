@@ -6,7 +6,7 @@
 | **Title** | The complex index above the first resonance in the registry, and thin films |
 | **Author** | John Travers |
 | **Drafting agent** | Fable 5.2 |
-| **Status** | Accepted |
+| **Status** | In progress |
 | **Review status** | Reviewed |
 | **Reviewers** | John Travers (human); GPT-6 (AI) |
 | **Type** | Feature |
@@ -15,8 +15,8 @@
 | **Requires** | — |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | — |
-| **Manual pages** | — |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0010-euv-registry` |
+| **Manual pages** | {doc}`../euv`; {doc}`../gas_models`; {doc}`../propagation` |
 
 ## Part I — Proposal
 
@@ -1760,6 +1760,9 @@ reference 22 is held there and was not read.
 
 ### Phase 1, part A — The registry entries and the structure record (2026-12-19)
 
+**Scope.** Phase 1 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+Travers, on `feature/oep-0010-euv-registry`.
+
 **Delivered.**
 - `optmat.gas.models.euv` (new): `EUVModel` (a registry `Model`, kind `distribution`,
   `EVALUATION_VERSION` 1), `Gap`, `ExcessStrength`, `Support`, `SpectralStructure`,
@@ -2168,3 +2171,7 @@ silicon (their kind is `none`). `mpmath` was added to the development group for 
   and Q18 as recommended; Q10, the ten further scattering-factor files are redistributed
   on the same basis as the fifteen held; Q15 does not arise, the whole document being
   accepted. The header reads `Accepted`, review status `Reviewed`.
+- 2026-12-19: Implementation started. Phase 1 (the registry entries `euv/<gas>`, the
+  structure record and the three corrections of section 4.4) implemented by Opus 5.5
+  (AI) on `feature/oep-0010-euv-registry`, reviewed and integrated by Fable 5.2 (AI);
+  its report is in Part II. The header reads `In progress`.
