@@ -29,7 +29,7 @@ OEPs that have been accepted and are not yet final, each waiting to be picked up
 being implemented.
 
 - [OEP 10 — The complex index above the first resonance in the registry, and thin
-  films](oeps/oep-0010-harmonic-band-index-and-thin-films.md) (Accepted). Two things for a
+  films](oeps/oep-0010-harmonic-band-index-and-thin-films.md) (In progress). Two things for a
   code that propagates high harmonics and for the design of harmonic sources, reviewed,
   accepted and phased independently:
   - the oscillator-strength models of He, Ne, Ar, Kr and Xe become registry entries
