@@ -6,7 +6,7 @@
 | **Title** | Ions of helium, neon and argon: ionisation stages, rates and optical response |
 | **Author** | John Travers |
 | **Drafting agent** | Fable 5.2 (2026-12-18) |
-| **Status** | Accepted |
+| **Status** | In progress |
 | **Review status** | Reviewed |
 | **Reviewers** | John Travers (human); GPT-6 (AI) |
 | **Type** | Feature |
@@ -15,8 +15,8 @@
 | **Requires** | OEP 10: the complex index above the first resonance as a model of the gas registry, the form the ions' response in the harmonic band takes (phase 7 only) |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | — |
-| **Manual pages** | — |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0011-stages` |
+| **Manual pages** | {doc}`../ions`; {doc}`../ionisation` (*The ions' parameters*); {doc}`../propagation` |
 
 ## Part I — Proposal
 
@@ -2167,3 +2167,6 @@ that cite them and have no reference here, because none has been read.
   names `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6` as recommended, with `N2++` and `O2++`
   kept. Every other question is settled in the phase section 12 names for it. The
   header reads `Accepted`, review status `Reviewed`.
+- 2026-12-19: Implementation started. Phase 1 (stages) implemented by Opus 5.5 (AI) on
+  `feature/oep-0011-stages`, reviewed and integrated by Fable 5.2 (AI); its report is in
+  Part II. The header reads `In progress`.
