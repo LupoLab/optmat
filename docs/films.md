@@ -26,7 +26,7 @@ A layer is a model and a thickness (m), with an optional standard uncertainty of
 thickness. The material's recommended model is used unless a model is named
 (`Layer("Au", 20e-9, model="table/Au")`) or given. A stack is its layers, from the
 incidence side, and a substrate (a material, a model name or a model) or none, for a
-free-standing film. Its {attr}`~optmat.solid.films.Stack.identity` names every model,
+free-standing film. Its `identity` ({doc}`identity`) names every model,
 thickness and uncertainty, with one digest; store it with any result
 ({doc}`propagation`).
 

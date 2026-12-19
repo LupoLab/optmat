@@ -896,7 +896,7 @@ class Amplitudes:
     Attributes
     ----------
     stack : Stack
-        The stack; its :attr:`~Stack.identity` names every model, thickness and
+        The stack; its ``identity`` names every model, thickness and
         uncertainty with one digest.
     wavelength : numpy.ndarray
         The vacuum wavelengths, m, broadcast against the angle.
@@ -909,7 +909,7 @@ class Amplitudes:
         the transverse magnetic field for p; for a stack in vacuum t is also the ratio
         of the electric fields).
     reflectance, transmittance, absorptance : numpy.ndarray
-        R = |r|^2, T = |t|^2 Re xi_exit / Re xi_0 and A = 1 - R - T.
+        R = abs(r)^2, T = abs(t)^2 Re xi_exit / Re xi_0 and A = 1 - R - T.
     ln_transmittance : numpy.ndarray
         ln T, finite where T underflows.
     relative_transmission : numpy.ndarray
