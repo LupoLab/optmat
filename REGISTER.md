@@ -29778,7 +29778,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   argument on the gas), eleven materials: `Ne+2` ... `Ne+6`, `Ar+2` ... `Ar+6`, and
   `He+2`, the bare helium nucleus, the final state of helium's second stage, so that
   the ladder of `optmat.gas.ions.charge_states` names every population of the rate
-  equations. The names are OEP 11's Q1, decided by the maintainer at acceptance: a
+  equations. The names are OEP 11's Q1, decided by John Travers at acceptance: a
   charge above one is written `+q`. `Ar2+` would read as the dimer cation beside `N2+`,
   and repeated signs do not scale. `He+`, `Ne+` and `Ar+` are unchanged, and the
   molecular dications keep `N2++` and `O2++`, so a double charge has two spellings in
