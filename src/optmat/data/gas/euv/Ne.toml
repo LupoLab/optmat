@@ -4,6 +4,19 @@ gas = "Ne"
 description = "NIST's lines with oscillator strengths (the 3s-6s and 3d-5d members of both series), the unlisted higher members as one pseudo-line just below the thresholds (Chan et al.'s 1992 discrete total to 21.616 eV less the NIST lines), Chan et al.'s absolute continuum from 21.6 to 250 eV, Henke's f2 above 250 eV; the measured continuum scaled to Lesiuk et al.'s static polarizability."
 # Magnetic susceptibility, Lesiuk et al. (2020), as in fit/Ne (TC-71).
 chi0_au = -8.484e-5
+status = "provisional"
+status_reason = "its uncertainty is not yet stated"
+
+# The limits of the ion: the continuum starts at the first, with its first tabulated
+# density carried down to it (OEP 10, section 4.4).
+[[thresholds]]
+label = "2p5 2P3/2"
+dataset = "nist_asd_2026/ie_Ne_I"
+
+[[thresholds]]
+label = "2p5 2P1/2"
+dataset = "nist_asd_2026/ie_Ne_I"
+level = "nist_asd_2026/level_Ne+_2P12"
 
 [lines]
 total = "chan_1992_neon/present_total_Ne"   # 0.292(15), the discrete sum to 21.616 eV
@@ -22,3 +35,31 @@ min_ev = 250.5
 dataset = "lesiuk_2020/cauchy_Ne"
 row = "-2"                                  # S(-2) = 2.66080(36), the electric static polarizability
 region_max_ev = 250.5
+
+# Where the registry entry is not a model of the absorption (OEP 10, section 4.4). The
+# lines and series gaps follow from the lines and the first threshold; the averaged
+# gaps are listed here, each widened by the 1 eV resolution of the tabulation and,
+# where its bound comes from a printed energy rather than a threshold, rounded out to
+# the next tabulated energy (TC-1104). A bound is a threshold's label or an energy in
+# eV, with an optional offset in eV.
+[structure]
+# The relative distance from a knot within which the frequency derivative is the mean
+# of the two sides (OEP 10, Q18; TC-1100).
+knot_eta = 1e-6
+
+[[gaps]]
+kind = "averaged"
+absorption = "mean"
+lower = "2p5 2P3/2"
+upper = "2p5 2P1/2"
+upper_plus_ev = 1.0
+reason = "between and just above the two limits of the ion, where the autoionising series is replaced by the first tabulated density and the first tabulated points are averages across it at 1 eV resolution"
+sources = ["nist_asd_2026", "chan_1992_neon"]
+
+[[gaps]]
+kind = "averaged"
+absorption = "mean"
+lower = 42.5
+upper = 54.0
+reason = "the 2s -> np series below the 2s2p6 threshold of Ne+ (48.475 eV) and the doubly excited resonances that Schulz et al. report from 44.98 eV to the top of their range at 53 eV, with the lowest structure Chan et al. report at 43.735 eV; Chan et al.'s table averages them at 1 eV resolution"
+sources = ["chan_1992_neon", "Schulz et al., Phys. Rev. A 54, 3095 (1996), doi:10.1103/physreva.54.3095"]

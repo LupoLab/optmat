@@ -1,16 +1,67 @@
 # Helium's oscillator-strength distribution, for the complex index above the first
-# resonance (the extreme ultraviolet).
+# resonance (the extreme ultraviolet), and the structure of the registry entry euv/He
+# (OEP 10, section 4.4).
 gas = "He"
-description = "NIST 1snp lines (n = 2-10, continued by the n*^-3 law to n = 60), Samson et al.'s measured photoionisation cross section from threshold to 120 eV, Henke's f2 from 120 eV to 30 keV; the measured continuum scaled (within its 1-2 %) to Puchalski et al.'s static polarizability."
+description = "NIST 1snp lines (n = 2-10, continued by the n*^-3 law to n = 3000), the doubly excited resonances below 66 eV as resonance terms, Samson et al.'s measured photoionisation cross section from threshold to 120 eV (without its six points inside those resonances), Henke's f2 from 120 eV to 30 keV; the measured continuum scaled (within its 1-2 %) to Puchalski et al.'s static polarizability."
 # Magnetic susceptibility (Puchalski et al. 2016, p. 11).
 chi0_au = -2.1194e-5
+status = "provisional"
+status_reason = "its uncertainty is not yet stated"
+
+# The limits of the ion. The continuum starts at the first, the curated ionisation
+# energy (OEP 10, section 4.4). The thresholds of He+ are computed from the curated
+# ionisation energies with the hydrogenic levels of the ion, E_I(He) + E_I(He+) (1 -
+# 1/N^2), which leave out its fine structure.
+[[thresholds]]
+label = "He+ 1s"
+dataset = "nist_asd_2026/ie_He_I"
+
+[[thresholds]]
+label = "He+ N=2"
+dataset = "nist_asd_2026/ie_He_I"
+hydrogenic_ion = "nist_asd_2026/ie_He_II"
+n = 2
+
+[[thresholds]]
+label = "He+ N=3"
+dataset = "nist_asd_2026/ie_He_I"
+hydrogenic_ion = "nist_asd_2026/ie_He_II"
+n = 3
+
+[[thresholds]]
+label = "He+ N=4"
+dataset = "nist_asd_2026/ie_He_I"
+hydrogenic_ion = "nist_asd_2026/ie_He_II"
+n = 4
+
+[[thresholds]]
+label = "He2+ (double ionisation)"
+dataset = "nist_asd_2026/ie_He_I"
+hydrogenic_ion = "nist_asd_2026/ie_He_II"
+n = 0
 
 [lines]
-rydberg_to_n = 60
 last_listed_n = 10        # the NIST file lists f for 1s2p ... 1s10p
+# The series is continued to n = 3000, about 1.5 ueV below the threshold, the point
+# at which the strength left out changes the real part at the lower edge of the
+# first qualified interval by less than 1 % of its uncertainty in OEP 10's
+# illustration (section 4.4, third correction; TC-1099).
+rydberg_to_n = 3000
+
+# The excess strengths of the doubly excited series below the N = 2 threshold of He+,
+# as poles with no width and no absorption (OEP 10, section 4.4; TC-1098). The six
+# rows of the series below N = 3 (II-13 to II-18) are not added: the measured points
+# at 71, 72 and 73 eV are kept and may contain them.
+[[resonances]]
+dataset = "sakamoto_2010/excess_He"
+rows = ["II-1", "II-2", "II-3", "II-4", "II-5", "II-6", "II-7", "II-8", "II-9", "II-10", "II-11", "II-12"]
 
 [[continuum]]
 dataset = "samson_1994/measured"   # 24.587-120 eV, 1-2 %
+# Measured points inside the doubly excited resonances (the first in the window of
+# the 2s2p resonance), left out of the model: interpolating them makes a window some
+# tens of meV wide into a dip 3.9 eV wide (OEP 10, section 4.4; TC-1098).
+exclude_rows = ["60.19", "62.87", "64.31", "64.74", "65.20", "65.40"]
 
 [[continuum]]
 henke = "he"
@@ -20,3 +71,41 @@ min_ev = 120.5
 dataset = "puchalski_2016/cauchy_total"
 row = "-2"                         # S(-2), the electric static polarizability
 region_max_ev = 120.5
+
+# Where the registry entry is not a model of the absorption (OEP 10, section 4.4). The
+# lines and series gaps follow from the lines and the first threshold; the averaged
+# gaps are listed here. A bound is a threshold's label or an energy in eV, with an
+# optional offset in eV.
+[structure]
+# The guard above the onset step: the distance at which the step's remaining artefact
+# is below 1 % of the stated uncertainty of the real part, about 10 meV for helium
+# with the series continued to n = 3000 in OEP 10's illustration (section 4.4, Q18;
+# TC-1100). Phase 2 states the uncertainty this rests on.
+guard_ev = 0.010
+# The relative distance from a knot within which the frequency derivative is the mean
+# of the two sides (OEP 10, Q18; TC-1100).
+knot_eta = 1e-6
+
+[[gaps]]
+kind = "averaged"
+absorption = "background"
+lower = 59.0
+upper = 66.0
+reason = "the doubly excited series below the N = 2 threshold of He+ (65.40 eV): the measured points inside it are left out and the density is interpolated between the points kept at 59 and 66 eV; the series' excess strength is carried as resonance terms"
+sources = ["samson_1994/measured", "sakamoto_2010/excess_He"]
+[gaps.excess_strength]
+dataset = "sakamoto_2010/excess_He"
+rows = ["II-1", "II-2", "II-3", "II-4", "II-5", "II-6", "II-7", "II-8", "II-9", "II-10", "II-11", "II-12"]
+in_model = true
+
+[[gaps]]
+kind = "averaged"
+absorption = "background"
+lower = 71.0
+upper = "He2+ (double ionisation)"
+reason = "the doubly excited series below the N = 3 threshold of He+ (72.96 eV) and the higher thresholds up to double ionisation: the measured points are kept and show no structure; the listed excess strength below N = 3 is not added, and no curated record lists the series above it"
+sources = ["samson_1994/measured", "sakamoto_2010/excess_He"]
+[gaps.excess_strength]
+dataset = "sakamoto_2010/excess_He"
+rows = ["II-13", "II-14", "II-15", "II-16", "II-17", "II-18"]
+in_model = false
