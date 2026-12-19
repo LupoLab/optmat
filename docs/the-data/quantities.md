@@ -41,15 +41,14 @@ A solid's datasets also state, in `parameters`, whenever the source does (TC-319
 `form`, `site` (`bulk` or `surface`), `index_medium` and an absorption coefficient's
 `base` (`"e"` or `"10"`) take only the values listed.
 
-A `reflectance` or a `transmittance` (OEP 10; TC-385 decided it) is a fraction of the
-incident power, for a stated polarization (`s`, `p` or `unpolarized`). Each row's angle
-is in the extra column `angle`, whose unit is `rad`, `mrad` or `deg`, and
+A `reflectance` or a `transmittance` (OEP 10; TC-1097, deciding TC-385) is a fraction of
+the incident power, for a stated polarization (`s`, `p` or `unpolarized`). Each row's
+angle is in the extra column `angle`, whose unit is `rad`, `mrad` or `deg`, and
 `parameters.angle_from` says which angle it is: `grazing`, from the surface, as x-ray
 mirror tables print it, or `normal`, the angle of incidence. A transmittance also states
-the film's `thickness_nm` and its `mounting` (`free-standing`, or what it is mounted on).
-The layers, the substrate and any density the source assumed go in `notes` or in further
-parameters. These are the quantities a stack of films computes
-({doc}`/films`).
+the film's `thickness_nm` and its `mounting` (`free-standing`, or what it is mounted
+on). The layers, the substrate and any density the source assumed go in `notes` or in
+further parameters. These are the quantities a stack of films computes ({doc}`/films`).
 
 A gas's datasets may also state, in free form:
 

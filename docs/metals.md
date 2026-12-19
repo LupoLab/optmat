@@ -16,7 +16,9 @@ default_reason("Al")  # what the aluminium table rests on
 ```
 
 Read {doc}`solid` for the complex-index convention and interpolation interface;
-the {doc}`quickstart` gives a first calculation. Source identifiers below can be
+the {doc}`quickstart` gives a first calculation. A filter, a coated window or a mirror
+at any angle is a stack of films ({doc}`films`): there the metals' index uncertainty
+is given per range, and aluminium's oxide must be stated. Source identifiers below can be
 looked up in the {doc}`the-data/sources` catalogue.
 
 ## The recommended tables
@@ -169,6 +171,11 @@ The choice of source and interpolant can change the optical constants appreciabl
   - Werner et al. claim about 10 % above 5 eV.
 
   In the vacuum ultraviolet the spread between sources (20-50 %) is the better measure.
+  {func}`optmat.solid.films.index_uncertainty` gives each table's kind per range,
+  `stated`, `spread` or `none` (TC-1101), as the stack's uncertainty uses it.
+- **Aluminium's oxide** is part of every aluminium surface in air. The table is the
+  metal's; a filter or a mirror states its oxide as a layer of
+  `table/Al2O3_amorphous`, with no default thickness ({doc}`films`, TC-1102).
 - **Stahrenberg et al.'s numbers** reached the database privately. Whether they are the
   roughness-corrected dielectric function is not established (TC-637).
 - **Henke et al.'s atomic scattering factors** are kept for the four metals
@@ -180,7 +187,8 @@ The choice of source and interpolant can change the optical constants appreciabl
   - The DESY report and Weaver et al. print no densities for the noble metals.
 
   A table can take a Henke segment (`henke = "<element>"` with an `atom_density`
-  dataset) where that is wanted.
+  dataset) where that is wanted. Henke et al.'s printed mirror tables of carbon,
+  aluminium, copper and gold are held as `reflectance` checks (TC-1099).
 - **Group-velocity dispersion** of a metal from a table is the interpolant's (see
   {doc}`solid`). For a reflection the phase on reflection matters more, and it follows
   from n + ik.
