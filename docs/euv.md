@@ -220,7 +220,7 @@ from optmat.gas.models.registry import model
 helium = model("euv/He")
 u = helium.polarizability_uncertainty(41.3e-9)  # 30 eV
 print(u.real / AU_POLARIZABILITY, u.imag / AU_POLARIZABILITY)  # about 0.008, 0.008
-variance = sum(c.real[()] ** 2 for c in u.components.values()) + u.offset.real ** 2
+variance = sum(c.real[()] ** 2 for c in u.components.values()) + u.offset.real**2
 ```
 
 **The estimator.** The distribution rests on ingredients $p_j$ with standard

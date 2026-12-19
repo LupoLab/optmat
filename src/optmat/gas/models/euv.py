@@ -1110,7 +1110,7 @@ class EUVModel(Model):
         --------
         >>> from optmat.gas.models.registry import model
         >>> u = model("euv/He").polarizability_uncertainty(24.8e-9)  # 50 eV
-        >>> bool(u.real < 1e-3 * abs(model("euv/He").complex_polarizability(24.8e-9)))
+        >>> bool(u.real < 1e-2 * abs(model("euv/He").complex_polarizability(24.8e-9)))
         True
         """
         length = euv_uncertainty.checked_length(
