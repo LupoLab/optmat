@@ -10,11 +10,11 @@ Top: the transmittance of a free-standing 200 nm aluminium foil (``table/Al``) f
 10 to 100 eV, computed as a stack of films (``optmat.solid.films``, reflections and
 interference included) and by the exponential law exp(-4 pi k d / lambda), with no
 oxide (stated as zero) and with 2, 5 and 8 nm of amorphous alumina on each face
-(``table/Al2O3_amorphous``; the range Harth et al. quote, TC-1102). The metal is 200 nm
+(``table/Al2O3_amorphous``; the range Harth et al. quote, TC-1121). The metal is 200 nm
 in every case.
 
 Bottom: the exponential law over the stack for the bare foil: 1.6 at 16 eV, 1.09 at
-20 eV and 1.01 at 30 eV (OEP 10, section 2; TC-1100). Below about 30 eV the law
+20 eV and 1.01 at 30 eV (OEP 10, section 2; TC-1119). Below about 30 eV the law
 overestimates the transmission, because the foil reflects and its faces interfere.
 """
 

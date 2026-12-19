@@ -41,7 +41,7 @@ A solid's datasets also state, in `parameters`, whenever the source does (TC-319
 `form`, `site` (`bulk` or `surface`), `index_medium` and an absorption coefficient's
 `base` (`"e"` or `"10"`) take only the values listed.
 
-A `reflectance` or a `transmittance` (OEP 10; TC-1097, deciding TC-385) is a fraction of
+A `reflectance` or a `transmittance` (OEP 10; TC-1116, deciding TC-385) is a fraction of
 the incident power, for a stated polarization (`s`, `p` or `unpolarized`). Each row's
 angle is in the extra column `angle`, whose unit is `rad`, `mrad` or `deg`, and
 `parameters.angle_from` says which angle it is: `grazing`, from the surface, as x-ray

@@ -617,7 +617,7 @@ def test_linear_uncertainty_against_the_ends_of_each_range(energy):
     for name in ("oxide", "n", "k"):
         linear, odd, _ = changes[name]
         # The first-order part of the direct change against the linear term: measured
-        # within 5.3 % (the oxide at 50 eV) and 0.7 % for the index (TC-1100); 8 %
+        # within 5.3 % (the oxide at 50 eV) and 0.7 % for the index (TC-1119); 8 %
         # here, with 1e-4 absolute where both are tiny.
         assert odd == pytest.approx(linear, rel=0.08, abs=1e-4), name
     # The metal's thickness is not in the linear regime over +- 5 nm: ln T oscillates
@@ -628,7 +628,7 @@ def test_linear_uncertainty_against_the_ends_of_each_range(energy):
 
 
 def test_linear_uncertainty_misjudges_a_thickness_a_fringe_wide():
-    # Reported (TC-1100): at 50 eV, +- 5 nm of aluminium is 0.4 of a fringe, and the
+    # Reported (TC-1119): at 50 eV, +- 5 nm of aluminium is 0.4 of a fringe, and the
     # linear term is about twice the direct change.
     spread = films.index_uncertainty(registry.model("table/Al"), photon(50.0))
     u = {"oxide": 3e-9, "metal": 5e-9, "n": float(spread.n), "k": float(spread.k)}
@@ -703,7 +703,7 @@ def test_the_exact_mirror_against_the_small_angle_equations():
         exact = mirror.unpolarized(photon(energy), grazing_angle=angles, warn=False)
         small = _small_angle(1 - np.real(index), np.imag(index), angles)
         difference = np.abs(small / exact.reflectance - 1)
-        # The difference of the two forms, measured (TC-1100): with the DESY table's
+        # The difference of the two forms, measured (TC-1119): with the DESY table's
         # delta and beta, 4.3 % at 400 mrad and 72 eV (the OEP's 2 % is reproduced,
         # as 2.4 %, with the scattering-factor index below) and 3e-5 above 1.5 keV.
         assert difference.max() < bound
@@ -724,7 +724,7 @@ def test_the_exact_mirror_against_the_small_angle_equations():
 
 
 def test_the_alumina_table_against_aluminium_and_oxygen_factors():
-    # A consistency check, reported (TC-1098): the DESY table against the held Al and O
+    # A consistency check, reported (TC-1117): the DESY table against the held Al and O
     # files at Henke et al.'s 3.96 g/cm^3, between the Al L and O K edges. The table
     # prints n to three decimals, so 1 - n (0.002 to 0.03 here) is resolved to 0.001.
     energy = np.geomspace(100.0, 500.0, 60)
@@ -743,7 +743,7 @@ def test_the_alumina_table_against_aluminium_and_oxygen_factors():
 def test_a_table_may_declare_its_own_status():
     alumina = registry.model("table/Al2O3_amorphous")
     assert alumina.status == "untested"
-    assert "TC-1098" in alumina.status_reason
+    assert "TC-1117" in alumina.status_reason
     assert registry.model("table/Al").status == "validated"
 
 

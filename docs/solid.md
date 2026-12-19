@@ -172,7 +172,7 @@ reason = "..."
 - Outside the tabulated range the constants are held at the end points, with a
   {class}`~optmat.exceptions.ModelRangeWarning`.
 - A table may declare its own `status` and `status_reason` (as
-  `table/Al2O3_amorphous` does: `untested`, TC-1098); otherwise a material's
+  `table/Al2O3_amorphous` does: `untested`, TC-1117); otherwise a material's
   recommended table is `validated` and the others `comparison`.
 
 Group-velocity dispersion from a table is the interpolant's, not the material's:

@@ -2,7 +2,7 @@
 
 A metal filter, a mirror at grazing incidence and a thin window are stacks of plane
 films. {mod}`optmat.solid.films` gives their amplitudes, powers and sensitivities from
-the index models of the solid registry (OEP 10, phase 3; TC-1100). It is the module for
+the index models of the solid registry (OEP 10, phase 3; TC-1119). It is the module for
 the transmission of an extreme-ultraviolet filter, where the exponential law fails
 below about 30 eV for aluminium, and for the reflectance of a mirror at any angle.
 
@@ -83,7 +83,7 @@ properties follow:
   the critical angle of the substrate, $\xi_{m+1} = 0$, $T = 0$ and the sensitivities
   have the square-root singularity of total reflection.
 
-Verification (TC-1100): Fresnel's equations, the Airy formula, $R + T = 1$ for real
+Verification (TC-1119): Fresnel's equations, the Airy formula, $R + T = 1$ for real
 indices, reciprocity, a quarter-wave layer and Brewster's angle; 1000 random absorbing
 stacks against a characteristic-matrix product (at most $2\times10^{-15}$ apart); the
 critical angle and its neighbourhood against 50-digit matrices; the thin-absorber limit.
@@ -124,7 +124,7 @@ visible, evaluate the stack at the ends of the range instead.
 
 ## The materials
 
-| Material | Model | Range | Index uncertainty (TC-1101) |
+| Material | Model | Range | Index uncertainty (TC-1120) |
 |---|---|---|---|
 | Aluminium | `table/Al` | 0.79 nm-200 µm | spread to 95 nm (against the DESY report): n to 0.7 %, k 0.6-4 % from 16 to 50 eV, 9-15 % from 72 to 150 eV; none above |
 | Amorphous alumina | `table/Al2O3_amorphous` | 0.77-207 nm | none |
@@ -138,7 +138,7 @@ The metals' tables and their sources are on {doc}`metals`; silica and silicon on
 {doc}`silica` and {doc}`silicon`. A stack evaluated outside a model's range warns
 (`ModelRangeWarning`) and says where in `result.outside`.
 
-**Amorphous alumina** (TC-1098) is one source, the DESY report's table of an evaporated
+**Amorphous alumina** (TC-1117) is one source, the DESY report's table of an evaporated
 film, 6 to 1600 eV. Its status is `untested`: it states no uncertainty and no density,
 it is a composite of the report's measurements and others it collected, and its use for
 an oxide grown in air on a foil is an assumption. It prints n to three decimals, so
@@ -150,7 +150,7 @@ g/cm³ (the density Henke et al. use for Al2O3).
 
 Aluminium carries amorphous alumina on every face exposed to air, and its thickness
 depends on the exposure, not on the metal. **There is no default** (OEP 10, Q7;
-TC-1102): a stack whose aluminium has a face exposed to vacuum is refused unless an
+TC-1121): a stack whose aluminium has a face exposed to vacuum is refused unless an
 oxide layer is stated there. Zero thickness is a statement and is accepted.
 
 ```python
@@ -193,7 +193,7 @@ form. Henke et al.'s mirror tables (Table III) come from small-angle equations; 
 alumina these differ from the exact form by up to 4 % at 400 mrad from 72 to 183 eV
 and by less than 0.01 % above 1.5 keV. The printed tables of the carbon, aluminium,
 copper and gold mirrors are held as `reflectance` datasets
-(`henke_1993/reflectance_<C, Al, Cu, Au>`, TC-1099): checks of the scattering factors
+(`henke_1993/reflectance_<C, Al, Cu, Au>`, TC-1118): checks of the scattering factors
 and the equations, never fitted. Beryllium, nickel, molybdenum and platinum wait for
 their scattering-factor files.
 

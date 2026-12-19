@@ -68,7 +68,7 @@ CORRECTIONS = {
     # where the column's 3s show only the end strokes. Each corrected value is what Eqs.
     # (54)-(57) give with the held scattering factors to the printed digits (9.710e-5,
     # 5.306e-6, 8.685e-8), and the row's 200/400 mrad ratio becomes the 18.4 of its
-    # neighbours (TC-1099).
+    # neighbours (TC-1118).
     ("Al", "Cl Kalpha/200"): ("3.71E-5", "9.71E-5"),
     ("Al", "Cr Kalpha/200"): ("3.31E-6", "5.31E-6"),
     ("Al", "Y Kalpha/200"): ("3.68E-8", "8.68E-8"),

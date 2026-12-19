@@ -7842,7 +7842,7 @@ TC-276 to TC-293 (293.15 K assumed for "1 atm"; Maryland n2 are self coefficient
 - **Decision for review:** add a `reflectance` quantity (grazing angle and polarization
   as parameters, unit percent) if these 700 values are wanted; the extraction is then a
   short script over the two JSON tables.
-- **Status:** decided (2026-12-19): the quantity is added (TC-1097); the two tables are
+- **Status:** decided (2026-12-19): the quantity is added (TC-1116); the two tables are
   not yet extracted.
 
 ## TC-386 dubietis_2019 (2026-09-26)
@@ -29680,7 +29680,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   models); no golden value changed.
 - **Status:** decided (2026-11-17).
 
-## TC-1097 The reflectance and transmittance quantities: TC-385 decided (2026-12-19)
+## TC-1116 The reflectance and transmittance quantities: TC-385 decided (2026-12-19)
 
 - **Where:** `optmat.vocabulary.QUANTITIES` (`reflectance`, `transmittance`),
   `optmat.datasets` (`_SOLID_PARAMETERS["angle_from"]`, the unit of the `angle`
@@ -29700,11 +29700,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   its own (surfaces and films) would separate them from the bulk absorption
   quantities. Not changed: a family is a grouping, not a meaning.
 - **Consequence:** the first datasets are Henke et al.'s C, Al, Cu and Au mirrors
-  (TC-1099). The SiO2 and Al2O3 tables of TC-385 can now be extracted the same way;
+  (TC-1118). The SiO2 and Al2O3 tables of TC-385 can now be extracted the same way;
   they are not part of this phase.
 - **Status:** decided (2026-12-19).
 
-## TC-1098 table/Al2O3_amorphous: amorphous alumina from the DESY report, and what it lacks (2026-12-19)
+## TC-1117 table/Al2O3_amorphous: amorphous alumina from the DESY report, and what it lacks (2026-12-19)
 
 - **Where:** `src/optmat/data/solid/tables/Al2O3_amorphous.toml`; the datasets
   `hagemann_1974/n_Al2O3` and `hagemann_1974/k_Al2O3` (Table 9, 6 to 1600 eV, 100
@@ -29712,9 +29712,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   now declare its status).
 - **Claim:** a table model of amorphous alumina, one segment, 0.77 to 207 nm, from the
   report's n and k joined as for the other tables. It is the index of the oxide layer
-  of an aluminium filter (TC-1102).
+  of an aluminium filter (TC-1121).
 - **What it lacks, stated with the model (status `untested`):** one source, which
-  states no uncertainty, so its index uncertainty is of kind `none` (TC-1101) and every
+  states no uncertainty, so its index uncertainty is of kind `none` (TC-1120) and every
   stack with an oxide has an unquantified input; no density is printed, so the table
   cannot be scaled to an oxide of another density; it is a composite of the report's
   own measurements and of other works it collected, as the report's other tables are;
@@ -29736,7 +29736,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   surface layer.
 - **Status:** open (a second source and the oxide's density).
 
-## TC-1099 henke_1993: the C, Al, Cu and Au mirror reflectivities of Table III (2026-12-19)
+## TC-1118 henke_1993: the C, Al, Cu and Au mirror reflectivities of Table III (2026-12-19)
 
 - **Where:** Table III, "Specular Reflectivity for Mirrors": Carbon (C), rho = 2.00
   g/cm3, p. 307 (`tbl_48a4e661770c`); Aluminum (Al), 2.70 g/cm3, p. 308
@@ -29809,7 +29809,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the print to its digits.
 - **Status:** corrected (2026-12-19).
 
-## TC-1100 optmat.solid.films: the stack optics and their verification (2026-12-19)
+## TC-1119 optmat.solid.films: the stack optics and their verification (2026-12-19)
 
 - **Where:** `optmat.solid.films` (`Layer`, `Stack`, `Amplitudes`, `Powers`,
   `Sensitivities`, `FilmUncertainty`), `tests/solid/test_films.py`.
@@ -29820,7 +29820,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   The sensitivities of ln T, R and the phase of t exp(-i k0 kappa0 D) to every
   thickness and to the n and k of every model are exact derivatives of the same form
   (forward mode through entire functions of kappa^2); the uncertainty follows section
-  4.7 and Q6 (TC-1101). Roughness is not modelled: no parameter, nothing applied.
+  4.7 and Q6 (TC-1120). Roughness is not modelled: no parameter, nothing applied.
 - **Checked:**
   - one interface against Fresnel's equations with the angle of refraction, one film
     against the Airy formula, both to rounding; R + T = 1 for 400 random lossless
@@ -29848,7 +29848,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
     4.3 % apart at 400 mrad from 72 to 183 eV (at 72 eV) and 3e-5 from 1.5 to 1.6 keV;
     0.04 % at 5 mrad throughout. The OEP's "up to 2 %" is reproduced as 2.4 % (72 eV,
     400 mrad) with the index of the held Al and O factors at 3.96 g/cm3; the table's
-    larger 1 - n at 72 eV doubles it. The print against the equations is TC-1099.
+    larger 1 - n at 72 eV doubles it. The print against the equations is TC-1118.
 - **Checked (the motivating number of section 2):** a free-standing 200 nm aluminium
   foil from `table/Al` (no oxide, stated as zero): the exponential law over the stack's
   transmittance is 1.638, 1.088 and 1.012 at 16, 20 and 30 eV, printed in the OEP as
@@ -29868,7 +29868,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   transmission, whose vacuum reference moves with every thickness.
 - **Status:** verified (2026-12-19).
 
-## TC-1101 The kind of index uncertainty of each material used in films (2026-12-19)
+## TC-1120 The kind of index uncertainty of each material used in films (2026-12-19)
 
 - **Where:** `src/optmat/data/solid/films.toml` (`[[index_uncertainty]]`),
   `optmat.solid.films.index_uncertainty`.
@@ -29892,14 +29892,14 @@ tabulate (the table model clamps outside its range, so only in-range points coun
     124 nm.
   - `table/Cu`: none 3.1 to 17.5 nm, spread 17.6 to 124 nm against Werner et al. (u(k)/k
     2 to 29 % from 15 to 70 eV).
-  - `table/Al2O3_amorphous`: none (TC-1098).
+  - `table/Al2O3_amorphous`: none (TC-1117).
   - `fit/SiO2`, `fit/Si`: none. A fit's covariance is its parameters' uncertainty
     (`FittedModel.index_sigma`), not the model's, and no spread is computed yet.
 - **Doubt:** a spread is a lower estimate where the sources share data (the DESY report
   and the tables built partly from it); it is labelled, never presented as stated.
 - **Status:** open (spreads for silica and silicon, and a second alumina source).
 
-## TC-1102 Aluminium's oxide: no default, a stated layer, and its documented range (2026-12-19)
+## TC-1121 Aluminium's oxide: no default, a stated layer, and its documented range (2026-12-19)
 
 - **Where:** `src/optmat/data/solid/films.toml` (`[surface_layers.Al]`),
   `optmat.solid.films.Stack` (the check), `surface_layer`, `metal_after_oxidation`,
@@ -29907,7 +29907,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Decision (OEP 10, Q7):** a stack whose aluminium has a face exposed to vacuum (the
   first layer; the last too if free-standing; a bare substrate) is refused unless an
   oxide layer is stated there; zero thickness is a statement and is accepted. There is
-  no default thickness. The oxide's index is `table/Al2O3_amorphous` (TC-1098).
+  no default thickness. The oxide's index is `table/Al2O3_amorphous` (TC-1117).
 - **The range, from sources in hand only:** Hunter's review gives "the natural oxide
   thickness for Al (30-40 A)" and shows a measured 80 nm unbacked film against
   calculations with no oxide and with 40 A on both surfaces (Appl. Opt. 21, 2103

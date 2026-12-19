@@ -1768,26 +1768,26 @@ reference 22 is held there and was not read.
   the phase of the relative transmission to every thickness and to the n and k of every
   model; the uncertainty of section 4.7 with Q6 (combined where every input that
   matters has one, NaN with the list of the others otherwise); `index_uncertainty`
-  (TC-1100, TC-1101).
+  (TC-1119, TC-1120).
 - The `reflectance` and film `transmittance` quantities, documented on the quantities
-  page first; TC-1097 decides TC-385.
+  page first; TC-1116 decides TC-385.
 - `table/Al2O3_amorphous` from the DESY report's Table 9, status `untested`, its
-  assumptions stated (TC-1098). A table may now declare its own status.
+  assumptions stated (TC-1117). A table may now declare its own status.
 - Henke et al.'s Table III mirrors of carbon, aluminium, copper and gold as
   `reflectance` datasets, by `tools/extract/henke_1993.py`, every cell checked against
   the page images: three misread aluminium cells corrected from the image, two printed
-  "0." cells left out (TC-1099). A material `C` (carbon, form not stated) holds the
+  "0." cells left out (TC-1118). A material `C` (carbon, form not stated) holds the
   carbon mirror.
 - Q7: aluminium's oxide has no default; a stack with an exposed aluminium face and no
   stated oxide is refused, zero allowed; `metal_after_oxidation` and
   `metal_before_oxidation`; the range from Hunter, Harth et al. and Higuet et al., read
-  in the library (TC-1102).
+  in the library (TC-1121).
 - `data/solid/films.toml` (the surface layer of aluminium and the kinds of index
   uncertainty); the manual page *Films, filters and mirrors*; updates to the metals,
   solids, propagation and wanted pages; the gallery example of filter transmission.
 
 **Verification (section 8, part B, all rows but "Filter materials").** All pass; the
-numbers are in TC-1100. Two differ from what Part I states:
+numbers are in TC-1119. Two differ from what Part I states:
 
 - *Grazing reflectance, the form*: with `table/Al2O3_amorphous`'s delta and beta the
   exact and small-angle forms differ by up to 4.3 % at 400 mrad (72 eV), not 2 %. The

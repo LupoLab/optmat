@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Henke et al.'s mirror tables against their small-angle equations (TC-1099).
+"""Henke et al.'s mirror tables against their small-angle equations (TC-1118).
 
 Table III of Henke, Gullikson and Davis (1993) prints P(%) = 100 I/I_0 for unpolarized
 light on an ideally smooth semi-infinite mirror, from Eqs. (54)-(57) (p. 193) with the
@@ -26,7 +26,7 @@ HENKE = DATA_DIRECTORY / "external" / "henke"
 MATERIALS = ("C", "Al", "Cu", "Au")
 
 # The line energies just below, at or just above an absorption edge of the mirror's own
-# element, where the held files differ from the factors of 1993 (TC-1099): at C Kalpha
+# element, where the held files differ from the factors of 1993 (TC-1118): at C Kalpha
 # Table I prints f1 = 1.08 for carbon and the files give 1.31; at Cu Lalpha it prints
 # f1, f2 = 0.13, 12.91 for copper and the files give -11.6, 2.18; at Al L2,3 f2 = 0.48
 # against 0.27. Recomputed with the printed factors, these rows agree to 0.4-3 %; with
@@ -125,7 +125,7 @@ def _lines(dataset: Dataset) -> list[str]:
 @pytest.mark.parametrize("material", MATERIALS)
 def test_each_table_is_350_values_with_the_printed_angles(material):
     dataset = _mirror(material)
-    # Aluminium's two printed "0." cells are left out (TC-1099).
+    # Aluminium's two printed "0." cells are left out (TC-1118).
     assert len(dataset.rows) == (348 if material == "Al" else 350)
     assert set(dataset.columns["angle"]) == {
         "5", "10", "15", "20", "30", "50", "80", "125", "200", "400"
