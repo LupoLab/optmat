@@ -180,3 +180,42 @@ Ne = { electrons = 1.0 }
 Ar = { electrons = 1.0 }
 Kr = { electrons = 1.0, tong_lin_alpha = 9.0 }
 Xe = { electrons = 1.0, tong_lin_alpha = 9.0 }
+
+# The ions (OEP 11): the rate of the next electron, X(q-1)+ -> Xq+, of an ion that is a
+# material of its own, by the ion's name and the model's. `ionisation_rate_model`
+# resolves an ion through this table and a gas through `models`.
+#
+# Keys of an ion's model:
+#   description, coulomb, static_correction, structure, channel_sum, averaging, as above
+#   form                 hydrogen-like: one electron bound to a nucleus of charge
+#                        `charge`, hydrogen's model scaled (OEP 11, section 4.2): the
+#                        1s orbital (l = 0), its structure coefficient C_l = 2 Z^(3/2)
+#                        computed, Tong & Lin's alpha of hydrogen
+#   charge               Z, the charge the electron leaves behind
+#   ionization_energy    the ion's ionisation energy (an ionization_energy dataset)
+#   tong_lin_alpha       the dataset of Tong & Lin's alpha
+#   electrons, uncertainty_factor, reasons: as for a gas
+#   status, status_reason: the model's; a model named `default` is validated or
+#                        provisional, never untested (OEP 11, Q13)
+
+[ions."He+".default]
+description = "He+ as hydrogen scaled to Z = 2: optmat's default form (the frequency-dependent Coulomb factor, Tong & Lin's static correction with hydrogen's alpha, the consistent averaging) for the 1s electron of a hydrogen-like ion, with He+'s tabulated ionisation energy."
+form = "hydrogen-like"
+charge = 2
+ionization_energy = "nist_asd_2026/ie_He_II"
+tong_lin_alpha = "tong_2005/alpha_H"
+coulomb = "frequency"
+static_correction = "tong-lin"
+structure = "tong_2002"
+channel_sum = "integral"
+electrons = 1.0
+uncertainty_factor = 1.4
+status = "validated"
+status_reason = "Scaled from hydrogen: the model is identically hydrogen's at an eighth of the field and a quarter of the frequency (OEP 11, section 4.3; TC-1103), with that model's error against hydrogen's exact one-electron calculations (TC-833)."
+[ions."He+".default.reasons]
+form = "One electron bound to a nucleus of charge Z is hydrogen with lengths / Z, times / Z^2, energies x Z^2 and fields x Z^3, and the rate model is covariant under that scaling (n*, gamma, F/F_0, omega/I_p and the argument of S unchanged): with Z = 2, I_p four times hydrogen's, the scaled orbital's C_l = 2 Z^(3/2) and hydrogen's alpha, the rate of He+ at (F, omega) is four times hydrogen's model at (F/8, omega/4), to rounding (TC-1103)."
+ionization_energy = "NIST's tabulated 54.41776 eV, with the reduced mass and relativity in it; hydrogen's model scaled exactly would take four times 13.6057 eV. The difference changes the rate by 0.25 % at 0.3 au and less at higher fields (TC-1103)."
+tong_lin_alpha = "Tong & Lin's alpha for hydrogen, 6.0, fitted to hydrogen's exact static rates (tong_2005 Table 2): under the scaling it is He+'s, and He+ needs no constant of its own (TC-833, TC-1103)."
+electrons = "One electron, in the 1s orbital: no many-electron factor."
+uncertainty_factor = "Against the one-electron calculations of hydrogen (TC-833), which are He+'s at a quarter of each wavelength and 64 times each intensity: 0.92 to 1.03 below gamma = 1; 0.76 to 0.95 between 1 and 2, with 1.4 at hydrogen's 400 nm (He+ at 100 nm); a factor 1.4 for gamma <= 2. Above gamma = 2, in the multiphoton regime with resonances, 0.37 to 0.83, a factor 2.7, where the frequency constant c = 5.25, fitted to argon, overcorrects hydrogen. The comparisons reach omega/I_p = 0.228, so the whole range has a reference; no calculation of hydrogen at 1.1 to 4.1 um (He+ at 270 to 1030 nm) is in hand (OEP 11, Q5 and V3; TC-1103)."
+range = "omega/I_p <= 0.225, argon's 350 nm in the scaled variable: from 101 nm (OEP 11, Q15; TC-1102)."

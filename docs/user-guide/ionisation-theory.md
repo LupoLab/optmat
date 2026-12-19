@@ -163,7 +163,7 @@ The rate is a function of one wavelength. For a field of many colours (a
 supercontinuum, a pump with a dispersive wave) it is evaluated at the wavelength
 given, usually the pump's. In the vacuum ultraviolet it fails: for argon at 140 nm a
 rate of this kind is an order of magnitude too high, and the models warn below 350 nm
-(TC-653).
+(TC-653); an ion's models warn above the same $\omega/I_p$, 0.225 (TC-1102).
 
 ```{figure} /auto_gallery/ionisation/images/sphx_glr_plot_ionisation_rates_001.*
 :target: ../auto_gallery/ionisation/plot_ionisation_rates.html
@@ -254,5 +254,12 @@ the ion changes the static rates of neon and argon "by less than 2%" (TC-661).
 tunnelling limit: 2 to 4 % of the $m = 0$ yield below 2e14 W/cm² in the one-electron
 calculations of argon. They are inside $N_\text{eff}$.
 
-**The second electron.** The models give the rate of the first ionisation. Beyond
-saturation the ion ionises in turn (27.6 eV for Ar⁺).
+**The second electron.** The models above give the rate of the first ionisation.
+Beyond saturation the ion ionises in turn (27.6 eV for Ar⁺). The same class carries a
+charge above one: the charge of the core the electron leaves enters the effective
+quantum number $n^* = Z/\kappa$, the Coulomb factor, Tong and Lin's static correction
+(through $Z^2$) and the barrier-suppression field $I_p^2/4Z$, and an ion's rate holds
+up to $\omega/I_p = 0.225$, argon's 350 nm in that variable, rather than to a fixed
+wavelength (OEP 11, Q15). He⁺ is hydrogen scaled to $Z = 2$, validated by hydrogen's
+one-electron calculations; the ions of neon and argon are to come
+({doc}`/ions`).

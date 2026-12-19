@@ -9962,7 +9962,7 @@ TC-276 to TC-293 (293.15 K assumed for "1 atm"; Maryland n2 are self coefficient
   hydrogen-like rate with C = 1: the table follows kappa^(3/2), not sqrt(kappa). The two
   readings differ by a factor kappa: 8 % for Ar, 43 % for Ar+. With kappa^(3/2), 2 C of
   this paper = ADK's C_n*l*. This must be settled before converting.
-- **Status:** open.
+- **Status:** open; resolved by TC-1099 (2026-12-19): the table follows kappa^(3/2).
 
 ## TC-451 wang_2021 (existing record, extended) (2026-09-26)
 
@@ -29678,6 +29678,308 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   identities were re-recorded (equations of state, their mixtures, transport and air
   models); no golden value changed.
 - **Status:** decided (2026-11-17).
+
+## TC-1097 The paper library: the group's library supersedes the earlier one for new sources (2026-12-19)
+
+- **Where:** `tools/extract/_library.py` (`archive_table`, `archive_original`,
+  `UnresolvedCellsError`), `tests/test_extraction.py`, the manual pages *The curated
+  data*, *About* and *Adding and maintaining data*.
+- **Claim:** The sources curated up to release 0.10.0 (the extraction scripts that call
+  `table`) were read from a private library prepared with paperextract: a directory per
+  paper, each table under an id derived from its content. The research group now keeps
+  one paper library for all of its work, and new sources are curated from it. It holds
+  one archive per paper; each table carries its printed label, its cells, the cells on
+  which the library's independent readings of the page disagree, and whether its row and
+  column structure was confirmed. Its table ids are positional.
+- **Decision:** A script names the library it reads by the function it calls; no source
+  record changes, and the `library` key remains the paper's key in either library.
+  - `archive_table` takes the table's printed label besides its id and refuses a table
+    whose label differs, so that a paper processed again cannot silently hand a script
+    another table.
+  - It refuses a table with marked cells, or with an unconfirmed structure, until the
+    script lists those cells as compared with the table's image. This makes the data
+    rule *look at the page* a condition of the extraction and not a habit.
+  - The existing sources are not moved: their table ids differ between the two
+    libraries, so moving one means rewriting its script, with the committed files
+    required to come out unchanged. Until then re-running their extraction needs the
+    earlier library.
+- **Checked:** `archive_table` against the group library's copy of Samson et al.'s
+  Table 1 (`samson_1994`, TC-85): 44 rows, the first `24.587`, `7.40`, as the committed
+  file has them. It refuses the library's copy of Henke et al.'s Table I, which has
+  twelve marked cells, until they are listed.
+- **Doubt:** A paper is not guaranteed to have the same key in both libraries. The
+  values a script extracts from the group library are the reading the library chose for
+  an unmarked cell; an error common to all of its readings is not marked, so the checks
+  against a paper's own derived numbers remain necessary.
+- **Status:** decided (2026-12-19).
+
+## TC-1098 nist_asd_2026: the ionisation stages of helium, neon and argon (2026-12-19)
+
+- **Where:** `src/optmat/data/external/nist_asd/` (`ionization_energies_stages.csv`,
+  `<He II, Ne III ... Ne VII, Ar III ... Ar VII>_levels.tsv`,
+  `<He II, Ne II ... Ne VII, Ar II ... Ar VII>_lines_ground.tsv`; PROVENANCE.md, with
+  each query and sha256), `src/optmat/data/sources/nist_asd_2026.toml`,
+  `tests/test_nist_asd.py`; used by `optmat.gas.ions` (OEP 11, TC-1101).
+- **Transcribed:** NIST ASD 5.12 (the version-history page read on 2026-12-19 names it
+  current), queried 2026-12-19 with the forms and options of TC-443, TC-862 and TC-983,
+  and the lines limited to the ground level. Files kept byte for byte. 51 inline points,
+  NIST's strings:
+  - the ionisation energies of stages three to six of neon and argon (Ne III ... Ne VI,
+    Ar III ... Ar VI, eV), each recorded as the initial ion's (`Ne+2` ... `Ne+5`,
+    `Ar+2` ... `Ar+5`), as TC-443 recorded the cations': 63.4233, [97.1900], 126.247,
+    157.934 eV for neon and [40.735], [59.58], [74.84], 91.290 eV for argon;
+  - every level of the ground configuration of `Ne+2` ... `Ne+6` and `Ar+2` ... `Ar+6`
+    above its ground level (26 levels, cm⁻¹): the three terms of p⁴, p³ and p² with
+    their fine structure, the 2P*<3/2> level of p, none for s² (one level);
+  - the upper level of each ion's lowest electric-dipole line from its ground level
+    (13: He⁺, Ne⁺ ... Ne⁶⁺, Ar⁺ ... Ar⁶⁺): the lowest upper level among the lines NIST
+    lists from the ground level with no transition type, leaving out upper levels marked
+    `+x`/`+z` (relative to an unconnected system) or `?`. For Ne⁺ and Ar⁺ this is the
+    lowest even level of the files of TC-663, 2s.2p6 2S<1/2> (217047.598 cm⁻¹, 26.911 eV)
+    and 3s.3p6 2S<1/2> (108721.537 cm⁻¹, 13.480 eV). For Ne⁵⁺, Ne⁶⁺, Ar⁵⁺ and Ar⁶⁺ that
+    line changes the multiplicity (2P* to 4P, 1S to 3P*; f = 2.04e-6 and 6.6e-6 for
+    neon, none given for argon), and a second dataset holds the lowest line that keeps
+    it (`_first_line_same_spin`).
+- **Checked:** `tests/test_nist_asd.py` compares every string, uncertainty, final state
+  and configuration, term and J with the files, re-derives the selection of the levels
+  and of the first lines from the files, checks the sha256 of each file against
+  PROVENANCE.md, and that each first line's level agrees with the line file's upper
+  level within 0.01 cm⁻¹. `tests/gas/test_ions_stages.py` checks that each energy's
+  final state is the next ion's ground level in its levels file. Against the numbers
+  OEP 11 took from the literature for its estimates (not sources here): Ar²⁺'s ¹D2 and
+  ¹S0 at 1.737 and 4.124 eV above ³P2 (Hassouneh et al.'s Table I, quoted in OEP 11
+  §4.4: 1.73 and 4.12 eV); Ar²⁺'s lowest odd level, 3s.3p5 3P*<2> at 14.110 eV (Brown
+  and van der Hart's 14.10 eV, OEP 11 §4.7); Ne⁺'s and Ar⁺'s first lines at 26.91 and
+  13.48 eV, as OEP 11 §4.7 read them from the files of TC-663.
+- **Doubt:**
+  - **Semi-empirical:** NIST brackets the energies of Ne IV, Ar III, Ar IV and Ar V
+    (their uncertainties 0.0025, 0.012, 0.18 and 0.17 eV) and parenthesises every
+    excited level of He II (ab initio): those datasets are `check`, as TC-443 did.
+  - **Level:** the confidence level of NIST's uncertainties is not stated ("not stated").
+  - **Which first line:** for an ion whose lowest dipole line is an intercombination
+    line, which of the two bounds its polarizability below the first line is a choice
+    for the band of OEP 11 §4.7; both are curated.
+  - **For OEP 11 §4.5 (V16):** the ²D term of Ar³⁺ lies 2.615 eV (J = 3/2) above its
+    ⁴S ground level, and the ¹D2 level of Ar²⁺ 1.737 eV above its ³P2; for neon 5.112
+    eV (²D, J = 5/2) and 3.204 eV.
+- **Status:** verified (2026-12-19).
+
+## TC-1099 mironov_2025: the normalisation of the structure coefficients settled (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/mironov_2025.toml` (the `normalisation` parameter
+  of its five datasets, and its notes), `tests/test_mironov_2025.py`; resolves the doubt
+  of TC-450. Required by OEP 11 (§4.5) before the coefficients of argon's ions are
+  compared with Hartree's formula.
+- **Finding:** Mironov et al.'s coefficients follow
+  ψ ≈ 2 C κ^(3/2) (κr)^(n*−1) e^(−κr) Y_lm, not the printed 2 C √κ (κr)^(n*−1) e^(−κr)
+  Y_lm of their Eq. (8) (p. 4, page image checked: √κ). So 2 C of this paper is ADK's
+  C_n*l* of `ammosov_1986` Eq. (3), and |C_κl|² of the manual's rate is 4 C².
+- **Checked** (`tests/test_mironov_2025.py`, against the paper in the library, pp. 4,
+  5 and 17):
+  - their Eq. (11), 2^(2n*−2)/(n* Γ(n*+l+1) Γ(n*−l)), is ADK's Eq. (19) divided by 4:
+    half ADK's coefficient, to rounding;
+  - a hydrogen-like 1s orbital, 2 Z^(3/2) e^(−Zr), has C = 1 for every Z with κ^(3/2)
+    and C = Z with √κ. Eq. (11) gives 1 there and Table III prints 1.0 (Hartree) and
+    1.003 (exact) for Ar17+ (Z* = 18); their rate Eq. (6) with C = 1 is hydrogen's exact
+    static rate 4/F e^(−2/3F);
+  - Table III's Hartree (0.426) and ADK (0.869) values for Ar⁺ are Eq. (11) at one n*,
+    1.383 (the two agree within the 2.7e-3 that their printed digits allow): the
+    columns are that formula. The n* is not that of NIST's 27.630 eV (1.403, where Eq.
+    (11) gives 0.435 and 0.860); the energy the table used is not stated. The same
+    holds for Ar²⁺ and Ar³⁺; beyond, the Hartree value passes through a maximum near
+    the n* in question and fixes nothing;
+  - the exact coefficient of Ar⁺, 0.914, doubled is 1.828, within the handbook value
+    `ammosov_1986` converts to ADK's normalisation, 1.73 ± 0.15; read with √κ it is
+    2.605, 5.8 times that error away. OEP 11 §4.3's one-off calculation in Tong and
+    Lin's potential, 1.82 in the same normalisation, agrees (not a record).
+- **Doubt:** for neutral argon (κ = 1.076) the two readings differ by 8 % and the
+  independent values do not decide: 2.002 (κ^(3/2)) and 2.155 (√κ) against the
+  handbook's 1.90 ± 0.04 and Tong, Zhao & Lin's C_l = 2.44 (`tong_2002`), which is
+  2.20 in ADK's normalisation (C_l/κ^(n*+1/2)). The conclusion rests on the ion and on
+  the paper's internal consistency. The values are unchanged; only their stated
+  normalisation is.
+- **Transcribed (with the materials of TC-1100):** Table III's rows for Ar²⁺ ... Ar⁵⁺
+  (3p⁴ ... 3p¹, row l = 1) and Ar⁶⁺ (3s², the 3s orbital, row l = 0), exact, Hartree
+  and ADK: 15 datasets by `tools/extract/mironov_2025.py`, the table image checked for
+  these rows (`check`).
+- **Status:** corrected (2026-12-19).
+
+## TC-1100 The multiply charged ions of helium, neon and argon as materials; their names (2026-12-19)
+
+- **Where:** `src/optmat/data/materials.toml`; used by `nist_asd_2026` (TC-1098),
+  `mironov_2025` (TC-1099) and `optmat.gas.ions` (TC-1101).
+- **Decision:** following TC-440 (an ion is a material of kind `ion`, not a `charge`
+  argument on the gas), eleven materials: `Ne+2` ... `Ne+6`, `Ar+2` ... `Ar+6`, and
+  `He+2`, the bare helium nucleus, the final state of helium's second stage, so that
+  the ladder of `optmat.gas.ions.charge_states` names every population of the rate
+  equations. The names are OEP 11's Q1, decided by John Travers at acceptance: a
+  charge above one is written `+q`. `Ar2+` would read as the dimer cation beside `N2+`,
+  and repeated signs do not scale. `He+`, `Ne+` and `Ar+` are unchanged, and the
+  molecular dications keep `N2++` and `O2++`, so a double charge has two spellings in
+  one registry. The species is the ion (OEP 11 Q6, strategy A): the stage is reached
+  through its ions. Krypton's and xenon's higher ions are not added (Q9).
+- **Doubt:** `He+2` is this branch's choice; OEP 11 names `Ne+2` to `Ne+6` and `Ar+2`
+  to `Ar+6`, and its interface lists the ladder of argon only. A bare nucleus has no
+  bound electron and no data of its own.
+- **Status:** decided (2026-12-19).
+
+## TC-1101 optmat.gas.ions: the stage records (2026-12-19)
+
+- **Where:** `src/optmat/gas/ions.py` (`charge_states`, `ionisation_stage`,
+  `IonisationStage`, `IonLevel`, `StructureCoefficient`), `tests/gas/test_ions_stages.py`;
+  the manual page *Ions of the rare gases* (`docs/ions.md`). OEP 11 phase 1.
+- **Decision:**
+  - **What a stage holds:** the ionisation energy from the lowest level of the initial
+    ion to the lowest of the final one (`nist_asd_2026`, TC-443, TC-1098); the levels of
+    the final ion's ground configuration with their energies, the lowest read from the
+    energy's final state and the others from the level datasets of the ion whose
+    configuration is the ground one with closed subshells before it; the ionising
+    shell (1s, 2p, 3p: the last subshell NIST lists for each initial ion, which the
+    tests check).
+  - **Status:** `validated` when every energy and level of the stage is an evaluated
+    NIST datum, `provisional` when one is marked semi-empirical (brackets: stages four
+    of neon and three to five of argon) or ab initio (parentheses: helium's second
+    stage). The grade of OEP 11 §4.1 for these quantities is *spectroscopic*.
+  - **Structure coefficient:** stage one, the neutral's default rate model's (Tong,
+    Zhao & Lin's C_l, `validated`); stage two, none, since no rate model of He⁺, Ne⁺ or
+    Ar⁺ is chosen; stages three to six, Hartree's formula with l* = n* − 1 at NIST's
+    energy (Ammosov et al. Eq. 19, ADK's normalisation, `untested`), OEP 11 §4.3 and
+    §4.5. Each states its normalisation and |C_κl|² of the manual's rate.
+  - **What is refused:** krypton, xenon and the molecules (`UnavailableModelError`),
+    and a stage outside 1–2 (helium) or 1–6. No rate of a stage beyond the first is
+    given.
+- **Finding (for OEP 11 Q5, phase 4):** at NIST's energies Hartree's formula with
+  l* = n* − 1 gives 0.84, 0.71, 0.67 and 0.63 of Mironov et al.'s Hartree-Fock
+  coefficients of Ar²⁺, Ar³⁺, Ar⁴⁺ and Ar⁵⁺ (twice their values, TC-1099), so 0.70 to
+  0.40 of the rate that their coefficients would give. The test holds the ratios.
+- **Checked:** each stage's energy against NIST's file to rounding, its final state
+  against the first row of the final ion's levels file, its levels against the rows of
+  that file's ground configuration (count, order, energies), the first stage's
+  coefficient against the default rate model's, the later stages' against Hartree's
+  formula.
+- **Status:** decided (2026-12-19).
+
+## TC-1102 The charge in the ionisation-rate model, and an ion's range in omega/I_p (2026-12-19)
+
+- **Where:** `optmat.gas.ionisation_rates` (`IonisationRateModel.charge`,
+  `identity_record`, `wavelength_range`, `_MAXIMUM_PHOTON_FRACTION`,
+  `from_parameters(charge=)`), `tests/gas/test_ions_hydrogenlike.py`,
+  `tests/data/public_api.json`; OEP 11, sections 4.3 and 6, Q15.
+- **Claim:** the rate model carries the charge $Z$ of the core the electron leaves
+  (default 1). It enters the effective quantum number $n^* = Z/\kappa$, the tunnelling
+  exponent's Coulomb term and the frequency Coulomb factor, Tong and Lin's static
+  correction as $-\alpha Z^2 F/(I_p \kappa^3)$, Zhang et al.'s correction through its
+  charge, and the barrier-suppression field $I_p^2/4Z$. A model with charge above one
+  holds up to $\omega/I_p = 0.225$ (argon's 350 nm in that variable; Q15, recommended
+  and adopted) and warns beyond; a charge of one keeps the 350 nm warning, word for word.
+- **Checked:** every model of `ionisation_rate_models()` for every gas, at 800 nm,
+  400 nm and a static field, on nine fields from 1e9 to 1e11 V/m: the cycle-averaged,
+  instantaneous, channel and circular rates, the energy per event and the energy loss
+  rate, the barrier-suppression and maximum fields, are bitwise those of the class
+  before the change (985cdec), and so are the identity fields; a test pins the default
+  of He, Ne and Ar at 800 nm bit for bit on the recording platform (V8's first stage,
+  V15). The charge is left out of the identity record when it is one, so no digest
+  moves (the golden fixture's identities are unchanged); a charge of two or three gives
+  different digests.
+- **Status:** decided (2026-12-19).
+
+## TC-1103 He+'s ionisation rate: hydrogen's model scaled (2026-12-19)
+
+- **Where:** `src/optmat/data/gas/ionisation_rates.toml` (`[ions."He+".default]`),
+  `optmat.gas.ionisation_rates` (`_ions_table`, `_build_ion`, `_ion_model`,
+  `ionisation_rate_model` for an ion, `energy_kind`),
+  `optmat.gas.ions.hydrogen_like_structure_coefficient`,
+  `tests/gas/test_ions_hydrogenlike.py`, `docs/ions.md`; OEP 11, sections 4.1 to 4.3,
+  Q5 and Q13.
+- **Claim:** He+'s default is hydrogen's model with the default's form (PPT, the
+  frequency Coulomb factor with $c = 5.25$, Tong and Lin's static correction with
+  hydrogen's $\alpha = 6$ from `tong_2005/alpha_H`, one electron, $l = 0$) carried to
+  $Z = 2$ by TC-1102, with $C_l = 2Z^{3/2}$, the hydrogen-like 1s orbital in Tong et
+  al.'s normalisation ($\lvert C_{\kappa l}\rvert^2 = 4$ at every charge), and NIST's
+  54.4177655282 eV (`nist_asd_2026/ie_He_II`). Status `validated`, uncertainty factor
+  1.4 for $\gamma_K \le 2$; its `reasons` state the factor 2.7 above $\gamma_K = 2$.
+  `model="default"` of an ion is refused at build time unless validated or
+  provisional (Q13); an ion with no rate raises `UnavailableModelError`.
+- **Checked:**
+  - V1: with the energy set to exactly 2 hartree, the model is four times hydrogen's
+    model (TC-833's `hydrogen_model(..., "frequency")`) at $F/8$ and $\omega/4$ to
+    1e-12, at 400, 800 and 1030 nm and static, for the cycle-averaged, instantaneous,
+    circular and channel rates and the energy per event; the curated model with its
+    energy overridden is the same. With NIST's energy the rate differs from the scaled
+    one by 0.26 % at 0.3 a.u. and 800 nm (0.67 % at 0.1 a.u., 0.15 % at 0.5 a.u.):
+    the reduced mass and relativity in the energy, stated, not tested.
+  - V2: each of TC-833's hydrogen calculations read as He+ (a quarter of the
+    wavelength, 64 times the intensity, the same number of cycles): the exact-ratio
+    model reproduces hydrogen's predicted yields to 1e-10, and the curated model's
+    within 1 %. The geometric means of model over calculation, by Keldysh parameter
+    at the peak, are 0.92 to 1.03 below 1, 0.76 to 1.44 from 1 to 2 (1.42 and 1.44
+    at hydrogen's 400 nm, Bauer's and Le's) and 0.37 to 0.83 above 2: TC-833's ranges.
+    The factor 1.4 covers the first two bands (with the 400 nm points at its edge),
+    2.7 the third.
+  - V17: the reduced-mass energy of ⁴He+ (`hydrogen_like_ionization_energy`, CODATA's
+    alpha-particle mass from scipy) is 54.41531 eV, 4.5e-5 below NIST's, inside the
+    3e-4 of the check.
+  - Hydrogen's 400 nm is He+ at 100 nm, $\omega/I_p = 0.228$, just beyond the range of
+    TC-1102; the comparison is made there deliberately.
+- **Open:** `nist_asd_2026/ie_He_II` is marked `use = "check"` and is here a model's
+  input; the record is not changed in this phase. No one-electron calculation of
+  hydrogen at 1.1 to 4.1 µm (He+ at 280 nm to 1 µm) is in hand (V3).
+- **Status:** decided (2026-12-19).
+
+## TC-1104 He+'s exact polarizability and hydrogen's oscillator distribution (2026-12-19)
+
+- **Where:** `optmat.gas.ions` (`hydrogen_line_strengths`,
+  `hydrogen_continuum_density_au`, `hydrogen_like_lines`, `hydrogen_like_cross_section`,
+  `hydrogen_like_dipole_sum`, `hydrogen_like_polarizability`, `polarizability_band`,
+  `HydrogenLikeModel`, `ion_models`, `ion_default`), `optmat.gas.models.registry`
+  (`exact/He+`, `models("He+")`, `default_model("He+")`),
+  `tests/data/golden_models.json` (two records added), `tests/gas/test_ions_hydrogenlike.py`,
+  `docs/ions.md`, `docs/gallery/dispersion/plot_he_plus_band.py`; OEP 11, sections 4.2
+  and 4.7.
+- **Claim:** hydrogen's distribution of equation (4) of OEP 11, derived from the radial
+  functions, with no published statement of it in hand (listed as wanted): the lines
+  $n = 2$ to 2000 summed, the lines above as one band at the threshold's density, and the
+  continuum by 96-node Gauss-Legendre quadrature in $t = k/(1+k)$. He+ is it scaled to
+  $Z = 2$ and to ⁴He's reduced mass (energies $/(1+m_e/M)$, $\alpha \times
+  (1+m_e/M)^3$, 4.1e-4). `exact/He+` is the polarizability from zero frequency to the
+  first line (40.81 eV, 30.38 nm), validated; the distribution above it is plain
+  functions, the registry form waiting for OEP 10's (OEP 11, phase 7). The
+  uncertainty is $(Z\alpha_\text{fs})^2 + 2m_e/(M+m_e)$, 4.9e-4 of the value, widened by
+  $E_1^2/(E_1^2-\omega^2)$: relativity, and the $2m_e/M$ by which the pair's dipole about
+  its centre of mass exceeds the electron's, which the proposal's $(1+m_e/M)^3$ omits.
+  An ion has no equation of state: `refractivity` and `refractive_index` are refused.
+- **Checked:** V4: $S(0) = 1$, $S(-2) = 9/2$, $S(-4) = 319/12$ to 1e-8 (the
+  distribution gives about 1e-12); the lines hold 0.5650 and the continuum 0.4350 (the
+  continuum by adaptive quadrature too); $f_2$, $f_3$, $f_4$ and $f_6$ against the
+  radial dipole integrals computed by quadrature from the Laguerre radial functions
+  (themselves checked to solve the radial equation), to 1e-10; $n^3 f_n$ meets the
+  continuum's density at threshold; hydrogen's threshold cross-section 6.304 Mb, He+'s
+  1.576 Mb. He+'s static polarizability is 9/32 a.u. with an infinite mass, 0.28424 a.u.
+  at 270 nm (OEP 11, 4.2). V5: the exact curve, with either mass, lies inside the band
+  (8) from 2000 to 101 nm, 0.53 to 0.55 of the way up. V17 is TC-1103's. The derivative
+  agrees with a central difference to 1e-7.
+- **Open:** the 2.7e-4 of the dipole about the centre of mass is in the uncertainty,
+  not the value (OEP 11 Part II, question 1).
+- **Status:** decided (2026-12-19).
+
+## TC-1105 He+'s static cubic response, 10665/8192 (2026-12-19)
+
+- **Where:** `optmat.gas.ions` (`IonHyperpolarizability`, `ion_hyperpolarizability`),
+  `tests/gas/test_ions_hydrogenlike.py`, `docs/ions.md`; OEP 11, section 4.8.
+- **Claim:** He+'s static second hyperpolarizability is hydrogen's over $Z^{10}$: Boyle
+  et al. (1966, p. 4 of the library's copy) give hydrogen's fourth-order Stark energy
+  $-3555/64\,Z^{-10}$, so $\gamma_\text{H} = 10665/8$ with $E = E_0 - \frac12\alpha F^2 -
+  \frac1{24}\gamma F^4$, and He+'s is 10665/8192 = 1.30188 a.u. exactly, validated. Its
+  uncertainty, 2.2e-3 a.u., is the reduced mass with the pair's dipole
+  ($(1+m_e/M)^7(1+m_e/(M+m_e))^4 - 1$, 1.5e-3) and relativity ($(Z\alpha_\text{fs})^2$).
+  The value is static; the band and support are that one value.
+- **Checked:** V12, exactly. Tarazkar et al. (2016), Table II, He¹⁺: $n_2 = 0.107$ at
+  infinite wavelength in 1e-9 cm²/TW, read on the table's image; with the conversion
+  of OEP 11, section 4.8, it is 1.292 a.u., 0.74 % below the exact value, more than its
+  rounding (0.47 %): their method's error for one electron, recorded and not applied.
+  One header cell of the table did not resolve in the library's reading; the values
+  agree with the image.
+- **Status:** decided (2026-12-19).
 
 ## TC-1106 The registry entries euv/He, euv/Ne, euv/Ar, euv/Kr and euv/Xe (2026-12-19)
 

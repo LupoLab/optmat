@@ -1850,6 +1850,80 @@
   "digest": "cb7b3e1626468ae9251ae4b52b7ce54003107fc4c1c2965d36b0c336808771c1"
  },
  {
+  "id": "gas/exact/He+",
+  "class": "optmat.gas.ions.HydrogenLikeModel",
+  "quantity": "complex_polarizability",
+  "arguments": {
+   "wavelength": [
+    3.041011237398562e-08,
+    1.539615907798682e-07,
+    7.794831911159047e-07,
+    3.94640015184671e-06,
+    1.9980000000000002e-05
+   ]
+  },
+  "values": [
+   [
+    1.5314975779598382e-39,
+    0.0
+   ],
+   [
+    4.7946692888258294e-42,
+    0.0
+   ],
+   [
+    4.644955555250497e-42,
+    0.0
+   ],
+   [
+    4.639321913934839e-42,
+    0.0
+   ],
+   [
+    4.63910243136547e-42,
+    0.0
+   ]
+  ],
+  "digest": "87c6ed8cab692f03d2444083bb6805fb2cae073130ad267268842778944f0a61"
+ },
+ {
+  "id": "gas/exact/He+",
+  "class": "optmat.gas.ions.HydrogenLikeModel",
+  "quantity": "dpolarizability_domega",
+  "arguments": {
+   "wavelength": [
+    3.041011237398562e-08,
+    1.539615907798682e-07,
+    7.794831911159047e-07,
+    3.94640015184671e-06,
+    1.9980000000000002e-05
+   ]
+  },
+  "values": [
+   [
+    2.465366351562281e-53,
+    0.0
+   ],
+   [
+    2.6370230464754202e-59,
+    0.0
+   ],
+   [
+    4.858317217502279e-60,
+    0.0
+   ],
+   [
+    9.570523044644174e-61,
+    0.0
+   ],
+   [
+    1.8901499149467675e-61,
+    0.0
+   ]
+  ],
+  "digest": "87c6ed8cab692f03d2444083bb6805fb2cae073130ad267268842778944f0a61"
+ },
+ {
   "id": "gas/fit/Ar",
   "class": "optmat.gas.models.fitted.FittedModel",
   "quantity": "complex_polarizability",

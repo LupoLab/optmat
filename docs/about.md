@@ -12,10 +12,15 @@ provenance, conventions, stated range and the evidence for its accuracy.
 
 ## Precise and reliable paper extraction
 
-We use [paperextract](https://github.com/jtravs/paperextract) to turn research papers
-into a structured library of tables, equations and figures, retaining the original
-papers and links to their pages. This supports precise, reliable extraction by making
-the source of a table cell and the evidence needed to check it available together.
+We turn research papers into a structured library of tables, equations and figures,
+retaining the original papers and links to their pages. This supports precise, reliable
+extraction by making the source of a table cell and the evidence needed to check it
+available together. The sources curated up to release 0.10.0 came from a library
+prepared with [paperextract](https://github.com/jtravs/paperextract). New sources are
+curated from our research group's paper library, which supersedes it: it reads each
+page independently more than once and marks every table cell on which the readings
+disagree, so that the cells that need a look at the page are known before a number is
+used.
 
 optmat's source-specific scripts read those extracted tables and preserve their printed
 strings. Table images are checked where warnings or structural ambiguities could affect

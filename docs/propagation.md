@@ -21,6 +21,7 @@ signatures (`tests/data/public_api.json`). What a propagation code needs:
 | The Kerr effect of a gas | `optmat.gas.nonlinear.hyperpolarizability_models()[gas]`: `gamma3`, `n2`, `gamma_si`; where its fit is supported and the gas's resonance limits: `support` |
 | The Raman response of a gas | `optmat.gas.raman_response.raman_response(gas, temperature)`: `response`, `spectrum`, `groups()`; its status alone, or None for none: `raman_response_status(gas)` |
 | Ionisation | `optmat.gas.ionisation_rates.ionisation_rate_model(gas, wavelength)`, and the molecules' `molecular_rate_model` |
+| The ionisation stages of He, Ne and Ar | `optmat.gas.ions.charge_states(gas)`, `optmat.gas.ions.ionisation_stage(gas, stage)`: `ionization_energy`, `terms`, `orbital`, `structure_coefficient`, `status` ({doc}`ions`) |
 | Two-photon ionisation of a noble gas | `optmat.gas.two_photon.two_photon_ionisation_model(gas, polarization)`: `cross_section`, `available`, `region`, `rate`, `loss_coefficient`, `pair_cross_section`; NaN where unavailable, never an error on a grid ({doc}`two_photon`) |
 | Transport | `optmat.gas.transport.transport_model(gas)`: `viscosity`, `heat_capacity`, `molar_mass` |
 | Fused silica | `optmat.solid.bundle.silica_bundle()`, and the solids' `optmat.solid.models.registry` |
@@ -207,6 +208,32 @@ w = rate.instantaneous_rate(field)  # 1/s
 energy = rate.energy_per_event(field)  # J
 assert rate.energy_kind == "adiabatic"
 assert np.isclose(rate.energy_loss_rate(field), w * energy, rtol=1e-12)
+```
+
+A gas ionised more than once is a ladder of ions. For helium, neon and argon
+`charge_states` names the populations, and each stage gives the energy an event takes
+from the field at the ion's lowest levels, with the levels of the next ion
+({doc}`ions`). A rate is given for the first stage and for He⁺.
+
+```python
+from optmat.gas.ions import charge_states, ionisation_stage
+
+populations = charge_states("Ar")  # ('Ar', 'Ar+', ..., 'Ar+6'): materials
+energies = [ionisation_stage("Ar", q).ionization_energy for q in range(1, 7)]  # J
+assert populations[2] == ionisation_stage("Ar", 2).final == "Ar+2"
+assert energies == sorted(energies)
+```
+
+The same function gives the rate of an ion's next electron where optmat has one, He⁺'s
+so far, with its `charge`; the ion's polarizability is a registry model, per ion, to be
+multiplied by the ions' number density ({doc}`ions`):
+
+```python
+from optmat.gas.models.registry import default_model
+
+helium_ion = ionisation_rate_model("He+", 800e-9)
+assert helium_ion.charge == 2
+alpha_ion = default_model("He+").polarizability(800e-9)  # C m^2/V, per ion
 ```
 
 ## Fused silica
