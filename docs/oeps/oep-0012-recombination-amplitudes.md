@@ -1482,6 +1482,147 @@ before acceptance.
       modules of `tools/public_api.py`, which `optmat.gas.two_photon` is not. Is that
       the intent for new modules?
 
+### Phase 2 — One-electron tables for He, Ne and Ar, and the gate (2026-12-19)
+
+- **Scope:** Phase 2 of section 12, 2026-12-19, implemented by Claude Opus 5.5 (AI) for
+  John Travers, on `feature/oep-0012-solver`.
+- **Delivered:**
+  - The solver, `tools/photorecombination/solver.py` (version 1): Numerov bound
+    orbitals and energy-normalised continua matched to Coulomb functions (mpmath, at
+    development time only), radial dipoles in the length and velocity forms. The
+    builder, `tools/photorecombination/build.py`, with its configuration
+    `src/optmat/data/gas/photorecombination.toml`, writes the stored records
+    `src/optmat/data/gas/models/photorecombination/{He,Ne,Ar}_tong_2005.json` and
+    `Ar_muller_1999.json`. The package does not import either script.
+  - Source records `muller_1999` (Eq. (1), with its sign correction) and `higuet_2011`
+    (the reproduced potential and the printed energies of V14). In `nist_asd_2026`:
+    the ns thresholds of neon and argon, and the Rydberg levels of the gate, 35
+    datasets written by `tools/photorecombination/nist_levels.py` from the NIST files
+    already held.
+  - `optmat.gas.photorecombination` (its own section, *OEP 12, phase 2*):
+    `CalculatedTable` (a `PartialWaveTable` with `gate` and `solver` in its identity,
+    and `gate_passed`), `ThresholdGate`. `amplitudes(gas, source="calculated",
+    potential=...)` serves the four tables. `amplitudes(gas)` still refuses every gas,
+    and its message names the calculated tables there are.
+  - Tests: `tests/test_photorecombination_solver.py`,
+    `tests/test_photorecombination_tables.py` (the full regeneration and every
+    midpoint are in the fits lane), `tests/test_photorecombination_levels.py`, and
+    updates to `tests/test_photorecombination.py` and `tests/test_nist_asd.py`.
+  - Documentation: the section *The calculated tables* of {doc}`../photorecombination`,
+    the gallery example *Argon's photorecombination amplitude through the Cooper
+    minimum*, {doc}`../wanted` and {doc}`../propagation`; the public-API snapshot.
+- **Deviations from the proposal:**
+  - **Muller's potential is curated from Muller's paper**, as the source record
+    `muller_1999`, and the table is selected by `potential="muller_1999"`. Sections 5,
+    6 and 12 name `higuet_2011`, which reproduces the potential; the paper is now in
+    the group library, so its own record is the honest provenance. `higuet_2011` is
+    curated as well, as the validator of V14, and `potential="higuet_2011"` is refused
+    with a pointer to `muller_1999` (TC-1190, TC-1191).
+  - **Muller's Eq. (1) is printed without the minus sign** of an attractive potential.
+    The formula record carries the correction, with Higuet et al.'s Eq. (1) as its
+    evidence (TC-1190).
+  - **The "0.060 eV offset" is not a defect.** Sections 5 and 7 report that the 3p
+    eigenvalue in Muller's potential, 15.820 eV, lies 0.060 eV above the measured
+    threshold. Muller states that the parameters reproduce the configuration averages
+    of the binding energies. The $(2J+1)$-weighted mean of argon's $^2P_{3/2}$ and
+    $^2P_{1/2}$ thresholds is 15.8188 eV, within 0.001 eV of the eigenvalue. The
+    potential binds the electron at the configuration average, as it was made to. The
+    rounding of the printed A (0.05) alone would move the eigenvalue by 0.29 eV, so
+    the agreement is not an accident of rounding (TC-1190).
+  - **Section 7's matching at two radii.** The continuum is matched in value and
+    derivative at one radius, 50 bohr. The convergence check repeats the solution
+    matched at 40 bohr with twice the step, and agrees to $10^{-8}$ (TC-1193).
+  - **Table E of V9, V12 and V19** is a test object that ends at 59 eV, and its gap to
+    60.15 eV carries the reason of section 5. It is not registered, and no call
+    returns it.
+  - **Added:** `CalculatedTable.gate_passed`, and the `ThresholdGate` record of each
+    wave.
+- **Decisions** (each conservative; TC-1193, TC-1194):
+  - The grid of electron energy is uniform in $k$, from 0 to 4 by 0.01 atomic units
+    (threshold to 217.7 eV): 401 points. Phase 1's thresholds for gaps of the phase
+    (Q15) need no change. No table has a gap of the phase: the largest step of the
+    phase between grid points is below 0.1 rad.
+  - The tables are referred to the measured first ionisation energy, the $^2P_{3/2}$
+    threshold for a $p$ shell (section 4.7). The potential's eigenvalue is recorded
+    and used only for V6.
+  - The gate's levels for neon and argon are those of the highest configuration for
+    which NIST lists every level (Ne $10s$, $10d$; Ar $9s$, $7d$), and helium's
+    $1s35p\ ^1P_1$. Each level's defect is taken against its own ion core's
+    threshold, with the reduced-mass Rydberg constant. $\mu$ is the $(2J+1)$-weighted
+    mean, and the scatter is $\pi$ times the weighted standard deviation.
+  - The gate is run for every potential and wave, and recorded. No table is
+    recommended, so no verdict moves a value.
+- **Register entries:** TC-1190 to TC-1199 (provisional numbers).
+- **Verification:** `uv run poe check` (the full gate) and the fits lane on the branch's
+  tree. The rows of section 8 owned by this phase:
+  - **V1:** hydrogen $R_1$ and $\sigma$ against section 4.8 to $10^{-4}$ (in fact
+    $\sim10^{-9}$), and $\delta_1$ below $10^{-4}$ rad, from threshold to 1 keV. Also
+    hydrogen $2p$: both radial dipoles against an mpmath quadrature, to $10^{-6}$.
+  - **V6:** length against velocity form, with the photon energy from each potential's
+    eigenvalue: at most $4.4\times10^{-10}$ of the largest radial dipole (gate
+    $10^{-4}$).
+  - **V7:** the gate. He $p$ fails, 0.138 rad against 0.050. Ne fails for both waves,
+    $s$ 0.121 against 0.076 and $d$ 0.194 against 0.069. Ar in Tong and Lin's potential
+    fails for $s$, 0.103 against 0.073, and passes for $d$, 0.276 against 0.291. Ar in
+    Muller's passes for both, $s$ 0.001 against 0.073 and $d$ 0.007 against 0.291.
+    The eigenvalues against the binding energies the sources state (reported): He
+    24.594 eV against Tong and Lin's 24.599, Ne 21.587 against 21.579, Ar 15.774
+    against 15.755, and Ar in Muller's 15.820 against the configuration average
+    15.819 eV.
+  - **V8:** argon's minimum of $|D|^2$ on the axis in Tong and Lin's potential lies at
+    a photon energy of 42.3 eV, against Le et al.'s "near 42 eV", within 1 eV. Reported:
+    helium's $\sigma$ in Tong and Lin's potential is 12 % above Samson et al.'s at
+    25 eV and 21 % below it at 59 eV. No measured $\beta$ of neon or argon is curated
+    to compare with.
+  - **V9:** table E's modulus returns $\sigma(1+\beta)$ of its inputs to $10^{-12}$, and
+    its phase is table A's at the same electron energy.
+  - **V12:** the stated relative uncertainty of the modulus (half of $\sigma$'s, with
+    $\beta = 2$ exact) agrees with a Monte Carlo within its sampling error.
+  - **V14:** in electron energy, the zero of $R_2$ is at 30.66 eV against 30.6 eV, the
+    minimum of $\sigma$ at 34.38 eV against 34.4, and the minimum of $|D|^2$ at
+    35.83 eV against 35.9. The 3p eigenvalue is 15.819966 eV, and its sensitivity to
+    the last printed digit is $\pm0.29$ eV for A, $-1.65$ eV for $+0.05$ in B and
+    $\mp0.0036$ eV for C. $R_0 = -0.33$, $-0.23$ and $-0.17$ at 20, 30 and 40 eV, as in
+    Part III, and is negative (V18).
+  - **V15:** at the grid midpoints, from threshold to $k = 2.2$ (66 eV), the
+    interpolated $R_{l'}$, $\delta_{l'}$, modulus and phase agree with the solver to
+    $10^{-3}$ relative and $10^{-3}$ rad, in all four tables (fits lane; six midpoints
+    in the default lane). The phase shifts and the phase are continuous, with no gap.
+  - **V16:** each named potential returns its own table, with `potential`,
+    `threshold` and `eigenvalue` recorded. `amplitudes("He")` names the failed gate
+    and the comparison call. Argon's calculated table without a potential raises
+    `ArgumentError` and lists both potentials. A potential the gas does not have, and
+    Kr and Xe, raise `UnavailableModelError`.
+  - **V19:** at 58.9 eV, helium's measured cross-section is the log-log interpolation
+    of the 58 and 59 eV samples to $10^{-12}$, and the same with or without the
+    60.19 eV window point. Between 59 and 60.15 eV it is refused with the reason of
+    section 5.
+  - **Reproducibility:** the fits lane regenerates every table and compares it with
+    the stored record to $10^{-9}$.
+- **Sources checked (group library):** Muller 1999 (Eq. (1) and its image, the
+  parameters, the configuration-average statement); Higuet et al. 2011 (Eq. (1),
+  ref. 34, and the energies of pp. 4–5, quotations verified); Zhang et al. 2014,
+  Table III (Muller parameters, image checked); Le et al. 2009, p. 23 (the Tong–Lin
+  minimum near 42 eV, quotation verified). McGreevy and Stewart 1977 was not used
+  (phase 3).
+- **Limitations:** the tables are one-electron calculations, kept for comparison. The
+  phase sensitivity to the potential is available for argon alone. Neon's potential
+  fails the gate for both waves, and argon's $s$ wave passes only in Muller's
+  potential.
+- **Open questions:**
+  17. **Q17, the selector of Muller's table.** It is `muller_1999`, the paper that
+      gives the potential, where Part I names `higuet_2011`. Is that agreed, or should
+      `higuet_2011` select it, with the record for Muller kept as its provenance?
+  18. **Q18, the scatter in the gate.** "The scatter of the defects over the levels" is
+      taken as $\pi$ times the $(2J+1)$-weighted standard deviation over the levels of
+      the highest complete configuration. Argon's $d$ wave in Tong and Lin's potential
+      passes by 0.015 rad with it, and the half-range or a lower $n$ could reverse the
+      verdict. Is this the statistic intended?
+  19. **Q19, the gate's tolerance for a configuration that a central field cannot
+      split.** Argon's $7d$ levels scatter by 0.24 rad, so the $d$-wave gate is 0.29 rad
+      wide, and neither potential is tested there in practice. Should the $d$-wave gate
+      use only the levels of one core, or the $^2P_{3/2}$ core's alone?
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
