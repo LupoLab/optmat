@@ -47,10 +47,13 @@ cross-section of its subshell with the number of electrons it counts
 .. math:: 16\pi^3 g\,\alpha\,\omega k\,|D|^2 = \sigma\,(1 + \beta),
    \qquad g = N_{nl}/(2l+1).
 
-No gas has a table yet: :func:`amplitudes` refuses every gas, and the analytic table
-of a hydrogen-like ion, :func:`hydrogenic`, is the reference. :class:`PartialWaveTable`
-holds radial dipoles and phase shifts on a grid of electron energy, and assembles the
-amplitude from them.
+No gas has a recommended table yet: :func:`amplitudes` refuses the recommended table
+of every gas, and the analytic table of a hydrogen-like ion, :func:`hydrogenic`, is
+the reference. :class:`PartialWaveTable` holds radial dipoles and phase shifts on a
+grid of electron energy, and assembles the amplitude from them. The one-electron
+tables of He, Ne and Ar in curated potentials (:class:`CalculatedTable`, status
+``comparison``) are returned when asked for by potential, each with the gate on its
+threshold phase recorded (:class:`ThresholdGate`).
 
 SI at the interface: angular frequency in rad/s, energies in J, amplitudes in
 m\ :sup:`5/2` (states normalised per unit wavevector in rad/m), cross-sections in
@@ -75,8 +78,10 @@ True
 import abc
 import functools
 import itertools
+import json
 import math
 import re
+import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import ClassVar, Final, Literal
@@ -95,6 +100,7 @@ from optmat.constants import (
     C,
 )
 from optmat.exceptions import ArgumentError, DataError, UnavailableModelError
+from optmat.gas import GAS_DATA_DIRECTORY
 from optmat.gas.gases import Gas, as_gas
 from optmat.identity import Identified
 
@@ -102,10 +108,12 @@ __all__ = [
     "ALPHA",
     "CONVENTIONS",
     "EVALUATION_VERSION",
+    "CalculatedTable",
     "Gap",
     "HydrogenicTable",
     "PartialWaveTable",
     "RecombinationTable",
+    "ThresholdGate",
     "amplitudes",
     "hydrogenic",
     "plane_wave",
@@ -144,18 +152,13 @@ _RARE_GASES: Final = (Gas.He, Gas.Ne, Gas.Ar, Gas.Kr, Gas.Xe)
 _SOURCES: Final = ("recommended", "calculated")
 _SUBSHELL: Final = re.compile(r"^([1-9][0-9]*)([spdf])$")
 _ORBITAL_L: Final = {"s": 0, "p": 1, "d": 2, "f": 3}
-_NO_TABLE: Final = {
-    Gas.He: (
-        "helium's measured modulus (24.587 to 59 eV) needs a calculated phase that "
-        "passes the gate on the threshold phase, and no calculated table is built yet"
-    ),
-    **dict.fromkeys(
-        (Gas.Ne, Gas.Ar, Gas.Kr, Gas.Xe),
-        "no measured asymmetry parameter of its valence shell is curated, and no "
-        "calculated table is built yet",
-    ),
-}
-"""Why each rare gas has no recommended table (OEP 12, sections 5 and 7)."""
+_NO_TABLE: Final = dict.fromkeys(
+    (Gas.Kr, Gas.Xe),
+    "no measured asymmetry parameter of its valence shell is curated, and no "
+    "calculated table is built",
+)
+"""Why a rare gas with no calculated table has no recommended one (OEP 12, section 5);
+for He, Ne and Ar the reason names the calculated tables (phase 2)."""
 
 
 @dataclass(frozen=True)
@@ -1577,8 +1580,12 @@ def amplitudes(
 ) -> RecombinationTable:
     """Return a gas's table of photorecombination amplitudes.
 
-    No gas has one yet, so every call raises with the reason. The analytic table of a
-    hydrogen-like ion is :func:`hydrogenic`.
+    No gas has a recommended table yet, so ``amplitudes(gas)`` raises with the reason
+    and names the calculated tables there are. A calculated table, one-electron and
+    kept for comparison (status ``comparison``), is returned when asked for by name:
+    He, Ne and Ar in Tong and Lin's potential (``"tong_2005"``) and Ar in Muller's
+    (``"muller_1999"``). The analytic table of a hydrogen-like ion is
+    :func:`hydrogenic`.
 
     Parameters
     ----------
@@ -1589,21 +1596,32 @@ def amplitudes(
         ``"calculated"``, a one-electron table in a named potential. The calculated
         table is never returned in place of the recommended one.
     potential : str or None, optional
-        The source record of the potential of a calculated table.
+        The source record of the potential of a calculated table; it may be omitted
+        where the gas has one potential.
 
     Returns
     -------
     RecombinationTable
-        The table, once one exists.
+        The calculated table (:class:`CalculatedTable`), with its potential, the
+        measured threshold, the potential's eigenvalue and the gate of each partial
+        wave recorded.
 
     Raises
     ------
     ArgumentError
-        If ``source`` is neither ``"recommended"`` nor ``"calculated"``, or a
-        potential is named for the recommended table.
+        If ``source`` is neither ``"recommended"`` nor ``"calculated"``, a potential is
+        named for the recommended table, or a calculated table is asked for without a
+        potential where the gas has two.
     UnavailableModelError
-        For every gas: a rare gas has no table of the kind asked for yet, a molecule
-        has none, and an ion is refused (a hydrogen-like one is :func:`hydrogenic`).
+        For the recommended table of every gas; for a calculated table of a gas with
+        none, or in a potential the gas does not have; for a molecule; for an ion (a
+        hydrogen-like one is :func:`hydrogenic`).
+
+    Examples
+    --------
+    >>> table = amplitudes("Ar", source="calculated", potential="muller_1999")
+    >>> table.identity.status, table.partial_waves, table.gate_passed
+    ('comparison', (0, 2), True)
     OptmatError
         If ``gas`` names no species at all.
     """
@@ -1638,15 +1656,342 @@ def amplitudes(
         )
         raise UnavailableModelError(msg)
     if source == "calculated":
-        named = f" in the potential {potential!r}" if potential is not None else ""
-        msg = (
-            f"{species.value} has no calculated photorecombination table{named}: no "
-            "one-electron table is built yet"
-        )
-        raise UnavailableModelError(msg)
+        return _calculated(species, potential)
     msg = (
         f"{species.value} has no recommended photorecombination table: "
-        f"{_NO_TABLE[species]}. The module holds the analytic hydrogen-like table, "
-        "hydrogenic(charge)"
+        f"{_no_recommended(species)}. The module holds the analytic hydrogen-like "
+        "table, hydrogenic(charge)"
     )
     raise UnavailableModelError(msg)
+
+# == OEP 12, phase 2: the calculated tables and the gate on the threshold phase ========
+
+_CALCULATED_FILE: Final = GAS_DATA_DIRECTORY / "photorecombination.toml"
+"""The gases, potentials and gate levels of the calculated tables."""
+_CALCULATED_DIRECTORY: Final = GAS_DATA_DIRECTORY / "models" / "photorecombination"
+_RECORD_FORMAT: Final = 1
+"""The layout of the stored records that this module reads."""
+_RENAMED_POTENTIALS: Final = {
+    "higuet_2011": (
+        "Muller's argon potential is selected by its own source record, "
+        "potential='muller_1999'; higuet_2011 reproduces it and is the validator of "
+        "the table (OEP 12, phase 2)"
+    ),
+}
+"""Potential names that select nothing, with the name that does."""
+
+
+@dataclass(frozen=True)
+class ThresholdGate:
+    r"""The gate on the threshold phase of one partial wave (OEP 12, V7).
+
+    The short-range phase shift at threshold, :math:`\delta_{l'}(0)`, against
+    :math:`\pi` times the measured quantum defect :math:`\mu` of the Rydberg series it
+    continues, modulo :math:`\pi`: the defect is the (2J+1)-weighted mean over the
+    levels of one configuration, each referred to its own ion core's threshold, and
+    the scatter is :math:`\pi` times their weighted standard deviation.
+
+    Attributes
+    ----------
+    wave : int
+        The partial wave :math:`l'`.
+    threshold_phase : float
+        :math:`\delta_{l'}(0)` of the potential, rad.
+    defect : float
+        The weighted mean quantum defect :math:`\mu`.
+    measured_phase : float
+        :math:`\pi\mu` modulo :math:`\pi`, rad, in :math:`[0, \pi)`.
+    scatter : float
+        :math:`\pi` times the weighted standard deviation of the defects, rad.
+    tolerance : float
+        The gate, rad: 0.05 rad plus the scatter.
+    distance : float
+        :math:`|\delta_{l'}(0) - \pi\mu|` modulo :math:`\pi`, rad, in
+        :math:`[0, \pi/2]`.
+    passed : bool
+        ``distance <= tolerance``.
+    levels : tuple of str
+        The curated NIST levels, ``nist_asd_2026/<dataset>``.
+    """
+
+    wave: int
+    threshold_phase: float
+    defect: float
+    measured_phase: float
+    scatter: float
+    tolerance: float
+    distance: float
+    passed: bool
+    levels: tuple[str, ...]
+
+
+@dataclass(frozen=True, eq=False)
+class CalculatedTable(PartialWaveTable):
+    """A one-electron table in a curated potential, kept for comparison (table A).
+
+    The radial dipoles and short-range phase shifts of the valence subshell, solved in
+    a local potential from its source record by ``tools/photorecombination``, referred
+    to the measured threshold (OEP 12, sections 6 and 7). Its status is
+    ``comparison``: :func:`amplitudes` returns it only when asked for with
+    ``source="calculated"``, never in place of a recommended table.
+
+    Attributes
+    ----------
+    gate : tuple of ThresholdGate
+        The gate on the threshold phase of each partial wave (V7).
+    solver : str
+        The solver script and its version, the grids, and the convergence and the
+        agreement of the length and velocity forms that the build reached.
+    """
+
+    EVALUATION_VERSION: ClassVar[int] = EVALUATION_VERSION
+
+    gate: tuple[ThresholdGate, ...] = ()
+    solver: str = ""
+
+    @property
+    def gate_passed(self) -> bool:
+        """Whether the phase of every partial wave passes the gate of V7.
+
+        Returns
+        -------
+        bool
+            True if each wave's threshold phase is within its tolerance.
+        """
+        return all(result.passed for result in self.gate)
+
+
+@functools.cache
+def _calculated_configuration() -> dict[str, object]:
+    """Return the configuration of the calculated tables, parsed.
+
+    Returns
+    -------
+    dict
+        Its tables, by gas.
+    """
+    with _CALCULATED_FILE.open("rb") as handle:
+        return tomllib.load(handle)
+
+
+def _potentials(species: Gas) -> tuple[str, ...]:
+    """Return the potentials a gas has a calculated table in.
+
+    Parameters
+    ----------
+    species : Gas
+        The gas.
+
+    Returns
+    -------
+    tuple of str
+        The potentials' source records, in the configuration's order.
+    """
+    entry = _calculated_configuration().get(species.value)
+    if not isinstance(entry, dict):
+        return ()
+    return tuple(entry["potentials"])
+
+
+def _gate(item: Mapping[str, object]) -> ThresholdGate:
+    """Return a stored gate result.
+
+    Parameters
+    ----------
+    item : Mapping
+        One entry of a record's ``gate``.
+
+    Returns
+    -------
+    ThresholdGate
+        The result.
+    """
+    return ThresholdGate(
+        wave=int(item["wave"]),  # type: ignore[arg-type]
+        threshold_phase=float(item["threshold_phase"]),  # type: ignore[arg-type]
+        defect=float(item["defect"]),  # type: ignore[arg-type]
+        measured_phase=float(item["measured_phase"]),  # type: ignore[arg-type]
+        scatter=float(item["scatter"]),  # type: ignore[arg-type]
+        tolerance=float(item["tolerance"]),  # type: ignore[arg-type]
+        distance=float(item["distance"]),  # type: ignore[arg-type]
+        passed=bool(item["passed"]),
+        levels=tuple(str(level) for level in item["levels"]),  # type: ignore[attr-defined]
+    )
+
+
+def _solver_description(record: Mapping[str, object]) -> str:
+    """Return the solver, grids and convergence of a stored record, as text.
+
+    Parameters
+    ----------
+    record : Mapping
+        The stored record.
+
+    Returns
+    -------
+    str
+        One line the identity carries.
+    """
+    solver: dict = record["solver"]  # type: ignore[assignment]
+    grid: dict = record["grid"]  # type: ignore[assignment]
+    k: dict = record["wavenumbers"]  # type: ignore[assignment]
+    check: dict = record["convergence"]  # type: ignore[assignment]
+    velocity: dict = record["velocity_form"]  # type: ignore[assignment]
+    worst_dipole = max(check["radial_dipoles"].values())
+    worst_phase = max(check["phase_shifts"].values())
+    return (
+        f"{solver['script']} version {solver['version']}: Numerov, radial step "
+        f"{grid['step']} bohr to {grid['extent']} bohr, matched to Coulomb functions "
+        f"at {grid['matching']} bohr; wavenumbers 0 to {k['maximum']} by {k['step']} "
+        f"atomic units; against step {check['grid']['step']} bohr matched at "
+        f"{check['grid']['matching']} bohr the radial dipoles agree to "
+        f"{worst_dipole:.1e} of their largest and the phase shifts to "
+        f"{worst_phase:.1e} rad; the velocity form to {max(velocity.values()):.1e}"
+    )
+
+
+@functools.cache
+def _calculated_table(species: Gas, potential: str) -> CalculatedTable:
+    """Return a stored calculated table.
+
+    Parameters
+    ----------
+    species : Gas
+        The gas.
+    potential : str
+        The potential's source record.
+
+    Returns
+    -------
+    CalculatedTable
+        The table of ``data/gas/models/photorecombination/<gas>_<potential>.json``.
+
+    Raises
+    ------
+    DataError
+        If the record is missing or holds another table or format.
+    """
+    from optmat._catalogue import dataset  # noqa: PLC0415 - read when first asked
+
+    path = _CALCULATED_DIRECTORY / f"{species.value}_{potential}.json"
+    if not path.is_file():
+        msg = f"{path.name}: the calculated photorecombination table is missing; build it"
+        raise DataError(msg)
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if (record.get("format"), record.get("gas"), record.get("potential")) != (
+        _RECORD_FORMAT,
+        species.value,
+        potential,
+    ):
+        msg = f"{path.name} holds another table or format"
+        raise DataError(msg)
+    entry: dict = _calculated_configuration()[species.value]  # type: ignore[assignment]
+    threshold = dataset(record["threshold"])
+    threshold_au = float(threshold.scaled_values()[0]) * E_CHARGE / AU_ENERGY
+    return CalculatedTable(
+        material=species.value,
+        subshell=record["subshell"],
+        electrons=record["electrons"],
+        charge=1,
+        threshold_au=threshold_au,
+        energies=np.asarray(record["energies"], dtype=float),
+        radial_dipoles={
+            int(w): np.asarray(v, dtype=float) for w, v in record["radial_dipoles"].items()
+        },
+        phase_shifts={
+            int(w): np.asarray(v, dtype=float) for w, v in record["phase_shifts"].items()
+        },
+        potential=potential,
+        eigenvalue_au=float(record["eigenvalue"]),
+        sources=(potential, record["threshold"].partition("/")[0]),
+        gate=tuple(_gate(item) for item in record["gate"]),
+        solver=_solver_description(record),
+        status="comparison",
+        status_reason=str(entry["status_reason"]),
+    )
+
+
+def _calculated(species: Gas, potential: str | None) -> CalculatedTable:
+    """Return the calculated table :func:`amplitudes` was asked for.
+
+    Parameters
+    ----------
+    species : Gas
+        A rare gas.
+    potential : str or None
+        The potential's source record, or None.
+
+    Returns
+    -------
+    CalculatedTable
+        The table.
+
+    Raises
+    ------
+    ArgumentError
+        If no potential is named and the gas has two.
+    UnavailableModelError
+        If the gas has no calculated table, or none in the potential named.
+    """
+    available = _potentials(species)
+    if not available:
+        named = f" in the potential {potential!r}" if potential is not None else ""
+        msg = (
+            f"{species.value} has no calculated photorecombination table{named}: the "
+            "one-electron tables are built for He, Ne and Ar (OEP 12, phase 2)"
+        )
+        raise UnavailableModelError(msg)
+    if potential is None:
+        if len(available) > 1:
+            msg = (
+                f"{species.value} has calculated tables in the potentials "
+                f"{list(available)}; name one with potential=..., no potential is a "
+                "default"
+            )
+            raise ArgumentError(msg)
+        potential = available[0]
+    if potential not in available:
+        hint = _RENAMED_POTENTIALS.get(potential, "")
+        msg = (
+            f"{species.value} has no calculated photorecombination table in the "
+            f"potential {potential!r}; its potentials are {list(available)}"
+            + (f": {hint}" if hint else "")
+        )
+        raise UnavailableModelError(msg)
+    return _calculated_table(species, potential)
+
+
+def _no_recommended(species: Gas) -> str:
+    """Return why a rare gas has no recommended table, naming the comparison.
+
+    Parameters
+    ----------
+    species : Gas
+        A rare gas.
+
+    Returns
+    -------
+    str
+        The reason, with the call of each calculated table there is.
+    """
+    available = _potentials(species)
+    calls = " or ".join(
+        f'amplitudes("{species.value}", source="calculated", potential="{p}")'
+        for p in available
+    )
+    if species is Gas.He:
+        (potential,) = available
+        (result,) = _calculated_table(species, potential).gate
+        return (
+            f"the phase calculated in the potential {potential} fails the gate on the "
+            f"threshold phase, by {result.distance:.3f} rad against "
+            f"{result.tolerance:.2f} rad (OEP 12, V7); the one-electron table is "
+            f"available for comparison as {calls}"
+        )
+    if available:
+        tables = "table is" if len(available) == 1 else "tables are"
+        return (
+            "no measured asymmetry parameter of its valence shell is curated; the "
+            f"one-electron {tables} available for comparison as {calls}"
+        )
+    return _NO_TABLE[species]
