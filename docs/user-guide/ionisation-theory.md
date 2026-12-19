@@ -163,7 +163,7 @@ The rate is a function of one wavelength. For a field of many colours (a
 supercontinuum, a pump with a dispersive wave) it is evaluated at the wavelength
 given, usually the pump's. In the vacuum ultraviolet it fails: for argon at 140 nm a
 rate of this kind is an order of magnitude too high, and the models warn below 350 nm
-(TC-653); an ion's models warn above the same $\omega/I_p$, 0.225 (TC-1097).
+(TC-653); an ion's models warn above the same $\omega/I_p$, 0.225 (TC-1102).
 
 ```{figure} /auto_gallery/ionisation/images/sphx_glr_plot_ionisation_rates_001.*
 :target: ../auto_gallery/ionisation/plot_ionisation_rates.html

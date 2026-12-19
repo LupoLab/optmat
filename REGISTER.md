@@ -29679,7 +29679,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   models); no golden value changed.
 - **Status:** decided (2026-11-17).
 
-## TC-1097 The charge in the ionisation-rate model, and an ion's range in omega/I_p (2026-12-19)
+## TC-1102 The charge in the ionisation-rate model, and an ion's range in omega/I_p (2026-12-19)
 
 - **Where:** `optmat.gas.ionisation_rates` (`IonisationRateModel.charge`,
   `identity_record`, `wavelength_range`, `_MAXIMUM_PHOTON_FRACTION`,
@@ -29703,7 +29703,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   different digests.
 - **Status:** decided (2026-12-19).
 
-## TC-1098 He+'s ionisation rate: hydrogen's model scaled (2026-12-19)
+## TC-1103 He+'s ionisation rate: hydrogen's model scaled (2026-12-19)
 
 - **Where:** `src/optmat/data/gas/ionisation_rates.toml` (`[ions."He+".default]`),
   `optmat.gas.ionisation_rates` (`_ions_table`, `_build_ion`, `_ion_model`,
@@ -29714,7 +29714,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Claim:** He+'s default is hydrogen's model with the default's form (PPT, the
   frequency Coulomb factor with $c = 5.25$, Tong and Lin's static correction with
   hydrogen's $\alpha = 6$ from `tong_2005/alpha_H`, one electron, $l = 0$) carried to
-  $Z = 2$ by TC-1097, with $C_l = 2Z^{3/2}$, the hydrogen-like 1s orbital in Tong et
+  $Z = 2$ by TC-1102, with $C_l = 2Z^{3/2}$, the hydrogen-like 1s orbital in Tong et
   al.'s normalisation ($\lvert C_{\kappa l}\rvert^2 = 4$ at every charge), and NIST's
   54.4177655282 eV (`nist_asd_2026/ie_He_II`). Status `validated`, uncertainty factor
   1.4 for $\gamma_K \le 2$; its `reasons` state the factor 2.7 above $\gamma_K = 2$.
@@ -29740,13 +29740,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
     alpha-particle mass from scipy) is 54.41531 eV, 4.5e-5 below NIST's, inside the
     3e-4 of the check.
   - Hydrogen's 400 nm is He+ at 100 nm, $\omega/I_p = 0.228$, just beyond the range of
-    TC-1097; the comparison is made there deliberately.
+    TC-1102; the comparison is made there deliberately.
 - **Open:** `nist_asd_2026/ie_He_II` is marked `use = "check"` and is here a model's
   input; the record is not changed in this phase. No one-electron calculation of
   hydrogen at 1.1 to 4.1 µm (He+ at 280 nm to 1 µm) is in hand (V3).
 - **Status:** decided (2026-12-19).
 
-## TC-1099 He+'s exact polarizability and hydrogen's oscillator distribution (2026-12-19)
+## TC-1104 He+'s exact polarizability and hydrogen's oscillator distribution (2026-12-19)
 
 - **Where:** `optmat.gas.ions` (`hydrogen_line_strengths`,
   `hydrogen_continuum_density_au`, `hydrogen_like_lines`, `hydrogen_like_cross_section`,
@@ -29776,13 +29776,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   continuum's density at threshold; hydrogen's threshold cross-section 6.304 Mb, He+'s
   1.576 Mb. He+'s static polarizability is 9/32 a.u. with an infinite mass, 0.28424 a.u.
   at 270 nm (OEP 11, 4.2). V5: the exact curve, with either mass, lies inside the band
-  (8) from 2000 to 101 nm, 0.53 to 0.55 of the way up. V17 is TC-1098's. The derivative
+  (8) from 2000 to 101 nm, 0.53 to 0.55 of the way up. V17 is TC-1103's. The derivative
   agrees with a central difference to 1e-7.
 - **Open:** the 2.7e-4 of the dipole about the centre of mass is in the uncertainty,
   not the value (OEP 11 Part II, question 1).
 - **Status:** decided (2026-12-19).
 
-## TC-1100 He+'s static cubic response, 10665/8192 (2026-12-19)
+## TC-1105 He+'s static cubic response, 10665/8192 (2026-12-19)
 
 - **Where:** `optmat.gas.ions` (`IonHyperpolarizability`, `ion_hyperpolarizability`),
   `tests/gas/test_ions_hydrogenlike.py`, `docs/ions.md`; OEP 11, section 4.8.

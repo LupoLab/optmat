@@ -1950,12 +1950,12 @@ that cite them and have no reference here, because none has been read.
     ion's model refuses `refractivity` and `refractive_index` (no equation of state).
   - `ionisation_rate_coverage` is unchanged: it lists gases.
 - **Decisions:** Q15, $\omega/I_p \le 0.225$ for every charge above one, as
-  recommended (TC-1097). Q13 for He⁺: its default is its validated model, and the
-  builder refuses a default of an ion that is not validated or provisional (TC-1098).
+  recommended (TC-1102). Q13 for He⁺: its default is its validated model, and the
+  builder refuses a default of an ion that is not validated or provisional (TC-1103).
   Q5 for He⁺: the factor 1.4 for $\gamma_K \le 2$, 2.7 above stated in `reasons`
-  (TC-1098). The charge stays out of a neutral's identity record, so no digest moves
-  (TC-1097).
-- **Register entries:** TC-1097 to TC-1100.
+  (TC-1103). The charge stays out of a neutral's identity record, so no digest moves
+  (TC-1102).
+- **Register entries:** TC-1102 to TC-1105.
 - **Verification:** V1 (1e-12, four wavelengths and static), V2 (TC-833's ranges
   reproduced; the exact-ratio model gives hydrogen's yields to 1e-10), V4 (the three
   sums to 1e-8, line strengths against radial integrals to 1e-10), V5 for He⁺ (inside
@@ -1965,7 +1965,7 @@ that cite them and have no reference here, because none has been read.
   gas checked bitwise against the class before the change. V3 not run: its
   calculations do not exist.
 - **Sources checked:** Boyle et al.'s fourth-order energy of hydrogen and Tarazkar et
-  al.'s Table II against the library's copies (TC-1100); NIST's ionisation energy of
+  al.'s Table II against the library's copies (TC-1105); NIST's ionisation energy of
   He⁺ and CODATA's alpha-particle mass through their curated record and scipy. The
   formulas (4) have no source in hand; they are derived and tested, and listed in
   {doc}`../wanted`.

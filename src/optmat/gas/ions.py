@@ -23,12 +23,12 @@ This module holds what optmat gives for an ion as a species. Its sections:
   :math:`Z^2` with :math:`F` as :math:`Z^3` (Boyle et al. 1966, eq. 5, print the series
   of a hydrogen-like atom: :math:`E_2 = -9/4Z^4`, :math:`E_4 = -3555/64Z^{10}`). The
   rate of He+ is built from this scaling by
-  :func:`optmat.gas.ionisation_rates.ionisation_rate_model` (TC-1098).
+  :func:`optmat.gas.ionisation_rates.ionisation_rate_model` (TC-1103).
 - **He+'s polarizability and oscillator distribution.** Hydrogen's distribution in
   closed form, its sums, the cross-section and the exact polarizability below the first
   line, the registry model ``exact/He+``, and the band that two sum rules give any ion
-  (OEP 11, equation 8; TC-1099).
-- **He+'s cubic response**: the exact static value (TC-1100).
+  (OEP 11, equation 8; TC-1104).
+- **He+'s cubic response**: the exact static value (TC-1105).
 
 The nuclear mass enters through the reduced mass :math:`\mu = m_e M/(m_e + M)`:
 lengths grow by :math:`1 + m_e/M` and energies fall by the same factor, so that a
@@ -716,7 +716,7 @@ class HydrogenLikeModel(Model):
     relative_uncertainty : float
         The relative size of what the model leaves out, at zero frequency: relativity,
         :math:`(Z\alpha_\mathrm{fs})^2`, and the coupling of the field to the
-        relative coordinate of a charged pair, :math:`2 m_e/(M + m_e)` (TC-1099).
+        relative coordinate of a charged pair, :math:`2 m_e/(M + m_e)` (TC-1104).
     sources : dict of str to str
         Where each part comes from.
     reasons : dict of str to str
@@ -961,7 +961,7 @@ def _helium_ion_model() -> HydrogenLikeModel:
         sources={
             "distribution": (
                 "derived: hydrogen's lines and continuum (optmat.gas.ions), tested by "
-                "S(0) = 1, S(-2) = 9/2, S(-4) = 319/12 (TC-1099)"
+                "S(0) = 1, S(-2) = 9/2, S(-4) = 319/12 (TC-1104)"
             ),
             "mass_ratio": "CODATA alpha particle-electron mass ratio (scipy.constants)",
         },
@@ -969,25 +969,25 @@ def _helium_ion_model() -> HydrogenLikeModel:
             "scaling": (
                 "One electron in the field of a nucleus of charge Z is hydrogen with "
                 "lengths / Z, energies x Z^2: alpha_Z(omega) = alpha_H(omega/Z^2)/Z^4 "
-                "(OEP 11, equation 2; TC-1099)."
+                "(OEP 11, equation 2; TC-1104)."
             ),
             "reduced_mass": (
                 "With the reduced mass lengths grow by 1 + m_e/M and energies fall by "
                 "the same factor: the static value is larger by 4.1e-4, and the first "
-                "line is at 40.811 eV (TC-1099)."
+                "line is at 40.811 eV (TC-1104)."
             ),
             "uncertainty": (
                 "Left out: relativity, of order (Z alpha_fs)^2 = 2.1e-4, and the "
                 "coupling of the field to the relative coordinate of a charged pair, "
                 "whose dipole is -e r (1 + m_e/(M + m_e)): 2 m_e/(M + m_e) = 2.7e-4 "
-                "in the polarizability, an open question (TC-1099). Their sum, "
+                "in the polarizability, an open question (TC-1104). Their sum, "
                 "4.9e-4, widened towards the first line."
             ),
         },
         status="validated",
         status_reason=(
             "Exact: hydrogen's distribution scaled to the ion, every frequency below "
-            "the first line (OEP 11, section 4.1; TC-1099)."
+            "the first line (OEP 11, section 4.1; TC-1104)."
         ),
     )
 
@@ -1155,7 +1155,7 @@ def ion_hyperpolarizability(ion: str) -> IonHyperpolarizability:
         status="validated",
         status_reason=(
             "Exact at zero frequency: hydrogen's 10665/8 a.u. (Boyle et al. 1966) over "
-            "Z^10 (OEP 11, sections 4.1 and 4.8; TC-1100)."
+            "Z^10 (OEP 11, sections 4.1 and 4.8; TC-1105)."
         ),
         sources={
             "gamma3": "boyle_1966 (hydrogen's exact value, p. 4), scaled by Z^-10",
@@ -1165,18 +1165,18 @@ def ion_hyperpolarizability(ion: str) -> IonHyperpolarizability:
                 "The value is that of an infinite nuclear mass, 10665/8192 exactly; "
                 "the reduced mass and the charged pair's dipole would raise it by "
                 "1.5e-3, relativity moves it by a part in (Z alpha_fs)^2 = 2.1e-4: "
-                "together the uncertainty, 2.2e-3 a.u. (TC-1100)."
+                "together the uncertainty, 2.2e-3 a.u. (TC-1105)."
             ),
             "dispersion": (
                 "Only the static limit: the dispersion follows from hydrogen's by "
                 "equation 2 of OEP 11, and hydrogen's dispersion sum rules "
-                "(bishop_1996) are not yet extracted (TC-1100)."
+                "(bishop_1996) are not yet extracted (TC-1105)."
             ),
             "comparison": (
                 "Tarazkar et al.'s multiconfiguration cubic response (tarazkar_2016, "
                 "Table II, n2 = 0.107e-9 cm2/TW with their 8.28e-23 cm2/W per a.u.) "
                 "gives 1.292 a.u., 0.74 % low, where the printed rounding allows "
-                "0.47 %: the method's error for one electron (TC-1100)."
+                "0.47 %: the method's error for one electron (TC-1105)."
             ),
         },
     )

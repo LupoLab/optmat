@@ -241,7 +241,7 @@ _MAXIMUM_PHOTON_FRACTION: Final = 0.225
 """Largest photon energy, as a fraction of the ionisation energy, of an ion's rate.
 
 Argon's 350 nm (:data:`_MINIMUM_WAVELENGTH`) written in the variable the rate depends
-on, omega / I_p, for every charge above one (OEP 11, Q15; TC-1097): the limit counts the
+on, omega / I_p, for every charge above one (OEP 11, Q15; TC-1102): the limit counts the
 photons an ionisation takes, which the scaling of a hydrogen-like ion leaves unchanged.
 101 nm for He+. The neutrals keep 350 nm.
 """

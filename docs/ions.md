@@ -169,7 +169,7 @@ a.u. exactly (OEP 11, V12; {func}`optmat.gas.ions.ion_hyperpolarizability`). The
 reduced mass and the pair's dipole would raise it by 1.5e-3 and relativity moves it
 by $2.1\times10^{-4}$: together the stated uncertainty, 2.2e-3 a.u. Tarazkar et al.'s
 coupled-cluster $n_2$ of He⁺ converts to 1.292 a.u., 0.74 % below the exact value: that
-is their method's error for one electron (TC-1100), not a correction to optmat's.
+is their method's error for one electron (TC-1105), not a correction to optmat's.
 
 ```python
 from optmat.gas.ions import ion_hyperpolarizability
