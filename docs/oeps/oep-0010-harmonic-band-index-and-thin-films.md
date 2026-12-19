@@ -15,8 +15,8 @@
 | **Requires** | — |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0010-euv-registry` |
-| **Manual pages** | {doc}`../euv`; {doc}`../gas_models`; {doc}`../propagation` |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0010-euv-registry`; phase 3 on `feature/oep-0010-films` |
+| **Manual pages** | {doc}`../euv`; {doc}`../gas_models`; {doc}`../films`; {doc}`../metals`; {doc}`../propagation` |
 
 ## Part I — Proposal
 
@@ -1893,7 +1893,10 @@ edges of argon and krypton are wide for want of sources.
 guard is recomputed, carries the line positions' uncertainties into the record, and
 can lift the status when coverage passes.
 
-### Phase 3: the stack optics, on materials already held (2026-12-19)
+### Phase 3 — The stack optics, on materials already held (2026-12-19)
+
+**Scope.** Phase 3 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+Travers, on `feature/oep-0010-films`.
 
 **Delivered.**
 
@@ -2175,3 +2178,8 @@ silicon (their kind is `none`). `mpmath` was added to the development group for 
   structure record and the three corrections of section 4.4) implemented by Opus 5.5
   (AI) on `feature/oep-0010-euv-registry`, reviewed and integrated by Fable 5.2 (AI);
   its report is in Part II. The header reads `In progress`.
+- 2026-12-19: Phase 3 (the optics of a stack of films with sharp interfaces,
+  `optmat.solid.films`; the `reflectance` and `transmittance` quantities; a table model
+  of amorphous alumina; four of Henke et al.'s mirror tables) implemented by Opus 5.5
+  (AI) on `feature/oep-0010-films`, reviewed and integrated by Fable 5.2 (AI); its
+  report is in Part II.
