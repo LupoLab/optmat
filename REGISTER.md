@@ -29980,3 +29980,132 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   One header cell of the table did not resolve in the library's reading; the values
   agree with the image.
 - **Status:** decided (2026-12-19).
+
+## TC-1130 The structure coefficients of Ne+ and Ar+ computed in their curated potentials (2026-12-19)
+
+- **Where:** `tools/ion_structure_coefficients.py`, `src/optmat/data/gas/ion_structure.toml`
+  (written by the script), `optmat.gas.ions` (`computed_structure_coefficient`, the second
+  stage's `structure_coefficient`), `tests/gas/test_ion_rates_structure.py`,
+  `tests/gas/test_ions_stages.py`, `docs/ions.md`; OEP 11, section 4.3, V18, Q16.
+- **Transcribed:** nothing: the potentials are `tong_2005/potential_Ne+` and
+  `potential_Ar+` (and the neutrals' `potential_Ne`, `potential_Ar` for the check), read
+  from the catalogue by the script.
+- **Claim:** the valence p orbital of each potential, integrated outwards from the
+  nucleus and inwards from the Coulomb (Whittaker) function at 70 bohr by DOP853 at
+  rtol 1e-13, matched at the outer classical turning point, normalised, gives Tong,
+  Zhao and Lin's $C_l$ (the amplitude of $C_l r^{n^*-1}e^{-\kappa r}$ at the orbital's
+  own energy): Ne+ 3.2129 (orbital energy 40.959 eV), Ar+ 3.5816 (27.649 eV). With
+  NIST's ionisation energies, $|C_{\kappa l}| = C_l/\kappa^{n^*+1/2}$ is 1.292 (Ne+) and
+  1.825 (Ar+), within Ammosov et al.'s handbook values, 1.37 ± 0.08 and 1.73 ± 0.15. The
+  stage records now carry the second stage's coefficient: He+'s scaled hydrogen orbital,
+  $2Z^{3/2}$, validated, and these, provisional.
+- **Checked:** the script gives hydrogen's 2p coefficient, $2/\sqrt3$, to 3e-14 (V18's
+  check); its Whittaker series against the closed form for $\nu = 1$, $l = 0$; the tails
+  read at 35 and 50 bohr agree to 1.3e-9 or better; the orbital energies lie within
+  0.1 % of NIST's (the potential's fit); a test recomputes the data file.
+- **Doubt:** the same calculation for the neutrals gives $C_l$ 2.266 (Ar) and 1.773
+  (Ne), against Tong et al.'s printed 2.44 and 2.10: 16 % and 40 % more in the rate.
+  The printed coefficients are not those of the far asymptote; whether the ions'
+  coefficient should be the far asymptote's or one fitted nearer the barrier is open
+  (Q16). The rate model holds this $C_l$ for every channel, as for the neutrals' two
+  levels; equal $C_{\kappa l}$ instead would raise the ¹D and ¹S channels of Ar+ by 8 %
+  and 17 % (OEP 11, section 4.4).
+- **Decision:** the computed coefficient is the one of Ne+'s and Ar+'s rate models,
+  provisional (Q16).
+- **Status:** decided (2026-12-19).
+
+## TC-1131 The rates of Ne+ and Ar+: channels by term, the two orientations of the hole and their mixture (2026-12-19)
+
+- **Where:** `optmat.gas.ionisation_rates` (`Channel.m`, `AlignedIonisationRateModel`,
+  `AlignmentComponents`, `AlignmentRange`, `ionisation_ladder`, `energy_loss_rate(...,
+  cycle_averaged)`, the `alignment` and `share` of `ionisation_rate_model`, the form
+  `term-channels`), `optmat.gas.ions` (`p_hole_channels`, `alignment_probability`),
+  `src/optmat/data/gas/ionisation_rates.toml` (`ions."Ar+"` default, `tong-lin`,
+  `ground-term`; `ions."Ne+"` default), `tests/gas/test_ion_rates_structure.py`,
+  `tests/gas/test_ion_rates_mixture.py`, `docs/ions.md`, `docs/ionisation_rates.md`,
+  `docs/propagation.md`; OEP 11, sections 4.3, 4.4, 4.6 and 6, V6, V7, V8, V15, V21,
+  V22, Q2, Q3, Q4, Q5, Q13, Q16.
+- **Transcribed:** nothing new: the term energies are the stage records' (NIST, TC-1098),
+  the static corrections `zhang_2014/tableXI_Ar+` and `tong_2005/alpha_Ar+`,
+  `alpha_Ne+`, the comparison rates `zhang_2014/tableX_*_Ar+`.
+- **Claim:** the rate of Ne+ or Ar+ is OEP 11's equation (7) with $\eta = 1/2$: for each
+  orientation of the hole the channels of the sublevel removed and the term of the next
+  ion left (³P, ¹D, ¹S at the lowest level of each), with the coefficients computed from
+  the Clebsch-Gordan coefficients (two equivalent holes, $2\langle 1 m_h 1 m|LM\rangle^2
+  \langle\frac12\sigma_h\frac12\sigma|SM_S\rangle^2$) over five; each orientation a rate
+  model normalised on its own, and the ion's every rate their mixture at $P_0$, with the
+  energy of an event $L/W$ formed last. The default alignment is the averaged
+  $(2+3a)/9 = 0.539$, $a = 0.95$. Ar+'s default static correction is Zhang et al.'s
+  factor, Ne+'s Tong and Lin's $\alpha = 8$; uncertainty factors 2.5 and 3, provisional.
+  `energy_loss_rate(E, cycle_averaged=True)` is, for every stage, the cycle-averaged rate
+  times the mean energy of a cycle's events (each channel's average over a cycle by the
+  class's quadrature). The ladder gives the first two stages.
+- **Checked:** V6 (from the formulas and through a one-channel model, which agree to
+  1e-12): with the computed coefficient, the rate of one $m = 0$ electron at the
+  ground-term energy over Zhang et al.'s Table X is, with their factor, 1.388 at 0.58
+  $F_b$ and 0.817 to 0.955 from 0.95 to 3.07 $F_b$ (passes the factor 1.5); with Tong and
+  Lin's $\alpha = 8$, 0.655, 0.572, then 0.620 rising to 0.861 up to 2.08 $F_b$ (fails).
+  Their GSZ and Muller rates are 0.755 to 1.099 of the Tong-Lin ones. V7: the
+  coefficients equal (7) to 1e-12, sum to five, average to 3/5, 1/3, 1/15; a statistical
+  ion's static rate equals the direct sum over (7) to 1e-12. V21: the model at $P_0 =
+  0.5$ equals half the sum of its components (instantaneous, cycle-averaged, channel
+  rates, drain) at 270, 800 and 1030 nm, 0.3 to 2 $F_b$, to 1e-12; the synthetic case
+  gives 7/8, and normalising the mixed sum 6/7. V22: static $W$, $L$, $L/W$ at $P_0 = 1$,
+  0, 0.539 against direct sums to 1e-12; at 800 nm against sums written with the
+  module's public formulas and an independent 1200-node quadrature over the cycle, 3e-5;
+  zero field. V8: the ladder's first stage is today's model, its digest and rates
+  identical, at 800 nm, 1030 nm and in a static field. V15: Ar+ warns below 199 nm, Ne+
+  below 135 nm, once. OEP 11's estimate of section 4.4 (0.100, 0.129, 0.200 a.u.) is
+  reproduced from the channel table to its printed digits. Neutral argon at 800 nm: the
+  mean energy of a cycle's events is within 0.001 eV of `energy_per_event` from 2 to
+  4e10 V/m.
+- **Doubt:** the dependence on the alignment rests on the estimate (V10): the model's
+  ratio of the cycle-averaged rates of the two orientations of Ar+ at 390 nm and
+  4e14 W/cm² is 6.2 (8.9 at 800 nm and 0.1 a.u.), beside the one published ratio of
+  yields, four, that OEP 11 reports; no rate by sublevel is in hand. The frequency
+  dependence is carried over untested (V14). The ³P fine structure of the next ion is
+  left out (0.07 eV for its centroid in Ar2+). Only the mixed instantaneous rate is
+  exactly the mixture of the instantaneous components; the class's consistent averaging
+  makes the average of the instantaneous rate over a cycle equal the cycle-averaged rate
+  only to about 1 % (TC-828's construction), so the cycle-averaged drain is defined by
+  the ratio of the two averages, as OEP 11, section 4.6 says.
+- **Decision:** Q2 by term, with `ground-term` for comparison; Q3 averaged; Q4 $\eta =
+  1/2$; Q16 Zhang et al.'s factor with the computed coefficient, Tong and Lin's kept as
+  `tong-lin`, untested; Q5's rate factors 2.5 (Ar+) and 3 (Ne+). Settled on the estimate,
+  V10 having no data.
+- **Status:** decided (2026-12-19).
+
+## TC-1132 The hole of Ne+ and Ar+: its alignment, its motion and the limit of the average (2026-12-19)
+
+- **Where:** `optmat.gas.ions` (`hole_alignment`, `hole_motion`, `HoleMotion`,
+  `spin_orbit_splitting`, `HISTORY_LIMIT`, `DEFAULT_SHARE`),
+  `tests/gas/test_ion_rates_hole.py`, `docs/ions.md`; OEP 11, section 4.4, equations
+  (9) and (11), V19, V23, Q14, Q17.
+- **Claim:** `hole_alignment` is equation (9) with the splitting from the curated
+  ²P₁/₂ level (periods 23.3 fs for Ar+, 42.7 fs for Ne+). `HoleMotion.derivative` is
+  equation (11) reduced to five real numbers per original atom: in the block $m_j =
+  +\frac12$, basis $|0\uparrow\rangle$, $|1\downarrow\rangle$, $H_\text{so} =
+  -(2\Delta/3)\mathbf l\cdot\mathbf s$ has the elements 0, $-\sqrt2\Delta/3$ and
+  $\Delta/3$; the populations of $m_l = 0$, of $|m_l| = 1$ with $m_j = \pm\frac12$, the
+  real and imaginary parts of their coherence, and the population of $m_j = \pm\frac32$,
+  each summed over the two signs of $m_j$.
+- **Checked:** V19: equation (9) against $U\rho U^\dagger$ of the six states under
+  $\mathbf l\cdot\mathbf s$ built from the angular-momentum matrices, for $a$ = 1, 0.95,
+  0.5, 0, to 1e-12; 1/9 half a period after a hole made along the field, 5/9 averaged.
+  V23: without loss the five numbers give (9) to 1e-8; with time-dependent rates and
+  births they equal the 6×6 density matrix of (11) integrated directly (populations and
+  coherence) to 1e-8. With rectangular bursts 2 % of the period long and the rates of the
+  0.100 a.u. row of the estimate, the average over the ions made gives the doubly
+  ionised share 0.41, 2.24 and 5.90 % high at $f_2$ = 0.07, 0.34, 0.72 (one burst making,
+  one ionising half a period later; the constant averaged value 0.596 to 0.789 of the
+  exact share, the as-made 0.174 to 0.298), and 1.41, 2.93, 8.19, 23.5 and 37.7 % high at
+  $f_2$ = 0.04, 0.08, 0.20, 0.43, 0.59 (both bursts making and ionising, equal births):
+  OEP 11's figures within a tenth of each or their printed rounding, the error of one
+  sign and at most two thirds of $f_2$. At $f_2 = 0.1$ it is within 4 % in both cases.
+- **Doubt:** $g = 1$ for argon is an assumption no calculation in hand tests, and the
+  field's splitting of the sublevels while the pulse is on is left out (Q14). The burst
+  shape and equal births are this check's choices; OEP 11 does not state them.
+- **Decision:** Q14: $a = 0.95$, $a = 1/(1+F/F_0)$ documented, $g = 1$; Q17:
+  `history_limit` 0.1, `hole_motion` in optmat with the integration left to the
+  consumer.
+- **Status:** decided (2026-12-19).

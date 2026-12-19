@@ -2047,6 +2047,107 @@ that cite them and have no reference here, because none has been read.
   and will need a form for the many-electron ions. `polarizability_band` is the band
   of phase 5.
 
+### Phase 3 — Ne⁺ and Ar⁺ rates
+
+- **Scope:** Phase 3 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+  Travers, on `feature/oep-0011-ion-rates`. Argon and neon both delivered.
+- **Delivered:** `tools/ion_structure_coefficients.py` and the file it writes,
+  `src/optmat/data/gas/ion_structure.toml`; `src/optmat/gas/ions.py` (a section of its
+  own: `computed_structure_coefficient`, `p_hole_channels`, `alignment_probability`,
+  `spin_orbit_splitting`, `hole_alignment`, `hole_motion`, `HoleMotion`,
+  `DEFAULT_SHARE`, `HISTORY_LIMIT`, `ALIGNMENT_NAMES`; the second stage's coefficient in
+  the stage records); `src/optmat/gas/ionisation_rates.py` (`Channel.m`,
+  `energy_loss_rate(..., cycle_averaged=False)`, the `alignment` and `share` of
+  `ionisation_rate_model`, the builder's form `term-channels`, and a section of its own:
+  `AlignedIonisationRateModel`, `AlignmentComponents`, `AlignmentRange`,
+  `ionisation_ladder`); `src/optmat/data/gas/ionisation_rates.toml` (`ions."Ar+"`:
+  `default`, `tong-lin`, `ground-term`; `ions."Ne+"`: `default`);
+  `tests/gas/test_ion_rates_structure.py`, `tests/gas/test_ion_rates_mixture.py`,
+  `tests/gas/test_ion_rates_hole.py`; `tests/gas/test_ions_stages.py` and
+  `tests/gas/test_ions_hydrogenlike.py` (two tests that assumed no Ne⁺ rate and no
+  second-stage coefficient, updated); `tests/data/public_api.json`; `docs/ions.md` (the
+  stage table regenerated, three sections of its own), `docs/ionisation_rates.md`,
+  `docs/propagation.md`, `docs/wanted.md`.
+- **Deviations from the proposal:**
+  - The aligned ion is `AlignedIonisationRateModel`, a subclass of
+    `IonisationRateModel` with `alignment`, `share` and `orientations` (the two brackets'
+    channels); its `orientation_models` are the two component models of section 6, and
+    every rate is their mixture. Beyond section 6 it has `with_alignment` and
+    `from_orientations`; `optmat.gas.ions` has `computed_structure_coefficient`,
+    `p_hole_channels`, `alignment_probability` and `spin_orbit_splitting`.
+  - `ionisation_ladder` gives the first two stages and refuses more; it has no
+    `allow_untested` yet, since no stage up to the second has an untested default and
+    the argument would do nothing (phase 4 adds both).
+  - Each channel's energy is the lowest level of its term (³P₂, ¹D₂, ¹S₀), as section
+    4.4's estimate takes them; the ³P fine structure is left out (question 7).
+  - The rate model holds one $C_l$ for every channel, the class's convention for the
+    neutrals' two levels, where the estimate of section 4.4 held $C_{\kappa l}$ equal
+    (question 6).
+  - The computed coefficients are a data file written by a script and checked by a test,
+    not a source record.
+  - With `cycle_averaged=True`, `AlignmentComponents.channel_rates` splits each
+    orientation's cycle-averaged rate by each channel's share of a cycle's events; the
+    proposal does not define them.
+  - `circular_rate` refuses a model whose channels have $m \ne 0$ (Ne⁺, Ar⁺).
+  - The comparison model `ground-term` of Q2 keeps the channels by sublevel with every
+    term at the ground term's energy.
+  - The ion models are not in `tests/data/golden_models.json`, as He⁺'s rate is not.
+- **Decisions:** settled on the estimate, V10 having no data. Q2: by term, with
+  `ground-term` for comparison. Q3: `"averaged"` by default. Q4: $\eta = 1/2$,
+  $N_\mathrm{eff} = 5/2$. Q14: $a = 0.95$, $a = 1/(1+F/F_0)$ documented, $g = 1$. Q16:
+  Zhang et al.'s factor with the computed coefficient for Ar⁺, provisional; Tong and
+  Lin's $\alpha = 8$ kept as `tong-lin`, `untested`; Ne⁺ Tong and Lin's $\alpha = 8$,
+  provisional. Q17: `history_limit` 0.1, `hole_motion` in optmat. Q5 for the rates of
+  Ne⁺ and Ar⁺: 3 and 2.5. V6 passed for Zhang et al.'s factor (as the reproduction of a
+  fit) and failed for Tong and Lin's, as section 4.3 expected.
+- **Register entries:** TC-1130 to TC-1132.
+- **Verification:** V6 (Zhang et al.'s factor 1.39 at 0.58 $F_b$ and 0.82 to 0.95 to
+  3.07 $F_b$, inside 1.5; Tong and Lin's 0.65, 0.57, then 0.62 to 0.86 to 2 $F_b$,
+  outside; the formulas and a one-channel model agree to 1e-12); V7 (1e-12); V8 (the
+  ladder's first stage is today's model, its digest and its rates identical, at 800 and
+  1030 nm and statically; the neutrals' pinned rates untouched); V15 (199 and 135 nm, one
+  warning); V18's script (hydrogen's $2/\sqrt3$ to 3e-14; the data file recomputed by a
+  test); V19 (1e-12 against the six states); V21 (1e-12 at 270, 800 and 1030 nm, 0.3 to
+  2 $F_b$; the synthetic case 7/8, the other order 6/7); V22 (static against direct sums
+  to 1e-12; at 800 nm against sums of the public formulas with an independent
+  quadrature, 3e-5; zero field); V23 (1e-8 without and with loss; the two burst cases of
+  section 4.4 reproduced within a tenth of each figure or its printed rounding;
+  `history_limit` fixed at 0.1, where the average is within 4 %). The estimate of
+  section 4.4 is reproduced from the channel table to its printed digits. V10, V14 and
+  V18's static rates not run: their data do not exist.
+- **Sources checked:** the potentials, the static corrections and Zhang et al.'s Tables
+  X and XI through their curated records; the handbook coefficients
+  (`ammosov_1986/handbook_Ne+`, `handbook_Ar+`) and Tong, Zhao and Lin's printed
+  coefficients through theirs. No paper was read anew; the one published ratio of
+  sublevel yields of Ar⁺ is cited from section 4.4.
+- **Limitations:** the dependence on the alignment is uncalibrated (V10); the frequency
+  dependence of the ions is carried over from argon untested (V14); Ne⁺'s static
+  correction is untested (V18); the ³P fine structure of the next ion, the coupling of
+  the channels by the field and the field's splitting of the sublevels are left out.
+  `ionisation_ladder` stops at the second stage.
+- **Open questions:**
+  6. Should the channels of an ion hold $C_{\kappa l}$ equal, as the estimate did, rather
+     than $C_l$? With equal $C_{\kappa l}$ the ¹D and ¹S channels of Ar⁺ are 8 % and
+     17 % faster. No recommended value of a gas moves either way.
+  7. Should a term's channel take the centroid of its fine structure (0.07 eV above ³P₂
+     in Ar²⁺) rather than its lowest level?
+  8. `zhang_2014/tableXI_Ar+` and `tong_2005/alpha_Ne+` are `use = "check"` and now a
+     default's inputs, as `ie_He_II` (question 5's kind); should their records say so?
+  9. The class's consistent averaging makes the average of the instantaneous rate over a
+     cycle equal the cycle-averaged rate only to about 1 %; the cycle-averaged drain is
+     therefore the cycle-averaged rate times the ratio of the two averages, as section
+     4.6 defines it, not the average of the instantaneous drain. Is that the definition
+     a consumer wants?
+  10. V23's bursts are rectangular, with equal births in the two bursts of the second
+      case; the proposal does not say. The figures of section 4.4 are reproduced with
+      these choices.
+- **Handoff:** phase 4 extends `ionisation_ladder` beyond the second stage, adds
+  `allow_untested`, and builds the higher stages, whose ions are taken with statistical
+  sublevels; `p_hole_channels` gives the p⁵ shares only. Phase 5 edits other sections of
+  `optmat.gas.ions` and `docs/ions.md`; this phase's are under their own banners and
+  headings. The Ar⁺ and Ne⁺ rates are `AlignedIonisationRateModel`; `Channel.m` is
+  dropped from identity records when zero, so no neutral's digest moved.
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
