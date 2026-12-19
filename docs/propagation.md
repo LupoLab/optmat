@@ -202,7 +202,7 @@ assert np.isclose(rate.energy_loss_rate(field), w * energy, rtol=1e-12)
 A gas ionised more than once is a ladder of ions. For helium, neon and argon
 `charge_states` names the populations, and each stage gives the energy an event takes
 from the field at the ion's lowest levels, with the levels of the next ion
-({doc}`ions`). No rate is given for a stage beyond the first.
+({doc}`ions`). A rate is given for the first stage and for He⁺.
 
 ```python
 from optmat.gas.ions import charge_states, ionisation_stage
@@ -211,6 +211,18 @@ populations = charge_states("Ar")  # ('Ar', 'Ar+', ..., 'Ar+6'): materials
 energies = [ionisation_stage("Ar", q).ionization_energy for q in range(1, 7)]  # J
 assert populations[2] == ionisation_stage("Ar", 2).final == "Ar+2"
 assert energies == sorted(energies)
+```
+
+The same function gives the rate of an ion's next electron where optmat has one, He⁺'s
+so far, with its `charge`; the ion's polarizability is a registry model, per ion, to be
+multiplied by the ions' number density ({doc}`ions`):
+
+```python
+from optmat.gas.models.registry import default_model
+
+helium_ion = ionisation_rate_model("He+", 800e-9)
+assert helium_ion.charge == 2
+alpha_ion = default_model("He+").polarizability(800e-9)  # C m^2/V, per ion
 ```
 
 ## Fused silica

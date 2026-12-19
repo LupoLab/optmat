@@ -122,7 +122,8 @@ it is curated, with its register entry
     cite (their reference 13);
   - **one-electron calculations:** static rates of Ne⁺ and Ar⁺ in their curated
     potentials (an independent test of Ar⁺'s static correction), time-dependent rates of
-    Ar⁺ at 270 to 1030 nm and of hydrogen at 1.1 to 4.1 µm;
+    Ar⁺ at 270 to 1030 nm and of hydrogen at 1.1 to 4.1 µm, which are He⁺ at 280 nm to
+    1 µm by scaling, where its rate has no test (OEP 11, V3; TC-1103);
   - **the measured photoionisation of Ne⁺** of Covington et al. (Kjeldsen's review,
     J. Phys. B 39, R325 (2006), its reference 27), and of Ne³⁺ and Ne⁴⁺; **the
     photoionisation experiment on Ar⁺** that Brown and van der Hart cite (Phys. Rev. A
@@ -136,7 +137,10 @@ it is curated, with its register entry
   - M. P. F. Bristow and I. I. Glass, Phys. Fluids 15, 2066 (1972), the measured
     polarizability of Ar⁺ that Wang et al. (2021) reproduce, for its method and its
     uncertainty; the supplement of Tarazkar et al., Phys. Rev. A 94, 012514 (2016);
-  - a textbook or original source for the hydrogen formulas of OEP 11's §4.2.
+  - a textbook or original source for hydrogen's oscillator strengths, $f_n$ of its
+    lines and the continuum's density $df/dE$ (OEP 11, §4.2, eq. (4)): optmat derives
+    them and checks them by quadrature and by the sum rules (TC-1104), but cites no
+    source for them.
 - **Raman:**
   - **for Q-branch line mixing:** relaxation-matrix (exponential-gap or
     energy-corrected sudden) parameters of N2, O2 and CO2 fitted to Q-branch spectra up
