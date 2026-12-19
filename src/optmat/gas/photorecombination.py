@@ -1687,10 +1687,12 @@ class ThresholdGate:
     r"""The gate on the threshold phase of one partial wave (OEP 12, V7).
 
     The short-range phase shift at threshold, :math:`\delta_{l'}(0)`, against
-    :math:`\pi` times the measured quantum defect :math:`\mu` of the Rydberg series it
-    continues, modulo :math:`\pi`: the defect is the (2J+1)-weighted mean over the
-    levels of one configuration, each referred to its own ion core's threshold, and
-    the scatter is :math:`\pi` times their weighted standard deviation.
+    :math:`\pi` times the quantum defect :math:`\mu` of NIST's levels of the Rydberg
+    series it continues, modulo :math:`\pi` (measured levels for neon and argon; for
+    helium NIST gives semi-empirical values, in square brackets). The defect is the
+    (2J+1)-weighted mean over the levels of one configuration, each referred to its
+    own ion core's threshold, and the scatter is :math:`\pi` times their weighted
+    standard deviation.
 
     Attributes
     ----------
@@ -1966,6 +1968,43 @@ def _calculated(species: Gas, potential: str | None) -> CalculatedTable:
     return _calculated_table(species, potential)
 
 
+def _gate_clause(species: Gas, potential: str) -> tuple[str, bool]:
+    """Return what the gate of V7 says of one calculated table, and whether it passed.
+
+    Parameters
+    ----------
+    species : Gas
+        A rare gas with calculated tables.
+    potential : str
+        One of its potentials.
+
+    Returns
+    -------
+    tuple
+        The clause, and True if the phase of every partial wave passed the gate. A
+        record that cannot be read gives a clause that says so, and False.
+    """
+    try:
+        table = _calculated_table(species, potential)
+    except DataError as error:
+        return f"the table in the potential {potential} cannot be read ({error})", False
+    failed = [result for result in table.gate if not result.passed]
+    head = f"the phase calculated in the potential {potential}"
+    if not failed:
+        return f"{head} passes the gate on the threshold phase", True
+    details = [
+        f"by {result.distance:.3f} rad against {result.tolerance:.3g} rad"
+        for result in failed
+    ]
+    if len(table.gate) == 1:
+        return f"{head} fails the gate on the threshold phase, {details[0]}", False
+    waves = " and ".join(
+        f"the {'spdfghik'[result.wave]} wave, {detail}"
+        for result, detail in zip(failed, details, strict=True)
+    )
+    return f"{head} fails the gate on the threshold phase for {waves}", False
+
+
 def _no_recommended(species: Gas) -> str:
     """Return why a rare gas has no recommended table, naming the comparison.
 
@@ -1977,26 +2016,28 @@ def _no_recommended(species: Gas) -> str:
     Returns
     -------
     str
-        The reason, with the call of each calculated table there is.
+        The reason, with the gate's verdict on each calculated table there is and the
+        call that returns it.
     """
     available = _potentials(species)
+    if not available:
+        return _NO_TABLE[species]
+    clauses = [_gate_clause(species, potential) for potential in available]
+    verdicts = "; ".join(text for text, _ in clauses) + " (OEP 12, V7)"
     calls = " or ".join(
         f'amplitudes("{species.value}", source="calculated", potential="{p}")'
         for p in available
     )
-    if species is Gas.He:
-        (potential,) = available
-        (result,) = _calculated_table(species, potential).gate
+    tables = "table is" if len(available) == 1 else "tables are"
+    comparison = f"the one-electron {tables} available for comparison as {calls}"
+    if species is not Gas.He:
         return (
-            f"the phase calculated in the potential {potential} fails the gate on the "
-            f"threshold phase, by {result.distance:.3f} rad against "
-            f"{result.tolerance:.2f} rad (OEP 12, V7); the one-electron table is "
-            f"available for comparison as {calls}"
+            "no measured asymmetry parameter of its valence shell is curated; "
+            f"{verdicts}; {comparison}"
         )
-    if available:
-        tables = "table is" if len(available) == 1 else "tables are"
+    if any(passed for _, passed in clauses):
         return (
-            "no measured asymmetry parameter of its valence shell is curated; the "
-            f"one-electron {tables} available for comparison as {calls}"
+            "helium's measured modulus is not yet combined with a calculated phase "
+            f"(OEP 12, phase 3); {verdicts}; {comparison}"
         )
-    return _NO_TABLE[species]
+    return f"{verdicts}; {comparison}"

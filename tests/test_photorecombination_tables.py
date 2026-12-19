@@ -9,13 +9,19 @@ The tables of ``data/gas/models/photorecombination/`` are written by
 Tong and Lin's potentials (He, Ne, Ar) and Muller's (Ar), status ``comparison``. These
 tests check what each table records against the curated data it rests on (V6, V7), the
 printed numbers of argon in Muller's potential (V14) and of Tong and Lin's (V8), the
-shipped grid against the solver at its midpoints (V15), the refusals (V16), and, on a
-table built here from helium's measured cross-section and the comparison phase and
-returned by no call, V9, V12 and V19. The full reproduction of a table and of every
-midpoint are in the fits lane.
+shipped grid against the solver at its midpoints (V15), and the sign and branch of each
+threshold phase against the potential's own bound states (Seaton's relation). The full
+reproduction of a table, every midpoint and Seaton's relation are in the fits lane. The
+refusals (V16), which need only the package, are in
+``tests/test_photorecombination_refusals.py``.
+
+Three groups here are regression checks of stored numbers against the code that wrote
+them, not independent verification: the stored gate recomputed with ``build.gate``, the
+stored length-velocity agreement and convergence (V6), and the numbers the manual
+prints. The independent checks are the solver's hydrogen tests
+(``tests/test_photorecombination_solver.py``), V14, V8, V15 and Seaton's relation.
 """
 
-import dataclasses
 import importlib.util
 import json
 import math
@@ -30,14 +36,9 @@ from optmat._catalogue import dataset
 from optmat.constants import (
     AU_ANGULAR_FREQUENCY,
     AU_ENERGY,
-    BOHR_RADIUS,
     E_CHARGE,
-    HBAR,
-    M_E,
 )
-from optmat.exceptions import ArgumentError, DataError, UnavailableModelError
 from optmat.gas import photorecombination as pr
-from optmat.gas.gases import Gas
 
 _TOOLS = Path(__file__).resolve().parents[1] / "tools" / "photorecombination"
 EV = E_CHARGE / AU_ENERGY  # hartree per eV
@@ -74,93 +75,6 @@ def _table(gas: str, potential: str) -> pr.CalculatedTable:
 def _record(gas: str, potential: str) -> dict:
     path = build.OUTPUT / f"{gas}_{potential}.json"
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-# -- V16: what amplitudes serves and refuses --------------------------------------
-
-
-@pytest.mark.parametrize(("gas", "potential"), TABLES)
-def test_v16_each_named_potential_returns_its_own_table(gas, potential):
-    table = _table(gas, potential)
-    record = _record(gas, potential)
-    assert table.potential == potential
-    assert table.identity.status == "comparison"
-    assert table.identity.name == (
-        f"photorecombination/{gas}/{record['subshell']}/{potential}"
-    )
-    assert set(table.identity.sources) == {potential, "nist_asd_2026"}
-    # The measured threshold (NIST's first ionisation energy), not the eigenvalue.
-    measured = dataset(f"nist_asd_2026/ie_{gas}_I").scaled_values()[0]
-    assert table.threshold == pytest.approx(measured * E_CHARGE, rel=1e-15, abs=0)
-    assert table.eigenvalue == pytest.approx(
-        record["eigenvalue"] * AU_ENERGY, rel=1e-15, abs=0
-    )
-    assert table.electrons == {"He": 2, "Ne": 6, "Ar": 6}[gas]
-    assert table.gaps == ()
-    # The identity records the gate of every partial wave and the solver.
-    assert tuple(g.wave for g in table.gate) == table.partial_waves
-    assert "tools/photorecombination/solver.py version 1" in table.solver
-    assert pr.amplitudes(gas, source="calculated", potential=potential) is table
-
-
-def test_v16_helium_has_no_recommended_table_and_names_the_comparison():
-    with pytest.raises(UnavailableModelError) as refused:
-        pr.amplitudes("He")
-    reason = str(refused.value)
-    # Section 6: the failed gate, by 0.138 rad against 0.05 rad, and the call.
-    assert "fails the gate on the threshold phase, by 0.138 rad against 0.05 rad" in (
-        reason
-    )
-    assert 'amplitudes("He", source="calculated", potential="tong_2005")' in reason
-    # One potential: it may be omitted.
-    omitted = pr.amplitudes("He", source="calculated")
-    assert isinstance(omitted, pr.CalculatedTable)
-    assert omitted.potential == "tong_2005"
-
-
-@pytest.mark.parametrize("gas", ["Ne", "Ar"])
-def test_v16_neon_and_argon_name_their_comparison_tables(gas):
-    with pytest.raises(UnavailableModelError, match="no measured asymmetry") as refused:
-        pr.amplitudes(gas)
-    for potential in pr._potentials(Gas(gas)):
-        call = f'amplitudes("{gas}", source="calculated", potential="{potential}")'
-        assert call in str(refused.value)
-
-
-def test_v16_argon_without_a_potential_lists_the_two():
-    with pytest.raises(ArgumentError, match=r"\['tong_2005', 'muller_1999'\]"):
-        pr.amplitudes("Ar", source="calculated")
-
-
-@pytest.mark.parametrize(
-    ("gas", "potential", "match"),
-    [
-        ("Ar", "higuet_2011", "potential='muller_1999'"),
-        ("Ar", "nobody_2000", r"its potentials are \['tong_2005', 'muller_1999'\]$"),
-        ("He", "muller_1999", r"its potentials are \['tong_2005'\]$"),
-        ("Kr", "tong_2005", "built for He, Ne and Ar"),
-        ("Xe", None, "built for He, Ne and Ar"),
-    ],
-)
-def test_v16_a_potential_the_gas_does_not_have_is_refused(gas, potential, match):
-    with pytest.raises(UnavailableModelError, match=match):
-        pr.amplitudes(gas, source="calculated", potential=potential)
-
-
-def test_a_missing_or_foreign_record_is_a_data_error(tmp_path, monkeypatch):
-    monkeypatch.setattr(pr, "_CALCULATED_DIRECTORY", tmp_path)
-    pr._calculated_table.cache_clear()
-    try:
-        with pytest.raises(DataError, match="missing"):
-            pr._calculated_table(Gas.He, "tong_2005")
-        record = _record("Ar", "tong_2005")
-        (tmp_path / "He_tong_2005.json").write_text(
-            json.dumps(record), encoding="utf-8"
-        )
-        with pytest.raises(DataError, match="another table"):
-            pr._calculated_table(Gas.He, "tong_2005")
-    finally:
-        pr._calculated_table.cache_clear()
 
 
 # -- V7: the gate on the threshold phase -------------------------------------------
@@ -366,6 +280,61 @@ def test_v15_the_phase_shifts_and_phase_are_continuous(gas, potential):
     assert np.max(np.abs(np.diff(phase))) < 0.5
 
 
+# -- Seaton's relation: the threshold phase against the potential's own bound states --
+
+# (gas, potential, wave, two principal quantum numbers of its Rydberg series)
+SEATON = [
+    ("He", "tong_2005", 1, (5, 7)),
+    ("Ne", "tong_2005", 0, (5, 7)),
+    ("Ne", "tong_2005", 2, (5, 7)),
+    ("Ar", "tong_2005", 0, (5, 7)),
+    ("Ar", "tong_2005", 2, (5, 7)),
+    ("Ar", "muller_1999", 0, (5, 7)),
+    ("Ar", "muller_1999", 2, (5, 7)),
+]
+
+
+def _fraction(x: float) -> float:
+    """Return x modulo 1 in [-1/2, 1/2): a defect or delta/pi known modulo one."""
+    return (x + 0.5) % 1.0 - 0.5
+
+
+@pytest.mark.fits
+@pytest.mark.parametrize(("gas", "potential", "wave", "levels"), SEATON)
+def test_seaton_the_threshold_phase_continues_the_potentials_own_series(
+    gas, potential, wave, levels
+):
+    # Seaton's theorem: in a potential that is Coulombic beyond a short-range core,
+    # the quantum defect mu(E) of the bound states, E = -1/(2 (n - mu)^2), continues
+    # analytically into the threshold phase shift, delta(0) = pi mu(0), modulo pi.
+    # This checks the sign and branch of every stored threshold phase against bound
+    # eigenvalues found by node counting, which share no matching code with the
+    # continuum. mu(E) is extrapolated linearly in E from two states of the
+    # potential's own series to E = 0.
+    #
+    # The tolerance is the residual energy dependence the linear extrapolation leaves:
+    # the next term of mu(E), relative to the linear correction it follows, is of
+    # order E_5 over the core's energy scale (0.02-0.06 hartree against a hartree),
+    # so a quarter of the linear correction at the higher state bounds it; 2e-4
+    # covers the solver's own accuracy on this grid (the defects agree with a grid
+    # of half the step to 1e-4). A phase of the wrong sign, or off by pi/2, misses by
+    # 0.1 to 0.5.
+    pot = build.potential(gas, potential)
+    grid = solver.Grid(4e-3, 400.0, 390.0)
+    defects, energies = [], []
+    for n in levels:
+        energy = solver.bound_state(pot, n, wave, grid).energy
+        energies.append(energy)
+        defects.append(n - 1 / math.sqrt(-2 * energy))
+    (e1, e2), (m1, m2) = energies, (_fraction(defects[0]), _fraction(defects[1]))
+    extrapolated = m2 - e2 * (m1 - m2) / (e1 - e2)
+    threshold = _fraction(_table(gas, potential).phase_shifts[wave][0] / math.pi)
+    correction = abs(extrapolated - m2)
+    assert abs(_fraction(extrapolated - threshold)) <= 0.25 * correction + 2e-4
+    # The series approaches the threshold phase from the side the extrapolation says.
+    assert abs(_fraction(m2 - threshold)) <= abs(_fraction(m1 - threshold)) + 2e-4
+
+
 # -- the reproduction of a stored table (fits lane) --------------------------------
 
 
@@ -394,144 +363,12 @@ def test_the_stored_tables_are_reproduced(gas, potential):
     _same(fresh, _record(gas, potential))
 
 
-# -- table E, built here: V9, V12, V19 ---------------------------------------------
-
-_LAST_SMOOTH_EV = 59.0
-_FIRST_RESONANCE_EV = 60.15
-_GAP_REASON = "no sample between the last smooth point and the first resonance"
-
-
-@dataclasses.dataclass(frozen=True, eq=False)
-class _TableE(pr.PartialWaveTable):
-    """Helium's measured modulus with the comparison phase: a test object only.
-
-    The modulus is sqrt(sigma(1 + beta)/(16 pi^3 g alpha omega k)) with beta = 2, the
-    cross-section interpolated linearly in the logarithms of cross-section and photon
-    energy (section 5); the phase that of table A at the same electron energy. Stored
-    as an s-wave radial dipole R_1 = [3 sigma / (8 pi^2 alpha omega)]^(1/2) (section
-    4.4 with N = 2) and table A's delta_1.
-    """
-
-    log_energy: np.ndarray = dataclasses.field(default_factory=lambda: np.zeros(2))
-    log_sigma: np.ndarray = dataclasses.field(default_factory=lambda: np.zeros(2))
-    phase_table: pr.CalculatedTable | None = None
-    end_au: float = 0.0
-
-    def _sigma_au(self, energy: np.ndarray) -> np.ndarray:
-        omega = energy + self.threshold_au
-        return np.exp(np.interp(np.log(omega), self.log_energy, self.log_sigma))
-
-    def _pieces_au(self, energy):
-        assert self.phase_table is not None
-        omega = energy + self.threshold_au
-        radial = np.sqrt(
-            3 * self._sigma_au(energy) / (8 * math.pi**2 * pr.ALPHA * omega)
-        )
-        (shift,) = [self.phase_table._pieces_au(energy)[1][1]]
-        return {1: (radial, shift)}
-
-    def _energy_range_au(self):
-        return float(self.energies[0]), self.end_au
-
-    def _amplitude_gaps_au(self):
-        last = float(self.energies[-1])
-        return ((last, self.end_au, _GAP_REASON),) if self.end_au > last else ()
-
-
-def _table_e(points: list[tuple[float, float]]) -> _TableE:
-    """Table E from (photon eV, sigma Mb) samples: those below the first resonance."""
-    phase = _table("He", "tong_2005")
-    threshold = phase.threshold_au
-    kept = [(e, s) for e, s in points if threshold / EV < e < _FIRST_RESONANCE_EV]
-    photon = np.array([e for e, _ in kept]) * EV
-    sigma = np.array([s for _, s in kept]) * 1e-22 / BOHR_RADIUS**2  # Mb to bohr^2
-    energies = photon - threshold
-    radial = np.sqrt(3 * sigma / (8 * math.pi**2 * pr.ALPHA * photon))
-    return _TableE(
-        material="He",
-        subshell="1s",
-        electrons=2,
-        charge=1,
-        threshold_au=threshold,
-        energies=energies,
-        radial_dipoles={1: radial},
-        phase_shifts={1: phase._pieces_au(energies)[1][1]},
-        potential="table E (test)",
-        log_energy=np.log(photon),
-        log_sigma=np.log(sigma),
-        phase_table=phase,
-        end_au=_FIRST_RESONANCE_EV * EV - threshold,
-    )
-
-
 def _samson() -> list[tuple[float, float]]:
     d = dataset("samson_1994/measured")
     return [
         (float(e), float(s))
         for e, s in zip(d.abscissae, d.scaled_values(), strict=True)
     ]
-
-
-def test_v9_table_e_modulus_and_phase():
-    table = _table_e(_samson())
-    photon_ev = np.array([25.0, 30.5, 40.0, 58.9])
-    omega = photon_ev * EV * AU_ANGULAR_FREQUENCY
-    sigma = table.cross_section(omega)
-    beta = table.asymmetry_parameter(omega)
-    assert np.all(beta == 2.0)
-    # The modulus returns sigma(1 + beta) of the inputs (rounding: 1e-12).
-    d = table.amplitude(omega)
-    k = table.wavevector(omega)
-    left = 16 * math.pi**3 * table.occupancy * pr.ALPHA * M_E * omega * k
-    left *= np.abs(d) ** 2 / HBAR
-    assert left == pytest.approx(sigma * (1 + beta), rel=1e-12, abs=0)
-    au = table._sigma_au(photon_ev * EV - table.threshold_au)
-    assert table.cross_section_au(photon_ev * EV) == pytest.approx(au, rel=1e-12, abs=0)
-    # The phase is table A's at the same electron energy, to rounding.
-    comparison = _table("He", "tong_2005")
-    assert table.phase(omega) == pytest.approx(comparison.phase(omega), abs=1e-12)
-
-
-def test_v19_helium_modulus_at_58_9_ev_and_the_window_point():
-    points = _samson()
-    with_window = _table_e(points)
-    without = _table_e([(e, s) for e, s in points if e != 60.19])
-    omega = 58.9 * EV * AU_ANGULAR_FREQUENCY
-    # The log-log interpolation of the samples at 58 and 59 eV.
-    s58, s59 = (s for e, s in points if e in (58.0, 59.0))
-    expected = math.exp(
-        math.log(s58)
-        + (math.log(58.9) - math.log(58.0))
-        / (math.log(59.0) - math.log(58.0))
-        * (math.log(s59) - math.log(s58))
-    )
-    sigma = float(with_window.cross_section(omega)) / 1e-22  # Mb
-    assert sigma == pytest.approx(expected, rel=1e-12, abs=0)
-    # The same whether or not the window point is in the dataset: exactly.
-    assert with_window.amplitude(omega) == without.amplitude(omega)
-    # Between 59 and 60.15 eV: refused with the reason of section 5.
-    with pytest.raises(UnavailableModelError, match=_GAP_REASON):
-        with_window.amplitude(59.5 * EV * AU_ANGULAR_FREQUENCY)
-
-
-def test_v12_the_modulus_uncertainty_against_a_monte_carlo():
-    # |D| goes as sqrt(sigma (1 + beta)); with beta = 2 exact for an s shell its
-    # relative uncertainty is half sigma's (1.5 % at 50 eV, samson_1994's statement).
-    # A Monte Carlo of sigma with that relative sigma: the sampling error of the
-    # standard deviation of 20000 samples is 1/sqrt(2 x 20000) = 0.5 % of it, so 3 %
-    # (six of those) of the stated value.
-    d = dataset("samson_1994/measured")
-    relative = float(d.standard_uncertainty()[list(d.abscissae).index("50")]) / float(
-        d.scaled_values()[list(d.abscissae).index("50")]
-    )
-    assert relative == pytest.approx(0.015, abs=1e-12)
-    table = _table_e(_samson())
-    omega = 50.0 * EV * AU_ANGULAR_FREQUENCY
-    modulus = float(np.abs(table.amplitude(omega)))
-    rng = np.random.default_rng(12)
-    samples = modulus * np.sqrt(1 + relative * rng.standard_normal(20000))
-    stated = relative / 2
-    assert np.std(samples) / modulus == pytest.approx(stated, rel=0.03, abs=0)
 
 
 # -- the numbers the manual prints ---------------------------------------------------
