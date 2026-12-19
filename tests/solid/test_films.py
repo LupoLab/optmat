@@ -306,9 +306,11 @@ def test_a_layer_beyond_the_overflow_of_the_matrix_product_is_finite():
     r01 = (1 - index) / (1 + index)
     t01, t10 = 2 / (1 + index), 2 * index / (1 + index)
     # Rounding: the back face is e^{-2514} away, so the film is one interface.
-    assert complex(result.reflection) == pytest.approx(r01, rel=1e-15)
+    assert complex(result.reflection) == pytest.approx(r01, rel=1e-15, abs=0.0)
     expected_ln = 2 * math.log(abs(t01 * t10)) - 2 * k0 * depth * normal.imag
-    assert float(result.ln_transmittance) == pytest.approx(expected_ln, rel=1e-14)
+    assert float(result.ln_transmittance) == pytest.approx(
+        expected_ln, rel=1e-14, abs=0.0
+    )
     assert float(result.transmittance) == 0
 
 
@@ -328,7 +330,7 @@ def test_a_transparent_film_at_its_critical_angle(polarization, printed):
     xi0 = math.cos(theta)
     expected = 1 / (1 + (2 * math.pi / WAVELENGTH * depth * xi0 * c / 2) ** 2)
     # Rounding; the OEP prints seven decimals.
-    assert float(result.transmittance) == pytest.approx(expected, rel=1e-15)
+    assert float(result.transmittance) == pytest.approx(expected, rel=1e-15, abs=0.0)
     assert round(float(result.transmittance), 7) == printed
     assert float(result.reflectance + result.transmittance) == pytest.approx(
         1, abs=1e-15
@@ -337,7 +339,7 @@ def test_a_transparent_film_at_its_critical_angle(polarization, printed):
     other = stack_of([1.0, index, 1.0], [0.0, depth, 0.3e-6]).amplitudes(
         WAVELENGTH, theta, polarization=polarization
     )
-    assert float(other.transmittance) == pytest.approx(expected, rel=1e-15)
+    assert float(other.transmittance) == pytest.approx(expected, rel=1e-15, abs=0.0)
     # The sensitivities are finite there.
     for component in result.sensitivities.inputs.values():
         assert np.isfinite(component.ln_transmittance)
@@ -376,8 +378,10 @@ def test_a_critical_layer_inside_five_absorbing_layers_matches_fifty_digits(
     )
     # Rounding, as above.
     assert complex(result.reflection) == pytest.approx(r, abs=1e-14)
-    assert complex(result.transmission) == pytest.approx(t, rel=1e-13)
-    assert float(result.transmittance) == pytest.approx(transmittance, rel=1e-13)
+    assert complex(result.transmission) == pytest.approx(t, rel=1e-13, abs=0.0)
+    assert float(result.transmittance) == pytest.approx(
+        transmittance, rel=1e-13, abs=0.0
+    )
 
 
 # --------------------------------------------------------------------------------------
@@ -411,7 +415,7 @@ def test_the_thin_absorber_limit(polarization, degrees):
         assert phase_error < bound
         errors.append(max(ln_error, phase_error))
     # And the error is second order: a tenth of (n - 1) leaves a hundredth (to 20 %).
-    assert errors[1] / errors[0] == pytest.approx(0.01, rel=0.2)
+    assert errors[1] / errors[0] == pytest.approx(0.01, rel=0.2, abs=0.0)
 
 
 # --------------------------------------------------------------------------------------
@@ -520,7 +524,7 @@ def test_the_combined_uncertainty_needs_every_input():
     squares = sum(c.ln_transmittance**2 for c in unc.components.values())
     # Rounding.
     assert float(unc.ln_transmittance) == pytest.approx(
-        math.sqrt(float(squares)), rel=1e-14
+        math.sqrt(float(squares)), rel=1e-14, abs=0.0
     )
     assert np.isfinite(unc.reflectance)
     assert np.isfinite(unc.phase)
@@ -620,7 +624,7 @@ def test_linear_uncertainty_against_the_ends_of_each_range(energy):
     # with it at the period lambda / 2n of the fringes (13 to 90 nm here). Over
     # +- 0.5 nm the linear term holds (second order in the step).
     small = _aluminium_foil_changes(energy, u | {"metal": 0.5e-9})["metal"]
-    assert small[1] == pytest.approx(small[0], rel=0.05)
+    assert small[1] == pytest.approx(small[0], rel=0.05, abs=0.0)
 
 
 def test_linear_uncertainty_misjudges_a_thickness_a_fringe_wide():
@@ -642,7 +646,7 @@ def test_grazing_and_normal_angles_agree():
     normal = gold.amplitudes(4e-9, math.pi / 2 - 0.3, warn=False)
     # Rounding: the two routes form cos theta0 differently.
     assert float(grazing.reflectance) == pytest.approx(
-        float(normal.reflectance), rel=1e-12
+        float(normal.reflectance), rel=1e-12, abs=0.0
     )
     # At grazing incidence a mirror reflects almost everything.
     tiny = gold.unpolarized(4e-9, grazing_angle=1e-6, warn=False)
@@ -856,10 +860,10 @@ def test_the_oxide_helpers_convert_a_nominal_thickness():
     after = films.metal_after_oxidation(
         200e-9, [5e-9, 5e-9], oxide_density=2.0e28, metal_density=6.0e28
     )
-    assert after == pytest.approx(200e-9 - 10e-9 * 2 * 2.0 / 6.0, rel=1e-15)
+    assert after == pytest.approx(200e-9 - 10e-9 * 2 * 2.0 / 6.0, rel=1e-15, abs=0.0)
     assert films.metal_before_oxidation(
         after, [5e-9, 5e-9], oxide_density=2.0e28, metal_density=6.0e28
-    ) == pytest.approx(200e-9, rel=1e-15)
+    ) == pytest.approx(200e-9, rel=1e-15, abs=0.0)
     with pytest.raises(ArgumentError, match="no curated surface layer"):
         films.metal_after_oxidation(
             1e-7, [1e-9], material="Au", oxide_density=2.0e28, metal_density=6.0e28
