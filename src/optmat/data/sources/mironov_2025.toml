@@ -12,28 +12,33 @@ formulas (Appendix A)."""
 notes = """The library copy is the arXiv preprint 2501.11672v2 (21 PDF pages); no journal \
 version is in the library. Authors as on the first page.
 
-EXTRACTED. Table III (Appendix A, p. 17): C_n*l of Ar (charge 0, 3p^6: exact and ADK) \
-and Ar+ (charge 1, 3p^5: exact, Hartree and ADK). Ar2+ ... Ar17+ are not curated \
-materials (Table III gives them: exact 0.842, 0.876, 0.772, 0.689 for 3p^4 ... 3p^1, \
-0.954, 0.88 for 3s^2, 3s, 0.652 ... 0.623 for 2p^6 ... 2p, 1.043, 1.018 for 2s^2, 2s, \
-1.003, 1.003 for 1s^2, 1s). The neutral atom's Hartree entry '1.0*' is 'set manually, \
+EXTRACTED. Table III (Appendix A, p. 17): C_n*l of Ar (charge 0, 3p^6: exact and ADK), \
+Ar+ (charge 1, 3p^5) to Ar+5 (charge 5, 3p^1) and Ar+6 (charge 6, 3s^2: the 3s \
+orbital, row l = 0), each exact, Hartree and ADK; charges 2 to 6 since the materials \
+were added (OEP 11, TC-1101; image checked). Ar7+ ... Ar17+ are not curated materials \
+(Table III gives them: exact 0.88 for 3s, 0.652 ... 0.623 for 2p^6 ... 2p, 1.043, \
+1.018 for 2s^2, 2s, 1.003, 1.003 for 1s^2, 1s). The neutral atom's Hartree entry '1.0*' is 'set manually, \
 as Eq. (11) is not applicable to neutral atoms [Eq. (11) can take zero or even a \
 complex value in this case]' (p. 17): not a coefficient, not taken. The relative \
 errors Delta_rel = |C^exact - C|/C^exact are in the dataset notes.
 
-THE NORMALISATION. Eq. (8), p. 4, as printed: psi_n*lm(r) ~ 2 C_n*l sqrt(kappa) (kappa \
-r)^(n* - 1) e^(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p) (page image checked: sqrt(kappa)). \
-Eq. (6), the PPT rate: w = 4 C_n*l^2 B_l|m| I_p (2/F(t))^(2n* - |m| - 1) exp(-2/(3F(t))), \
-B_l|m| = (2l + 1) Gamma(l + |m| + 1)/(2^|m| Gamma(|m| + 1) Gamma(l - |m| + 1)), n* = \
-Z*/sqrt(2 I_p), Z* = Z + 1, F = E/E_ch, E_ch = (2 I_p)^(3/2) (Eq. (7)). Eq. (11), \
-Hartree: C_n*l^2 = 2^(2n* - 2)/(n* Gamma(n* + l + 1) Gamma(n* - l)). DOUBT: for a \
-hydrogen-like ion (R_1s = 2 Z^(3/2) e^(-Z r)) Eq. (8) as printed gives C = Z, whereas \
-Eq. (6) gives the exact hydrogen-like static rate with C = 1 and Table III prints C = \
-1.003 and 1.0 for Ar17+ (1s, Z* = 18): the table's coefficients follow the rate, as \
-if Eq. (8) read kappa^(3/2) instead of sqrt(kappa). With kappa^(3/2), 2 C_n*l of this \
-paper is ADK's C_n*l* of Eq. (3) of ammosov_1986 (Eq. (11) here is ADK's Eq. (19) \
-divided by 4). For Ar (kappa = 1.076 with tong_2005's I_p = 0.579 au) the two \
-readings differ by 8 %, for Ar+ (kappa = 1.426, I_p = 1.016 au) by 43 %; it should be settled before converting to another normalisation. \
+THE NORMALISATION (settled, TC-1099). Eq. (8), p. 4, prints psi_n*lm(r) ~ 2 C_n*l \
+sqrt(kappa) (kappa r)^(n* - 1) e^(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p) (page image \
+checked: sqrt(kappa)). Eq. (6), the PPT rate: w = 4 C_n*l^2 B_l|m| I_p (2/F(t))^(2n* - \
+|m| - 1) exp(-2/(3F(t))), B_l|m| = (2l + 1) Gamma(l + |m| + 1)/(2^|m| Gamma(|m| + 1) \
+Gamma(l - |m| + 1)), n* = Z*/sqrt(2 I_p), Z* = Z + 1, F = E/E_ch, E_ch = (2 I_p)^(3/2) \
+(Eq. (7)). Eq. (11), Hartree: C_n*l^2 = 2^(2n* - 2)/(n* Gamma(n* + l + 1) Gamma(n* - \
+l)), ADK's Eq. (19) divided by 4. The coefficients of Table III, Eq. (6) and Eq. (11) \
+all follow kappa^(3/2) in place of the printed sqrt(kappa): with it 2 C_n*l of this \
+paper is ADK's C_n*l* of Eq. (3) of ammosov_1986, a hydrogen-like ion has C = 1 (Eq. \
+(11) and Table III for Ar17+ give 1.0; the printed form would give C = Z), and Eq. (6) \
+with C = 1 is hydrogen's exact static rate. The Hartree and ADK columns for Ar+ are \
+Eq. (11) at one n*, 1.383, which is not that of NIST's 27.630 eV (1.403); the energy \
+the table used is not stated. The exact coefficient of Ar+ doubled, 1.828, lies within \
+the handbook value that ammosov_1986 converts to ADK's normalisation, 1.73 +- 0.15; the \
+printed reading would give 2.605. For Ar (kappa = 1.076) the two readings differ by 8 \
+% and the comparison does not decide (2.002 and 2.155 against the handbook's 1.90 +- \
+0.04). The earlier doubt (TC-450) is resolved by TC-1099. \
 The exact values are 'stable to 4-5 significant digits' around the matching point \
 (p. 17); no other accuracy is stated.
 
@@ -68,7 +73,7 @@ notes = "Table III (p. 17), ion charge 0, configuration 3p^6: C_n*l (exact) of t
 model = "adk"
 orbital = "3p"
 m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
-normalisation = "Mironov et al. 2025 Eq. (8), p. 4, as printed: psi_n*lm(r) ~ 2 C_n*l sqrt(kappa) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units; the coefficient of the PPT rate Eq. (6), w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2) (see the record's notes on the sqrt(kappa))"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
 approximation = "exact"
 
 [[datasets]]
@@ -84,7 +89,7 @@ notes = "Table III (p. 17), ion charge 0, configuration 3p^6: C_n*l (ADK) of the
 model = "adk"
 orbital = "3p"
 m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
-normalisation = "Mironov et al. 2025 Eq. (8), p. 4, as printed: psi_n*lm(r) ~ 2 C_n*l sqrt(kappa) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units; the coefficient of the PPT rate Eq. (6), w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2) (see the record's notes on the sqrt(kappa))"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
 approximation = "ADK"
 
 [[datasets]]
@@ -100,7 +105,7 @@ notes = "Table III (p. 17), ion charge 1, configuration 3p^5: C_n*l (exact) of t
 model = "adk"
 orbital = "3p"
 m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
-normalisation = "Mironov et al. 2025 Eq. (8), p. 4, as printed: psi_n*lm(r) ~ 2 C_n*l sqrt(kappa) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units; the coefficient of the PPT rate Eq. (6), w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2) (see the record's notes on the sqrt(kappa))"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
 approximation = "exact"
 
 [[datasets]]
@@ -116,7 +121,7 @@ notes = "Table III (p. 17), ion charge 1, configuration 3p^5: C_n*l (Hartree) of
 model = "adk"
 orbital = "3p"
 m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
-normalisation = "Mironov et al. 2025 Eq. (8), p. 4, as printed: psi_n*lm(r) ~ 2 C_n*l sqrt(kappa) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units; the coefficient of the PPT rate Eq. (6), w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2) (see the record's notes on the sqrt(kappa))"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
 approximation = "Hartree"
 
 [[datasets]]
@@ -132,6 +137,245 @@ notes = "Table III (p. 17), ion charge 1, configuration 3p^5: C_n*l (ADK) of the
 model = "adk"
 orbital = "3p"
 m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
-normalisation = "Mironov et al. 2025 Eq. (8), p. 4, as printed: psi_n*lm(r) ~ 2 C_n*l sqrt(kappa) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units; the coefficient of the PPT rate Eq. (6), w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2) (see the record's notes on the sqrt(kappa))"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
 approximation = "ADK"
 
+[[datasets]]
+id = "exact_Ar+2"
+material = "Ar+2"
+file = "Ar+2/mironov_2025__exact_Ar+2.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 2, configuration 3p^4: C_n*l (exact) of the 3p orbital (row l = 1). 'C_n*l^exact is extracted from the numerical solution to the Schrodinger equation for asymptotic electron states' (caption): the finite-difference Hartree-Fock radial function matched to the hydrogen-like tail (Eq. (8)) where P_nl^2 is 0.01 of its maximum, stable to 4-5 significant digits around that point, with the correction A = A_HF (gamma_exp/gamma)^(Z_a/gamma + 1/2) (Eq. (A2)) for the difference between the HF and experimental I_p (pp. 16-17)."
+[datasets.parameters]
+model = "adk"
+orbital = "3p"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "exact"
+
+[[datasets]]
+id = "hartree_Ar+2"
+material = "Ar+2"
+file = "Ar+2/mironov_2025__hartree_Ar+2.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 2, configuration 3p^4: C_n*l (Hartree) of the 3p orbital (row l = 1). The Hartree asymptotic formula Eq. (11), C_n*l^2 = 2^(2n* - 2)/(n* Gamma(n* + l + 1) Gamma(n* - l)), with the orbital's l. Table III's relative error against the exact value: 0.366."
+[datasets.parameters]
+model = "adk"
+orbital = "3p"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "Hartree"
+
+[[datasets]]
+id = "adk_Ar+2"
+material = "Ar+2"
+file = "Ar+2/mironov_2025__adk_Ar+2.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 2, configuration 3p^4: C_n*l (ADK) of the 3p orbital (row l = 1). The ADK variant of Eq. (11), l replaced by l* = n* - 1 (the B_l|m| factor keeps l; p. 16). Table III's relative error against the exact value: 0.14."
+[datasets.parameters]
+model = "adk"
+orbital = "3p"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "ADK"
+
+[[datasets]]
+id = "exact_Ar+3"
+material = "Ar+3"
+file = "Ar+3/mironov_2025__exact_Ar+3.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 3, configuration 3p^3: C_n*l (exact) of the 3p orbital (row l = 1). 'C_n*l^exact is extracted from the numerical solution to the Schrodinger equation for asymptotic electron states' (caption): the finite-difference Hartree-Fock radial function matched to the hydrogen-like tail (Eq. (8)) where P_nl^2 is 0.01 of its maximum, stable to 4-5 significant digits around that point, with the correction A = A_HF (gamma_exp/gamma)^(Z_a/gamma + 1/2) (Eq. (A2)) for the difference between the HF and experimental I_p (pp. 16-17)."
+[datasets.parameters]
+model = "adk"
+orbital = "3p"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "exact"
+
+[[datasets]]
+id = "hartree_Ar+3"
+material = "Ar+3"
+file = "Ar+3/mironov_2025__hartree_Ar+3.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 3, configuration 3p^3: C_n*l (Hartree) of the 3p orbital (row l = 1). The Hartree asymptotic formula Eq. (11), C_n*l^2 = 2^(2n* - 2)/(n* Gamma(n* + l + 1) Gamma(n* - l)), with the orbital's l. Table III's relative error against the exact value: 0.349."
+[datasets.parameters]
+model = "adk"
+orbital = "3p"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "Hartree"
+
+[[datasets]]
+id = "adk_Ar+3"
+material = "Ar+3"
+file = "Ar+3/mironov_2025__adk_Ar+3.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 3, configuration 3p^3: C_n*l (ADK) of the 3p orbital (row l = 1). The ADK variant of Eq. (11), l replaced by l* = n* - 1 (the B_l|m| factor keeps l; p. 16). Table III's relative error against the exact value: 0.297."
+[datasets.parameters]
+model = "adk"
+orbital = "3p"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "ADK"
+
+[[datasets]]
+id = "exact_Ar+4"
+material = "Ar+4"
+file = "Ar+4/mironov_2025__exact_Ar+4.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 4, configuration 3p^2: C_n*l (exact) of the 3p orbital (row l = 1). 'C_n*l^exact is extracted from the numerical solution to the Schrodinger equation for asymptotic electron states' (caption): the finite-difference Hartree-Fock radial function matched to the hydrogen-like tail (Eq. (8)) where P_nl^2 is 0.01 of its maximum, stable to 4-5 significant digits around that point, with the correction A = A_HF (gamma_exp/gamma)^(Z_a/gamma + 1/2) (Eq. (A2)) for the difference between the HF and experimental I_p (pp. 16-17)."
+[datasets.parameters]
+model = "adk"
+orbital = "3p"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "exact"
+
+[[datasets]]
+id = "hartree_Ar+4"
+material = "Ar+4"
+file = "Ar+4/mironov_2025__hartree_Ar+4.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 4, configuration 3p^2: C_n*l (Hartree) of the 3p orbital (row l = 1). The Hartree asymptotic formula Eq. (11), C_n*l^2 = 2^(2n* - 2)/(n* Gamma(n* + l + 1) Gamma(n* - l)), with the orbital's l. Table III's relative error against the exact value: 0.247."
+[datasets.parameters]
+model = "adk"
+orbital = "3p"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "Hartree"
+
+[[datasets]]
+id = "adk_Ar+4"
+material = "Ar+4"
+file = "Ar+4/mironov_2025__adk_Ar+4.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 4, configuration 3p^2: C_n*l (ADK) of the 3p orbital (row l = 1). The ADK variant of Eq. (11), l replaced by l* = n* - 1 (the B_l|m| factor keeps l; p. 16). Table III's relative error against the exact value: 0.335."
+[datasets.parameters]
+model = "adk"
+orbital = "3p"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "ADK"
+
+[[datasets]]
+id = "exact_Ar+5"
+material = "Ar+5"
+file = "Ar+5/mironov_2025__exact_Ar+5.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 5, configuration 3p^1: C_n*l (exact) of the 3p orbital (row l = 1). 'C_n*l^exact is extracted from the numerical solution to the Schrodinger equation for asymptotic electron states' (caption): the finite-difference Hartree-Fock radial function matched to the hydrogen-like tail (Eq. (8)) where P_nl^2 is 0.01 of its maximum, stable to 4-5 significant digits around that point, with the correction A = A_HF (gamma_exp/gamma)^(Z_a/gamma + 1/2) (Eq. (A2)) for the difference between the HF and experimental I_p (pp. 16-17)."
+[datasets.parameters]
+model = "adk"
+orbital = "3p"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "exact"
+
+[[datasets]]
+id = "hartree_Ar+5"
+material = "Ar+5"
+file = "Ar+5/mironov_2025__hartree_Ar+5.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 5, configuration 3p^1: C_n*l (Hartree) of the 3p orbital (row l = 1). The Hartree asymptotic formula Eq. (11), C_n*l^2 = 2^(2n* - 2)/(n* Gamma(n* + l + 1) Gamma(n* - l)), with the orbital's l. Table III's relative error against the exact value: 0.167."
+[datasets.parameters]
+model = "adk"
+orbital = "3p"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "Hartree"
+
+[[datasets]]
+id = "adk_Ar+5"
+material = "Ar+5"
+file = "Ar+5/mironov_2025__adk_Ar+5.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 5, configuration 3p^1: C_n*l (ADK) of the 3p orbital (row l = 1). The ADK variant of Eq. (11), l replaced by l* = n* - 1 (the B_l|m| factor keeps l; p. 16). Table III's relative error against the exact value: 0.373."
+[datasets.parameters]
+model = "adk"
+orbital = "3p"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "ADK"
+
+[[datasets]]
+id = "exact_Ar+6"
+material = "Ar+6"
+file = "Ar+6/mironov_2025__exact_Ar+6.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 6, configuration 3s^2: C_n*l (exact) of the 3s orbital (row l = 0). 'C_n*l^exact is extracted from the numerical solution to the Schrodinger equation for asymptotic electron states' (caption): the finite-difference Hartree-Fock radial function matched to the hydrogen-like tail (Eq. (8)) where P_nl^2 is 0.01 of its maximum, stable to 4-5 significant digits around that point, with the correction A = A_HF (gamma_exp/gamma)^(Z_a/gamma + 1/2) (Eq. (A2)) for the difference between the HF and experimental I_p (pp. 16-17)."
+[datasets.parameters]
+model = "adk"
+orbital = "3s"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "exact"
+
+[[datasets]]
+id = "hartree_Ar+6"
+material = "Ar+6"
+file = "Ar+6/mironov_2025__hartree_Ar+6.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 6, configuration 3s^2: C_n*l (Hartree) of the 3s orbital (row l = 0). The Hartree asymptotic formula Eq. (11), C_n*l^2 = 2^(2n* - 2)/(n* Gamma(n* + l + 1) Gamma(n* - l)), with the orbital's l. Table III's relative error against the exact value: 0.051."
+[datasets.parameters]
+model = "adk"
+orbital = "3s"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "Hartree"
+
+[[datasets]]
+id = "adk_Ar+6"
+material = "Ar+6"
+file = "Ar+6/mironov_2025__adk_Ar+6.csv"
+table = "tbl_bcc8c2bd802b"
+quantity = "tunnelling_structure_coefficient"
+abscissa = "label"
+use = "check"
+notes = "Table III (p. 17), ion charge 6, configuration 3s^2: C_n*l (ADK) of the 3s orbital (row l = 0). The ADK variant of Eq. (11), l replaced by l* = n* - 1 (the B_l|m| factor keeps l; p. 16). Table III's relative error against the exact value: 0.551."
+[datasets.parameters]
+model = "adk"
+orbital = "3s"
+m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1099)"
+approximation = "ADK"

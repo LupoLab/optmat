@@ -145,6 +145,55 @@ kind = "ion"
 name = "carbon dioxide cation"
 kind = "ion"
 
+# The multiply charged ions of helium, neon and argon, in their ground state: the
+# initial and final ions of the ionisation stages of optmat.gas.ions (OEP 11). A charge
+# above one is written `+q` (`Ar+2`, not `Ar2+`, which would read as a dimer cation
+# beside `N2+`); the molecular dications keep `N2++` and `O2++` (TC-1100). `He+2` is the
+# bare nucleus, the final state of helium's second stage.
+["He+2"]
+name = "helium nucleus (bare, the final state of helium's second ionisation)"
+kind = "ion"
+
+["Ne+2"]
+name = "neon ion, charge +2"
+kind = "ion"
+
+["Ne+3"]
+name = "neon ion, charge +3"
+kind = "ion"
+
+["Ne+4"]
+name = "neon ion, charge +4"
+kind = "ion"
+
+["Ne+5"]
+name = "neon ion, charge +5"
+kind = "ion"
+
+["Ne+6"]
+name = "neon ion, charge +6"
+kind = "ion"
+
+["Ar+2"]
+name = "argon ion, charge +2"
+kind = "ion"
+
+["Ar+3"]
+name = "argon ion, charge +3"
+kind = "ion"
+
+["Ar+4"]
+name = "argon ion, charge +4"
+kind = "ion"
+
+["Ar+5"]
+name = "argon ion, charge +5"
+kind = "ion"
+
+["Ar+6"]
+name = "argon ion, charge +6"
+kind = "ion"
+
 # Molecular cations named only by dissociative-recombination and fragmentation data
 # (TC-954).
 ["NO2+"]

@@ -20,7 +20,7 @@ The commands and requirements in
 
 | Change | Required check |
 |---|---|
-| Extracted data | `PAPER_LIBRARY=<path> uv run poe test-library` |
+| Extracted data | `PAPER_LIBRARY=<path> GROUP_LIBRARY=<path> uv run poe test-library` ({doc}`data`: which library a source's script reads) |
 | Fits, fitting code or data used by a fit | Refit, regenerate robustness and derived records as described in {doc}`fitting`, then `uv run poe test-fits` |
 | Packaging, data layout or public interfaces | `uv run poe test-release` |
 | Documentation alone | The shorter checks below |
@@ -163,7 +163,8 @@ Each command writes `.coverage` at the repository root and its reports under
 `build/coverage/`: the terminal summary (files with missing lines only), an HTML report
 (`html/`, `fits/` or `library/`) and, for the gate, `coverage.xml`, the report CI uploads.
 A failed test still makes the command fail. The library command requires
-`PAPER_LIBRARY`. Reports and extraction output remain untracked.
+`PAPER_LIBRARY` or `GROUP_LIBRARY`, and skips the scripts of the one that is not set.
+Reports and extraction output remain untracked.
 
 The denominator is package code in `src/optmat/`, excluding the coverage tool's existing
 default exclusions, including existing `pragma: no cover` annotations. Tests,
