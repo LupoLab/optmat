@@ -177,7 +177,7 @@ def test_the_first_stage_has_the_rate_models_coefficient(gas):
 def test_the_second_stage_has_no_coefficient_yet(gas):
     record = ionisation_stage(gas, 2)
     assert record.structure_coefficient is None
-    assert "no rate model" in record.reasons["structure_coefficient"]
+    assert "Not carried by the stage record" in record.reasons["structure_coefficient"]
     assert "structure_coefficient" not in record.sources
 
 
