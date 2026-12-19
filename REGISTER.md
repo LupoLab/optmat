@@ -9962,7 +9962,7 @@ TC-276 to TC-293 (293.15 K assumed for "1 atm"; Maryland n2 are self coefficient
   hydrogen-like rate with C = 1: the table follows kappa^(3/2), not sqrt(kappa). The two
   readings differ by a factor kappa: 8 % for Ar, 43 % for Ar+. With kappa^(3/2), 2 C of
   this paper = ADK's C_n*l*. This must be settled before converting.
-- **Status:** open.
+- **Status:** open; resolved by TC-1098 (2026-12-19): the table follows kappa^(3/2).
 
 ## TC-451 wang_2021 (existing record, extended) (2026-09-26)
 
@@ -29729,3 +29729,37 @@ tabulate (the table model clamps outside its range, so only in-range points coun
     ⁴S ground level, and the ¹D2 level of Ar²⁺ 1.737 eV above its ³P2; for neon 5.112
     eV (²D, J = 5/2) and 3.204 eV.
 - **Status:** verified (2026-12-19).
+
+## TC-1098 mironov_2025: the normalisation of the structure coefficients settled (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/mironov_2025.toml` (the `normalisation` parameter
+  of its five datasets, and its notes), `tests/test_mironov_2025.py`; resolves the doubt
+  of TC-450. Required by OEP 11 (§4.5) before the coefficients of argon's ions are
+  compared with Hartree's formula.
+- **Finding:** Mironov et al.'s coefficients follow
+  ψ ≈ 2 C κ^(3/2) (κr)^(n*−1) e^(−κr) Y_lm, not the printed 2 C √κ (κr)^(n*−1) e^(−κr)
+  Y_lm of their Eq. (8) (p. 4, page image checked: √κ). So 2 C of this paper is ADK's
+  C_n*l* of `ammosov_1986` Eq. (3), and |C_κl|² of the manual's rate is 4 C².
+- **Checked** (`tests/test_mironov_2025.py`, against the paper in the library, pp. 4,
+  5 and 17):
+  - their Eq. (11), 2^(2n*−2)/(n* Γ(n*+l+1) Γ(n*−l)), is ADK's Eq. (19) divided by 4:
+    half ADK's coefficient, to rounding;
+  - a hydrogen-like 1s orbital, 2 Z^(3/2) e^(−Zr), has C = 1 for every Z with κ^(3/2)
+    and C = Z with √κ. Eq. (11) gives 1 there and Table III prints 1.0 (Hartree) and
+    1.003 (exact) for Ar17+ (Z* = 18); their rate Eq. (6) with C = 1 is hydrogen's exact
+    static rate 4/F e^(−2/3F);
+  - Table III's Hartree (0.426) and ADK (0.869) values for Ar⁺ are Eq. (11) at one n*,
+    1.383 (the two agree within the 2.7e-3 that their printed digits allow): the
+    columns are that formula. The n* is not that of NIST's 27.630 eV (1.403, where Eq.
+    (11) gives 0.435 and 0.860); the energy the table used is not stated;
+  - the exact coefficient of Ar⁺, 0.914, doubled is 1.828, within the handbook value
+    `ammosov_1986` converts to ADK's normalisation, 1.73 ± 0.15; read with √κ it is
+    2.605, 5.8 times that error away. OEP 11 §4.3's one-off calculation in Tong and
+    Lin's potential, 1.82 in the same normalisation, agrees (not a record).
+- **Doubt:** for neutral argon (κ = 1.076) the two readings differ by 8 % and the
+  independent values do not decide: 2.002 (κ^(3/2)) and 2.155 (√κ) against the
+  handbook's 1.90 ± 0.04 and Tong, Zhao & Lin's C_l = 2.44 (`tong_2002`), which is
+  2.20 in ADK's normalisation (C_l/κ^(n*+1/2)). The conclusion rests on the ion and on
+  the paper's internal consistency. The values are unchanged; only their stated
+  normalisation is.
+- **Status:** corrected (2026-12-19).

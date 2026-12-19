@@ -21,19 +21,23 @@ as Eq. (11) is not applicable to neutral atoms [Eq. (11) can take zero or even a
 complex value in this case]' (p. 17): not a coefficient, not taken. The relative \
 errors Delta_rel = |C^exact - C|/C^exact are in the dataset notes.
 
-THE NORMALISATION. Eq. (8), p. 4, as printed: psi_n*lm(r) ~ 2 C_n*l sqrt(kappa) (kappa \
-r)^(n* - 1) e^(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p) (page image checked: sqrt(kappa)). \
-Eq. (6), the PPT rate: w = 4 C_n*l^2 B_l|m| I_p (2/F(t))^(2n* - |m| - 1) exp(-2/(3F(t))), \
-B_l|m| = (2l + 1) Gamma(l + |m| + 1)/(2^|m| Gamma(|m| + 1) Gamma(l - |m| + 1)), n* = \
-Z*/sqrt(2 I_p), Z* = Z + 1, F = E/E_ch, E_ch = (2 I_p)^(3/2) (Eq. (7)). Eq. (11), \
-Hartree: C_n*l^2 = 2^(2n* - 2)/(n* Gamma(n* + l + 1) Gamma(n* - l)). DOUBT: for a \
-hydrogen-like ion (R_1s = 2 Z^(3/2) e^(-Z r)) Eq. (8) as printed gives C = Z, whereas \
-Eq. (6) gives the exact hydrogen-like static rate with C = 1 and Table III prints C = \
-1.003 and 1.0 for Ar17+ (1s, Z* = 18): the table's coefficients follow the rate, as \
-if Eq. (8) read kappa^(3/2) instead of sqrt(kappa). With kappa^(3/2), 2 C_n*l of this \
-paper is ADK's C_n*l* of Eq. (3) of ammosov_1986 (Eq. (11) here is ADK's Eq. (19) \
-divided by 4). For Ar (kappa = 1.076 with tong_2005's I_p = 0.579 au) the two \
-readings differ by 8 %, for Ar+ (kappa = 1.426, I_p = 1.016 au) by 43 %; it should be settled before converting to another normalisation. \
+THE NORMALISATION (settled, TC-1098). Eq. (8), p. 4, prints psi_n*lm(r) ~ 2 C_n*l \
+sqrt(kappa) (kappa r)^(n* - 1) e^(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p) (page image \
+checked: sqrt(kappa)). Eq. (6), the PPT rate: w = 4 C_n*l^2 B_l|m| I_p (2/F(t))^(2n* - \
+|m| - 1) exp(-2/(3F(t))), B_l|m| = (2l + 1) Gamma(l + |m| + 1)/(2^|m| Gamma(|m| + 1) \
+Gamma(l - |m| + 1)), n* = Z*/sqrt(2 I_p), Z* = Z + 1, F = E/E_ch, E_ch = (2 I_p)^(3/2) \
+(Eq. (7)). Eq. (11), Hartree: C_n*l^2 = 2^(2n* - 2)/(n* Gamma(n* + l + 1) Gamma(n* - \
+l)), ADK's Eq. (19) divided by 4. The coefficients of Table III, Eq. (6) and Eq. (11) \
+all follow kappa^(3/2) in place of the printed sqrt(kappa): with it 2 C_n*l of this \
+paper is ADK's C_n*l* of Eq. (3) of ammosov_1986, a hydrogen-like ion has C = 1 (Eq. \
+(11) and Table III for Ar17+ give 1.0; the printed form would give C = Z), and Eq. (6) \
+with C = 1 is hydrogen's exact static rate. The Hartree and ADK columns for Ar+ are \
+Eq. (11) at one n*, 1.383, which is not that of NIST's 27.630 eV (1.403); the energy \
+the table used is not stated. The exact coefficient of Ar+ doubled, 1.828, lies within \
+the handbook value that ammosov_1986 converts to ADK's normalisation, 1.73 +- 0.15; the \
+printed reading would give 2.605. For Ar (kappa = 1.076) the two readings differ by 8 \
+% and the comparison does not decide (2.002 and 2.155 against the handbook's 1.90 +- \
+0.04). The earlier doubt (TC-450) is resolved by TC-1098. \
 The exact values are 'stable to 4-5 significant digits' around the matching point \
 (p. 17); no other accuracy is stated.
 
@@ -68,7 +72,7 @@ notes = "Table III (p. 17), ion charge 0, configuration 3p^6: C_n*l (exact) of t
 model = "adk"
 orbital = "3p"
 m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
-normalisation = "Mironov et al. 2025 Eq. (8), p. 4, as printed: psi_n*lm(r) ~ 2 C_n*l sqrt(kappa) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units; the coefficient of the PPT rate Eq. (6), w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2) (see the record's notes on the sqrt(kappa))"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1098)"
 approximation = "exact"
 
 [[datasets]]
@@ -84,7 +88,7 @@ notes = "Table III (p. 17), ion charge 0, configuration 3p^6: C_n*l (ADK) of the
 model = "adk"
 orbital = "3p"
 m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
-normalisation = "Mironov et al. 2025 Eq. (8), p. 4, as printed: psi_n*lm(r) ~ 2 C_n*l sqrt(kappa) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units; the coefficient of the PPT rate Eq. (6), w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2) (see the record's notes on the sqrt(kappa))"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1098)"
 approximation = "ADK"
 
 [[datasets]]
@@ -100,7 +104,7 @@ notes = "Table III (p. 17), ion charge 1, configuration 3p^5: C_n*l (exact) of t
 model = "adk"
 orbital = "3p"
 m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
-normalisation = "Mironov et al. 2025 Eq. (8), p. 4, as printed: psi_n*lm(r) ~ 2 C_n*l sqrt(kappa) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units; the coefficient of the PPT rate Eq. (6), w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2) (see the record's notes on the sqrt(kappa))"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1098)"
 approximation = "exact"
 
 [[datasets]]
@@ -116,7 +120,7 @@ notes = "Table III (p. 17), ion charge 1, configuration 3p^5: C_n*l (Hartree) of
 model = "adk"
 orbital = "3p"
 m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
-normalisation = "Mironov et al. 2025 Eq. (8), p. 4, as printed: psi_n*lm(r) ~ 2 C_n*l sqrt(kappa) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units; the coefficient of the PPT rate Eq. (6), w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2) (see the record's notes on the sqrt(kappa))"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1098)"
 approximation = "Hartree"
 
 [[datasets]]
@@ -132,6 +136,6 @@ notes = "Table III (p. 17), ion charge 1, configuration 3p^5: C_n*l (ADK) of the
 model = "adk"
 orbital = "3p"
 m = "not stated (the coefficient does not depend on m; Eq. (6) carries it)"
-normalisation = "Mironov et al. 2025 Eq. (8), p. 4, as printed: psi_n*lm(r) ~ 2 C_n*l sqrt(kappa) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units; the coefficient of the PPT rate Eq. (6), w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2) (see the record's notes on the sqrt(kappa))"
+normalisation = "Mironov et al. 2025, as their rate Eq. (6), Hartree formula Eq. (11) and Table III use it: psi_n*lm(r) ~ 2 C_n*l kappa^(3/2) (kappa r)^(n* - 1) exp(-kappa r) Y_lm(r/r), kappa = sqrt(2 I_p), n* = Z*/kappa, atomic units, so that 2 C_n*l is ADK's C_n*l* (ammosov_1986 Eq. (3)) and the PPT rate is w = 4 C_n*l^2 B_l|m| I_p (2/F)^(2n* - |m| - 1) exp(-2/(3F)), F = E/(2 I_p)^(3/2); their Eq. (8), p. 4, prints sqrt(kappa) for kappa^(3/2) (TC-1098)"
 approximation = "ADK"
 
