@@ -30,6 +30,7 @@ Proposals that are active, in draft, accepted, in progress or deferred.
 | [0](oep-0000-process.md) | Purpose and process | Active | Process |
 | [7](oep-0007-strong-field-dissociation.md) | Strong-field dissociation of small molecules: the products a pulse leaves | Draft | Feature |
 | [8](oep-0008-bound-two-photon-response.md) | The bound two-photon resonances of the noble gases for propagation | Draft | Feature |
+| [10](oep-0010-harmonic-band-index-and-thin-films.md) | The complex index above the first resonance in the registry, and thin films | Accepted | Feature |
 
 ## Archived
 
@@ -52,6 +53,7 @@ Proposals that are final, rejected, withdrawn or superseded: see the
 oep-0000-process
 oep-0007-strong-field-dissociation
 oep-0008-bound-two-photon-response
+oep-0010-harmonic-band-index-and-thin-films
 template
 archive/index
 ```
