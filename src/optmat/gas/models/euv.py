@@ -206,6 +206,10 @@ class SpectralLine:
     strength_sigma : float
         The standard uncertainty of its strength where the dataset states one, else
         NaN.
+    energy_sigma_ev : float
+        The standard uncertainty of its position, eV: NaN in this phase, as no
+        dataset of a line position carries one (OEP 10 phase 2 states them: the
+        printed resolution of Chan et al.'s tables, the levels' uncertainties).
     """
 
     wavelength: float
@@ -214,6 +218,7 @@ class SpectralLine:
     kind: str
     source: str
     strength_sigma: float
+    energy_sigma_ev: float = math.nan
 
 
 @dataclass(frozen=True)
@@ -259,12 +264,16 @@ class SingularPoint:
         the derivative of the real part diverges logarithmically).
     source : str
         The dataset or file it comes from.
+    energy_sigma_ev : float
+        The standard uncertainty of its position, eV: a step's is its threshold's, a
+        pole's its line's; NaN where none is stated (a knot is a tabulated energy).
     """
 
     wavelength: float
     energy_ev: float
     kind: str
     source: str
+    energy_sigma_ev: float = math.nan
 
 
 @dataclass(frozen=True)
@@ -572,11 +581,17 @@ def _structure(built: euv.Construction) -> SpectralStructure:
     singular = sorted(
         [
             *(
-                SingularPoint(x.wavelength, x.energy_ev, "pole", x.source)
+                SingularPoint(
+                    x.wavelength, x.energy_ev, "pole", x.source, x.energy_sigma_ev
+                )
                 for x in lines
             ),
             SingularPoint(
-                float(_wavelength(onset)), onset, "step", built.continuum_sources[0]
+                float(_wavelength(onset)),
+                onset,
+                "step",
+                built.continuum_sources[0],
+                built.thresholds[0].sigma_ev,
             ),
             *knots,
         ],

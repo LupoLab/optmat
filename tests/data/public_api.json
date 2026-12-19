@@ -2634,6 +2634,531 @@
    "signature": "(parent: 'FittedModel') -> \"tuple[Float[np.ndarray, ' b'], Float[np.ndarray, ' b']]\""
   }
  },
+ "optmat.gas.models.euv": {
+  "EUVModel": {
+   "bases": [
+    "optmat.gas.models.base.Model"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "gas",
+     "type": "Gas | str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "citation",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wavelength_range",
+     "type": "tuple[float, float]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "kind",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "intervals",
+     "type": "tuple[tuple[float, float], ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "distribution",
+     "type": "euv.OscillatorDistribution"
+    },
+    {
+     "default": "0.0",
+     "init": true,
+     "kw_only": true,
+     "name": "chi0_au",
+     "type": "float"
+    },
+    {
+     "default": "1.0",
+     "init": true,
+     "kw_only": true,
+     "name": "factor",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "structure",
+     "type": "SpectralStructure"
+    }
+   ],
+   "init": "(gas: 'Gas | str', name: 'str', citation: 'str', wavelength_range: 'tuple[float, float]', kind: 'str', *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', intervals: 'tuple[tuple[float, float], ...]' = (), distribution: 'euv.OscillatorDistribution', chi0_au: 'float' = 0.0, factor: 'float' = 1.0, structure: 'SpectralStructure') -> 'None'",
+   "kind": "class",
+   "members": {
+    "DERIVED": "attribute: tuple",
+    "EVALUATES_THROUGH": "attribute: tuple",
+    "EVALUATION_VERSION": "attribute: int",
+    "INPUTS": "attribute: tuple",
+    "absorbing": "property",
+    "absorption_cross_section": "method(self, wavelength: 'ArrayLike | float', *, warn: 'bool' = True) -> \"Float[np.ndarray, '*shape']\"",
+    "gaps": "property",
+    "polarizability": "method(self, wavelength: 'ArrayLike | float', *, warn: 'bool' = True) -> \"Float[np.ndarray, '*shape']\"",
+    "refractivity_virial": "property",
+    "support": "method(self, wavelength: 'ArrayLike | float') -> 'Support'"
+   }
+  },
+  "ExcessStrength": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "value",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "dataset",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "rows",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "in_model",
+     "type": "bool"
+    }
+   ],
+   "init": "(value: 'float', dataset: 'str', rows: 'tuple[str, ...]', in_model: 'bool') -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "GAP_KINDS": {
+   "kind": "constant",
+   "type": "tuple"
+  },
+  "Gap": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "lower",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "upper",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "kind",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "real_part",
+     "type": "bool"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "absorption",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "reason",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "sources",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "default": "None",
+     "init": true,
+     "kw_only": false,
+     "name": "excess_strength",
+     "type": "ExcessStrength | None"
+    }
+   ],
+   "init": "(lower: 'float', upper: 'float', kind: 'str', real_part: 'bool', absorption: 'str', reason: 'str', sources: 'tuple[str, ...]', excess_strength: 'ExcessStrength | None' = None) -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "LINE_KINDS": {
+   "kind": "constant",
+   "type": "tuple"
+  },
+  "SINGULAR_KINDS": {
+   "kind": "constant",
+   "type": "tuple"
+  },
+  "SUPPORT_KINDS": {
+   "kind": "constant",
+   "type": "tuple"
+  },
+  "SingularPoint": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wavelength",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "energy_ev",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "kind",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "source",
+     "type": "str"
+    },
+    {
+     "default": "nan",
+     "init": true,
+     "kw_only": false,
+     "name": "energy_sigma_ev",
+     "type": "float"
+    }
+   ],
+   "init": "(wavelength: 'float', energy_ev: 'float', kind: 'str', source: 'str', energy_sigma_ev: 'float' = nan) -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "SpectralLine": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wavelength",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "energy_ev",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "strength",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "kind",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "source",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "strength_sigma",
+     "type": "float"
+    },
+    {
+     "default": "nan",
+     "init": true,
+     "kw_only": false,
+     "name": "energy_sigma_ev",
+     "type": "float"
+    }
+   ],
+   "init": "(wavelength: 'float', energy_ev: 'float', strength: 'float', kind: 'str', source: 'str', strength_sigma: 'float', energy_sigma_ev: 'float' = nan) -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "SpectralStructure": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "gas",
+     "type": "Gas"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "model",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "first_resonance",
+     "type": "SpectralLine"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "thresholds",
+     "type": "tuple[Threshold, ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "lines",
+     "type": "tuple[SpectralLine, ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "singular_points",
+     "type": "tuple[SingularPoint, ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "gaps",
+     "type": "tuple[Gap, ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "intervals",
+     "type": "tuple[tuple[float, float], ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "last_measured",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "guard_ev",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "knot_eta",
+     "type": "float"
+    }
+   ],
+   "init": "(gas: 'Gas', model: 'str', first_resonance: 'SpectralLine', thresholds: 'tuple[Threshold, ...]', lines: 'tuple[SpectralLine, ...]', singular_points: 'tuple[SingularPoint, ...]', gaps: 'tuple[Gap, ...]', intervals: 'tuple[tuple[float, float], ...]', last_measured: 'float', guard_ev: 'float', knot_eta: 'float') -> 'None'",
+   "kind": "class",
+   "members": {
+    "digest": "property"
+   }
+  },
+  "Support": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "qualified",
+     "type": "Bool[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "kind",
+     "type": "np.ndarray"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "absorption",
+     "type": "np.ndarray"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "singular",
+     "type": "Bool[np.ndarray, '*shape']"
+    }
+   ],
+   "init": "(qualified: \"Bool[np.ndarray, '*shape']\", kind: 'np.ndarray', absorption: 'np.ndarray', singular: \"Bool[np.ndarray, '*shape']\") -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "Threshold": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wavelength",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "energy_ev",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "label",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "sigma_ev",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "sources",
+     "type": "tuple[str, ...]"
+    }
+   ],
+   "init": "(wavelength: 'float', energy_ev: 'float', label: 'str', sigma_ev: 'float', sources: 'tuple[str, ...]') -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "euv_entries": {
+   "kind": "function",
+   "signature": "() -> 'dict[str, EUVModel]'"
+  },
+  "euv_entry": {
+   "kind": "function",
+   "signature": "(name: 'str') -> 'EUVModel'"
+  }
+ },
  "optmat.gas.models.fitted": {
   "FittedModel": {
    "bases": [
@@ -3154,6 +3679,10 @@
   "refractivity": {
    "kind": "function",
    "signature": "(gas: 'Gas | str', wavelength: 'ArrayLike | float', state: 'State' = State(pressure=101325.0, temperature=273.15), *, model_name: 'str | None' = None) -> \"Float[np.ndarray, '*shape']\""
+  },
+  "spectral_structure": {
+   "kind": "function",
+   "signature": "(gas: 'Gas | str') -> 'SpectralStructure'"
   }
  },
  "optmat.gas.molecular_ionisation_rates": {

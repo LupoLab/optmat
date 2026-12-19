@@ -61,5 +61,5 @@ kind = "averaged"
 absorption = "mean"
 lower = 42.5
 upper = 54.0
-reason = "the 2s -> np series below the 2s2p6 threshold of Ne+ (48.475 eV) and the doubly excited resonances that Schulz et al. report from 44.98 eV to the top of their range at 53 eV, with the lowest structure Chan et al. report at 43.735 eV; Chan et al.'s table averages them at 1 eV resolution"
+reason = "the 2s -> np series below the 2s2p6 threshold of Ne+ and the doubly excited resonances that Schulz et al. report below 53 eV, the top of their range, with the lowest structure Chan et al. report at 43.735 eV; Chan et al.'s table averages them at 1 eV resolution"
 sources = ["chan_1992_neon", "Schulz et al., Phys. Rev. A 54, 3095 (1996), doi:10.1103/physreva.54.3095"]

@@ -73,9 +73,9 @@ row = "-2"                         # S(-2), the electric static polarizability
 region_max_ev = 120.5
 
 # Where the registry entry is not a model of the absorption (OEP 10, section 4.4). The
-# lines and series gaps follow from the lines and the first threshold; the averaged
-# gaps are listed here. A bound is a threshold's label or an energy in eV, with an
-# optional offset in eV.
+# lines and series gaps follow from the lines and the first threshold (the series gap
+# includes the guard); the averaged gaps are listed here, their margins in TC-1103. A
+# bound is a threshold's label or an energy in eV, with an optional offset in eV.
 [structure]
 # The guard above the onset step: the distance at which the step's remaining artefact
 # is below 1 % of the stated uncertainty of the real part, about 10 meV for helium
