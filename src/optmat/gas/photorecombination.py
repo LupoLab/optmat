@@ -485,16 +485,14 @@ class RecombinationTable(Identified):
         tuple of Gap
             The gaps of the amplitude, then the gaps of the phase alone, in rad/s.
         """
-
-        def photon(energy: float) -> float:
-            return (self.threshold_au + energy) * AU_ANGULAR_FREQUENCY
-
+        to_si = AU_ANGULAR_FREQUENCY  # rad/s per hartree of photon energy
+        start = self.threshold_au
         amplitude = tuple(
-            Gap(photon(lower), photon(upper), reason, "amplitude")
+            Gap((start + lower) * to_si, (start + upper) * to_si, reason, "amplitude")
             for lower, upper, reason in self._amplitude_gaps_au()
         )
         phase = tuple(
-            Gap(photon(lower), photon(upper), reason, "phase")
+            Gap((start + lower) * to_si, (start + upper) * to_si, reason, "phase")
             for lower, upper, reason in self._phase_gaps_au()
         )
         return amplitude + phase

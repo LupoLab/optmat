@@ -930,14 +930,18 @@ def test_a_grid_of_one_energy_is_refused():
 
 
 def test_a_hydrogenic_table_must_describe_a_hydrogen_like_1s():
-    good = {
-        "material": "H",
-        "subshell": "1s",
-        "electrons": 1,
-        "charge": 1,
-        "threshold_au": 0.5,
-    }
-    assert pr.HydrogenicTable(**good).identity.status == "user"
-    for change in ({"subshell": "2s"}, {"electrons": 2}, {"threshold_au": 0.4}):
+    def table(subshell="1s", electrons=1, threshold_au=0.5):
+        return pr.HydrogenicTable(
+            material="H",
+            subshell=subshell,
+            electrons=electrons,
+            charge=1,
+            threshold_au=threshold_au,
+        )
+
+    assert table().identity.status == "user"
+    for wrong in (lambda: table(subshell="2s"), lambda: table(electrons=2)):
         with pytest.raises(DataError, match="hydrogen-like table"):
-            pr.HydrogenicTable(**(good | change))
+            wrong()
+    with pytest.raises(DataError, match="hydrogen-like table"):
+        table(threshold_au=0.4)
