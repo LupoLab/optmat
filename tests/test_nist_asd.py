@@ -7,7 +7,7 @@ import csv
 import numpy as np
 import pytest
 
-from optmat.datasets import DATA_DIRECTORY, sources
+from optmat.datasets import DATA_DIRECTORY, Dataset, sources
 
 DIRECTORY = DATA_DIRECTORY / "external" / "nist_asd"
 FILE = DIRECTORY / "ionization_energies.csv"
@@ -244,7 +244,7 @@ def _ground_lines(element: str, spectrum: str) -> list[dict[str, str]]:
         return list(csv.DictReader(handle, delimiter="\t", quotechar='"'))
 
 
-def _stage_datasets() -> dict[str, object]:
+def _stage_datasets() -> dict[str, Dataset]:
     return {d.id: d for d in sources()["nist_asd_2026"].datasets}
 
 

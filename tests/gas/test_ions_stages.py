@@ -76,7 +76,7 @@ def test_a_stage_joins_two_neighbouring_charge_states(gas, stage):
     assert (record.initial, record.final) == ladder[stage - 1 : stage + 1]
     assert record.charge == stage
     assert record.gas == Gas(gas)
-    assert record.n_star == pytest.approx(stage / record.kappa, rel=1e-15)
+    assert record.n_star == pytest.approx(stage / record.kappa, rel=1e-15, abs=0.0)
 
 
 @pytest.mark.parametrize(("gas", "stage"), ALL)
@@ -84,9 +84,11 @@ def test_the_energy_is_nists_to_the_next_ions_ground_level(gas, stage):
     record = ionisation_stage(gas, stage)
     row = _ie_rows()[f"{gas} {ROMAN[stage - 1]}"]
     # The printed value in eV, converted once: exact to rounding.
-    assert record.ionization_energy_ev == pytest.approx(float(row[9]), rel=1e-15)
+    assert record.ionization_energy_ev == pytest.approx(
+        float(row[9]), rel=1e-15, abs=0.0
+    )
     assert record.ionization_energy_sigma / E_CHARGE == pytest.approx(
-        float(row[11]), rel=1e-15
+        float(row[11]), rel=1e-15, abs=0.0
     )
     assert record.sources["ionization_energy"].endswith(f"ie_{gas}_{ROMAN[stage - 1]}")
     # The ionising shell is the last subshell of the initial ion's ground shells.
@@ -122,9 +124,11 @@ def test_the_terms_are_the_ground_configuration_of_the_final_ion(gas, stage):
     for level, row in zip(record.terms[1:], configuration[1:], strict=True):
         # The printed value in cm^-1, converted once: exact to rounding.
         assert level.energy == pytest.approx(
-            float(row["Level (cm-1)"]) * CM1, rel=1e-15
+            float(row["Level (cm-1)"]) * CM1, rel=1e-15, abs=0.0
         )
-        assert level.energy_ev == pytest.approx(level.energy / E_CHARGE, rel=1e-15)
+        assert level.energy_ev == pytest.approx(
+            level.energy / E_CHARGE, rel=1e-15, abs=0.0
+        )
         assert level.label == f"{row['Term']}<{row['J']}>"
         assert record.sources[f"terms[{record.terms.index(level)}]"] == level.source
     # p5 and p (two levels), p4, p3, p2 (five), s2 and s (one).
@@ -166,7 +170,7 @@ def test_the_first_stage_has_the_rate_models_coefficient(gas):
     # The rate model's own conversion to ADK's normalisation, at the same energy.
     lowest = min(c.ionization_energy_au for c in model.channels)
     squared = model._coefficient_squared(lowest)  # pyright: ignore[reportPrivateUsage]
-    assert coefficient.kappa_l_squared == pytest.approx(squared, rel=1e-12)
+    assert coefficient.kappa_l_squared == pytest.approx(squared, rel=1e-12, abs=0.0)
 
 
 @pytest.mark.parametrize("gas", ["He", "Ne", "Ar"])
@@ -184,8 +188,8 @@ def test_the_later_stages_take_hartrees_formula(gas, stage):
     assert coefficient is not None
     n_star = record.n_star
     expected = hartree_coefficient_squared(n_star, n_star - 1)
-    assert coefficient.kappa_l_squared == pytest.approx(expected, rel=1e-15)
-    assert coefficient.value**2 == pytest.approx(expected, rel=1e-14)
+    assert coefficient.kappa_l_squared == pytest.approx(expected, rel=1e-15, abs=0.0)
+    assert coefficient.value**2 == pytest.approx(expected, rel=1e-14, abs=0.0)
     assert (coefficient.normalisation, coefficient.status) == ("adk", "untested")
 
 

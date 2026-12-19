@@ -48,7 +48,7 @@ def test_eq_11_is_adks_eq_19_halved(n_star, l):  # noqa: E741
     # ADK's |C_n*l*|^2 (optmat's hartree_coefficient_squared) carries 2^(2 n*);
     # Eq. (11) carries 2^(2 n* - 2): the coefficient is half ADK's. Rounding only.
     adk = math.sqrt(hartree_coefficient_squared(n_star, l))
-    assert _eq11(n_star, l) == pytest.approx(adk / 2, rel=1e-14)
+    assert _eq11(n_star, l) == pytest.approx(adk / 2, rel=1e-14, abs=0.0)
 
 
 def test_the_hydrogen_like_ion_has_c_equal_to_one_with_kappa_to_three_halves():
@@ -62,12 +62,14 @@ def test_the_hydrogen_like_ion_has_c_equal_to_one_with_kappa_to_three_halves():
         return 2 * z**1.5 / (2 * z**p)
 
     for z in (1.0, 2.0, 18.0):
-        assert coefficient(z, 1.5) == pytest.approx(_eq11(1.0, 0.0), rel=1e-15)
-        assert coefficient(z, 0.5) == pytest.approx(z, rel=1e-15)
+        assert coefficient(z, 1.5) == pytest.approx(_eq11(1.0, 0.0), rel=1e-15, abs=0.0)
+        assert coefficient(z, 0.5) == pytest.approx(z, rel=1e-15, abs=0.0)
     assert _eq11(1.0, 0.0) == 1.0
     field = 0.05
     eq6 = 4 * _eq11(1.0, 0.0) ** 2 * 0.5 * (2 / field) * math.exp(-2 / (3 * field))
-    assert eq6 == pytest.approx(4 / field * math.exp(-2 / (3 * field)), rel=1e-15)
+    assert eq6 == pytest.approx(
+        4 / field * math.exp(-2 / (3 * field)), rel=1e-15, abs=0.0
+    )
 
 
 @pytest.mark.parametrize(
