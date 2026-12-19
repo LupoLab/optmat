@@ -113,6 +113,30 @@ it is curated, with its register entry
     (1967), which would settle the factor of 2 in Ilkov et al.'s Eq. (8);
   - R. H. Garvey, C. H. Jackman and A. E. S. Green, Phys. Rev. A 12, 1144 (1975): the
     model potentials behind Batishchev et al.'s and Trinh et al.'s rates.
+- **The ions of helium, neon and argon** ({doc}`ions`; the requests of
+  [OEP 11](oeps/oep-0011-rare-gas-ions.md), §5.3, by the works that cite them). Their
+  stages, levels and first lines are curated from NIST (TC-1097); still wanted:
+  - **many-electron ionisation yields or rates of Ar⁺ and Ne⁺ by sublevel** in the
+    tunnelling regime, including the deposited data of Hassouneh et al., Phys. Rev. A
+    98, 043419 (2018) (their reference 50), and the earlier calculation for Ne⁺ they
+    cite (their reference 13);
+  - **one-electron calculations:** static rates of Ne⁺ and Ar⁺ in their curated
+    potentials (an independent test of Ar⁺'s static correction), time-dependent rates of
+    Ar⁺ at 270 to 1030 nm and of hydrogen at 1.1 to 4.1 µm;
+  - **the measured photoionisation of Ne⁺** of Covington et al. (Kjeldsen's review,
+    J. Phys. B 39, R325 (2006), its reference 27), and of Ne³⁺ and Ne⁴⁺; **the
+    photoionisation experiment on Ar⁺** that Brown and van der Hart cite (Phys. Rev. A
+    86, 063416 (2012), their reference 17);
+  - **photoionisation cross-sections of Ne²⁺ to Ne⁶⁺ and Ar²⁺ to Ar⁶⁺** in their
+    ground states from a named calculation, and the oscillator strengths of the lines
+    of Ne⁺ and Ar⁺ between the first line and the threshold;
+  - **static polarizabilities of Ar⁴⁺, Ar⁵⁺, Ar⁶⁺, Ne⁴⁺ and Ne⁵⁺**, dynamic
+    polarizabilities of Ar⁺ and Ar²⁺ below about 215 nm, and the tensor
+    polarizabilities of Ne⁺ and Ar⁺;
+  - M. P. F. Bristow and I. I. Glass, Phys. Fluids 15, 2066 (1972), the measured
+    polarizability of Ar⁺ that Wang et al. (2021) reproduce, for its method and its
+    uncertainty; the supplement of Tarazkar et al., Phys. Rev. A 94, 012514 (2016);
+  - a textbook or original source for the hydrogen formulas of OEP 11's §4.2.
 - **Raman:**
   - **for Q-branch line mixing:** relaxation-matrix (exponential-gap or
     energy-corrected sudden) parameters of N2, O2 and CO2 fitted to Q-branch spectra up

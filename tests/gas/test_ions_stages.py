@@ -219,3 +219,119 @@ def test_configuration_matching():
     assert not ions._in_configuration("3s.3p4", "3p4")  # pyright: ignore[reportPrivateUsage]
     assert not ions._in_configuration("2p", "2s2.2p")  # pyright: ignore[reportPrivateUsage]
     assert not ions._in_configuration("(3P).3p4", "3p4")  # pyright: ignore[reportPrivateUsage]
+
+
+# The manual's tables (docs/ions.md and docs/ionisation.md), rendered from the module.
+DOCS = DATA_DIRECTORY.parents[2] / "docs"
+
+
+def _section(page: str, marker: str) -> str:
+    text = (DOCS / page).read_text(encoding="utf-8")
+    start, end = f"<!-- {marker}:start -->\n", f"<!-- {marker}:end -->"
+    return text[text.index(start) + len(start) : text.index(end)]
+
+
+def _stage_table() -> str:
+    lines = [
+        "| Gas | Stage | Ion → ion | I_p (eV) | ± (eV) | Shell | n* "
+        "| Structure coefficient | Status |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for gas, stage in ALL:
+        record = ionisation_stage(gas, stage)
+        n, l = record.orbital  # noqa: E741
+        c = record.structure_coefficient
+        coefficient = (
+            "not chosen"
+            if c is None
+            else f"{c.value:.3f} ({c.normalisation}, {c.status})"
+        )
+        sigma = record.ionization_energy_sigma / E_CHARGE
+        lines.append(
+            f"| {gas} | {stage} | {record.initial} → {record.final} "
+            f"| {record.ionization_energy_ev:.4f} | {sigma:.2g} | {n}{'spdf'[l]} "
+            f"| {record.n_star:.3f} | {coefficient} | {record.status} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def _terms_table() -> str:
+    lines = [
+        "| Ion | Levels of the ground configuration, eV above the lowest |",
+        "|---|---|",
+    ]
+    for gas, stage in ALL:
+        record = ionisation_stage(gas, stage)
+        if not record.terms:
+            levels = "none: the bare nucleus"
+        else:
+            levels = ", ".join(
+                f"{t.label} {t.energy_ev:.4f}" if t.energy else f"{t.label} 0"
+                for t in record.terms
+            )
+        lines.append(f"| {record.final} | {levels} |")
+    return "\n".join(lines) + "\n"
+
+
+def _first_lines_table() -> str:
+    lines = [
+        "| Ion | Upper level | Energy (eV) | Dataset |",
+        "|---|---|---|---|",
+    ]
+
+    def order(d) -> tuple[int, int, str]:
+        element = d.material.split("+")[0]
+        return ("HeNeAr".index(element), charge_states(element).index(d.material), d.id)
+
+    datasets = sorted(
+        (d for d in sources()["nist_asd_2026"].datasets if "first_line" in d.id),
+        key=order,
+    )
+    for d in datasets:
+        p = d.parameters
+        energy = float(d.scaled_values()[0]) * CM1 / E_CHARGE
+        lines.append(
+            f"| {d.material} | {p['configuration']} {p['term']}<{p['j']}> "
+            f"| {energy:.4f} | `{d.id}` |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def _ion_parameters_table() -> str:
+    lines = [
+        "| Ion | Its ionisation (stage) | I_p (eV) | Source | n* | First line (eV) |",
+        "|---|---|---|---|---|---|",
+    ]
+    by_id = {d.id: d for d in sources()["nist_asd_2026"].datasets}
+    for gas, stage in ALL:
+        if stage == 1:
+            continue
+        record = ionisation_stage(gas, stage)
+        ion = record.initial
+        first = by_id[f"level_{ion}_first_line"]
+        energy = float(first.scaled_values()[0]) * CM1 / E_CHARGE
+        same = by_id.get(f"level_{ion}_first_line_same_spin")
+        line = f"{energy:.3f}"
+        if same is not None:
+            other = float(same.scaled_values()[0]) * CM1 / E_CHARGE
+            line += f" ({other:.3f} keeping the multiplicity)"
+        source = record.sources["ionization_energy"].split("/")[1]
+        lines.append(
+            f"| {ion} | {record.initial} → {record.final} ({stage}) "
+            f"| {record.ionization_energy_ev:.4f} | {source} | {record.n_star:.3f} "
+            f"| {line} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+@pytest.mark.parametrize(
+    ("page", "marker", "render"),
+    [
+        ("ions.md", "ion-stages", _stage_table),
+        ("ions.md", "ion-terms", _terms_table),
+        ("ions.md", "ion-first-lines", _first_lines_table),
+        ("ionisation.md", "ion-parameters", _ion_parameters_table),
+    ],
+)
+def test_the_manuals_tables_are_current(page, marker, render):
+    assert _section(page, marker) == render()
