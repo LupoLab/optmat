@@ -113,6 +113,14 @@ it is curated, with its register entry
     (1967), which would settle the factor of 2 in Ilkov et al.'s Eq. (8);
   - R. H. Garvey, C. H. Jackman and A. E. S. Green, Phys. Rev. A 12, 1144 (1975): the
     model potentials behind Batishchev et al.'s and Trinh et al.'s rates.
+- **Photorecombination amplitudes** (OEP 12, after its phase 2):
+  - a tabulated phase of helium's two-electron $^1P$ continuum below the $n = 2$
+    threshold: Tong and Lin's one-electron potential misses the threshold phase by
+    0.138 rad against the gate's 0.05 rad, so helium has no recommended table;
+  - a one-electron potential for neon whose $s$- and $d$-wave threshold phases pass the
+    gate (Tong and Lin's fails both), and one for argon's $s$ wave other than Muller's;
+  - measured partial cross-sections and asymmetry parameters of neon's $2p$ and argon's
+    $3p$ shells below their $ns$ thresholds, which the recommended tables need.
 - **Raman:**
   - **for Q-branch line mixing:** relaxation-matrix (exponential-gap or
     energy-corrected sudden) parameters of N2, O2 and CO2 fitted to Q-branch spectra up

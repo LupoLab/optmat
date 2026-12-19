@@ -527,3 +527,45 @@ def test_v12_the_modulus_uncertainty_against_a_monte_carlo():
     samples = modulus * np.sqrt(1 + relative * rng.standard_normal(20000))
     stated = relative / 2
     assert np.std(samples) / modulus == pytest.approx(stated, rel=0.03, abs=0)
+
+
+# -- the numbers the manual prints ---------------------------------------------------
+
+
+def test_the_manual_prints_the_tables_numbers():
+    page = (Path(__file__).resolve().parents[1] / "docs" / "photorecombination.md").read_text(
+        encoding="utf-8"
+    )
+    for gas, potential in TABLES:
+        table = _table(gas, potential)
+        row = next(
+            line for line in page.splitlines()
+            if line.startswith(f"| {gas} | `{potential}` |")
+        )
+        assert f"| {table.eigenvalue / E_CHARGE:.3f} | {table.threshold / E_CHARGE:.3f} |" in (
+            row
+        )
+        for result in table.gate:
+            assert f"{result.distance:.3f}" in row
+            assert f"{result.tolerance:.3f}" in row
+    muller = _table("Ar", "muller_1999")
+    energy, omega = _fine(muller, 20.0, 45.0)
+    r2 = muller.radial_dipole_au(2, energy + muller.threshold_au)
+    (zero,) = np.nonzero(np.diff(np.sign(r2)))[0]
+    sigma_min = energy[np.argmin(muller.cross_section(omega))] / EV
+    modulus_min = energy[np.argmin(np.abs(muller.amplitude(omega)))] / EV
+    assert f"zero of $R_2$ at {energy[zero] / EV:.2f} eV" in page
+    assert f"minimum of $\\sigma$ at {sigma_min:.2f} eV" in page
+    assert f"of $|D|^2$ on the axis at {modulus_min:.2f} eV" in page
+    tong = _table("Ar", "tong_2005")
+    energy, omega = _fine(tong, 15.0, 40.0)
+    photon = (energy[np.argmin(np.abs(tong.amplitude(omega)))] + tong.threshold_au) / EV
+    assert f"photon energy of {photon:.1f} eV" in page
+    helium = _table("He", "tong_2005")
+    measured = dict(_samson())
+    for ev, word in ((25.0, "above"), (59.0, "below")):
+        ratio = float(helium.cross_section(ev * EV * AU_ANGULAR_FREQUENCY)) / (
+            measured[ev] * 1e-22
+        )
+        assert f"{abs(ratio - 1) * 100:.0f} %" in page
+        assert (ratio > 1) == (word == "above")

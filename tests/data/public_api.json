@@ -4209,6 +4209,145 @@
    "kind": "constant",
    "type": "str"
   },
+  "CalculatedTable": {
+   "bases": [
+    "optmat.gas.photorecombination.PartialWaveTable"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "material",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "subshell",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "electrons",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "charge",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "threshold_au",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "energies",
+     "type": "Float[np.ndarray, ' n']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "radial_dipoles",
+     "type": "Mapping[int, Float[np.ndarray, ' n']]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "phase_shifts",
+     "type": "Mapping[int, Float[np.ndarray, ' n']]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "potential",
+     "type": "str"
+    },
+    {
+     "default": "None",
+     "init": true,
+     "kw_only": true,
+     "name": "eigenvalue_au",
+     "type": "float | None"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "sources",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "amplitude_gaps",
+     "type": "tuple[tuple[float, float, str], ...]"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": false,
+     "name": "gate",
+     "type": "tuple[ThresholdGate, ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "solver",
+     "type": "str"
+    }
+   ],
+   "init": "(gate: 'tuple[ThresholdGate, ...]' = (), solver: 'str' = '', *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', material: 'str', subshell: 'str', electrons: 'int', charge: 'int', threshold_au: 'float', energies: \"Float[np.ndarray, ' n']\", radial_dipoles: \"Mapping[int, Float[np.ndarray, ' n']]\", phase_shifts: \"Mapping[int, Float[np.ndarray, ' n']]\", potential: 'str' = '', eigenvalue_au: 'float | None' = None, sources: 'tuple[str, ...]' = (), amplitude_gaps: 'tuple[tuple[float, float, str], ...]' = ()) -> 'None'",
+   "kind": "class",
+   "members": {
+    "EVALUATION_VERSION": "attribute: int",
+    "gate_passed": "property"
+   }
+  },
   "EVALUATION_VERSION": {
    "kind": "constant",
    "type": "int"
@@ -4544,6 +4683,79 @@
     "threshold": "property",
     "wavevector": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\""
    }
+  },
+  "ThresholdGate": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wave",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "threshold_phase",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "defect",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "measured_phase",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "scatter",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "tolerance",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "distance",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "passed",
+     "type": "bool"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "levels",
+     "type": "tuple[str, ...]"
+    }
+   ],
+   "init": "(wave: 'int', threshold_phase: 'float', defect: 'float', measured_phase: 'float', scatter: 'float', tolerance: 'float', distance: 'float', passed: 'bool', levels: 'tuple[str, ...]') -> 'None'",
+   "kind": "class",
+   "members": {}
   },
   "amplitudes": {
    "kind": "function",

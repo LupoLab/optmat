@@ -21,7 +21,7 @@ signatures (`tests/data/public_api.json`). What a propagation code needs:
 | The Raman response of a gas | `optmat.gas.raman_response.raman_response(gas, temperature)`: `response`, `spectrum`, `groups()`; its status alone, or None for none: `raman_response_status(gas)` |
 | Ionisation | `optmat.gas.ionisation_rates.ionisation_rate_model(gas, wavelength)`, and the molecules' `molecular_rate_model` |
 | Two-photon ionisation of a noble gas | `optmat.gas.two_photon.two_photon_ionisation_model(gas, polarization)`: `cross_section`, `available`, `region`, `rate`, `loss_coefficient`, `pair_cross_section`; NaN where unavailable, never an error on a grid ({doc}`two_photon`) |
-| Photorecombination amplitudes | `optmat.gas.photorecombination`: `hydrogenic(charge)` (H, He⁺), `plane_wave`, and `amplitudes(gas)`, which refuses every gas: none has a table yet. A table's `amplitude(omega, direction)`, `phase`, `cross_section`, `asymmetry_parameter`, `electrons`, `threshold`, `partial_waves`, `intervals`, `gaps` ({doc}`photorecombination`) |
+| Photorecombination amplitudes | `optmat.gas.photorecombination`: `hydrogenic(charge)` (H, He⁺), `plane_wave`, and `amplitudes(gas)`, which refuses every gas: none has a recommended table yet. The one-electron tables of He, Ne and Ar, for comparison only: `amplitudes(gas, source="calculated", potential=...)`. A table's `amplitude(omega, direction)`, `phase`, `cross_section`, `asymmetry_parameter`, `electrons`, `threshold`, `partial_waves`, `intervals`, `gaps` ({doc}`photorecombination`) |
 | Transport | `optmat.gas.transport.transport_model(gas)`: `viscosity`, `heat_capacity`, `molar_mass` |
 | Fused silica | `optmat.solid.bundle.silica_bundle()`, and the solids' `optmat.solid.models.registry` |
 
@@ -207,8 +207,10 @@ dipole by the photorecombination amplitude $D_\mathrm{rec}(\omega)$
 electron returning along the polarisation axis; it multiplies the component
 $e^{-i\omega t}$ of the dipole, so the delay the atom adds is $+d\arg D/d\omega$, and a
 code whose spectrum uses $e^{-i\omega t}$ in its forward transform takes its complex
-conjugate. No gas has a table yet: `amplitudes(gas)` refuses each with the reason.
-The hydrogen-like table is exact and is the reference for a code's own conventions.
+conjugate. No gas has a recommended table yet: `amplitudes(gas)` refuses each with
+the reason. The one-electron tables of He, Ne and Ar in curated potentials are kept for
+comparison and are returned only when asked for by potential. The hydrogen-like table
+is exact and is the reference for a code's own conventions.
 
 ```python
 from optmat.constants import HBAR
