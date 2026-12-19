@@ -6275,9 +6275,16 @@
      "kw_only": false,
      "name": "thickness_uncertainty",
      "type": "float | None"
+    },
+    {
+     "default": "None",
+     "init": true,
+     "kw_only": false,
+     "name": "mass_density",
+     "type": "float | None"
     }
    ],
-   "init": "(material: 'str | Model', thickness: 'float', *, model: 'str | Model | None' = None, thickness_uncertainty: 'float | None' = None) -> 'None'",
+   "init": "(material: 'str | Model', thickness: 'float', *, model: 'str | Model | None' = None, thickness_uncertainty: 'float | None' = None, mass_density: \"float | Literal['bulk'] | None\" = None) -> 'None'",
    "kind": "class",
    "members": {
     "label": "property",
@@ -6314,6 +6321,10 @@
    "init": "(reflectance: \"Float[np.ndarray, '*shape']\", transmittance: \"Float[np.ndarray, '*shape']\", absorptance: \"Float[np.ndarray, '*shape']\") -> 'None'",
    "kind": "class",
    "members": {}
+  },
+  "QUALIFYING_SPAN": {
+   "kind": "constant",
+   "type": "float"
   },
   "Sensitivities": {
    "bases": [
@@ -6453,6 +6464,10 @@
   "metal_before_oxidation": {
    "kind": "function",
    "signature": "(thickness: 'float', oxide: 'Sequence[float]', *, oxide_density: 'float', metal_density: 'float', material: 'str' = 'Al') -> 'float'"
+  },
+  "scattering_factor_qualification": {
+   "kind": "function",
+   "signature": "(model: 'ScatteringFactorModel', measured: 'Model') -> 'tuple[tuple[float, float], ...]'"
   },
   "surface_layer": {
    "kind": "function",
@@ -7015,6 +7030,7 @@
     "dpermittivity_domega": "method(self, wavelength: 'ArrayLike | float', *, warn: 'bool' = True) -> \"Complex[np.ndarray, '*shape']\"",
     "group_index": "method(self, wavelength: 'ArrayLike | float', *, warn: 'bool' = True) -> \"Float[np.ndarray, '*shape']\"",
     "gvd": "method(self, wavelength: 'ArrayLike | float', *, warn: 'bool' = True) -> \"Float[np.ndarray, '*shape']\"",
+    "outside": "method(self, wavelength: 'ArrayLike | float') -> 'np.ndarray'",
     "permittivity": "method(self, wavelength: 'ArrayLike | float', *, warn: 'bool' = True) -> \"Complex[np.ndarray, '*shape']\"",
     "refractive_index": "method(self, wavelength: 'ArrayLike | float', *, warn: 'bool' = True) -> \"Complex[np.ndarray, '*shape']\""
    }
