@@ -19,7 +19,7 @@ signatures (`tests/data/public_api.json`). What a propagation code needs:
 | A mixture | `optmat.gas.mixture.mixture_optics(species)` and `optmat.gas.mixture_eos.mixture_equation_of_state(composition)` ({doc}`mixtures`) |
 | The Kerr effect of a gas | `optmat.gas.nonlinear.hyperpolarizability_models()[gas]`: `gamma3`, `n2`, `gamma_si`; where its fit is supported and the gas's resonance limits: `support` |
 | The Raman response of a gas | `optmat.gas.raman_response.raman_response(gas, temperature)`: `response`, `spectrum`, `groups()`; its status alone, or None for none: `raman_response_status(gas)` |
-| Ionisation | `optmat.gas.ionisation_rates.ionisation_rate_model(gas, wavelength)`, and the molecules' `molecular_rate_model` |
+| Ionisation | `optmat.gas.ionisation_rates.ionisation_rate_model(gas, wavelength)`, and the molecules' `molecular_rate_model`; for He, Ne and Ar the first two stages, `ionisation_ladder(gas, wavelength, alignment=...)`, with each orientation of the hole of Ne+ and Ar+ in `alignment_components` and the hole's motion in `optmat.gas.ions.hole_motion` ({doc}`ions`) |
 | The ionisation stages of He, Ne and Ar | `optmat.gas.ions.charge_states(gas)`, `optmat.gas.ions.ionisation_stage(gas, stage)`: `ionization_energy`, `terms`, `orbital`, `structure_coefficient`, `status` ({doc}`ions`) |
 | Two-photon ionisation of a noble gas | `optmat.gas.two_photon.two_photon_ionisation_model(gas, polarization)`: `cross_section`, `available`, `region`, `rate`, `loss_coefficient`, `pair_cross_section`; NaN where unavailable, never an error on a grid ({doc}`two_photon`) |
 | Transport | `optmat.gas.transport.transport_model(gas)`: `viscosity`, `heat_capacity`, `molar_mass` |
@@ -184,7 +184,8 @@ assert h.shape == (3,)
 - `channel_rates(E)`, the rate of each ionic channel;
 - `energy_per_event(E)`, in J: the energy the field gives up per ionisation event, of
   the kind `energy_kind` names;
-- `energy_loss_rate(E)` in W per particle.
+- `energy_loss_rate(E)` in W per particle; with `cycle_averaged=True`, against the
+  amplitude: the cycle-averaged rate times the mean energy of a cycle's events.
 
 These rates are for linear polarisation ({doc}`ionisation_rates`).
 
@@ -202,7 +203,7 @@ assert np.isclose(rate.energy_loss_rate(field), w * energy, rtol=1e-12)
 A gas ionised more than once is a ladder of ions. For helium, neon and argon
 `charge_states` names the populations, and each stage gives the energy an event takes
 from the field at the ion's lowest levels, with the levels of the next ion
-({doc}`ions`). A rate is given for the first stage and for He⁺.
+({doc}`ions`). A rate is given for the first two stages, through `ionisation_ladder`.
 
 ```python
 from optmat.gas.ions import charge_states, ionisation_stage
@@ -213,9 +214,9 @@ assert populations[2] == ionisation_stage("Ar", 2).final == "Ar+2"
 assert energies == sorted(energies)
 ```
 
-The same function gives the rate of an ion's next electron where optmat has one, He⁺'s
-so far, with its `charge`; the ion's polarizability is a registry model, per ion, to be
-multiplied by the ions' number density ({doc}`ions`):
+The same function gives the rate of an ion's next electron where optmat has one, He⁺'s,
+Ne⁺'s and Ar⁺'s, with its `charge`; the ion's polarizability is a registry model, per
+ion, to be multiplied by the ions' number density ({doc}`ions`), He⁺'s so far:
 
 ```python
 from optmat.gas.models.registry import default_model
@@ -223,6 +224,23 @@ from optmat.gas.models.registry import default_model
 helium_ion = ionisation_rate_model("He+", 800e-9)
 assert helium_ion.charge == 2
 alpha_ion = default_model("He+").polarizability(800e-9)  # C m^2/V, per ion
+```
+
+The rate of Ar⁺ or Ne⁺ depends on the probability $P_0$ that the ion's hole lies along
+the field (the `alignment`, by default averaged over the motion of the hole). A code
+that follows that motion asks once for each orientation's rate and drain and mixes them
+with its own $P_0(t)$, or integrates the hole's density matrix with them while ions are
+ionised again ({doc}`ions`):
+
+```python
+from optmat.gas.ionisation_rates import ionisation_ladder
+from optmat.gas.ions import hole_alignment
+
+neutral, argon_ion = ionisation_ladder("Ar", 800e-9)
+parts = argon_ion.alignment_components(1e11, cycle_averaged=True)
+p0 = hole_alignment("Ar+", 5e-15)  # ions made 5 fs ago, as made at a = 0.95
+w, drain = parts.mix(p0)  # 1/s and W per ion
+assert parts.rate[0] < w < parts.rate[1]
 ```
 
 ## Fused silica
