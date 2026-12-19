@@ -3231,9 +3231,16 @@
      "kw_only": true,
      "name": "structure",
      "type": "SpectralStructure"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "uncertainty_inputs",
+     "type": "euv_uncertainty.UncertaintyInputs"
     }
    ],
-   "init": "(gas: 'Gas | str', name: 'str', citation: 'str', wavelength_range: 'tuple[float, float]', kind: 'str', *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', intervals: 'tuple[tuple[float, float], ...]' = (), distribution: 'euv.OscillatorDistribution', chi0_au: 'float' = 0.0, factor: 'float' = 1.0, structure: 'SpectralStructure') -> 'None'",
+   "init": "(gas: 'Gas | str', name: 'str', citation: 'str', wavelength_range: 'tuple[float, float]', kind: 'str', *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', intervals: 'tuple[tuple[float, float], ...]' = (), distribution: 'euv.OscillatorDistribution', chi0_au: 'float' = 0.0, factor: 'float' = 1.0, structure: 'SpectralStructure', uncertainty_inputs: 'euv_uncertainty.UncertaintyInputs') -> 'None'",
    "kind": "class",
    "members": {
     "DERIVED": "attribute: tuple",
@@ -3242,8 +3249,10 @@
     "INPUTS": "attribute: tuple",
     "absorbing": "property",
     "absorption_cross_section": "method(self, wavelength: 'ArrayLike | float', *, warn: 'bool' = True) -> \"Float[np.ndarray, '*shape']\"",
+    "dipole_sum": "method(self, order: 'float', *, correlation_length: 'float | None' = None) -> 'euv_uncertainty.DipoleSum'",
     "gaps": "property",
     "polarizability": "method(self, wavelength: 'ArrayLike | float', *, warn: 'bool' = True) -> \"Float[np.ndarray, '*shape']\"",
+    "polarizability_uncertainty": "method(self, wavelength: 'ArrayLike | float', *, correlation_length: 'float | None' = None, warn: 'bool' = True) -> 'euv_uncertainty.PolarizabilityUncertainty'",
     "refractivity_virial": "property",
     "support": "method(self, wavelength: 'ArrayLike | float') -> 'Support'"
    }

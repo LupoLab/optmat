@@ -1130,19 +1130,28 @@ class EUVModel(Model):
         names, components, offset = euv_uncertainty.evaluate(
             self, self._omega_au(flat[given]), length
         )
-        full = np.full((len(flat), len(names)), complex(math.nan, math.nan))
-        full[given] = components * AU_POLARIZABILITY
-        shift = np.full(len(flat), complex(math.nan, math.nan))
-        shift[given] = offset * AU_POLARIZABILITY
-        full[lines] = np.real(full[lines]) + 1j * math.nan
-        shift[lines] = np.real(shift[lines]) + 1j * math.nan
-        re_full, im_full = np.real(full), np.imag(full)
-        re_shift, im_shift = np.real(shift), np.imag(shift)
+        # Each part scaled on its own: an infinite part times a complex scale would
+        # spill NaN into the other.
+        re_full = np.full((len(flat), len(names)), math.nan)
+        im_full = np.full((len(flat), len(names)), math.nan)
+        re_full[given] = np.real(components) * AU_POLARIZABILITY
+        im_full[given] = np.imag(components) * AU_POLARIZABILITY
+        re_shift = np.full(len(flat), math.nan)
+        im_shift = np.full(len(flat), math.nan)
+        re_shift[given] = np.real(offset) * AU_POLARIZABILITY
+        im_shift[given] = np.imag(offset) * AU_POLARIZABILITY
+        im_full[lines], im_shift[lines] = math.nan, math.nan
+        full = np.empty(re_full.shape, dtype=complex)
+        full.real, full.imag = re_full, im_full
+        shift = np.empty(re_shift.shape, dtype=complex)
+        shift.real, shift.imag = re_shift, im_shift
         real = np.sqrt(np.sum(re_full**2, axis=1) + re_shift**2)
         imag = np.sqrt(np.sum(im_full**2, axis=1) + im_shift**2)
-        covariance = np.sum(re_full * im_full, axis=1) + re_shift * im_shift
         real[singular], imag[singular] = math.inf, math.inf
         with np.errstate(divide="ignore", invalid="ignore"):
+            # An infinite part (the fill at the first measured energy) times a zero
+            # component is NaN: the correlation is then not stated.
+            covariance = np.sum(re_full * im_full, axis=1) + re_shift * im_shift
             correlation = covariance / (real * imag)
         correlation[~np.isfinite(correlation)] = math.nan
         return euv_uncertainty.PolarizabilityUncertainty(

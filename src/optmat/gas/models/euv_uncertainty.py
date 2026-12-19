@@ -48,6 +48,9 @@ __all__ = [
     "Ingredient",
     "PolarizabilityUncertainty",
     "UncertaintyInputs",
+    "checked_length",
+    "dipole_sum",
+    "evaluate",
     "uncertainty_inputs",
 ]
 
@@ -744,10 +747,10 @@ def _linear(
             continue
         names.append(item.name)
         column, sum_column = _ingredient(item, model, omega, all_orders, poles)
-        columns.append(np.asarray(column, dtype=complex).reshape(len(omega), -1))
-        sum_columns.append(
-            np.asarray(sum_column, dtype=float).reshape(len(all_orders), -1)
-        )
+        # One column, or several (one per pole of a bound), for every frequency
+        # (none is possible: an empty request).
+        columns.append(np.atleast_2d(np.asarray(column, dtype=complex).T).T)
+        sum_columns.append(np.atleast_2d(np.asarray(sum_column, dtype=float).T).T)
     values = np.concatenate(columns, axis=1)
     moment = np.concatenate(sum_columns, axis=1)
     sigma0 = next(x.sigma for x in inputs.ingredients if x.kind == "reference")
@@ -862,12 +865,26 @@ def _estimate(linear: _Linear) -> tuple[np.ndarray, np.ndarray]:
     -------
     tuple of numpy.ndarray
         ``K`` (observables) and the components (observables x ingredients, the
-        static polarizability's last).
+        static polarizability's last), complex (a dipole sum's imaginary parts are
+        zero). A part whose sensitivities are not all finite
+        (the fill's real part at the first measured energy, where it diverges
+        logarithmically) is estimated without them and its first component is
+        infinite, so that its uncertainty is.
     """
+    real, imaginary = np.real(linear.values), np.imag(linear.values)
+    real_bad = ~np.all(np.isfinite(real), axis=1)
+    imaginary_bad = ~np.all(np.isfinite(imaginary), axis=1)
+    clean = np.where(real_bad[:, None], 0.0, real) + 1j * np.where(
+        imaginary_bad[:, None], 0.0, imaginary
+    )
     variance = float(linear.static @ linear.static) + linear.sigma0**2
-    gain = linear.values @ linear.static / variance
-    components = linear.values - gain[:, None] * linear.static[None, :]
-    return gain, np.concatenate([components, (gain * linear.sigma0)[:, None]], axis=1)
+    gain = clean @ linear.static / variance
+    components = clean - gain[:, None] * linear.static[None, :]
+    result = np.concatenate([components, (gain * linear.sigma0)[:, None]], axis=1)
+    # Set through the views: 1j * inf is not (0, inf) in complex arithmetic.
+    result.real[real_bad, 0] = math.inf
+    result.imag[imaginary_bad, 0] = math.inf
+    return gain, result
 
 
 def evaluate(
@@ -925,9 +942,11 @@ def dipole_sum(model: Any, order: float, correlation_length: float) -> DipoleSum
     gain, components = _estimate(linear)
     _, released, misfit = _released_gain(model, omega, (order,))
     zero = np.zeros(1, dtype=complex)
-    _, _, mean, position = _position(model, omega, zero, (order,), gain)
-    offset = float((released[0] - gain[0]) * misfit + mean[0])
-    variance = float(components[0] @ components[0] + position[0] @ position[0])
+    sum_gain = np.real(gain)
+    _, _, mean, position = _position(model, omega, zero, (order,), sum_gain)
+    offset = float((released[0] - sum_gain[0]) * misfit + mean[0])
+    terms = np.real(components[0])
+    variance = float(terms @ terms + position[0] @ position[0])
     return DipoleSum(
         order=float(order),
         value=model.distribution.sum_rule(order),

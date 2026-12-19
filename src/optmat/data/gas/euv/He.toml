@@ -124,9 +124,9 @@ node_spacing = 0.1
 # join, computed from the two curated sources.
 tail = true
 # NIST's accuracy grades, the limit of each read as a standard uncertainty (OEP 10,
-# section 4.3), from the definitions printed in Wiese & Fuhr, J. Phys. Chem. Ref. Data
-# 38, 565 (2009), section 1.4, "List of Symbols" (doi:10.1063/1.3077727). Helium's lines are AAA
-# and AA (TC-7, TC-1170).
+# section 4.3), from the definitions printed in Wiese & Fuhr, J. Phys. Chem. Ref.
+# Data 38, 565 (2009), section 1.4, "List of Symbols" (doi:10.1063/1.3077727).
+# Helium's lines are AAA and AA (TC-7, TC-1170).
 line_grades = { AAA = 0.003, AA = 0.01, A = 0.03, B = 0.10, C = 0.25, D = 0.50 }
 
 # The continuum's stated accuracy at each energy is its dataset's (1 %, 1.5 % and 2 %
@@ -151,7 +151,7 @@ reason = "the spread between the two curated compilations of the excess strength
 
 # The second complex, not in the model: a bound, uniform between nothing and the whole
 # listed strength, counted by its root mean square about the model's value (nothing),
-# 1/sqrt(3) of the whole (TC-1173).
+# 1/sqrt(3) of the whole (TC-1174).
 [[uncertainty.bounds]]
 dataset = "sakamoto_2010/excess_He"
 rows = ["II-13", "II-14", "II-15", "II-16", "II-17", "II-18"]
