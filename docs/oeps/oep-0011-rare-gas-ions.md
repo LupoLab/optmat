@@ -15,7 +15,7 @@
 | **Requires** | OEP 10: the complex index above the first resonance as a model of the gas registry, the form the ions' response in the harmonic band takes (phase 7 only) |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0011-stages`; phase 2 on `feature/oep-0011-he-plus`; phase 3 on `feature/oep-0011-ion-rates`; phase 5 on `feature/oep-0011-ion-optics` |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0011-stages`; phase 2 on `feature/oep-0011-he-plus`; phase 3 on `feature/oep-0011-ion-rates`; phase 5 on `feature/oep-0011-ion-optics`; phase 6 on `feature/oep-0011-argon-ions` |
 | **Manual pages** | {doc}`../ions`; {doc}`../ionisation` (*The ions' parameters*); {doc}`../propagation` |
 
 ## Part I — Proposal
@@ -2584,3 +2584,9 @@ that cite them and have no reference here, because none has been read.
   recomputed the bounds of four ions and made the band models of Ne³⁺ and Ar³⁺
   `untested` and no defaults, each resting on one calculation with no independent
   test; its report is in Part II. Phase 4 is not yet implemented.
+- 2026-12-20: Phase 6 (the argon ions without a static polarizability: Ar⁵⁺ and Ar⁶⁺ as
+  their one published value at 270 nm, Ar⁴⁺ as the bracket between its neighbours, all
+  `untested` and obtained by name) implemented by Opus 5.5 (AI) on
+  `feature/oep-0011-argon-ions`, reviewed and integrated by Fable 5.2 (AI), which
+  checked the three values and the bracket against the curated datasets; its report is
+  in Part II.
