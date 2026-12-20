@@ -2283,6 +2283,100 @@ that cite them and have no reference here, because none has been read.
   Ar⁶⁺'s $\alpha_{zz}$ are in it as `check`. A new ion with a static value is a row of
   `BAND_IONS` and of `_ION_DEFAULTS`.
 
+### Phase 6 — The argon ions without a static value
+
+- **Scope:** Phase 6 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+  Travers, on `feature/oep-0011-argon-ions`.
+- **Delivered:** `src/optmat/gas/ion_optics.py` (a section of its own:
+  `SingleValueModel`, `single_value_models`, `SINGLE_VALUE_IONS`, `BRACKET_IONS`,
+  `SINGLE_VALUE_UNCERTAINTY`); `src/optmat/gas/ions.py` (`ion_models` takes the three
+  models, `ion_default` refuses Ar⁴⁺ to Ar⁶⁺ naming the model);
+  `src/optmat/gas/models/registry.py` (the prefixes `single-value` and
+  `series-bracket`); `tools/ion_series_extrapolation.py` (new: the magnesium-like
+  series extrapolated to Ar⁶⁺, an observation that writes nothing);
+  `tests/gas/test_ion_single_values.py` (new); `tests/gas/test_ion_optics.py` and
+  `tests/gas/test_ions_hydrogenlike.py` (three assertions that these ions had no model,
+  moved to Ne⁴⁺ and Ne⁵⁺); `tests/data/golden_models.json` (six records added, none
+  changed) and `tests/data/public_api.json`; `docs/ions.md` (a section of its own, and
+  the sentence of phase 5's section that said these ions had no model),
+  `docs/propagation.md`, `docs/wanted.md`; `changelog.d/oep-0011-argon-ions.added.md`.
+- **Deviations from the proposal:**
+  - The values at 270 nm, with Ar³⁺ recorded as contradicted, were curated by phase 5
+    (TC-1144, TC-1148), which needed them for V11 and V20; this phase extracts nothing
+    and leaves `popmintchev_2015` byte for byte.
+  - Section 6 lists `.static`, `.first_line` and `.electrons` for the ions' models.
+    `SingleValueModel` has `.value`, not `.static`, because its value is not a static
+    value; `.first_line` and `.electrons` are as in the band models.
+  - The single value is the same at every wavelength from 270 nm to zero frequency,
+    which is the range of the model. Section 4.7 gives the value and the argument that
+    20 % covers the static end; it does not say what the model returns away from 270
+    nm. Shorter wavelengths warn and return the value; at and beyond the first line the
+    value is NaN, as in the band models.
+  - Ar⁴⁺'s model is named `series-bracket/Ar+4` (section 6 names none), and is of the
+    same class, with the bracket's half-width as its relative uncertainty, over the
+    same range.
+  - The extrapolation of section 4.7 along the magnesium-like series is made by a tool
+    script that reads `wang_2021`'s Table 3 through its extraction script; the values
+    of Al⁺, Si²⁺, P³⁺ and S⁴⁺ are not curated, since those ions are not materials of
+    optmat. The forms of the extrapolation are this phase's choice (question 3).
+  - The new class overrides `refractivity` and `refractive_index` with
+    `typing.override` rather than suppressing the unused-argument rule.
+- **Decisions:** Q12, the bracket, by name only, as recommended: it agrees with phase
+  5's precedent that an `untested` model is never a default, so nothing more
+  conservative was needed (TC-1281). Ar⁵⁺ and Ar⁶⁺ `untested`, never defaults, with
+  Q5's 20 % (TC-1280). The factor of eq. (8) is taken with NIST's lowest line, an
+  intercombination line for both ions, which gives the wider factor (0.863 and 0.894;
+  TC-1280).
+- **Register entries:** TC-1280 to TC-1282.
+- **Verification:** V11: the comparison for every ion with both values is phase 5's
+  (TC-1148); for Ar⁴⁺ to Ar⁶⁺, which have no static value, it cannot be made, and a test
+  holds that the record has none and that no model uses the contradicted row of Ar³⁺.
+  Tests of the three models: the values, first lines and electrons as curated; Q12's
+  3.0 ± 0.55 (the half-width, 0.5445, printed rounded up); the factor of eq. (8) within
+  the 20 % and the threshold 10.27 eV; the flat value, zero derivative and the
+  uncertainty from 2000 to 270 nm and statically; the warning below 270 nm and NaN
+  beyond the first line; the refusals of an index; the defaults refused with the
+  model's name; distinct identities; the manual's table. The extrapolation of Ar⁶⁺
+  (TC-1282): 1.97 to 2.14 a.u. static, 0.89 to 0.97 of 2.21, within the 20 %. Run on
+  this machine, each with `-n 0`: `tests/gas/test_ion_single_values.py` (22 passed),
+  `tests/gas/test_ion_optics.py` (107), `tests/gas/test_ions_hydrogenlike.py` (51),
+  `tests/test_golden_models.py` (673), `tests/test_model_identity.py`,
+  `tests/test_registry.py`, `tests/test_tolerances.py`, `tests/test_public_api.py`,
+  `tests/test_register.py`, `tests/test_docs_snippets.py`, `tests/test_proposals.py`,
+  and the module's doctests; ruff, basedpyright, numpydoc, codespell, reuse and the
+  release-note check. Not run here: the coverage gate, the docs build, the library
+  lane; the orchestrator runs the full gate elsewhere.
+- **Sources checked:** Wang et al.'s Table 3, the parts holding Al⁺, Si²⁺, P³⁺ and S⁴⁺
+  (the second marked unresolved by the library), against the table images in the
+  group library; NIST's first lines and Popmintchev et al.'s values through their
+  curated records (TC-1098, TC-1144). No static value of Ar⁴⁺ to Ar⁶⁺ was found in the
+  group library.
+- **Limitations:** the three values rest on one calculation, or on none; Ar⁵⁺'s value
+  is one component of the tensor of a ²P term for an unnamed sublevel, and Ar⁴⁺'s
+  bracket mixes a static value with one at 270 nm; the 20 % and the bracket are
+  judgements, not intervals; nothing is given below 270 nm but the value with a
+  warning.
+- **Open questions:**
+  1. Should Ar⁵⁺'s uncertainty be wider than 20 %? Its $\alpha_{zz}$ is one component
+     for an unnamed sublevel of a ²P term, and the tensor part, which section 4.7 puts
+     outside the stated uncertainty of the band models, is not in hand.
+  2. Is a flat value from 270 nm to zero frequency the form wanted, or should the
+     model descend towards a static estimate, $\alpha_{270}(1-\omega_{270}^2/E_1^2)$,
+     or carry the factor of eq. (8) as an asymmetric uncertainty? Both are inside the
+     20 % at every wavelength of the range.
+  3. The extrapolation of Ar⁶⁺ uses $\alpha^{-1/3}$ and $\alpha^{-1/4}$ in $Z$, linear
+     and quadratic: is another form wanted before the observation is cited as a check?
+     Popmintchev et al.'s 2.21 a.u. lies at the lower edge of what the four allow at
+     270 nm with the intercombination line's factor.
+  4. Ar⁴⁺'s bracket is stated from 270 nm to zero frequency, although its upper end is
+     a static value and its lower end a value at 270 nm; is that the reading of Q12
+     wanted?
+- **Handoff:** phase 7 has no polarizability of Ar⁴⁺ to Ar⁶⁺ in the harmonic band: these
+  models end at their first lines. A static value of any of the three, when one is
+  curated, replaces its model by a band (a row of `BAND_IONS` and, if its status
+  allows, of `_ION_DEFAULTS`), and makes V11 possible for it; the bracket of Ar⁴⁺ is
+  then rebuilt from whichever ends exist, or withdrawn.
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
