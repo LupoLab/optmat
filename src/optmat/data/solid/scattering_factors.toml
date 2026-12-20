@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: 2026 John C. Travers and contributors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+# The scattering-factor models henke/<material> (OEP 10, phase 4; optmat.solid.models.
+# scattering): the index of independent atoms, from CXRO's files of Henke et al.'s
+# factors (data/external/henke) and the atom masses of henke_1993's Table I.
+#
+# [models.<material>]
+#   composition   atoms of each element per formula unit, as the material is stated
+#                 (a deposited film's stoichiometry differs: the caller's model then);
+#   bulk_density  a curated mass_density dataset (or an atom_density dataset counting
+#                 atoms of an element), or absent: a model without one is evaluated
+#                 only at a density the caller gives (OEP 10, Q9);
+#   qualified_ev  photon-energy intervals, eV, where a comparison with measured
+#                 constants of the material holds for both n and k within their
+#                 stated or spread uncertainty (OEP 10, Q11), with `comparison` the
+#                 model compared with; the test of this file recomputes them;
+#   status        comparison where qualified, else untested, with its reason.
+
+[models.Zr]
+composition = { Zr = 1 }
+status = "untested"
+status_reason = "Independent atoms (Henke et al.'s factors), compared with no measured optical constants of zirconium: none are curated (OEP 10, Q11). The factors are unreliable near its absorption edges and below about 30 eV (OEP 10, section 4.7). No bulk density is curated: give the film's (OEP 10, Q9)."
+
+[models.Si]
+composition = { Si = 1 }
+bulk_density = "franta_2013/atom_density_Si"
+status = "untested"
+status_reason = "Independent atoms (Henke et al.'s factors). No measured constants of silicon are curated at its L edge or above, where filters use it: fit/Si ends in the vacuum ultraviolet, so no comparison qualifies an interval (OEP 10, Q11). Below the L edge, the pass band of a silicon filter, the factors cannot be used (OEP 10, section 4.7). The bulk density is crystalline silicon's (franta_2013, Table 1); a film's differs."
+
+[models.Sn]
+composition = { Sn = 1 }
+status = "untested"
+status_reason = "Independent atoms (Henke et al.'s factors), compared with no measured optical constants of tin: none are curated (OEP 10, Q11). Tin's pass band lies below about 30 eV, where scattering factors cannot be used, so nothing there is qualified (OEP 10, section 4.7). No bulk density is curated: give the film's (OEP 10, Q9)."
+
+[models.In]
+composition = { In = 1 }
+status = "untested"
+status_reason = "Independent atoms (Henke et al.'s factors), compared with no measured optical constants of indium: none are curated (OEP 10, Q11). Indium's pass band lies below about 30 eV, where scattering factors cannot be used, so nothing there is qualified (OEP 10, section 4.7). No bulk density is curated: give the film's (OEP 10, Q9)."
+
+[models.Ti]
+composition = { Ti = 1 }
+status = "untested"
+status_reason = "Independent atoms (Henke et al.'s factors), compared with no measured optical constants of titanium: none are curated (OEP 10, Q11). The factors are unreliable near its absorption edges and below about 30 eV (OEP 10, section 4.7). No bulk density is curated: give the film's (OEP 10, Q9)."
+
+[models.Be]
+composition = { Be = 1 }
+bulk_density = "henke_1993/mass_density_Be"
+status = "untested"
+status_reason = "Independent atoms (Henke et al.'s factors), compared with no measured optical constants of beryllium: none are curated (OEP 10, Q11). The factors are unreliable near the K edge (111.5 eV, Table I) and below about 30 eV (OEP 10, section 4.7). The density is the one Henke et al.'s mirror table assumes (Table III), not a film's."
+
+[models.C]
+composition = { C = 1 }
+bulk_density = "henke_1993/mass_density_C"
+status = "untested"
+status_reason = "Independent atoms (Henke et al.'s factors), compared with no measured optical constants of carbon in any stated form: none are curated (OEP 10, Q11). The factors are unreliable near the K edge, where the absorption depends on the bonding, and below about 30 eV (OEP 10, section 4.7). The density is the one Henke et al.'s mirror table assumes (Table III); amorphous, graphitic and diamond-like films differ."
+
+[models.Si3N4]
+composition = { Si = 3, N = 4 }
+status = "untested"
+status_reason = "Independent atoms (Henke et al.'s factors) of stoichiometric Si3N4, compared with no measured optical constants of silicon nitride: none are curated (OEP 10, Q11, Q13). Deposited films are often non-stoichiometric and contain hydrogen, which a caller's own composition must then describe. No density is curated: give the film's (OEP 10, Q9)."
+
+# Aluminium: the worked case of OEP 10, section 4.7 (measured constants are curated).
+[models.Al]
+composition = { Al = 1 }
+bulk_density = "henke_1993/mass_density_Al"
+qualified_ev = [[276.957, 325.158], [617.763, 983.783], [1032.29, 1541.73]]
+comparison = "table/Al"
+status = "comparison"
+status_reason = "Independent atoms (Henke et al.'s factors), the worked case of OEP 10, section 4.7. Compared with table/Al within its spread (half the range of n and of k between the table and the DESY report's Table 2, films.toml) at the energies of the held file: both agree from 277 to 325 eV, 618 to 984 eV and 1032 to 1542 eV, runs of at least 10 % in energy (TC-1152). Outside them nothing is qualified: from 40 eV to at least 100 eV, about the L edge, the index is wrong by tens of per cent. Kept for comparison; table/Al is aluminium's model. The density is the one Henke et al.'s mirror table assumes (Table III)."

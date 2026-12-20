@@ -156,12 +156,15 @@ reason = "..."
 
 - A segment takes the wavelengths its two datasets share. An x-ray table may print n to
   some energy and 1 - n (`refractive_index_decrement`) above it, with k throughout; a
-  permittivity pair is converted to n + ik at the points (TC-645).
+  permittivity pair, or 1 - Re epsilon (`permittivity_decrement`) with Im epsilon, is
+  converted to n + ik at the points (TC-645, TC-1153).
 - In the soft x-ray range a segment may instead be Henke et al.'s atomic scattering
   factors (`henke = "<element>"`, CXRO's files in `data/external/henke/`) with a curated
   `atom_density` dataset: n + ik = 1 - r_e λ² N (f1 - i f2)/(2π). This independent-atom
   limit fails near the plasma and absorption edges; no recommended table uses it yet
-  (TC-645).
+  (TC-645). The registry's scattering-factor models, `henke/<material>`, are the same
+  limit for elements and compounds at a stated density, qualified only where measured
+  constants test them ({doc}`films`, OEP 10, phase 4).
 - The ranges may not overlap. Nothing is averaged: where two sources cover the same
   wavelengths, the configuration chooses one and says why.
 - The model interpolates log n and log k against log omega with a monotone

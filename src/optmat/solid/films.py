@@ -62,6 +62,7 @@ from jaxtyping import Bool, Complex, Float
 from numpy.typing import ArrayLike
 
 from optmat import _catalogue, _validity
+from optmat.constants import E_CHARGE, HBAR, C
 from optmat.datasets import Dataset
 from optmat.exceptions import ArgumentError, DataError, ModelRangeWarning
 from optmat.identity import FrozenMapping, Identified
@@ -69,11 +70,13 @@ from optmat.materials import as_material, materials
 from optmat.solid import SOLID_DATA_DIRECTORY
 from optmat.solid.models import registry
 from optmat.solid.models.base import Model
+from optmat.solid.models.scattering import ScatteringFactorModel
 from optmat.solid.models.tabulated import Segment, _segment_points
 
 __all__ = [
     "EVALUATION_VERSION",
     "FILMS_FILE",
+    "QUALIFYING_SPAN",
     "Amplitudes",
     "Component",
     "FilmUncertainty",
@@ -86,6 +89,7 @@ __all__ = [
     "index_uncertainty",
     "metal_after_oxidation",
     "metal_before_oxidation",
+    "scattering_factor_qualification",
     "surface_layer",
 ]
 
@@ -725,6 +729,116 @@ def _length(value: float | None, what: str, *, optional: bool) -> float | None:
     return float(value)
 
 
+# ---- OEP 10, phase 4: scattering-factor layers (their density and qualification)
+
+
+def _at_density(
+    model: Model, mass_density: float | Literal["bulk"] | None
+) -> tuple[Model, float | None]:
+    """Return a layer's model at its density, and the density.
+
+    Parameters
+    ----------
+    model : Model
+        The layer's model.
+    mass_density : float or "bulk" or None
+        The layer's density, kg/m^3.
+
+    Returns
+    -------
+    tuple
+        The model (a scattering-factor model at the density, else unchanged) and the
+        density (None for a model that takes none).
+
+    Raises
+    ------
+    ArgumentError
+        If a scattering-factor model has no density or ``"bulk"`` where none is
+        curated, another model is given one, or the density is not finite and
+        positive.
+    """
+    if not isinstance(model, ScatteringFactorModel):
+        if mass_density is not None:
+            msg = (
+                f"{model.name} is not a scattering-factor model: its index does not "
+                "take a density"
+            )
+            raise ArgumentError(msg)
+        return model, None
+    if mass_density is None:
+        msg = (
+            f"{model.name}: a scattering-factor layer needs its mass_density, kg/m^3 "
+            "(a film's density is not the bulk value; 'bulk' takes the curated one "
+            "where there is one; OEP 10, Q9)"
+        )
+        raise ArgumentError(msg)
+    if mass_density == "bulk":
+        if not math.isfinite(model.mass_density):
+            msg = f"{model.name} has no curated bulk density: give the film's, kg/m^3"
+            raise ArgumentError(msg)
+        return model, model.mass_density
+    density = float(mass_density)
+    if density == model.mass_density:
+        return model, density
+    return model.with_parameters(mass_density=density), density
+
+
+QUALIFYING_SPAN: Final = 1.1
+"""The least ratio of the end energies of a qualified interval (OEP 10, Q11).
+
+A run of agreement narrower than 10 % in energy is taken as a crossing of two curves
+that differ, not as agreement: near an edge the two indices cross, and a run of two
+or three grid points there qualifies nothing."""
+
+
+def scattering_factor_qualification(
+    model: ScatteringFactorModel, measured: Model
+) -> tuple[tuple[float, float], ...]:
+    """Return the energies where a scattering-factor model agrees with measured data.
+
+    The rule of OEP 10, Q11: at each energy of the model's own grid in the measured
+    model's range, both ``|n - n_measured|`` and ``|k - k_measured|`` lie within the
+    measured model's uncertainty (:func:`index_uncertainty`, stated or spread; an
+    energy with none fails). An interval is a run of consecutive agreeing grid
+    energies spanning at least :data:`QUALIFYING_SPAN` in ratio.
+
+    Parameters
+    ----------
+    model : ScatteringFactorModel
+        The model, at the density the comparison is for.
+    measured : Model
+        The measured constants of the same material.
+
+    Returns
+    -------
+    tuple of tuple of float
+        The intervals, eV, increasing.
+    """
+    energy = model.energy
+    wavelength = 2 * math.pi * HBAR * C / E_CHARGE / energy
+    low, high = measured.wavelength_range
+    inside = (wavelength >= low) & (wavelength <= high)
+    energy, wavelength = energy[inside], wavelength[inside]
+    index = model.refractive_index(wavelength, warn=False)
+    reference = measured.refractive_index(wavelength, warn=False)
+    u = index_uncertainty(measured, wavelength)
+    difference = np.asarray(index) - np.asarray(reference)
+    agree = (np.abs(np.real(difference)) <= u.n) & (np.abs(np.imag(difference)) <= u.k)
+    out = []
+    start = None
+    for i, flag in enumerate([*agree.tolist(), False]):
+        if flag and start is None:
+            start = i
+        elif not flag and start is not None:
+            if energy[i - 1] / energy[start] >= QUALIFYING_SPAN:
+                out.append((float(energy[start]), float(energy[i - 1])))
+            start = None
+    return tuple(out)
+
+
+# ---- end of phase 4's scattering-factor layers
+
+
 @dataclass(frozen=True, init=False)
 class Layer:
     """One film of a stack: a model of the solid registry and a thickness.
@@ -742,21 +856,30 @@ class Layer:
         For a material, the model of it to use, by name or as an object.
     thickness_uncertainty : float, optional
         The standard uncertainty of the thickness, m; unquantified if not given.
+    mass_density : float or "bulk", optional
+        The film's mass density, kg/m^3, required for a scattering-factor model
+        (``henke/<material>``, OEP 10, Q9) and refused for any other: a film's density
+        is not the bulk value. ``"bulk"`` takes the model's curated bulk density, and
+        is refused where none is curated.
 
     Attributes
     ----------
     model : Model
-        The model that gives the layer's index.
+        The model that gives the layer's index (a scattering-factor model at the
+        layer's density).
     thickness : float
         The thickness, m.
     thickness_uncertainty : float or None
         Its standard uncertainty, m, or None.
+    mass_density : float or None
+        The density of a scattering-factor layer, kg/m^3; None for any other.
 
     Raises
     ------
     ArgumentError
         If the thickness or its uncertainty is negative or not finite, the model is
-        given twice or belongs to another material, or the material is anisotropic.
+        given twice or belongs to another material, the material is anisotropic, or
+        the density is missing, refused or not finite and positive.
     OptmatError
         If no model has the name, or the material has no recommended model.
 
@@ -771,6 +894,7 @@ class Layer:
     model: Model
     thickness: float
     thickness_uncertainty: float | None
+    mass_density: float | None = None
 
     def __init__(
         self,
@@ -779,8 +903,12 @@ class Layer:
         *,
         model: str | Model | None = None,
         thickness_uncertainty: float | None = None,
+        mass_density: float | Literal["bulk"] | None = None,
     ) -> None:
-        object.__setattr__(self, "model", _resolve(material, model))
+        chosen = _resolve(material, model)
+        chosen, density = _at_density(chosen, mass_density)
+        object.__setattr__(self, "model", chosen)
+        object.__setattr__(self, "mass_density", density)
         object.__setattr__(
             self, "thickness", _length(thickness, "thickness", optional=False)
         )
@@ -810,7 +938,10 @@ class Layer:
         str
             ``<model name> <thickness> nm``.
         """
-        return f"{self.model.name} {self.thickness * 1e9:.6g} nm"
+        label = f"{self.model.name} {self.thickness * 1e9:.6g} nm"
+        if self.mass_density is None:
+            return label
+        return f"{label} at {self.mass_density:.6g} kg/m^3"
 
 
 @dataclass(frozen=True)
@@ -1529,7 +1660,7 @@ class Stack(Identified):
         exit_model = self.exit_model
         evaluated = [layer.model for layer in self.layers]
         evaluated += [exit_model] if exit_model else []
-        outside = tuple(_validity.outside(wl, m.intervals) for m in evaluated)
+        outside = tuple(m.outside(wl) for m in evaluated)
         if warn and any(np.any(o) for o in outside):
             names = sorted(
                 {m.name for m, o in zip(evaluated, outside, strict=True) if np.any(o)}

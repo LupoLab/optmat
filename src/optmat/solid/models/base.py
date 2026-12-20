@@ -200,6 +200,22 @@ class Model(Identified):
             The derivative, s/rad.
         """
 
+    def outside(self, wavelength: ArrayLike | float) -> np.ndarray:
+        """Return where wavelengths lie outside every qualified interval.
+
+        Parameters
+        ----------
+        wavelength : array_like or float
+            Vacuum wavelength, m.
+
+        Returns
+        -------
+        numpy.ndarray
+            True outside :attr:`intervals` (a subclass may qualify less than its range,
+            as the scattering-factor models do, OEP 10).
+        """
+        return _validity.outside(np.asarray(wavelength, dtype=float), self.intervals)
+
     def _omega(self, wavelength: ArrayLike | float, *, warn: bool) -> np.ndarray:
         """Convert vacuum wavelengths to angular frequencies, warning out of range.
 

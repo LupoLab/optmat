@@ -5,8 +5,9 @@
 """Every model of a solid's dielectric function, and the recommended one.
 
 Models come from the fits (:mod:`optmat.solid.models.fitted`), the published
-formulas of the source records (:mod:`optmat.solid.models.formulas`) and the stitched
-tables of curated optical constants (:mod:`optmat.solid.models.tabulated`). The
+formulas of the source records (:mod:`optmat.solid.models.formulas`), the stitched
+tables of curated optical constants (:mod:`optmat.solid.models.tabulated`) and the
+sums of atomic scattering factors (:mod:`optmat.solid.models.scattering`). The
 recommended model of each material is chosen, with its reason, in
 ``data/solid/defaults.toml``.
 """
@@ -22,6 +23,7 @@ from optmat.solid.models._defaults import defaults as _defaults
 from optmat.solid.models.base import Model
 from optmat.solid.models.fitted import fitted_models
 from optmat.solid.models.formulas import published_model, published_models
+from optmat.solid.models.scattering import scattering_factor_models
 from optmat.solid.models.tabulated import tabulated_models
 
 __all__ = ["DEFAULTS_FILE", "default_model", "default_reason", "model", "models"]
@@ -30,6 +32,7 @@ __all__ = ["DEFAULTS_FILE", "default_model", "default_reason", "model", "models"
 _REGISTRIES: Final[dict[str, Callable[[], Mapping[str, Model]]]] = {
     "fit": fitted_models,
     "table": tabulated_models,
+    "henke": scattering_factor_models,
 }
 """The registry that holds each prefix of a name; any other name is a published
 formula's (``<source>/<formula>``)."""
@@ -42,9 +45,14 @@ def _all_models() -> dict[str, Model]:
     Returns
     -------
     dict of str to Model
-        The fitted, published and tabulated models.
+        The fitted, published, tabulated and scattering-factor models.
     """
-    return {**fitted_models(), **published_models(), **tabulated_models()}
+    return {
+        **fitted_models(),
+        **published_models(),
+        **tabulated_models(),
+        **scattering_factor_models(),
+    }
 
 
 def models(material: str) -> dict[str, Model]:
