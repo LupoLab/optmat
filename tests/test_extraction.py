@@ -132,6 +132,29 @@ def test_an_unconfirmed_structure_is_refused_until_checked(tmp_path, monkeypatch
     assert len(rows) == 3
 
 
+def test_a_markup_only_table_is_read_only_once_checked_against_its_image(
+    tmp_path, monkeypatch
+):
+    # A table the library holds as HTML alone carries no cell-level marks, so the
+    # script must state that it compared the table with its image.
+    markup = (
+        '<table><tr><td colspan="2">heading</td></tr>'
+        "<tr><td>21.6</td><td>0.160</td></tr><tr><th>22</th><td><eq>0.155</eq></td>"
+        "</tr></table>"
+    )
+    library = _group_library(tmp_path, monkeypatch, cells=None, html=markup)
+    with pytest.raises(library.UnresolvedCellsError, match="markup only"):
+        library.archive_html_table("Author_2000_Title", "tbl_2", label="Table 2")
+    with pytest.raises(ValueError, match="not 'Table 3'"):
+        library.archive_html_table(
+            "Author_2000_Title", "tbl_2", label="Table 3", image_checked=True
+        )
+    rows = library.archive_html_table(
+        "Author_2000_Title", "tbl_2", label="Table 2", image_checked=True
+    )
+    assert rows == [["heading"], ["21.6", "0.160"], ["22", "0.155"]]
+
+
 def test_a_group_library_original_is_found_beside_the_archives(tmp_path, monkeypatch):
     library = _group_library(tmp_path, monkeypatch)
     originals = tmp_path / "library-originals"
