@@ -18,6 +18,7 @@ green one is the lower, as its arrow shows. The half-sum panel and the lines are
 curated (the record's notes).
 """
 
+import itertools
 from collections import defaultdict
 
 import numpy as np
@@ -62,7 +63,7 @@ def _axes(frame: Painted, found: list[Painted]) -> tuple[Axis, Axis]:
 
     A tick is a black path of four vertices spanning the frame, with a short stroke at
     each end (as drawn by the plotting program): vertical ones are the x ticks, the
-    horizontal ones the y ticks. The frame's own edges carry the outermost ticks.
+    horizontal ones the y ticks. The -20 tick of x is drawn in the frame's own path.
     """
     xs, ys = set(), set()
     for p in found:
@@ -75,7 +76,12 @@ def _axes(frame: Painted, found: list[Painted]) -> tuple[Axis, Axis]:
             xs.add(round(float(v[0, 0]), 3))
         elif np.ptp(v[:, 1]) < 0.01:  # horizontal: a y tick
             ys.add(round(float(v[0, 1]), 3))
-    xs.update({round(frame.left + 0.5, 3)})  # the -20 tick lies on the frame's edge
+    # The -20 ticks are drawn inside the frame's own path, as the others are drawn in
+    # theirs: short vertical strokes (about 1.2 pt) at the frame's top and bottom edges.
+    vertices = frame.vertices
+    for start, end in itertools.pairwise(vertices):
+        if abs(start[0] - end[0]) < 0.01 and 0.5 < abs(start[1] - end[1]) < 2.0:
+            xs.add(round(float(start[0]), 3))
     x_positions, y_positions = sorted(xs), sorted(ys)
     if len(x_positions) != len(X_TICKS) or len(y_positions) != len(Y_TICKS):
         msg = f"ticks found: x {x_positions}, y {y_positions}"

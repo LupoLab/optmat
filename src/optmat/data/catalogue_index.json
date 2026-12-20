@@ -591,7 +591,7 @@
 "schmidt_2007": {"size": 3648, "datasets": [["He", "molar_refractivity"]], "formulas": []},
 "schott_2023": {"size": 12479, "datasets": [["N-BK7", "refractive_index"], ["N-BK7", "internal_transmittance"], ["N-BK7", "thermo_optic_coefficient"]], "formulas": ["N-BK7"]},
 "schrotter_1979": {"size": 127330, "datasets": [["N2", "raman_cross_section"], ["CH4", "raman_shift"], ["CH4", "depolarization_ratio"], ["CH4", "raman_cross_section_ratio"], ["O2", "raman_cross_section_ratio"], ["H2", "raman_cross_section_ratio"], ["D2", "raman_cross_section_ratio"], ["CO", "raman_cross_section_ratio"], ["CO2", "raman_cross_section_ratio"], ["N2O", "raman_cross_section_ratio"], ["O3", "raman_cross_section_ratio"], ["SF6", "raman_cross_section_ratio"]], "formulas": ["N2"]},
-"schultze_2011": {"size": 9927, "datasets": [["Ar", "ionization_yield_profile"]], "formulas": []},
+"schultze_2011": {"size": 11327, "datasets": [["Ar", "ionization_yield_profile"]], "formulas": []},
 "scrinzi_1999": {"size": 4128, "datasets": [["He", "ionization_rate"]], "formulas": []},
 "sekino_1993": {"size": 31516, "datasets": [["CO2", "hyperpolarizability"], ["N2", "hyperpolarizability"], ["H2", "hyperpolarizability"], ["CO", "hyperpolarizability"]], "formulas": []},
 "serdyuchenko_2014": {"size": 9311, "datasets": [["O3", "absorption_cross_section"]], "formulas": []},

@@ -32,17 +32,35 @@ into account; their best agreement is for a peak intensity of 7.4e15 W/cm2 and a
 width of 15 um FWHM in intensity. The intensity is therefore not measured: it is ADK's \
 fit. 'The remaining discrepancies reveal that the focal geometry is far more complex \
 than is assumed in the calculation' (p. 6): the measured profiles are asymmetric between \
-the two sides of the focus. At the centre they find Ar1+ to Ar5+ as 1 to 35, which ADK \
-does not give (p. 7).
+the two sides of the focus. 'A striking feature of the experimental data is the \
+presence of' Ar1+ 'in the center of the focus' (p. 6), with Ar1+ to Ar5+ as '1 to 35' \
+(p. 7), which ADK does not give. The paper does not say which measurement the 1 to 35 \
+is taken from: the curated profile gives 0.0223 to 0.6312, 1 to 28, at x = 0, and 1 to \
+24 summed over -2 to 2 um. Figure 1(b), the time-of-flight spectrum of the most intense \
+part of the focus (not curated), may be its source. The discrepancy is not resolved.
 
 DIGITISING. Every circle is a closed path of four cubic curves (13 vertices) inside one \
 path per series, blue for Ar1+ to Ar5+ and green for Ar6+ (whose arrow in the bottom \
 left panel points to the lower of its two series). A marker's position is the centre \
 of its bounding box; each axis is calibrated from its own tick marks (five on x, four \
-on y), which lie on one linear scale within 0.03 pt. One y unit of 0.1 is 9.7 pt, so the \
+on y), all read from the drawing: the -20 tick of x is drawn within the panel frame's \
+own path, the others as paths of their own. The ticks of each axis lie on one linear \
+scale within 0.03 pt. One y unit of 0.1 is 9.7 pt, so the \
 reading is good to 0.001 of the yield; the scatter of the points, a few hundredths, is \
 the measurement's. The Ar3+ series has 40 circles: none is drawn at x = -20 um. The \
 markers are 0.95 to 1.03 um apart.
+
+OVERLAY (2026-12-20). The page rendered at 6x, with a cross drawn at each curated \
+point mapped back from its values through its panel's calibration: every circle of the \
+five curated panels carries a cross at its centre, and none falls elsewhere; a value \
+mapped back lies within 0.016 pt of its drawn marker. Against the group library's \
+image of the figure, by eye: Ar1+'s right maximum 0.245 at 17 um, Ar4+'s 0.33 at 5 um, \
+Ar5+'s 0.63 at the centre and Ar6+'s 0.185 at -2 um (green) are where the figure has \
+them. The circles are the measurement; the lines, the authors' ADK, are not read.
+
+ASYMMETRY. The measured profiles differ between the two sides: Ar1+'s maximum is at \
+-14 um (0.1496, equal at -13 um) and at 17 um (0.2450); Ar2+'s at -12 and 13 um. Ar4+'s \
+left side is a plateau: 0.2571 at -5 um against 0.2549 at -7 um.
 
 ODDITIES. The caption calls x 'the distance of the detection volume from the beam \
 axis'; the text says x = 0 is the centre of the focus (p. 5). Ar6+ is drawn in the same \
