@@ -53,6 +53,7 @@ SURFACE_MODULES = (
     "optmat.gas.models.registry",
     "optmat.gas.molecular_ionisation_rates",
     "optmat.gas.nonlinear",
+    "optmat.gas.photorecombination",
     "optmat.gas.raman_response",
     "optmat.gas.transport",
     "optmat.solid.bundle",
