@@ -26,8 +26,9 @@ reads the one its paper was curated from.
   ``tables/<id>.json`` (its label, its cells, and the cells on which the library's
   independent readings of the page disagree), and the original PDFs in the folder
   beside it, ``<name>-originals/<library>.pdf``. :func:`archive_table` and
-  :func:`archive_original` read it. The table ids of the two forms differ, so a
-  script written for one does not read the other.
+  :func:`archive_original` read it. The table ids of the two libraries differ, so a
+  script written for one does not read the other. :func:`archive_html_table` reads a
+  group-library table that is held only as the library's HTML reading, with no cells.
 
 Without either the committed files are the data, and nothing else in the package needs
 them.
@@ -35,6 +36,7 @@ them.
 
 import csv
 import functools
+import html.parser
 import json
 import os
 import re
@@ -125,6 +127,69 @@ def archive_table(
         msg = f"{directory}: the structure of {table_id} is {record['structure']!r}"
         raise UnresolvedCellsError(msg)
     return [[str(cell) for cell in row] for row in record["cells"]]
+
+
+class _HtmlRows(html.parser.HTMLParser):
+    """Collect the text of each ``<td>``/``<th>`` cell, row by row."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.rows: list[list[str]] = []
+        self._cell: list[str] | None = None
+
+    def handle_starttag(
+        self,
+        tag: str,
+        attrs: list[tuple[str, str | None]],  # noqa: ARG002 (the base's signature)
+    ) -> None:
+        if tag == "tr":
+            self.rows.append([])
+        elif tag in {"td", "th"}:
+            self._cell = []
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in {"td", "th"} and self._cell is not None:
+            self.rows[-1].append("".join(self._cell).strip())
+            self._cell = None
+
+    def handle_data(self, data: str) -> None:
+        if self._cell is not None:
+            self._cell.append(data)
+
+
+def archive_html_table(
+    directory: str, table_id: str, *, label: str, image_checked: bool = False
+) -> list[list[str]]:
+    """Return the rows of a group-library table that the library holds only as markup.
+
+    Some tables come with no cells, only the library's HTML reading of the page (a
+    table set in two halves side by side, say), with no cell-level marks: the library
+    then cannot say which cells its readings disagree on, and its structure is not
+    confirmed. Such a table is refused unless the script states ``image_checked``:
+    that every cell it uses was compared with the table's image, as recorded in the
+    review register. A table for which the library holds cells is refused here: it is
+    read with :func:`archive_table`, whose checks this function must not bypass. Each
+    ``<tr>`` gives one list of its cells' text, spans ignored; the script picks the
+    rows and columns it needs.
+    """
+    archive = GROUP_LIBRARY / f"{directory}.zip"
+    with zipfile.ZipFile(archive) as handle:
+        record = json.loads(handle.read(f"tables/{table_id}.json").decode("utf-8"))
+    if record["label"] != label:
+        msg = f"{directory}: {table_id} is {record['label']!r}, not {label!r}"
+        raise ValueError(msg)
+    if record.get("cells"):
+        msg = (
+            f"{directory}: {table_id} has the library's cells; read it with "
+            "archive_table, which checks its unresolved cells and structure"
+        )
+        raise ValueError(msg)
+    if not image_checked:
+        msg = f"{directory}: {table_id} is markup only; compare it with its image"
+        raise UnresolvedCellsError(msg)
+    parser = _HtmlRows()
+    parser.feed(record["html"])
+    return parser.rows
 
 
 def archive_original(directory: str, suffix: str = "") -> Path:

@@ -48,6 +48,7 @@ FAMILIES: Final = (
     "composition",
     "transport",
     "thermodynamic",
+    "continuum",
 )
 """The families of quantities, each a directory of ``data/values/``."""
 
@@ -67,6 +68,7 @@ ABSCISSAE: Final = MappingProxyType(
         "duration": frozenset({"s", "ns", "ps", "fs"}),
         # OEP 11, phase 4: the position of a detection volume across a focus.
         "position": frozenset({"m", "mm", "um"}),
+        "electron_wavenumber": frozenset({"bohr-1"}),
         "label": frozenset({""}),
         "none": frozenset({""}),
     }
@@ -79,7 +81,10 @@ give. ``order`` is the order of a moment. ``duration`` is a pulse duration (a
 laser-damage threshold against pulse length). ``position`` is a distance along a
 stated axis from a stated origin (an ion yield against where in the focus it was
 collected). ``field`` is the amplitude of a static
-(or peak) electric field; ``au`` is the atomic unit of field, E_h / (e a_0). A
+(or peak) electric field; ``au`` is the atomic unit of field, E_h / (e a_0).
+``electron_wavenumber`` is the wavenumber k of a free electron in the field of an ion
+(``bohr-1``, the atomic unit 1/a_0): 0 is the threshold, and the electron's energy is
+k^2/2 hartree (OEP 12). A
 ``label`` abscissa is not a number: its cells name the rows (a transition, a state).
 ``none`` has empty cells: the value stands alone (an ionisation energy), described by
 its parameters.
@@ -343,6 +348,29 @@ QUANTITIES: Final = MappingProxyType(
             "threshold",
             "absorption",
             frozenset({"cm2", "Mb"}),
+        ),
+        # OEP 12, phase 3: the measured quantities that fix the photorecombination
+        # amplitude's modulus on the axis (section 4.5).
+        "partial_photoionization_cross_section": Quantity(
+            "photoionisation cross section per particle into one channel: the "
+            "subshell parameters.subshell ionised, leaving the ion in "
+            "parameters.ion_level (a level, a term summed over its levels, or the "
+            "source's label), against the photon's energy or wavelength; "
+            "parameters.satellites says whether the satellites (the ion left excited "
+            "by shake-up) are counted in it (excluded, included, or none open)",
+            "absorption",
+            frozenset({"cm2", "Mb"}),
+            required=("subshell", "ion_level", "satellites"),
+        ),
+        "photoelectron_asymmetry_parameter": Quantity(
+            "beta of the photoelectron angular distribution "
+            "dsigma/dOmega = (sigma/4 pi)[1 + beta P2(cos theta)] for linearly "
+            "polarised light, theta from the polarisation, of the channel of "
+            "parameters.subshell and .ion_level; parameters.polarization: how the "
+            "light was polarised and how beta was obtained from it",
+            "absorption",
+            _ONE,
+            required=("subshell", "ion_level", "polarization"),
         ),
         "excited_state_photoionization_cross_section": Quantity(
             "one-photon photoionisation cross section of an excited level of the atom "
@@ -1227,6 +1255,21 @@ QUANTITIES: Final = MappingProxyType(
             frozenset({"mol/m3", "mol/cm3", "mol/L", "kg/m3", "g/cm3"}),
             abscissae=frozenset({"pressure"}),
             required=("partner", "mole_fraction", "temperature_k"),
+        ),
+        # The continuum of an atom (OEP 12, section 5): published calculations of the
+        # states an electron reaches above threshold.
+        "scattering_phase_shift": Quantity(
+            "the short-range phase shift delta of partial wave parameters.partial_wave "
+            "of an electron in the field of the residual ion of charge "
+            "parameters.residual_charge, beyond the phase of the reference "
+            "parameters.reference (coulomb: the asymptote sin(kr + (Z/k) ln 2kr - "
+            "l pi/2 + sigma_l + delta) with sigma_l = arg Gamma(l + 1 - iZ/k)), as the "
+            "source tabulates it; parameters.channel names the channel (the ion's "
+            "state and the total symmetry) where more than one electron is treated",
+            "continuum",
+            frozenset({"rad"}),
+            abscissae=frozenset({"electron_wavenumber"}),
+            required=("partial_wave", "residual_charge", "reference"),
         ),
     }
 )

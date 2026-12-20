@@ -1,0 +1,40 @@
+# The recommended photorecombination tables of the rare gases (OEP 12, phase 3).
+#
+# Table E of OEP 12: the measured modulus on the axis, from a measured partial
+# cross-section (and, for a p shell, a measured asymmetry parameter) through the
+# identity of section 4.5, with a phase that passes the gate on the threshold phase (V7).
+# Status "provisional", never higher. optmat.gas.photorecombination builds each table
+# from the curated datasets named here when it is first asked for; nothing is generated
+# or stored.
+#
+# Per gas:
+#   cross_section       the measured cross-section of the valence subshell, as a dataset
+#                       key; below the first resonance and its ns threshold it is the
+#                       partial cross-section (OEP 12, section 5);
+#   resonance           the dataset whose first row is the first resonance above the
+#                       threshold: the measured modulus ends at the last sample below it,
+#                       and a sample at or above it (a window point) is never a node;
+#   phase               the published short-range phase shift of the single partial wave
+#                       (an s shell), against the electron's wavenumber;
+#   phase_comparisons   other calculations of the same phase, whose largest difference
+#                       from it at each wavenumber is the sensitivity (section 4.10);
+#   phase_last          the last wavenumber of the phase that the table uses, and why
+#                       (phase_last_reason); the table starts at the phase's first row
+#                       and is not extended to threshold;
+#   sign                the calculated table whose radial dipole gives the sign of R_l'
+#                       (the published phase shift does not carry it);
+#   status_reason       the reason the table is provisional.
+
+[He]
+cross_section = "samson_1994/measured"
+resonance = "sakamoto_2010/excess_He"
+phase = "mcgreevy_1977/delta"
+phase_comparisons = [
+  "mcgreevy_1977/norcross_1971",
+  "mcgreevy_1977/jacobs_1971",
+  "mcgreevy_1977/oppenheimer_1975",
+]
+phase_last = 1.4
+phase_last_reason = "its next row lies on the wing of the 2s2p 1P resonance, which interpolation from this row would not follow"
+sign = "tong_2005"
+status_reason = "the measured cross-section of samson_1994 with the published two-electron phase shift of the 1skp 1P channel (mcgreevy_1977), which passes the gate on the threshold phase; no measured phase or delay has been compared with it (OEP 12, sections 4.10 and 7)"

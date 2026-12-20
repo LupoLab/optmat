@@ -338,11 +338,29 @@ def test_seaton_the_threshold_phase_continues_the_potentials_own_series(
 # -- the reproduction of a stored table (fits lane) --------------------------------
 
 
+_RESIDUALS = (
+    "record.convergence.eigenvalue",
+    "record.convergence.phase_shifts",
+    "record.convergence.radial_dipoles",
+    "record.velocity_form",
+    "record.eigenvalue_kink",
+)
+"""The stored differences between two solutions of the same quantity."""
+
+
 def _same(fresh, stored, path="record"):
     # Platforms differ in the last bits of libm and of mpmath's floats: numbers to
     # 1e-9 relative (the solution itself is converged to 1e-8, V6 above), a stored
     # zero stays zero, everything else exactly.
-    if isinstance(stored, float) or isinstance(fresh, float):
+    if isinstance(stored, float) and path.startswith(_RESIDUALS):
+        # A residual is the difference of two order-one numbers that agree to 1e-8 or
+        # better (two grids, two forms of the dipole), so the platform's rounding of
+        # those numbers, about 1e-15, is 1e-5 of the residual: on Linux the stored
+        # 2.8470e-10 comes back 2.8470e-10 with its sixth digit changed. It is held
+        # absolutely, to 1e-12: a thousand times that rounding, and 1e-4 of the
+        # convergence the build must reach.
+        assert abs(fresh - stored) <= 1e-12, path
+    elif isinstance(stored, float) or isinstance(fresh, float):
         assert math.isclose(fresh, stored, rel_tol=1e-9, abs_tol=1e-15), path
     elif isinstance(stored, dict):
         assert fresh.keys() == stored.keys(), path

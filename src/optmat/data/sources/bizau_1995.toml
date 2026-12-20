@@ -1,0 +1,73 @@
+citation = "J. M. Bizau and F. J. Wuilleumier, \"Redetermination of absolute partial photoionization cross sections of He and Ne atoms between 20 and 300 eV photon energy\", J. Electron Spectrosc. Relat. Phenom. 71, 205 (1995)"
+doi = "10.1016/0368-2048(94)02268-2"
+library = "Bizau_1995_RedeterminationAbsolutePartial"
+identity = "VALIDATED"
+kind = "compilation"
+technique = """Partition of a recommended total photoabsorption cross section into partial \
+cross sections (Eqs. (1)-(4), pp. 207-208): sigma^+ = sigma_tot / (1 + sum sigma^{m+} / \
+sigma^+) from photoion ratios, and sigma_nl = sigma^+ / (1 + sum sigma_alpha / sigma_nl) \
+from photoelectron ratios (new magic-angle cylindrical-mirror-analyser measurements at \
+LURE's ACO ring, with the published ones). The recommended total and ratios (Tables 1 \
+and 2) are a polynomial fit to each data set, averaged with weights from the authors' \
+uncertainties and the scatter (Eq. (5)); the uncertainty in parentheses is that of the \
+weighted mean, Eq. (6) (p. 211). The total of helium rests on Samson et al. 1994 \
+(samson_1994, the paper's ref. [8]), Denne, Watson, and West and Marr (Fig. 5); that of \
+neon on West and Marr, Samson (1976), Samson et al. (1991) and Watson (Fig. 7)."""
+notes = """Tables 5 and 6 (pp. 216-219): the absolute partial cross sections, each \
+value printed with its uncertainty in units of the last digit. 'These values are \
+reliable only in the photon energy ranges of direct photoionization. They must be \
+considered with great caution when resonant photoionization occurs, particularly \
+between 60 and 65 eV and between 70 and 79 eV for He, and between 44 and 49 eV for Ne' \
+(p. 213). Accuracy (p. 214): 'The accuracy we obtain on the partial cross sections \
+sigma_n of He is better than 4% (n=1) and 10% (n=2) over the whole energy range. Over \
+most of the photon energy range, the accuracy on the sigma_2p and sigma_2s partial \
+cross sections of Ne is better than 5% and 10%, respectively.' The total of helium \
+agrees with Samson et al.'s 'within 1%, between threshold and 100 eV' (p. 214).
+
+Helium's 26 eV row, sigma_tot = sigma^+ = sigma_n=1 = 7.80 (7) Mb in Tables 1 and 5 alike \
+(both images checked), contradicts that statement: samson_1994 gives 6.79 Mb at 26 eV, \
+and the row lies above the paper's own 7.42 Mb at 24.6 eV where every other row falls \
+with energy. The paper's Fig. 11 (p. 15, 'Present determination') plots its 26 eV \
+point near 6.8 Mb, on the smooth curve, consistent with a misprint of one digit. It is \
+excluded, not corrected: no table of the paper prints the intended value, and a \
+reading of a raster figure is not a printed one (TC-1169). The tables' other columns (the total of single ionisation sigma^+, sigma^2+, \
+the satellites and neon's 2s) are not extracted."""
+
+[[datasets]]
+id = "he_n1"
+material = "He"
+file = "He/bizau_1995__he_n1.csv"
+table = "tbl_5"
+quantity = "partial_photoionization_cross_section"
+unit = "Mb"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+excluded_rows = { "26" = "7.80 (7) Mb, as printed in Tables 1 and 5, lies 15 % above samson_1994's 6.79 Mb and above the paper's own 7.42 Mb at 24.6 eV, against the paper's statement that its total agrees with samson_1994 within 1 % from threshold to 100 eV (p. 214); probably a misprint: the paper's Fig. 11 plots the point near 6.8 Mb, but no table prints the intended value (TC-1169)" }
+notes = "Table 5 and its continuation, sigma_{n=1}: the 1s cross section leaving He+ in its ground level, 24.6-58 eV and 64-300 eV in steps of 2 eV to 100 eV, then 5 eV (77 rows, of which 26 eV is excluded). Below the n = 2 threshold (65.40 eV) it equals sigma^+ and the total; the satellites He+(n >= 2) are columns of their own. A second measurement of helium's modulus beside samson_1994 (OEP 12, V10), not independent of it: the recommended total rests partly on samson_1994 (TC-1171). Uncertainty: the printed one, that of a weighted mean (Eq. (6)), level not stated."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "1s"
+ion_level = "He+ 1s 2S1/2 (n = 1)"
+satellites = "excluded"
+
+[[datasets]]
+id = "ne_2p"
+material = "Ne"
+file = "Ne/bizau_1995__ne_2p.csv"
+table = "tbl_6"
+quantity = "partial_photoionization_cross_section"
+unit = "Mb"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "primary"
+notes = "Table 6 and its two continuations, sigma_{2p}: the 2p cross section leaving Ne+ 2s2 2p5 2P, both fine-structure levels together, 21.56-280 eV (77 rows). Below the 2s threshold (48.48 eV) it is the total of single ionisation; the satellites 2s2 2p4 nl (sigma_sat, from 56 eV) and 2s (from 50 eV) are columns of their own. The rows 44-48 eV lie in the 2s -> np resonances, where the paper warns that the values must be considered with great caution (p. 213). Uncertainty: the printed one (Eq. (6)), level not stated."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "2p"
+ion_level = "Ne+ 2s2 2p5 2P (2P3/2 + 2P1/2)"
+satellites = "excluded"
