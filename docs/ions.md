@@ -617,8 +617,11 @@ Ne⁵⁺.
 
 **The ion in another term (Q11).** `initial_term` takes the ion in another term of its
 ground configuration, with statistical sublevels; each channel is then lower by that
-term's energy. A population spread over terms ionises at the sum of each term's rate
-times its share:
+term's energy. A population spread over terms, with shares $p_T$, ionises at
+$\sum_T p_T \Gamma_T$ and takes from the field $\sum_T p_T L_T$, each term's
+`energy_loss_rate`. Its energy per event is the ratio of the two sums. It is not the
+share-weighted mean of each term's energy per event: mix the rates and the drains first,
+then divide (section 4.4 of the proposal).
 
 ```python
 singlet = ionisation_rate_model("Ar+2", 800e-9, model="tunnelling", initial_term="1D")
@@ -628,7 +631,10 @@ assert {c.label.split(",")[0] for c in singlet.channels} == {"2D", "2P"}  # no 4
 The ladder passes no term: each stage starts from the ground term whatever terms the
 stage before left. What that costs the third stage (V16; TC-1262), at 800 nm, is the
 ratio of the rate of the ions as the second stage leaves them (the shares of ³P, ¹D
-and ¹S among its events of a cycle) to the rate from the ground term:
+and ¹S among its events of a cycle) to the rate from the ground term. The shares and
+the third stage's rates are taken at the same field. In a pulse the ion is made at
+lower fields than those at which it ionises again, so this is an estimate of the size,
+not a calculation of the pulse:
 
 | Field (a.u.), Ar | 0.08 | 0.10 | 0.15 | 0.20 | 0.30 |
 |---|---|---|---|---|---|
@@ -644,15 +650,23 @@ and ¹S among its events of a cycle) to the rate from the ground term:
 
 Below the barrier the ground term overestimates the rate: an ion in ¹D cannot reach
 the next ion's ⁴S and ionises more slowly. Above it, the lower binding of the excited
-terms wins. The largest departure is a factor 1.21.
+terms wins. The largest departure is a factor 1.21. It is computed for the third stage
+only; the later stages' ions have longer histories of terms, whose cost is not
+computed.
 
 **The uncertainty (Q5).** A factor 5 for every later stage, a judgement (TC-1261). Its
 named parts: $\eta$, 2; the static correction outside its range, 2; the structure
 coefficient, for which Hartree's formula gives 0.70, 0.50, 0.45 and 0.40 of Mironov et
 al.'s Hartree-Fock values in the rate for Ar²⁺ to Ar⁵⁺, and 2.2 times the value
 computed in Ne⁺'s potential; and the memory of terms, 1.21. In quadrature they make
-3.9; at their extremes together, 12. The formula's coefficient is low for every ion of
-argon, so that part is a bias, not a scatter; the rate is not corrected for it.
+3.9; at their extremes together, 12. A sum in quadrature assumes independent errors of
+either sign, and these are neither. The factor is not symmetric about the model: its
+named parts point the same way, so the model is more likely low than high. Hartree's
+coefficient is low for every ion of argon. $\alpha = 9$ is set by analogy with a
+constant that gives about half of the static rate of Ar⁺. And $\eta = 1/2$ is low if
+$\eta = 1$ is right. The rate is not corrected for any of them. Whether to adopt Mironov
+et al.'s coefficients, to state an asymmetric factor or to widen it is left to the
+maintainer (OEP 11, Part II, phase 4).
 
 **Against measured yields (V9; TC-1263, TC-1264).** Schultze et al. (2011) scanned a
 detection volume, 13 µm long and 10 µm across, through the focus of 780 nm, 48 fs
@@ -666,20 +680,54 @@ states at every position: ratios between stages only.
 | | Data | optmat's ladder |
 |---|---|---|
 | Fitted focus | — | 1.61×10¹⁶ W/cm², 14.0 µm FWHM |
-| rms difference of the shares | — | 0.045 (0.173 at the authors' ADK focus, 7.4×10¹⁵ W/cm², 15 µm) |
-| Outer maximum of Ar⁺, Ar²⁺, Ar³⁺, Ar⁴⁺ (µm) | 15.5, 12.5, 10.0, 5.0 | 16.5, 13.0, 9.0, 2.0 |
+| rms difference of the shares | — | 0.045 |
+| The ladder at the authors' fitted focus, 7.4×10¹⁵ W/cm², 15 µm (not their ADK model's misfit) | — | rms 0.173 |
+| Outer maximum of Ar⁺, Ar²⁺, Ar³⁺, Ar⁴⁺ (µm; mean of the two sides) | 15.5, 12.5, 10.0, 5.0 | 16.5, 13.0, 9.0, 2.0 |
 | Shares of Ar⁴⁺, Ar⁵⁺, Ar⁶⁺ at the centre | 0.18, 0.59, 0.15 | 0.27, 0.65, 0.08 |
-| Ar⁵⁺/Ar⁶⁺ at the centre | 4.07 | 8.58 (4.27 with Ar⁵⁺'s rate doubled) |
+| Ar⁵⁺/Ar⁶⁺ at the centre | 4.07 | 8.58 |
 
-The shells of the lower charge states fall where they are measured, and the last stage
-is low by about a factor 2, inside its factor 5. Two things limit the test. The fitted
-intensity absorbs any error common to the rates, so it tests the spacing of the stages,
-not their scale. And at the fitted peak the third stage passes twice its
-barrier-suppression field with 23 % of the atoms still Ar²⁺: at the centre of the focus
-that rate is held. The model leaves no Ar⁺ to Ar³⁺ at the centre, where 2 to 4 % of the
-ions are measured; Schultze et al. found the same with ADK. Neon has no measured yields
-in optmat, and Augst et al.'s appearance intensities at 1053 nm, printed only as figures
-of a count of ten ions, are not used.
+What was found:
+
+- The outer maxima of Ar⁺ to Ar³⁺ are within 1 µm of the measured ones. That is no
+  closer than the data's own asymmetry: Ar⁺'s maximum is at −14 µm on one side and
+  +17 µm on the other, averaged to 15.5 µm.
+- Ar⁴⁺'s maximum is at 2.0 µm against 5.0 µm, and its share at the centre is 0.27
+  against 0.18. Its measured 5.0 µm is not robust either: the left side is a plateau,
+  0.2571 at −5 µm against 0.2549 at −7 µm.
+- The last stage gives about half the measured Ar⁶⁺ at the centre: Ar⁵⁺/Ar⁶⁺ is 8.58
+  against 4.07, a factor 2.1. That is a miss. It has the sign and the size of the known
+  low Hartree coefficient of Ar⁵⁺, 0.40 of Mironov et al.'s in the rate. With Ar⁵⁺'s
+  rate doubled and the focus refitted, the ratio is 4.15 and the rms 0.040.
+
+**The profiles do not tell the rates apart at the factor 5.** The same fit with one or
+more stages' rates scaled (`tools/ladder_yields.py --perturb`, refitting the peak
+intensity and the width each time):
+
+| Change of the rates | I₀ (W/cm²) | FWHM (µm) | rms of the shares | Ar⁵⁺/Ar⁶⁺ at the centre |
+|---|---|---|---|---|
+| none (the ladder as shipped) | 1.61×10¹⁶ | 14.0 | 0.045 | 8.58 |
+| one stage × 5, each of the six in turn | 1.08 to 1.80×10¹⁶ | 13.0 to 16.0 | 0.046 to 0.060 | 3.35 to 122 |
+| one stage × 0.2, each in turn | 1.44 to 2.14×10¹⁶ | 13.5 to 15.5 | 0.047 to 0.066 | 2.06 to 86.8 |
+| stages 3 to 6 × 5 | 1.21×10¹⁶ | 14.5 | 0.058 | 10.6 |
+| stages 3 to 6 × 0.2 | 2.68×10¹⁶ | 13.5 | 0.044 | 4.53 |
+| stage 6 × 5 | 1.44×10¹⁶ | 15.0 | 0.046 | 3.35 |
+| stage 6 × 2 | 1.61×10¹⁶ | 14.5 | 0.040 | 4.15 |
+
+Every single-stage change by the factor moves the rms by at most 0.021, and dividing all
+the later rates by 5 fits as well as the ladder. The outer maxima move by up to 3 µm,
+about the data's own asymmetry. For a Gaussian focus a charge state's shell lies where
+the local peak reaches its saturation intensity,
+$r_q^2 = (w^2/4\ln 2)\,\ln(I_0/I_{\mathrm{sat},q})$. Fitting $I_0$ and $w$ therefore
+absorbs a common scale of the rates and a common stretch of their spacing in
+$\ln I$, and leaves only the curvature of the spacing and the shares at the centre.
+The one sensitive number, Ar⁵⁺/Ar⁶⁺ at the centre, is the one that disagrees.
+
+Two more things limit the test. At the fitted peak the third stage passes twice its
+barrier-suppression field with 23 % of the atoms still Ar²⁺, so at the centre of the
+focus that rate is held. And the model leaves no Ar⁺ to Ar³⁺ at the centre, where 2 to
+4 % of the ions are measured; Schultze et al. found the same with ADK. Neon has no
+measured yields in optmat. Augst et al.'s appearance intensities at 1053 nm are not
+used: they are printed only as figures, and they are thresholds of a count of ten ions.
 
 (ion-band-models)=
 ## The polarizability of the ions of neon and argon: the band of two sum rules
