@@ -105,7 +105,7 @@ simulations.
 
 ## What is there now
 
-- **765 source records:** 8586 datasets and 199,303 values, 259 errata and 784
+- **765 source records:** 8587 datasets and 199,311 values, 259 errata and 784
   published formulas.
 - **15 gases:** He, Ne, Ar, Kr, Xe, H2, D2, N2, O2, CO, CO2, CH4, SF6, N2O and O3.
   - **A fitted model of the refractive index for every gas:**

@@ -5,7 +5,7 @@ description = "NIST's lines with oscillator strengths (the 3s-6s and 3d-5d membe
 # Magnetic susceptibility, Lesiuk et al. (2020), as in fit/Ne (TC-71).
 chi0_au = -8.484e-5
 status = "provisional"
-status_reason = "its uncertainty is not yet stated"
+status_reason = "its uncertainty is stated (OEP 10, section 4.3), but rests on NIST grades (B+, C+, D+) whose limits no NIST source in hand defines; no independent validator of the complex polarizability is held"
 
 # The limits of the ion: the continuum starts at the first, with its first tabulated
 # density carried down to it (OEP 10, section 4.4).
@@ -63,3 +63,39 @@ lower = 42.5
 upper = 54.0
 reason = "the 2s -> np series below the 2s2p6 threshold of Ne+ and the doubly excited resonances that Schulz et al. report below 53 eV, the top of their range, with the lowest structure Chan et al. report at 43.735 eV; Chan et al.'s table averages them at 1 eV resolution"
 sources = ["chan_1992_neon", "Schulz et al., Phys. Rev. A 54, 3095 (1996), doi:10.1103/physreva.54.3095"]
+
+# The uncertainty inputs of OEP 10, section 4.3 (phase 2). Each standard uncertainty
+# comes from a source or is labelled as a choice; the register entries say which.
+[uncertainty]
+# The correlation length of the continuum's relative error, in ln E (OEP 10, Q3).
+correlation_length = 1.0
+# Nodes of the continuum's relative error, about this far apart in ln E (section 7).
+node_spacing = 0.1
+# The scattering factors above the last measured energy: one scale, its standard
+# uncertainty their relative difference from the measured density at the join.
+tail = true
+# Gauss-Legendre nodes over the pseudo-line's position, uniform from the last listed
+# line to the first threshold (OEP 10, section 4.3).
+position_nodes = 64
+# NIST's accuracy grades, the limit of each read as a standard uncertainty (OEP 10,
+# section 4.3). AAA to E are defined in Wiese & Fuhr, J. Phys. Chem. Ref. Data 38, 565
+# (2009), section 1.4, "List of Symbols" (doi:10.1063/1.3077727). The grades B+, C+
+# and D+ that neon's lines carry are defined in no NIST source in hand: each is given
+# the limit of the next wider grade that is (B, C, D), the conservative reading
+# (TC-7, TC-1132).
+line_grades = { AAA = 0.003, AA = 0.01, A = 0.03, B = 0.10, C = 0.25, D = 0.50, "B+" = 0.10, "C+" = 0.25, "D+" = 0.50 }
+
+# Chan et al.'s neon continuum states no accuracy: the 5 % that the same authors give
+# for the same method on argon, krypton and xenon, labelled as a choice (OEP 10, Q16).
+[[uncertainty.continuum]]
+dataset = "chan_1992_neon/continuum_Ne"
+relative = 0.05
+reading = "choice"
+reason = "the source states none; the 5 % of the same method by the same authors for argon, krypton and xenon"
+
+# The fill of the autoionising region, from the first threshold to the first measured
+# point (OEP 10, Q4: a labelled choice).
+[uncertainty.fill]
+low = 0.0
+high = 2.0
+reason = "no measured mean of the autoionising region between the two limits of the ion is curated"

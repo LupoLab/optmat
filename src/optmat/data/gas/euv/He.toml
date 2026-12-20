@@ -6,7 +6,7 @@ description = "NIST 1snp lines (n = 2-10, continued by the n*^-3 law to n = 3000
 # Magnetic susceptibility (Puchalski et al. 2016, p. 11).
 chi0_au = -2.1194e-5
 status = "provisional"
-status_reason = "its uncertainty is not yet stated"
+status_reason = "its uncertainty is stated (OEP 10, section 4.3), and Liu's ab initio values lie outside twice it in its first qualified interval (the real part 2.7 standard uncertainties away at 55 eV, the imaginary part 2.2 at 45 eV); its other intervals have no independent validator"
 
 # The limits of the ion. The continuum starts at the first, the curated ionisation
 # energy (OEP 10, section 4.4). The thresholds of He+ are computed from the curated
@@ -78,9 +78,11 @@ region_max_ev = 120.5
 # bound is a threshold's label or an energy in eV, with an optional offset in eV.
 [structure]
 # The guard above the onset step: the distance at which the step's remaining artefact
-# is below 1 % of the stated uncertainty of the real part, about 10 meV for helium
-# with the series continued to n = 3000 in OEP 10's illustration (section 4.4, Q18;
-# TC-1109). Phase 2 states the uncertainty this rests on.
+# (the series continued to n = 3000 against one continued ten times further) is below
+# 1 % of the stated uncertainty of the real part (section 4.4, Q18; TC-1109). Kept at
+# OEP 10's 10 meV: the recomputation from the stated uncertainty (0.23 meV) rests on
+# the scale of the continued series, which reintroduces the step at the threshold;
+# without it the criterion is met only from about 2 meV (TC-1139).
 guard_ev = 0.010
 # The relative distance from a knot within which the frequency derivative is the mean
 # of the two sides (OEP 10, Q18; TC-1109).
@@ -109,3 +111,50 @@ sources = ["samson_1994/measured", "sakamoto_2010/excess_He"]
 dataset = "sakamoto_2010/excess_He"
 rows = ["II-13", "II-14", "II-15", "II-16", "II-17", "II-18"]
 in_model = false
+
+# The uncertainty inputs of OEP 10, section 4.3 (phase 2). Each standard uncertainty
+# comes from a source or is labelled as a choice; the register entries say which.
+[uncertainty]
+# The correlation length of the continuum's relative error, in ln E: a factor e in
+# photon energy (OEP 10, Q3: chosen; 0.3 and 3 are printed beside it in the manual).
+correlation_length = 1.0
+# Nodes of the continuum's relative error, about this far apart in ln E, from the
+# threshold to the last measured energy, linear in ln E between them (OEP 10, section 7).
+node_spacing = 0.1
+# The scattering factors and the tail above the last measured energy: one scale, whose
+# standard uncertainty is their relative difference from the measured density at the
+# join, computed from the two curated sources.
+tail = true
+# NIST's accuracy grades, the limit of each read as a standard uncertainty (OEP 10,
+# section 4.3), from the definitions printed in Wiese & Fuhr, J. Phys. Chem. Ref.
+# Data 38, 565 (2009), section 1.4, "List of Symbols" (doi:10.1063/1.3077727).
+# Helium's lines are AAA and AA (TC-7, TC-1132).
+line_grades = { AAA = 0.003, AA = 0.01, A = 0.03, B = 0.10, C = 0.25, D = 0.50 }
+
+# The continuum's stated accuracy at each energy is its dataset's (1 %, 1.5 % and 2 %
+# by row, level not stated: one standard deviation).
+[[uncertainty.continuum]]
+dataset = "samson_1994/measured"
+
+# One scale on the members continued above n = 10 (OEP 10, section 4.3: a choice).
+[[uncertainty.scales]]
+lines = "continued"
+relative = 0.10
+reading = "choice"
+reason = "the members above n = 10 follow an extrapolated n*^-3 law; 10 % is a labelled choice"
+
+# One scale on the resonance terms (OEP 10, section 4.3): the two curated compilations
+# differ by 8 % in the sum of the nine members both list and by 3-10 % row by row.
+[[uncertainty.scales]]
+lines = "resonance"
+relative = 0.10
+reading = "spread"
+reason = "the spread between the two curated compilations of the excess strengths (sakamoto_2010, berkowitz_1997)"
+
+# The second complex, not in the model: a bound, uniform between nothing and the whole
+# listed strength, counted by its root mean square about the model's value (nothing),
+# 1/sqrt(3) of the whole (TC-1136).
+[[uncertainty.bounds]]
+dataset = "sakamoto_2010/excess_He"
+rows = ["II-13", "II-14", "II-15", "II-16", "II-17", "II-18"]
+reason = "the six resonances listed at 71.2-72.5 eV, which the measured points kept at 71, 72 and 73 eV may already contain"

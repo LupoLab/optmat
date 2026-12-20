@@ -32,6 +32,18 @@ it is curated, with its register entry
   averaged gap around 2s ends.
 - **The resolution of Samson et al.'s helium cross section** (TC-1112): not stated in
   the paper; it would set a margin on helium's gaps.
+- **NIST's definitions of the plus accuracy grades** (TC-1132): the limits of A+, B+,
+  C+ and D+ as NIST defines them. Several of neon's lines carry B+, C+ or D+, now read
+  at the next wider grade's limit; neon's EUV uncertainty is provisional until then.
+- **The absolute accuracy of the normalisation of Chan et al.'s spectra** (TC-1134):
+  Samson and Yin's cross sections at 21.218 and 16.848 eV, to which the argon, krypton
+  and xenon lines and continua are normalised, with their stated uncertainty, and
+  whether Chan et al.'s printed line uncertainties already contain it.
+- **A measured mean of the autoionising region** of argon, krypton and xenon between
+  the two limits of the ion (TC-1134): Chan et al. plot it without a table, and its
+  fill is now a labelled choice from nothing to twice the first tabulated density.
+- **Neon's continuum accuracy** (TC-1135): `chan_1992_neon` states none; 5 % is a
+  labelled choice.
 - **The electronic absorption onsets and two-photon states of the polyatomic gases**
   (TC-865): CO2's weak absorption below its first band near 147.5 nm, SF6's onset (only
   absorption evidence is curated: none detected at Ityaksov et al.'s sampled wavelengths

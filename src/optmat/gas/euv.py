@@ -83,6 +83,7 @@ __all__ = [
     "constrained",
     "construction",
     "euv_model",
+    "nist_line_accuracy",
     "nist_resonance_lines",
 ]
 
@@ -687,6 +688,236 @@ class OscillatorDistribution:
             imaginary = np.where(g > 0, np.pi / 2 * (slope / omega - g / omega**2), 0.0)
         return real, imaginary
 
+    # ---- OEP 10, phase 2: the response to a relative change of the table ----------
+
+    @functools.cached_property
+    def _segment_owner(self) -> tuple[np.ndarray, np.ndarray]:
+        """Return each segment's tabulated interval and its log-width.
+
+        Returns
+        -------
+        tuple of numpy.ndarray
+            The index ``i`` of the tabulated interval ``[E_i, E_i+1]`` that holds the
+            segment (-1 for a tail segment, beyond the last tabulated energy), and
+            ``ln(E_i+1 / E_i)`` (1 for a tail segment).
+        """
+        seg = self._segments
+        energies = np.asarray(self.continuum_energies, dtype=float)
+        middle = np.sqrt(seg.lower * seg.upper)
+        owner = np.searchsorted(energies, middle) - 1
+        owner = np.where(middle > energies[-1], -1, owner)
+        safe = np.clip(owner, 0, len(energies) - 2)
+        span = np.where(owner < 0, 1.0, np.log(energies[safe + 1] / energies[safe]))
+        return owner, span
+
+    def _relative_change(
+        self, energy: np.ndarray, owner: np.ndarray, weights: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Return a relative change of the table, interpolated, and its slope.
+
+        Parameters
+        ----------
+        energy : numpy.ndarray
+            Energies, hartree (any shape ``s``).
+        owner : numpy.ndarray
+            The tabulated interval each energy is taken on (the shape of ``energy``;
+            -1 beyond the last tabulated energy), continued linearly in ``ln E``
+            outside it.
+        weights : numpy.ndarray
+            The relative changes at the tabulated energies (table x perturbations).
+
+        Returns
+        -------
+        tuple of numpy.ndarray
+            ``epsilon`` and ``d epsilon / dE`` (shape ``s`` x perturbations): linear
+            in ``ln E`` between two tabulated energies, constant beyond the last.
+        """
+        energies = np.asarray(self.continuum_energies, dtype=float)
+        safe = np.clip(owner, 0, len(energies) - 2)
+        low, high = energies[safe], energies[safe + 1]
+        span = np.log(high / low)
+        t = np.log(energy / low) / span
+        tail = (owner < 0)[..., None]
+        w_low, w_high = weights[safe], weights[safe + 1]
+        epsilon = np.where(
+            tail, weights[-1], w_low * (1 - t)[..., None] + w_high * t[..., None]
+        )
+        slope = np.where(tail, 0.0, (w_high - w_low) / (span * energy)[..., None])
+        return epsilon, slope
+
+    def continuum_response_au(
+        self,
+        omega: Float[np.ndarray, " n"],
+        weights: Float[np.ndarray, "table m"],
+        orders: tuple[float, ...] = (-2.0,),
+    ) -> tuple[Complex[np.ndarray, "n m"], Float[np.ndarray, "k m"]]:
+        r"""Return the response of the polarizability to relative changes of the table.
+
+        A change :math:`\epsilon_i` of the tabulated density :math:`g_i`, relative, at
+        each tabulated energy, interpolated linearly in :math:`\ln E` as the density
+        itself is (a power law on a segment times a linear function of
+        :math:`\ln E`), and constant beyond the last tabulated energy, changes the
+        polarizability by :math:`\delta\alpha = \alpha[g\,\epsilon]` to first order.
+        This returns that derivative for several changes at once, evaluated by the
+        same segments and rule as :meth:`complex_polarizability_au`, with the pole
+        term of :math:`g\epsilon` taken out next to the frequency (OEP 10, section
+        4.3). It is exact to first order in :math:`\epsilon`: the response of the
+        log-log interpolant to a relative change of its nodes.
+
+        Parameters
+        ----------
+        omega : numpy.ndarray
+            Photon energies, hartree, positive and finite; NaN passes through.
+        weights : numpy.ndarray
+            Relative changes at the tabulated energies, one column per change (the
+            rows in the order of :attr:`continuum_energies`).
+        orders : tuple of float, optional
+            The dipole sums ``S(k)`` whose response is returned, ``k < 2.5``;
+            ``S(-2)`` by default.
+
+        Returns
+        -------
+        tuple of numpy.ndarray
+            The complex response of the polarizability (frequencies x changes, atomic
+            units; NaN at the threshold, where the density steps, and where ``omega``
+            is NaN), and the response of each ``S(k)`` (orders x changes).
+
+        Raises
+        ------
+        ArgumentError
+            If ``weights`` does not have one row per tabulated energy, or an energy
+            is not positive and finite.
+        """
+        weights = np.asarray(weights, dtype=float)
+        energies = np.asarray(self.continuum_energies, dtype=float)
+        if weights.ndim != 2 or weights.shape[0] != len(energies):
+            msg = f"{self.name}: weights need one row per tabulated energy"
+            raise ArgumentError(msg)
+        omega = np.atleast_1d(np.asarray(omega, dtype=float))
+        if np.any((omega <= 0) | np.isinf(omega)):
+            msg = f"{self.name}: photon energies must be positive and finite"
+            raise ArgumentError(msg)
+        seg = self._segments
+        owner, _ = self._segment_owner
+        node_owner = np.broadcast_to(owner[:, None], seg.nodes.shape)
+        node_change, _ = self._relative_change(seg.nodes, node_owner, weights)
+        weighted = (seg.weights * seg.node_density)[..., None] * node_change
+        # S(k): the rule is exact to rounding on every segment (no pole), and the
+        # closed-form remainder beyond the last tail segment changes with the last row.
+        far_x = seg.far_start
+        g_x = float(seg.upper_density[-1])
+        moment = np.array(
+            [
+                np.einsum("skm,sk->m", weighted, seg.nodes ** float(k))
+                + weights[-1] * (g_x * far_x ** (k + 1) / (_TAIL_EXPONENT - 1 - k))
+                for k in orders
+            ]
+        ).reshape(len(orders), weights.shape[1])
+        result = np.full((len(omega), weights.shape[1]), np.nan, dtype=complex)
+        given = np.flatnonzero(~np.isnan(omega))
+        order = given[np.argsort(omega[given], kind="stable")]
+        w_sorted = omega[order]
+        real = self._response_real(w_sorted, weighted.reshape(-1, weights.shape[1]))
+        real += self._response_near(w_sorted, weights)
+        u = (w_sorted / far_x) ** 2
+        real += (g_x / far_x * (1 / 4.5 + u / 6.5 + u**2 / 8.5))[:, None] * weights[-1]
+        # The imaginary part is local: pi g(omega) epsilon(omega) / (2 omega).
+        g, _ = self._density_and_slope(w_sorted)
+        at = np.clip(np.searchsorted(energies, w_sorted, side="right") - 1, 0, None)
+        at_owner = np.where(at >= len(energies) - 1, -1, at)
+        change, _ = self._relative_change(w_sorted, at_owner, weights)
+        imaginary = (np.pi * g / (2 * w_sorted))[:, None] * change
+        step = (w_sorted == self.threshold)[:, None]
+        result[order] = np.where(step, np.nan, real + 1j * imaginary)
+        return result, moment
+
+    def _response_real(self, omega: np.ndarray, weighted: np.ndarray) -> np.ndarray:
+        """Return the far segments' part of the real response.
+
+        Parameters
+        ----------
+        omega : numpy.ndarray
+            Photon energies, hartree, ascending.
+        weighted : numpy.ndarray
+            ``w g epsilon`` at every node (nodes x changes).
+
+        Returns
+        -------
+        numpy.ndarray
+            Frequencies x changes, atomic units.
+        """
+        seg = self._segments
+        near_f, near_s = self._near_pairs(omega)
+        near = np.zeros((len(omega), len(seg.lower)), dtype=bool)
+        near[near_f, near_s] = True
+        e2 = (seg.nodes**2).ravel()
+        result = np.empty((len(omega), weighted.shape[1]))
+        for start in range(0, len(omega), _CHUNK):
+            w = omega[start : start + _CHUNK, None]
+            kernel = 1.0 / (e2[None, :] - w * w)
+            mask = np.repeat(near[start : start + _CHUNK], _GAUSS_ORDER, axis=1)
+            kernel = np.where(mask, 0.0, kernel)
+            result[start : start + _CHUNK] = kernel @ weighted
+        return result
+
+    def _response_near(self, omega: np.ndarray, weights: np.ndarray) -> np.ndarray:
+        r"""Return the near segments' part of the real response, pole term taken out.
+
+        As :meth:`_near_terms` for the density :math:`g\epsilon`, which is smooth on
+        each segment: the subtracted value at :math:`\omega` is the segment's
+        :math:`g\epsilon` continued there, and at a node equal to :math:`\omega` the
+        limit is its slope.
+
+        Parameters
+        ----------
+        omega : numpy.ndarray
+            Photon energies, hartree, ascending.
+        weights : numpy.ndarray
+            Relative changes at the tabulated energies (table x changes).
+
+        Returns
+        -------
+        numpy.ndarray
+            Frequencies x changes, atomic units.
+        """
+        seg = self._segments
+        owner, _ = self._segment_owner
+        frequency, segment = self._near_pairs(omega)
+        w = omega[frequency]
+        a, b = seg.lower[segment], seg.upper[segment]
+        ga, gb = seg.lower_density[segment], seg.upper_density[segment]
+        p = seg.exponent[segment]
+        nodes, rule = seg.nodes[segment], seg.weights[segment]
+        g = seg.node_density[segment]
+        own = owner[segment]
+        node_change, _ = self._relative_change(
+            nodes, np.broadcast_to(own[:, None], nodes.shape), weights
+        )
+        change_w, slope_w = self._relative_change(w, own, weights)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            g_w = np.where(
+                w == a, ga, np.where(w == b, gb, ga * np.exp(p * np.log(w / a)))
+            )
+            span = np.where(b == w, 0.0, np.log(np.abs(b - w))) - np.where(
+                a == w, 0.0, np.log(np.abs(a - w))
+            )
+            offset = nodes - w[:, None]
+            at_node = (offset == 0)[..., None]
+            ge = g[..., None] * node_change
+            ge_w = (g_w[:, None] * change_w)[:, None, :]
+            limit = ((p * g_w / w)[:, None] * change_w + g_w[:, None] * slope_w)[
+                :, None, :
+            ]
+            ratio = np.where(at_node, limit, (ge - ge_w) / offset[..., None])
+            singular = (
+                np.einsum("pk,pkm->pm", rule, ratio) + ge_w[:, 0, :] * span[:, None]
+            )
+            regular = np.einsum("pk,pkm->pm", rule / (nodes + w[:, None]), ge)
+            contribution = (singular - regular) / (2 * w)[:, None]
+        result = np.zeros((len(omega), weights.shape[1]))
+        np.add.at(result, frequency, contribution)
+        return result
+
 
 def constrained(
     distribution: OscillatorDistribution,
@@ -1010,8 +1241,15 @@ class Line:
     source : str
         The dataset key, or the file it comes from.
     strength_sigma : float
-        The standard uncertainty of the strength where its source states one, else
-        NaN.
+        The standard uncertainty of the strength where its source states one (for a
+        NIST line the limit of its accuracy grade, read as a standard uncertainty;
+        for the pseudo-line the stated uncertainty of the discrete total), else NaN.
+    energy_sigma_ev : float
+        The standard uncertainty of the position, eV, where one is stated (NIST's
+        uncertainty of the Ritz wavelength, or the printed resolution the
+        configuration gives for a table), else NaN.
+    grade : str
+        NIST's accuracy grade of the strength, or empty.
     """
 
     energy_ev: float
@@ -1019,6 +1257,8 @@ class Line:
     kind: str
     source: str
     strength_sigma: float = math.nan
+    energy_sigma_ev: float = math.nan
+    grade: str = ""
 
 
 @dataclass(frozen=True)
@@ -1138,7 +1378,49 @@ def _threshold(entry: Mapping[str, Any]) -> ThresholdValue:
     )
 
 
-def _lines(config: Mapping[str, Any], gas: Gas, threshold_ev: float) -> list[Line]:
+def nist_line_accuracy(gas: Gas) -> dict[float, tuple[str, float]]:
+    """Return the accuracy grade and relative wavelength uncertainty of each line.
+
+    Parameters
+    ----------
+    gas : Gas
+        A noble gas with a ``data/external/nist_asd/<gas>_I_lines.tsv`` file.
+
+    Returns
+    -------
+    dict
+        For each line :func:`nist_resonance_lines` returns, keyed by its energy in
+        hartree: NIST's accuracy grade of the oscillator strength (``Acc``, as
+        printed) and the uncertainty of the Ritz wavelength over the wavelength
+        (``unc_ritz_wl``; NaN where none is given).
+    """
+    from optmat.gas.fitting import HARTREE_NM  # noqa: PLC0415 - it loads scipy.optimize
+
+    path = DATA_DIRECTORY / "external" / "nist_asd" / f"{gas.value}_I_lines.tsv"
+    accuracy = {}
+    with path.open(encoding="utf-8") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            clean = {k: (v or "").strip('"[]+ ') for k, v in row.items() if k}
+            if not clean.get("fik") or clean.get("J_k") != "1":
+                continue
+            if float(clean["Ei(cm-1)"] or "nan") != 0.0:
+                continue
+            ritz = clean["ritz_wl_vac(nm)"]
+            wavelength = ritz or clean["obs_wl_vac(nm)"]
+            sigma = clean["unc_ritz_wl"] if ritz else ""
+            accuracy[HARTREE_NM / float(wavelength)] = (
+                (row.get("Acc") or "").strip('" '),
+                float(sigma or "nan") / float(wavelength),
+            )
+    return accuracy
+
+
+def _lines(
+    config: Mapping[str, Any],
+    gas: Gas,
+    threshold_ev: float,
+    uncertainty: Mapping[str, Any] | None = None,
+) -> list[Line]:
     """Return the discrete lines a configuration names, below the threshold.
 
     Parameters
@@ -1154,6 +1436,10 @@ def _lines(config: Mapping[str, Any], gas: Gas, threshold_ev: float) -> list[Lin
         The species.
     threshold_ev : float
         The series limit, eV.
+    uncertainty : mapping, optional
+        The ``[uncertainty]`` table: ``line_grades`` (the limit of each NIST accuracy
+        grade, relative, read as a standard uncertainty) and
+        ``line_position_sigma_ev`` (a table's printed resolution).
 
     Returns
     -------
@@ -1161,32 +1447,49 @@ def _lines(config: Mapping[str, Any], gas: Gas, threshold_ev: float) -> list[Lin
         By increasing energy.
     """
     by_key = _catalogue.by_key(gas)
+    accuracy = uncertainty or {}
     if "dataset" in config:
         listed = by_key[str(config["dataset"])]
         sigmas = listed.standard_uncertainty()
+        # A table's line positions carry its printed resolution (OEP 10, section 4.3).
+        position = float(accuracy.get("line_position_sigma_ev", math.nan))
         lines = [
-            Line(float(e), float(f), "measured", listed.key, float(s))
+            Line(float(e), float(f), "measured", listed.key, float(s), position)
             for e, f, s in zip(
                 listed.abscissa_values(), listed.scaled_values(), sigmas, strict=True
             )
         ]
     else:
-        lines = [
-            Line(
-                e * EV_PER_HARTREE,
-                f,
-                "measured",
-                f"nist_asd_2026 ({gas.value} I lines)",
+        grades = accuracy.get("line_grades", {})
+        graded = nist_line_accuracy(gas)
+        lines = []
+        for e, f, _ in nist_resonance_lines(gas):
+            grade, wavelength_sigma = graded[e]
+            energy_ev = e * EV_PER_HARTREE
+            lines.append(
+                Line(
+                    energy_ev,
+                    f,
+                    "measured",
+                    f"nist_asd_2026 ({gas.value} I lines)",
+                    f * float(grades[grade]) if grade in grades else math.nan,
+                    energy_ev * wavelength_sigma,
+                    grade,
+                )
             )
-            for e, f, _ in nist_resonance_lines(gas)
-        ]
     lines.sort(key=lambda line: line.energy_ev)
     if "total" in config:
         total = by_key[str(config["total"])]
         remainder = float(total.scaled_values()[0]) - sum(x.strength for x in lines)
         if remainder > 0:
             lines.append(
-                Line(float(config["pseudo_line_ev"]), remainder, "pseudo", total.key)
+                Line(
+                    float(config["pseudo_line_ev"]),
+                    remainder,
+                    "pseudo",
+                    total.key,
+                    float(total.standard_uncertainty()[0]),
+                )
             )
     if "rydberg_to_n" in config:
         last = lines[-1]
@@ -1276,7 +1579,7 @@ def construction(gas: Gas | str) -> Construction:
         config = tomllib.load(handle)
     thresholds = tuple(_threshold(t) for t in config["thresholds"])
     onset = thresholds[0].energy_ev
-    lines = _lines(config.get("lines", {}), gas, onset)
+    lines = _lines(config.get("lines", {}), gas, onset, config.get("uncertainty"))
     lines += _resonances(config.get("resonances", []), gas)
     lines.sort(key=lambda line: line.energy_ev)
     parts = [_continuum_part(entry, gas) for entry in config["continuum"]]
