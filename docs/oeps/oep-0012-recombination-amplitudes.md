@@ -6,7 +6,7 @@
 | **Title** | Photorecombination amplitudes of the rare gases |
 | **Author** | John Travers |
 | **Drafting agent** | Fable 5.2 |
-| **Status** | Accepted |
+| **Status** | In progress |
 | **Review status** | Reviewed |
 | **Reviewers** | John Travers (human); GPT-6 (AI) |
 | **Type** | Feature |
@@ -15,8 +15,8 @@
 | **Requires** | — |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | — |
-| **Manual pages** | — |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0012-conventions` |
+| **Manual pages** | {doc}`../photorecombination`; {doc}`../propagation` (*Photorecombination amplitudes*) |
 
 ## Part I — Proposal
 
@@ -1489,7 +1489,94 @@ curated from the library's published copy.
 
 ## Part II — Implementation record
 
-None yet.
+### Phase 1 — Conventions and hydrogen (2026-12-19)
+
+- **Scope:** Phase 1 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+  Travers, on `feature/oep-0012-conventions`.
+- **Delivered:**
+  - `src/optmat/gas/photorecombination.py`: `RecombinationTable` (the interface of
+    section 6), `HydrogenicTable` and `hydrogenic(charge)`, `PartialWaveTable` (a table
+    from arrays of electron energy, radial dipoles and short-range phase shifts),
+    `Gap`, `plane_wave`/`plane_wave_au`, `amplitudes(gas, source, potential)`,
+    `CONVENTIONS`, `ALPHA`.
+  - Tests: `tests/test_photorecombination_hydrogen.py` (the quadratures against Coulomb
+    functions and the three-dimensional integrals, with `mpmath`, added to the dev group
+    only) and `tests/test_photorecombination.py`; the public-API snapshot.
+  - Documentation: the manual page {doc}`../photorecombination`, the section
+    *Continuum states, phases and time dependence* of {doc}`../conventions`, and an
+    entry with a snippet on {doc}`../propagation`.
+- **Deviations from the proposal:**
+  - **Added:** `phase(omega, direction)` (the argument, continuous in energy, refused
+    in a gap of the phase); `wavevector`; `occupancy` ($g$ of section 4.5);
+    `angular_momentum`; the atomic-unit accessors `cross_section_au` and
+    `radial_dipole_au` beside `amplitude_au`; the pieces `radial_dipole`,
+    `phase_shift` and `coulomb_phase`; `direction` on `plane_wave` as on `amplitude`.
+  - **Gaps of the phase.** Section 4.2 refuses the phase where the amplitude passes
+    through zero. `gaps` lists them beside the amplitude's gaps, as `Gap` records with
+    `quantity="phase"`; `intervals` is split by the amplitude's gaps only, so
+    `amplitude` stays available where only the phase is refused.
+  - **`amplitudes("H")` and `amplitudes("He+")`** are refused with a pointer to
+    `hydrogenic(charge)` rather than served: section 6 names no gas key for them.
+  - **Charge 0** is accepted by `PartialWaveTable`, for the no-potential limit of V3.
+- **Decisions** (TC-1115):
+  - linear interpolation of $R_{l'}$ and $\delta_{l'}$ in electron energy;
+  - a gap of the phase where the modulus at a grid energy is at most $10^{-12}$ of its
+    largest on the grid, or the phase changes by more than $\pi/2$ between neighbouring
+    grid energies; after a gap the phase restarts at its principal value;
+  - a photon energy within $10^{-12}$ (relative) of a table's end or of a grid energy is
+    taken as that energy, so that a value given back in rad/s is not refused for
+    rounding;
+  - the hydrogen-like threshold is $Z^2/2$ hartree (infinitely heavy nucleus), with no
+    upper limit, and the status `validated` (Q14);
+  - Q1 as resolved: no keyword for the boundary condition. Q2 as decided: `plane_wave`
+    is the hydrogen-like form of C7 only. Q9: no ion other than hydrogen-like, and
+    those only through `hydrogenic`.
+- **Register entries:** TC-1115.
+- **Verification:** `uv run poe check` (the full gate) on the branch's tree. The rows of
+  section 8 owned by this phase:
+  - **V2:** the hydrogen $1s$ amplitude assembled from the closed form against a
+    three-dimensional integral with the closed-form Coulomb scattering state, both
+    directions, to $6\times10^{-14}$ (asserted to $10^{-6}$); the photoionisation
+    amplitude and the conjugate form, formed from $\psi^{(-)}$, are $-D_\mathrm{rec}$
+    and $-D_\mathrm{rec}^*$.
+  - **V3:** `plane_wave` against $+i\hat d$, and the assembly with $Z = 0$ and no
+    shift against it.
+  - **V4:** the identity for hydrogen and He⁺ ($g = 1$) and a synthetic closed shell
+    ($g = 2$), in atomic units and SI, to $10^{-12}$; the parity in `direction`.
+  - **V5:** $\sigma$ and $\beta$ against a sum over sublevels and a quadrature over
+    directions.
+  - **V13:** hydrogen $2p_0$, radial dipoles and phases from quadrature against Coulomb
+    functions, against the three-dimensional integral: $3\times10^{-9}$ and
+    $1\times10^{-8}$ at $k = 0.5$ and 1 (asserted to $10^{-6}$); the other sign of the
+    $d$ wave, the factor 1 in place of 2, or either wave alone misses by more than
+    $10^{-2}$.
+  - **V16:** every refusal of section 6 that exists in this phase, each with its
+    exception and reason.
+  - **V17:** the delay of hydrogen is $+d\eta_1/d\varepsilon > 0$; a wave packet built
+    with $e^{-i\omega t}$ peaks at it, and with the conjugate amplitude as far before.
+  - **V18:** on synthetic tables: $R_0 < 0$ with $R_2$ of either sign; $R_0 = 0$ at a
+    grid energy; $R_1 < 0$ for an $s$ shell; an amplitude through zero on and between
+    grid energies, refused for the phase and not bridged; the same for the ratio to
+    `plane_wave`.
+  The closed forms of section 4.8 were checked independently (the radial dipole of
+  hydrogen and He⁺ against `mpmath` quadrature with Coulomb functions, $10^{-10}$ in
+  the test; 6.30 Mb at hydrogen's threshold): none failed.
+- **Sources checked:** no paper was read in this phase; every number checked comes from
+  a calculation in the tests.
+- **Limitations:** no gas has a table; the solver, the one-electron tables and the
+  measured moduli are phases 2 and 3.
+- **Open questions:**
+  14. **Q14, the status of the hydrogen-like table.** `validated` is given for an
+      analytic result checked by independent quadratures, though it is not checked
+      against a measurement and ignores the reduced mass, fine structure and
+      retardation. Is `validated` right, or should it be `untested`?
+  15. **Q15, the thresholds of the gaps of the phase.** $10^{-12}$ of the largest
+      modulus for a zero on the grid, and $\pi/2$ for an unresolved step, are chosen
+      conservatively for tables of a few hundred points. Do the generated tables of
+      phase 2 need other values?
+  16. **Q16, the surface snapshot.** `optmat.gas.photorecombination` is added to the
+      modules of `tools/public_api.py`, which `optmat.gas.two_photon` is not. Is that
+      the intent for new modules?
 
 ## Part III — History
 
@@ -1532,6 +1619,11 @@ None yet.
   as proposed. Q13 is decided in phase 3. Every other question is settled in the
   phase section 12 names for it. The header reads `Accepted`, review status
   `Reviewed`.
+- 2026-12-20: Implementation started. Phase 1 (the conventions, the assembly, the
+  Coulomb phase, `plane_wave` and the hydrogen-like table, with every gas refused)
+  implemented by Opus 5.5 (AI) on `feature/oep-0012-conventions`, reviewed and
+  integrated by Fable 5.2 (AI); its report is in Part II. The header reads
+  `In progress`.
 
 ### Review of 2026-12-18: findings and responses
 

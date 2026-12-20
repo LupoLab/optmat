@@ -5223,6 +5223,368 @@
    "signature": "(result: 'NonlinearFit') -> 'dict[str, dict[str, float | int | str]]'"
   }
  },
+ "optmat.gas.photorecombination": {
+  "ALPHA": {
+   "kind": "constant",
+   "type": "float"
+  },
+  "CONVENTIONS": {
+   "kind": "constant",
+   "type": "str"
+  },
+  "EVALUATION_VERSION": {
+   "kind": "constant",
+   "type": "int"
+  },
+  "Gap": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "lower",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "upper",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "reason",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "quantity",
+     "type": "Literal['amplitude', 'phase']"
+    }
+   ],
+   "init": "(lower: 'float', upper: 'float', reason: 'str', quantity: \"Literal['amplitude', 'phase']\") -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "HydrogenicTable": {
+   "bases": [
+    "optmat.gas.photorecombination.RecombinationTable"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "material",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "subshell",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "electrons",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "charge",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "threshold_au",
+     "type": "float"
+    }
+   ],
+   "init": "(*, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', material: 'str', subshell: 'str', electrons: 'int', charge: 'int', threshold_au: 'float') -> 'None'",
+   "kind": "class",
+   "members": {
+    "EVALUATION_VERSION": "attribute: int",
+    "nuclear_charge": "property"
+   }
+  },
+  "PartialWaveTable": {
+   "bases": [
+    "optmat.gas.photorecombination.RecombinationTable"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "material",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "subshell",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "electrons",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "charge",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "threshold_au",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "energies",
+     "type": "Float[np.ndarray, ' n']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "radial_dipoles",
+     "type": "Mapping[int, Float[np.ndarray, ' n']]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "phase_shifts",
+     "type": "Mapping[int, Float[np.ndarray, ' n']]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "potential",
+     "type": "str"
+    },
+    {
+     "default": "None",
+     "init": true,
+     "kw_only": true,
+     "name": "eigenvalue_au",
+     "type": "float | None"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "sources",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "amplitude_gaps",
+     "type": "tuple[tuple[float, float, str], ...]"
+    }
+   ],
+   "init": "(*, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', material: 'str', subshell: 'str', electrons: 'int', charge: 'int', threshold_au: 'float', energies: \"Float[np.ndarray, ' n']\", radial_dipoles: \"Mapping[int, Float[np.ndarray, ' n']]\", phase_shifts: \"Mapping[int, Float[np.ndarray, ' n']]\", potential: 'str' = '', eigenvalue_au: 'float | None' = None, sources: 'tuple[str, ...]' = (), amplitude_gaps: 'tuple[tuple[float, float, str], ...]' = ()) -> 'None'",
+   "kind": "class",
+   "members": {
+    "EVALUATION_VERSION": "attribute: int",
+    "eigenvalue": "property"
+   }
+  },
+  "RecombinationTable": {
+   "bases": [
+    "optmat.identity.Identified"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "material",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "subshell",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "electrons",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "charge",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "threshold_au",
+     "type": "float"
+    }
+   ],
+   "init": "(*, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', material: 'str', subshell: 'str', electrons: 'int', charge: 'int', threshold_au: 'float') -> 'None'",
+   "kind": "class",
+   "members": {
+    "EVALUATION_VERSION": "attribute: int",
+    "IDENTITY_KIND": "attribute: str",
+    "amplitude": "method(self, omega: 'ArrayLike', direction: 'int' = 1) -> \"Complex[np.ndarray, '*shape']\"",
+    "amplitude_au": "method(self, omega_au: 'ArrayLike', direction: 'int' = 1) -> \"Complex[np.ndarray, '*shape']\"",
+    "angular_momentum": "property",
+    "asymmetry_parameter": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "coulomb_phase": "method(self, l: 'int', omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "cross_section": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "cross_section_au": "method(self, omega_au: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "gaps": "property",
+    "intervals": "property",
+    "occupancy": "property",
+    "partial_waves": "property",
+    "phase": "method(self, omega: 'ArrayLike', direction: 'int' = 1) -> \"Float[np.ndarray, '*shape']\"",
+    "phase_shift": "method(self, l: 'int', omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "radial_dipole": "method(self, l: 'int', omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "radial_dipole_au": "method(self, l: 'int', omega_au: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "threshold": "property",
+    "wavevector": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\""
+   }
+  },
+  "amplitudes": {
+   "kind": "function",
+   "signature": "(gas: 'Gas | str', source: 'str' = 'recommended', potential: 'str | None' = None) -> 'RecombinationTable'"
+  },
+  "hydrogenic": {
+   "kind": "function",
+   "signature": "(charge: 'int' = 1) -> 'HydrogenicTable'"
+  },
+  "plane_wave": {
+   "kind": "function",
+   "signature": "(omega: 'ArrayLike', ionization_energy: 'ArrayLike', direction: 'int' = 1) -> \"Complex[np.ndarray, '*shape']\""
+  },
+  "plane_wave_au": {
+   "kind": "function",
+   "signature": "(omega_au: 'ArrayLike', ionization_energy_au: 'ArrayLike', direction: 'int' = 1) -> \"Complex[np.ndarray, '*shape']\""
+  }
+ },
  "optmat.gas.raman_response": {
   "Component": {
    "kind": "function",
