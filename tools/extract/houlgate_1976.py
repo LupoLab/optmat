@@ -8,7 +8,7 @@ The paper prints no table: beta of argon's 3p photoelectrons, from threshold to 
 above it, is given in Fig. 1 alone (p. 206, PDF page 2, library figure ``fig_1``), with
 error bars (data rule 8, TC-699). The maintainer allowed it to be digitised and used in
 argon's recommended photorecombination table, on condition that it is cross-checked
-against the tabulated points there are and looks reasonable (TC-1175).
+against the tabulated points there are and looks reasonable (TC-1177).
 
 The PDF is a scan: each page is 24 one-bit image strips, 2144 pixels wide, 300 pixels
 per inch, which :func:`_figure.strips` stacks into one page at its native pixels. No

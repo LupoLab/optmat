@@ -1,5 +1,5 @@
-Argon's recommended photorecombination table (OEP 12, phase 3, part 2; TC-1174 to
-TC-1178): `optmat.gas.photorecombination.amplitudes("Ar")` now returns a
+Argon's recommended photorecombination table (OEP 12, phase 3, part 2; TC-1176 to
+TC-1180): `optmat.gas.photorecombination.amplitudes("Ar")` now returns a
 `MeasuredTable`, status `provisional`, from 16.70 to 26.00 eV: the modulus on the axis
 from Samson and Stolte's total cross-section and the 3p asymmetry parameter digitised
 from Houlgate et al.'s Fig. 1 (used by the maintainer's recorded approval, after a

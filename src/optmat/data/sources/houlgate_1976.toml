@@ -13,7 +13,7 @@ levels of the ion are not resolved."""
 notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the \
 version of record, a scan (one-bit image strips, no text layer of its own). Read for \
 OEP 12, phase 3: argon's 3p asymmetry parameter from threshold to 70 eV above it, the \
-beta of argon's recommended photorecombination table (TC-1175, TC-1177).
+beta of argon's recommended photorecombination table (TC-1177, TC-1179).
 
 WHAT IS CURATED. Fig. 1 (p. 206, PDF page 2), the open circles ('Present expt.') with \
 their error bars: 25 points from 0.94 to 69.6 eV of photoelectron energy. The paper \
@@ -21,7 +21,7 @@ prints no table; the figure is the only form of the values (data rule 8, TC-699)
 2 (argon's 3s partial cross-section) is not digitised: Mobus et al. 1993 tabulate that \
 cross-section (mobus_1993).
 
-THE MAINTAINER'S DECISION (2026-12-20, TC-1175). Fig. 1 is a raster image, so data rule \
+THE MAINTAINER'S DECISION (2026-12-20, TC-1177). Fig. 1 is a raster image, so data rule \
 8 keeps it out of a fit (use = "check"). The maintainer decided, in these terms: the \
 figure may be digitised and used for argon's recommended table, on condition that it \
 is cross-checked against the few tabulated points there are from other sources and \
@@ -63,7 +63,7 @@ energy (nist_asd_2026/ie_Ar_I, the 2P3/2 threshold to which an LS table is refer
 OEP 12 section 4.7). The paper's minimum of beta, 'the experimentally determined value \
 of 35 eV' (p. 207), is of photoelectron energy.
 
-THE CROSS-CHECK (TC-1175), made before use, with criteria fixed beforehand (every \
+THE CROSS-CHECK (TC-1177), made before use, with criteria fixed beforehand (every \
 |z| <= 2, and the weighted mean offset within two of its standard errors; z = the \
 difference over the two uncertainties in quadrature, the figure's interpolated \
 linearly with the larger of its neighbours' uncertainties). Against Dehmer et al.'s \
@@ -83,7 +83,7 @@ abscissa_unit = "eV"
 wavelength_medium = "vacuum"
 use = "check"
 digitised = "raster"
-notes = "Fig. 1, 'Present expt.': argon's 3p beta, both levels of the ion together, at 25 photon energies from 16.70 to 85.37 eV (photoelectron energy + nist_asd_2026/ie_Ar_I), digitised from the scanned figure. Used in argon's recommended photorecombination table by the maintainer's decision (TC-1175), recorded in the table's approved_figures; cross-checked against dehmer_1975/ar_3p before use."
+notes = "Fig. 1, 'Present expt.': argon's 3p beta, both levels of the ion together, at 25 photon energies from 16.70 to 85.37 eV (photoelectron energy + nist_asd_2026/ie_Ar_I), digitised from the scanned figure. Used in argon's recommended photorecombination table by the maintainer's decision (TC-1177), recorded in the table's approved_figures; cross-checked against dehmer_1975/ar_3p before use."
 [datasets.uncertainty]
 column = true
 level = "not stated"

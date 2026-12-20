@@ -269,7 +269,7 @@ def test_v10_the_modulus_against_dehmers_held_out_beta(argon):
     # at 21.22 eV (the present differences are 0.06 and 0.03), the
     # comparison overlaps the figure's cross-check (test_the_digitised_figure_passes_
     # its_cross_check), and Dehmer et al.'s points are not wholly held out, for they set
-    # the figure's plotting uncertainty (TC-1175). Reported in TC-1177 (0.35 and 0.26
+    # the figure's plotting uncertainty (TC-1177). Reported in TC-1179 (0.35 and 0.26
     # of the combined uncertainty), not pinned here.
     dehmer = dataset("dehmer_1975/ar_3p")
     ev = (dehmer.abscissa_values() + dehmer.column_values("x_upper")) / 2
@@ -332,7 +332,7 @@ def test_v12_argon_modulus_uncertainty_against_a_monte_carlo(argon):
         )
 
 
-# -- the cross-check of the digitised figure (TC-1175) ---------------------------------
+# -- the cross-check of the digitised figure (TC-1177) ---------------------------------
 
 CHECKS = (
     "dehmer_1975/ar_3p",

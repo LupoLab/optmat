@@ -22,14 +22,14 @@ cross-section above the 3s threshold (29.24 eV), which an argon 3p modulus above
 threshold would have to subtract from the total (OEP 12 section 4.7). It is curated as \
 data for that extension; argon's recommended table does not use it yet, because the \
 satellites, double ionisation and the doubly excited resonances are not curated \
-(TC-1176, TC-1177).
+(TC-1178, TC-1179).
 
 WHAT IS CURATED. Table I (p. 3890): the 3s cross section by PIFS, 113 rows from 28.40 \
 to 100 eV, printed in two pairs of columns, read left pair then right pair. Table II \
 (p. 3891): the 3s cross section by TOF, 14 rows from 36.20 to 77.00 eV. Table III \
 (p. 3892): the 3s asymmetry parameter by TOF, 9 rows from 36.20 to 77.0 eV. The library \
 marks no cell unresolved and agrees on the tables' structure; every cell was compared \
-with the tables' images (TC-1176).
+with the tables' images (TC-1178).
 
 UNCERTAINTY. Each value is printed with its uncertainty in units of the last digit \
 ('The numbers in parentheses indicate the uncertainty of the last digit(s)', the \
@@ -52,7 +52,7 @@ unit = "Mb"
 abscissa_unit = "eV"
 wavelength_medium = "vacuum"
 use = "check"
-notes = "Table I, the 3s cross section by PIFS, 28.40-100 eV (113 rows): zero within 0.001 Mb below the 3s threshold, 0.89 Mb just above it, resonances between about 30.8 and 37 eV, the minimum near 40-45 eV (0.021-0.022 Mb). Absolute, independent of absorption data; upper limits above 35 eV by up to 5 % (cascades). Not used in a table (TC-1176)."
+notes = "Table I, the 3s cross section by PIFS, 28.40-100 eV (113 rows): zero within 0.001 Mb below the 3s threshold, 0.89 Mb just above it, resonances between about 30.8 and 37 eV, the minimum near 40-45 eV (0.021-0.022 Mb). Absolute, independent of absorption data; upper limits above 35 eV by up to 5 % (cascades). Not used in a table (TC-1178)."
 [datasets.uncertainty]
 column = true
 level = "not stated"
@@ -71,7 +71,7 @@ unit = "Mb"
 abscissa_unit = "eV"
 wavelength_medium = "vacuum"
 use = "check"
-notes = "Table II, the 3s cross section by TOF, 36.20-77.00 eV (14 rows), the minimum 0.010 Mb at 43.05 eV; relative, normalised at 77 eV to the argon total of Samson et al. (1991) and to helium. Not used in a table (TC-1176)."
+notes = "Table II, the 3s cross section by TOF, 36.20-77.00 eV (14 rows), the minimum 0.010 Mb at 43.05 eV; relative, normalised at 77 eV to the argon total of Samson et al. (1991) and to helium. Not used in a table (TC-1178)."
 [datasets.uncertainty]
 column = true
 level = "not stated"
@@ -90,7 +90,7 @@ unit = "1"
 abscissa_unit = "eV"
 wavelength_medium = "vacuum"
 use = "check"
-notes = "Table III, the 3s asymmetry parameter by TOF, 36.20-77.0 eV (9 rows), 1.91-1.99: within its uncertainty of the value 2 of an s electron throughout. Not used in a table (TC-1176)."
+notes = "Table III, the 3s asymmetry parameter by TOF, 36.20-77.0 eV (9 rows), 1.91-1.99: within its uncertainty of the value 2 of an s electron throughout. Not used in a table (TC-1178)."
 [datasets.uncertainty]
 column = true
 level = "not stated"
