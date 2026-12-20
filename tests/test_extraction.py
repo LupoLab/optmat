@@ -155,6 +155,18 @@ def test_a_markup_only_table_is_read_only_once_checked_against_its_image(
     assert rows == [["heading"], ["21.6", "0.160"], ["22", "0.155"]]
 
 
+def test_a_table_with_cells_is_not_read_as_markup(tmp_path, monkeypatch):
+    # The markup reader must not bypass archive_table's checks of unresolved cells and
+    # structure: a table with cells is refused, even when stated as checked.
+    library = _group_library(
+        tmp_path, monkeypatch, unresolved_cells=[[1, 1]], html="<table></table>"
+    )
+    with pytest.raises(ValueError, match="read it with archive_table"):
+        library.archive_html_table(
+            "Author_2000_Title", "tbl_2", label="Table 2", image_checked=True
+        )
+
+
 def test_a_group_library_original_is_found_beside_the_archives(tmp_path, monkeypatch):
     library = _group_library(tmp_path, monkeypatch)
     originals = tmp_path / "library-originals"

@@ -167,14 +167,22 @@ def archive_html_table(
     then cannot say which cells its readings disagree on, and its structure is not
     confirmed. Such a table is refused unless the script states ``image_checked``:
     that every cell it uses was compared with the table's image, as recorded in the
-    review register. Each ``<tr>`` gives one list of its cells' text, spans ignored;
-    the script picks the rows and columns it needs.
+    review register. A table for which the library holds cells is refused here: it is
+    read with :func:`archive_table`, whose checks this function must not bypass. Each
+    ``<tr>`` gives one list of its cells' text, spans ignored; the script picks the
+    rows and columns it needs.
     """
     archive = GROUP_LIBRARY / f"{directory}.zip"
     with zipfile.ZipFile(archive) as handle:
         record = json.loads(handle.read(f"tables/{table_id}.json").decode("utf-8"))
     if record["label"] != label:
         msg = f"{directory}: {table_id} is {record['label']!r}, not {label!r}"
+        raise ValueError(msg)
+    if record.get("cells"):
+        msg = (
+            f"{directory}: {table_id} has the library's cells; read it with "
+            "archive_table, which checks its unresolved cells and structure"
+        )
         raise ValueError(msg)
     if not image_checked:
         msg = f"{directory}: {table_id} is markup only; compare it with its image"
