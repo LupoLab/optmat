@@ -174,11 +174,22 @@ def test_the_first_stage_has_the_rate_models_coefficient(gas):
 
 
 @pytest.mark.parametrize("gas", ["He", "Ne", "Ar"])
-def test_the_second_stage_has_no_coefficient_yet(gas):
+def test_the_second_stage_has_its_rate_models_coefficient(gas):
+    # OEP 11, phase 3: He+'s is the scaled hydrogen orbital, Ne+'s and Ar+'s are
+    # computed in their potentials; each is the one its rate model uses.
     record = ionisation_stage(gas, 2)
-    assert record.structure_coefficient is None
-    assert "Not carried by the stage record" in record.reasons["structure_coefficient"]
-    assert "structure_coefficient" not in record.sources
+    coefficient = record.structure_coefficient
+    assert coefficient is not None
+    model = ionisation_rate_model(f"{gas}+", 800e-9)
+    assert coefficient.value == model.structure_coefficient
+    assert coefficient.normalisation == "tong_2002"
+    lowest = min(c.ionization_energy_au for c in model.channels)
+    squared = model._coefficient_squared(lowest)  # pyright: ignore[reportPrivateUsage]
+    # The stage's kappa is NIST's energy, the channel's the same dataset: rounding.
+    assert coefficient.kappa_l_squared == pytest.approx(squared, rel=1e-12, abs=0.0)
+    assert record.sources["structure_coefficient"] == coefficient.source
+    expected = "validated" if gas == "He" else "provisional"
+    assert coefficient.status == expected
 
 
 @pytest.mark.parametrize(("gas", "stage"), [(g, q) for g, q in ALL if q >= 3])
