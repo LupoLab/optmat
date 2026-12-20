@@ -264,6 +264,20 @@ w, drain = parts.mix(p0)  # 1/s and W per ion
 assert parts.rate[0] < w < parts.rate[1]
 ```
 
+The ions of neon and argon with a published static value, Ne⁺, Ne²⁺, Ne³⁺, Ne⁶⁺ and
+Ar⁺ to Ar³⁺, have the band of two sum rules as their model, with its uncertainty; their
+cubic response, and that of Ne⁴⁺, Ne⁵⁺ and Ar⁴⁺ to Ar⁶⁺, is Tarazkar et al.'s static
+value with a band ({doc}`ions`):
+
+```python
+from optmat.gas.ions import ion_hyperpolarizability
+
+argon_ion = default_model("Ar+")  # sum-rule-band/Ar+
+alpha_ar_ion = argon_ion.polarizability(800e-9)  # C m^2/V, per ion
+u_ar_ion = argon_ion.polarizability_uncertainty(800e-9).real  # C m^2/V
+gamma_ar_ion = ion_hyperpolarizability("Ar+").gamma3  # a.u., static, untested
+```
+
 ## Photorecombination amplitudes
 
 A harmonic-generation model that takes the atom's continuum into account multiplies its

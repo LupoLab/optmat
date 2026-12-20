@@ -31072,3 +31072,172 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   `history_limit` 0.1, `hole_motion` in optmat with the integration left to the
   consumer.
 - **Status:** decided (2026-12-19).
+
+## TC-1143 wang_2021: the static polarizabilities of Ne2+, Ne3+, Ne6+, Ar2+ and Ar3+ (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/wang_2021.toml` (datasets `hf_<ion>`,
+  `ccsdt_<ion>`, `calc_medved_2000_Ne+2`, `chf_markiewicz_1981_Ne+6`,
+  `uhf_drake_1968_Ne+6`, `chf_stewart_1975_Ar+2`, `calc_medved_2000_Ar+2`,
+  `chf_stewart_1975_Ar+3`), `tools/extract/wang_2021.py`; extends TC-19 and TC-440;
+  OEP 11, section 4.7.
+- **Transcribed:** Table 3 of Wang et al. (2021), the two library parts on pp. 6 and 7
+  that hold the higher ions which are materials (TC-1100): for each, the HF row and the
+  CCSD(T) row ("Ours."), in atomic units, static, both `check`; and every value quoted
+  from another work, one `reproduced` dataset each: Ne2+ Calc. 0.82 (Medved et al.
+  2000), Ne6+ CHF 0.5251 (Markiewicz et al. 1981) and UHF 0.471 (Drake and Cohen 1968),
+  Ar2+ CHF 4.78 (Stewart 1975) and Calc. 4.69 (Medved et al. 2000), Ar3+ CHF 3.60
+  (Stewart 1975). Ne3+ has no quoted value. The CCSD(T) values are Ne2+ 0.8373, Ne3+
+  0.68325, Ne6+ 0.4500, Ar2+ 4.747 and Ar3+ 3.549; for a P term the mean over the three
+  sublevels (Eq. 3). No uncertainty is printed for them; the paper bounds the neglect
+  of higher excitations by 1.12 % (p. 8).
+- **Checked:** every extracted cell against the two table images, including the
+  footnote of each quoted value against the footnote list (p. 7) and the reference
+  list. Two readings were corrected in the script, not in data: the library reads the
+  footnote of Ar2+'s Calc. value as "ijj", where the image prints "jjj" (Ref. [96]),
+  as it does for Ar+ (TC-19); and the UHF row carries its footnote on its label
+  ("UHF^y", Ref. [104]) with Ne6+'s value printed bare, so the script reads that value
+  with the row's mark. The committed files of He+, Ne+ and Ar+ are unchanged.
+- **Doubt:** the paper does not state that each value is for the ion's ground term;
+  it gives the mean over the sublevels of a P state and names no excited term, so the
+  ground term is presumed. For Ne6+ the two quoted values are both at the Hartree-Fock
+  level and lie 4.7 % and 16.7 % above the CCSD(T) value, whose correlation correction
+  is −0.075 a.u. (−14 % of the HF value). Ne4+, Ne5+, Ar4+, Ar5+ and Ar6+ are not in
+  the table.
+- **Status:** verified (2026-12-19).
+
+## TC-1144 popmintchev_2015: alpha_zz and n2 of argon and its ions at 270 nm (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/popmintchev_2015.toml` (new),
+  `tools/extract/popmintchev_2015.py` (the first source read from the group library
+  with `archive_table`); OEP 11, sections 4.7, 4.8 and V11, V20.
+- **Transcribed:** Table S2 of the supplementary materials (p. 8): for Ar, Ar+, Ar2+,
+  Ar3+, Ar5+ and Ar6+ (no Ar4+), the polarizability component $\alpha_{zz}$ (a.u.) and
+  $n_2$ (1e-8 cm²/TW), multiconfiguration self-consistent-field response with the
+  t-aug-cc-pV5Z basis at 270 nm, twelve `check` datasets. $n_2$ is the supplement's
+  conversion of $\gamma_\parallel^\text{DFWM} = \gamma_{zzzz}(-\omega;\omega,-\omega,\omega)$
+  by $n_2 = 8.28\times10^{-23}$ cm²/W per a.u. (p. 8), Tarazkar et al.'s factor, with
+  no density stated: the datasets carry the state inferred for `tarazkar_2016`
+  (TC-256). The column $(n_0-1)$ follows from $\alpha_{zz}$ and is not written. The
+  wavelength is printed without a medium and is taken as vacuum.
+- **Checked:** the archive's readings agree on every cell and on the structure; every
+  cell was compared with the table's image. Read back with the same factor, the $n_2$
+  values are $\gamma$ = 2684 (Ar), 512 (Ar+), 57 (Ar2+), 34 (Ar3+), −4.8 (Ar5+) and −3.9
+  (Ar6+) a.u.
+- **Doubt:** $\alpha_{zz}$ is one Cartesian component for a sublevel the table does not
+  name, so for the P terms of Ar+, Ar2+ and Ar5+ it is not the mean over the sublevels
+  that `wang_2021` tabulates; the same group's later paper calls these calculations of
+  multiply ionized argon preliminary (`tarazkar_2016`, p. 7). The comparison with the
+  static values is TC-1148.
+- **Status:** verified (2026-12-19).
+
+## TC-1145 tarazkar_2016: the cubic response of the ions of helium, neon and argon (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/tarazkar_2016.toml` (datasets
+  `n2_static_<ion>`, `n2_lambda_min_<ion>` for He+, Ne+ to Ne+6, Ar+ to Ar+6),
+  `tools/extract/tarazkar_2016.py`; extends TC-256 and TC-1105; OEP 11, section 4.8.
+- **Transcribed:** Table II (p. 9), the rows of the thirteen ions of helium, neon and
+  argon, both columns, in 1e-9 cm²/TW: $n_2$ in the static limit, and at
+  $\lambda_\text{min}$, "about 100 nm above the two-photon absorption resonance"
+  (caption), which the paper does not print: that wavelength cell is `not stated`.
+  The rows are computed from the curves of Figs. 8 to 11 with Eq. (5), $n_2 =
+  8.28\times10^{-23}\,\gamma$ (cm²/W, a.u.), for the ground terms the captions of
+  Figs. 9 and 10 name; for a P term the mean $(\gamma_{xxxx}+2\gamma_{zzzz})/3$ over
+  $|M_L| = 0$ and 1 (Eq. 4, p. 3). Inferred state as the neutrals' (TC-256). The ions
+  of krypton are not written (OEP 11, Q9).
+- **Checked:** every cell against the table's image (the image prints a dash for the
+  minus sign). Read back with Eq. (5): He+ 1.292 a.u. static (TC-1105); Ne+ 9.7 and
+  13.6; Ar+ 199.8 and 417.1; Ar2+ 51.1 and 87.1; Ar3+ 12.2 and 14.3; Ar4+ 2.4 and 3.2;
+  Ar5+ −0.56 and −1.88; Ar6+ −3.24 and −7.40 a.u. (static and at $\lambda_\text{min}$),
+  the values of OEP 11, section 4.8.
+- **Doubt:** $\lambda_\text{min}$ of each ion, the end of the wavelengths on which the
+  band from the static value to the value at $\lambda_\text{min}$ holds, is in the
+  figures and in the supplement, neither of which is curated (TC-1147).
+- **Status:** verified (2026-12-19).
+
+## TC-1146 The band models of Ne+, Ne2+, Ne3+, Ne6+, Ar+, Ar2+ and Ar3+ (2026-12-19)
+
+- **Where:** `optmat.gas.ion_optics` (`SumRuleBandModel`, `band_models`, `BAND_IONS`,
+  `STATIC_UNCERTAINTY_FLOOR`), `optmat.gas.ions` (`ion_models`, `ion_default`),
+  `optmat.gas.models.registry` (`sum-rule-band/<ion>`), `tests/gas/test_ion_optics.py`,
+  `tests/data/golden_models.json` (fourteen records added), `docs/ions.md`,
+  `docs/gallery/dispersion/plot_ar_plus_band.py`; OEP 11, sections 4.1, 4.7, Q5, Q7.
+- **Claim:** each of the seven ions whose static polarizability `wang_2021` holds
+  (TC-19, TC-1143) has the registry model `sum-rule-band/<ion>`: the band of two sum rules (OEP 11, eq. (8)) from Wang et al.'s CCSD(T) value,
+  NIST's first line (`level_<ion>_first_line`, TC-1098) and the ion's electrons, its
+  value the bounds' geometric mean (Q7), from zero frequency to the first line. Its
+  uncertainty is the band's half-width plus the static value's relative uncertainty,
+  the largest relative departure of the values the record quotes for the ion
+  (`use = "reproduced"`), not less than 2 % and 5 % for Ar+ (Q5): Ar+ 5.36 % (the
+  measurement 7.2(3)), Ne2+ 2.07 %, Ne6+ 16.7 % (the Hartree-Fock values 0.5251 and
+  0.471 against 0.4500), the others 2 %. For Ne6+ the first line is the
+  intercombination line to 2s2p ³P°₁ (13.85 eV), not the lowest line that keeps the
+  multiplicity (¹P°₁, 26.65 eV): only the lowest line makes the band a bound; the
+  half-width at 270 nm is 6.0 % with it and 1.4 % with the other (OEP 11 Part II,
+  phase 1, question 2). Status: Ne+ and Ar+ `validated` (the static value tested
+  against other calculations of the ion, and for Ar+ a measurement: calibrated at zero
+  frequency, the dispersion bounded, not calibrated); Ne2+, Ne6+, Ar2+ `provisional`
+  (one coupled-cluster calculation, compared with other calculations of the ion, at
+  most at a lower level); Ne3+ and Ar3+ `untested` (section 4.1: one published
+  calculation with no independent test for the ion; Ne3+'s is the only value there
+  is, and Ar3+'s one comparison, Popmintchev et al.'s at 270 nm, contradicts it,
+  TC-1148). An `untested` model is never a default (Q13): Ne+, Ne2+, Ne6+, Ar+ and Ar2+
+  have theirs as the recommended model, and `ion_default("Ne+3")` and
+  `ion_default("Ar+3")` refuse, naming the model to obtain by name. An ion has no equation of state: `refractivity` and
+  `refractive_index` refuse. The value is the mean over the sublevels of a P term; an
+  ion aligned by its ionisation has a value of its own, not in hand and not in the
+  uncertainty (`reasons`). Ne4+, Ne5+ and Ar4+ to Ar6+ have no model.
+- **Checked:** the inputs as curated; the value inside the bounds and their geometric
+  mean to 1e-14; the uncertainty's arithmetic; the analytic derivative against a
+  central difference to 1e-6; NaN beyond the first line with the range warning; the
+  half-widths at 800 nm (under 0.65 %) and 270 nm (Ar+ 5.9 %, Ne+ 1.3 %, Ne6+ 6.0 %).
+  V5 for the neutrals is TC-1148. No neutral gas's value or identity moved: the golden
+  records gain the fourteen of the ions and change nowhere else.
+- **Decision amended (2026-12-19, on review):** Ne3+ and Ar3+, first `provisional`,
+  are `untested` and no longer defaults, by section 4.1's grades and Q13; their
+  identity digests changed with the reason added to `reasons`.
+- **Open:** whether Ne2+, Ne6+ and Ar2+ should also be `untested`, and Ne6+'s 17 %
+  (OEP 11 Part II, phase 5, questions 1 to 3).
+- **Status:** decided (2026-12-19).
+
+## TC-1147 The cubic response of the ions of neon and argon (2026-12-19)
+
+- **Where:** `optmat.gas.ion_optics` (`tarazkar_cubic_response`), `optmat.gas.ions`
+  (`ion_hyperpolarizability`, `IonHyperpolarizability.support`),
+  `tests/gas/test_ion_optics.py`, `docs/ions.md`; OEP 11, section 4.8, Q5, Q10.
+- **Claim:** `ion_hyperpolarizability` gives Ne+ to Ne6+ and Ar+ to Ar6+ from Table II of
+  Tarazkar et al. (2016) (TC-1145), read back with their Eq. (5), $\gamma = n_2/8.28\times
+  10^{-23}$ (cm²/W per a.u.): the static value, the band from it to the value at
+  $\lambda_\text{min}$, `untested`, with the absolute uncertainty of Q5 (Ar+ ±100, Ar2+
+  ±15, Ar3+ ±20, Ar4+ to Ar6+ ±4, Ne+ ±5, Ne2+ to Ne6+ ±1 a.u.). Q10 recommends a
+  `support` that ends at $\lambda_\text{min}$; the paper does not print it, the
+  supplement has been requested and not obtained, and the figures are not digitised,
+  so the support is `(nan, inf)`: the band is not claimed at any finite wavelength
+  until it is. No value needs the supplement (section 4.8): the static values and the
+  values at $\lambda_\text{min}$ are printed.
+- **Checked:** every ion's value, band and uncertainty against the table; Ar+ 199.8 and
+  417.1 a.u. (OEP 11, section 4.8). V20 is TC-1148.
+- **Open:** the support's short end (OEP 11 Part II, phase 5, question 4).
+- **Status:** decided (2026-12-19).
+
+## TC-1148 V5 for the neutrals, V11 and V20 (2026-12-19)
+
+- **Where:** `tests/gas/test_ion_optics.py`; OEP 11, section 8 (V5, V11, V20).
+- **Claim:** V5: the fitted models of helium, neon and argon, with each fit's static
+  value and NIST's first odd $J=1$ level (He 1s2p ¹P₁, the stricter choice: the
+  intercombination level ³P₁ lies 2048 cm⁻¹ lower and would only widen the band), lie
+  inside their bands from 2000 to 125 nm, at 0.444 to 0.445 (He), 0.297 to 0.338 (Ne)
+  and 0.241 to 0.393 (Ar) of the way from the lower bound to the upper. V11: Popmintchev
+  et al.'s $\alpha_{zz}$ at 270 nm (TC-1144) lies inside the band of Ar+ (7.18 in 6.91 to
+  7.73 a.u.) and Ar2+ (5.01 in 4.79 to 5.31), and within each model's uncertainty of its
+  centre; for Ar3+, 3.03 a.u. lies 15.2 % below the lower bound, 3.57, where no
+  polarizability below the first line can lie: that row is contradicted and not used.
+  Their neutral argon is 0.84 % above optmat's fit. V20: Tarazkar et al.'s neutral rows
+  read back with Eq. (5) are He 0.81 % below, Ne 1.31 % above and Ar 0.55 % below
+  optmat's static fits; Popmintchev et al.'s $n_2$ at 270 nm of Ar+, Ar2+, Ar3+, Ar5+ and
+  Ar6+ (γ 512, 57, 34, −4.8 and −3.9 a.u.) lies within each ion's band widened by its
+  Q5 uncertainty, which is built from that disagreement; Ar3+ (33.8 against the band
+  12.2 to 14.3 and ±20) is the nearest to the edge.
+- **Doubt:** $\alpha_{zz}$ is one component of an unnamed sublevel, so for Ar+ the
+  comparison with a sublevel mean is approximate; Tarazkar et al. call these earlier
+  calculations preliminary (p. 7).
+- **Status:** decided (2026-12-19).
