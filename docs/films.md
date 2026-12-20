@@ -195,7 +195,7 @@ and by less than 0.01 % above 1.5 keV. The printed tables of the carbon, alumini
 copper and gold mirrors are held as `reflectance` datasets
 (`henke_1993/reflectance_<C, Al, Cu, Au>`, TC-1118): checks of the scattering factors
 and the equations, never fitted. The scattering-factor files of beryllium, nickel,
-molybdenum and platinum are now held (TC-1210), and their mirror tables and silica's
+molybdenum and platinum are now held (TC-1149), and their mirror tables and silica's
 are not yet extracted.
 
 ## What is not modelled
@@ -217,7 +217,7 @@ no measured optical constants in optmat in the extreme ultraviolet (OEP 10, phas
 For them the registry holds **scattering-factor models**, `henke/<material>`
 ({mod}`optmat.solid.models.scattering`): the index of independent atoms,
 $n + ik = 1 - r_e\lambda^2\sum_q N_q(f_{1q} - if_{2q})/2\pi$, from the CXRO files of
-Henke et al.'s factors, the atom masses of their Table I (TC-1211) and a mass density.
+Henke et al.'s factors, the atom masses of their Table I (TC-1150) and a mass density.
 A compound is the sum of its atoms at a stated composition (silicon nitride as
 stoichiometric Si3N4; a deposited film's hydrogen and stoichiometry are the caller's).
 
@@ -233,7 +233,7 @@ bulk density where one is held, and is refused where none is:
 | `henke/Be` | 1850 kg/m³ | the density Henke et al.'s beryllium mirror assumes (Table III) |
 | `henke/C` | 2000 kg/m³ | the same, carbon |
 | `henke/Al` | 2700 kg/m³ | the same, aluminium |
-| `henke/Zr`, `henke/Sn`, `henke/In`, `henke/Ti`, `henke/Si3N4` | none | no citable source is held (TC-1212) |
+| `henke/Zr`, `henke/Sn`, `henke/In`, `henke/Ti`, `henke/Si3N4` | none | no citable source is held (TC-1151) |
 
 ```python
 from optmat.solid.films import Layer, Stack
@@ -258,7 +258,7 @@ runs of agreement at least 10 % wide in energy). Elsewhere every evaluation warn
 (`ModelRangeWarning`) and `result.outside` is true. Of the models held:
 
 - `henke/Al`, the worked case, agrees with `table/Al` within its spread from 277 to 325
-  eV, 618 to 984 eV and 1032 to 1542 eV, and is `comparison` there (TC-1213); `table/Al`
+  eV, 618 to 984 eV and 1032 to 1542 eV, and is `comparison` there (TC-1152); `table/Al`
   remains aluminium's model.
 - Every other model is `untested`, qualified nowhere: no measured constants of
   zirconium, tin, indium, titanium, beryllium, amorphous carbon or silicon nitride are
@@ -269,7 +269,7 @@ runs of agreement at least 10 % wide in energy). Elsewhere every evaluation warn
   silicon below its own. These filters need measured optical constants
   ({doc}`wanted`).
 
-**Polyimide** (`table/polyimide`, TC-1214) is measured: Wolf, Birken and Kunz's
+**Polyimide** (`table/polyimide`, TC-1153) is measured: Wolf, Birken and Kunz's
 transmittance of one film of Hitachi's PIQ 13, about 290 nm thick, 40 to 1350 eV (their
 Table 3). Its status is `untested`: one source, whose errors (4 to 13 %, more at the
 edges) are stated in the text only, at a few energies. Below 50 to 70 eV their

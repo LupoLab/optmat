@@ -5,7 +5,7 @@ Laboratory, https://henke.lbl.gov/optical_constants/sf/<element>.nff, fetched
 2026-09-24 for He, Ne, Ar, Kr, Xe, H, C, N, O, F and S, 2026-09-28 for the metals
 Al, Ag, Au and Cu, and 2026-12-19 for Be, Si, Cl, Ti, Ni, Zr, Mo, In, Sn and Pt (OEP 10,
 Q10, decided on 2026-12-19: these ten are redistributed on the same basis as the
-fifteen above; TC-1210).
+fifteen above; TC-1149).
 
 Each file tabulates the photon energy E (eV) and the atomic scattering factors f1 and f2
 (electrons per atom) from 10 eV to 30 keV; f1 = -9999 marks energies where no f1 is
@@ -28,7 +28,7 @@ ending, the rest CRLF), it starts at 0.1 eV with f1 given from there, its energi
 irregular up to about 37 eV, where the regular grid of the other files begins, and it
 repeats the energy 6.199 eV with two different rows (f1 -0.32828 and -0.20202): a
 composite of a measurement and the tables, whose low-energy part optmat does not use
-(TC-1210).
+(TC-1149).
 
 ## Terms
 

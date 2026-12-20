@@ -157,7 +157,7 @@ reason = "..."
 - A segment takes the wavelengths its two datasets share. An x-ray table may print n to
   some energy and 1 - n (`refractive_index_decrement`) above it, with k throughout; a
   permittivity pair, or 1 - Re epsilon (`permittivity_decrement`) with Im epsilon, is
-  converted to n + ik at the points (TC-645, TC-1214).
+  converted to n + ik at the points (TC-645, TC-1153).
 - In the soft x-ray range a segment may instead be Henke et al.'s atomic scattering
   factors (`henke = "<element>"`, CXRO's files in `data/external/henke/`) with a curated
   `atom_density` dataset: n + ik = 1 - r_e λ² N (f1 - i f2)/(2π). This independent-atom

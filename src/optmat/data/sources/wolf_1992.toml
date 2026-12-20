@@ -14,7 +14,7 @@ sample) and above 1570 eV by Henke et al.'s factors for Kapton's composition at 
 g/cm3, with E^-3 above 10 keV (p. 7323, pdf p. 11)."""
 notes = """The library's copy is the version of record, registry-confirmed; journal page \
 7313 + (pdf page - 1). Table 3 (pp. 7324-7325) is extracted by tools/extract/ \
-wolf_1992.py (TC-1214). Table 3 is the transmittance result of film P86a; outside the \
+wolf_1992.py (TC-1153). Table 3 is the transmittance result of film P86a; outside the \
 measured 40-1350 eV its rows are the extensions of the Kramers-Kronig input (above), \
 not measurements. The errors are stated in the text only, at a few energies (p. 7324): \
 in 1 - Re epsilon 8 % at 50 eV falling to 4 % at 1150 eV; in Im epsilon 5 % at 50 eV, \
@@ -46,7 +46,7 @@ quantity = "permittivity_imaginary"
 abscissa_unit = "eV"
 scale = "1e-3"
 use = "primary"
-excluded_rows = { "51.58" = "Printed 60.09 between 71.68 (50.60 eV) and 63.82 (52.73 eV), where every other row of Im epsilon falls with energy; the cell agrees with the page image, so a misprint of the paper is likely (68.09 would fit) but not assumed (TC-1214)", "1096.0" = "Printed 0.5500 between 0.0581 (1076.0 eV) and 0.0501 (1122.0 eV), ten times its neighbours; the cell agrees with the page image, so a misprint of the paper is likely (0.0550 would fit) but not assumed (TC-1214)" }
+excluded_rows = { "51.58" = "Printed 60.09 between 71.68 (50.60 eV) and 63.82 (52.73 eV), where every other row of Im epsilon falls with energy; the cell agrees with the page image, so a misprint of the paper is likely (68.09 would fit) but not assumed (TC-1153)", "1096.0" = "Printed 0.5500 between 0.0581 (1076.0 eV) and 0.0501 (1122.0 eV), ten times its neighbours; the cell agrees with the page image, so a misprint of the paper is likely (0.0550 would fit) but not assumed (TC-1153)" }
 notes = "Table 3, pp. 7324-7325 (tbl_3, tbl_3_cont): Im epsilon of film P86a, printed 'x 0.001', 19.97-2000 eV, 233 rows (199.9 eV kept once), two of them excluded as likely misprints. From the transmittance (k, Eq. 20) below 1350 eV; the extensions outside the measured range as for 1 - Re epsilon."
 [datasets.parameters]
 technique = "transmittance"
@@ -61,7 +61,7 @@ unit = "g/cm3"
 abscissa = "none"
 use = "primary"
 points = [["1", "", "1.40"]]
-notes = "p. 7323 (pdf p. 11): 'The best matching between measured and calculated data is achieved by taking the density to be 1.40 g/cm3', the density at which Henke et al.'s factors for Kapton's composition (C22H10N2O5, used because 'the accurate composition of PIQ13 is not published') join the measured data at the upper end; 'the mismatch at the lower end of our data would suggest, however, a density for PIQ13 of 1.31 g/cm3'. A fitted density, not a measurement (TC-1214)."
+notes = "p. 7323 (pdf p. 11): 'The best matching between measured and calculated data is achieved by taking the density to be 1.40 g/cm3', the density at which Henke et al.'s factors for Kapton's composition (C22H10N2O5, used because 'the accurate composition of PIQ13 is not published') join the measured data at the upper end; 'the mismatch at the lower end of our data would suggest, however, a density for PIQ13 of 1.31 g/cm3'. A fitted density, not a measurement (TC-1153)."
 [datasets.uncertainty]
 level = "not stated"
 [datasets.parameters]

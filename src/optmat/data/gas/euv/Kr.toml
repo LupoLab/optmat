@@ -1,7 +1,7 @@
 gas = "Kr"
 description = "Chan et al.'s (1992) discrete lines (the unlisted members to the 2P3/2 limit as one pseudo-line), their absolute continuum from 14.7 to 380 eV, Henke's f2 above; the measured continuum scaled to Huot & Bose's dielectric static polarizability."
 status = "provisional"
-status_reason = "its uncertainty is not yet stated"
+status_reason = "its uncertainty is stated (OEP 10, section 4.3); no independent validator is held"
 
 # The limits of the ion: the continuum starts at the first, with its first tabulated
 # density carried down to it (OEP 10, section 4.4).
@@ -83,3 +83,40 @@ lower = 284.0
 upper = 296.0
 reason = "the 3s edge, which Chan et al. place at about 290 eV only; bounded wide, as no step shows in their table"
 sources = ["chan_1992"]
+
+# The uncertainty inputs of OEP 10, section 4.3 (phase 2). Each standard uncertainty
+# comes from a source or is labelled as a choice; the register entries say which.
+[uncertainty]
+# The correlation length of the continuum's relative error, in ln E (OEP 10, Q3).
+correlation_length = 1.0
+# Nodes of the continuum's relative error, about this far apart in ln E (section 7).
+node_spacing = 0.1
+# The scattering factors above the last measured energy: one scale, its standard
+# uncertainty their relative difference from the measured density at the join.
+tail = true
+# Gauss-Legendre nodes over the pseudo-line's position, uniform from the last listed
+# line to the first threshold (OEP 10, section 4.3).
+position_nodes = 64
+# Chan et al.'s line energies are printed to 1 meV, taken as the standard uncertainty
+# of a line's position (OEP 10, section 4.3).
+line_position_sigma_ev = 0.001
+
+# Chan et al.'s continuum, 5 % (p. 151, "estimated to be ~5 %", level not stated: one
+# standard deviation).
+[[uncertainty.continuum]]
+dataset = "chan_1992/continuum_Kr"
+
+# The lines and the continuum share one normalisation, to Samson and Yin's absolute
+# cross section at 21.218 eV (Chan et al., p. 151): every line strength, and the
+# discrete total, carries the continuum's relative error there.
+[uncertainty.normalisation]
+energy_ev = 21.218
+source = "chan_1992"
+
+# The fill of the autoionising region, from the first threshold to the first measured
+# point: no measured mean is curated, so uniform between nothing and twice the present
+# fill (OEP 10, Q4: a labelled choice).
+[uncertainty.fill]
+low = 0.0
+high = 2.0
+reason = "no measured mean of the autoionising region between the two limits of the ion is curated"

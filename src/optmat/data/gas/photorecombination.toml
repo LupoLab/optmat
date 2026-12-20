@@ -1,0 +1,117 @@
+# The calculated photorecombination tables of the rare gases (OEP 12, phase 2).
+#
+# One-electron radial dipoles and short-range phase shifts of the valence shell, from
+# threshold to the solver's upper energy, in each curated local potential: table A of
+# OEP 12, status "comparison", never recommended. tools/photorecombination/build.py
+# reads this file and the curated data it names, runs the solver
+# (tools/photorecombination/solver.py), runs the gate on the threshold phase (V7) for
+# every partial wave, and writes data/gas/models/photorecombination/<gas>_<potential>.json;
+# optmat.gas.photorecombination reads those records. A test regenerates them
+# (tests/test_photorecombination_tables.py, the fits lane) and another checks that the
+# gate stored in each record follows from the curated levels (TC-1125, TC-1126).
+#
+# [solver]: the radial grid (bohr), the matching radius of the continuum (bohr), the
+# grid of electron wavenumbers (atomic units: uniform in k from 0, OEP 12 phase 1's
+# handoff), and the second grid and matching radius of the convergence check.
+#
+# [gate]: the tolerance of V7, rad, to which the scatter of the levels' defects over the
+# levels of a configuration is added.
+#
+# Per gas: the subshell (n, l), the electrons the cross-section counts, the measured
+# threshold the table is referred to (the 2P3/2 threshold for a p shell, section 4.7),
+# for each partial wave the NIST levels whose quantum defects the gate compares with the
+# phase shift at threshold, and per potential the curated parameters and the binding
+# energy the potential's source states.
+
+[solver]
+step = 5e-4
+extent = 60.0
+matching = 50.0
+wavenumber_step = 0.01
+wavenumber_max = 4.0
+check_step = 1e-3
+check_matching = 40.0
+
+[gate]
+tolerance = 0.05
+
+[He]
+subshell = "1s"
+electrons = 2
+threshold = "nist_asd_2026/ie_He_I"
+status_reason = "a one-electron calculation in a local potential, kept for comparison (OEP 12, table A); its p-wave phase shift at threshold misses the quantum defect of the 1snp 1P levels by more than the gate of V7 allows (levels NIST gives in square brackets, as semi-empirical values), as a potential without exchange does for helium (OEP 12, section 7)"
+
+[He.gate]
+1 = ["nist_asd_2026/rydberg_He_1s35p_1P1"]
+
+[He.potentials.tong_2005]
+parameters = "tong_2005/potential_He"
+stated_binding = "tong_2005/ip_He"
+
+[Ne]
+subshell = "2p"
+electrons = 6
+threshold = "nist_asd_2026/ie_Ne_I"
+status_reason = "a one-electron calculation in a local potential, kept for comparison (OEP 12, table A); no measured asymmetry parameter of neon's 2p shell is curated, so no recommended table exists"
+
+[Ne.gate]
+0 = [
+  "nist_asd_2026/rydberg_Ne_10s_c32_K32_J2",
+  "nist_asd_2026/rydberg_Ne_10s_c32_K32_J1",
+  "nist_asd_2026/rydberg_Ne_10s_c12_K12_J0",
+  "nist_asd_2026/rydberg_Ne_10s_c12_K12_J1",
+]
+2 = [
+  "nist_asd_2026/rydberg_Ne_10d_c32_K12_J0",
+  "nist_asd_2026/rydberg_Ne_10d_c32_K12_J1",
+  "nist_asd_2026/rydberg_Ne_10d_c32_K72_J4",
+  "nist_asd_2026/rydberg_Ne_10d_c32_K72_J3",
+  "nist_asd_2026/rydberg_Ne_10d_c32_K32_J2",
+  "nist_asd_2026/rydberg_Ne_10d_c32_K32_J1",
+  "nist_asd_2026/rydberg_Ne_10d_c32_K52_J2",
+  "nist_asd_2026/rydberg_Ne_10d_c32_K52_J3",
+  "nist_asd_2026/rydberg_Ne_10d_c12_K52_J2",
+  "nist_asd_2026/rydberg_Ne_10d_c12_K52_J3",
+  "nist_asd_2026/rydberg_Ne_10d_c12_K32_J2",
+  "nist_asd_2026/rydberg_Ne_10d_c12_K32_J1",
+]
+
+[Ne.potentials.tong_2005]
+parameters = "tong_2005/potential_Ne"
+stated_binding = "tong_2005/ip_Ne"
+
+[Ar]
+subshell = "3p"
+electrons = 6
+threshold = "nist_asd_2026/ie_Ar_I"
+status_reason = "a one-electron calculation in a local potential, kept for comparison (OEP 12, table A); no measured asymmetry parameter of argon's 3p shell is curated, so no recommended table exists"
+
+[Ar.gate]
+0 = [
+  "nist_asd_2026/rydberg_Ar_9s_c32_K32_J2",
+  "nist_asd_2026/rydberg_Ar_9s_c32_K32_J1",
+  "nist_asd_2026/rydberg_Ar_9s_c12_K12_J0",
+  "nist_asd_2026/rydberg_Ar_9s_c12_K12_J1",
+]
+2 = [
+  "nist_asd_2026/rydberg_Ar_7d_c32_K12_J0",
+  "nist_asd_2026/rydberg_Ar_7d_c32_K12_J1",
+  "nist_asd_2026/rydberg_Ar_7d_c32_K32_J2",
+  "nist_asd_2026/rydberg_Ar_7d_c32_K32_J1",
+  "nist_asd_2026/rydberg_Ar_7d_c32_K72_J4",
+  "nist_asd_2026/rydberg_Ar_7d_c32_K72_J3",
+  "nist_asd_2026/rydberg_Ar_7d_c32_K52_J2",
+  "nist_asd_2026/rydberg_Ar_7d_c32_K52_J3",
+  "nist_asd_2026/rydberg_Ar_7d_c12_K32_J2",
+  "nist_asd_2026/rydberg_Ar_7d_c12_K32_J1",
+  "nist_asd_2026/rydberg_Ar_7d_c12_K52_J2",
+  "nist_asd_2026/rydberg_Ar_7d_c12_K52_J3",
+]
+
+[Ar.potentials.tong_2005]
+parameters = "tong_2005/potential_Ar"
+stated_binding = "tong_2005/ip_Ar"
+
+[Ar.potentials.muller_1999]
+formula = "muller_1999/potential_Ar"
+stated_binding = "configuration average"
