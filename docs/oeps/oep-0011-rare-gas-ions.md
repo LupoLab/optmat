@@ -2199,6 +2199,138 @@ that cite them and have no reference here, because none has been read.
   headings. The Ar⁺ and Ne⁺ rates are `AlignedIonisationRateModel`; `Channel.m` is
   dropped from identity records when zero, so no neutral's digest moved.
 
+### Phase 4 — The higher stages and the ladder
+
+- **Scope:** Phase 4 of section 12, 2026-12-20, implemented by Opus 5.5 (AI) for John
+  Travers, on `feature/oep-0011-ladder`. Argon and neon both delivered; V9 for argon
+  only.
+- **Delivered:** `src/optmat/gas/ions.py` (a section of its own: `p_shell_terms`,
+  `p_shell_ground_term`, `p_shell_channels`, the parentage of p^n from Slater
+  determinants); `src/optmat/gas/ionisation_rates.py` (`initial_term` on
+  `ionisation_rate_model`, the refusal of an ion's default when its models are untested,
+  `allow_untested` and up to six stages on `ionisation_ladder`, and a section of its
+  own: the form `statistical-terms`, `HIGHER_STAGE_MODEL`); `src/optmat/data/gas/ionisation_rates.toml`
+  (`ions."Ne+2"` to `"Ne+5"` and `"Ar+2"` to `"Ar+5"`, one model `tunnelling` each,
+  with reasons); `src/optmat/vocabulary.py`, `src/optmat/datasets.py`, `docs/data.md`
+  and `docs/the-data/quantities.md` (the quantity `ionization_yield_profile`, the
+  abscissa `position`); `src/optmat/data/sources/schultze_2011.toml`,
+  `tools/extract/schultze_2011.py` and six data files; `tools/extract/_figure.py` (a
+  group-library original accepted as a path); `tools/ladder_yields.py` (V9);
+  `tests/gas/test_ion_rates_ladder.py`, `tests/gas/test_ion_rates_v9.py`;
+  `tests/gas/test_ion_rates_mixture.py` and `tests/gas/test_ions_hydrogenlike.py` (two
+  refusals that assumed no later-stage rate, updated); `tests/data/public_api.json`;
+  `src/optmat/data/catalogue_index.json`; `docs/ions.md` (a section of its own, and the
+  refusals and the ladder paragraphs), `docs/ionisation_rates.md`,
+  `docs/user-guide/ionisation-theory.md` (the paragraph on the second electron),
+  `docs/propagation.md`, `docs/wanted.md`;
+  `docs/gallery/ionisation/plot_ion_ladder.py`; `changelog.d/oep-0011-ladder.added.md`.
+- **Deviations from the proposal:**
+  - Q11 asks for `initial_terms`, the shares of the terms. The model takes one
+    `initial_term` instead: a model has one set of channels, and a population in several
+    terms ionises at the sum of each term's model times its share, which the caller
+    forms. The ladder passes none.
+  - V9 compares with Schultze et al.'s yields across a focus only. Augst et al.'s
+    appearance intensities at 1053 nm are not used: they are printed only as figures of
+    a scanned page, the threshold is a count of ten ions, which depends on the focal
+    volume and the density, and the absolute intensity is uncertain by a factor 2. The
+    paper is named on the *wanted* page for a tabulated form.
+  - Section 10 foresaw a quantity for a term's share of a channel; none was needed (the
+    shares are computed). A quantity for yields resolved in space was needed instead,
+    `ionization_yield_profile` with the abscissa `position`, rather than widening
+    `ionization_yield`, which is defined against intensity.
+- **Decisions:** Q13 as recommended: the later ions have no `default`; asking for one
+  raises `UnavailableModelError`, naming the model `tunnelling`, which is obtained by
+  name; the ladder includes stages 3 to 6 only with `allow_untested=True`. Q11 as
+  recommended apart from the deviation above; V16 gives its size. Q5, the rates: the
+  factor 5 is kept. Its parts, $\eta$ 2, $S$ 2, the coefficient 2.5 (the worst of
+  argon's ions against Mironov et al.) and the memory of terms 1.21 (V16), make 3.9 in
+  quadrature, inside 5; at their extremes together they make 12. Section 4.5 as
+  written: NIST's energies and terms, Hartree with $l^*=n^*-1$, $\alpha=9$, parentage
+  shares for a statistical ground term, $\eta = 1/2$, the frequency factor carried over,
+  the s electron left out. `alignment` and `share` are refused for the later ions and go
+  to the second stage only in the ladder.
+- **Register entries:** TC-1260 to TC-1264 (provisional numbers; the models'
+  `reasons` cite OEP sections only, so renumbering moves no digest).
+- **Verification:**
+  - Parentage: each term's projector has trace (2S + 1)(2L + 1) and the terms hold
+    C(6, n) determinants, p^n and p^(6-n) alike; the coefficients sum to n, with
+    |m| = 1 twice m = 0; the sum over initial terms weighted by their sizes is the
+    number of holes times the final term's size; for p⁵ they equal phase 3's
+    `p_hole_channels` averaged over the hole (rounding only).
+  - The models: untested, charge q, $N_\text{eff} = n/2$, Hartree, $\alpha = 9$,
+    factor 5; each channel at NIST's lowest level of its term, the lowest at the
+    stage's energy; the static rate against the channel sum written out with the public
+    one-electron formulas, 1e-12, for Ar²⁺, Ar⁵⁺ and Ne³⁺; `initial_term` moves each
+    channel by the term's energy and drops 4S for ¹D; the refusals.
+  - V8: the ladder's first stage equals `ionisation_rate_model` of the neutral, its
+    digest and its rates bit for bit, with six stages and `allow_untested=True`; the
+    second equals the ion's model at the alignment asked.
+  - V15: each later stage warns above $\omega/I_p = 0.225$ (from 135 nm for Ar²⁺) and
+    not below.
+  - V16 (an observation): at 800 nm, the third stage's rate from the terms the second
+    leaves (its cycle-averaged channel rates, at each alignment) over the rate from the
+    ground term, 0.88 to 1.19 for argon at 0.08 to 0.3 a.u. and 0.83 to 1.14 for neon at
+    0.15 to 0.5 a.u.; a factor 1.21 at most. The table is in the manual, and the test
+    checks the page against it.
+  - V9 (an observation): `tools/ladder_yields.py` solves the six stages' rate equations
+    at 780 nm over a sin² envelope of 48 fs FWHM and a Gaussian focus averaged over the
+    detection cylinder, and fits the peak intensity and the FWHM (61 × 45 grid) to the
+    shares of Ar⁺ to Ar⁶⁺ at 40 positions: 1.61e16 W/cm², 14.0 µm, rms 0.045 (0.173 at
+    the authors' ADK focus). The outer maxima of Ar⁺ to Ar³⁺ fall within 1 µm of the
+    measured ones; Ar⁴⁺'s at 2.0 against 5.0 µm. Ar⁵⁺/Ar⁶⁺ at the centre is 8.58 against
+    4.07 measured, and 4.27 with Ar⁵⁺'s rate doubled, inside its factor. The test
+    recomputes these at the fitted point and checks that it is the best of its eight
+    neighbours.
+  - No existing model or golden record moved: the ion models are not in
+    `golden_models.json`, no registry model was added, and the test files of phases 1 to
+    3 pass unchanged apart from the two refusals named above. Run on this machine:
+    those single test files with `-n 0`, the two modules' doctests, the snippets of the
+    edited pages, the light tests of `tests/test_extraction.py`,
+    `tests/test_catalogue_index.py` and `tests/test_package.py`; `ruff check` and
+    `ruff format --check` on the repository, `basedpyright`, `numpydoc lint` of the
+    package, `codespell`, `reuse lint`, `changelog-check`. Not run: the full suite, the
+    library lane (the fresh extraction of `schultze_2011` against its files),
+    coverage, the docs build.
+- **Sources checked:** Schultze et al. (2011), pdf pp. 2 to 7, read in the group
+  library, every quoted phrase confirmed, Figure 2 read from the original's vector
+  drawing with its ticks and labels checked. Mironov et al.'s coefficients and NIST's
+  levels through their existing records, not re-read. Tong and Lin's suggestion of
+  $\alpha = 9$ and Hassouneh et al.'s share of s-electron removal through section 4.3
+  and 4.5 of this proposal and the `tong_2005` record, not re-read. Augst et al.'s
+  records read; their papers not re-read.
+- **Limitations:** the later stages are untested: no calculation or measurement of
+  any of them tests a rate. V9 tests the spacing of the stages, since the fitted
+  intensity absorbs a common error; at the fitted peak the third stage passes twice its
+  barrier-suppression field with 23 % of the atoms still Ar²⁺, so at the centre of the
+  focus its rate is held. Neon has no measured yields. The ion is taken statistical in
+  its ground term at every stage after the second; the term history and the alignment
+  are forgotten (V16 sizes the first only, for the third stage). Fine structure, the s
+  electrons and Ar⁶⁺'s and Ne⁶⁺'s further ionisation are left out.
+- **Open questions:**
+  1. Q11: is one `initial_term` per model acceptable, or should the model take the
+     mapping of shares the question names?
+  2. Q5: Hartree's coefficient is low for every argon ion, 0.70 to 0.40 of Mironov et
+     al.'s Hartree-Fock value in the rate. Should argon's later stages take Mironov et
+     al.'s coefficients (now `check`), which would raise their rates by 1.4 to 2.5, and
+     narrow the factor? That changes untested models only, but it is a change of value,
+     so it is not made here.
+  3. V9: is the row run with argon alone, or partly run until neon's yields are found?
+     And is a raster reading of Augst et al.'s Figure 2, a scanned page, wanted for a
+     second wavelength?
+  4. The names of the new quantity and abscissa, `ionization_yield_profile` and
+     `position`: accepted, or should `ionization_yield` be widened?
+  5. Where a later stage's rate is held above twice its barrier-suppression field (the
+     third stage at the centre of Schultze et al.'s focus), should the ladder say so
+     beyond the model's warning, or should the range of $\alpha = 9$ be reconsidered for
+     the later stages?
+- **Handoff:** the ladder is complete for helium, neon and argon. The later ions'
+  models are of the form `statistical-terms`, built from the stage records and
+  `p_shell_channels`; a calibration, if one comes, replaces `tunnelling` or adds a
+  `default` beside it. `tools/ladder_yields.py` can rerun V9 for another ladder or
+  another dataset of the same quantity. This phase's code is under its own banners in
+  `optmat.gas.ions` and `optmat.gas.ionisation_rates`, and its manual text under its own
+  heading.
+
 ### Phase 5 — The ions' optics at the driver, where a static value exists
 
 - **Scope:** Phase 5 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
