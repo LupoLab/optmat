@@ -1,0 +1,41 @@
+citation = "J. A. R. Samson and W. C. Stolte, \"Precision measurements of the total photoionization cross-sections of He, Ne, Ar, Kr, and Xe\", J. Electron Spectrosc. Relat. Phenom. 123, 265 (2002)"
+doi = "10.1016/s0368-2048(02)00026-9"
+library = "Samson_2002_PrecisionMeasurementsTotal"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Total ionisation cross sections from a cylindrical double ionisation \
+chamber, sigma = (1/nL) ln(i1/i2), with two calibrated picoammeters interchanged \
+between repeated measurements and a capacitance manometer recalibrated against an oil \
+manometer (+-0.6 % at 0.1-0.3 Torr); a 6 kV spark-discharge line source of a few meV \
+line width (pp. 265-266). The data were smoothed (p. 266)."""
+notes = """'The scatter in the data points was less than +-3% about the mean value. We \
+have smoothed the data ... We believe that the overall accuracy of the present data \
+lies between +-1 and 3%' (p. 266); the cross sections of Ar, Kr and Xe at the He and Ne \
+resonance lines 'better than +-1%' (p. 266). Argon (p. 275): agreement with Chan et al.'s \
+dipole (e,e) data (chan_1992) 'excellent (0.2-2.4%) from threshold to 26 eV, just \
+before the first autoionizing resonances', 5-37 % between 26 and 60 eV, and the (e,e) \
+results 3-9 % higher at 60-125 eV. Between 26.65 and 29.45 eV the table gives the \
+actual photon energies of lines inside the 3s -> np window resonances: 12.9 Mb at \
+26.65 eV, coinciding with the n = 4 window at 26.62 eV, against 26.6 Mb at 26.81 eV \
+(p. 275, as in Table 3).
+
+Only argon's Table 3 is extracted. The library holds it as markup only, with no cells \
+and no cell-level marks (every table of the paper is marked unresolved, 118 cells in \
+all, or is markup only); each extracted energy and cross section was compared with the \
+table's image (TC-1234). Table 1 (helium) repeats samson_1994's Table 1 to 70 eV; Tables \
+2, 4 and 5 (neon, krypton, xenon) are not extracted."""
+
+[[datasets]]
+id = "ar_total"
+material = "Ar"
+file = "Ar/samson_2002__ar_total.csv"
+table = "tbl_3"
+quantity = "photoionization_cross_section"
+unit = "Mb"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+notes = "Table 3, argon from the 2P1/2 threshold, 15.937 eV, to 125 eV (116 rows), the smoothed total cross section; 26.65-29.45 eV are measured lines in the 3s -> np window resonances. Below the 3s threshold (29.24 eV) and outside the resonances it is the 3p partial cross section of both fine-structure levels together (OEP 12, section 5; TC-1236). Relative uncertainty 3 %, the upper end of the stated 'between +-1 and 3%' (p. 266), level not stated."
+[datasets.uncertainty]
+relative = 0.03
+level = "not stated"
