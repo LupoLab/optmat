@@ -29,9 +29,9 @@ OEPs that have been accepted and are not yet final, each waiting to be picked up
 being implemented.
 
 - [OEP 10 — The complex index above the first resonance in the registry, and thin
-  films](oeps/oep-0010-harmonic-band-index-and-thin-films.md) (Accepted). Two things for a
-  code that propagates high harmonics and for the design of harmonic sources, reviewed,
-  accepted and phased independently:
+  films](oeps/oep-0010-harmonic-band-index-and-thin-films.md) (In progress). Two things for
+  a code that propagates high harmonics and for the design of harmonic sources,
+  reviewed, accepted and phased independently:
   - the oscillator-strength models of He, Ne, Ar, Kr and Xe become registry entries
     `euv/<gas>`, with a record of the resonance lines, the thresholds and the
     intervals in which the entry is not a model of the absorption or holds only a
@@ -49,7 +49,7 @@ being implemented.
   sections 4.6 and 5). Tracked in
   [#56](https://github.com/LupoLab/optmat/issues/56).
 - [OEP 11 — Ions of helium, neon and argon: ionisation stages, rates and optical
-  response](oeps/oep-0011-rare-gas-ions.md) (Accepted). For helium, neon and argon it
+  response](oeps/oep-0011-rare-gas-ions.md) (In progress). For helium, neon and argon it
   proposes:
   - the ionisation energies of the first six stages, with the terms of the ion each
     stage leaves;

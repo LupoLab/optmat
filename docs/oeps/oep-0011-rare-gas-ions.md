@@ -6,7 +6,7 @@
 | **Title** | Ions of helium, neon and argon: ionisation stages, rates and optical response |
 | **Author** | John Travers |
 | **Drafting agent** | Fable 5.2 (2026-12-18) |
-| **Status** | Accepted |
+| **Status** | In progress |
 | **Review status** | Reviewed |
 | **Reviewers** | John Travers (human); GPT-6 (AI) |
 | **Type** | Feature |
@@ -15,8 +15,8 @@
 | **Requires** | OEP 10: the complex index above the first resonance as a model of the gas registry, the form the ions' response in the harmonic band takes (phase 7 only) |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | — |
-| **Manual pages** | — |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0011-stages`; phase 2 on `feature/oep-0011-he-plus` |
+| **Manual pages** | {doc}`../ions`; {doc}`../ionisation` (*The ions' parameters*); {doc}`../propagation` |
 
 ## Part I — Proposal
 
@@ -1919,7 +1919,133 @@ that cite them and have no reference here, because none has been read.
 
 ## Part II — Implementation record
 
-None yet.
+### Phase 1 — Stages
+
+- **Scope:** Phase 1 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+  Travers, on `feature/oep-0011-stages`.
+- **Delivered:**
+  - From the NIST Atomic Spectra Database (version 5.12), queried 2026-12-19 and kept
+    byte for byte in `data/external/nist_asd/` with their queries and checksums: the
+    ionisation energies of Ne III to VI and Ar III to VI; the levels of He II, Ne III to
+    VII and Ar III to VII; the lines from the ground level of He II, Ne II to VII and Ar
+    II to VII. In `nist_asd_2026`, 51 datasets: the eight energies, the 26 levels of
+    the ground configurations not yet curated, and the upper level of each ion's
+    lowest dipole line from its ground level, with the lowest line that keeps the
+    multiplicity where the first one changes it (TC-1098).
+  - The materials `He+2`, `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6` (Q1, Q6, Q9; TC-1100).
+  - `src/optmat/gas/ions.py` (new): `charge_states`, `ionisation_stage` and the records
+    `IonisationStage`, `IonLevel` and `StructureCoefficient` (TC-1101).
+    `ionisation_stage(gas, stage).terms` holds the levels of the final ion's ground
+    configuration for phase 3. No rate of a stage beyond the first.
+  - The normalisation of `mironov_2025` settled: the table follows
+    $\kappa^{3/2}$, and its coefficient is half of ADK's; its coefficients of Ar²⁺ to
+    Ar⁶⁺ extracted (TC-1099).
+  - Tests: `tests/gas/test_ions_stages.py`, `tests/test_mironov_2025.py`, and the
+    stages' checks in `tests/test_nist_asd.py`.
+  - The manual page {doc}`../ions`; the ions' parameters on {doc}`../ionisation`; the
+    ladder on {doc}`../propagation`; the requests of section 5.3 on {doc}`../wanted`.
+- **Deviations from the proposal:**
+  - `He+2`, the bare nucleus, is a material too, so that the ladder names every
+    population; section 6 names the ions of neon and argon only.
+  - "The first allowed line" is read as the lowest electric-dipole line from the
+    ground level whose upper level NIST does not mark as uncertain or relative. For
+    Ne⁵⁺, Ne⁶⁺, Ar⁵⁺ and Ar⁶⁺ that line is an intercombination line, and the lowest line
+    that keeps the multiplicity is held beside it; which one bounds the band of
+    section 4.7 is phase 5's choice.
+  - The structure coefficient of the second stage is left unset until phases 2 and 3
+    choose one; stages three to six carry Hartree's formula, `untested`.
+- **Decisions:** the stage's status (`provisional` where NIST marks an energy as
+  semi-empirical or ab initio); the names (TC-1100).
+- **Register entries:** TC-1098 to TC-1101.
+- **Verification:** section 8 gives phase 1 no check of its own. Run: every stage's
+  energy, final state and levels against NIST's kept files (to rounding); every level
+  of the ground configurations and every first line re-derived from the kept files;
+  the first stage's coefficient against the neutral's default rate model; Hartree's
+  formula for the later stages; `mironov_2025`'s equation (11), its hydrogen row and
+  its table read with $\kappa^{3/2}$ against Ammosov et al.'s formula and handbook
+  value; the manual's tables against the module. All pass.
+- **Checked against the primary:** the NIST values against the service's responses,
+  which are themselves the primary; `mironov_2025`'s rows against the paper's table
+  image. Not checked: the evaluations behind NIST's values.
+- **Limitations:** NIST marks the energies of Ne³⁺, Ar²⁺, Ar³⁺ and Ar⁴⁺ as
+  semi-empirical, with uncertainties up to 0.18 eV; Mironov et al.'s Hartree and ADK
+  columns use an energy for Ar⁺ about 0.8 eV below NIST's (TC-1099); the removal of an
+  s electron at the later stages is not described.
+- **Open questions:** (1) whether `He+2` should be a material; (2) which first line
+  bounds the band of the ions whose lowest line is an intercombination line; (3)
+  whether a stage whose energy NIST marks should be `provisional`, or `validated` with
+  NIST's uncertainty.
+- **Handoff:** phase 3 reads the levels of Ne²⁺ and Ar²⁺ (and the fine structure of
+  Ne⁺ and Ar⁺) from `ionisation_stage(gas, 2).terms` and `ionisation_stage(gas,
+  1).terms`, and sets the second stage's coefficient. Phase 4 has Mironov et al.'s
+  coefficients of Ar²⁺ to Ar⁶⁺ in ADK's normalisation (twice the table's) and the
+  levels for V16. Phase 5 has the first lines in `nist_asd_2026`.
+
+### Phase 2 — He⁺
+
+- **Scope:** Phase 2 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+  Travers, on `feature/oep-0011-he-plus`.
+- **Delivered:** `src/optmat/gas/ions.py` (new: the hydrogen-like energies and scaling,
+  hydrogen's oscillator distribution, He⁺'s polarizability and the band of two sum
+  rules, He⁺'s cubic response); `src/optmat/gas/ionisation_rates.py` (`charge`, the
+  range in $\omega/I_p$, the ions' table and builder); `src/optmat/data/gas/ionisation_rates.toml`
+  (`[ions."He+".default]`); `src/optmat/gas/models/registry.py` (`exact/He+`, ion
+  species in `models` and `default_model`); `tests/gas/test_ions_hydrogenlike.py`;
+  `tests/data/golden_models.json` (two records added, none changed) and
+  `tests/data/public_api.json` (with `optmat.gas.ions` added to `tools/public_api.py`);
+  `docs/ions.md` (He⁺'s sections), `docs/ionisation_rates.md`,
+  `docs/user-guide/ionisation-theory.md`, `docs/propagation.md`, `docs/wanted.md`,
+  `docs/gallery/dispersion/plot_he_plus_band.py`.
+- **Deviations from the proposal:**
+  - The uncertainty of `exact/He+` adds $2m_e/(M+m_e) = 2.7\times10^{-4}$ to
+    relativity's $(Z\alpha_\text{fs})^2$: the induced dipole of the electron and
+    nucleus about their centre of mass is the electron's times $1 + m_e/(M+m_e)$, so the
+    polarizability exceeds the reduced-mass $(1+m_e/M)^3$ of section 4.2 by about
+    $2m_e/M$. The value follows section 4.2; the term is in the uncertainty only
+    (question 1 below). The cubic response's uncertainty treats it the same way.
+  - `polarizability_uncertainty` of `exact/He+` returns a complex array, as the gases'
+    models do, not OEP 10's uncertainty class, which does not exist yet.
+  - `IonHyperpolarizability` is static: its `band` is the one exact value and its
+    `support` infinite; the dispersion of hydrogen's $\gamma$ is not curated.
+  - `optmat.gas.ions.ion_models` and `ion_default` hold the ions' polarizability
+    models; `exact/He+` is reached through the registry like any other model, and an
+    ion's model refuses `refractivity` and `refractive_index` (no equation of state).
+  - `ionisation_rate_coverage` is unchanged: it lists gases.
+- **Decisions:** Q15, $\omega/I_p \le 0.225$ for every charge above one, as
+  recommended (TC-1102). Q13 for He⁺: its default is its validated model, and the
+  builder refuses a default of an ion that is not validated or provisional (TC-1103).
+  Q5 for He⁺: the factor 1.4 for $\gamma_K \le 2$, 2.7 above stated in `reasons`
+  (TC-1103). The charge stays out of a neutral's identity record, so no digest moves
+  (TC-1102).
+- **Register entries:** TC-1102 to TC-1105.
+- **Verification:** V1 (1e-12, four wavelengths and static), V2 (TC-833's ranges
+  reproduced; the exact-ratio model gives hydrogen's yields to 1e-10), V4 (the three
+  sums to 1e-8, line strengths against radial integrals to 1e-10), V5 for He⁺ (inside
+  the band from 2000 to 101 nm, 0.53 to 0.55 of the way up), V12 (exactly), V15 (an ion
+  warns above 0.225 and not below; a neutral keeps 350 nm), V17 (4.5e-5 against NIST);
+  the default of He, Ne and Ar at 800 nm pinned bit for bit, and every model of every
+  gas checked bitwise against the class before the change. V3 not run: its
+  calculations do not exist.
+- **Sources checked:** Boyle et al.'s fourth-order energy of hydrogen and Tarazkar et
+  al.'s Table II against the library's copies (TC-1105); NIST's ionisation energy of
+  He⁺ and CODATA's alpha-particle mass through their curated record and scipy. The
+  formulas (4) have no source in hand; they are derived and tested, and listed in
+  {doc}`../wanted`.
+- **Limitations:** He⁺'s rate is untested at 280 nm to 1 µm (hydrogen at 1.1 to
+  4.1 µm); the polarizability stops at the first line; the cubic response is static.
+  The other ions raise `UnavailableModelError` for the rate, the polarizability and
+  the cubic response.
+- **Open questions:**
+  1. Should `exact/He+` carry the $2m_e/M$ of the dipole about the centre of mass in
+     its value (it is in the uncertainty)? For the maintainer; it moves no recommended
+     value of a gas.
+  2. `nist_asd_2026/ie_He_II` is marked `use = "check"` but is now a model's input;
+     should its record say `input`? For the curation of phase 1 or the maintainer.
+- **Handoff:** phase 7 builds He⁺'s harmonic-band registry form on
+  `hydrogen_like_lines` and `hydrogen_like_cross_section`. Phases 3 and 4 add ions to
+  `[ions]` in `ionisation_rates.toml`; `_build_ion` knows only the form `hydrogen-like`
+  and will need a form for the many-electron ions. `polarizability_band` is the band
+  of phase 5.
 
 ## Part III — History
 
@@ -2107,3 +2233,10 @@ None yet.
   names `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6` as recommended, with `N2++` and `O2++`
   kept. Every other question is settled in the phase section 12 names for it. The
   header reads `Accepted`, review status `Reviewed`.
+- 2026-12-19: Implementation started. Phase 1 (stages) implemented by Opus 5.5 (AI) on
+  `feature/oep-0011-stages`, reviewed and integrated by Fable 5.2 (AI); its report is in
+  Part II. The header reads `In progress`.
+- 2026-12-19: Phase 2 (He⁺: the rate by scaling, the exact polarizability, the static
+  cubic response) implemented by Opus 5.5 (AI) on `feature/oep-0011-he-plus`, reviewed
+  and integrated by Fable 5.2 (AI), which merged it with phase 1's module and manual
+  page; its report is in Part II.

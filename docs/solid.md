@@ -171,8 +171,18 @@ reason = "..."
   d epsilon / d omega agree.
 - Outside the tabulated range the constants are held at the end points, with a
   {class}`~optmat.exceptions.ModelRangeWarning`.
+- A table may declare its own `status` and `status_reason` (as
+  `table/Al2O3_amorphous` does: `untested`, TC-1117); otherwise a material's
+  recommended table is `validated` and the others `comparison`.
 
 Group-velocity dispersion from a table is the interpolant's, not the material's:
 between the points it carries the table's noise and the interpolant's piecewise second
 derivative. For a metal this rarely matters (a metal is a reflector or a cladding, not
 a propagation medium), but the caveat of the previous section applies.
+
+## Films
+
+A layer of a solid in a stack of films takes its index from these models: the
+amplitudes, powers, sensitivities and uncertainty of filters, windows and mirrors are
+on {doc}`films`. A tabulated index is that of the source's sample, at its density: a
+film of another density, porosity or stoichiometry is not rescaled.

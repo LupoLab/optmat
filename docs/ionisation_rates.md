@@ -22,7 +22,10 @@ argon.citation, argon.sources, argon.reasons  # and where each part comes from
 ```
 
 The gases are He, Ne, Ar, Kr and Xe. The field is in V/m and the rate in s⁻¹; the
-amplitude of an intensity $I$ is $F = (2I/\varepsilon_0 c)^{1/2}$.
+amplitude of an intensity $I$ is $F = (2I/\varepsilon_0 c)^{1/2}$. The same function
+gives the rate of an ion's next electron where optmat has one: He⁺'s, hydrogen's model
+scaled to a charge of two ({doc}`ions`). An ion's rate holds up to
+$\omega/I_p = 0.225$, a neutral's from 350 nm.
 
 Read the {doc}`/quickstart` for the shorter first calculation. Continue with
 {doc}`user-guide/ionisation-theory` for the physical definitions, or

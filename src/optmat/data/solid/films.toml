@@ -1,0 +1,139 @@
+# The film data of optmat.solid.films (OEP 10, sections 4.7 and 7).
+#
+# [surface_layers.<material>]: a layer that forms on a material's exposed faces and that
+# a stack must state, with no default (Q7); the thicknesses reported in the sources in
+# hand, each with its page (read in the papers; none is a measurement curated here).
+#
+# [[index_uncertainty]]: the kind of a model's index uncertainty per interval (TC-1120):
+# "stated" (the source's own, from the named pair of datasets), "spread" (half the range
+# of n and of k between the model and the other curated sources named, where they
+# overlap) or "none". A wavelength no interval covers has none. Film densities (for the
+# scattering-factor layers of phase 4) are not yet needed.
+
+[surface_layers.Al]
+material = "Al2O3_amorphous"
+model = "table/Al2O3_amorphous"
+metal_atoms_per_formula = 2
+reason = "Aluminium carries an amorphous oxide on every face exposed to air, whose thickness depends on the exposure and is not a property of the metal: it is a stated parameter of the stack, with no default (OEP 10, Q7; TC-1121). Its index is that of evaporated amorphous alumina (table/Al2O3_amorphous), an assumption for an oxide grown in air."
+
+[[surface_layers.Al.reported]]
+range_nm = [3.0, 4.0]
+statement = "'the natural oxide thickness for Al (30-40 A)', reported from Hunter's own work on the critical-angle method"
+source = "W. R. Hunter, Appl. Opt. 21, 2103 (1982), doi:10.1364/ao.21.002103"
+where = "pdf p. 6 of the library copy"
+
+[[surface_layers.Al.reported]]
+range_nm = [4.0, 4.0]
+statement = "a measured unbacked Al film 80 nm thick compared with calculations without oxide and with 40 A of oxide on both surfaces (Fig. 10, from a work not in hand)"
+source = "W. R. Hunter, Appl. Opt. 21, 2103 (1982), doi:10.1364/ao.21.002103"
+where = "Fig. 10, pdf p. 8 of the library copy"
+
+[[surface_layers.Al.reported]]
+range_nm = [2.0, 8.0]
+statement = "'can vary between 2nm to 8nm' on the front and back faces of a 200 nm filter, citing a work not in hand; 5 nm (+-3 nm) assumed"
+source = "A. Harth et al., J. Opt. 20, 014007 (2017), doi:10.1088/2040-8986/aa9b04"
+where = "section 4 and the caption of Table 2, pdf p. 21 of the library copy"
+
+[[surface_layers.Al.reported]]
+range_nm = [5.0, 5.0]
+statement = "a measured 200 nm filter compared with the calculated transmission of a filter with 5 nm of alumina on each side"
+source = "J. Higuet et al., Phys. Rev. A 83, 053401 (2011), doi:10.1103/physreva.83.053401"
+where = "section II, pdf p. 2 of the library copy"
+
+# ---- aluminium (table/Al)
+
+[[index_uncertainty]]
+model = "table/Al"
+range_nm = [0.79, 10.16]
+kind = "spread"
+datasets = [["hagemann_1974/delta_Al", "hagemann_1974/k_Al"]]
+reason = "Above 122 eV the table (Rakic's analysis, whose k is Shiles et al.'s) against the DESY report's Table 2 (1 - n printed to three decimals, so its n is resolved to 0.001 only)."
+
+[[index_uncertainty]]
+model = "table/Al"
+range_nm = [10.33, 95.4]
+kind = "spread"
+datasets = [["hagemann_1974/n_Al", "hagemann_1974/k_Al"]]
+reason = "From 13 to 120 eV the table (Shiles et al.'s self-consistent analysis below 39 eV, Rakic's above) against the DESY report's Table 2, whose absorption here is the report's own transmission of UHV films (to 74 eV) and Hagemann's (to 150 eV). Two analyses of overlapping data, so the spread is a lower estimate of the uncertainty, not a stated one."
+
+# ---- amorphous alumina (table/Al2O3_amorphous)
+
+[[index_uncertainty]]
+model = "table/Al2O3_amorphous"
+range_nm = [0.77, 207.0]
+kind = "none"
+reason = "One source, which states no uncertainty (Hagemann et al.'s DESY report, Table 9). Franta et al.'s evaporated film (franta_2015b, to 10.8 eV) is curated but not compared here. An aluminium filter's oxide is therefore an unquantified input until a second source is held (TC-1117)."
+
+# ---- gold (table/Au)
+
+[[index_uncertainty]]
+model = "table/Au"
+range_nm = [3.55, 24.9]
+kind = "spread"
+datasets = [["hagemann_1974/delta_Au", "hagemann_1974/k_Au"], ["hagemann_1974/n_Au", "hagemann_1974/k_Au"]]
+reason = "The table follows the DESY report's Table 6 (reflectance extrapolated); its Table 5 (fitted to the report's transmission) is the report's own alternative, which it says cannot be chosen between 12 and 40 eV 'without appreciable arbitrariness'. Half their difference."
+
+[[index_uncertainty]]
+model = "table/Au"
+range_nm = [25.0, 70.0]
+kind = "stated"
+datasets = [["werner_2009/eps1_reels_Au", "werner_2009/eps2_reels_Au"]]
+reason = "Werner et al.'s REELS permittivity, the table's source here: 'better than 10 %', read as a bound (uniform)."
+
+[[index_uncertainty]]
+model = "table/Au"
+range_nm = [70.5, 124.0]
+kind = "spread"
+datasets = [["werner_2009/eps1_reels_Au", "werner_2009/eps2_reels_Au"]]
+reason = "From 10 to 17.5 eV the table (Babar and Weaver's Kramers-Kronig analysis of single-crystal reflectance) against Werner et al.'s REELS permittivity."
+
+# ---- silver (table/Ag)
+
+[[index_uncertainty]]
+model = "table/Ag"
+range_nm = [4.13, 24.9]
+kind = "none"
+reason = "The DESY report's Table 4 is the only curated silver above 50 eV."
+
+[[index_uncertainty]]
+model = "table/Ag"
+range_nm = [25.0, 70.0]
+kind = "stated"
+datasets = [["werner_2009/eps1_reels_Ag", "werner_2009/eps2_reels_Ag"]]
+reason = "Werner et al.'s REELS permittivity, the table's source here: 'better than 10 %', read as a bound (uniform)."
+
+[[index_uncertainty]]
+model = "table/Ag"
+range_nm = [70.5, 124.0]
+kind = "spread"
+datasets = [["werner_2009/eps1_reels_Ag", "werner_2009/eps2_reels_Ag"]]
+reason = "From 10 to 17.5 eV the table (Babar and Weaver's analysis) against Werner et al.'s REELS permittivity."
+
+# ---- copper (table/Cu)
+
+[[index_uncertainty]]
+model = "table/Cu"
+range_nm = [3.1, 17.5]
+kind = "none"
+reason = "Above 70.5 eV the DESY report's Table 3 is the only curated copper."
+
+[[index_uncertainty]]
+model = "table/Cu"
+range_nm = [17.6, 124.0]
+kind = "spread"
+datasets = [["werner_2009/eps1_reels_Cu", "werner_2009/eps2_reels_Cu"]]
+reason = "From 10 to 70.5 eV the table (the DESY report's Table 3 below 41 nm, Babar and Weaver's analysis above) against Werner et al.'s REELS permittivity."
+
+# ---- silica and silicon (the fits)
+
+[[index_uncertainty]]
+model = "fit/SiO2"
+range_nm = [24.8, 125000.0]
+kind = "none"
+reason = "The fit's covariance gives the uncertainty of its parameters (FittedModel.index_sigma), not of the model, and in the vacuum ultraviolet the absorption is Franta et al.'s model held fixed; no spread against another curated source is computed yet."
+
+[[index_uncertainty]]
+model = "fit/Si"
+range_nm = [31.0, 142663.0]
+kind = "none"
+reason = "As for silica: the fit's covariance is its parameters' uncertainty only, and in the ultraviolet the model is Franta et al.'s temperature-dependent model at 20 C; no spread is computed yet."

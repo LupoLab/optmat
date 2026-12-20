@@ -17,6 +17,21 @@ it is curated, with its register entry
   - G. I. Chashchina and E. Ya. Shreider, Opt. Spectrosc. 27, 79 (1969), krypton and
     xenon;
   - R. Abjean, A. Mehu and A. Johannin-Gilles, C. R. Acad. Sci. B 271 (1970).
+- **Helium's doubly excited resonances** (OEP 10, section 5; TC-1107, TC-1112): the
+  primary measurements behind the curated compilation of their excess oscillator
+  strengths, with the widths and profile indices of the resonances, for the series
+  below the $N = 2$ threshold of He$^+$ (added to the model from the compilation) and
+  for the series below $N = 3$ and the higher thresholds, which no curated record lists
+  and whose gap therefore runs to double ionisation.
+- **The inner-shell thresholds of argon, krypton and xenon** (TC-1113): argon's 2p and
+  2s, krypton's 3p and 3s and xenon's 4p and 4s ionisation energies, with an
+  uncertainty. Without them the gaps around argon's and krypton's edges are wide and
+  xenon's 4p and 4s edges have none.
+- **Neon's autoionising resonances up to the Ne$^{2+}$ threshold** (TC-1113):
+  photoabsorption spectra above 53 eV, for where neon's
+  averaged gap around 2s ends.
+- **The resolution of Samson et al.'s helium cross section** (TC-1112): not stated in
+  the paper; it would set a margin on helium's gaps.
 - **The electronic absorption onsets and two-photon states of the polyatomic gases**
   (TC-865): CO2's weak absorption below its first band near 147.5 nm, SF6's onset (only
   absorption evidence is curated: none detected at Ityaksov et al.'s sampled wavelengths
@@ -113,6 +128,34 @@ it is curated, with its register entry
     (1967), which would settle the factor of 2 in Ilkov et al.'s Eq. (8);
   - R. H. Garvey, C. H. Jackman and A. E. S. Green, Phys. Rev. A 12, 1144 (1975): the
     model potentials behind Batishchev et al.'s and Trinh et al.'s rates.
+- **The ions of helium, neon and argon** ({doc}`ions`; the requests of
+  [OEP 11](oeps/oep-0011-rare-gas-ions.md), §5.3, by the works that cite them). Their
+  stages, levels and first lines are curated from NIST (TC-1098); still wanted:
+  - **many-electron ionisation yields or rates of Ar⁺ and Ne⁺ by sublevel** in the
+    tunnelling regime, including the deposited data of Hassouneh et al., Phys. Rev. A
+    98, 043419 (2018) (their reference 50), and the earlier calculation for Ne⁺ they
+    cite (their reference 13);
+  - **one-electron calculations:** static rates of Ne⁺ and Ar⁺ in their curated
+    potentials (an independent test of Ar⁺'s static correction), time-dependent rates of
+    Ar⁺ at 270 to 1030 nm and of hydrogen at 1.1 to 4.1 µm, which are He⁺ at 280 nm to
+    1 µm by scaling, where its rate has no test (OEP 11, V3; TC-1103);
+  - **the measured photoionisation of Ne⁺** of Covington et al. (Kjeldsen's review,
+    J. Phys. B 39, R325 (2006), its reference 27), and of Ne³⁺ and Ne⁴⁺; **the
+    photoionisation experiment on Ar⁺** that Brown and van der Hart cite (Phys. Rev. A
+    86, 063416 (2012), their reference 17);
+  - **photoionisation cross-sections of Ne²⁺ to Ne⁶⁺ and Ar²⁺ to Ar⁶⁺** in their
+    ground states from a named calculation, and the oscillator strengths of the lines
+    of Ne⁺ and Ar⁺ between the first line and the threshold;
+  - **static polarizabilities of Ar⁴⁺, Ar⁵⁺, Ar⁶⁺, Ne⁴⁺ and Ne⁵⁺**, dynamic
+    polarizabilities of Ar⁺ and Ar²⁺ below about 215 nm, and the tensor
+    polarizabilities of Ne⁺ and Ar⁺;
+  - M. P. F. Bristow and I. I. Glass, Phys. Fluids 15, 2066 (1972), the measured
+    polarizability of Ar⁺ that Wang et al. (2021) reproduce, for its method and its
+    uncertainty; the supplement of Tarazkar et al., Phys. Rev. A 94, 012514 (2016);
+  - a textbook or original source for hydrogen's oscillator strengths, $f_n$ of its
+    lines and the continuum's density $df/dE$ (OEP 11, §4.2, eq. (4)): optmat derives
+    them and checks them by quadrature and by the sum rules (TC-1104), but cites no
+    source for them.
 - **Raman:**
   - **for Q-branch line mixing:** relaxation-matrix (exponential-gap or
     energy-corrected sudden) parameters of N2, O2 and CO2 fitted to Q-branch spectra up
@@ -144,6 +187,14 @@ TC-393, TC-325 onwards):
   - the numbers behind Tan, Lemon & French's 2003 VUV constants (figures only);
   - J. H. Wray and J. T. Neu, J. Opt. Soc. Am. 59, 774 (1969): silica to 1100 K.
 - **Franta's model:** the supplement of the 2025 Ta2O5 paper.
+- **Films and filters** (OEP 10, TC-1117, TC-1120, TC-1121):
+  - a second measurement of amorphous alumina's n and k in the extreme ultraviolet,
+    with a stated uncertainty and the film's density;
+  - the density of the oxide grown on aluminium in air, and measurements of its
+    thickness on free-standing filters (the primary work behind Harth et al.'s 2 to 8
+    nm is not in hand);
+  - measured transmittances of aluminium foils of stated thickness, with their oxide,
+    to test the stack against.
 - **Raman gain:** a second absolute measurement of fused silica's Raman gain, bulk or
   in a pure-silica-core fibre (TC-696 rests on Stolen & Ippen's one), and its polarised
   and depolarised spectra, to test Lin & Agrawal's isotropic and anisotropic parts.

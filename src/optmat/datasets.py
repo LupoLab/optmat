@@ -152,7 +152,12 @@ _SOLID_PARAMETERS: Final[dict[str, frozenset[object]]] = {
     # What a solid's index is relative to: vacuum (absolute) or the room air of the
     # measurement (TC-398).
     "index_medium": frozenset({"vacuum", "air", "not stated"}),
+    # Which angle a reflectance or a transmittance is tabulated against (OEP 10).
+    "angle_from": frozenset({"grazing", "normal"}),
 }
+
+_ANGLE_UNITS: Final = frozenset({"rad", "mrad", "deg"})
+"""The units of the ``angle`` column of a reflectance or a transmittance."""
 
 NOT_STATED: Final = "not stated"
 """The abscissa cell of a wavelength the source does not give."""
@@ -457,6 +462,9 @@ class Dataset:
             raise DataError(msg)
         if self.column_units.get("x_upper", self.abscissa_unit) != self.abscissa_unit:
             msg = f"{self.key}: x_upper is in the abscissa's unit"
+            raise DataError(msg)
+        if "angle" in spec.columns and self.column_units["angle"] not in _ANGLE_UNITS:
+            msg = f"{self.key}: the angle column is in one of {sorted(_ANGLE_UNITS)}"
             raise DataError(msg)
 
     def _check_abscissa(self) -> None:
