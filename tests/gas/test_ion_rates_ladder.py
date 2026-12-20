@@ -12,13 +12,14 @@ memory of terms (V16).
 
 import math
 import warnings
+from fractions import Fraction
 from math import comb
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from optmat.constants import AU_ANGULAR_FREQUENCY, AU_ENERGY, AU_FIELD
+from optmat.constants import AU_ANGULAR_FREQUENCY, AU_ENERGY, AU_FIELD, HBAR, C
 from optmat.exceptions import ArgumentError, ModelRangeWarning, UnavailableModelError
 from optmat.gas.ionisation import hartree_coefficient_squared
 from optmat.gas.ionisation_rates import (
@@ -127,6 +128,54 @@ def test_the_selection_rules_of_the_parentage():
         assert "4S" not in {left for _, left in p_shell_channels(4, singlet)}
     assert {left for _, left in p_shell_channels(4)} == {"4S", "2D", "2P"}
     assert {left for _, left in p_shell_channels(1)} == {"1S"}
+
+
+# The squared coefficients of fractional parentage, |<l^(n-1) T' | l^n T>|^2, derived by
+# hand (no table of them is in the group library):
+# - p1, p2, p3 4S, p4 1S, p6: one parent is allowed by the coupling of S and L (4S
+#   needs a triplet, 1S of p4 needs L = 1 and S = 1/2), so 1.
+# - p5 2P: a single hole; every state of p4 receives the same weight (two electrons
+#   can be added to it), so a parent's share is its number of states over 15:
+#   3P 9/15, 1D 5/15, 1S 1/15.
+# - p3 2D: its stretched state (M_L = 2, M_S = 1/2) is the determinant |1+ 1- 0+|.
+#   Removing 0+ leaves |1+ 1-|, pure 1D; removing 1- leaves |1+ 0+|, pure 3P (M_S = 1);
+#   removing 1+ leaves |1- 0+|, half 3P and half 1D. So 3P 3/2 and 1D 3/2 of 3: 1/2
+#   each.
+# - p3 2P: the sum rule sum_T dim(T) n c^2(T -> T') = (7 - n) dim(T') over the terms of
+#   p3, with 4S -> 3P = 1 and 2D's halves, gives 3P 1/2, 1D 5/18, 1S 2/9.
+# - p4 1D: its stretched state (M_L = 2, M_S = 0) is |1+ 1- 0+ 0-|. Removing 0+ or 0-
+#   leaves a state of M_L = 2, pure 2D; removing 1+ or 1- leaves |1- 0+ 0-| or
+#   |1+ 0+ 0-|, each half 2D(M_L = 1) and half 2P (lowering |1+ 1- 0-| gives
+#   2D(M_L = 1) = (-|1- 0+ 0-| + |1+ 1- -1-|)/sqrt 2). So 2D 3 and 2P 1 of 4.
+# - p4 3P: the sum rule over the terms of p4 gives 4S 1/3, then 2D 5/12 and 2P 1/4.
+# The coefficients of p_shell_channels are n c^2, a third of them at m = 0.
+FRACTIONAL_PARENTAGE = {
+    (1, "2P"): {"1S": Fraction(1)},
+    (2, "3P"): {"2P": Fraction(1)},
+    (2, "1D"): {"2P": Fraction(1)},
+    (2, "1S"): {"2P": Fraction(1)},
+    (3, "4S"): {"3P": Fraction(1)},
+    (3, "2D"): {"3P": Fraction(1, 2), "1D": Fraction(1, 2)},
+    (3, "2P"): {"3P": Fraction(1, 2), "1D": Fraction(5, 18), "1S": Fraction(2, 9)},
+    (4, "3P"): {"4S": Fraction(1, 3), "2D": Fraction(5, 12), "2P": Fraction(1, 4)},
+    (4, "1D"): {"2D": Fraction(3, 4), "2P": Fraction(1, 4)},
+    (4, "1S"): {"2P": Fraction(1)},
+    (5, "2P"): {"3P": Fraction(3, 5), "1D": Fraction(1, 3), "1S": Fraction(1, 15)},
+    (6, "1S"): {"2P": Fraction(1)},
+}
+
+
+def test_every_coefficient_against_the_fractional_parentage():
+    # Every term of p1 to p6 and every channel, to rounding (1e-12).
+    assert {(n, t) for n in range(1, 7) for t in p_shell_terms(n)} == set(
+        FRACTIONAL_PARENTAGE
+    )
+    for (n, term), parents in FRACTIONAL_PARENTAGE.items():
+        got = p_shell_channels(n, term)
+        assert set(got) == {(m, t) for t in parents for m in (0, 1)}
+        for parent, share in parents.items():
+            assert got[0, parent] == pytest.approx(n * share / 3, rel=0, abs=1e-12)
+            assert got[1, parent] == pytest.approx(2 * n * share / 3, rel=0, abs=1e-12)
 
 
 def test_the_parentage_refuses():
@@ -239,17 +288,27 @@ def test_the_initial_term_is_refused_where_it_does_not_apply():
 # ------------------------------------------------------------------------------------
 
 
-def test_a_later_stage_warns_above_its_photon_fraction():
-    # V15: omega / I_p <= 0.225, from 135 nm for Ar+2 (40.735 eV): one warning above,
-    # none below.
-    model = _higher("Ar+2")
-    shortest = model.wavelength_range[0]
-    assert shortest == pytest.approx(135.27e-9, rel=1e-4, abs=0.0)  # the 4 digits
+@pytest.mark.parametrize(("gas", "stage", "ion"), HIGHER)
+def test_a_later_stage_warns_above_its_photon_fraction(gas, stage, ion):
+    # V15 for every later stage: omega / I_p <= 0.225, the shortest wavelength
+    # 2 pi hbar c / (0.225 I_p) from the stage's NIST energy (135.27 nm for Ar+2, 34.89
+    # nm for Ne+5); one warning a percent below it, none a percent above.
+    model = _higher(ion)
+    energy = ionisation_stage(gas, stage).ionization_energy
+    shortest = 2 * math.pi * HBAR * C / (0.225 * energy)
+    assert model.wavelength_range[0] == pytest.approx(shortest, rel=1e-12, abs=0.0)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         model.at_wavelength(shortest * 1.01)
     with pytest.warns(ModelRangeWarning, match="0.225"):
         model.at_wavelength(shortest * 0.99)
+
+
+def test_the_shortest_wavelengths_of_the_later_stages():
+    # The values the manual quotes, to their printed digits.
+    got = {ion: _higher(ion).wavelength_range[0] * 1e9 for _, _, ion in HIGHER}
+    assert f"{got['Ar+2']:.2f}" == "135.27"
+    assert f"{got['Ne+5']:.2f}" == "34.89"
 
 
 # ------------------------------------------------------------------------------------

@@ -10,7 +10,6 @@ check that the point is the best of its neighbours, without repeating the whole 
 """
 
 import importlib.util
-import math
 import sys
 from pathlib import Path
 
@@ -130,16 +129,80 @@ def test_v9_where_the_rates_are_held(computed):
     ]
 
 
-def test_v9_the_last_stage_inside_its_factor(computed):
-    # The ratio of Ar5+ to Ar6+ at the centre, 4.07 measured, is 8.58 in the model and
-    # 4.27 with Ar+5's rate doubled: the factor needed is inside the stage's factor 5.
+def _refit(rates, fwhm, factors, positions, data):
+    scaled = rates.copy()
+    for stage, factor in factors.items():
+        scaled[stage - 1] *= factor
+    state = T.populations(scaled, fwhm)
+    peak, width, rms = T.fit(state, positions, data)
+    model = T.focal_yields(state, peak, width, positions)
+    centre = int(np.argmin(np.abs(positions)))
+    return peak, width, rms, float(model[4, centre] / model[5, centre])
+
+
+def test_v9_the_last_stage_with_its_rate_doubled(computed):
+    # Ar5+ to Ar6+ at the centre: 4.07 measured, 8.58 in the model. With Ar+5's rate
+    # doubled and the focus refitted: 4.15 at 1.61e16 W/cm2 and 14.5 um, and the
+    # shares fit better (rms 0.040). Printed rounding.
     _, rates, _, positions, data, fwhm = computed
     centre = int(np.argmin(np.abs(positions)))
     assert data[4, centre] / data[5, centre] == pytest.approx(4.07, rel=0, abs=0.005)
-    scaled = rates.copy()
-    scaled[5] *= 2.0
-    again = T.focal_yields(
-        T.populations(scaled, fwhm), PEAKS[BEST[0]], WIDTHS[BEST[1]], positions
+    peak, width, rms, ratio = _refit(rates, fwhm, {6: 2.0}, positions, data)
+    assert (f"{peak:.3g}", width) == ("1.61e+16", 14.5)
+    assert rms == pytest.approx(0.040, rel=0, abs=0.0005)
+    assert ratio == pytest.approx(4.15, rel=0, abs=0.005)
+
+
+def test_v9_does_not_tell_the_later_rates_apart_at_the_factor(computed):
+    # The profiles do not discriminate at the factor 5 (docs/ions.md, V9): with the
+    # rates of stages 3 to 6 all divided by 5 and the focus refitted, the shares fit as
+    # well as the shipped ladder's (rms 0.044 against 0.045), at 2.68e16 W/cm2.
+    _, rates, _, positions, data, fwhm = computed
+    peak, _, rms, _ = _refit(
+        rates, fwhm, {3: 0.2, 4: 0.2, 5: 0.2, 6: 0.2}, positions, data
     )
-    assert again[4, centre] / again[5, centre] == pytest.approx(4.27, rel=0, abs=0.005)
-    assert math.isfinite(float(again.sum()))
+    assert f"{peak:.3g}" == "2.68e+16"
+    assert rms == pytest.approx(0.044, rel=0, abs=0.0005)
+    shipped = T.misfit(
+        T.focal_yields(computed[2], PEAKS[BEST[0]], WIDTHS[BEST[1]], positions), data
+    )
+    assert rms < shipped
+
+
+def test_the_integrator_against_a_closed_form():
+    # One stage whose rate goes as the field squared, w = a F^2: under the sin^2
+    # envelope w(t) = a F0^2 sin^4(pi t / T), whose integral over the pulse is
+    # a F0^2 3T/8, so the neutral left is exp(-3 a F0^2 T / 8). The interpolation is
+    # exact for a power law in log-log, each step multiplies by exp(-w dt), and the
+    # midpoint sum of a periodic smooth integrand is exact to rounding. What remains is
+    # the rate set to zero below the table's lowest field F_min: it removes at most
+    # a F_min^2 T from the integral (3.5e-6 here; found 4.8e-8), the tolerance.
+    fwhm = 48e-15
+    period = T.pulse_period(fwhm)
+    a = 1.0 / (T._peak_field(np.array([1e15]))[0] ** 2 * 3 * period / 8)
+    rates = np.zeros((6, T.FIELDS.size))
+    rates[0] = a * T.FIELDS**2
+    state = T.populations(rates, fwhm)
+    expected = np.exp(-3 * a * T._peak_field(T.INTENSITIES) ** 2 * period / 8)
+    bound = a * T.FIELDS[0] ** 2 * period
+    np.testing.assert_allclose(state[0], expected, rtol=0, atol=bound)
+    np.testing.assert_allclose(state[1], 1 - expected, rtol=0, atol=bound)
+    # A zero rate is floored at 1e-300 before its logarithm: nothing measurable moves.
+    assert np.all(state[2:] < 1e-290)
+
+
+def test_the_integrator_for_two_equal_stages():
+    # Two stages with the same rate: P1 = W exp(-W), W the integral of the rate. The
+    # update moves the higher stage first, a splitting of order w dt: at most 1e-3 of
+    # the largest share with W up to 8 and 4000 steps.
+    fwhm = 48e-15
+    period = T.pulse_period(fwhm)
+    a = 1.0 / (T._peak_field(np.array([1e15]))[0] ** 2 * 3 * period / 8)
+    rates = np.zeros((6, T.FIELDS.size))
+    rates[0] = rates[1] = a * T.FIELDS**2
+    state = T.populations(rates, fwhm)
+    total = 3 * a * T._peak_field(T.INTENSITIES) ** 2 * period / 8
+    keep = total < 8
+    np.testing.assert_allclose(
+        state[1][keep], (total * np.exp(-total))[keep], rtol=0, atol=1e-3
+    )

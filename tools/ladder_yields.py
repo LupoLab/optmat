@@ -32,7 +32,9 @@ Usage::
 
     uv run python tools/ladder_yields.py
 
-prints the fit and the comparison the manual (``docs/ions.md``, V9) quotes;
+prints the fit and the comparison the manual (``docs/ions.md``, V9) quotes; with
+``--perturb`` it refits the focus with stages' rates scaled by 5, 0.2 or 2 and prints
+how little the comparison moves (:func:`perturbation_table`);
 ``tests/gas/test_ion_rates_v9.py`` recomputes those numbers at the fitted point.
 """
 
@@ -310,13 +312,69 @@ def main() -> None:
             )
         print(line)
     print(f"Ar5+/Ar6+ at x=0: data {data[4, centre] / data[5, centre]:.2f}")
-    for scale in (1.0, 2.0, 5.0):
+    for index, q in enumerate(CHARGES[:4]):
+        left, right = side_maxima(positions, data[index])
+        print(f"  measured Ar{q}+ maxima: {left:+.0f} and {right:+.0f} um")
+
+
+PERTURBATIONS: tuple[tuple[str, dict[int, float]], ...] = (
+    ("shipped", {}),
+    *((f"stage {q} x 5", {q: 5.0}) for q in range(1, 7)),
+    *((f"stage {q} x 0.2", {q: 0.2}) for q in range(1, 7)),
+    ("stages 3-6 x 5", {3: 5.0, 4: 5.0, 5: 5.0, 6: 5.0}),
+    ("stages 3-6 x 0.2", {3: 0.2, 4: 0.2, 5: 0.2, 6: 0.2}),
+    ("stage 6 x 2", {6: 2.0}),
+)
+"""Changes of the rates tried by :func:`perturbation_table`: stage to factor."""
+
+
+def side_maxima(positions: np.ndarray, values: np.ndarray) -> tuple[float, float]:
+    """Return the positions of the largest value left and right of the focus, um."""
+    left, right = positions < 0, positions > 0
+    return (
+        float(positions[left][np.argmax(values[left])]),
+        float(positions[right][np.argmax(values[right])]),
+    )
+
+
+def perturbation_table() -> list[tuple[str, float, float, float, float, list[float]]]:
+    """Refit the focus with one or several stages' rates scaled, and compare.
+
+    For each entry of :data:`PERTURBATIONS`: the rates of the named stages times their
+    factor, the populations recomputed, and the peak intensity and the FWHM refitted
+    on :func:`fit`'s grid. Each row: its name, I0 (W/cm2), FWHM (um), the rms misfit of
+    the shares, Ar5+/Ar6+ at the centre, and the outer maxima of Ar1+ to Ar4+ (um).
+    """
+    wavelength, fwhm = parameters()
+    rates = rate_table(ladder(wavelength))
+    positions, data = measured()
+    centre = int(np.argmin(np.abs(positions)))
+    rows = []
+    for name, factors in PERTURBATIONS:
         scaled = rates.copy()
-        scaled[5] *= scale
-        again = focal_yields(populations(scaled, fwhm), peak, width, positions)
-        ratio = again[4, centre] / again[5, centre]
-        print(f"  model, Ar+5's rate times {scale:g}: {ratio:.2f}")
+        for stage, factor in factors.items():
+            scaled[stage - 1] *= factor
+        state = populations(scaled, fwhm)
+        peak, width, rms = fit(state, positions, data)
+        model = focal_yields(state, peak, width, positions)
+        ratio = float(model[4, centre] / model[5, centre])
+        maxima = [outer_maximum(positions, model[i]) for i in range(4)]
+        rows.append((name, peak, width, rms, ratio, maxima))
+    return rows
+
+
+def print_perturbations() -> None:
+    """Print :func:`perturbation_table`, one line per change."""
+    print("change, I0 (W/cm2), FWHM (um), rms, Ar5+/Ar6+ at x=0, outer maxima Ar1-4+")
+    for name, peak, width, rms, ratio, maxima in perturbation_table():
+        outer = ", ".join(f"{m:.1f}" for m in maxima)
+        print(f"{name}: {peak:.3g}, {width:.1f}, {rms:.3f}, {ratio:.2f}, {outer}")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if "--perturb" in sys.argv:
+        print_perturbations()
+    else:
+        main()
