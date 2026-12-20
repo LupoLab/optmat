@@ -259,8 +259,8 @@ def _cases() -> Iterator[tuple[str, object, str, dict[str, Any], Callable[[], An
             {"wavelength": list(KERR_WAVELENGTHS)},
             lambda bundle=bundle: bundle.n2_electronic(np.asarray(KERR_WAVELENGTHS)),
         )
-    for name, solid in sorted(solid_models().items()):
-        solid = _at_a_density(solid)  # noqa: PLW2901
+    for name, registered in sorted(solid_models().items()):
+        solid = _at_a_density(registered)
         grid = _grid(*solid.wavelength_range)
         for quantity in ("permittivity", "dpermittivity_domega"):
             yield (
