@@ -30492,3 +30492,232 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Not implemented:** an oxide uncertainty "from the documented range by name"
   (section 4.7): the caller states the thickness's uncertainty.
 - **Status:** decided (2026-12-19).
+
+## TC-1122 Muller's argon potential: the record, the sign of Eq. (1) and the configuration average (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/muller_1999.toml` (formula `potential_Ar` and its
+  correction); `tools/photorecombination/build.py`; OEP 12, sections 5 and 12 (phase 2).
+- **Transcribed:** H. G. Muller, Phys. Rev. A 60, 1341 (1999), p. 1342, read in the group
+  library: Eq. (1), V(r) = [1 + A e^(-Br) + (17 - A) e^(-Cr)]/r, and from the text
+  A = 5.4, B = 1, C = 3.682, with the statement that the eigenenergies 'faithfully
+  reproduce the configuration averages of the binding energies of the singly excited
+  states'. The coefficients are typed into the formula entry (four numbers, no table).
+- **Checked:** the equation image shows no minus sign. Within the paper a positive
+  potential is repulsive: Eq. (2), W(r) = F{[(R_x - r)/G]^5 - [(R_x - r)/G]^4} with
+  F = 2.5, is 'a soft repulsive core' (p. 1342). Toma and Muller (J. Phys. B 35, 3435
+  (2002), read in the group library) print the same expression unsigned, Eq. (20),
+  V(r) = (1 + 5.4 e^(-r) + 11.6 e^(-3.682 r))/r (Sec. 5), beside the radial
+  Hamiltonian H_l = -(1/2) d^2/dr^2 + V(r) + l(l+1)/(2r^2), Eq. (5), and say it gives
+  'the correct binding energies of all K, L and M-shell electrons': the unsigned form is
+  the authors' habit, and only -V binds. Higuet et al. print the same
+  potential with the attractive sign and the same A, B, C (higuet_2011, Eq. (1), citing
+  this paper as ref. 34; TC-1123), and Zhang et al. tabulate the same parameters
+  (zhang_2014, Table III, Ar: Z = 18, Z_c = 1, A = 5.40, B = 1.000, C = 3.682). With the
+  sign -1 the 3p eigenvalue is 15.819966 eV, reproducing OEP 12's 15.820 eV (Part III).
+  The (2J+1)-weighted mean of argon's thresholds, 15.7596119 eV (2P3/2) and that plus
+  1431.5831 cm^-1 (2P1/2, nist_asd_2026), is 15.8188 eV: the eigenvalue is the
+  configuration average to 0.001 eV, as the paper says. Its sensitivity to the last
+  printed digit: A +-0.05 moves it by +-0.29 eV, C +-0.0005 by -+0.0036 eV, B +0.05 by
+  -1.65 eV; an agreement to 0.001 eV is not an accident of rounding, so the parameters
+  are taken as printed.
+- **Doubt:** the hard core the paper adds near r = 0.47 bohr for its own time-dependent
+  runs is not part of Eq. (1) and is not used; Higuet et al. and Zhang et al. use Eq.
+  (1) itself.
+- **Decision:** the potential is curated from Muller's own paper as its own source
+  record, `muller_1999`, with a formula correction of the leading sign (+1 printed, -1
+  corrected) and its evidence, and the calculated table is selected by
+  `potential="muller_1999"`; Part I (sections 6 and 12) names `higuet_2011`, which
+  reproduces it. `potential="higuet_2011"` is refused with a pointer to `muller_1999`.
+  Part I's "0.060 eV offset" of the eigenvalue from the 3p threshold (sections 5 and 7)
+  is the configuration average, not a defect of the potential (OEP 12, Part II, phase 2
+  report).
+- **Status:** decided (2026-12-19), OEP 12 phase 2.
+
+## TC-1123 Higuet et al. 2011: the reproduced potential and the printed Cooper-minimum energies (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/higuet_2011.toml` (notes and formula
+  `potential_Ar`); `tests/test_photorecombination_tables.py` (V14).
+- **Transcribed:** J. Higuet et al., Phys. Rev. A 83, 053401 (2011), read in the group
+  library: Eq. (1) and the text of p. 4 (A = 5.4, B = 1, C = 3.682, ref. 34 = Muller
+  1999); the p -> d radial integral changes sign 'for an electron kinetic energy of
+  30.6 eV (corresponding to a photon energy of 46.3 eV)' (p. 4); the calculated
+  cross-section minimum at a photon energy of 50.1 eV (p. 4); 'The Cooper minimum in
+  the recombination dipole moment is located at 51.6 eV' (p. 5); quotations checked
+  against the library's text.
+- **Checked:** the paper does not print the I_p with which it forms photon energies; its
+  own pair differs by 15.7 eV, neither the eigenvalue (15.82 eV) nor the 2P3/2
+  threshold (15.7596 eV), so the comparison is in electron energy with the minima less
+  15.7 eV (OEP 12, V14). The paper's p -> s integral is positive; in the conventions C1
+  and C2 R_0 is negative.
+- **Doubt:** the paper says that Muller's parameters were adjusted to give the correct
+  I_p(Ar); Muller says the configuration averages (TC-1122). The Eq. (2) block of the
+  library's reading is marked unresolved and is not used.
+- **Decision:** a source record with notes and the reproduced formula only, no dataset:
+  nothing is tabulated. It is the validator of the Muller table (TC-1131), not its
+  source.
+- **Status:** decided (2026-12-19), OEP 12 phase 2.
+
+## TC-1124 nist_asd_2026: the ns thresholds and the Rydberg levels of the gate (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/nist_asd_2026.toml` (the datasets
+  `level_Ne+_2S12`, `level_Ar+_2S12`, `rydberg_He_1s35p_1P1`, `rydberg_Ne_10s_*`,
+  `rydberg_Ne_10d_*`, `rydberg_Ar_9s_*`, `rydberg_Ar_7d_*`: 35 levels),
+  `tools/photorecombination/nist_levels.py`, `tests/test_photorecombination_levels.py`,
+  `tests/test_nist_asd.py`.
+- **Transcribed:** from the NIST levels files already held
+  (`data/external/nist_asd/{He,Ne,Ar}_I_levels.tsv`, `{Ne,Ar}_II_levels.tsv`) by the
+  script, as NIST's strings: the ions' ns.np6 2S1/2 levels (217047.598 cm^-1 for Ne II,
+  108721.537 for Ar II), helium's 1s35p 1P1 (the highest n of the series in the file),
+  and every level of neon's 2p5 10s and 10d and argon's 3p5 9s and 7d configurations,
+  the highest n for which the file lists all 4 (s) or 12 (d) levels on both ion cores.
+- **Checked:** the test regenerates the block and finds it in the record, and checks the
+  configurations' completeness and cores. Helium's defect at n = 35 is -0.012136,
+  continuing section 5's -0.01207 (n = 10) and -0.01212 (n = 20).
+- **Doubt:** the neon and argon levels are not bracketed by NIST. Helium's 1s35p 1P1 is:
+  NIST gives every singly excited level of He I in square brackets, 'determined by
+  interpolation, extrapolation, or other semi-empirical procedure relying on some known
+  experimental values' (levels help page), so helium's defect is that of a
+  semi-empirical level, not a measured one. The gate uses one configuration per wave,
+  the highest complete one, where the defects have converged in n to a few hundredths
+  (Ar s: 0.4949 at n = 5 to 0.4472 at n = 9 in pi mu modulo pi).
+- **Decision:** curated as level energies, one level per dataset, as OEP 11's levels
+  are: the 34 neon and argon levels `use = "primary"`, helium's `use = "check"`, as the
+  record's other bracketed helium levels; no file added.
+- **Corrected (2026-12-19, after review):** the first version of this entry said that
+  no level is bracketed and that all are primary; helium's is bracketed and a check.
+- **Status:** decided (2026-12-19), OEP 12 phase 2.
+
+## TC-1125 The one-electron solver and the calculated tables' grids (2026-12-19)
+
+- **Where:** `tools/photorecombination/solver.py` (version 1), `build.py`,
+  `src/optmat/data/gas/photorecombination.toml`,
+  `src/optmat/data/gas/models/photorecombination/*.json`,
+  `tests/test_photorecombination_solver.py`, `tests/test_photorecombination_tables.py`.
+- **Claim:** Numerov integration on r_i = ih, h = 5e-4 bohr to 60 bohr; the bound orbital
+  by node counting and bisection to rounding, joined at the outer turning point; the
+  continuum outward from the regular series, matched in value and derivative at 50 bohr
+  to energy-normalised Coulomb functions (mpmath at 20 digits; at k = 0 their Bessel
+  limits); radial dipoles by the trapezoidal rule; electron wavenumbers k = 0 to 4 by
+  0.01 atomic units (uniform in k, phase 1's handoff and Q15).
+- **Checked:** hydrogen 1s eigenvalue to 1e-10 hartree, R_1 and sigma against phase 1's
+  closed form to 1e-4 (in fact ~1e-9) and delta_1 below 1e-4 rad from threshold to
+  1 keV (V1, step 2e-3 in the test); hydrogen 2p and its s and d radial dipoles against
+  a quadrature with mpmath's Coulomb functions to 1e-6; the Wronskian -2/pi at every k;
+  length against velocity form to 4e-10 in every potential (V6); every table against a
+  second solution (step 1e-3, matched at 40 bohr) to 1e-8; the interpolated tables at
+  every grid midpoint to k = 2.2 against the solver to 1e-3 relative and 1e-3 rad
+  (V15; fits lane), and a full regeneration of every table to 1e-9 (fits lane).
+- **Doubt:** Section 7 asks for matching at two radii beyond the short-range part; the
+  solver matches value and derivative at one radius and the convergence check repeats
+  it at a second, 40 bohr, with the same result to 1e-8.
+- **Decision:** the tables are stored as JSON model records with their provenance (solver
+  version, grids, convergence, the gate), read by the package; the solver is not
+  imported by it.
+- **Status:** implemented (2026-12-19), OEP 12 phase 2.
+
+## TC-1126 The gate on the threshold phase: the rule and the results (2026-12-19)
+
+- **Where:** `tools/photorecombination/build.py` (`gate`, `defects`), the `gate` of each
+  record and of each `CalculatedTable`; OEP 12, V7.
+- **Claim:** delta_l'(0) against pi mu modulo pi, where mu is the (2J+1)-weighted mean
+  quantum defect of the levels of one configuration, each referred to its own ion
+  core's threshold (2P3/2 = NIST's first ionisation energy; 2P1/2 above it by the
+  curated level) with the Rydberg constant of the reduced mass (CODATA via scipy, the
+  atomic mass from the equation of state); the scatter is pi times the weighted
+  standard deviation; the wave passes if the distance is at most 0.05 rad plus the
+  scatter.
+- **Checked:** the stored results are recomputed from the curated levels in the tests.
+  Results (distance against tolerance, rad): He p 0.138 against 0.050, fails (OEP 12's
+  0.138); Ne s 0.121 against 0.076 and d 0.194 against 0.069, both fail; Ar in Tong and
+  Lin's potential s 0.103 against 0.073 fails, d 0.276 against 0.291 passes; Ar in
+  Muller's s 0.001 against 0.073 and d 0.007 against 0.291, both pass.
+- **Doubt:** the row says 'the scatter of the defects over the levels' without fixing
+  the statistic or the configuration; the weighted standard deviation of the highest
+  complete configuration is the choice made here (phase report, Q18). The robust
+  verdicts are Muller's argon passing (both waves, every variant from n = 5), neon
+  failing (every n) and helium failing. Tong and Lin's argon d wave is marginal: it
+  passes at 7d by 0.015 rad, fails at 3d to 6d (0.653, 0.438, 0.341, 0.355 against
+  0.239, 0.266, 0.291, 0.354), fails at 7d without the J = 1 levels (0.245 against
+  0.223) or with the standard error (tolerance 0.120). The gate compares delta(0) with a
+  defect about 0.3 eV below threshold; compared like with like (the potential's own
+  defect at the same n) the distances are Muller d 0.059 and s 0.011, Tong and Lin d
+  0.239 and s 0.116, neon s 0.126 and d 0.192, with no verdict changed (Q21). Helium's
+  scatter is that of one level, zero (Part I, section 7 speaks of 0.001 rad over n = 5
+  to 20; it is 0.00025 rad there, with the distance unchanged, 0.1382). Checked with a
+  single-process script against the NIST files (2026-12-19).
+- **Decision:** the rule above, recorded with every number on each table; no table is
+  recommended in this phase, so no verdict moves a value.
+- **Status:** decided (2026-12-19), OEP 12 phase 2.
+
+## TC-1127 Helium's calculated table in Tong and Lin's potential (2026-12-19)
+
+- **Where:** `src/optmat/data/gas/models/photorecombination/He_tong_2005.json`;
+  `pr.amplitudes("He", source="calculated", potential="tong_2005")`.
+- **Claim:** the 1s -> p radial dipole and phase shift of helium in Tong and Lin's
+  potential (tong_2005, potential_He), threshold 24.587389 eV (nist_asd_2026), status
+  `comparison`; eigenvalue 24.593681 eV against the 0.904 hartree (24.599 eV) Tong and
+  Lin state; delta_1(0) = +0.1003 rad (OEP 12's value), failing the gate by 0.138 rad
+  (TC-1126).
+- **Checked:** V6, V7, V15 and the regeneration (TC-1125); the cross-section is 12 %
+  above Samson et al.'s at 25 eV and 21 % below at 59 eV (V8, reported).
+- **Doubt:** the failure is the missing exchange of a local potential (OEP 12, section
+  7); no other potential for helium is in hand.
+- **Decision:** shipped as a comparison; `pr.amplitudes("He")` raises with the failed
+  gate and names this table (section 6).
+- **Status:** implemented (2026-12-19), OEP 12 phase 2.
+
+## TC-1128 Neon's calculated table in Tong and Lin's potential (2026-12-19)
+
+- **Where:** `src/optmat/data/gas/models/photorecombination/Ne_tong_2005.json`.
+- **Claim:** the 2p -> s, d radial dipoles and phase shifts of neon in Tong and Lin's
+  potential, threshold 21.564541 eV, status `comparison`; eigenvalue 21.587 eV against
+  the 0.793 hartree (21.579 eV) stated; both waves fail the gate (TC-1126).
+- **Checked:** V6, V7, V15 and the regeneration (TC-1125).
+- **Doubt:** with both waves failing, neon's phase would not qualify for a recommended
+  table in phase 3; a second potential is wanted (docs/wanted.md).
+- **Decision:** shipped as a comparison.
+- **Status:** implemented (2026-12-19), OEP 12 phase 2.
+
+## TC-1129 Argon's calculated table in Tong and Lin's potential (2026-12-19)
+
+- **Where:** `src/optmat/data/gas/models/photorecombination/Ar_tong_2005.json`.
+- **Claim:** the 3p -> s, d radial dipoles and phase shifts of argon in Tong and Lin's
+  potential, threshold 15.759612 eV, status `comparison`; eigenvalue 15.774 eV against
+  the 0.579 hartree (15.755 eV) stated; s fails the gate, d passes marginally (TC-1126).
+  The minimum
+  of |D|^2 on the axis is at a photon energy of 42.3 eV.
+- **Checked:** V8: Le et al. (Phys. Rev. A 80, 013401 (2009), read in the group library,
+  p. 23) say the Tong-Lin potential 'shows a Cooper minimum near 42 eV': within 1 eV.
+  V6, V7, V15 and the regeneration (TC-1125).
+- **Doubt:** none beyond TC-1126.
+- **Decision:** shipped as a comparison; with Muller's (TC-1130) it gives the phase's
+  sensitivity to the potential.
+- **Status:** implemented (2026-12-19), OEP 12 phase 2.
+
+## TC-1130 Argon's calculated table in Muller's potential (2026-12-19)
+
+- **Where:** `src/optmat/data/gas/models/photorecombination/Ar_muller_1999.json`;
+  `pr.amplitudes("Ar", source="calculated", potential="muller_1999")`.
+- **Claim:** the 3p -> s, d radial dipoles and phase shifts of argon in Muller's
+  potential (muller_1999, sign corrected; TC-1122), threshold 15.759612 eV, status
+  `comparison`; eigenvalue 15.819966 eV (the configuration average); both waves pass the
+  gate (TC-1126). R_0 = -0.33, -0.23, -0.17 at 20, 30 and 40 eV, as OEP 12's Part III.
+- **Checked:** V14 against higuet_2011 (TC-1131); V6, V7, V15 and the regeneration
+  (TC-1125).
+- **Doubt:** the selector differs from Part I's `higuet_2011` (TC-1122).
+- **Decision:** shipped as a comparison; no recommended table in this phase.
+- **Status:** implemented (2026-12-19), OEP 12 phase 2.
+
+## TC-1131 V14: argon in Muller's potential against Higuet et al.'s printed energies (2026-12-19)
+
+- **Where:** `tests/test_photorecombination_tables.py`
+  (`test_v14_argon_in_mullers_potential_reproduces_the_printed_energies`).
+- **Claim:** in electron energy, the zero of R_2 at 30.66 eV against 30.6 eV (0.1 eV);
+  the minimum of sigma at 34.38 eV against 50.1 - 15.7 = 34.4 eV and of |D|^2 on the
+  axis at 35.83 eV against 51.6 - 15.7 = 35.9 eV (0.15 eV); differences 0.06, 0.02 and
+  0.07 eV (Part I: 0.06, 0.00, 0.08 from the solution made for the proposal).
+- **Checked:** the solver passes the hydrogen tests first (TC-1125).
+- **Doubt:** sigma's minimum depends slightly on the threshold used in omega (the
+  measured one here); the 0.02 eV against Part I's 0.00 is that.
+- **Decision:** tolerances as Part I fixes them; passed.
+- **Status:** verified (2026-12-19), OEP 12 phase 2.

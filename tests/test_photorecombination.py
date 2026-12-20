@@ -408,13 +408,16 @@ def test_v16_every_rare_gas_is_refused_with_its_reason(gas):
     reason = str(refused.value)
     assert "hydrogenic(charge)" in reason
     if gas == "He":
-        assert "measured modulus" in reason and "gate" in reason
+        assert "fails the gate" in reason
     else:
         assert "no measured asymmetry parameter" in reason
-    with pytest.raises(UnavailableModelError, match="no calculated"):
-        pr.amplitudes(gas, source="calculated")
-    with pytest.raises(UnavailableModelError, match="'tong_2005'"):
-        pr.amplitudes(gas, source="calculated", potential="tong_2005")
+    # Phase 2 builds the calculated tables of He, Ne and Ar
+    # (tests/test_photorecombination_tables.py); Kr and Xe have none.
+    if gas in {"Kr", "Xe"}:
+        with pytest.raises(UnavailableModelError, match="no calculated"):
+            pr.amplitudes(gas, source="calculated")
+        with pytest.raises(UnavailableModelError, match="'tong_2005'"):
+            pr.amplitudes(gas, source="calculated", potential="tong_2005")
 
 
 @pytest.mark.parametrize(

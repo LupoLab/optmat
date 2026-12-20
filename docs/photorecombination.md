@@ -9,12 +9,13 @@ fixes the normalisation and the phase conventions of that amplitude, assembles i
 radial dipoles and phase shifts, and supplies the analytic table of a hydrogen-like
 ion as the reference.
 
-**No gas has a table yet.** `amplitudes(gas)` refuses helium, neon, argon, krypton and
-xenon, with the reason, and refuses molecules and ions. The one-electron tables of He,
-Ne and Ar and the measured moduli are the later phases of OEP 12. What exists now is
-the hydrogen-like atom, exact for hydrogen and for He⁺, the plane-wave amplitude in the
-same convention, and the machinery that builds a table from radial dipoles and phase
-shifts.
+**No gas has a recommended table yet.** `amplitudes(gas)` refuses helium, neon,
+argon, krypton and xenon, with the reason, and refuses molecules and ions. What exists
+is the hydrogen-like atom, exact for hydrogen and for He⁺, the plane-wave amplitude in
+the same convention, the machinery that builds a table from radial dipoles and phase
+shifts, and the one-electron tables of He, Ne and Ar in curated potentials, which are
+kept for comparison and returned only when asked for by potential
+([below](#the-calculated-tables)). The measured moduli are a later phase of OEP 12.
 
 ```python
 import numpy as np
@@ -251,6 +252,90 @@ by `phase`; the stretch beyond starts again from its principal value. A grid uni
 in $k$ rather than in energy resolves the threshold, where the Coulomb phases vary as
 $\sqrt\varepsilon$.
 
+## The calculated tables
+
+A one-electron table holds the radial dipoles and short-range phase shifts of the
+valence subshell, solved in a local model potential and referred to the measured
+threshold (table A of OEP 12). It is kept for comparison, with the status
+`comparison`, and returned only when asked for with `source="calculated"` and the
+potential's source record; `amplitudes(gas)` never falls back to it.
+
+| Gas | `potential` | Potential | Eigenvalue (eV) | Measured threshold (eV) | Gate on the threshold phase |
+|---|---|---|---|---|---|
+| He | `tong_2005` | Tong and Lin's, Eq. (4) and Table 1 | 24.594 | 24.587 | fails: $p$ by 0.138 rad against 0.050 |
+| Ne | `tong_2005` | Tong and Lin's | 21.587 | 21.565 | fails: $s$ by 0.121 against 0.076, $d$ by 0.194 against 0.069 |
+| Ar | `tong_2005` | Tong and Lin's | 15.774 | 15.760 | $s$ fails by 0.103 against 0.073; $d$ passes marginally, 0.276 against 0.291 |
+| Ar | `muller_1999` | Muller's, Eq. (1), sign corrected | 15.820 | 15.760 | passes: $s$ 0.001 against 0.073, $d$ 0.007 against 0.291 |
+
+```python
+from optmat.constants import E_CHARGE
+from optmat.exceptions import ArgumentError
+
+argon = pr.amplitudes("Ar", source="calculated", potential="muller_1999")
+assert argon.identity.status == "comparison" and argon.gate_passed
+s_wave, d_wave = argon.gate  # ThresholdGate: threshold_phase, measured_phase, distance
+omega = (argon.threshold + 30 * E_CHARGE) / HBAR  # 30 eV above threshold, rad/s
+r0 = argon.radial_dipole(0, omega)  # m J^(-1/2), negative (C1, C2)
+assert float(r0) < 0 and argon.eigenvalue > argon.threshold  # J
+try:
+    pr.amplitudes("Ar", source="calculated")  # two potentials, no default
+except ArgumentError as refusal:
+    assert "muller_1999" in str(refusal)
+```
+
+**How the tables are made.** `tools/photorecombination/build.py` reads the potentials
+from their source records (`tong_2005`'s parameters; `muller_1999`'s Eq. (1)), and
+`tools/photorecombination/solver.py` integrates the radial Schrödinger equation by
+Numerov's method on a uniform grid (step $5\times10^{-4}$ bohr to 60 bohr): the bound
+orbital by node counting and bisection to the potential's own eigenvalue, the
+continuum outward from the origin and matched at 50 bohr to the energy-normalised
+Coulomb functions of the residual charge (mpmath's, at development time only), the
+radial dipoles by quadrature. The grid of electron energy is uniform in the
+wavenumber, $k = 0$ to 4 by 0.01 atomic units (threshold to 217.7 eV), which resolves
+the threshold, where the Coulomb phases vary as $\sqrt\varepsilon$. The build checks
+itself and records the result on the table (`solver`): the velocity form gives the
+length form's radial dipoles to $5\times10^{-10}$ of their largest, with the photon
+energy formed from the potential's eigenvalue (V6), and a second solution with twice
+the step, matched at 40 bohr, agrees to $10^{-8}$. The tests run the solver on the
+hydrogen atom first (1s to 1 keV and 2p, to $10^{-9}$), regenerate every table and
+compare it with the stored one, and compare the interpolated table with the solver
+at the midpoints of its grid (V15, $10^{-3}$).
+
+**The gate on the threshold phase** (V7) compares each wave's phase shift at
+threshold, $\delta_{l'}(0)$, with $\pi\mu$, modulo $\pi$, where $\mu$ is the quantum
+defect of NIST's levels of the Rydberg series the wave continues: neon's $2p^5 10s$
+and $10d$ and argon's $3p^5 9s$ and $7d$, the highest configurations for which NIST
+lists every level, all measured; and helium's $1s35p\ ^1P_1$, which NIST gives, as
+every singly excited level of helium, in square brackets: a semi-empirical value,
+not a measured one. Each level's defect is taken against its own ion
+core's threshold, $^2P_{3/2}$ or $^2P_{1/2}$, with the Rydberg constant of the
+reduced mass; $\mu$ is their $(2J+1)$-weighted mean, and the gate is 0.05 rad plus
+$\pi$ times their weighted standard deviation, the scatter of a configuration that a
+one-electron potential cannot split. Each table's `gate` holds the numbers. A phase
+that fails is still a comparison; it never enters a recommended table.
+
+The robust verdicts are that Muller's argon passes for both waves, and that neon and
+helium fail. Tong and Lin's argon $d$ wave is marginal: it passes with the $7d$
+levels by 0.015 rad, but fails with the $3d$ to $6d$ configurations, without the
+$J = 1$ levels of $7d$, or with the standard error in place of the standard
+deviation. The gate also compares the phase at zero energy with a defect about 0.3 eV
+below threshold, where the $d$-wave phase still changes by 0.04 to 0.05 rad, the size
+of the base tolerance; Muller's small $d$-wave distance, 0.007 rad, is partly that
+(OEP 12, Part II, phase 2 report). The tests check the sign and branch of every
+threshold phase against the potential's own bound states (Seaton's relation).
+
+**What the tables show.** Muller's potential reproduces what Higuet et al. print for
+argon in it (V14), compared in electron energy: the zero of $R_2$ at 30.66 eV against
+30.6 eV, the minimum of $\sigma$ at 34.38 eV and of $|D|^2$ on the axis at 35.83 eV
+against their 50.1 and 51.6 eV less 15.7 eV. Its eigenvalue, 15.820 eV, is not the
+$^2P_{3/2}$ threshold but the $(2J+1)$-weighted mean of argon's two thresholds,
+15.819 eV, as Muller says the potential was made to give. In Tong and Lin's potential
+argon's minimum on the axis is at a photon energy of 42.3 eV, where Le et al. place it
+"near 42 eV" (V8), 9 eV below Muller's: the minimum is the potential's, which is why
+neither is recommended. Helium's cross-section in Tong and Lin's potential is 12 %
+above Samson et al.'s measurement at 25 eV and 21 % below it at 59 eV. The phase
+sensitivity to the potential is available for argon alone.
+
 ## What is refused, and why
 
 | Request | Exception | Why |
@@ -258,8 +343,9 @@ $\sqrt\varepsilon$.
 | A frequency at or below the threshold | `ArgumentError` | $k \le 0$; the table applies no margin above it |
 | A frequency beyond the table, or in a gap of its amplitude | `UnavailableModelError` | not qualified there; the gap states its reason |
 | The phase where the amplitude passes through or near zero | `UnavailableModelError` | not defined, or not resolved by the grid |
-| `amplitudes(gas)` for He, Ne, Ar, Kr, Xe | `UnavailableModelError` | no table yet: helium's measured modulus has no phase that passes the gate on the threshold phase, and the other gases have no measured asymmetry parameter; no calculated table is built |
-| `amplitudes(gas, source="calculated", ...)` | `UnavailableModelError` | no one-electron table is built yet; it is never returned in place of a recommended one |
+| `amplitudes(gas)` for He, Ne, Ar, Kr, Xe | `UnavailableModelError` | no recommended table: helium's calculated phase fails the gate on the threshold phase, and the other gases have no measured asymmetry parameter; the message names the calculated tables there are |
+| `amplitudes(gas, source="calculated")` for Kr, Xe, or in a potential the gas does not have | `UnavailableModelError` | the one-electron tables are built for He, Ne and Ar; the message lists the gas's potentials |
+| `amplitudes("Ar", source="calculated")` with no potential | `ArgumentError` | argon has two potentials and none is a default |
 | A molecule | `UnavailableModelError` | its amplitude depends on orientation and nuclear geometry |
 | An ion | `UnavailableModelError` | only hydrogen-like ions, through `hydrogenic`; others belong to OEP 11 |
 | An unknown `source`, or a potential named for the recommended table | `ArgumentError` | |
