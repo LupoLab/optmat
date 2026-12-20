@@ -40,7 +40,7 @@ BEST = (int(np.argmin(np.abs(PEAKS - 1.61e16))), int(np.argmin(np.abs(WIDTHS - 1
 
 @pytest.fixture(scope="module")
 def computed():
-    wavelength, fwhm = T._parameters()  # pyright: ignore[reportPrivateUsage]
+    wavelength, fwhm = T.parameters()
     models = T.ladder(wavelength)
     rates = T.rate_table(models)
     state = T.populations(rates, fwhm)

@@ -13,13 +13,13 @@ memory of terms (V16).
 import math
 import warnings
 from math import comb
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from optmat.constants import AU_ANGULAR_FREQUENCY, AU_ENERGY, AU_FIELD
 from optmat.exceptions import ArgumentError, ModelRangeWarning, UnavailableModelError
-from optmat.gas import ions
 from optmat.gas.ionisation import hartree_coefficient_squared
 from optmat.gas.ionisation_rates import (
     HIGHER_STAGE_MODEL,
@@ -34,6 +34,7 @@ from optmat.gas.ions import (
     p_hole_channels,
     p_shell_channels,
     p_shell_ground_term,
+    p_shell_terms,
 )
 
 HIGHER = [
@@ -58,13 +59,13 @@ def _higher(ion: str, wavelength: float = 800e-9, **kwargs) -> IonisationRateMod
 
 @pytest.mark.parametrize("electrons", range(7))
 def test_the_terms_of_each_p_shell_fill_its_determinants(electrons):
-    # Each projector's trace is its term's (2S + 1)(2L + 1), and the terms together
-    # span the C(6, n) determinants: exact integers, to rounding.
-    terms = ions._p_terms(electrons)  # pyright: ignore[reportPrivateUsage]
-    for term, projector in terms.items():
-        assert np.trace(projector) == pytest.approx(_size(term), abs=1e-10)
-    total = sum(terms.values())
-    np.testing.assert_allclose(total, np.eye(comb(6, electrons)), rtol=0, atol=1e-10)
+    # Each projector's trace, an integer, is its term's (2S + 1)(2L + 1), and the
+    # terms together hold the C(6, n) determinants.
+    terms = p_shell_terms(electrons)
+    for term, states in terms.items():
+        assert states == _size(term)
+    assert sum(terms.values()) == comb(6, electrons)
+    assert terms == p_shell_terms(6 - electrons)  # a shell and its holes
 
 
 def test_hunds_rules_give_the_ground_terms_nist_lists():
@@ -83,7 +84,7 @@ def test_the_coefficients_count_the_electrons(electrons):
     # For every term of p^n the coefficients sum to n (each electron leaves some term),
     # and a statistical ion has twice as many |m| = 1 electrons as m = 0 ones in every
     # channel: rotational invariance, to rounding.
-    for term in ions._p_terms(electrons):  # pyright: ignore[reportPrivateUsage]
+    for term in p_shell_terms(electrons):
         coefficients = p_shell_channels(electrons, term)
         assert sum(coefficients.values()) == pytest.approx(electrons, abs=1e-12)
         for (m, left), value in coefficients.items():
@@ -97,7 +98,7 @@ def test_the_parentage_sum_rule(electrons):
     # are (7 - n) times its size: sum_a c_a c_a^dagger on p^(n-1) is the number of
     # holes, 6 - (n - 1). A check independent of any table of coefficients.
     received: dict[str, float] = {}
-    for term in ions._p_terms(electrons):  # pyright: ignore[reportPrivateUsage]
+    for term in p_shell_terms(electrons):
         for (_, left), value in p_shell_channels(electrons, term).items():
             received[left] = received.get(left, 0.0) + _size(term) * value
     for left, value in received.items():
@@ -386,3 +387,13 @@ def test_the_uncertainty_factor_of_the_later_stages():
     assert round(2 * 2 * 2.5 * 1.21) == 12
     for ion in ("Ar+2", "Ne+5"):
         assert _higher(ion).uncertainty_factor == 5.0
+
+
+def test_the_manual_prints_the_v16_table():
+    # docs/ions.md holds V16_TABLE's rows as printed, two decimals.
+    page = (Path(__file__).parents[2] / "docs" / "ions.md").read_text(encoding="utf-8")
+    names = {"averaged": "averaged", "as-made": "as made", "statistical": "statistical"}
+    ions_ = {"Ar": "Ar⁺", "Ne": "Ne⁺"}
+    for (gas, alignment), row in V16_TABLE.items():
+        cells = " | ".join(f"{value:.2f}" for value in row)
+        assert f"| {ions_[gas]} {names[alignment]} | {cells} |" in page

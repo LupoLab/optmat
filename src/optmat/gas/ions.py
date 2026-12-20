@@ -154,6 +154,7 @@ __all__ = [
     "p_hole_channels",
     "p_shell_channels",
     "p_shell_ground_term",
+    "p_shell_terms",
     "polarizability_band",
     "spin_orbit_splitting",
 ]
@@ -2719,6 +2720,42 @@ def _p_terms(electrons: int) -> dict[str, np.ndarray]:
         label = f"{round(2 * big_s + 1)}{_TERM_LETTERS[round(big_l)]}"
         terms[label] = chosen @ chosen.T
     return terms
+
+
+def p_shell_terms(electrons: int) -> dict[str, int]:
+    """Return the LS terms of a p shell and the number of states of each.
+
+    Computed from the Slater determinants of the six p spin-orbitals: each term's
+    number of states is the trace of its projector, :math:`(2S + 1)(2L + 1)`, and the
+    terms together hold every determinant (OEP 11, section 4.5).
+
+    Parameters
+    ----------
+    electrons : int
+        The number of p electrons, 0 to 6.
+
+    Returns
+    -------
+    dict of str to int
+        Each term (``"3P"``) to its number of states.
+
+    Raises
+    ------
+    ValueError
+        If ``electrons`` is not 0 to 6.
+
+    Examples
+    --------
+    >>> p_shell_terms(2)
+    {'1D': 5, '1S': 1, '3P': 9}
+    """
+    if not 0 <= electrons <= len(_P_ORBITALS):
+        msg = f"a p shell holds 0 to 6 electrons, not {electrons!r}"
+        raise ValueError(msg)
+    return {
+        term: round(float(np.trace(projector)))
+        for term, projector in sorted(_p_terms(electrons).items())
+    }
 
 
 def p_shell_ground_term(electrons: int) -> str:

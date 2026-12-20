@@ -56,7 +56,7 @@ INTENSITIES = np.geomspace(1e13, 3e16, 241)  # W/cm2: the table of local peaks
 FIELDS = np.geomspace(1e8, 6e11, 1500)  # V/m: the table of each stage's rate
 
 
-def _parameters() -> tuple[float, float]:
+def parameters() -> tuple[float, float]:
     """Return the wavelength (m) and the FWHM duration (s) the datasets state."""
     parameters = _catalogue.dataset(f"{SOURCE}/fig2_Ar1+").parameters
     wavelength_nm, pulse_fs = parameters["wavelength_nm"], parameters["pulse_fs"]
@@ -278,7 +278,7 @@ def outer_maximum(positions: np.ndarray, values: np.ndarray) -> float:
 
 def main() -> None:
     """Fit the focus and print the comparison."""
-    wavelength, fwhm = _parameters()
+    wavelength, fwhm = parameters()
     models = ladder(wavelength)
     rates = rate_table(models)
     state = populations(rates, fwhm)

@@ -4656,6 +4656,53 @@ The tunnelling formula alone, untested (OEP 11, section 4.5, Q13).
 """
 
 
+_COULOMB_FACTORS: Final[dict[str, CoulombFactor]] = {
+    "static": "static",
+    "ilkov": "ilkov",
+    "popruzhenko": "popruzhenko",
+    "frequency": "frequency",
+}
+_CHANNEL_SUMS: Final[dict[str, ChannelSum]] = {"integral": "integral", "sum": "sum"}
+_AVERAGINGS: Final[dict[str, Averaging]] = {
+    "consistent": "consistent",
+    "tunnelling": "tunnelling",
+}
+_DEFAULT_OPTIONS: Final = {"channel_sum": "integral", "averaging": "consistent"}
+
+
+def _option[T: str](
+    entry: Mapping[str, Any], key: str, options: Mapping[str, T], where: str
+) -> T:
+    """Return an entry's choice of a named option, checked against the options.
+
+    Parameters
+    ----------
+    entry : mapping
+        The model's table.
+    key : str
+        The option's key; ``channel_sum`` and ``averaging`` have defaults.
+    options : mapping of str to str
+        The values allowed, each to itself as its literal type.
+    where : str
+        The entry, for messages.
+
+    Returns
+    -------
+    str
+        The value.
+
+    Raises
+    ------
+    DataError
+        If the value is not one of the options.
+    """
+    value = entry.get(key, _DEFAULT_OPTIONS.get(key))
+    if not isinstance(value, str) or value not in options:
+        msg = f"{where}: {key} = {value!r} is not one of {sorted(options)}"
+        raise DataError(msg)
+    return options[value]
+
+
 def _bare(term: str) -> str:
     """Return an LS term without NIST's mark of odd parity (``2D*`` to ``2D``).
 
@@ -4835,11 +4882,11 @@ def _build_statistical_ion(
             orbital_l=1,
             structure="hartree",
             electrons=electrons * eta,
-            coulomb=str(entry["coulomb"]),  # pyright: ignore[reportArgumentType] - checked on construction
+            coulomb=_option(entry, "coulomb", _COULOMB_FACTORS, where),
             static_correction="tong-lin",
             static_constants=(float(entry["tong_lin_alpha"]),),
-            channel_sum=str(entry.get("channel_sum", "integral")),  # pyright: ignore[reportArgumentType]
-            averaging=str(entry.get("averaging", "consistent")),  # pyright: ignore[reportArgumentType]
+            channel_sum=_option(entry, "channel_sum", _CHANNEL_SUMS, where),
+            averaging=_option(entry, "averaging", _AVERAGINGS, where),
             uncertainty_factor=float(entry.get("uncertainty_factor", math.nan)),
             sources={
                 "ionization_energy": energy_key,
