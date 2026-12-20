@@ -1672,6 +1672,134 @@ before acceptance.
       partly an artefact. Should the gate compare at the same $n$, or extrapolate the
       measured defects to the limit?
 
+### Phase 3, part 1 — Measured cross-sections and helium's recommended table (2026-12-20)
+
+- **Scope:** Phase 3 of section 12, 2026-12-20, implemented by Claude Opus 5.5 (AI) for
+  John Travers, on `feature/oep-0012-measured`. Part 1 only. Part 2, argon's
+  asymmetry parameter (Dehmer et al.'s Table I and the digitised Fig. 1 of Houlgate
+  et al. 1976) and argon's recommended table, waits for the library: both papers are
+  in the group library but not yet readable there.
+- **Delivered:**
+  - Vocabulary (section 5): `partial_photoionization_cross_section` and
+    `photoelectron_asymmetry_parameter` in `absorption`; the family `continuum` with
+    `scattering_phase_shift`; the abscissa kind `electron_wavenumber` (`bohr-1`),
+    documented on the quantities page (TC-1230).
+  - Source records and extraction scripts: `mcgreevy_1977` (helium's $1skp\ ^1P$ phase
+    shift and three calculations it reproduces; TC-1231), `bizau_1995` (helium's
+    $n = 1$ and neon's $2p$ partial cross-sections; TC-1233) and `samson_2002`
+    (argon's total cross-section; TC-1234). `tools/extract/_library.py` gains
+    `archive_html_table`, for a table the group library holds only as markup.
+  - `optmat.gas.photorecombination` (its own section, *OEP 12, phase 3*):
+    `MeasuredTable`, table E, with `modulus_uncertainty`, `phase_uncertainty`,
+    `calculation` and `gate`; the configuration
+    `src/optmat/data/gas/photorecombination_recommended.toml`. `amplitudes("He")`
+    returns helium's table, status `provisional`, from 25.13 to 51.25 eV (TC-1232).
+    The machinery of a $p$ shell (measured $\beta$ in the modulus, a calculated
+    table's phase and its gaps) is built and tested on synthetic inputs.
+  - Tests: `tests/test_photorecombination_measured.py`; updates to
+    `tests/test_photorecombination.py`, `tests/test_photorecombination_refusals.py`
+    and `tests/test_extraction.py`.
+  - Documentation: the section *The recommended table of helium* of
+    {doc}`../photorecombination`, {doc}`../wanted`, {doc}`../propagation`; the
+    public-API snapshot; a changelog fragment.
+- **How helium's table is made.** The modulus is `samson_1994`'s cross-section with
+  $\beta = 2$, log-log between the samples below the first $2snp$ resonance (60.151 eV,
+  `sakamoto_2010`), so the window point is never a node. The phase is
+  $\sigma_1 + \pi/2 + \delta_1$, with McGreevy and Stewart's $\delta_1$ (a
+  perturbation-variational calculation of $e^- + $He$^+$ in the $^1P$ channel, with
+  exchange and correlation) linear in electron energy between its rows, and
+  $\arg R_1 = 0$ from the sign of $R_1$ in Tong and Lin's table, positive throughout.
+  The published table starts at $k = 0.2$ (0.54 eV above threshold). The gate takes
+  its phase at threshold as the linear extrapolation in electron energy from the first
+  two rows and counts the larger of that extrapolation's and the first row's distance
+  from $\pi\mu$: 0.0026 rad against 0.05 rad, passed. Read with the opposite sign the
+  rows would miss by 0.079 rad, so the gate also fixes the sign of the published
+  shift. The phase uncertainty is the larger of that distance and the largest
+  difference from the other calculations McGreevy and Stewart tabulate, 0.016 to
+  0.023 rad; the modulus uncertainty is half samson_1994's relative one.
+- **Deviations from the proposal:**
+  - **Helium's table covers 25.13 to 51.25 eV, not 24.587 to 59 eV** (sections 7 and
+    12). The conservative choice was made at both ends. Below the first published row
+    the table refuses: carrying the phase to threshold through $\pi\mu$ would put the
+    gate's own measurement into the table. Above $k = 1.4$ it refuses: the next row,
+    $k = 1.6$ (59.42 eV), lies on the wing of the $2s2p\ ^1P$ resonance, which linear
+    interpolation would not follow. Each refusal names its reason (Q22, Q23).
+  - **V19 is run on helium's measured cross-section** (a private helper the table's
+    modulus is built from), because the table itself ends at 51.25 eV. No modulus-only
+    table is served (Q13 stays open).
+  - **The `continuum` family and `scattering_phase_shift` arrive in phase 3**, with the
+    first published phase, and its abscissa is `electron_wavenumber`, not
+    `electron_energy`, because the paper prints $k$ (section 5; TC-1230).
+  - **The published phase is curated as `use = "primary"`**, not the `check` that
+    section 5 gives a curated calculation, because it is the phase of a recommended
+    table (TC-1231).
+  - **`calculation` of helium's table is the curated dataset** of the published phase,
+    not a calculated table (section 6).
+  - **A table held as markup only.** Samson and Stolte's argon table exists in the group
+    library only as HTML, with no cell-level marks. A helper reads it and refuses
+    unless the script states that every used cell was compared with the image; that
+    was done (TC-1234; Q25).
+  - **`gaps="background"` is not implemented.** Helium's table has no interior gap; the
+    first table with one is argon's, in part 2 (Q10 not yet settled).
+- **Section 8:**
+  - V7 on the published phase: passed, 0.0026 rad against 0.05 rad, recomputed in the
+    test from the curated data; the opposite sign fails.
+  - V9: the modulus returns $\sigma(1+\beta)$, and the phase is the published one (the
+    Coulomb phase recomputed with mpmath), to $10^{-12}$; for a $p$ shell, on
+    synthetic inputs, the phase is the calculated table's at the same electron energy.
+  - V4: the identity in SI for helium and in atomic units for the synthetic $p$ shell.
+  - V10: Bizau and Wuilleumier's $n = 1$ cross-section against samson_1994 at 17
+    energies, 24.6 to 58 eV: all within one combined standard uncertainty (largest
+    0.64 of it), against the tolerance of two fixed beforehand. Not independent: their
+    total rests partly on samson_1994, and 11 of the 17 agree to the printed digits
+    (TC-1235). Their 26 eV row, 7.80 Mb, is excluded as a probable misprint (TC-1233).
+  - V12: the stated modulus uncertainty against a Monte Carlo of 40 000 draws, helium
+    and the synthetic $p$ shell, within four standard errors plus the second-order
+    term of the square root.
+  - V16: below 25.13 eV, above 51.25 eV, at or below threshold, `radial_dipole` and
+    `phase_shift`, a phase gap of the calculated table, a gap of the modulus; the
+    calculated table still only by name; neon and argon still refused.
+  - V19: 58.9 eV against the 58 and 59 eV samples to $10^{-12}$; the same without the
+    60.19 eV point; 59.01 to 60.14 eV refused with section 5's reason.
+  - Not run: V8 against a measured $\beta$ and V10 on $\beta$, which need part 2; V11
+    (phase 5).
+- **Argon and neon.** Argon's total is its $3p$ partial cross-section from 15.937 to
+  26 eV, below the first window (26.614 eV); inside the windows and above the $3s$
+  threshold it contains the $3s$ channel, and no $3s$ partial cross-section is curated
+  (Möbus et al. 1993 and Houlgate et al. 1976 are not yet readable), so nothing is
+  subtracted and nothing above 26 eV qualifies (TC-1236; Q6). Neon's $2p$ partial
+  cross-section is a comparison only: its potential fails the gate and no $\beta$ is
+  curated (TC-1237).
+- **Verified against a primary source:** McGreevy and Stewart's Table 1, Bizau and
+  Wuilleumier's Tables 5 and 6 and Samson and Stolte's Table 3, each against its image;
+  the internal consistency of every row of McGreevy and Stewart's table; the quoted
+  accuracy statements. Not verified: the sign convention of McGreevy and Stewart's
+  shift from their own text (they refer to Stewart 1977 for the method, not in hand),
+  which rests on the gate; the comparison columns as their original papers print them
+  (they are McGreevy and Stewart's interpolations).
+- **Open questions:**
+  22. **Q22, helium below 25.13 eV.** Should the table be taken to threshold, with
+      $\pi\mu$ as a node at $\varepsilon = 0$ (the two differ by 0.0026 rad), at the
+      cost of putting the gate's measurement into the table, or should it keep
+      refusing the first 0.54 eV?
+  23. **Q23, helium from 51.25 to 59 eV.** The modulus exists there. Should the phase
+      be continued with McGreevy and Stewart's resonance fit, Eq. (8), and its
+      background, or with the $k = 1.6$ row and a stated bound on the resonance's
+      contribution, or stay refused until a calculation tabulated there is found?
+  24. **Q24, Bizau and Wuilleumier's 26 eV row.** Excluded as a probable misprint
+      (7.80 Mb, against 6.79 Mb in samson_1994 and the paper's own statement of 1 %
+      agreement). Is exclusion without a corrected value the right treatment?
+  25. **Q25, tables held as markup only.** Is a reading of the library's HTML, checked
+      by eye against the image, acceptable for a curated table, or should such a table
+      wait for the library's cell-level reading?
+  26. **Q26, the sensitivity of helium's phase.** It is set by Norcross's close
+      coupling, which McGreevy and Stewart say is less converged than their own; they
+      write that "the exact values are perhaps represented by" Oppenheimer et al.'s,
+      which differ from theirs by 0.001 to 0.004 rad and whose first row, -0.038 rad,
+      is $\pi\mu$ to its last digit. Should the less converged calculations count in
+      the sensitivity, as now (0.016 to 0.023 rad), or only Oppenheimer et al.'s and
+      Jacobs's (about 0.003 to 0.008 rad)?
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
