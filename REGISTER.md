@@ -30173,5 +30173,5 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   comparison call (`tests/test_photorecombination.py`,
   `tests/test_photorecombination_refusals.py`).
 - **Doubt:** none.
-- **Decision:** a comparison only, as the phase brief and OEP 12 section 12 have it.
+- **Decision:** a comparison only, as OEP 12 section 12 has it.
 - **Status:** implemented (2026-12-20), OEP 12 phase 3.
