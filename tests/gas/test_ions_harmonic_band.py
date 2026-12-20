@@ -128,7 +128,7 @@ def test_the_absorption_intervals_must_hold_the_qualified_ones():
 def test_v13_the_two_sum_rules():
     entry = _entry()
     # S(0) = N: with the reduced mass the strengths of the relative coordinate sum to
-    # 1 + m_e/M (TC-1290). S(-2) = alpha(0) of exact/He+. Both to 1e-8 (section 8);
+    # 1 + m_e/M (TC-1163). S(-2) = alpha(0) of exact/He+. Both to 1e-8 (section 8);
     # the quadrature gives a few parts in 1e14.
     static = float(_exact().polarizability(math.inf)) / AU_POLARIZABILITY
     assert entry.dipole_sum(0).value == pytest.approx(RECOIL, rel=1e-8, abs=0.0)
@@ -273,7 +273,7 @@ def test_v4_the_value_below_the_first_line_is_exact_he_plus():
 
 def test_the_cross_section_is_hydrogens_scaled():
     # sigma = omega Im alpha / (eps0 c) equals (1 + m_e/M) times optmat.gas.ions's
-    # hydrogen_like_cross_section (normalised to S(0) = 1; TC-1292). The two routes
+    # hydrogen_like_cross_section (normalised to S(0) = 1; TC-1165). The two routes
     # use different CODATA constants, consistent to about 1e-12.
     entry = _entry()
     wavelength = np.geomspace(0.5e-9, 22.7e-9, 9)

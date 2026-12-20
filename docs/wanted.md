@@ -162,7 +162,7 @@ it is curated, with its register entry
     photoionisation experiment on Ar⁺** that Brown and van der Hart cite (Phys. Rev. A
     86, 063416 (2012), their reference 17);
   - **for the harmonic band** (OEP 11, phase 7, whose first part, He⁺, is done as
-    `euv/He+`; TC-1290): the deposited photoionisation cross-sections of Ar⁺ in the
+    `euv/He+`; TC-1163): the deposited photoionisation cross-sections of Ar⁺ in the
     four R-matrix models of Hassouneh et al., Phys. Rev. A 98, 043419 (2018) (their
     reference 50), and the measured ones of Ne⁺ by Covington et al. above, which give
     the absorption of Ar⁺ and Ne⁺; the completion of Ar⁺ waits for them (Q18);

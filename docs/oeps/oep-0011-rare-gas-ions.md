@@ -2323,16 +2323,16 @@ that cite them and have no reference here, because none has been read.
     both.
 - **Decisions:** the strengths with the reduced mass sum to $1 + m_e/M$, so that S(−2)
   is `exact/He+`'s static value and the cross-section is the imaginary part of the same
-  polarizability (TC-1290; phase 2's functions differ, TC-1292). The status is
+  polarizability (TC-1163; phase 2's functions differ, TC-1165). The status is
   `validated`, OEP 11's grade "exact", although `default_model("He+")` stays
   `exact/He+` (question 1). The gaps, the guard and the extent are declared judgements:
   a line's position has the uncertainty $(Z\alpha_\text{fs})^2E$, a line is listed
   while its spacing exceeds twice that, the guard is twice the threshold's,
   11.6 meV, and the interval ends where $2\alpha_\text{fs}^2E$ reaches 1 %
-  (TC-1291). The uncertainty has three signed components, `energies`, `strengths` and
-  `pair`, each a single parameter (TC-1291). `completion` records the closed form, with
+  (TC-1164). The uncertainty has three signed components, `energies`, `strengths` and
+  `pair`, each a single parameter (TC-1164). `completion` records the closed form, with
   the strength outside the interval (0.566), the two sum rules and nothing varied.
-- **Register entries:** TC-1290 to TC-1292.
+- **Register entries:** TC-1163 to TC-1165.
 - **Verification:** V13 for He⁺: S(0) = 1 + m_e/M and S(−2) = α(0) of `exact/He+` to a
   few parts in 10¹⁴ (asked: 10⁻⁸). V4 as the registry form states it: S(−4) is
   hydrogen's 319/12 scaled, and below the first line the value and the derivative agree
@@ -2361,7 +2361,7 @@ that cite them and have no reference here, because none has been read.
      correction?
   4. Phase 2's `hydrogen_like_cross_section` and `hydrogen_like_dipole_sum` normalise
      S(0) = 1 with the reduced mass, while `exact/He+` and `euv/He+` correspond to
-     $1 + m_e/M$ (TC-1292): should the functions state the other normalisation, which
+     $1 + m_e/M$ (TC-1165): should the functions state the other normalisation, which
      would move their values by 1.4×10⁻⁴?
   5. V24's synthetic part: build it with Ar⁺'s completion, when that exists, or with a
      test-only model now?

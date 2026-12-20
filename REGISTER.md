@@ -31378,7 +31378,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   scattering-factor model is of kind `none`.
 - **Status:** done.
 
-## TC-1290 euv/He+: He+ in the harmonic band as a registry entry (2026-12-19)
+## TC-1163 euv/He+: He+ in the harmonic band as a registry entry (2026-12-19)
 
 - **Where:** `src/optmat/gas/models/euv_ions.py` (`HydrogenLikeEUVModel`, `Completion`,
   `ion_euv_entries`); `optmat.gas.models.registry` (`models("He+")`, `model("euv/He+")`,
@@ -31414,7 +31414,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   `intervals`, one interval; `completion` records that the strength outside it (0.566 of
   the electron's) is the closed form, with the two sum rules and nothing to vary. OEP 11
   says He+'s two coverages are "the whole spectrum"; the entry qualifies less (the
-  gaps, and nothing above 2.6 keV), which is the conservative reading (TC-1291).
+  gaps, and nothing above 2.6 keV), which is the conservative reading (TC-1164).
 - **Decision (registry):** registered beside `exact/He+`, not in `ion_models()`;
   `default_model("He+")` stays `exact/He+`, which is bit-identical, with its golden
   record. Status `validated` ("exact", OEP 11's grade), although it is not a default;
@@ -31423,7 +31423,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   completion other than the closed form yet); the entries of Ar+ and Ne+ (no data).
 - **Status:** done (phase 7, first part).
 
-## TC-1291 euv/He+: its gaps, guard, extent and uncertainty (2026-12-19)
+## TC-1164 euv/He+: its gaps, guard, extent and uncertainty (2026-12-19)
 
 - **Where:** `src/optmat/gas/models/euv_ions.py` (`_RESOLVED_FACTOR`, `_GUARD_FACTOR`,
   `_EXTENT`, `HydrogenLikeEUVModel.polarizability_uncertainty`).
@@ -31447,7 +31447,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   may intend; the factors two and the 1 % extent.
 - **Status:** decided (2026-12-19), the questions open in the phase report.
 
-## TC-1292 The reduced mass in phase 2's functions of He+'s distribution (2026-12-19)
+## TC-1165 The reduced mass in phase 2's functions of He+'s distribution (2026-12-19)
 
 - **Where:** `optmat.gas.ions.hydrogen_like_cross_section`,
   `hydrogen_like_dipole_sum`, `hydrogen_like_polarizability`, `HydrogenLikeModel`.

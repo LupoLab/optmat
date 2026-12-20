@@ -131,17 +131,17 @@ _CHUNK: Final = 256
 _EXTENT: Final = 0.01
 """The estimated relative size of what the model leaves out at which its qualified
 interval ends: the photoelectron's retardation and relativity, of order 2 alpha_fs^2 E
-(hartree), reach 1 % at about 2.6 keV for He+ (a declared choice; TC-1291)."""
+(hartree), reach 1 % at about 2.6 keV for He+ (a declared choice; TC-1164)."""
 
 _GUARD_FACTOR: Final = 2.0
 """The guard above the threshold, in standard uncertainties of the threshold's
 position: no frequency at which the real ion may still be below its limit is
-qualified (TC-1291)."""
+qualified (TC-1164)."""
 
 _RESOLVED_FACTOR: Final = 2.0
 """A line is resolved, and belongs to the ``lines`` gap, while its distance to the next
 exceeds this many standard uncertainties of its position; the members above are not
-resolved at the model's accuracy and belong to the ``series`` gap (TC-1291)."""
+resolved at the model's accuracy and belong to the ``series`` gap (TC-1164)."""
 
 _FINE_STRUCTURE: Final[float] = _constants.fine_structure
 
@@ -1045,7 +1045,7 @@ class HydrogenLikeEUVModel(Model):
     ) -> euv_uncertainty.PolarizabilityUncertainty:
         r"""Return the standard uncertainty of the complex polarizability, by component.
 
-        The model leaves out three things, each one signed component (TC-1291):
+        The model leaves out three things, each one signed component (TC-1164):
 
         - ``energies``: relativity and the radiative terms, which move the levels by a
           part in :math:`(Z\alpha_\mathrm{fs})^2`: a common shift of every energy by
@@ -1477,35 +1477,35 @@ def _helium_ion_entry() -> HydrogenLikeEUVModel:
         sources={
             "distribution": (
                 "derived: hydrogen's lines and continuum (optmat.gas.ions), tested by "
-                "S(0) = 1 + m_e/M and S(-2) = alpha(0) of exact/He+ (TC-1290)"
+                "S(0) = 1 + m_e/M and S(-2) = alpha(0) of exact/He+ (TC-1163)"
             ),
             "mass_ratio": "CODATA alpha particle-electron mass ratio (scipy.constants)",
         },
         reasons={
             "form": (
                 "OEP 10's registry form, so that a propagation code treats the "
-                "neutral's entry and the ion's alike (OEP 11, section 6; TC-1290)."
+                "neutral's entry and the ion's alike (OEP 11, section 6; TC-1163)."
             ),
             "gaps": (
                 "Lines resolved while their spacing exceeds twice the uncertainty of "
                 "their positions, (Z alpha_fs)^2 E; the threshold guarded by twice its "
-                "own (TC-1291)."
+                "own (TC-1164)."
             ),
             "extent": (
                 "Qualified up to where the photoelectron's retardation and relativity, "
-                "2 alpha_fs^2 E, reach 1 % (TC-1291)."
+                "2 alpha_fs^2 E, reach 1 % (TC-1164)."
             ),
             "uncertainty": (
                 "Relativity and the radiative terms, (Z alpha_fs)^2 in the energies "
                 "and the strengths, growing as 2 alpha_fs^2 E in the continuum; the "
-                "pair's dipole, 2 m_e/(M + m_e) (TC-1291)."
+                "pair's dipole, 2 m_e/(M + m_e) (TC-1164)."
             ),
         },
         status="validated",
         status_reason=(
             "Exact: hydrogen's distribution scaled to the ion, the value of exact/He+ "
             "continued above the first line, with its uncertainty stated by component "
-            "(OEP 11, section 4.9; TC-1290)."
+            "(OEP 11, section 4.9; TC-1163)."
         ),
     )
 

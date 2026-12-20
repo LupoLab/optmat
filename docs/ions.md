@@ -378,7 +378,7 @@ fraction for the bound part and $2\alpha_\text{fs}^2 E$ in the continuum (an est
 order); and `pair`, the pair's dipole, $2m_e/(M + m_e)$, as for `exact/He+`. They give
 3.3e-4 of the real part and 6.7e-4 of the imaginary part at the threshold, and 1 % of
 the imaginary part at the top of the interval. `dipole_sum(k)` carries the same
-components. The status is `validated` (TC-1290, TC-1291).
+components. The status is `validated` (TC-1163, TC-1164).
 
 **The completion** (OEP 11, section 4.9) is the closed form itself: `completion` records
 the strength outside the interval, 0.566 of the electron's, with the two sum rules, and
