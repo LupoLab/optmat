@@ -3816,11 +3816,11 @@ class AlignedIonisationRateModel(IonisationRateModel):
     (:attr:`orientation_models`), whose channels are the sublevels removed and the
     terms of the next ion that equation (7) gives, with the weights of (7) over five,
     and whose rate is normalised as any model's is. Every rate of this model is the
-    mixture (10) of the two: :meth:`instantaneous_rate`, :meth:`cycle_averaged_rate`,
-    :meth:`channel_rates` and :meth:`energy_loss_rate` are
-    ``alignment_components(E).mix(P0)``, and :meth:`energy_per_event` is :math:`L/W`
-    of the mixture. Its :attr:`channels` are those of the two orientations, weighted
-    by :math:`P_0` and :math:`1 - P_0`.
+    mixture (10) of the two: ``instantaneous_rate``, ``cycle_averaged_rate``,
+    ``channel_rates`` and :meth:`energy_loss_rate` are
+    ``alignment_components(E).mix(P0)``, and ``energy_per_event`` is :math:`L/W`
+    of the mixture (the methods of :class:`IonisationRateModel`). Its ``channels``
+    are those of the two orientations, weighted by :math:`P_0` and :math:`1 - P_0`.
 
     Attributes
     ----------
@@ -4103,7 +4103,7 @@ class AlignedIonisationRateModel(IonisationRateModel):
         Warns
         -----
         ModelRangeWarning
-            If a field exceeds :attr:`maximum_field`.
+            If a field exceeds :attr:`~IonisationRateModel.maximum_field`.
         """
         held = self._held(
             np.asarray(np.abs(np.asarray(field_strength, dtype=float))), stacklevel=3
@@ -4139,7 +4139,7 @@ class AlignedIonisationRateModel(IonisationRateModel):
         Warns
         -----
         ModelRangeWarning
-            If a field exceeds :attr:`maximum_field`.
+            If a field exceeds :attr:`~IonisationRateModel.maximum_field`.
 
         Examples
         --------
@@ -4193,7 +4193,7 @@ class AlignedIonisationRateModel(IonisationRateModel):
         Warns
         -----
         ModelRangeWarning
-            If a field exceeds :attr:`maximum_field`.
+            If a field exceeds :attr:`~IonisationRateModel.maximum_field`.
 
         Examples
         --------
