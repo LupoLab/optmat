@@ -360,12 +360,17 @@ data file `ion_structure.toml`, which a test recomputes (TC-1130).
 | Ne⁺ | 40.959 | 3.213 | 1.292 | 1.37 ± 0.08 |
 | Ar⁺ | 27.649 | 3.582 | 1.825 | 1.73 ± 0.15 |
 
-Both lie within the handbook's stated uncertainty. They are `provisional`: the same
+Ar⁺'s lies 0.63 of the handbook's standard uncertainty above its value; Ne⁺'s is at the
+edge of it, 0.97 of a standard uncertainty below (0.002 inside). They are
+`provisional`: the same
 calculation for the neutrals' orbitals gives $C_l$ of 2.27 (Ar) and 1.77 (Ne), against
 Tong, Zhao and Lin's printed 2.44 and 2.10, 16 % and 40 % more in the rate, so the
 printed coefficients of the neutrals are not those of the far asymptote (OEP 11, Q16).
 The rate model holds the same $C_l$ for every channel, as it does for a neutral's two
-levels.
+levels: at the energies of the ¹D and ¹S channels $\lvert C_{\kappa l}\rvert^2 =
+C_l^2/\kappa^{2n^*+1}$ is 0.920 and 0.831 of the ³P channel's for Ar⁺ (0.928 and 0.862
+for Ne⁺), so those channels are 8 % and 17 % (Ne⁺: 7 % and 14 %) slower than with
+$\lvert C_{\kappa l}\rvert$ held equal (OEP 11, sections 4.3 and 4.4, Q16).
 
 ```python
 from optmat.gas.ions import computed_structure_coefficient
@@ -385,6 +390,11 @@ over the table:
 |---|---|---|---|
 | Zhang et al.'s fitted factor (Table XI) | 1.39 at 0.58 $F_b$ | 0.82 to 0.95, to 3.07 $F_b$ | passes, as the reproduction of a fit |
 | Tong and Lin's $\alpha = 8$ | 0.65 and 0.57 | 0.62 rising to 0.86, to 2 $F_b$ | fails |
+
+At 0.58 $F_b$ Zhang et al.'s factor is 0.933, and the bare tunnelling formula is 1.49
+times the table. Below 0.555 $F_b$ (0.0716 a.u., 3.68×10¹⁰ V/m, 1.8×10¹⁴ W/cm²), the
+lower root of the factor's polynomial, the factor is held at one and the rate is the
+bare tunnelling formula, about 1.5 above the trend of the table.
 
 Ar⁺'s default therefore takes Zhang et al.'s factor, which is `provisional`, since the
 rates it is compared with are the ones it was fitted to; Tong and Lin's constant is
@@ -473,14 +483,22 @@ assert 27.63 < mean / E_CHARGE < 28.5  # eV: above the ground term's 27.63
 
 **The range in frequency and the uncertainty.** An ion's rate holds up to
 $\omega/I_p = 0.225$: from 199 nm for Ar⁺ and 135 nm for Ne⁺ (V15). The uncertainty
-factor is 2.5 for Ar⁺ (its static part 1.4, the factor $\eta$ and the frequency
-dependence carried over from argon the rest) and 3 for Ne⁺, of which 2 is the shortfall
-Tong and Lin's constant shows for Ar⁺ (Q5).
+factor, a judgement (Q5), is 2.5 for Ar⁺ and 3 for Ne⁺. Ar⁺'s holds its static part,
+1.4, and a factor 1.8 for the rest; Ne⁺'s holds the shortfall of 2 that Tong and Lin's
+constant shows for Ar⁺ below the barrier, and 1.5 for the rest. Neither covers every part
+at its extreme together. $\eta = 1$ doubles the rate: with the static part of Ar⁺ at its
+low side, 0.82 of the table, that is a factor 2.4, which leaves 1.02 for the untested
+frequency dependence and alignment; for Ne⁺ the shortfall and $\eta = 1$ both put the
+model low, together a factor 3.5 to 4, outside 3.
 
 **The ladder.** {func}`~optmat.gas.ionisation_rates.ionisation_ladder` returns the
 models of the first two stages, the neutral's first and, to the last bit, today's
 (V8); the alignment and share go to the second stage only. The higher stages are to
-come (OEP 11, phase 4).
+come (OEP 11, phase 4). The energies of the second stage are counted from the ion's
+²P₃/₂ ground level whatever level the ion is in, while the first stage charges
+$I_p + \Delta$ for an ion left in ²P₁/₂. Over the two stages an atom whose ion was made in
+²P₁/₂ is charged $\Delta$ too much: at most $\Delta/3$ per doubly ionised atom on
+average, 0.059 eV for argon and 0.032 eV for neon.
 
 ```python
 from optmat.gas.ionisation_rates import ionisation_ladder
@@ -519,7 +537,8 @@ so the ions that remain are enriched in those along it. For any pulse,
 {func}`~optmat.gas.ions.hole_motion` gives the right-hand side of the equation of the
 hole's density matrix with loss and births, OEP 11's equation (11), reduced to five real
 numbers per original atom; the consumer integrates it with the rates of
-`alignment_components` (Q17). It reproduces (9) without loss, and the six-state
+`alignment_components` (Q17). Every ion is made with full coherence, $g = 1$, as
+OEP 11 keeps for (11); unlike `hole_alignment`, `hole_motion` takes no `coherence`. It reproduces (9) without loss, and the six-state
 density matrix with loss, to 1e-8 (V23).
 
 ```python

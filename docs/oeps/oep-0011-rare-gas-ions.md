@@ -2101,20 +2101,35 @@ that cite them and have no reference here, because none has been read.
   Ne⁺ and Ar⁺: 3 and 2.5. V6 passed for Zhang et al.'s factor (as the reproduction of a
   fit) and failed for Tong and Lin's, as section 4.3 expected.
 - **Register entries:** TC-1130 to TC-1132.
-- **Verification:** V6 (Zhang et al.'s factor 1.39 at 0.58 $F_b$ and 0.82 to 0.95 to
-  3.07 $F_b$, inside 1.5; Tong and Lin's 0.65, 0.57, then 0.62 to 0.86 to 2 $F_b$,
-  outside; the formulas and a one-channel model agree to 1e-12); V7 (1e-12); V8 (the
+- **Verification:** V6 (Zhang et al.'s factor 1.39 at 0.58 $F_b$, where the factor is
+  0.933 and the bare formula 1.49 times the table, and 0.82 to 0.95 to 3.07 $F_b$, inside
+  1.5; the factor is held at one below 0.555 $F_b$, 0.0716 a.u., the lower root of its
+  polynomial; Tong and Lin's 0.65, 0.57, then 0.62 to 0.86 to 2 $F_b$,
+  outside; the formulas and a one-channel model agree to 1e-12); V7 (1e-12; the
+  coefficients also derived in the test, independently of the Clebsch-Gordan
+  coefficients and of (7), from the fifteen two-hole determinants with $L^2$ and $S^2$
+  built from the one-particle operators, for every sublevel and spin of the hole; and
+  9 : 5 : 1 for each $|m|$ at $P_0 = 1/3$); V8 (the
   ladder's first stage is today's model, its digest and its rates identical, at 800 and
   1030 nm and statically; the neutrals' pinned rates untouched); V15 (199 and 135 nm, one
   warning); V18's script (hydrogen's $2/\sqrt3$ to 3e-14; the data file recomputed by a
-  test); V19 (1e-12 against the six states); V21 (1e-12 at 270, 800 and 1030 nm, 0.3 to
+  test; Ar⁺'s $|C_{\kappa l}|$ 0.63 of the handbook's standard uncertainty above its
+  value, Ne⁺'s at the edge, 0.97 below); V19 (1e-12 against the six states); V21 (1e-12 at 270, 800 and 1030 nm, 0.3 to
   2 $F_b$; the synthetic case 7/8, the other order 6/7); V22 (static against direct sums
   to 1e-12; at 800 nm against sums of the public formulas with an independent
   quadrature, 3e-5; zero field); V23 (1e-8 without and with loss; the two burst cases of
   section 4.4 reproduced within a tenth of each figure or its printed rounding;
   `history_limit` fixed at 0.1, where the average is within 4 %). The estimate of
   section 4.4 is reproduced from the channel table to its printed digits. V10, V14 and
-  V18's static rates not run: their data do not exist.
+  V18's static rates not run: their data do not exist. Tests that compare the code with
+  a transcription of its own formula: `test_the_coefficients_are_equation_7` and
+  `test_the_weights_are_equation_7_over_five` (against (7) as printed, now also
+  against the determinants), `test_a_statistical_ion_against_a_direct_sum` (the sum
+  over (7) as printed, with the same public one-electron formulas); the direct sums of
+  V22 and the estimate of section 4.4 take the code's own `p_hole_channels` and test
+  the mixing and the summation, not the coefficients. The cycle-averaged drain and the
+  cycle-averaged channel rates are pinned at 1e-12 to values recorded before the
+  restructuring that evaluates each channel sum once.
 - **Sources checked:** the potentials, the static corrections and Zhang et al.'s Tables
   X and XI through their curated records; the handbook coefficients
   (`ammosov_1986/handbook_Ne+`, `handbook_Ar+`) and Tong, Zhao and Lin's printed
@@ -2124,13 +2139,28 @@ that cite them and have no reference here, because none has been read.
   dependence of the ions is carried over from argon untested (V14); Ne⁺'s static
   correction is untested (V18); the ³P fine structure of the next ion, the coupling of
   the channels by the field and the field's splitting of the sublevels are left out.
-  `ionisation_ladder` stops at the second stage.
+  The ion's own fine structure is left out of the energies: the second stage counts
+  from ²P₃/₂ whatever level the ion is in, while the first stage charges
+  $I_p + \Delta$ for ²P₁/₂, so two stages over-count at most $\Delta/3$ per doubly
+  ionised atom, 0.059 eV for argon and 0.032 eV for neon. `hole_motion` makes every
+  ion with full coherence, $g = 1$, as section 4.4 keeps for (11); `hole_alignment`
+  takes `coherence`. The uncertainty factors do not cover every part at its extreme
+  together (question 11). The cycle-averaged drain of Ar⁺ costs about 2.3 ms a field
+  (question 12). `ionisation_ladder` stops at the second stage.
 - **Open questions:**
   6. Should the channels of an ion hold $C_{\kappa l}$ equal, as the estimate did, rather
-     than $C_l$? With equal $C_{\kappa l}$ the ¹D and ¹S channels of Ar⁺ are 8 % and
-     17 % faster. No recommended value of a gas moves either way.
+     than $C_l$? At the channels' energies $|C_{\kappa l}|^2 = C_l^2/\kappa^{2n^*+1}$
+     of ¹D and ¹S is 0.920 and 0.831 of ³P's for Ar⁺ (0.928 and 0.862 for Ne⁺): the
+     model's channels are 8 % and 17 % slower than with $C_{\kappa l}$ equal, as section
+     4.4 says, and equal $C_{\kappa l}$ would make them 8.7 % and 20.3 % faster (Ne⁺
+     7.7 % and 16.1 %). No recommended value of a gas moves either way.
   7. Should a term's channel take the centroid of its fine structure (0.07 eV above ³P₂
-     in Ar²⁺) rather than its lowest level?
+     in Ar²⁺) rather than its lowest level? And the ion's own: should the second stage
+     count from the level the ion is in, so that the ²P₁/₂ ions the first stage makes
+     (about a third: 0.29 of the events for argon at 3×10¹⁰ V/m and 800 nm) are not
+     charged $\Delta$ twice, at most $\Delta/3$ per doubly ionised atom (0.059 eV Ar,
+     0.032 eV Ne)? That needs the second stage's rate by level of the ion, which the
+     model does not have.
   8. `zhang_2014/tableXI_Ar+` and `tong_2005/alpha_Ne+` are `use = "check"` and now a
      default's inputs, as `ie_He_II` (question 5's kind); should their records say so?
   9. The class's consistent averaging makes the average of the instantaneous rate over a
@@ -2141,6 +2171,27 @@ that cite them and have no reference here, because none has been read.
   10. V23's bursts are rectangular, with equal births in the two bursts of the second
       case; the proposal does not say. The figures of section 4.4 are reproduced with
       these choices.
+  11. Q5's factors, kept as given, do not cover their parts at their extremes together.
+      Ar⁺: 2.5 holds the static part's 1.4 and 1.8 for the rest; $\eta = 1$ (Q4) doubles
+      the rate, and with the static part low (0.82 of the table) the two give 2/0.82 =
+      2.4, which leaves 1.02 for the frequency dependence and the alignment. Ne⁺: 3 holds
+      the shortfall of 2 and 1.5 for the rest; the shortfall and $\eta = 1$ both put the
+      model low, 2 × 2 = 4, or 2/0.57 = 3.5 with Ar⁺'s ratio at 0.95 $F_b$. The
+      `reasons` now say so. Should Q4's "$\eta = 1$ inside the uncertainty factor" be
+      read as alone, or should the factors widen? Taken with every part at the
+      extreme that puts the model low, they would be about 4.4 for Ar⁺ (2 × 1/0.82 ×
+      1.8) and 6 for Ne⁺ (2 × 2 × 1.5).
+  12. The cycle-averaged drain of Ar⁺ costs about 2.3 ms a field: 0.45 s for 200
+      fields, beside 4 ms for the cycle-averaged rate and 23 ms for neutral argon's
+      drain. Each channel's average over a cycle takes its own nodes, scaled by its own
+      slope (TC-828), and each instantaneous rate needs its own average over a cycle
+      under the consistent averaging, so the work is nested and not repeated.
+      Evaluating each channel sum once gained 3 % (0.468 to 0.455 s);
+      `alignment_components(..., cycle_averaged=True)` now forms the drains from the
+      channel rates it has, which halves it (0.908 to 0.457 s for 200 fields). One node set per
+      orientation would be 4.3 times faster (0.107 s) but moves the cycle-averaged
+      channel rates by up to 2.6e-4 and the drain by 1e-6, so it was not taken. Should
+      it be, as a change of the quadrature?
 - **Handoff:** phase 4 extends `ionisation_ladder` beyond the second stage, adds
   `allow_untested`, and builds the higher stages, whose ions are taken with statistical
   sublevels; `p_hole_channels` gives the p⁵ shares only. Phase 5 edits other sections of

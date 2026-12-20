@@ -29996,7 +29996,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   Zhao and Lin's $C_l$ (the amplitude of $C_l r^{n^*-1}e^{-\kappa r}$ at the orbital's
   own energy): Ne+ 3.2129 (orbital energy 40.959 eV), Ar+ 3.5816 (27.649 eV). With
   NIST's ionisation energies, $|C_{\kappa l}| = C_l/\kappa^{n^*+1/2}$ is 1.292 (Ne+) and
-  1.825 (Ar+), within Ammosov et al.'s handbook values, 1.37 ± 0.08 and 1.73 ± 0.15. The
+  1.825 (Ar+), against Ammosov et al.'s handbook values, 1.37 ± 0.08 and 1.73 ± 0.15:
+  Ar+ 0.63 of a standard uncertainty above, Ne+ at the edge, 0.97 below (0.002 inside). The
   stage records now carry the second stage's coefficient: He+'s scaled hydrogen orbital,
   $2Z^{3/2}$, validated, and these, provisional.
 - **Checked:** the script gives hydrogen's 2p coefficient, $2/\sqrt3$, to 3e-14 (V18's
@@ -30008,8 +30009,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   The printed coefficients are not those of the far asymptote; whether the ions'
   coefficient should be the far asymptote's or one fitted nearer the barrier is open
   (Q16). The rate model holds this $C_l$ for every channel, as for the neutrals' two
-  levels; equal $C_{\kappa l}$ instead would raise the ¹D and ¹S channels of Ar+ by 8 %
-  and 17 % (OEP 11, section 4.4).
+  levels: at the channels' energies $|C_{\kappa l}|^2 = C_l^2/\kappa^{2n^*+1}$ of ¹D and
+  ¹S is 0.920 and 0.831 of ³P's for Ar+ (0.928 and 0.862 for Ne+), so those channels are
+  8 % and 17 % (Ne+ 7 % and 14 %) slower than with $C_{\kappa l}$ held equal, as OEP 11,
+  section 4.4 says; held equal, they would be 8.7 % and 20.3 % (Ne+ 7.7 % and 16.1 %)
+  faster than in the model.
 - **Decision:** the computed coefficient is the one of Ne+'s and Ar+'s rate models,
   provisional (Q16).
 - **Status:** decided (2026-12-19).
@@ -30068,7 +30072,21 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   exactly the mixture of the instantaneous components; the class's consistent averaging
   makes the average of the instantaneous rate over a cycle equal the cycle-averaged rate
   only to about 1 % (TC-828's construction), so the cycle-averaged drain is defined by
-  the ratio of the two averages, as OEP 11, section 4.6 says.
+  the ratio of the two averages, as OEP 11, section 4.6 says. Each channel's average
+  takes its own nodes and each instantaneous rate its own average over a cycle, so the
+  cycle-averaged drain of Ar+ costs about 2.3 ms a field (0.45 s for 200 fields, against
+  4 ms for the cycle-averaged rate); one node set per orientation would be 4.3 times
+  faster but moves the cycle-averaged channel rates by up to 2.6e-4 and the drain by
+  1e-6, so it is not taken. The second stage counts its energies from the ion's ²P₃/₂
+  level whatever level the ion is in, and the first stage charges $I_p + \Delta$ for
+  ²P₁/₂: two stages over-count at most $\Delta/3$ per doubly ionised atom, 0.059 eV
+  (Ar) and 0.032 eV (Ne). The uncertainty factors are OEP 11's judgements (Q5): Ar+'s
+  2.5 does not hold $\eta = 1$ (a factor 2) together with the static part's low side
+  (0.82): 2/0.82 = 2.4 leaves 1.02 for the frequency dependence and the alignment;
+  Ne+'s 3 does not hold the shortfall of 2 and $\eta = 1$ together (2 × 2 = 4, or 2/0.57
+  = 3.5). Zhang et al.'s factor for Ar+ is 0.933 at 0.585 $F_b$ and is held at one only
+  below 0.555 $F_b$ (0.0716 a.u.), the lower root of its polynomial, where the rate is
+  the bare tunnelling formula, about 1.5 above the table's trend (1.49 at 0.585 $F_b$).
 - **Decision:** Q2 by term, with `ground-term` for comparison; Q3 averaged; Q4 $\eta =
   1/2$; Q16 Zhang et al.'s factor with the computed coefficient, Tong and Lin's kept as
   `tong-lin`, untested; Q5's rate factors 2.5 (Ar+) and 3 (Ne+). Settled on the estimate,
@@ -30103,7 +30121,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   OEP 11's figures within a tenth of each or their printed rounding, the error of one
   sign and at most two thirds of $f_2$. At $f_2 = 0.1$ it is within 4 % in both cases.
 - **Doubt:** $g = 1$ for argon is an assumption no calculation in hand tests, and the
-  field's splitting of the sublevels while the pulse is on is left out (Q14). The burst
+  field's splitting of the sublevels while the pulse is on is left out (Q14);
+  `hole_motion` offers only $g = 1$ (the state as made diagonal in $|m_l, m_s\rangle$),
+  where `hole_alignment` takes `coherence`. The burst
   shape and equal births are this check's choices; OEP 11 does not state them.
 - **Decision:** Q14: $a = 0.95$, $a = 1/(1+F/F_0)$ documented, $g = 1$; Q17:
   `history_limit` 0.1, `hole_motion` in optmat with the integration left to the
