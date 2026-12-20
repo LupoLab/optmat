@@ -6,7 +6,7 @@
 | **Title** | The complex index above the first resonance in the registry, and thin films |
 | **Author** | John Travers |
 | **Drafting agent** | Fable 5.2 |
-| **Status** | Accepted |
+| **Status** | In progress |
 | **Review status** | Reviewed |
 | **Reviewers** | John Travers (human); GPT-6 (AI) |
 | **Type** | Feature |
@@ -15,8 +15,8 @@
 | **Requires** | — |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | — |
-| **Manual pages** | — |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0010-euv-registry`; phase 3 on `feature/oep-0010-films` |
+| **Manual pages** | {doc}`../euv`; {doc}`../gas_models`; {doc}`../films`; {doc}`../metals`; {doc}`../propagation` |
 
 ## Part I — Proposal
 
@@ -1758,7 +1758,205 @@ reference 22 is held there and was not read.
 
 ## Part II — Implementation record
 
-None yet.
+### Phase 1, part A — The registry entries and the structure record (2026-12-19)
+
+**Scope.** Phase 1 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+Travers, on `feature/oep-0010-euv-registry`.
+
+**Delivered.**
+- `optmat.gas.models.euv` (new): `EUVModel` (a registry `Model`, kind `distribution`,
+  `EVALUATION_VERSION` 1), `Gap`, `ExcessStrength`, `Support`, `SpectralStructure`,
+  `SpectralLine`, `Threshold`, `SingularPoint`, `GAP_KINDS`, `SUPPORT_KINDS`,
+  `LINE_KINDS`, `SINGULAR_KINDS`, `euv_entry`, `euv_entries`. `optmat.gas.models.registry`
+  lists `euv/<gas>` for He, Ne, Ar, Kr and Xe and adds `spectral_structure(gas)`.
+- `optmat.gas.euv`: the vectorised quadrature (`OscillatorDistribution.density`,
+  closed-form `sum_rule`, `complex_polarizability_au`,
+  `dcomplex_polarizability_domega_au`, `EVALUATION_VERSION` 1), the construction record
+  (`construction`, `Construction`, `Line`, `ThresholdValue`, `ContinuumPart`) and the
+  three corrections of section 4.4; `euv_model` and `ComplexModel` keep their interface.
+- `data/gas/euv/<gas>.toml`: `status`, `[[thresholds]]`, `[structure]` (`guard_ev`,
+  `knot_eta`), `[[gaps]]`; helium's `[[resonances]]` and `exclude_rows`. The
+  configuration gains tables only, so phase 2 can add its uncertainty inputs beside
+  them.
+- Tests: `tests/test_euv_entries.py` (63 tests, the rows of section 8 part A down to
+  "A grid that hits a boundary"); adjustments to `tests/test_spectral_boundaries.py`,
+  `tests/test_polarizability_derivative.py` and `tests/test_model_identity.py`; the
+  golden file gains the five entries; the surface snapshot gains the new module.
+- The manual: {doc}`../euv` (the registry entries, the classes, the gaps per gas, the
+  singular points, the support mask, the structure record, the three corrections, the
+  changed numbers), {doc}`../gas_models`, {doc}`../propagation` and {doc}`../wanted`.
+- Register: TC-1106 to TC-1114.
+
+**Rows of section 8 and their tests** (all in `tests/test_euv_entries.py`): the entry
+against `euv_model` (`test_the_entry_is_the_released_construction_in_its_intervals`,
+`test_the_index_is_lorentz_lorenz_without_the_virial_term`,
+`test_the_released_index_is_the_registry_index`); the numbers of {doc}`../euv`
+(`test_the_manual_page_numbers`, `test_neon_and_argon_moments_as_printed`,
+`test_argon_real_part_changes_sign_above_threshold`,
+`test_helium_absorption_agrees_with_liu`); helium's integrated strength
+(`test_helium_integrated_strength_against_samsons_printed_value`); helium's series
+(`test_helium_series_reaches_the_threshold`); the quadrature
+(`test_the_quadrature_against_an_independent_one`,
+`test_ten_thousand_frequencies_take_well_under_a_second`); the static limit
+(`test_the_static_limit_is_the_constraint_target`); the structure record
+(`test_the_structure_record_against_the_curated_datasets`,
+`test_the_lowest_lines_and_upper_limits_as_curated`); the classes
+(`test_every_frequency_is_in_exactly_one_class`,
+`test_a_boundary_and_its_neighbours_are_in_their_classes`,
+`test_the_support_mask_absorption_and_warnings`); helium's resonance regions
+(`test_helium_absorption_decreases_across_its_background_gaps`,
+`test_helium_resonance_terms_are_poles_and_a_constrained_continuum`); the singular
+points, analytic (`test_a_step_gives_a_logarithm_and_its_derivative_a_pole`,
+`test_a_knot_is_finite_and_its_derivative_a_logarithm`) and in the entries
+(`test_every_stored_point_and_its_neighbours`, `test_helium_guard_is_never_qualified`,
+`test_the_derivative_is_the_difference_between_knots`); a grid that hits a boundary
+(`test_a_fourier_grid_that_hits_a_threshold_a_gap_edge_and_a_knot`).
+
+**Deviations, and why.**
+1. Section 10 says the numbers of {doc}`../euv` stay to their printed digits except
+   helium's and neon's. Three printed digits of other gases move, all from the exact
+   quadrature at a rounding boundary: argon's $S(0)$ 18.51 to 18.50 (18.5059 to
+   18.5049), its $S(-4)$ 27.933 to 27.934, and xenon's scale 1.0005 to 1.0004 (1.00047
+   to 1.00044). The released fixed grid smoothed the density over about $10^{-3}$ of the
+   energy at each tabulated point; the new quadrature integrates the interpolant
+   exactly, which moves the absorption by up to 0.06 % next to those points (TC-1111).
+2. The quadrature row compares with QUADPACK on the same density (the returned
+   imaginary part times $2\omega/\pi$), converged to $10^{-12}$ per segment, rather
+   than by halving a grid: the new rule has no grid to halve.
+3. The record's line positions carry no uncertainty yet (`energy_sigma_ev` NaN): no
+   curated dataset of a line position states one, and the printed resolution that
+   section 4.3 uses for them belongs to phase 2. Thresholds carry their datasets'
+   uncertainties.
+4. The singular points' "uncertainty" column of section 8 is phase 2's.
+5. Section 8's row on the classes lists the guard as never `qualified`; the guard is
+   placed in the `series` gap, so it also returns NaN (the conservative reading of
+   section 4.4).
+
+**Decisions, with their register entries.** Status `provisional` and kind
+`distribution` (Q1, TC-1106); NaN in both parts in `lines` and `series` gaps (Q2);
+helium's resonance terms from the compilation (Q17, TC-1107); helium's series to
+$n = 3000$ (TC-1108); the guard (10 meV for helium, zero elsewhere since every other
+step lies in an `averaged` gap) and $\eta = 10^{-6}$ as configuration data (Q18,
+TC-1109); every continuum from the curated first threshold (TC-1110); the quadrature
+(TC-1111); the margins of the `averaged` gaps (Q5): helium's 59-66 eV and 71 eV to
+double ionisation (TC-1112), the other gases' widened by the 1 eV resolution of Chan et
+al.'s tables and rounded out to tabulated energies, wider where a source is missing
+(TC-1113). A wide segment of a distribution is split before the rule is applied, and
+the derivative leaves out the end terms shared by two near segments, so that nothing
+large cancels next to a knot.
+
+**Figures of Part I reproduced, and not** (TC-1114). Reproduced from the repository's
+data: the corrections' sizes (helium's scale 1.0058 and 1.0041 for the first two steps,
+$S(0)$ 1.995; neon's 1.0543 to 1.0525 and $-0.17$ % in the absorption), helium's
+real-part changes at 24.60 and 27-100 eV, the released real part 10, 1 and 0.1 meV
+above the threshold, the series' effects at 10 meV, 0.1 eV and 30 eV, the integrated
+strength (1.419 against $1.4194 \pm 0.021$), the excess strengths and their ratios
+(7.4 %, 1.47 %), argon's real part at 18-30 eV and the absorption against Liu (1.3 %).
+Not reproduced beyond the last digit: helium's scale with all three corrections, 1.0037
+against 1.0036 (the quadrature alone adds $7\times10^{-5}$); helium's real-part change at
+24.69 and 25.30 eV, $-0.060$ and $-0.0154$ a.u. against $-0.064$ and $-0.016$; the series
+effect at 0.72 eV, 0.0062 against 0.005 a.u.; and the continued series' density at the
+threshold, 0.8 % above the measured continuum's first value against 0.04 %. The
+comparisons with Liu's real parts need them curated (TC-16).
+
+**Verification.** `uv run poe check` (2026-12-19): lint, format, types, docstrings,
+spelling, licences, changelog and the manual pass; 21,656 tests pass with one skipped,
+100 % statement and branch coverage. The extracted data did not change, so the library
+lane was not run.
+
+**Sources checked, and not.** Read in the library for the gap margins: Chan et al.'s
+argon, krypton and xenon paper (the thresholds "about" 90, 220 and 290 eV of krypton,
+the figure ranges), Chan et al.'s helium paper (the resonances "in the 59-72-eV energy
+region"), Schulz et al. (neon, below 53 eV), Haensel et al.'s Table III (the gas
+column, a table the library marks unresolved, read from its page), Vinbladh et al.
+(xenon's 4d thresholds) and Berkowitz (helium's excess strengths). Not in hand: the
+primary measurements behind the helium compilation, any source for argon's 2p and 2s,
+krypton's 3p and 3s or xenon's 4p and 4s thresholds, spectra of neon above 53 eV,
+Samson et al.'s resolution ({doc}`../wanted`).
+
+**Limitations.** No uncertainty is stated (phase 2); the entries are `provisional`.
+Line positions carry no uncertainty in the record. Helium's second gap and the inner
+edges of argon and krypton are wide for want of sources.
+
+**Open questions.**
+1. Should helium's guard (10 meV) sit in the `series` gap (NaN both parts, as now) or be
+   a separate band that returns values and is only not `qualified`?
+2. Should neon's 2s gap extend to the Ne$^{2+}$ threshold until spectra above 53 eV are
+   in hand?
+3. Xenon's 4p and 4s edges: no gap is declared (no source, no step in the table). Should
+   a wide gap be declared on the 4d paper's evidence alone?
+4. The continued series' density at helium's threshold is 0.8 % above the measured
+   continuum's first value, not 0.04 %: is the printed figure for another normalisation?
+
+**Handoff.** Phase 2 adds the uncertainty inputs to the same configuration files
+(their tables are free), states the uncertainty of the real part from which helium's
+guard is recomputed, carries the line positions' uncertainties into the record, and
+can lift the status when coverage passes.
+
+### Phase 3 — The stack optics, on materials already held (2026-12-19)
+
+**Scope.** Phase 3 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+Travers, on `feature/oep-0010-films`.
+
+**Delivered.**
+
+- `optmat.solid.films`: `Layer`, `Stack` (an identity of kind `film_stack`),
+  `amplitudes` and `unpolarized`, s and p at any angle including grazing, computed in
+  the admittance form of section 4.5; the exact first-order sensitivities of ln T, R and
+  the phase of the relative transmission to every thickness and to the n and k of every
+  model; the uncertainty of section 4.7 with Q6 (combined where every input that
+  matters has one, NaN with the list of the others otherwise); `index_uncertainty`
+  (TC-1119, TC-1120).
+- The `reflectance` and film `transmittance` quantities, documented on the quantities
+  page first; TC-1116 decides TC-385.
+- `table/Al2O3_amorphous` from the DESY report's Table 9, status `untested`, its
+  assumptions stated (TC-1117). A table may now declare its own status.
+- Henke et al.'s Table III mirrors of carbon, aluminium, copper and gold as
+  `reflectance` datasets, by `tools/extract/henke_1993.py`, every cell checked against
+  the page images: three misread aluminium cells corrected from the image, two printed
+  "0." cells left out (TC-1118). A material `C` (carbon, form not stated) holds the
+  carbon mirror.
+- Q7: aluminium's oxide has no default; a stack with an exposed aluminium face and no
+  stated oxide is refused, zero allowed; `metal_after_oxidation` and
+  `metal_before_oxidation`; the range from Hunter, Harth et al. and Higuet et al., read
+  in the library (TC-1121).
+- `data/solid/films.toml` (the surface layer of aluminium and the kinds of index
+  uncertainty); the manual page *Films, filters and mirrors*; updates to the metals,
+  solids, propagation and wanted pages; the gallery example of filter transmission.
+
+**Verification (section 8, part B, all rows but "Filter materials").** All pass; the
+numbers are in TC-1119. Two differ from what Part I states:
+
+- *Grazing reflectance, the form*: with `table/Al2O3_amorphous`'s delta and beta the
+  exact and small-angle forms differ by up to 4.3 % at 400 mrad (72 eV), not 2 %. The
+  2 % is reproduced as 2.4 % with the index of the held Al and O factors at 3.96 g/cm3.
+- *Sensitivities, the linear uncertainty*: against direct evaluation at the ends of
+  each range, it holds for the indices (0.7 %) and the oxide thickness (5 %), but not
+  for 200 +- 5 nm of aluminium at 30 and 50 eV, where ln T oscillates with the
+  thickness at the fringe period and the linear term is twice the direct change. The
+  manual says so.
+
+The motivating number of section 2 is reproduced: 1.638, 1.088 and 1.012 at 16, 20 and
+30 eV (printed 1.6, 1.09, 1.01).
+
+**Not done, or deferred.** Roughness (phase 5: nothing applied, no parameter); new
+filter materials and scattering-factor files (phase 4); the oxide uncertainty "from
+the documented range by name" of section 4.7 (the caller states it); a stack in a
+medium other than vacuum; the SiO2 and Al2O3 tables of TC-385; spreads for silica and
+silicon (their kind is `none`). `mpmath` was added to the development group for the
+50-digit checks.
+
+**Open questions.**
+1. Should the film uncertainty also offer a direct evaluation at the ends of each
+   range? The linear result fails for a metal thickness uncertain by about a fringe.
+2. `table/Al2O3_amorphous` is not the registry default of `Al2O3_amorphous`; a layer
+   names it. Should it become the default?
+3. The oxide uncertainty "from the documented range, by name" of section 4.7 is not
+   implemented: the caller states the thickness uncertainty.
+4. The incidence medium is vacuum only.
+5. `reflectance` and `transmittance` sit in the `absorption` family of quantities.
+   Should they have a family of their own?
+6. The SiO2 and Al2O3 tables of TC-385 are not extracted; the quantity now exists.
 
 ## Part III — History
 
@@ -1988,3 +2186,12 @@ None yet.
   and Q18 as recommended; Q10, the ten further scattering-factor files are redistributed
   on the same basis as the fifteen held; Q15 does not arise, the whole document being
   accepted. The header reads `Accepted`, review status `Reviewed`.
+- 2026-12-19: Implementation started. Phase 1 (the registry entries `euv/<gas>`, the
+  structure record and the three corrections of section 4.4) implemented by Opus 5.5
+  (AI) on `feature/oep-0010-euv-registry`, reviewed and integrated by Fable 5.2 (AI);
+  its report is in Part II. The header reads `In progress`.
+- 2026-12-19: Phase 3 (the optics of a stack of films with sharp interfaces,
+  `optmat.solid.films`; the `reflectance` and `transmittance` quantities; a table model
+  of amorphous alumina; four of Henke et al.'s mirror tables) implemented by Opus 5.5
+  (AI) on `feature/oep-0010-films`, reviewed and integrated by Fable 5.2 (AI); its
+  report is in Part II.

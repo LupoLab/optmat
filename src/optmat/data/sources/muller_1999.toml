@@ -21,12 +21,12 @@ reproduced correctly', with the proper asymptotic behaviour at r -> infinity (ch
 (the equation image, checked 2026-12-19): as an energy the expression is the depth of \
 the well, and the potential energy of the electron is its negative, the form Higuet \
 et al. print (higuet_2011, Eq. (1)) and the only one with bound states (the formula's \
-correction below; TC-1190). The paper then imposes a hard core near r = 0.47 bohr for \
+correction below; TC-1122). The paper then imposes a hard core near r = 0.47 bohr for \
 its time-dependent runs (p. 1342); that modification is not recorded here: the formula \
 is Eq. (1) itself, as Higuet et al. and Zhang et al. (zhang_2014, Table III, Ar: Z = \
 18, Z_c = 1, A = 5.40, B = 1.000, C = 3.682) use it.
 
-THE CONFIGURATION AVERAGE (OEP 12, phase 2; TC-1190). The 3p eigenvalue of Eq. (1) \
+THE CONFIGURATION AVERAGE (OEP 12, phase 2; TC-1122). The 3p eigenvalue of Eq. (1) \
 with the printed parameters is 15.819966 eV (tools/photorecombination, the record \
 data/gas/models/photorecombination/Ar_muller_1999.json). The (2J+1)-weighted mean of \
 argon's two ionisation thresholds, the 2P3/2 ground level of the ion and the 2P1/2 \
@@ -41,7 +41,7 @@ equation = "Eq. (1), p. 1342"
 printed = "V(r) = [1 + A e^(-Br) + (17 - A) e^(-Cr)]/r"
 variable = "r: distance from the nucleus (bohr); V: hartree; A (charge), B and C (inverse bohr) from the text of p. 1342; 17 = Z - 1 for argon"
 coefficients = { leading_sign = "+1", A = "5.4", B = "1", C = "3.682", nuclear_charge = "18" }
-check = "With the leading sign -1, the 3p eigenvalue is 15.819966 eV, the configuration average 15.8188 eV of argon's two thresholds (nist_asd_2026) to 0.001 eV; the zero of the p -> d radial dipole lies at an electron energy of 30.66 eV against Higuet et al.'s printed 30.6 eV (higuet_2011, p. 4). Computed with tools/photorecombination (OEP 12, V14; TC-1190, TC-1199). The parameters agree with higuet_2011 (Eq. (1) and p. 4) and zhang_2014 (Table III, Ar)."
+check = "With the leading sign -1, the 3p eigenvalue is 15.819966 eV, the configuration average 15.8188 eV of argon's two thresholds (nist_asd_2026) to 0.001 eV; the zero of the p -> d radial dipole lies at an electron energy of 30.66 eV against Higuet et al.'s printed 30.6 eV (higuet_2011, p. 4). Computed with tools/photorecombination (OEP 12, V14; TC-1122, TC-1131). The parameters agree with higuet_2011 (Eq. (1) and p. 4) and zhang_2014 (Table III, Ar)."
 notes = "The nuclear charge is not printed as a coefficient: it is 1 + A + (17 - A) = 18, the 'proper asymptotic behavior' at the origin the text states. The hard core the paper adds for its own runs (near r = 0.47 bohr) is not part of this formula."
 
 [[formulas.corrections]]

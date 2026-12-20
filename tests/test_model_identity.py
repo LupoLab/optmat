@@ -232,7 +232,8 @@ def test_the_material_of_a_raman_response():
 
 class TestIntervals:
     def test_every_curated_model_spans_its_range(self, surface):
-        # One interval, the range, except the molecules fitted with OEP 3's windows.
+        # One interval, the range, except the molecules fitted with OEP 3's windows
+        # and the EUV entries, whose qualified intervals lie between gaps (OEP 10).
         several = set()
         for model in surface:
             if hasattr(model, "intervals"):
@@ -245,6 +246,7 @@ class TestIntervals:
             "fit/CO2",
             "fit/CH4",
             "fit/N2O",
+            *(f"euv/{gas}" for gas in ("He", "Ne", "Ar", "Kr", "Xe")),
         }
 
     def test_a_gap_between_intervals_warns(self):

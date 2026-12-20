@@ -1,4 +1,4 @@
-citation = "A. Kramida, Yu. Ralchenko, J. Reader and NIST ASD Team, NIST Atomic Spectra Database (version 5.12), https://physics.nist.gov/asd, ionization energies (queried 2026-09-26) and levels of Ne II, Ar II, Kr II and Xe II (queried 2026-09-28) and of He I, Ne I, Ar I, Kr I and Xe I (queried 2026-10-07); Y. Ralchenko and A. Kramida, Atoms 8, 56 (2020)"
+citation = "A. Kramida, Yu. Ralchenko, J. Reader and NIST ASD Team, NIST Atomic Spectra Database (version 5.12), https://physics.nist.gov/asd, ionization energies (queried 2026-09-26) and levels of Ne II, Ar II, Kr II and Xe II (queried 2026-09-28) and of He I, Ne I, Ar I, Kr I and Xe I (queried 2026-10-07); ionization energies of Ne III to Ne VI and Ar III to Ar VI, levels of He II, Ne III to Ne VII and Ar III to Ar VII, and lines from the ground level of He II, Ne II to Ne VII and Ar II to Ar VII (queried 2026-12-19); Y. Ralchenko and A. Kramida, Atoms 8, 56 (2020)"
 doi = "10.18434/T4W30F"
 kind = "database"
 technique = """The evaluated ionisation energies of the NIST Atomic Spectra Database \
@@ -8,7 +8,10 @@ in square brackets are semi-empirical (interpolation or extrapolation) and value
 parentheses ab initio or otherwise not from evaluated experimental data, and that the \
 uncertainties of eV output include the cm^-1 to eV conversion (CODATA). The \
 evaluated energy levels of the ions Ne II, Ar II, Kr II and Xe II (levels form, \
-tab-delimited output, cm^-1 above the ion's ground level)."""
+tab-delimited output, cm^-1 above the ion's ground level); and those of the multiply \
+charged ions of neon and argon, with the lines of each ion from its ground level \
+(lines form, tab-delimited output, vacuum wavelengths, oscillator strengths with \
+NIST's accuracy grades)."""
 notes = """The file as returned is data/external/nist_asd/ionization_energies.csv \
 (PROVENANCE.md there, with the query); the inline points below are its strings, \
 checked against it by tests/test_nist_asd.py. The confidence level of NIST's \
@@ -49,7 +52,30 @@ J = 0, 2 and 1 (two-photon); for helium, whose levels are LS-coupled, the single
 1s.2p 1P*, 1s.3p 1P* and 1s.2s 1S, the triplets below them being spin-forbidden. \
 The strings are NIST's, checked against the files by tests/test_nist_asd.py. NIST \
 brackets every helium level (semi-empirical): those datasets are checks. Where NIST \
-gives no uncertainty or no bibliographic key the cell is empty (TC-862)."""
+gives no uncertainty or no bibliographic key the cell is empty (TC-862).
+
+THE IONISATION STAGES (queried 2026-12-19; OEP 11, TC-1098). The files as returned \
+are data/external/nist_asd/ionization_energies_stages.csv, <He II, Ne III ... Ne VII, \
+Ar III ... Ar VII>_levels.tsv and <He II, Ne II ... Ne VII, Ar II ... Ar VII>\
+_lines_ground.tsv (PROVENANCE.md there, with the queries and the sha256 of each). The \
+datasets ie_<Ne, Ar>_<III ... VI> hold the ionisation energies of stages three to \
+six, recorded as the initial ion's (Ne+2 ... Ne+5, Ar+2 ... Ar+5) as the cations' \
+are. The datasets level_<ion>_<term><J> hold every level of the ground configuration \
+of Ne+2 ... Ne+6 and Ar+2 ... Ar+6 above its ground level (the residual terms of the \
+stages; the ground levels are zero and the ground configurations of Ne+6 and Ar+6 \
+have one level). The datasets level_<ion>_first_line hold, for He+, Ne+ ... Ne+6 and \
+Ar+ ... Ar+6, the upper level of the ion's lowest electric-dipole line from its ground \
+level: the lowest upper level among the lines NIST lists from the ground level with \
+no transition type (E1), leaving out upper levels marked '+x' (energy known only \
+relative to an unconnected system) or '?' (questionable); the value is the levels \
+file's string. For Ne+ and Ar+ it is the lowest even-parity level of the files of \
+2026-09-28, ns.np6 2S<1/2>. Where that line is an intercombination line (Ne+5, Ne+6, \
+Ar+5, Ar+6: the multiplicity changes), level_<ion>_first_line_same_spin holds the \
+lowest E1 line that keeps the multiplicity. The strings are NIST's, checked against \
+the files by tests/test_nist_asd.py. NIST brackets the ionisation energies of Ne IV, \
+Ar III, Ar IV and Ar V (semi-empirical) and parenthesises the levels of He II (ab \
+initio): those datasets are checks. The version history page read on 2026-12-19 \
+names version 5.12 (7 November 2024) as current."""
 
 [[datasets]]
 id = "ie_He_I"
@@ -569,6 +595,865 @@ notes = """Xe I 5p5.(2P*<3/2>).6p 2[1/2]<1> above the ground level, cm^-1, from 
 configuration = "5p5.(2P*<3/2>).6p"
 term = "2[1/2]"
 j = "1"
+
+[[datasets]]
+id = "ie_Ne_III"
+material = "Ne+2"
+quantity = "ionization_energy"
+unit = "eV"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne III", "63.4233", "0.0003"]]
+notes = """The ionisation energy of Ne+2 (the atom's third, stage 3): Ne III (ground level 3P<2>, ground shells 1s2.2s2.2p4) to 2p3 4S*<3/2>, from the ionization-energies form (queried 2026-12-19; data/external/nist_asd/ionization_energies_stages.csv). NIST bibliographic keys L9091."""
+[datasets.parameters]
+kind = "adiabatic"
+final_state = "2p3 4S*<3/2>"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "ie_Ne_IV"
+material = "Ne+3"
+quantity = "ionization_energy"
+unit = "eV"
+abscissa = "label"
+use = "check"
+points = [["1", "Ne IV", "97.1900", "0.0025"]]
+notes = """The ionisation energy of Ne+3 (the atom's fourth, stage 4): Ne IV (ground level 4S*<3/2>, ground shells 1s2.2s2.2p3) to 2s2.2p2 3P<0>, from the ionization-energies form (queried 2026-12-19; data/external/nist_asd/ionization_energies_stages.csv). NIST bibliographic keys L11782. NIST prints it in square brackets: 'determined by interpolation, extrapolation, or other semi-empirical procedure relying on some known experimental values' (help page)."""
+[datasets.parameters]
+kind = "adiabatic"
+final_state = "2s2.2p2 3P<0>"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "ie_Ne_V"
+material = "Ne+4"
+quantity = "ionization_energy"
+unit = "eV"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne V", "126.247", "0.012"]]
+notes = """The ionisation energy of Ne+4 (the atom's fifth, stage 5): Ne V (ground level 3P0, ground shells 1s2.2s2.2p2) to 2p 2P*<1/2>, from the ionization-energies form (queried 2026-12-19; data/external/nist_asd/ionization_energies_stages.csv). NIST bibliographic keys L11744."""
+[datasets.parameters]
+kind = "adiabatic"
+final_state = "2p 2P*<1/2>"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "ie_Ne_VI"
+material = "Ne+5"
+quantity = "ionization_energy"
+unit = "eV"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne VI", "157.934", "0.005"]]
+notes = """The ionisation energy of Ne+5 (the atom's sixth, stage 6): Ne VI (ground level 2P*<1/2>, ground shells 1s2.2s2.2p) to 2s2 1S<0>, from the ionization-energies form (queried 2026-12-19; data/external/nist_asd/ionization_energies_stages.csv). NIST bibliographic keys L9340."""
+[datasets.parameters]
+kind = "adiabatic"
+final_state = "2s2 1S<0>"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "ie_Ar_III"
+material = "Ar+2"
+quantity = "ionization_energy"
+unit = "eV"
+abscissa = "label"
+use = "check"
+points = [["1", "Ar III", "40.735", "0.012"]]
+notes = """The ionisation energy of Ar+2 (the atom's third, stage 3): Ar III (ground level 3P<2>, ground shells [Ne].3s2.3p4) to 3p3 4S*<3/2>, from the ionization-energies form (queried 2026-12-19; data/external/nist_asd/ionization_energies_stages.csv). NIST bibliographic keys L8114. NIST prints it in square brackets: 'determined by interpolation, extrapolation, or other semi-empirical procedure relying on some known experimental values' (help page)."""
+[datasets.parameters]
+kind = "adiabatic"
+final_state = "3p3 4S*<3/2>"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "ie_Ar_IV"
+material = "Ar+3"
+quantity = "ionization_energy"
+unit = "eV"
+abscissa = "label"
+use = "check"
+points = [["1", "Ar IV", "59.58", "0.18"]]
+notes = """The ionisation energy of Ar+3 (the atom's fourth, stage 4): Ar IV (ground level 4S*<3/2>, ground shells [Ne].3s2.3p3) to 3p2 3P<0>, from the ionization-energies form (queried 2026-12-19; data/external/nist_asd/ionization_energies_stages.csv). NIST bibliographic keys L11770. NIST prints it in square brackets: 'determined by interpolation, extrapolation, or other semi-empirical procedure relying on some known experimental values' (help page)."""
+[datasets.parameters]
+kind = "adiabatic"
+final_state = "3p2 3P<0>"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "ie_Ar_V"
+material = "Ar+4"
+quantity = "ionization_energy"
+unit = "eV"
+abscissa = "label"
+use = "check"
+points = [["1", "Ar V", "74.84", "0.17"]]
+notes = """The ionisation energy of Ar+4 (the atom's fifth, stage 5): Ar V (ground level 3P0, ground shells [Ne].3s2.3p2) to 3p 2P*<1/2>, from the ionization-energies form (queried 2026-12-19; data/external/nist_asd/ionization_energies_stages.csv). NIST bibliographic keys L11770. NIST prints it in square brackets: 'determined by interpolation, extrapolation, or other semi-empirical procedure relying on some known experimental values' (help page)."""
+[datasets.parameters]
+kind = "adiabatic"
+final_state = "3p 2P*<1/2>"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "ie_Ar_VI"
+material = "Ar+5"
+quantity = "ionization_energy"
+unit = "eV"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar VI", "91.290", "0.010"]]
+notes = """The ionisation energy of Ar+5 (the atom's sixth, stage 6): Ar VI (ground level 2P*<1/2>, ground shells [Ne].3s2.3p) to 3s2 1S<0>, from the ionization-energies form (queried 2026-12-19; data/external/nist_asd/ionization_energies_stages.csv). NIST bibliographic keys L12277."""
+[datasets.parameters]
+kind = "adiabatic"
+final_state = "3s2 1S<0>"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+2_3P1"
+material = "Ne+2"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne III", "642.876", "0.013"]]
+notes = """The 2s2.2p4 3P<1> level of Ne III above the ion's 2s2.2p4 3P<2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_III_levels.tsv, row 2). NIST gives no bibliographic key for this level."""
+[datasets.parameters]
+configuration = "2s2.2p4"
+term = "3P"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+2_3P0"
+material = "Ne+2"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne III", "920.550", "0.013"]]
+notes = """The 2s2.2p4 3P<0> level of Ne III above the ion's 2s2.2p4 3P<2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_III_levels.tsv, row 3). NIST gives no bibliographic key for this level."""
+[datasets.parameters]
+configuration = "2s2.2p4"
+term = "3P"
+j = "0"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+2_1D2"
+material = "Ne+2"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne III", "25840.72", "0.2"]]
+notes = """The 2s2.2p4 1D<2> level of Ne III above the ion's 2s2.2p4 3P<2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_III_levels.tsv, row 4). NIST gives no bibliographic key for this level."""
+[datasets.parameters]
+configuration = "2s2.2p4"
+term = "1D"
+j = "2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+2_1S0"
+material = "Ne+2"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne III", "55752.7", "0.9"]]
+notes = """The 2s2.2p4 1S<0> level of Ne III above the ion's 2s2.2p4 3P<2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_III_levels.tsv, row 5). NIST gives no bibliographic key for this level."""
+[datasets.parameters]
+configuration = "2s2.2p4"
+term = "1S"
+j = "0"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+3_2D52"
+material = "Ne+3"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne IV", "41234.43", "0.25"]]
+notes = """The 2s2.2p3 2D*<5/2> level of Ne IV above the ion's 2s2.2p3 4S*<3/2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_IV_levels.tsv, row 2). NIST bibliographic key L17865."""
+[datasets.parameters]
+configuration = "2s2.2p3"
+term = "2D*"
+j = "5/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+3_2D32"
+material = "Ne+3"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne IV", "41278.89", "0.24"]]
+notes = """The 2s2.2p3 2D*<3/2> level of Ne IV above the ion's 2s2.2p3 4S*<3/2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_IV_levels.tsv, row 3). NIST bibliographic key L17865."""
+[datasets.parameters]
+configuration = "2s2.2p3"
+term = "2D*"
+j = "3/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+3_2P12"
+material = "Ne+3"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne IV", "62434.45", "0.3"]]
+notes = """The 2s2.2p3 2P*<1/2> level of Ne IV above the ion's 2s2.2p3 4S*<3/2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_IV_levels.tsv, row 4). NIST bibliographic key L17865."""
+[datasets.parameters]
+configuration = "2s2.2p3"
+term = "2P*"
+j = "1/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+3_2P32"
+material = "Ne+3"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne IV", "62440.78", "0.3"]]
+notes = """The 2s2.2p3 2P*<3/2> level of Ne IV above the ion's 2s2.2p3 4S*<3/2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_IV_levels.tsv, row 5). NIST bibliographic key L17865."""
+[datasets.parameters]
+configuration = "2s2.2p3"
+term = "2P*"
+j = "3/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+4_3P1"
+material = "Ne+4"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne V", "411.227", "0.005"]]
+notes = """The 2s2.2p2 3P<1> level of Ne V above the ion's 2s2.2p2 3P<0> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_V_levels.tsv, row 2). NIST bibliographic key L11744."""
+[datasets.parameters]
+configuration = "2s2.2p2"
+term = "3P"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+4_3P2"
+material = "Ne+4"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne V", "1109.467", "0.011"]]
+notes = """The 2s2.2p2 3P<2> level of Ne V above the ion's 2s2.2p2 3P<0> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_V_levels.tsv, row 3). NIST bibliographic key L11744."""
+[datasets.parameters]
+configuration = "2s2.2p2"
+term = "3P"
+j = "2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+4_1D2"
+material = "Ne+4"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne V", "30290.67", "0.12"]]
+notes = """The 2s2.2p2 1D<2> level of Ne V above the ion's 2s2.2p2 3P<0> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_V_levels.tsv, row 4). NIST bibliographic key L11744."""
+[datasets.parameters]
+configuration = "2s2.2p2"
+term = "1D"
+j = "2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+4_1S0"
+material = "Ne+4"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne V", "63915.4", "0.6"]]
+notes = """The 2s2.2p2 1S<0> level of Ne V above the ion's 2s2.2p2 3P<0> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_V_levels.tsv, row 5). NIST bibliographic key L11744."""
+[datasets.parameters]
+configuration = "2s2.2p2"
+term = "1S"
+j = "0"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+5_2P32"
+material = "Ne+5"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne VI", "1306.81", "0.20"]]
+notes = """The 2s2.2p 2P*<3/2> level of Ne VI above the ion's 2s2.2p 2P*<1/2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_VI_levels.tsv, row 2). NIST bibliographic key L9340."""
+[datasets.parameters]
+configuration = "2s2.2p"
+term = "2P*"
+j = "3/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+2_3P1"
+material = "Ar+2"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar III", "1112.17", "0.02"]]
+notes = """The 3s2.3p4 3P<1> level of Ar III above the ion's 3s2.3p4 3P<2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_III_levels.tsv, row 2). NIST bibliographic key L15349."""
+[datasets.parameters]
+configuration = "3s2.3p4"
+term = "3P"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+2_3P0"
+material = "Ar+2"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar III", "1570.23", "0.02"]]
+notes = """The 3s2.3p4 3P<0> level of Ar III above the ion's 3s2.3p4 3P<2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_III_levels.tsv, row 3). NIST bibliographic key L15349."""
+[datasets.parameters]
+configuration = "3s2.3p4"
+term = "3P"
+j = "0"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+2_1D2"
+material = "Ar+2"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar III", "14010.00", "0.08"]]
+notes = """The 3s2.3p4 1D<2> level of Ar III above the ion's 3s2.3p4 3P<2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_III_levels.tsv, row 4). NIST bibliographic key L15349."""
+[datasets.parameters]
+configuration = "3s2.3p4"
+term = "1D"
+j = "2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+2_1S0"
+material = "Ar+2"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar III", "33265.7", "0.4"]]
+notes = """The 3s2.3p4 1S<0> level of Ar III above the ion's 3s2.3p4 3P<2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_III_levels.tsv, row 5). NIST bibliographic key L15349."""
+[datasets.parameters]
+configuration = "3s2.3p4"
+term = "1S"
+j = "0"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+3_2D32"
+material = "Ar+3"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar IV", "21090.6", "0.3"]]
+notes = """The 3s2.3p3 2D*<3/2> level of Ar IV above the ion's 3s2.3p3 4S*<3/2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_IV_levels.tsv, row 2). NIST bibliographic key L15349."""
+[datasets.parameters]
+configuration = "3s2.3p3"
+term = "2D*"
+j = "3/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+3_2D52"
+material = "Ar+3"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar IV", "21219.8", "0.3"]]
+notes = """The 3s2.3p3 2D*<5/2> level of Ar IV above the ion's 3s2.3p3 4S*<3/2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_IV_levels.tsv, row 3). NIST bibliographic key L15349."""
+[datasets.parameters]
+configuration = "3s2.3p3"
+term = "2D*"
+j = "5/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+3_2P12"
+material = "Ar+3"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar IV", "34854.6", "0.2"]]
+notes = """The 3s2.3p3 2P*<1/2> level of Ar IV above the ion's 3s2.3p3 4S*<3/2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_IV_levels.tsv, row 4). NIST bibliographic key L15349."""
+[datasets.parameters]
+configuration = "3s2.3p3"
+term = "2P*"
+j = "1/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+3_2P32"
+material = "Ar+3"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar IV", "35032.4", "0.2"]]
+notes = """The 3s2.3p3 2P*<3/2> level of Ar IV above the ion's 3s2.3p3 4S*<3/2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_IV_levels.tsv, row 5). NIST bibliographic key L15349."""
+[datasets.parameters]
+configuration = "3s2.3p3"
+term = "2P*"
+j = "3/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+4_3P1"
+material = "Ar+4"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar V", "763.236", "0.011"]]
+notes = """The 3s2.3p2 3P<1> level of Ar V above the ion's 3s2.3p2 3P<0> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_V_levels.tsv, row 2). NIST bibliographic key L15349."""
+[datasets.parameters]
+configuration = "3s2.3p2"
+term = "3P"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+4_3P2"
+material = "Ar+4"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar V", "2028.76", "0.08"]]
+notes = """The 3s2.3p2 3P<2> level of Ar V above the ion's 3s2.3p2 3P<0> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_V_levels.tsv, row 3). NIST bibliographic key L15349."""
+[datasets.parameters]
+configuration = "3s2.3p2"
+term = "3P"
+j = "2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+4_1D2"
+material = "Ar+4"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar V", "16298.66", "0.07"]]
+notes = """The 3s2.3p2 1D<2> level of Ar V above the ion's 3s2.3p2 3P<0> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_V_levels.tsv, row 4). NIST bibliographic key L15349."""
+[datasets.parameters]
+configuration = "3s2.3p2"
+term = "1D"
+j = "2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+4_1S0"
+material = "Ar+4"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar V", "37912.4", "0.3"]]
+notes = """The 3s2.3p2 1S<0> level of Ar V above the ion's 3s2.3p2 3P<0> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_V_levels.tsv, row 5). NIST bibliographic key L15349."""
+[datasets.parameters]
+configuration = "3s2.3p2"
+term = "1S"
+j = "0"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+5_2P32"
+material = "Ar+5"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar VI", "2207.88", "0.10"]]
+notes = """The 3s2.3p 2P*<3/2> level of Ar VI above the ion's 3s2.3p 2P*<1/2> ground level, a level of the ground configuration, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_VI_levels.tsv, row 2). NIST bibliographic key L15349."""
+[datasets.parameters]
+configuration = "3s2.3p"
+term = "2P*"
+j = "3/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_He+_first_line"
+material = "He+"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "check"
+points = [["1", "He II", "329179.2939406", "0.0000086"]]
+notes = """The 2p 2P*<1/2> level of He II above the ion's 1s 2S<1/2> ground level, the upper level of the ion's lowest electric-dipole (E1) line from its ground level, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/He_II_levels.tsv, row 2). NIST bibliographic key L19200. NIST prints it in parentheses: 'determined from an ab-initio calculation, or ... otherwise not derived from evaluated experimental data' (help page). The line (He_II_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 30.3785814724 nm, f_ik 1.3878e-01 (accuracy AA)."""
+[datasets.parameters]
+configuration = "2p"
+term = "2P*"
+j = "1/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+_first_line"
+material = "Ne+"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne II", "217047.598", "0.09"]]
+notes = """The 2s.2p6 2S<1/2> level of Ne II above the ion's 2s2.2p5 2P*<3/2> ground level, the upper level of the ion's lowest electric-dipole (E1) line from its ground level, cm^-1, from the levels form (queried 2026-09-28; data/external/nist_asd/Ne_II_levels.tsv, row 3). NIST bibliographic key L9088. The line (Ne_II_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 46.072843 nm, observed 46.07284 nm, f_ik 8.81e-02 (accuracy B)."""
+[datasets.parameters]
+configuration = "2s.2p6"
+term = "2S"
+j = "1/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+2_first_line"
+material = "Ne+2"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne III", "204290.0", "1.1"]]
+notes = """The 2s.2p5 3P*<2> level of Ne III above the ion's 2s2.2p4 3P<2> ground level, the upper level of the ion's lowest electric-dipole (E1) line from its ground level, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_III_levels.tsv, row 6). NIST gives no bibliographic key for this level. The line (Ne_III_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 48.9500 nm, observed 48.9505 nm, f_ik 1.31e-01 (accuracy B)."""
+[datasets.parameters]
+configuration = "2s.2p5"
+term = "3P*"
+j = "2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+3_first_line"
+material = "Ne+3"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne IV", "183862.7", "2.2"]]
+notes = """The 2s.2p4 4P<5/2> level of Ne IV above the ion's 2s2.2p3 4S*<3/2> ground level, the upper level of the ion's lowest electric-dipole (E1) line from its ground level, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_IV_levels.tsv, row 6). NIST bibliographic key L17865. The line (Ne_IV_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 54.3884 nm, observed 54.3891 nm, f_ik 1.7e-01 (accuracy E)."""
+[datasets.parameters]
+configuration = "2s.2p4"
+term = "4P"
+j = "5/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+4_first_line"
+material = "Ne+4"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne V", "175925.0", "1.5"]]
+notes = """The 2s.2p3 3D*<1> level of Ne V above the ion's 2s2.2p2 3P<0> ground level, the upper level of the ion's lowest electric-dipole (E1) line from its ground level, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_V_levels.tsv, row 9). NIST bibliographic key L11744. The line (Ne_V_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 56.8424 nm, observed 56.8420 nm, f_ik 1.1e-01 (accuracy E)."""
+[datasets.parameters]
+configuration = "2s.2p3"
+term = "3D*"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+5_first_line"
+material = "Ne+5"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne VI", "100297.1", "11"]]
+notes = """The 2s.2p2 4P<1/2> level of Ne VI above the ion's 2s2.2p 2P*<1/2> ground level, the upper level of the ion's lowest electric-dipole (E1) line from its ground level (an intercombination line: the multiplicity changes), cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_VI_levels.tsv, row 3). NIST bibliographic key L9340. The line (Ne_VI_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 99.704 nm, observed 99.71 nm, f_ik 2.04e-06 (accuracy B)."""
+[datasets.parameters]
+configuration = "2s.2p2"
+term = "4P"
+j = "1/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+5_first_line_same_spin"
+material = "Ne+5"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne VI", "179018.0", "1.6"]]
+notes = """The 2s.2p2 2D<3/2> level of Ne VI above the ion's 2s2.2p 2P*<1/2> ground level, the upper level of the ion's lowest E1 line from its ground level that keeps the multiplicity, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_VI_levels.tsv, row 7). NIST bibliographic key L9340. The line (Ne_VI_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 55.8603 nm, observed 55.8600 nm, f_ik 9.2e-02 (accuracy A)."""
+[datasets.parameters]
+configuration = "2s.2p2"
+term = "2D"
+j = "3/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+6_first_line"
+material = "Ne+6"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne VII", "111708.0", "3"]]
+notes = """The 1s2.2s.2p 3P*<1> level of Ne VII above the ion's 1s2.2s2 1S<0> ground level, the upper level of the ion's lowest electric-dipole (E1) line from its ground level (an intercombination line: the multiplicity changes), cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_VII_levels.tsv, row 3). NIST bibliographic key L9089. The line (Ne_VII_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 89.5191 nm, observed 89.512 nm, f_ik 6.6e-06 (accuracy C)."""
+[datasets.parameters]
+configuration = "1s2.2s.2p"
+term = "3P*"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ne+6_first_line_same_spin"
+material = "Ne+6"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ne VII", "214951.6", "1.3"]]
+notes = """The 1s2.2s.2p 1P*<1> level of Ne VII above the ion's 1s2.2s2 1S<0> ground level, the upper level of the ion's lowest E1 line from its ground level that keeps the multiplicity, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ne_VII_levels.tsv, row 5). NIST bibliographic key L9089. The line (Ne_VII_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 46.52210 nm, observed 46.5221 nm, f_ik 3.83e-01 (accuracy A)."""
+[datasets.parameters]
+configuration = "1s2.2s.2p"
+term = "1P*"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+_first_line"
+material = "Ar+"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar II", "108721.537", "0.012"]]
+notes = """The 3s.3p6 2S<1/2> level of Ar II above the ion's 3s2.3p5 2P*<3/2> ground level, the upper level of the ion's lowest electric-dipole (E1) line from its ground level, cm^-1, from the levels form (queried 2026-09-28; data/external/nist_asd/Ar_II_levels.tsv, row 3). NIST bibliographic key L15349. The line (Ar_II_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 91.978096 nm, observed 91.97810 nm, f_ik 8.9e-03 (accuracy C)."""
+[datasets.parameters]
+configuration = "3s.3p6"
+term = "2S"
+j = "1/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+2_first_line"
+material = "Ar+2"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar III", "113800.52", "0.11"]]
+notes = """The 3s.3p5 3P*<2> level of Ar III above the ion's 3s2.3p4 3P<2> ground level, the upper level of the ion's lowest electric-dipole (E1) line from its ground level, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_III_levels.tsv, row 6). NIST bibliographic key L15349. The line (Ar_III_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 87.87306 nm, observed 87.87308 nm, f_ik 3.23e-02 (accuracy C)."""
+[datasets.parameters]
+configuration = "3s.3p5"
+term = "3P*"
+j = "2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+3_first_line"
+material = "Ar+3"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar IV", "117563.4", "0.5"]]
+notes = """The 3s.3p4 4P<5/2> level of Ar IV above the ion's 3s2.3p3 4S*<3/2> ground level, the upper level of the ion's lowest electric-dipole (E1) line from its ground level, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_IV_levels.tsv, row 6). NIST bibliographic key L15349. The line (Ar_IV_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 85.0605 nm, observed 85.0607 nm, f_ik 4.28e-02 (accuracy C)."""
+[datasets.parameters]
+configuration = "3s.3p4"
+term = "4P"
+j = "5/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+4_first_line"
+material = "Ar+4"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar V", "121628.7", "0.8"]]
+notes = """The 3s.3p3 3D*<1> level of Ar V above the ion's 3s2.3p2 3P<0> ground level, the upper level of the ion's lowest electric-dipole (E1) line from its ground level, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_V_levels.tsv, row 7). NIST bibliographic key L15349. The line (Ar_V_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 82.2174 nm, observed 82.2160 nm, f_ik 5.2e-01 (accuracy E)."""
+[datasets.parameters]
+configuration = "3s.3p3"
+term = "3D*"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+5_first_line"
+material = "Ar+5"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar VI", "100157.5", "1.0"]]
+notes = """The 3s.3p2 4P<1/2> level of Ar VI above the ion's 3s2.3p 2P*<1/2> ground level, the upper level of the ion's lowest electric-dipole (E1) line from its ground level (an intercombination line: the multiplicity changes), cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_VI_levels.tsv, row 3). NIST bibliographic key L15349. The line (Ar_VI_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 99.8427 nm, observed 99.843 nm, no oscillator strength given."""
+[datasets.parameters]
+configuration = "3s.3p2"
+term = "4P"
+j = "1/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+5_first_line_same_spin"
+material = "Ar+5"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar VI", "132462.7", "1.1"]]
+notes = """The 3s.3p2 2D<3/2> level of Ar VI above the ion's 3s2.3p 2P*<1/2> ground level, the upper level of the ion's lowest E1 line from its ground level that keeps the multiplicity, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_VI_levels.tsv, row 6). NIST bibliographic key L15349. The line (Ar_VI_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 75.4930 nm, observed 75.493 nm, f_ik 4.8e-01 (accuracy E)."""
+[datasets.parameters]
+configuration = "3s.3p2"
+term = "2D"
+j = "3/2"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+6_first_line"
+material = "Ar+6"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar VII", "113905.5", "1.9"]]
+notes = """The 3s.3p 3P*<1> level of Ar VII above the ion's 2p6.3s2 1S<0> ground level, the upper level of the ion's lowest electric-dipole (E1) line from its ground level (an intercombination line: the multiplicity changes), cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_VII_levels.tsv, row 3). NIST bibliographic key L15349. The line (Ar_VII_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 87.7921 nm, observed 87.792 nm, no oscillator strength given."""
+[datasets.parameters]
+configuration = "3s.3p"
+term = "3P*"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
+
+[[datasets]]
+id = "level_Ar+6_first_line_same_spin"
+material = "Ar+6"
+quantity = "level_energy"
+unit = "cm-1"
+abscissa = "label"
+use = "primary"
+points = [["1", "Ar VII", "170722.", "2."]]
+notes = """The 3s.3p 1P*<1> level of Ar VII above the ion's 2p6.3s2 1S<0> ground level, the upper level of the ion's lowest E1 line from its ground level that keeps the multiplicity, cm^-1, from the levels form (queried 2026-12-19; data/external/nist_asd/Ar_VII_levels.tsv, row 5). NIST bibliographic key L15349. The line (Ar_VII_lines_ground.tsv, queried 2026-12-19): Ritz vacuum wavelength 58.5748 nm, observed 58.5748 nm, f_ik 1.21e+00 (accuracy B)."""
+[datasets.parameters]
+configuration = "3s.3p"
+term = "1P*"
+j = "1"
+[datasets.uncertainty]
+column = true
+level = "not stated"
 
 # OEP 12, phase 2: the ns thresholds of neon and argon and the Rydberg levels of the
 # gate on the threshold phase (V7), written by tools/photorecombination/nist_levels.py

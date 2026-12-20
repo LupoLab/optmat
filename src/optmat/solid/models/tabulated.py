@@ -61,6 +61,7 @@ from optmat import _catalogue
 from optmat.constants import CLASSICAL_ELECTRON_RADIUS, E_CHARGE, HBAR, C
 from optmat.datasets import DATA_DIRECTORY, Dataset
 from optmat.exceptions import DataError, StateError
+from optmat.identity import parse_status
 from optmat.materials import as_material
 from optmat.solid import SOLID_DATA_DIRECTORY
 from optmat.solid.models._defaults import curated
@@ -633,6 +634,14 @@ def load_table(path: Path) -> TabulatedModel:
         raise DataError(msg)
     cited = dict.fromkeys(source for s in segments for source in s.cited)
     citation = "; ".join(_catalogue.source(source).citation for source in cited)
+    # A table that is no material's recommended model may declare its own standing (a
+    # film's table with no independent validator is ``untested``, OEP 10); otherwise
+    # the registry makes it ``comparison``.
+    status, reason = (
+        parse_status(config, where, default="comparison")
+        if "status" in config
+        else ("user", "")
+    )
     return TabulatedModel(
         material=material,
         name=f"table/{material}",
@@ -642,6 +651,8 @@ def load_table(path: Path) -> TabulatedModel:
         segments=tuple(segments),
         knots=knots,
         index=index,
+        status=status,
+        status_reason=reason,
     )
 
 

@@ -104,7 +104,7 @@ def test_v7_the_results():
     # OEP 12, section 7 and Part III: helium's phase misses its defect by 0.138 rad
     # (rounded as printed) against 0.05 rad; argon in Muller's potential passes for
     # both waves; Tong and Lin's argon fails for s and passes for d; neon fails for
-    # both (the phase report, TC-1194).
+    # both (the phase report, TC-1126).
     def verdicts(gas, potential):
         return {g.wave: g.passed for g in _table(gas, potential).gate}
 
@@ -142,7 +142,7 @@ def test_v7_the_eigenvalue_and_the_stated_binding_energy_are_recorded(gas, poten
 
 
 def test_v7_muller_binds_argon_at_the_configuration_average():
-    # The finding of phase 2 (TC-1190): 15.819966 eV against the (2J+1)-weighted mean
+    # The finding of phase 2 (TC-1122): 15.819966 eV against the (2J+1)-weighted mean
     # 15.8188 eV of the two thresholds, not the 2P3/2 threshold 15.7596 eV. The
     # eigenvalue reproduces Part III's 15.820 eV to its printed digit.
     record = _record("Ar", "muller_1999")

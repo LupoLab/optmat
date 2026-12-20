@@ -13,14 +13,14 @@ notes = """Journal pages 053401-1 to -12. Identity checked against the first pag
 THE POTENTIAL (p. 4). Eq. (1): V(r) = -1/r - [A e^(-Br) + (17 - A) e^(-Cr)]/r with A = \
 5.4, B = 1 and C = 3.682, 'the model potential [34]', ref. 34 being H. G. Muller, Phys. \
 Rev. A 60, 1341 (1999) (muller_1999): reproduced from it, with the attractive sign that \
-Muller's own Eq. (1) leaves out (muller_1999's formula correction; TC-1191). The paper \
+Muller's own Eq. (1) leaves out (muller_1999's formula correction; TC-1123). The paper \
 says that 'In [34], the parameters A, B, and C were adjusted so as to provide the \
 correct I_p(Ar)'; Muller says instead that they reproduce the configuration averages \
 of the binding energies (muller_1999 notes), and the 3p eigenvalue, 15.82 eV, is the \
 configuration average of argon's two thresholds, 0.06 eV above the 2P3/2 threshold \
-(TC-1190).
+(TC-1122).
 
-THE PRINTED ENERGIES (pp. 4-5), the validators of OEP 12's V14 (TC-1199): the p -> d \
+THE PRINTED ENERGIES (pp. 4-5), the validators of OEP 12's V14 (TC-1131): the p -> d \
 radial integral 'exhibits ... a sign change for an electron kinetic energy of 30.6 eV \
 (corresponding to a photon energy of 46.3 eV)' (p. 4); the calculated photoionisation \
 cross-section has 'a clear minimum ... for a photon energy of 50.1 eV, slightly above \
