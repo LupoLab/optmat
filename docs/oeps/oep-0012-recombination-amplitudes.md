@@ -1518,12 +1518,12 @@ before acceptance.
     6 and 12 name `higuet_2011`, which reproduces the potential; the paper is now in
     the group library, so its own record is the honest provenance. `higuet_2011` is
     curated as well, as the validator of V14, and `potential="higuet_2011"` is refused
-    with a pointer to `muller_1999` (TC-1190, TC-1191).
+    with a pointer to `muller_1999` (TC-1122, TC-1123).
   - **Muller's Eq. (1) is printed without the minus sign** of an attractive potential.
     The formula record carries the correction. Its evidence: Higuet et al.'s Eq. (1);
     Muller's own Eq. (2), a positive core term he calls "a soft repulsive core"; and
     Toma and Muller 2002, whose Eq. (20) prints the same expression unsigned beside a
-    Hamiltonian with $+V$ (TC-1190).
+    Hamiltonian with $+V$ (TC-1122).
   - **The "0.060 eV offset" is not a defect.** Sections 5 and 7 report that the 3p
     eigenvalue in Muller's potential, 15.820 eV, lies 0.060 eV above the measured
     threshold. Muller states that the parameters reproduce the configuration averages
@@ -1531,10 +1531,10 @@ before acceptance.
     $^2P_{1/2}$ thresholds is 15.8188 eV, within 0.001 eV of the eigenvalue. The
     potential binds the electron at the configuration average, as it was made to. The
     rounding of the printed A (0.05) alone would move the eigenvalue by 0.29 eV, so
-    the agreement is not an accident of rounding (TC-1190).
+    the agreement is not an accident of rounding (TC-1122).
   - **Section 7's matching at two radii.** The continuum is matched in value and
     derivative at one radius, 50 bohr. The convergence check repeats the solution
-    matched at 40 bohr with twice the step, and agrees to $10^{-8}$ (TC-1193).
+    matched at 40 bohr with twice the step, and agrees to $10^{-8}$ (TC-1125).
   - **V9, V12 and V19 are not verified in this phase.** Section 12 asks for them on a
     table built inside the tests. A first version of this phase did that, but the
     module has no table E and no modulus uncertainty yet, so those tests checked the
@@ -1544,14 +1544,14 @@ before acceptance.
   - **Helium's quantum defect is not measured.** Section 7 (and V7's row) calls the
     defects measured. For neon and argon they are; NIST gives every singly excited
     level of helium, 1s35p ¹P₁ included, in square brackets, as a semi-empirical value
-    (TC-1192), so for helium "measured" is loose. The gate is run on it unchanged.
+    (TC-1124), so for helium "measured" is loose. The gate is run on it unchanged.
   - **Helium's scatter.** Section 7 speaks of 0.05 rad plus a scatter of 0.001 rad
     over $n = 5$ to 20. The gate here uses the single level $n = 35$, with no scatter;
     over $n = 5$ to 20 the scatter is 0.00025 rad, and the distance is unchanged,
     0.1382 rad. The two texts disagree in the scatter only; no verdict depends on it.
   - **Added:** `CalculatedTable.gate_passed`, and the `ThresholdGate` record of each
     wave.
-- **Decisions** (each conservative; TC-1193, TC-1194):
+- **Decisions** (each conservative; TC-1125, TC-1126):
   - The grid of electron energy is uniform in $k$, from 0 to 4 by 0.01 atomic units
     (threshold to 217.7 eV): 401 points. Phase 1's thresholds for gaps of the phase
     (Q15) need no change. No table has a gap of the phase: the largest step of the
@@ -1566,7 +1566,7 @@ before acceptance.
     mean, and the scatter is $\pi$ times the weighted standard deviation.
   - The gate is run for every potential and wave, and recorded. No table is
     recommended, so no verdict moves a value.
-- **Register entries:** TC-1190 to TC-1199 (provisional numbers).
+- **Register entries:** TC-1122 to TC-1131 (provisional numbers).
 - **Verification:** `uv run poe check` (the full gate) and the fits lane on the branch's
   tree. The rows of section 8 owned by this phase:
   - **V1:** hydrogen $R_1$ and $\sigma$ against section 4.8 to $10^{-4}$ (in fact
@@ -1660,7 +1660,7 @@ before acceptance.
       fails at $n = 4$, 0.158 rad), and neon fails at every $n$. Should the gate
       require a pass over a range of $n$, so that Tong and Lin's argon $d$ wave is
       recorded as failing, or stay at the highest complete configuration, with the
-      verdict described as marginal (as the manual and TC-1194 now do)?
+      verdict described as marginal (as the manual and TC-1126 now do)?
   21. **Q21, the energy at which the gate compares.** The gate compares the phase
       shift at zero energy with a defect at finite $n$, about 0.3 eV below threshold,
       where the $d$-wave phase still has a slope of 3 to 4.5 rad/hartree, 0.04 to
@@ -1683,17 +1683,17 @@ before acceptance.
   - Vocabulary (section 5): `partial_photoionization_cross_section` and
     `photoelectron_asymmetry_parameter` in `absorption`; the family `continuum` with
     `scattering_phase_shift`; the abscissa kind `electron_wavenumber` (`bohr-1`),
-    documented on the quantities page (TC-1230).
+    documented on the quantities page (TC-1166).
   - Source records and extraction scripts: `mcgreevy_1977` (helium's $1skp\ ^1P$ phase
-    shift and three calculations it reproduces; TC-1231), `bizau_1995` (helium's
-    $n = 1$ and neon's $2p$ partial cross-sections; TC-1233) and `samson_2002`
-    (argon's total cross-section; TC-1234). `tools/extract/_library.py` gains
+    shift and three calculations it reproduces; TC-1167), `bizau_1995` (helium's
+    $n = 1$ and neon's $2p$ partial cross-sections; TC-1169) and `samson_2002`
+    (argon's total cross-section; TC-1170). `tools/extract/_library.py` gains
     `archive_html_table`, for a table the group library holds only as markup.
   - `optmat.gas.photorecombination` (its own section, *OEP 12, phase 3*):
     `MeasuredTable`, table E, with `modulus_uncertainty`, `phase_uncertainty`,
     `calculation` and `gate`; the configuration
     `src/optmat/data/gas/photorecombination_recommended.toml`. `amplitudes("He")`
-    returns helium's table, status `provisional`, from 25.13 to 51.25 eV (TC-1232).
+    returns helium's table, status `provisional`, from 25.13 to 51.25 eV (TC-1168).
     The machinery of a $p$ shell (measured $\beta$ in the modulus, a calculated
     table's phase and its gaps) is built and tested on synthetic inputs.
   - Tests: `tests/test_photorecombination_measured.py`; updates to
@@ -1718,7 +1718,7 @@ before acceptance.
   $\tan\eta_2 = -\pi\langle\Psi_1 Q|H|P\Psi_0\rangle$, is the first-order form in
   which an attractive interaction gives a positive shift, $\Psi_1$ is variational
   (Eq. (4)), $\tan\eta_2$ is printed positive in every row, and the resonance term of
-  Eq. (8) rises through the resonance (TC-1231).
+  Eq. (8) rises through the resonance (TC-1167).
   The published table starts at $k = 0.2$ (0.54 eV above threshold). The gate takes
   its phase at threshold as the linear extrapolation in electron energy from the first
   two rows and counts the larger of that extrapolation's and the first row's distance
@@ -1745,24 +1745,24 @@ before acceptance.
     table is served (Q13 stays open).
   - **The `continuum` family and `scattering_phase_shift` arrive in phase 3**, with the
     first published phase, and its abscissa is `electron_wavenumber`, not
-    `electron_energy`, because the paper prints $k$ (section 5; TC-1230).
+    `electron_energy`, because the paper prints $k$ (section 5; TC-1166).
   - **The published phase is curated as `use = "primary"`**, not the `check` that
     section 5 gives a curated calculation, because it is the phase of a recommended
-    table (TC-1231).
+    table (TC-1167).
   - **`calculation` of helium's table is the curated dataset** of the published phase,
     not a calculated table (section 6).
   - **A table held as markup only.** Samson and Stolte's argon table exists in the group
     library only as HTML, with no cell-level marks. A helper reads it and refuses
     unless the script states that every used cell was compared with the image, and
     refuses any table for which the library holds cells, which `archive_table` must
-    read; the image comparison was done (TC-1234; Q25).
+    read; the image comparison was done (TC-1170; Q25).
   - **The uncertainties are not "one sigma" as section 6 labels them.**
     `modulus_uncertainty` uses the measurements' stated uncertainties, and
     samson_1994 states no confidence level; `phase_uncertainty` is a bound from the
     largest of section 4.10's terms. The docstrings and the manual say so; Part I is
     not edited.
   - **`photoelectron_asymmetry_parameter` is added before its first dataset**, which
-    waits for the library (TC-1230).
+    waits for the library (TC-1166).
   - **`gaps="background"` is not implemented.** Helium's table has no interior gap; the
     first table with one is argon's, in part 2 (Q10 not yet settled).
 - **Section 8:**
@@ -1778,8 +1778,8 @@ before acceptance.
     energies, 24.6 to 58 eV: all within one combined standard uncertainty (largest
     0.64 of it), against the tolerance of two fixed beforehand. Not independent: their
     total rests partly on samson_1994, and 11 of the 17 agree to the printed digits
-    (TC-1235). Their 26 eV row, 7.80 Mb, is excluded as a probable misprint; the
-    paper's Fig. 11 plots it near 6.8 Mb (TC-1233). A second test compares the table's
+    (TC-1171). Their 26 eV row, 7.80 Mb, is excluded as a probable misprint; the
+    paper's Fig. 11 plots it near 6.8 Mb (TC-1169). A second test compares the table's
     modulus with the one their cross-section gives through the identity of section
     4.5, written out in the test, at their 12 energies from 28 to 50 eV. (The first
     version of that test compared quantities in which the table's modulus cancelled,
@@ -1809,9 +1809,9 @@ before acceptance.
   26 eV, below the first window (26.614 eV); inside the windows and above the $3s$
   threshold it contains the $3s$ channel, and no $3s$ partial cross-section is curated
   (Möbus et al. 1993 and Houlgate et al. 1976 are not yet readable), so nothing is
-  subtracted and nothing above 26 eV qualifies (TC-1236; Q6). Neon's $2p$ partial
+  subtracted and nothing above 26 eV qualifies (TC-1172; Q6). Neon's $2p$ partial
   cross-section is a comparison only: its potential fails the gate and no $\beta$ is
-  curated (TC-1237).
+  curated (TC-1173).
 - **Verified against a primary source:** McGreevy and Stewart's Table 1, Bizau and
   Wuilleumier's Tables 5 and 6 and Samson and Stolte's Table 3, each against its image;
   the internal consistency of every row of McGreevy and Stewart's table; the sign of

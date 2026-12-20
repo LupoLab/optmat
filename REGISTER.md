@@ -29767,7 +29767,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
     reason; no recommended value exists and none moved.
 - **Status:** implemented (2026-12-19), OEP 12 phase 1.
 
-## TC-1190 Muller's argon potential: the record, the sign of Eq. (1) and the configuration average (2026-12-19)
+## TC-1122 Muller's argon potential: the record, the sign of Eq. (1) and the configuration average (2026-12-19)
 
 - **Where:** `src/optmat/data/sources/muller_1999.toml` (formula `potential_Ar` and its
   correction); `tools/photorecombination/build.py`; OEP 12, sections 5 and 12 (phase 2).
@@ -29785,7 +29785,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   'the correct binding energies of all K, L and M-shell electrons': the unsigned form is
   the authors' habit, and only -V binds. Higuet et al. print the same
   potential with the attractive sign and the same A, B, C (higuet_2011, Eq. (1), citing
-  this paper as ref. 34; TC-1191), and Zhang et al. tabulate the same parameters
+  this paper as ref. 34; TC-1123), and Zhang et al. tabulate the same parameters
   (zhang_2014, Table III, Ar: Z = 18, Z_c = 1, A = 5.40, B = 1.000, C = 3.682). With the
   sign -1 the 3p eigenvalue is 15.819966 eV, reproducing OEP 12's 15.820 eV (Part III).
   The (2J+1)-weighted mean of argon's thresholds, 15.7596119 eV (2P3/2) and that plus
@@ -29807,7 +29807,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   report).
 - **Status:** decided (2026-12-19), OEP 12 phase 2.
 
-## TC-1191 Higuet et al. 2011: the reproduced potential and the printed Cooper-minimum energies (2026-12-19)
+## TC-1123 Higuet et al. 2011: the reproduced potential and the printed Cooper-minimum energies (2026-12-19)
 
 - **Where:** `src/optmat/data/sources/higuet_2011.toml` (notes and formula
   `potential_Ar`); `tests/test_photorecombination_tables.py` (V14).
@@ -29824,14 +29824,14 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   15.7 eV (OEP 12, V14). The paper's p -> s integral is positive; in the conventions C1
   and C2 R_0 is negative.
 - **Doubt:** the paper says that Muller's parameters were adjusted to give the correct
-  I_p(Ar); Muller says the configuration averages (TC-1190). The Eq. (2) block of the
+  I_p(Ar); Muller says the configuration averages (TC-1122). The Eq. (2) block of the
   library's reading is marked unresolved and is not used.
 - **Decision:** a source record with notes and the reproduced formula only, no dataset:
-  nothing is tabulated. It is the validator of the Muller table (TC-1199), not its
+  nothing is tabulated. It is the validator of the Muller table (TC-1131), not its
   source.
 - **Status:** decided (2026-12-19), OEP 12 phase 2.
 
-## TC-1192 nist_asd_2026: the ns thresholds and the Rydberg levels of the gate (2026-12-19)
+## TC-1124 nist_asd_2026: the ns thresholds and the Rydberg levels of the gate (2026-12-19)
 
 - **Where:** `src/optmat/data/sources/nist_asd_2026.toml` (the datasets
   `level_Ne+_2S12`, `level_Ar+_2S12`, `rydberg_He_1s35p_1P1`, `rydberg_Ne_10s_*`,
@@ -29861,7 +29861,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   no level is bracketed and that all are primary; helium's is bracketed and a check.
 - **Status:** decided (2026-12-19), OEP 12 phase 2.
 
-## TC-1193 The one-electron solver and the calculated tables' grids (2026-12-19)
+## TC-1125 The one-electron solver and the calculated tables' grids (2026-12-19)
 
 - **Where:** `tools/photorecombination/solver.py` (version 1), `build.py`,
   `src/optmat/data/gas/photorecombination.toml`,
@@ -29889,7 +29889,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   imported by it.
 - **Status:** implemented (2026-12-19), OEP 12 phase 2.
 
-## TC-1194 The gate on the threshold phase: the rule and the results (2026-12-19)
+## TC-1126 The gate on the threshold phase: the rule and the results (2026-12-19)
 
 - **Where:** `tools/photorecombination/build.py` (`gate`, `defects`), the `gate` of each
   record and of each `CalculatedTable`; OEP 12, V7.
@@ -29923,7 +29923,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   recommended in this phase, so no verdict moves a value.
 - **Status:** decided (2026-12-19), OEP 12 phase 2.
 
-## TC-1195 Helium's calculated table in Tong and Lin's potential (2026-12-19)
+## TC-1127 Helium's calculated table in Tong and Lin's potential (2026-12-19)
 
 - **Where:** `src/optmat/data/gas/models/photorecombination/He_tong_2005.json`;
   `pr.amplitudes("He", source="calculated", potential="tong_2005")`.
@@ -29931,8 +29931,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   potential (tong_2005, potential_He), threshold 24.587389 eV (nist_asd_2026), status
   `comparison`; eigenvalue 24.593681 eV against the 0.904 hartree (24.599 eV) Tong and
   Lin state; delta_1(0) = +0.1003 rad (OEP 12's value), failing the gate by 0.138 rad
-  (TC-1194).
-- **Checked:** V6, V7, V15 and the regeneration (TC-1193); the cross-section is 12 %
+  (TC-1126).
+- **Checked:** V6, V7, V15 and the regeneration (TC-1125); the cross-section is 12 %
   above Samson et al.'s at 25 eV and 21 % below at 59 eV (V8, reported).
 - **Doubt:** the failure is the missing exchange of a local potential (OEP 12, section
   7); no other potential for helium is in hand.
@@ -29940,49 +29940,49 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   gate and names this table (section 6).
 - **Status:** implemented (2026-12-19), OEP 12 phase 2.
 
-## TC-1196 Neon's calculated table in Tong and Lin's potential (2026-12-19)
+## TC-1128 Neon's calculated table in Tong and Lin's potential (2026-12-19)
 
 - **Where:** `src/optmat/data/gas/models/photorecombination/Ne_tong_2005.json`.
 - **Claim:** the 2p -> s, d radial dipoles and phase shifts of neon in Tong and Lin's
   potential, threshold 21.564541 eV, status `comparison`; eigenvalue 21.587 eV against
-  the 0.793 hartree (21.579 eV) stated; both waves fail the gate (TC-1194).
-- **Checked:** V6, V7, V15 and the regeneration (TC-1193).
+  the 0.793 hartree (21.579 eV) stated; both waves fail the gate (TC-1126).
+- **Checked:** V6, V7, V15 and the regeneration (TC-1125).
 - **Doubt:** with both waves failing, neon's phase would not qualify for a recommended
   table in phase 3; a second potential is wanted (docs/wanted.md).
 - **Decision:** shipped as a comparison.
 - **Status:** implemented (2026-12-19), OEP 12 phase 2.
 
-## TC-1197 Argon's calculated table in Tong and Lin's potential (2026-12-19)
+## TC-1129 Argon's calculated table in Tong and Lin's potential (2026-12-19)
 
 - **Where:** `src/optmat/data/gas/models/photorecombination/Ar_tong_2005.json`.
 - **Claim:** the 3p -> s, d radial dipoles and phase shifts of argon in Tong and Lin's
   potential, threshold 15.759612 eV, status `comparison`; eigenvalue 15.774 eV against
-  the 0.579 hartree (15.755 eV) stated; s fails the gate, d passes marginally (TC-1194).
+  the 0.579 hartree (15.755 eV) stated; s fails the gate, d passes marginally (TC-1126).
   The minimum
   of |D|^2 on the axis is at a photon energy of 42.3 eV.
 - **Checked:** V8: Le et al. (Phys. Rev. A 80, 013401 (2009), read in the group library,
   p. 23) say the Tong-Lin potential 'shows a Cooper minimum near 42 eV': within 1 eV.
-  V6, V7, V15 and the regeneration (TC-1193).
-- **Doubt:** none beyond TC-1194.
-- **Decision:** shipped as a comparison; with Muller's (TC-1198) it gives the phase's
+  V6, V7, V15 and the regeneration (TC-1125).
+- **Doubt:** none beyond TC-1126.
+- **Decision:** shipped as a comparison; with Muller's (TC-1130) it gives the phase's
   sensitivity to the potential.
 - **Status:** implemented (2026-12-19), OEP 12 phase 2.
 
-## TC-1198 Argon's calculated table in Muller's potential (2026-12-19)
+## TC-1130 Argon's calculated table in Muller's potential (2026-12-19)
 
 - **Where:** `src/optmat/data/gas/models/photorecombination/Ar_muller_1999.json`;
   `pr.amplitudes("Ar", source="calculated", potential="muller_1999")`.
 - **Claim:** the 3p -> s, d radial dipoles and phase shifts of argon in Muller's
-  potential (muller_1999, sign corrected; TC-1190), threshold 15.759612 eV, status
+  potential (muller_1999, sign corrected; TC-1122), threshold 15.759612 eV, status
   `comparison`; eigenvalue 15.819966 eV (the configuration average); both waves pass the
-  gate (TC-1194). R_0 = -0.33, -0.23, -0.17 at 20, 30 and 40 eV, as OEP 12's Part III.
-- **Checked:** V14 against higuet_2011 (TC-1199); V6, V7, V15 and the regeneration
-  (TC-1193).
-- **Doubt:** the selector differs from Part I's `higuet_2011` (TC-1190).
+  gate (TC-1126). R_0 = -0.33, -0.23, -0.17 at 20, 30 and 40 eV, as OEP 12's Part III.
+- **Checked:** V14 against higuet_2011 (TC-1131); V6, V7, V15 and the regeneration
+  (TC-1125).
+- **Doubt:** the selector differs from Part I's `higuet_2011` (TC-1122).
 - **Decision:** shipped as a comparison; no recommended table in this phase.
 - **Status:** implemented (2026-12-19), OEP 12 phase 2.
 
-## TC-1199 V14: argon in Muller's potential against Higuet et al.'s printed energies (2026-12-19)
+## TC-1131 V14: argon in Muller's potential against Higuet et al.'s printed energies (2026-12-19)
 
 - **Where:** `tests/test_photorecombination_tables.py`
   (`test_v14_argon_in_mullers_potential_reproduces_the_printed_energies`).
@@ -29990,13 +29990,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the minimum of sigma at 34.38 eV against 50.1 - 15.7 = 34.4 eV and of |D|^2 on the
   axis at 35.83 eV against 51.6 - 15.7 = 35.9 eV (0.15 eV); differences 0.06, 0.02 and
   0.07 eV (Part I: 0.06, 0.00, 0.08 from the solution made for the proposal).
-- **Checked:** the solver passes the hydrogen tests first (TC-1193).
+- **Checked:** the solver passes the hydrogen tests first (TC-1125).
 - **Doubt:** sigma's minimum depends slightly on the threshold used in omega (the
   measured one here); the 0.02 eV against Part I's 0.00 is that.
 - **Decision:** tolerances as Part I fixes them; passed.
 - **Status:** verified (2026-12-19), OEP 12 phase 2.
 
-## TC-1230 The quantities of measured photoionisation channels and of the continuum (2026-12-20)
+## TC-1166 The quantities of measured photoionisation channels and of the continuum (2026-12-20)
 
 - **Where:** `src/optmat/vocabulary.py` (`partial_photoionization_cross_section`,
   `photoelectron_asymmetry_parameter`, the family `continuum` with
@@ -30022,7 +30022,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   vocabulary it will read. Recorded as a deviation in the phase 3 report.
 - **Status:** decided (2026-12-20), OEP 12 phase 3.
 
-## TC-1231 McGreevy and Stewart 1977: helium's 1skp 1P phase shifts (2026-12-20)
+## TC-1167 McGreevy and Stewart 1977: helium's 1skp 1P phase shifts (2026-12-20)
 
 - **Where:** `src/optmat/data/sources/mcgreevy_1977.toml`; `tools/extract/mcgreevy_1977.py`;
   `src/optmat/data/values/continuum/He/mcgreevy_1977__*.csv`.
@@ -30057,13 +30057,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** no uncertainty is stated. The last row, k = 1.6 (photon 59.42 eV), is on
   the wing of the 2s2p 1P resonance (Eq. (8)). The paper's own delta is curated with
   `use = "primary"`, not the `check` that section 5 gives a curated calculation, because
-  it is the phase of a recommended table (TC-1232); the comparison columns are
+  it is the phase of a recommended table (TC-1168); the comparison columns are
   `reproduced`.
 - **Decision:** curated as above; Table 2, four of whose row labels the library marks
   unresolved, is not extracted.
 - **Status:** verified (2026-12-20), OEP 12 phase 3.
 
-## TC-1232 Helium's recommended photorecombination table (2026-12-20)
+## TC-1168 Helium's recommended photorecombination table (2026-12-20)
 
 - **Where:** `src/optmat/gas/photorecombination.py` (`MeasuredTable`,
   `_recommended_table`, `_published_gate`); `src/optmat/data/gas/photorecombination_recommended.toml`;
@@ -30099,7 +30099,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   recomputed in the test (mpmath), to 1e-12; V12 against a Monte Carlo drawn from
   samson_1994's stated uncertainty (40 000 draws, within four standard errors; the
   first version drew from the table's own uncertainty and could not fail, and is
-  replaced); V10 (TC-1235); V16 refusals; V19 on the measured cross-section (58.9 eV
+  replaced); V10 (TC-1171); V16 refusals; V19 on the measured cross-section (58.9 eV
   against the 58 and 59 eV samples; unchanged without the 60.19 eV window point; 59.01
   to 60.14 eV refused with section 5's reason). Regression checks of the module's own
   rule: the V7 distance, the sign discrimination, the sign of R_1 and the
@@ -30121,7 +30121,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   arise for helium and stays open; no modulus-only table is built.
 - **Status:** decided (2026-12-20), OEP 12 phase 3.
 
-## TC-1233 Bizau and Wuilleumier 1995: helium's n = 1 and neon's 2p partial cross-sections (2026-12-20)
+## TC-1169 Bizau and Wuilleumier 1995: helium's n = 1 and neon's 2p partial cross-sections (2026-12-20)
 
 - **Where:** `src/optmat/data/sources/bizau_1995.toml`; `tools/extract/bizau_1995.py`;
   `src/optmat/data/values/absorption/{He,Ne}/bizau_1995__*.csv`.
@@ -30143,11 +30143,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Decision:** the row is kept as printed and excluded (`excluded_rows`), with the
   figure as evidence; no corrected value is curated, and the printed intended value is
   on the wanted page. Helium's column is `check` (a second
-  measurement of the modulus, TC-1235); neon's 2p is `primary`, a comparison only
-  (TC-1237).
+  measurement of the modulus, TC-1171); neon's 2p is `primary`, a comparison only
+  (TC-1173).
 - **Status:** verified (2026-12-20), OEP 12 phase 3.
 
-## TC-1234 Samson and Stolte 2002: argon's total cross-section, from a table held as markup (2026-12-20)
+## TC-1170 Samson and Stolte 2002: argon's total cross-section, from a table held as markup (2026-12-20)
 
 - **Where:** `src/optmat/data/sources/samson_2002.toml`; `tools/extract/samson_2002.py`;
   `tools/extract/_library.py` (`archive_html_table`); `tests/test_extraction.py`.
@@ -30169,13 +30169,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   phase; the deviation is in the phase 3 report.
 - **Status:** verified (2026-12-20), OEP 12 phase 3.
 
-## TC-1235 V10: helium's modulus against a second measurement (2026-12-20)
+## TC-1171 V10: helium's modulus against a second measurement (2026-12-20)
 
 - **Where:** `tests/test_photorecombination_measured.py`
   (`test_v10_bizau_agrees_with_samson_within_their_combined_uncertainty`,
   `test_v10_in_modulus_on_the_tables_range`).
 - **Claim:** at Bizau and Wuilleumier's 17 energies from 24.6 to 58 eV (26 eV excluded,
-  TC-1233) their n = 1 cross-section and samson_1994's interpolated one differ by at
+  TC-1169) their n = 1 cross-section and samson_1994's interpolated one differ by at
   most 0.64 of the two relative standard uncertainties combined (1.3 % at 58 eV); 11 of
   the 17 are equal to the printed digits.
 - **Checked:** the tolerance, two combined standard uncertainties, was fixed before the
@@ -30191,7 +30191,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Decision:** passed, and reported as above.
 - **Status:** verified (2026-12-20), OEP 12 phase 3.
 
-## TC-1236 Argon's 3p modulus: what the total cross-section gives, and the 3s subtraction (2026-12-20)
+## TC-1172 Argon's 3p modulus: what the total cross-section gives, and the 3s subtraction (2026-12-20)
 
 - **Where:** `src/optmat/data/sources/samson_2002.toml`; OEP 12, Q6; phase 3 report.
 - **Claim:** below the first 3s -> np window resonance (26.614 eV, the first row of
@@ -30212,13 +30212,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   cross-section is curated. No table E for argon in part 1: no measured beta.
 - **Status:** decided (2026-12-20), OEP 12 phase 3; part 2 waits for the library.
 
-## TC-1237 Neon: the 2p partial cross-section, a comparison only (2026-12-20)
+## TC-1173 Neon: the 2p partial cross-section, a comparison only (2026-12-20)
 
 - **Where:** `src/optmat/data/sources/bizau_1995.toml` (`ne_2p`);
   `src/optmat/gas/photorecombination.py` (the refusal of neon).
-- **Claim:** neon's 2p partial cross-section is curated (TC-1233); neon has no
+- **Claim:** neon's 2p partial cross-section is curated (TC-1169); neon has no
   recommended table: Tong and Lin's potential, its only one, fails the gate for both
-  waves (TC-1194), and no measured beta of its 2p shell is curated.
+  waves (TC-1126), and no measured beta of its 2p shell is curated.
 - **Checked:** `amplitudes("Ne")` still refuses with the gate's verdicts and the
   comparison call (`tests/test_photorecombination.py`,
   `tests/test_photorecombination_refusals.py`).

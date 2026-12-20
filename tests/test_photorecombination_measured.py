@@ -97,7 +97,7 @@ def test_v7_the_published_phase_passes_the_gate(helium):
     energies, delta = _published()
     measured = _calculated_helium().gate[0]
     defect = measured.defect
-    # The measured side is phase 2's (TC-1194): pi times the 1snp 1P defect.
+    # The measured side is phase 2's (TC-1126): pi times the 1snp 1P defect.
     assert measured.measured_phase == pytest.approx(
         (math.pi * defect) % math.pi, rel=ROUNDING, abs=ROUNDING
     )
@@ -127,7 +127,7 @@ def test_v7_the_published_phase_passes_the_gate(helium):
 
 def test_v7_the_gate_tells_the_sign_convention_apart():
     # Read with the opposite sign, the published phase misses pi mu by about 0.08 rad:
-    # the gate fails it, so the comparison at threshold fixes the sign (TC-1231).
+    # the gate fails it, so the comparison at threshold fixes the sign (TC-1167).
     energies, delta = _published()
     measured = _calculated_helium().gate[0]
     flipped = pr._published_gate(energies, -delta, measured, 0.05)
@@ -244,7 +244,7 @@ def test_v9_the_phase_is_the_published_one(helium, ev):
 
 
 def test_the_sign_of_the_radial_dipole_is_the_calculations(helium):
-    # A regression check of the pairing (TC-1232): R_1 of tong_2005's table is positive
+    # A regression check of the pairing (TC-1168): R_1 of tong_2005's table is positive
     # on the range, and the published shift is on the same branch as that table's
     # (they differ by 0.14 to 0.16 rad, far from pi), so arg R_1 = 0 with
     # McGreevy and Stewart's delta. It does not check the sign of a two-electron
@@ -312,8 +312,8 @@ def test_the_calculation_is_the_published_dataset(helium):
 def test_v10_bizau_agrees_with_samson_within_their_combined_uncertainty():
     # Fixed before the comparison: |sigma_B - sigma_S| <= 2 u_c, with u_c the two
     # relative standard uncertainties combined in quadrature (coverage factor 2).
-    # Bizau's 26 eV row is excluded in its record (TC-1233). The two are not
-    # independent: Bizau's recommended total rests partly on samson_1994 (TC-1235).
+    # Bizau's 26 eV row is excluded in its record (TC-1169). The two are not
+    # independent: Bizau's recommended total rests partly on samson_1994 (TC-1171).
     bizau = dataset("bizau_1995/he_n1")
     ev = bizau.abscissa_values()
     keep = ev <= 58.0  # below the first resonance, as helium's measured modulus
@@ -324,7 +324,7 @@ def test_v10_bizau_agrees_with_samson_within_their_combined_uncertainty():
     deviation = np.abs(sigma - samson) / samson
     assert len(ev) == 17
     assert np.all(deviation <= 2 * combined)
-    # Reported (TC-1235): every point is within one combined standard uncertainty.
+    # Reported (TC-1171): every point is within one combined standard uncertainty.
     assert np.all(deviation <= combined)
 
 

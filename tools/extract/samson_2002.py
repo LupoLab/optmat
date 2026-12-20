@@ -9,7 +9,7 @@ Table 3 (group library ``tbl_3``): argon from the 2P1/2 threshold (15.937 eV) to
 set in two halves side by side (15.937-66 eV, then 67-125 eV). The library holds this
 table only as its HTML reading of the page, with no cells and no cell-level marks, so
 it is read with :func:`_library.archive_html_table`: every energy and cross section
-extracted here was compared with the table's image (TC-1234). Each data row of the
+extracted here was compared with the table's image (TC-1170). Each data row of the
 markup has eight cells, the two halves; the right half alone runs on below the left.
 The halves are read left then right, which is the order of energy.
 """

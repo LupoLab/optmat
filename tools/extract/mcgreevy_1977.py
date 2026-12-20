@@ -12,7 +12,7 @@ and ``value`` columns; ``printed`` keeps the cells as the library reads them. A 
 (``—``) is no value: the other calculations stop at k = 1.4.
 
 The library marks no cell of Table 1 unresolved and agrees on its structure; the cells
-were compared with the table's image all the same (TC-1231). The script checks that
+were compared with the table's image all the same (TC-1167). The script checks that
 each printed row is consistent with itself: delta = eta_0 + arctan(tan eta), and
 tan eta = tan^2 eta_2 / (tan eta_2 - tan eta_4) (Eq. (6)), each to the rounding of the
 printed digits.

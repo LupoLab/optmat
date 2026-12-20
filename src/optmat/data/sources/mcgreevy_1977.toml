@@ -24,7 +24,7 @@ gives a positive shift; Psi_1 makes the functional of Eq. (4) stationary, so tha
 matrix element is negative, and Table 1 prints tan eta_2 positive in every row; and \
 the resonance term of Eq. (8) rises through the resonance, the standard sign. The \
 comparison at threshold with the 1snp 1P quantum defect, which is negative as the \
-tabulated shifts are, confirms it (TC-1231).
+tabulated shifts are, confirms it (TC-1167).
 
 Columns 7-9 are other calculations as the paper reproduces them: 1s2s2p \
 close-coupling of Norcross (1971) and of Jacobs (1971), 'obtained by interpolation from \
@@ -40,7 +40,7 @@ The last row, k = 1.6 (0.0162), lies on the wing of the 2s2p 1P resonance: Eq. (
 fits tan eta near it as 0.0455 + 0.00275 / [2(2.6142 - k^2)], with eta_0 = -0.0530 \
 there (p. L528). The columns eta_0, tan eta_2, tan eta_4 and tan eta are not extracted; \
 the script checks that delta = eta_0 + arctan(tan eta) and tan eta = tan^2 eta_2 / \
-(tan eta_2 - tan eta_4) reproduce every printed row to its rounding (TC-1231). Table 2 \
+(tan eta_2 - tan eta_4) reproduce every printed row to its rounding (TC-1167). Table 2 \
 (the resonance's position and width, four of whose row labels the library marks \
 unresolved) is not extracted."""
 
@@ -54,7 +54,7 @@ unit = "rad"
 abscissa = "electron_wavenumber"
 abscissa_unit = "bohr-1"
 use = "primary"
-notes = "Table 1, column delta = eta_0 + eta, k = 0.2 to 1.6 (8 rows): this work's phase shift of the 1skp 1P channel. The input of helium's recommended photorecombination table (OEP 12, table E; TC-1232). No uncertainty is stated; the spread of the other calculations of columns 7-9 is the table's sensitivity."
+notes = "Table 1, column delta = eta_0 + eta, k = 0.2 to 1.6 (8 rows): this work's phase shift of the 1skp 1P channel. The input of helium's recommended photorecombination table (OEP 12, table E; TC-1168). No uncertainty is stated; the spread of the other calculations of columns 7-9 is the table's sensitivity."
 [datasets.parameters]
 partial_wave = 1
 residual_charge = 1
@@ -72,7 +72,7 @@ abscissa = "electron_wavenumber"
 abscissa_unit = "bohr-1"
 use = "reproduced"
 reproduced_from = ["D. W. Norcross, J. Phys. B: Atom. Molec. Phys. 4, 652 (1971)"]
-notes = "Table 1, column delta^a, k = 0.2 to 1.4 (7 rows; '—' at 1.6): 1s2s2p close coupling, interpolated by McGreevy and Stewart from the published tables. A comparison value of the phase's sensitivity (TC-1232)."
+notes = "Table 1, column delta^a, k = 0.2 to 1.4 (7 rows; '—' at 1.6): 1s2s2p close coupling, interpolated by McGreevy and Stewart from the published tables. A comparison value of the phase's sensitivity (TC-1168)."
 [datasets.parameters]
 partial_wave = 1
 residual_charge = 1
@@ -90,7 +90,7 @@ abscissa = "electron_wavenumber"
 abscissa_unit = "bohr-1"
 use = "reproduced"
 reproduced_from = ["V. Jacobs, Phys. Rev. A 3, 289 (1971)"]
-notes = "Table 1, column delta^b, k = 0.2 to 1.4 (7 rows): 1s2s2p close coupling, interpolated by McGreevy and Stewart from the published tables. A comparison value (TC-1232)."
+notes = "Table 1, column delta^b, k = 0.2 to 1.4 (7 rows): 1s2s2p close coupling, interpolated by McGreevy and Stewart from the published tables. A comparison value (TC-1168)."
 [datasets.parameters]
 partial_wave = 1
 residual_charge = 1
@@ -108,7 +108,7 @@ abscissa = "electron_wavenumber"
 abscissa_unit = "bohr-1"
 use = "reproduced"
 reproduced_from = ["M. Oppenheimer, H. Doyle and A. Dalgarno, Chem. Phys. Lett. 32, 6 (1975)"]
-notes = "Table 1, column delta^c, k = 0.2 to 1.4 (7 rows): the bound-state method with 50 Hylleraas-type functions, read by McGreevy and Stewart from a smooth curve drawn through the published graph of points, to three decimals. A comparison value (TC-1232)."
+notes = "Table 1, column delta^c, k = 0.2 to 1.4 (7 rows): the bound-state method with 50 Hylleraas-type functions, read by McGreevy and Stewart from a smooth curve drawn through the published graph of points, to three decimals. A comparison value (TC-1168)."
 [datasets.parameters]
 partial_wave = 1
 residual_charge = 1

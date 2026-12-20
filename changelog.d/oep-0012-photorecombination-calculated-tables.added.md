@@ -1,5 +1,5 @@
-Calculated photorecombination tables of He, Ne and Ar (OEP 12, phase 2; TC-1190 to
-TC-1199): `optmat.gas.photorecombination.amplitudes(gas, source="calculated",
+Calculated photorecombination tables of He, Ne and Ar (OEP 12, phase 2; TC-1122 to
+TC-1131): `optmat.gas.photorecombination.amplitudes(gas, source="calculated",
 potential=...)` returns the one-electron table of helium, neon or argon in Tong and Lin's
 potential (`"tong_2005"`) or of argon in Muller's (`"muller_1999"`), status
 `comparison`, as a `CalculatedTable` that records the gate on each partial wave's

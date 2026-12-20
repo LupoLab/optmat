@@ -8,7 +8,7 @@
 # every partial wave, and writes data/gas/models/photorecombination/<gas>_<potential>.json;
 # optmat.gas.photorecombination reads those records. A test regenerates them
 # (tests/test_photorecombination_tables.py, the fits lane) and another checks that the
-# gate stored in each record follows from the curated levels (TC-1193, TC-1194).
+# gate stored in each record follows from the curated levels (TC-1125, TC-1126).
 #
 # [solver]: the radial grid (bohr), the matching radius of the continuum (bohr), the
 # grid of electron wavenumbers (atomic units: uniform in k from 0, OEP 12 phase 1's

@@ -22,7 +22,7 @@ actual photon energies of lines inside the 3s -> np window resonances: 12.9 Mb a
 Only argon's Table 3 is extracted. The library holds it as markup only, with no cells \
 and no cell-level marks (every table of the paper is marked unresolved, 118 cells in \
 all, or is markup only); each extracted energy and cross section was compared with the \
-table's image (TC-1234). Table 1 (helium) repeats samson_1994's Table 1 to 70 eV; Tables \
+table's image (TC-1170). Table 1 (helium) repeats samson_1994's Table 1 to 70 eV; Tables \
 2, 4 and 5 (neon, krypton, xenon) are not extracted."""
 
 [[datasets]]
@@ -35,7 +35,7 @@ unit = "Mb"
 abscissa_unit = "eV"
 wavelength_medium = "vacuum"
 use = "check"
-notes = "Table 3, argon from the 2P1/2 threshold, 15.937 eV, to 125 eV (116 rows), the smoothed total cross section; 26.65-29.45 eV are measured lines in the 3s -> np window resonances. Below the 3s threshold (29.24 eV) and outside the resonances it is the 3p partial cross section of both fine-structure levels together (OEP 12, section 5; TC-1236). Relative uncertainty 3 %, the upper end of the stated 'between +-1 and 3%' (p. 266), level not stated."
+notes = "Table 3, argon from the 2P1/2 threshold, 15.937 eV, to 125 eV (116 rows), the smoothed total cross section; 26.65-29.45 eV are measured lines in the 3s -> np window resonances. Below the 3s threshold (29.24 eV) and outside the resonances it is the 3p partial cross section of both fine-structure levels together (OEP 12, section 5; TC-1172). Relative uncertainty 3 %, the upper end of the stated 'between +-1 and 3%' (p. 266), level not stated."
 [datasets.uncertainty]
 relative = 0.03
 level = "not stated"

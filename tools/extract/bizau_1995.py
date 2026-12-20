@@ -13,7 +13,7 @@ r"""Extract Bizau and Wuilleumier (1995): partial photoionisation cross sections
 Each value is printed with its uncertainty in units of its last digit,
 ``7.42 (7)``: the ``sigma`` column is that uncertainty in Mb (``0.07``), and
 ``printed`` keeps the cell. The library marks no cell of these tables unresolved and
-agrees on their structure; the cells were compared with the tables' images (TC-1233).
+agrees on their structure; the cells were compared with the tables' images (TC-1169).
 """
 
 import re

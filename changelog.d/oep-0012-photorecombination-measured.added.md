@@ -1,4 +1,4 @@
-Helium's recommended photorecombination table (OEP 12, phase 3; TC-1230 to TC-1237):
+Helium's recommended photorecombination table (OEP 12, phase 3; TC-1166 to TC-1173):
 `optmat.gas.photorecombination.amplitudes("He")` now returns a `MeasuredTable`, status
 `provisional`, from 25.13 to 51.25 eV: the modulus on the axis from Samson et al.'s
 measured cross-section, the phase from McGreevy and Stewart's two-electron phase shift
