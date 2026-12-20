@@ -198,17 +198,25 @@ it is curated, with its register entry
     V9 (only argon's, `schultze_2011`, is curated; TC-1162). Augst et al.'s
     appearance intensities at 1053 nm (`augst_1989`, `augst_1991`) are printed only as
     figures; a tabulated form would add a second wavelength.
-- **Photorecombination amplitudes** (OEP 12, after its phase 2):
-  - helium's phase: Tong and Lin's one-electron potential misses the threshold phase
-    by 0.138 rad against the gate's 0.05 rad, so helium has no recommended table yet. A
-    tabulated two-electron phase of its $^1P$ continuum is identified
-    ([OEP 12](oeps/oep-0012-recombination-amplitudes.md), §5) and not yet curated;
+- **Photorecombination amplitudes** (OEP 12, after its phase 3):
+  - helium's two-electron $^1P$ phase from threshold to $k = 0.2$ and from $k = 1.4$ to
+    the $2s2p$ resonance, tabulated: McGreevy and Stewart's (1977), which gives helium
+    its recommended table, has rows at $k = 0.2$ to 1.6 only, the last on the
+    resonance's wing, so the table covers 25.13 to 51.25 eV;
   - a one-electron potential for neon whose $s$- and $d$-wave threshold phases pass the
     gate (Tong and Lin's fails both), and one for argon's $s$ wave other than Muller's;
-  - the measured partial cross-sections and asymmetry parameters of neon's $2p$ and
-    argon's $3p$ shells, which the recommended tables need: identified (the same
-    section) and not yet curated. A tabulated asymmetry parameter of either shell
-    through its minimum is still wanted; argon's exists as a figure.
+  - measured asymmetry parameters of neon's $2p$ and argon's $3p$ shells below their
+    $ns$ thresholds, which the recommended tables need. In the group's library but
+    not yet readable there: Dehmer et al., Phys. Rev. A 12, 1966 (1975) (argon's
+    $3p$ $\beta$ as a table) and Houlgate et al., J. Electron Spectrosc. Relat.
+    Phenom. 9, 205 (1976) (argon's $3p$ $\beta$ and its $3s$ partial cross-section, as
+    figures);
+  - argon's $3s$ partial cross-section above its threshold (29.24 eV), to subtract
+    from the total: Möbus et al., Phys. Rev. A 47, 3888 (1993), also in the library
+    and not yet readable;
+  - the intended value of Bizau and Wuilleumier's (1995) helium cross-section at 26 eV,
+    printed 7.80 Mb in their Tables 1 and 5 against 6.79 Mb in Samson et al.; their
+    Fig. 11 plots it near 6.8 Mb, but no table prints it (TC-1169).
 - **Raman:**
   - **for Q-branch line mixing:** relaxation-matrix (exponential-gap or
     energy-corrected sudden) parameters of N2, O2 and CO2 fitted to Q-branch spectra up
