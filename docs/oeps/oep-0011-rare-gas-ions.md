@@ -15,7 +15,7 @@
 | **Requires** | OEP 10: the complex index above the first resonance as a model of the gas registry, the form the ions' response in the harmonic band takes (phase 7 only) |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0011-stages`; phase 2 on `feature/oep-0011-he-plus` |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0011-stages`; phase 2 on `feature/oep-0011-he-plus`; phase 3 on `feature/oep-0011-ion-rates` |
 | **Manual pages** | {doc}`../ions`; {doc}`../ionisation` (*The ions' parameters*); {doc}`../propagation` |
 
 ## Part I — Proposal
@@ -2100,7 +2100,7 @@ that cite them and have no reference here, because none has been read.
   provisional. Q17: `history_limit` 0.1, `hole_motion` in optmat. Q5 for the rates of
   Ne⁺ and Ar⁺: 3 and 2.5. V6 passed for Zhang et al.'s factor (as the reproduction of a
   fit) and failed for Tong and Lin's, as section 4.3 expected.
-- **Register entries:** TC-1300 to TC-1302.
+- **Register entries:** TC-1140 to TC-1142.
 - **Verification:** V6 (Zhang et al.'s factor 1.39 at 0.58 $F_b$, where the factor is
   0.933 and the bare formula 1.49 times the table, and 0.82 to 0.95 to 3.07 $F_b$, inside
   1.5; the factor is held at one below 0.555 $F_b$, 0.0716 a.u., the lower root of its
@@ -2392,3 +2392,10 @@ that cite them and have no reference here, because none has been read.
   cubic response) implemented by Opus 5.5 (AI) on `feature/oep-0011-he-plus`, reviewed
   and integrated by Fable 5.2 (AI), which merged it with phase 1's module and manual
   page; its report is in Part II.
+- 2026-12-20: Phase 3 (the rates of Ne⁺ and Ar⁺: channels by the final term, the
+  dependence on the hole's alignment, the hole's motion between bursts, the structure
+  coefficients computed in the curated potentials, and the ladder of stages)
+  implemented by Opus 5.5 (AI) on `feature/oep-0011-ion-rates`, read by a
+  fresh-context reviewer that derived the term weights and the hole's motion
+  independently, and reviewed and integrated by Fable 5.2 (AI); its report is in
+  Part II. No neutral's rate moves.

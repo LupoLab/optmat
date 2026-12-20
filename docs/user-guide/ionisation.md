@@ -26,9 +26,12 @@ molecular-ionisation-validation
 ../two_photon
 two-photon-data
 two-photon-excitation
+../photorecombination
 ```
 
 See the {doc}`ionisation gallery </auto_gallery/ionisation/index>` for comparisons
 with calculations and measurements. Reference interfaces include
 {mod}`optmat.gas.ionisation_rates`, {mod}`optmat.gas.molecular_ionisation_rates`,
-{mod}`optmat.gas.two_photon`, and {mod}`optmat.gas.two_photon_bound`.
+{mod}`optmat.gas.two_photon`, {mod}`optmat.gas.two_photon_bound`, and
+{mod}`optmat.gas.photorecombination`, whose amplitudes and conventions close the
+chapter.

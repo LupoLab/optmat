@@ -41,6 +41,15 @@ A solid's datasets also state, in `parameters`, whenever the source does (TC-319
 `form`, `site` (`bulk` or `surface`), `index_medium` and an absorption coefficient's
 `base` (`"e"` or `"10"`) take only the values listed.
 
+A `reflectance` or a `transmittance` (OEP 10; TC-1116, deciding TC-385) is a fraction of
+the incident power, for a stated polarization (`s`, `p` or `unpolarized`). Each row's
+angle is in the extra column `angle`, whose unit is `rad`, `mrad` or `deg`, and
+`parameters.angle_from` says which angle it is: `grazing`, from the surface, as x-ray
+mirror tables print it, or `normal`, the angle of incidence. A transmittance also states
+the film's `thickness_nm` and its `mounting` (`free-standing`, or what it is mounted
+on). The layers, the substrate and any density the source assumed go in `notes` or in
+further parameters. These are the quantities a stack of films computes ({doc}`/films`).
+
 A gas's datasets may also state, in free form:
 
 - `initial_state`: the level a transition leaves, as the source labels it (for
@@ -91,6 +100,7 @@ A gas's datasets may also state, in free form:
 | `two_photon_excitation_cross_section` | absorption | frequency-integrated generalised cross section sigma_0^(2) of the two-photon excitation of a bound level from the ground state, W = sigma_0^(2) g Phi^2 with Phi the photon flux and g the line profile normalised to one (parameters.frequency_variable: angular or ordinary, the variable g is normalised in; .polarization; .photon_statistics: corrected, or the G2(0) of the measurement); a label names the final level, a wavelength is the exciting photon's | `cm4`, `m4` | `label`, `wavelength` | no | `frequency_variable`, `photon_statistics`, `polarization` |  |
 | `integrated_cross_section` | absorption | absorption cross section integrated from the abscissa to the x_upper column (unit as printed: cm2 nm, cm2 cm-1) | as printed | `wavelength` | no |  | `x_upper` |
 | `polarizability_imaginary` | absorption | imaginary part of the polarizability above threshold | `SI`, `angstrom3`, `au`, `cm3` | `wavelength` | no |  |  |
+| `polarizability_real` | absorption | real part of the complex polarizability above threshold, beside polarizability_imaginary; it may be negative, unlike polarizability | `SI`, `angstrom3`, `au`, `cm3` | `wavelength` | no |  |  |
 | `oscillator_strength` | absorption | absorption oscillator strength of the transition at the abscissa, or of the labelled transition | `1` | `label`, `wavelength` | no |  |  |
 | `transition_probability` | absorption | Einstein coefficient A_ki of spontaneous emission from the upper level k to the lower level i of the transition at the abscissa, or of the labelled transition (parameters.notation: the level notation of the labels, e.g. paschen or racah) | `1/s` | `label`, `wavelength` | no | `notation` |  |
 | `radiative_lifetime` | absorption | radiative lifetime of the labelled level of the atom or molecule, the inverse of its total rate of spontaneous decay in the absence of collisions (parameters.method: how it was obtained, e.g. measured and extrapolated to zero pressure, semiempirical or calculated) | `fs`, `ns`, `ps`, `s` | `label` | no | `method` |  |
@@ -104,6 +114,8 @@ A gas's datasets may also state, in free form:
 | `extinction_coefficient` | absorption | k, the imaginary part of a solid's complex index n + ik (k > 0 absorbs; parameters as for refractive_index) | `1` | `wavelength` | no |  |  |
 | `permittivity_imaginary` | absorption | epsilon_2, the imaginary part of a solid's relative permittivity (epsilon_2 > 0 absorbs; parameters as for refractive_index) | `1` | `wavelength` | no |  |  |
 | `internal_transmittance` | absorption | the fraction of the light entering a sample that reaches its far surface, reflection losses excluded, as a glass catalogue prints it (parameters.thickness_mm: the path length) | `1` | `wavelength` | no | `thickness_mm` |  |
+| `reflectance` | absorption | the specular power reflectance R of a surface or a stack of films, a fraction (parameters.polarization: s, p or unpolarized; .angle_from: grazing, the angle from the surface, or normal, the angle of incidence, the angle of each row in the column angle; .roughness_nm where the source states one; the substrate, the layers and the density in notes) | `1` | `wavelength` | no | `angle_from`, `polarization` | `angle` |
+| `transmittance` | absorption | the power transmittance T of a film or a stack of films, the transmitted over the incident power with the reflections at its faces included (parameters.thickness_nm: the film's thickness, its layers in notes; .mounting: free-standing or what the film is mounted on; .polarization, .angle_from and the column angle as for reflectance) | `1` | `wavelength` | no | `angle_from`, `mounting`, `polarization`, `thickness_nm` | `angle` |
 | `absorption_coefficient` | absorption | attenuation coefficient of the intensity per length in a solid (parameters.base: e for I = I0 exp(-a z), 10 for I = I0 10^(-a z)) | `cm-1`, `m-1` | `wavelength` | no | `base` |  |
 | `band_gap` | absorption | band-gap energy of a solid (parameters.kind: optical, tauc, urbach, photoconductivity, exciton, mobility, effective (fitted to a model), assumed for a value a model takes as input, or not stated) | `eV` | `label`, `none` | no | `kind` |  |
 | `hyperpolarizability` | third_order | second hyperpolarizability gamma per molecule (parameters.process, .convention, .part) | `SI`, `au`, `esu` | `wavelength` | no | `convention`, `part`, `process` |  |

@@ -14,6 +14,7 @@ signatures (`tests/data/public_api.json`). What a propagation code needs:
 | Need | Call |
 |---|---|
 | A gas's linear response | `optmat.gas.models.registry.default_model(gas)`: `polarizability`, `complex_polarizability`, `dpolarizability_domega`, `refractivity(wavelength, state)`, `refractive_index(wavelength, state)` |
+| A noble gas above its first resonance | `optmat.gas.models.registry.model("euv/<gas>")`: `complex_polarizability`, `absorption_cross_section`, `dpolarizability_domega`, `support(wavelength)`, `gaps`; its structure without evaluating anything: `spectral_structure(gas)` ({doc}`euv`) |
 | Air | `optmat.gas.air.air_model()` |
 | A gas's density | `optmat.gas.eos.equation_of_state(gas)`: `number_density(state)`, `pressure(N, T)`, `phase_domain(T)`, `speed_of_sound(state)`, `molar_mass`; air's: `optmat.gas.eos.air_equation_of_state()` |
 | A mixture | `optmat.gas.mixture.mixture_optics(species)` and `optmat.gas.mixture_eos.mixture_equation_of_state(composition)` ({doc}`mixtures`) |
@@ -22,8 +23,10 @@ signatures (`tests/data/public_api.json`). What a propagation code needs:
 | Ionisation | `optmat.gas.ionisation_rates.ionisation_rate_model(gas, wavelength)`, and the molecules' `molecular_rate_model`; for He, Ne and Ar the first two stages, `ionisation_ladder(gas, wavelength, alignment=...)`, with each orientation of the hole of Ne+ and Ar+ in `alignment_components` and the hole's motion in `optmat.gas.ions.hole_motion` ({doc}`ions`) |
 | The ionisation stages of He, Ne and Ar | `optmat.gas.ions.charge_states(gas)`, `optmat.gas.ions.ionisation_stage(gas, stage)`: `ionization_energy`, `terms`, `orbital`, `structure_coefficient`, `status` ({doc}`ions`) |
 | Two-photon ionisation of a noble gas | `optmat.gas.two_photon.two_photon_ionisation_model(gas, polarization)`: `cross_section`, `available`, `region`, `rate`, `loss_coefficient`, `pair_cross_section`; NaN where unavailable, never an error on a grid ({doc}`two_photon`) |
+| Photorecombination amplitudes | `optmat.gas.photorecombination`: `hydrogenic(charge)` (H, He⁺), `plane_wave`, and `amplitudes(gas)`, which refuses every gas: none has a recommended table yet. The one-electron tables of He, Ne and Ar, for comparison only: `amplitudes(gas, source="calculated", potential=...)`. A table's `amplitude(omega, direction)`, `phase`, `cross_section`, `asymmetry_parameter`, `electrons`, `threshold`, `partial_waves`, `intervals`, `gaps` ({doc}`photorecombination`) |
 | Transport | `optmat.gas.transport.transport_model(gas)`: `viscosity`, `heat_capacity`, `molar_mass` |
 | Fused silica | `optmat.solid.bundle.silica_bundle()`, and the solids' `optmat.solid.models.registry` |
+| A filter, window or mirror | `optmat.solid.films.Stack(layers, substrate)`: `amplitudes(wavelength, angle)` gives `relative_transmission` (multiplies a spectral amplitude), `transmittance`, `reflectance`, `sensitivities` and `uncertainty`; `unpolarized` ({doc}`films`) |
 
 ## Units
 
@@ -92,6 +95,10 @@ record = {
 assert identity.kind == "gas_refractive" and len(record["digest"]) == 64
 ```
 
+A stack of films ({doc}`films`) has an identity of its own (kind `film_stack`): its
+digest covers every layer's model, thickness and thickness uncertainty, and the
+substrate. Store it with any spectrum a filter or a mirror shaped.
+
 **The status.** `validated` is a default with a stated uncertainty. `provisional` and
 `untested` say why in `status_reason`. `comparison` is a curated alternative. A code
 should report the status of every model it used, and treat `provisional` and `untested`
@@ -118,6 +125,20 @@ results as such.
   beyond the data is the code's own decision; store the record's digest beside the
   model's ({doc}`user-guide/nonlinear-support`;
   {doc}`OEP 5 <oeps/archive/oep-0005-hyperpolarizability-support>`).
+- **Above the first resonance.** An `euv/<gas>` entry says where it is a model of the
+  atom without evaluating anything: `support(wavelength)` gives, per frequency,
+  whether it is strictly inside a qualified interval, its class (`qualified`,
+  `averaged`, `series`, `lines`, `outside`), what the absorption is, and whether it is
+  exactly on a pole or step, where the values are NaN. In a `lines` or `series` gap the
+  complex value is NaN in both parts. A grid point on a threshold, a gap's edge or
+  within the guard above a step is never `qualified`; a point on a knot is, with a
+  finite value. Store `spectral_structure(gas).digest` beside the model's digest; the
+  record lists every line, threshold, singular point and gap as vacuum wavelengths
+  ({doc}`euv`; {doc}`OEP 10 <oeps/oep-0010-harmonic-band-index-and-thin-films>`).
+  `polarizability_uncertainty(wavelength)` gives the standard uncertainty of each part
+  with one signed component per ingredient, so that a code can carry the covariance
+  between its grid points; it is NaN where a part is not given and infinite at a pole
+  or step.
 - **Warnings are part of the answer.** A propagation code should surface them, not
   silence them.
 
@@ -241,6 +262,31 @@ parts = argon_ion.alignment_components(1e11, cycle_averaged=True)
 p0 = hole_alignment("Ar+", 5e-15)  # ions made 5 fs ago, as made at a = 0.95
 w, drain = parts.mix(p0)  # 1/s and W per ion
 assert parts.rate[0] < w < parts.rate[1]
+```
+
+## Photorecombination amplitudes
+
+A harmonic-generation model that takes the atom's continuum into account multiplies its
+dipole by the photorecombination amplitude $D_\mathrm{rec}(\omega)$
+({doc}`photorecombination`). `amplitude(omega)` is complex, in m$^{5/2}$, that of one
+electron returning along the polarisation axis; it multiplies the component
+$e^{-i\omega t}$ of the dipole, so the delay the atom adds is $+d\arg D/d\omega$, and a
+code whose spectrum uses $e^{-i\omega t}$ in its forward transform takes its complex
+conjugate. No gas has a recommended table yet: `amplitudes(gas)` refuses each with
+the reason. The one-electron tables of He, Ne and Ar in curated potentials are kept for
+comparison and are returned only when asked for by potential. The hydrogen-like table
+is exact and is the reference for a code's own conventions.
+
+```python
+from optmat.constants import HBAR
+from optmat.gas.photorecombination import hydrogenic, plane_wave
+
+hydrogen = hydrogenic()
+omega = 3 * hydrogen.threshold / HBAR  # rad/s
+ratio = hydrogen.amplitude(omega) / plane_wave(omega, hydrogen.threshold)
+assert np.isclose(
+    np.angle(ratio), hydrogen.phase(omega) - np.pi / 2, rtol=0, atol=1e-12
+)
 ```
 
 ## Fused silica

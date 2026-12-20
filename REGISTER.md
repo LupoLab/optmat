@@ -115,6 +115,8 @@ Status: `open`, `verified (date)`, `corrected (date)`, `decided (date)`.
   B+ <= 7 %, B <= 10 %, C+ <= 18 %, C <= 25 %, D+ <= 40 %, D <= 50 %, E > 50 %) are
   written from memory of the ASD documentation; they will set the priors of the
   resonance oscillator strengths.
+- **Note (2026-12-19):** confirmed for AAA, AA, A, B, C, D and E from Wiese & Fuhr
+  (2009); C+ and D+ only from a secondary source; A+ and B+ not confirmed (TC-1132).
 - **Status:** open.
 
 ## TC-8 mansfield_peck_1969 (identity unverified)
@@ -265,6 +267,8 @@ Status: `open`, `verified (date)`, `corrected (date)`, `decided (date)`.
   quantity (polarizability must be > 0.5 a.u. in the tests); not extracted.
 - To confirm: infinite-mass frequency axis (reduced-mass scaling ~1.4e-4 matters near
   0.75 a.u.); use = primary for an ab initio theory.
+- **Note (2026-12-19):** the real parts of Table II are now extracted, as
+  `polarizability_real` (TC-1137); the frequency axis is still to confirm.
 - **Status:** open.
 
 ## TC-17 migneron_1965
@@ -1701,6 +1705,9 @@ Status: `open`, `verified (date)`, `corrected (date)`, `decided (date)`.
   - No line widths: between the first line and the threshold the index is given between
     the lines only.
   - Neon: built from `chan_1992_neon` and NIST's lines (TC-126).
+- **Note (2026-12-19):** the fill of the autoionising region now carries an
+  uncertainty, uniform from nothing to twice the present fill, and the pseudo-line's
+  position is integrated over (TC-1134, TC-1136).
 - **Status:** open.
 
 ## TC-100: parity with solprop's gas formulas
@@ -2239,6 +2246,9 @@ Status: `open`, `verified (date)`, `corrected (date)`, `decided (date)`.
 - **Also (TC-125):** `lesiuk_2020/chan_1992_Ne` attributes S(-4) and S(-6) to
   Chan et al. 1992, but that paper prints no S(k); the values are presumably Lesiuk's
   own integration of Chan's data. The record is left as reproduced; to review.
+- **Note (2026-12-19):** with the model's own uncertainty (TC-1135, TC-1138), S(-4)
+  and S(-6) are -0.58 and -1.83 combined standard uncertainties from Lesiuk's values,
+  the pseudo-line's position, the scale and the grades included.
 - **Status:** open.
 
 ## TC-127: Kumar & Thakkar's 2010 pseudospectra against the fits
@@ -7842,7 +7852,8 @@ TC-276 to TC-293 (293.15 K assumed for "1 atm"; Maryland n2 are self coefficient
 - **Decision for review:** add a `reflectance` quantity (grazing angle and polarization
   as parameters, unit percent) if these 700 values are wanted; the extraction is then a
   short script over the two JSON tables.
-- **Status:** open (vocabulary).
+- **Status:** decided (2026-12-19): the quantity is added (TC-1116); the two tables are
+  not yet extracted.
 
 ## TC-386 dubietis_2019 (2026-09-26)
 
@@ -29981,7 +29992,939 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   agree with the image.
 - **Status:** decided (2026-12-19).
 
-## TC-1300 The structure coefficients of Ne+ and Ar+ computed in their curated potentials (2026-12-19)
+## TC-1106 The registry entries euv/He, euv/Ne, euv/Ar, euv/Kr and euv/Xe (2026-12-19)
+
+- **Where:** `optmat.gas.models.euv` (`EUVModel`, `euv_entry`, `euv_entries`, `Gap`,
+  `Support`, `SpectralStructure`), `optmat.gas.models.registry` (`spectral_structure`,
+  the `euv` prefix), `data/gas/euv/<gas>.toml` (`status`, `[structure]`, `[[gaps]]`),
+  `tests/test_euv_entries.py`.
+- **Transcribed:** nothing new: each entry wraps the constrained distribution that
+  `optmat.gas.euv.euv_model` builds from the curated datasets of its configuration
+  (OEP 10, strategy A of section 7).
+- **Checked:** the entry against `euv_model` on a grid across the qualified and
+  `averaged` intervals (rounding, 1e-12); the index at 1 atm, 10 and 50 bar against
+  Lorentz-Lorenz with the refractivity virial ratio zero (rounding); the static limit
+  against each constraint's target (1e-12); the first threshold and the first energy
+  of each continuum against the curated ionisation energy (exact); every frequency
+  from the lowest listed line to the last measured energy, on a 1 meV grid, in
+  exactly one class; every stored pole, step and knot and the numbers next to it.
+- **Doubt:** the entries state no uncertainty yet (OEP 10, section 4.3, phase 2); a
+  line position's uncertainty is not carried in the record (NaN) until then.
+- **Decision:** status `provisional`, reason "its uncertainty is not yet stated"; kind
+  `distribution` (a model constructed from a measured distribution); no second default
+  (`default_model` still returns `fit/<gas>`); the refractivity virial ratio is zero
+  and recorded in the identity, as it is curated at optical wavelengths (OEP 10, Q1).
+  The magnetic term is added where the configuration gives one (He, Ne, Ar).
+- **Status:** provisional (2026-12-19).
+
+## TC-1107 Helium's doubly excited resonances below 66 eV: six points out, resonance terms in (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`exclude_rows`, `[[resonances]]`),
+  `optmat.gas.euv` (`_continuum_part`, `_resonances`).
+- **Transcribed:** nothing new. The twelve rows II-1 to II-12 of
+  `sakamoto_2010/excess_He` (60.151 to 65.263 eV, 6.355e-3 in all) are added as poles
+  with no width; the six measured points of `samson_1994/measured` at 60.19, 62.87,
+  64.31, 64.74, 65.20 and 65.40 eV are left out of the continuum.
+- **Checked:** the scale of the measured continuum moves from 1.0117 (the released
+  model with the new quadrature) to 1.0059 with the points left out and 1.0041 with
+  the terms added (OEP 10, section 4.4: 1.0058 and 1.0041). The measured continuum
+  before the constraint, from the threshold to 120 eV, with the points out and the
+  terms in, integrates to 1.419 against Samson et al.'s printed 1.4194 +- 0.021
+  (1.392 as released, 1.413 with the points out only). The terms change the real part
+  by +0.016 a.u. at 58 eV and -0.009 a.u. at 66 eV; the absorption across 59-66 eV now
+  decreases monotonically. The excess strength is 7.4 % of the interpolant's integral
+  over 59-66 eV (0.0855 before the constraint).
+- **Doubt:** the compilation reproduces the rows from works that are not in the
+  library; the primary measurements (the excess strengths and widths of the series)
+  were not read (OEP 10, Q17). The rows II-13 to II-18 (71.2-72.5 eV, 2.43e-4) are not
+  added: the measured points at 71, 72 and 73 eV are kept and may already contain them.
+- **Decision:** added from the curated compilation as the maintainer decided (Q17);
+  the uncertainty this carries (OEP 10's 10 %) belongs to phase 2.
+- **Status:** provisional (2026-12-19).
+
+## TC-1108 Helium's series continued to n = 3000 (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`[lines] rydberg_to_n`), `optmat.gas.euv`
+  (`_rydberg_continuation`, `_lines`).
+- **Transcribed:** nothing: the members above the NIST file's n = 10 follow the
+  constant-quantum-defect, n*^-3 law from the 1s10p line to the curated threshold.
+- **Checked:** the released series stopped at n = 60, 3.78 meV below the threshold;
+  the strength above it is 2.53e-4 and its S(-2) 3.09e-4 (OEP 10, section 4.4). With
+  the series to n = 3000 (1.5 ueV below the threshold) the real part at 10 meV above
+  the threshold falls by 0.14 a.u. from the released +0.17 a.u. (OEP 10: 0.15), with
+  the constraint by 0.33, 0.039, 0.0062 and 0.0006 a.u. at 10 meV, 0.1 eV, 0.72 eV
+  (25.3 eV) and 30 eV (OEP 10: 0.32, 0.037, 0.005, 0.0006). A series continued ten
+  times further (n = 30000) changes the real part by 1.5e-4 a.u. at the lower edge of
+  the first qualified interval and 1.6e-5 a.u. at 0.1 eV, below 1 % of the
+  illustrative uncertainty there.
+- **Doubt:** the continued series' density at the threshold (f n*^3 per hartree, 1.849)
+  is 0.8 % above the measured continuum's first value before the constraint (1.835);
+  OEP 10 prints 0.04 %. Not reproduced: TC-1114.
+- **Decision:** n = 3000; the change closes issue #62 (the real part's artificial
+  rise at the threshold).
+- **Status:** provisional (2026-12-19).
+
+## TC-1109 The guard above a step and the distance eta at a knot (2026-12-19)
+
+- **Where:** `data/gas/euv/<gas>.toml` (`[structure] guard_ev`, `knot_eta`),
+  `optmat.gas.models.euv`, `optmat.gas.euv`
+  (`OscillatorDistribution.dcomplex_polarizability_domega_au`).
+- **Transcribed:** helium's guard of 10 meV, OEP 10's illustrative figure (section 4.4,
+  Q18): the distance above the onset step at which the remaining artefact of the step
+  is below 1 % of the stated uncertainty of the real part.
+- **Checked:** with the series to n = 3000, the real part 10 meV above the threshold
+  differs from the series continued ten times further by 1.5e-4 a.u. No other gas
+  has a qualified interval that starts at its step: the step of each heavier gas is
+  inside its `averaged` gap between the two limits of the ion, so its guard is zero.
+  Within eta = 1e-6 of a knot the derivative is the mean of the two sides at that
+  distance: checked against closed forms on a ramp and at every knot of every gas.
+- **Doubt:** the guard rests on an uncertainty that phase 2 states; when it does, the
+  guard is recomputed from it.
+- **Decision:** both are data of the configuration, not constants of the code (Q18);
+  the guard belongs to the `series` gap, so `qualified` is false throughout it.
+- **Note (2026-12-19):** recomputed from the stated uncertainty in phase 2 and kept at
+  10 meV: the recomputation rests on an artefact of the error model (TC-1139).
+- **Status:** provisional (2026-12-19).
+
+## TC-1110 Every continuum starts at its gas's curated first threshold; neon's absorption from 21.5645 eV (2026-12-19)
+
+- **Where:** `data/gas/euv/<gas>.toml` (`[[thresholds]]`), `optmat.gas.euv`
+  (`construction`, `_threshold`).
+- **Transcribed:** the thresholds from `nist_asd_2026/ie_<gas>_I` and, for the upper
+  limit of each heavier gas, `nist_asd_2026/level_<gas>+_2P12`; helium's limits of He+
+  from `ie_He_I` and `ie_He_II` with the ion's hydrogenic levels (its fine structure
+  left out).
+- **Checked:** neon's continuum started at Chan et al.'s first tabulated energy, 21.6
+  eV, so the released model absorbed nothing from the ionisation energy (21.5645 eV)
+  to 21.6 eV; carrying the first density down to the threshold changes the scale
+  from 1.0543 to 1.0525 (OEP 10: 1.0543 to 1.0525), S(0) from 9.719 to 9.709, the
+  absorption above 21.6 eV by -0.15 to -0.25 % (OEP 10: -0.17 %) and the real part at
+  30 eV by -0.006 a.u. Argon's, krypton's and xenon's continua started at a typed
+  limit (15.760, 14.000, 12.130 eV); they now start at the curated ones (15.7596,
+  13.9996, 12.1298 eV), 0.2-0.4 meV lower.
+- **Doubt:** none beyond the curated energies' own.
+- **Decision:** the onset of the density is the first `[[thresholds]]` entry; a
+  continuum that starts more than 2 eV above it is refused (`DataError`).
+- **Status:** provisional (2026-12-19).
+
+## TC-1111 The EUV quadrature, segment by segment with the pole term in closed form (2026-12-19)
+
+- **Where:** `optmat.gas.euv` (`OscillatorDistribution`: `_segments`,
+  `_continuum_real`, `_near_terms`, `_far_tail`, `sum_rule`, `density`,
+  `dcomplex_polarizability_domega_au`; `EVALUATION_VERSION` 1).
+- **Transcribed:** nothing.
+- **Checked:** against QUADPACK segment by segment for helium at 24.65, 33.3 and 77.7
+  eV (1e-10) and, during the work, for argon at 15.81, 17.76 and 25.3 eV (1e-13);
+  the static limit against S(-2) to 1e-14; the analytic derivative against a central
+  difference from 5 eV to 10 keV (1e-10). 10^4 frequencies take 0.07 s for the value
+  and 0.16 s for the derivative. Against the released model, which integrated on a
+  fixed grid, the change of the quadrature alone moves the scales by at most 7e-5
+  (helium; argon 0.98135 to 0.98131, krypton 0.99420 to 0.99415, xenon 1.00047 to
+  1.00044) and the absorption by up to 0.06 % next to the tabulated energies, which
+  the released grid smoothed over about 1e-3 of the energy. Two printed digits of the
+  manual move: argon's S(0) from 18.51 to 18.50 (18.5059 to 18.5049) and its S(-4)
+  from 27.933 to 27.934, and xenon's scale from 1.0005 to 1.0004 (both at a rounding
+  boundary).
+- **Doubt:** none for the tabulated distributions, whose segments are all narrower
+  than the tail's ratio 1.25; a wider segment is split, its power law kept.
+- **Decision:** the new quadrature replaces the released one for `euv_model` and the
+  registry entries.
+- **Status:** provisional (2026-12-19).
+
+## TC-1112 Helium's averaged gaps: 59-66 eV and 71 eV to double ionisation (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`[[gaps]]`), `optmat.gas.models.euv`.
+- **Transcribed:** the bounds are measured energies of `samson_1994/measured` and a
+  threshold computed from the curated ionisation energies.
+- **Checked:** 59 and 66 eV are the measured points kept on either side of the six
+  left out (TC-1107), around the first listed resonance (60.151 eV) and the N = 2
+  threshold (65.40 eV). 71 eV is the measured point below the first listed member of
+  the series below N = 3 (71.225 eV). Samson et al. state no resolution, so no margin
+  is added beyond the measured points.
+- **Doubt:** where the second gap ends. No curated record lists the series below
+  N = 4 or above; Chan et al. (1991) place the resonances "in the 59-72-eV energy
+  region", but the series converge on every N up to double ionisation.
+- **Decision:** both gaps `background` (the smooth continuum under unresolved
+  resonances), the first with its excess strength in the model (6.355e-3), the
+  second with it not (2.43e-4); the second ends at double ionisation (79.005 eV), the
+  conservative (wider) choice of OEP 10, Q5.
+- **Status:** provisional (2026-12-19).
+
+## TC-1113 The averaged gaps of neon, argon, krypton and xenon: sources and margins (2026-12-19)
+
+- **Where:** `data/gas/euv/{Ne,Ar,Kr,Xe}.toml` (`[[gaps]]`), `optmat.gas.models.euv`.
+- **Transcribed:** the bounds, each widened by the 1 eV resolution of Chan et al.'s
+  tables and, where it comes from a printed energy rather than a threshold, rounded
+  out to the next tabulated energy:
+  - every gas: from the 2P3/2 limit to 1 eV above the 2P1/2 limit (the autoionising
+    region carried at the first tabulated density);
+  - neon: 42.5-54.0 eV, from 1 eV below the lowest structure Chan et al. report
+    (43.735 eV) to 1 eV above the top of Schulz et al.'s range (53 eV), which holds
+    the 2s -> np series below the 2s2p6 threshold of Ne+ and the doubly excited
+    resonances (Phys. Rev. A 54, 3095, 1996);
+  - argon: 25.0-30.5 eV (the 3s window resonances, 26-29.2 eV in Chan et al.'s
+    figure), 243.0-254.0 eV (the 2p edge: the 2p -> 4s resonance at 244.4 eV in the gas
+    column of Haensel et al.'s Table III, Phys. Rev. B 7, 1577, 1973, to the table's
+    maximum at 253 eV) and 321.0-327.0 eV (the 2s edge, a step of the table from 322
+    to 326 eV);
+  - krypton: 23.5-28.5 eV (the 4s resonances, 24.5-27.5 eV in the figure), 90.0-96.0
+    eV (the 3d edge: Haensel et al.'s 3d -> 5p at 91.22 eV; Chan et al. place the 3d
+    thresholds at about 90 eV), 206.0-224.0 eV and 284.0-296.0 eV (the 3p and 3s
+    edges, which Chan et al. place at about 220 and 290 eV);
+  - xenon: 19.5-28.5 eV (the 5s resonances, 20.5-27.4 eV in the figure's caption)
+    and 64.0-72.0 eV (the 4d edge: Haensel et al.'s 4d -> 6p at 65.10 eV to 1 eV above
+    the 4d thresholds at 67.5 and 69.5 eV, Vinbladh et al., Atoms 10, 80, 2022).
+- **Checked:** each bound against the curated tables: every rise, step or peak of
+  Chan et al.'s continua inside a gap.
+- **Doubt:** argon's 2p and 2s, krypton's 3p and 3s thresholds have no source in
+  hand closer than "about"; the gaps around them are wide. Xenon's caption gives
+  20.5-27.4 eV, its text 20-24 eV for the same resonances: the wider range is kept.
+  Neon's 2s gap may extend to the Ne2+ threshold, which spectra above 53 eV would
+  settle (none in hand). Xenon's 4p and 4s edges show no step in the table and have no
+  source in hand: no gap is declared there.
+- **Decision:** the conservative (wider) option of OEP 10, Q5, where a source is
+  missing; every gap `averaged` with a `mean` absorption.
+- **Status:** provisional (2026-12-19).
+
+## TC-1114 Figures of OEP 10, part I, reproduced and not (2026-12-19)
+
+- **Where:** `tests/test_euv_entries.py`, the work behind TC-1107 to TC-1113.
+- **Transcribed:** nothing.
+- **Checked:** reproduced from the repository's data: the corrections' sizes, the
+  scales, S(0), the real-part changes of section 4.4 and section 10 (helium's at 24.60,
+  27-100 eV to their printed digits), the integrated strength against Samson et al.,
+  the excess strengths and their ratios, the released real part at 10, 1 and 0.1 meV
+  above the threshold (+0.17, +1.4, +3.6 a.u.), argon's real part at 18-30 eV, the
+  agreement of the absorption with Liu (1.3 %; 1.32 % at 45 eV), the agreement with
+  the fits below the first line (helium 0.04 % at 70 nm, neon 0.32 % at 120 nm, the
+  others unchanged).
+- **Doubt:** not reproduced beyond the last digit: helium's scale with all three
+  corrections, 1.0037 against the printed 1.0036 (the quadrature alone adds 7e-5);
+  helium's real-part change at 24.69 and 25.30 eV, -0.060 and -0.0154 a.u. against
+  -0.064 and -0.016; the continued series' density at the threshold, 0.8 % above the
+  measured continuum's first value against the printed 0.04 %. The comparisons with
+  Liu's real parts need them curated (TC-16): not reproduced.
+- **Decision:** no value tuned to match; reported in OEP 10's implementation record.
+- **Note (2026-12-19):** Liu's real parts are curated (TC-1137) and compared
+  (TC-1138).
+- **Status:** open (2026-12-19).
+
+## TC-1115 Photorecombination amplitudes: the conventions, checked on hydrogen (2026-12-19)
+
+- **Where:** `optmat.gas.photorecombination` (`CONVENTIONS`, `RecombinationTable`,
+  `HydrogenicTable`, `PartialWaveTable`, `plane_wave`, `amplitudes`),
+  `tests/test_photorecombination_hydrogen.py`, `tests/test_photorecombination.py`,
+  `docs/photorecombination.md`, `docs/conventions.md`; OEP 12, sections 4 and 12
+  (phase 1).
+- **Claim:** the conventions C1 to C8 of OEP 12, section 4, as implemented: length
+  form; real energy-normalised radial functions, the bound one positive at large r, the
+  continuum one positive at the origin; Coulomb phase arg Gamma(l + 1 - iZ/k) on the
+  branch of `scipy.special.loggamma` continuous in k; the outgoing-wave amplitude
+  D_rec = <phi_nl0|z|psi(+)> on the axis, assembled as
+  [l i^(l-1) e^(i eta_(l-1)) R_(l-1) + (l+1) i^(l+1) e^(i eta_(l+1)) R_(l+1)] /
+  sqrt(4 pi (2l+1) k), times (-1)^(l+1) for return along -z; the plane wave +i d-hat;
+  the time dependence e^(-i omega t), delay +d arg D / d omega; the amplitude of one
+  electron of m = 0, with `electrons` counting the subshell in the cross-section and
+  g = N/(2l+1) in the identity 16 pi^3 g alpha omega k |D|^2 = sigma (1 + beta). Every
+  table records the conventions string in its identity.
+- **Checked:** independently of the printed closed forms of OEP 12, section 4.8, with
+  `mpmath` (dev group only):
+  - the hydrogen-like R_1 from sigma against the radial integral of P_1s r P_(eps,1)
+    with `mpmath.coulombf` normalised per unit energy (Z = 1 and 2, six energies):
+    1e-10 relative in the test, about 1e-16 in the quadrature itself; R_1 > 0; 6.30 Mb
+    at hydrogen's threshold;
+  - the amplitude against a three-dimensional integral of r cos(theta) times the
+    closed-form attractive Coulomb scattering state (2 pi)^(-3/2) e^(pi nu/2)
+    Gamma(1 - i nu) e^(ikz) 1F1(i nu; 1; i(kr - kz)), nu = Z/k, normalised per unit
+    wavevector (k = 0.5 and 1.0), both
+    directions: hydrogen 1s to 6e-14 and 2p_0 to 1e-8 (V2, V13), which fixes the
+    relative sign and phase of the s and d waves and the factor 2; with psi(-) the
+    photoionisation amplitude is (-1)^(l+1) D_rec and the conjugate form
+    (-1)^(l+1) D_rec*, as section 4.3 states;
+  - V3, V4 (hydrogen, He+, a synthetic closed shell with g = 2, atomic units and SI),
+    V5 (sigma and beta against a sum over sublevels and a quadrature over directions),
+    V17 (the delay of hydrogen is +d eta_1/d epsilon > 0, and a wave packet built with
+    e^(-i omega t) peaks at it) and V18 (synthetic tables).
+  No printed formula of Part I failed.
+- **Decided:** the rules the OEP leaves to the implementation, conservatively:
+  - linear interpolation of R_l' and delta_l' in electron energy;
+  - an amplitude whose modulus at a grid energy is at most 1e-12 of its largest on the
+    grid vanishes there; an interval whose phase changes by more than pi/2 between
+    neighbouring grid energies is unresolved; both are gaps of the phase (`Gap` with
+    `quantity="phase"`), refused by `phase` and not bridged; after one the phase restarts
+    at its principal value;
+  - a photon energy within 1e-12 (relative) of a table's end or of a grid energy is taken
+    as that energy, so that a value given back in rad/s is not refused for rounding;
+  - `hydrogenic(charge)` has the threshold Z^2/2 hartree of an infinitely heavy nucleus
+    and the status `validated` (analytic, nonrelativistic, dipole approximation); a
+    `PartialWaveTable` built by a caller has the status `user`;
+  - `amplitudes("H")` and `amplitudes("He+")` are refused with a pointer to
+    `hydrogenic`, other ions as OEP 11's, molecules as such, and each rare gas with its
+    reason; no recommended value exists and none moved.
+- **Status:** implemented (2026-12-19), OEP 12 phase 1.
+
+## TC-1116 The reflectance and transmittance quantities: TC-385 decided (2026-12-19)
+
+- **Where:** `optmat.vocabulary.QUANTITIES` (`reflectance`, `transmittance`),
+  `optmat.datasets` (`_SOLID_PARAMETERS["angle_from"]`, the unit of the `angle`
+  column), the manual's *Quantities* page.
+- **Decision (OEP 10, phase 3):** TC-385 asked for a `reflectance` quantity. It is
+  added, with a film `transmittance`, both in the family `absorption` and with unit `1`
+  (a fraction; a source's percentages are kept as printed, with scale 0.01). Each row's
+  angle is in the extra column `angle` (`rad`, `mrad` or `deg`, checked), and
+  `parameters.angle_from` says which angle it is: `grazing` (from the surface, as x-ray
+  mirror tables print it) or `normal` (the angle of incidence). Both require
+  `polarization` (`s`, `p`, `unpolarized`). A transmittance also requires the film's
+  `thickness_nm` and its `mounting` (`free-standing` or what it is mounted on). Layers,
+  substrate and the density a source assumed are described in `notes` or further
+  parameters. These are the quantities `optmat.solid.films` computes; they hold checks
+  of it, never fitted values.
+- **Doubt:** the family `absorption` is the nearest of the closed list; a family of
+  its own (surfaces and films) would separate them from the bulk absorption
+  quantities. Not changed: a family is a grouping, not a meaning.
+- **Consequence:** the first datasets are Henke et al.'s C, Al, Cu and Au mirrors
+  (TC-1118). The SiO2 and Al2O3 tables of TC-385 can now be extracted the same way;
+  they are not part of this phase.
+- **Status:** decided (2026-12-19).
+
+## TC-1117 table/Al2O3_amorphous: amorphous alumina from the DESY report, and what it lacks (2026-12-19)
+
+- **Where:** `src/optmat/data/solid/tables/Al2O3_amorphous.toml`; the datasets
+  `hagemann_1974/n_Al2O3` and `hagemann_1974/k_Al2O3` (Table 9, 6 to 1600 eV, 100
+  rows, an evaporated film); `optmat.solid.models.tabulated.load_table` (a table may
+  now declare its status).
+- **Claim:** a table model of amorphous alumina, one segment, 0.77 to 207 nm, from the
+  report's n and k joined as for the other tables. It is the index of the oxide layer
+  of an aluminium filter (TC-1121).
+- **What it lacks, stated with the model (status `untested`):** one source, which
+  states no uncertainty, so its index uncertainty is of kind `none` (TC-1120) and every
+  stack with an oxide has an unquantified input; no density is printed, so the table
+  cannot be scaled to an oxide of another density; it is a composite of the report's
+  own measurements and of other works it collected, as the report's other tables are;
+  and it is the index of an evaporated film, used for an oxide grown in air on a foil,
+  which is an assumption. Its n is printed to three decimals, so above about 300 eV,
+  where 1 - n is 0.006 or less, 1 - n is resolved to 0.001 only (at 1500 eV the table
+  gives n = 1.000). Franta et al.'s evaporated film (franta_2015b) reaches 10.8 eV only
+  and is not joined.
+- **Checked (the alumina table against the held Al and O factors, reported):** at
+  Henke et al.'s density for their Al2O3 mirror, 3.96 g/cm3 (Table III, p. 309; Al 26.982
+  and O 15.999 from Table I), from 100 to 500 eV (between the Al L and O K edges): the
+  table's 1 - n is 0.71 to 1.18 times the factors' (median 0.83), its k 0.63 to 1.10 times
+  (median 0.83). From 600 to 1500 eV k is 1.39 to 1.67 times the factors', and 1 - n is
+  not resolved. A density of the amorphous oxide below the crystal's would scale the
+  factors' index down in proportion; no density of the grown oxide is curated.
+  `tests/solid/test_films.py::test_the_alumina_table_against_aluminium_and_oxygen_factors`.
+- **Decision:** the model is not the registry default of `Al2O3_amorphous`: a layer
+  names it (`"table/Al2O3_amorphous"`), and the film data name it as aluminium's
+  surface layer.
+- **Status:** open (a second source and the oxide's density).
+
+## TC-1118 henke_1993: the C, Al, Cu and Au mirror reflectivities of Table III (2026-12-19)
+
+- **Where:** Table III, "Specular Reflectivity for Mirrors": Carbon (C), rho = 2.00
+  g/cm3, p. 307 (`tbl_48a4e661770c`); Aluminum (Al), 2.70 g/cm3, p. 308
+  (`tbl_55b480c5451e`); Copper (Cu), 8.96 g/cm3, p. 312 (`tbl_601d97a07a4b`); Gold
+  (Au), 19.30 g/cm3, p. 315 (`tbl_b3ac70806d22`); all JSON only, the headers and
+  densities read on the page images. P(%) = 100 I/I_0 for unpolarized light on an
+  ideally smooth semi-infinite mirror, calculated with Eqs. (54)-(57), p. 193
+  (explanation of tables, p. 212). Atomic weights from Table I: C 12.011 (p. 218), Al
+  26.982 (p. 225), Cu 63.546 (p. 241), Au 196.967 (p. 291). It rests on the
+  `reflectance` quantity that TC-385 decided.
+- **Transcribed:** four `reflectance` datasets, `henke_1993/reflectance_<C, Al, Cu,
+  Au>`, each 35 line energies x 10 grazing angles (5, 10, 15, 20, 30, 50, 80, 125,
+  200, 400 mrad) = 350 values, written by `tools/extract/henke_1993.py`: the printed
+  percentages (scale 0.01), the printed E(eV) as abscissa, the angle in the column
+  `angle` (mrad), row id `<line>/<angle>` (`"Al L2,3/5"`). Parameters: polarization
+  unpolarized, angle_from grazing, the printed density and atomic weight. `use =
+  "check"`; no uncertainty is printed; no form applies (a calculated ideal surface).
+  The new material `C` (carbon, form not stated) holds the carbon mirror. Carbon's 35
+  lines differ from the metals' (Mo Mzeta, Fe, Ge, Nb and Mo Lalpha; it stops at Ge
+  Kalpha, 9886.4 eV); the metals run to Xe Kalpha, 29 779.0 eV. Not extracted: Be, Ni,
+  Mo, Pt (pp. 306, 311, 313, 314; their scattering-factor files are not held) and the
+  SiO2 and Al2O3 tables (TC-385).
+- **Checked:** both of the curators' libraries read every value cell of the four
+  tables identically; the group library marks each table as one whose readings
+  disagree but lists no unresolved cell, and its one alternative reading (copper) differs
+  in four cells, all wrong on the page image (F Kalpha 200 mrad 9.92E-2, Ni Lalpha
+  200 mrad 2.26E-2, Al Kalpha 200 mrad 9.16E-3, Ge Kalpha 5 mrad 66.5, read there as
+  "§92E-2", "§ 2.26E-2", 6.16E-3, 60.5). Every cell was compared with the page images,
+  and every row falls with the angle (no cell breaks it). The aluminium table's 200
+  mrad column prints the left half of its leading digit faintly from O Kalpha down, and
+  three cells are misread "3" by both libraries; corrected in the script from the
+  image: Cl Kalpha 3.71E-5 to **9.71E-5** (one smooth right arc with a stroke at
+  mid-height, the 9s' shape, not the notched 3s of the same column), Cr Kalpha 3.31E-6
+  to **5.31E-6** (a detached top bar over a bowl, as the column's 5.85E-5 and 5.52E-9),
+  Y Kalpha 3.68E-8 to **8.68E-8** (the faint left sides of both bowls show, where the
+  column's 3s show only the end strokes; the least clear of the three). Each corrected
+  value is what Eqs. (54)-(57) give with the held factors to the printed digits
+  (9.710e-5, 5.306e-6, 8.685e-8), and each row's 200/400 mrad ratio becomes its
+  neighbours' 18.4 (it was 7.0, 11.5 and 7.8). Copper's 200 mrad column is faint the
+  same way (F to Zn Lalpha, Al Kalpha); its readings agree with the image and with
+  the equations. The aluminium table prints "0." at 400 mrad for Sn and Xe Kalpha (on
+  the page; the equations give 5.8e-10 and 3.0e-10 %): kept in the file as printed and
+  left out of the dataset (`excluded_rows`).
+- **Checked (the equations):** the four tables recomputed with Eqs. (54)-(57) from
+  the held `.nff` files (f1 interpolated linearly, f2 log-log in energy; n = rho N_A/A
+  atoms per volume; delta, beta = r_e lambda^2 n (f1, f2)/(2 pi)): median relative
+  difference 0.054 % (C), 0.084 % (Al), 0.10 % (Cu), 0.68 % (Au). From 1 keV, away from
+  the mirror's own edges, C, Al and Cu agree within half a unit of the last printed
+  digit plus 0.10, 0.27 and 0.41 % (largest relative difference 0.54 %, Al, Sn Kalpha,
+  200 mrad), against TC-385's 0.3 % with the printed factors; gold from 14 keV within
+  half a unit plus 0.37 %. From 200 eV to 1 keV: up to 0.55 % (C), 0.81 % (Al), 1.49 %
+  (Cu), at the large angles. Below 200 eV: up to 9.1 % (C, 72.4 eV, 400 mrad; 0.15 %
+  at 80 mrad and below), 1.6 % (Al), 2.6 % (Cu). Gold: 1.42 % at 5.4-14 keV and up to
+  27.9 % below (B Kalpha 400 mrad; Zr Lalpha 30 mrad 27.7 %). The largest differences
+  are at the lines next to the mirror's own edges: 59 % (carbon, C Kalpha 277.0 eV,
+  50 mrad), 85 % (copper, Cu Lalpha 929.7 eV, 30 mrad), 10.5 % (aluminium, Al L2,3,
+  400 mrad), 4.3 % (aluminium, Al Kalpha, 20 mrad). They are the revision of the
+  factors since 1993 (TC-88): Table I prints carbon's f1 at 277.0 eV as 1.08 (files
+  1.31), copper's f1, f2 at 929.7 eV as 0.13, 12.91 (files -11.6, 2.18), aluminium's f2
+  at 72.4 eV as 0.48 (0.27), gold's f1 at 2042.4 eV as 45.01 (49.10); recomputed with
+  the printed Table I factors, these rows agree to 1.5 % (C 277.0 eV), 0.4 % (Cu
+  929.7 eV, Al 1486.7 eV), 3.0 % (Al 72.4 eV), 0.3 % (Au 2042.4 eV) and 1.1 % (Au
+  183.3 eV), the rest being the 3-4 digits of the printed factors.
+  `tests/solid/test_henke_mirrors.py` asserts these bounds region by region.
+- **Doubt:** Y Kalpha 200 mrad (aluminium) rests on the faint left half of one glyph;
+  the image favours 8 over 3 and the equations give 8.685e-8, but the image alone is
+  not as clear as for the other two.
+- **Decision:** the four tables are checks of the stack optics, never fitted; they
+  test the files and the equations together, and away from the edges they reproduce
+  the print to its digits.
+- **Status:** corrected (2026-12-19).
+
+## TC-1119 optmat.solid.films: the stack optics and their verification (2026-12-19)
+
+- **Where:** `optmat.solid.films` (`Layer`, `Stack`, `Amplitudes`, `Powers`,
+  `Sensitivities`, `FilmUncertainty`), `tests/solid/test_films.py`.
+- **Claim:** the amplitudes, powers and first-order sensitivities of a plane stack of
+  isotropic films lit from vacuum, s and p, at any angle, computed in the admittance
+  form of OEP 10, section 4.5 (the Airy recursion is the definition), so that a
+  layer's critical angle is an ordinary point and a layer of any thickness is finite.
+  The sensitivities of ln T, R and the phase of t exp(-i k0 kappa0 D) to every
+  thickness and to the n and k of every model are exact derivatives of the same form
+  (forward mode through entire functions of kappa^2); the uncertainty follows section
+  4.7 and Q6 (TC-1120). Roughness is not modelled: no parameter, nothing applied.
+- **Checked:**
+  - one interface against Fresnel's equations with the angle of refraction, one film
+    against the Airy formula, both to rounding; R + T = 1 for 400 random lossless
+    stacks to 1e-13; reciprocity of T; a quarter-wave layer; r_p = 0 at Brewster's
+    angle and r_p = -r_s at normal incidence;
+  - 1000 random absorbing stacks of one to four layers at 0 to 89 degrees, both
+    polarisations, against a characteristic-matrix product written in the tests: at
+    most 2.0e-15 apart (the OEP's 2e-15);
+  - a layer whose amplitude exponent is 2514, where the matrix product overflows: r is
+    the single interface's and ln T its closed form, to rounding;
+  - a film of index 1/2 (moved by a few units in the last place, so that kappa^2 is 0
+    exactly in double), thickness lambda/4, at sin theta0 = 1/2: T = 0.6836963 (s) and
+    0.9718977 (p), equal to 1/[1 + (k0 d xi0 c/2)^2] to 1e-15, R + T = 1; with
+    sin^2 theta0 moved by +-1e-6, +-1e-10 and +-1e-14, against a 50-digit matrix product
+    (mpmath, development only), at most 3.3e-16 apart; a critical layer inside five
+    absorbing layers on an absorbing substrate against the 50-digit product of matrices
+    written with sin(phi)/phi: 2.4e-16 in r, 7.4e-16 relative in t;
+  - the thin-absorber limit at 0 and 60 degrees, both polarisations: ln T against the
+    exponential law and the phase against k0 Re(n - 1) d / cos theta0, within the
+    second-order bound and falling a hundredfold for a tenfold smaller n - 1;
+  - every sensitivity against central differences, with and without a substrate, and
+    at a layer's critical angle;
+  - grazing incidence, the form: the exact mirror against Henke et al.'s small-angle
+    Eqs. (54)-(57) with the same delta and beta. With table/Al2O3_amorphous, at most
+    4.3 % apart at 400 mrad from 72 to 183 eV (at 72 eV) and 3e-5 from 1.5 to 1.6 keV;
+    0.04 % at 5 mrad throughout. The OEP's "up to 2 %" is reproduced as 2.4 % (72 eV,
+    400 mrad) with the index of the held Al and O factors at 3.96 g/cm3; the table's
+    larger 1 - n at 72 eV doubles it. The print against the equations is TC-1118.
+- **Checked (the motivating number of section 2):** a free-standing 200 nm aluminium
+  foil from `table/Al` (no oxide, stated as zero): the exponential law over the stack's
+  transmittance is 1.638, 1.088 and 1.012 at 16, 20 and 30 eV, printed in the OEP as
+  1.6, 1.09 and 1.01.
+- **Checked (linear propagation, reported):** the foil of section 2 with 5 +- 3 nm of
+  oxide on each face, 200 +- 5 nm of metal and the aluminium table's spread, at 16, 20,
+  30 and 50 eV. Against direct evaluation at the ends of each range, the first-order
+  part of the change of ln T agrees with the linear term to 0.7 % for the index and to
+  5.3 % for the oxide's thickness (50 eV). The metal's thickness is not in the linear
+  regime over +- 5 nm: ln T oscillates with it at the fringe period lambda/2n (13 to
+  90 nm here), and at 30 and 50 eV the linear term is about twice the direct change
+  (over +- 0.5 nm it agrees to 2 %). The combined uncertainty is therefore a
+  first-order figure: where a thickness's uncertainty is a sizeable fraction of
+  lambda/4n and fringes are visible, it can be wrong by a factor of 2.
+- **Doubt:** the incidence medium is vacuum only (a stack in a gas, or lit from a
+  substrate, is not offered). The phase sensitivities are of the relative
+  transmission, whose vacuum reference moves with every thickness.
+- **Status:** verified (2026-12-19).
+
+## TC-1120 The kind of index uncertainty of each material used in films (2026-12-19)
+
+- **Where:** `src/optmat/data/solid/films.toml` (`[[index_uncertainty]]`),
+  `optmat.solid.films.index_uncertainty`.
+- **Claim:** per model and interval, one of three kinds (OEP 10, section 4.7):
+  `stated` (the source's own, a bound read as uniform, a permittivity's carried to n
+  and k through dN = d epsilon / 2N), `spread` (half the range of n and of k over the
+  model and the other curated sources named, where at least one of them reaches the
+  wavelength, labelled as a spread) or `none`. A wavelength or a model that no interval
+  covers has none. The error of an index is taken as fully correlated over one
+  interval.
+- **The kinds:**
+  - `table/Al`: spread, 0.79 to 10.16 nm against the DESY report's 1 - n and k
+    (resolved to 0.001 in n), 10.33 to 95.4 nm against its n and k. Measured: u(n)/n
+    0.1 to 0.7 %, u(k)/k 0.6 to 4 % from 16 to 50 eV, 9 to 15 % from 72 to 150 eV.
+  - `table/Au`: spread 3.55 to 24.9 nm (the report's Tables 5 and 6, its own two
+    analyses, which it says cannot be chosen between); stated 25 to 70 nm (Werner et
+    al.'s REELS permittivity, "better than 10 %": about 2 to 3 % in n, 3 to 4 % in k);
+    spread 70.5 to 124 nm against Werner et al. Measured u(k)/k 17 to 50 % from 50 to
+    200 eV.
+  - `table/Ag`: none 4.13 to 24.9 nm (one source), stated 25 to 70 nm, spread 70.5 to
+    124 nm.
+  - `table/Cu`: none 3.1 to 17.5 nm, spread 17.6 to 124 nm against Werner et al. (u(k)/k
+    2 to 29 % from 15 to 70 eV).
+  - `table/Al2O3_amorphous`: none (TC-1117).
+  - `fit/SiO2`, `fit/Si`: none. A fit's covariance is its parameters' uncertainty
+    (`FittedModel.index_sigma`), not the model's, and no spread is computed yet.
+- **Doubt:** a spread is a lower estimate where the sources share data (the DESY report
+  and the tables built partly from it); it is labelled, never presented as stated.
+- **Status:** open (spreads for silica and silicon, and a second alumina source).
+
+## TC-1121 Aluminium's oxide: no default, a stated layer, and its documented range (2026-12-19)
+
+- **Where:** `src/optmat/data/solid/films.toml` (`[surface_layers.Al]`),
+  `optmat.solid.films.Stack` (the check), `surface_layer`, `metal_after_oxidation`,
+  `metal_before_oxidation`.
+- **Decision (OEP 10, Q7):** a stack whose aluminium has a face exposed to vacuum (the
+  first layer; the last too if free-standing; a bare substrate) is refused unless an
+  oxide layer is stated there; zero thickness is a statement and is accepted. There is
+  no default thickness. The oxide's index is `table/Al2O3_amorphous` (TC-1117).
+- **The range, from sources in hand only:** Hunter's review gives "the natural oxide
+  thickness for Al (30-40 A)" and shows a measured 80 nm unbacked film against
+  calculations with no oxide and with 40 A on both surfaces (Appl. Opt. 21, 2103
+  (1982), Fig. 10); Harth et al. say the layers "can vary between 2nm to 8nm" and assume
+  5 nm (+-3 nm) on both faces of a 200 nm filter, citing a work not in hand (J. Opt. 20,
+  014007 (2017), section 4 and Table 2); Higuet et al. compare a measured 200 nm filter
+  with the calculation for 5 nm of alumina on each side (Phys. Rev. A 83, 053401
+  (2011), section II). Each read in the group library and quoted from its page.
+- **The consumed metal:** an oxide of thickness d replaces a metal thickness
+  d a N_ox / N_metal, a = 2 atoms per formula unit for Al2O3; the helpers convert a
+  nominal thickness before and after oxidation with the caller's densities (no density
+  of the grown oxide is curated).
+- **Not implemented:** an oxide uncertainty "from the documented range by name"
+  (section 4.7): the caller states the thickness's uncertainty.
+- **Status:** decided (2026-12-19).
+
+## TC-1122 Muller's argon potential: the record, the sign of Eq. (1) and the configuration average (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/muller_1999.toml` (formula `potential_Ar` and its
+  correction); `tools/photorecombination/build.py`; OEP 12, sections 5 and 12 (phase 2).
+- **Transcribed:** H. G. Muller, Phys. Rev. A 60, 1341 (1999), p. 1342, read in the group
+  library: Eq. (1), V(r) = [1 + A e^(-Br) + (17 - A) e^(-Cr)]/r, and from the text
+  A = 5.4, B = 1, C = 3.682, with the statement that the eigenenergies 'faithfully
+  reproduce the configuration averages of the binding energies of the singly excited
+  states'. The coefficients are typed into the formula entry (four numbers, no table).
+- **Checked:** the equation image shows no minus sign. Within the paper a positive
+  potential is repulsive: Eq. (2), W(r) = F{[(R_x - r)/G]^5 - [(R_x - r)/G]^4} with
+  F = 2.5, is 'a soft repulsive core' (p. 1342). Toma and Muller (J. Phys. B 35, 3435
+  (2002), read in the group library) print the same expression unsigned, Eq. (20),
+  V(r) = (1 + 5.4 e^(-r) + 11.6 e^(-3.682 r))/r (Sec. 5), beside the radial
+  Hamiltonian H_l = -(1/2) d^2/dr^2 + V(r) + l(l+1)/(2r^2), Eq. (5), and say it gives
+  'the correct binding energies of all K, L and M-shell electrons': the unsigned form is
+  the authors' habit, and only -V binds. Higuet et al. print the same
+  potential with the attractive sign and the same A, B, C (higuet_2011, Eq. (1), citing
+  this paper as ref. 34; TC-1123), and Zhang et al. tabulate the same parameters
+  (zhang_2014, Table III, Ar: Z = 18, Z_c = 1, A = 5.40, B = 1.000, C = 3.682). With the
+  sign -1 the 3p eigenvalue is 15.819966 eV, reproducing OEP 12's 15.820 eV (Part III).
+  The (2J+1)-weighted mean of argon's thresholds, 15.7596119 eV (2P3/2) and that plus
+  1431.5831 cm^-1 (2P1/2, nist_asd_2026), is 15.8188 eV: the eigenvalue is the
+  configuration average to 0.001 eV, as the paper says. Its sensitivity to the last
+  printed digit: A +-0.05 moves it by +-0.29 eV, C +-0.0005 by -+0.0036 eV, B +0.05 by
+  -1.65 eV; an agreement to 0.001 eV is not an accident of rounding, so the parameters
+  are taken as printed.
+- **Doubt:** the hard core the paper adds near r = 0.47 bohr for its own time-dependent
+  runs is not part of Eq. (1) and is not used; Higuet et al. and Zhang et al. use Eq.
+  (1) itself.
+- **Decision:** the potential is curated from Muller's own paper as its own source
+  record, `muller_1999`, with a formula correction of the leading sign (+1 printed, -1
+  corrected) and its evidence, and the calculated table is selected by
+  `potential="muller_1999"`; Part I (sections 6 and 12) names `higuet_2011`, which
+  reproduces it. `potential="higuet_2011"` is refused with a pointer to `muller_1999`.
+  Part I's "0.060 eV offset" of the eigenvalue from the 3p threshold (sections 5 and 7)
+  is the configuration average, not a defect of the potential (OEP 12, Part II, phase 2
+  report).
+- **Status:** decided (2026-12-19), OEP 12 phase 2.
+
+## TC-1123 Higuet et al. 2011: the reproduced potential and the printed Cooper-minimum energies (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/higuet_2011.toml` (notes and formula
+  `potential_Ar`); `tests/test_photorecombination_tables.py` (V14).
+- **Transcribed:** J. Higuet et al., Phys. Rev. A 83, 053401 (2011), read in the group
+  library: Eq. (1) and the text of p. 4 (A = 5.4, B = 1, C = 3.682, ref. 34 = Muller
+  1999); the p -> d radial integral changes sign 'for an electron kinetic energy of
+  30.6 eV (corresponding to a photon energy of 46.3 eV)' (p. 4); the calculated
+  cross-section minimum at a photon energy of 50.1 eV (p. 4); 'The Cooper minimum in
+  the recombination dipole moment is located at 51.6 eV' (p. 5); quotations checked
+  against the library's text.
+- **Checked:** the paper does not print the I_p with which it forms photon energies; its
+  own pair differs by 15.7 eV, neither the eigenvalue (15.82 eV) nor the 2P3/2
+  threshold (15.7596 eV), so the comparison is in electron energy with the minima less
+  15.7 eV (OEP 12, V14). The paper's p -> s integral is positive; in the conventions C1
+  and C2 R_0 is negative.
+- **Doubt:** the paper says that Muller's parameters were adjusted to give the correct
+  I_p(Ar); Muller says the configuration averages (TC-1122). The Eq. (2) block of the
+  library's reading is marked unresolved and is not used.
+- **Decision:** a source record with notes and the reproduced formula only, no dataset:
+  nothing is tabulated. It is the validator of the Muller table (TC-1131), not its
+  source.
+- **Status:** decided (2026-12-19), OEP 12 phase 2.
+
+## TC-1124 nist_asd_2026: the ns thresholds and the Rydberg levels of the gate (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/nist_asd_2026.toml` (the datasets
+  `level_Ne+_2S12`, `level_Ar+_2S12`, `rydberg_He_1s35p_1P1`, `rydberg_Ne_10s_*`,
+  `rydberg_Ne_10d_*`, `rydberg_Ar_9s_*`, `rydberg_Ar_7d_*`: 35 levels),
+  `tools/photorecombination/nist_levels.py`, `tests/test_photorecombination_levels.py`,
+  `tests/test_nist_asd.py`.
+- **Transcribed:** from the NIST levels files already held
+  (`data/external/nist_asd/{He,Ne,Ar}_I_levels.tsv`, `{Ne,Ar}_II_levels.tsv`) by the
+  script, as NIST's strings: the ions' ns.np6 2S1/2 levels (217047.598 cm^-1 for Ne II,
+  108721.537 for Ar II), helium's 1s35p 1P1 (the highest n of the series in the file),
+  and every level of neon's 2p5 10s and 10d and argon's 3p5 9s and 7d configurations,
+  the highest n for which the file lists all 4 (s) or 12 (d) levels on both ion cores.
+- **Checked:** the test regenerates the block and finds it in the record, and checks the
+  configurations' completeness and cores. Helium's defect at n = 35 is -0.012136,
+  continuing section 5's -0.01207 (n = 10) and -0.01212 (n = 20).
+- **Doubt:** the neon and argon levels are not bracketed by NIST. Helium's 1s35p 1P1 is:
+  NIST gives every singly excited level of He I in square brackets, 'determined by
+  interpolation, extrapolation, or other semi-empirical procedure relying on some known
+  experimental values' (levels help page), so helium's defect is that of a
+  semi-empirical level, not a measured one. The gate uses one configuration per wave,
+  the highest complete one, where the defects have converged in n to a few hundredths
+  (Ar s: 0.4949 at n = 5 to 0.4472 at n = 9 in pi mu modulo pi).
+- **Decision:** curated as level energies, one level per dataset, as OEP 11's levels
+  are: the 34 neon and argon levels `use = "primary"`, helium's `use = "check"`, as the
+  record's other bracketed helium levels; no file added.
+- **Corrected (2026-12-19, after review):** the first version of this entry said that
+  no level is bracketed and that all are primary; helium's is bracketed and a check.
+- **Status:** decided (2026-12-19), OEP 12 phase 2.
+
+## TC-1125 The one-electron solver and the calculated tables' grids (2026-12-19)
+
+- **Where:** `tools/photorecombination/solver.py` (version 1), `build.py`,
+  `src/optmat/data/gas/photorecombination.toml`,
+  `src/optmat/data/gas/models/photorecombination/*.json`,
+  `tests/test_photorecombination_solver.py`, `tests/test_photorecombination_tables.py`.
+- **Claim:** Numerov integration on r_i = ih, h = 5e-4 bohr to 60 bohr; the bound orbital
+  by node counting and bisection to rounding, joined at the outer turning point; the
+  continuum outward from the regular series, matched in value and derivative at 50 bohr
+  to energy-normalised Coulomb functions (mpmath at 20 digits; at k = 0 their Bessel
+  limits); radial dipoles by the trapezoidal rule; electron wavenumbers k = 0 to 4 by
+  0.01 atomic units (uniform in k, phase 1's handoff and Q15).
+- **Checked:** hydrogen 1s eigenvalue to 1e-10 hartree, R_1 and sigma against phase 1's
+  closed form to 1e-4 (in fact ~1e-9) and delta_1 below 1e-4 rad from threshold to
+  1 keV (V1, step 2e-3 in the test); hydrogen 2p and its s and d radial dipoles against
+  a quadrature with mpmath's Coulomb functions to 1e-6; the Wronskian -2/pi at every k;
+  length against velocity form to 4e-10 in every potential (V6); every table against a
+  second solution (step 1e-3, matched at 40 bohr) to 1e-8; the interpolated tables at
+  every grid midpoint to k = 2.2 against the solver to 1e-3 relative and 1e-3 rad
+  (V15; fits lane), and a full regeneration of every table to 1e-9 (fits lane).
+- **Doubt:** Section 7 asks for matching at two radii beyond the short-range part; the
+  solver matches value and derivative at one radius and the convergence check repeats
+  it at a second, 40 bohr, with the same result to 1e-8.
+- **Decision:** the tables are stored as JSON model records with their provenance (solver
+  version, grids, convergence, the gate), read by the package; the solver is not
+  imported by it.
+- **Status:** implemented (2026-12-19), OEP 12 phase 2.
+
+## TC-1126 The gate on the threshold phase: the rule and the results (2026-12-19)
+
+- **Where:** `tools/photorecombination/build.py` (`gate`, `defects`), the `gate` of each
+  record and of each `CalculatedTable`; OEP 12, V7.
+- **Claim:** delta_l'(0) against pi mu modulo pi, where mu is the (2J+1)-weighted mean
+  quantum defect of the levels of one configuration, each referred to its own ion
+  core's threshold (2P3/2 = NIST's first ionisation energy; 2P1/2 above it by the
+  curated level) with the Rydberg constant of the reduced mass (CODATA via scipy, the
+  atomic mass from the equation of state); the scatter is pi times the weighted
+  standard deviation; the wave passes if the distance is at most 0.05 rad plus the
+  scatter.
+- **Checked:** the stored results are recomputed from the curated levels in the tests.
+  Results (distance against tolerance, rad): He p 0.138 against 0.050, fails (OEP 12's
+  0.138); Ne s 0.121 against 0.076 and d 0.194 against 0.069, both fail; Ar in Tong and
+  Lin's potential s 0.103 against 0.073 fails, d 0.276 against 0.291 passes; Ar in
+  Muller's s 0.001 against 0.073 and d 0.007 against 0.291, both pass.
+- **Doubt:** the row says 'the scatter of the defects over the levels' without fixing
+  the statistic or the configuration; the weighted standard deviation of the highest
+  complete configuration is the choice made here (phase report, Q18). The robust
+  verdicts are Muller's argon passing (both waves, every variant from n = 5), neon
+  failing (every n) and helium failing. Tong and Lin's argon d wave is marginal: it
+  passes at 7d by 0.015 rad, fails at 3d to 6d (0.653, 0.438, 0.341, 0.355 against
+  0.239, 0.266, 0.291, 0.354), fails at 7d without the J = 1 levels (0.245 against
+  0.223) or with the standard error (tolerance 0.120). The gate compares delta(0) with a
+  defect about 0.3 eV below threshold; compared like with like (the potential's own
+  defect at the same n) the distances are Muller d 0.059 and s 0.011, Tong and Lin d
+  0.239 and s 0.116, neon s 0.126 and d 0.192, with no verdict changed (Q21). Helium's
+  scatter is that of one level, zero (Part I, section 7 speaks of 0.001 rad over n = 5
+  to 20; it is 0.00025 rad there, with the distance unchanged, 0.1382). Checked with a
+  single-process script against the NIST files (2026-12-19).
+- **Decision:** the rule above, recorded with every number on each table; no table is
+  recommended in this phase, so no verdict moves a value.
+- **Status:** decided (2026-12-19), OEP 12 phase 2.
+
+## TC-1127 Helium's calculated table in Tong and Lin's potential (2026-12-19)
+
+- **Where:** `src/optmat/data/gas/models/photorecombination/He_tong_2005.json`;
+  `pr.amplitudes("He", source="calculated", potential="tong_2005")`.
+- **Claim:** the 1s -> p radial dipole and phase shift of helium in Tong and Lin's
+  potential (tong_2005, potential_He), threshold 24.587389 eV (nist_asd_2026), status
+  `comparison`; eigenvalue 24.593681 eV against the 0.904 hartree (24.599 eV) Tong and
+  Lin state; delta_1(0) = +0.1003 rad (OEP 12's value), failing the gate by 0.138 rad
+  (TC-1126).
+- **Checked:** V6, V7, V15 and the regeneration (TC-1125); the cross-section is 12 %
+  above Samson et al.'s at 25 eV and 21 % below at 59 eV (V8, reported).
+- **Doubt:** the failure is the missing exchange of a local potential (OEP 12, section
+  7); no other potential for helium is in hand.
+- **Decision:** shipped as a comparison; `pr.amplitudes("He")` raises with the failed
+  gate and names this table (section 6).
+- **Status:** implemented (2026-12-19), OEP 12 phase 2.
+
+## TC-1128 Neon's calculated table in Tong and Lin's potential (2026-12-19)
+
+- **Where:** `src/optmat/data/gas/models/photorecombination/Ne_tong_2005.json`.
+- **Claim:** the 2p -> s, d radial dipoles and phase shifts of neon in Tong and Lin's
+  potential, threshold 21.564541 eV, status `comparison`; eigenvalue 21.587 eV against
+  the 0.793 hartree (21.579 eV) stated; both waves fail the gate (TC-1126).
+- **Checked:** V6, V7, V15 and the regeneration (TC-1125).
+- **Doubt:** with both waves failing, neon's phase would not qualify for a recommended
+  table in phase 3; a second potential is wanted (docs/wanted.md).
+- **Decision:** shipped as a comparison.
+- **Status:** implemented (2026-12-19), OEP 12 phase 2.
+
+## TC-1129 Argon's calculated table in Tong and Lin's potential (2026-12-19)
+
+- **Where:** `src/optmat/data/gas/models/photorecombination/Ar_tong_2005.json`.
+- **Claim:** the 3p -> s, d radial dipoles and phase shifts of argon in Tong and Lin's
+  potential, threshold 15.759612 eV, status `comparison`; eigenvalue 15.774 eV against
+  the 0.579 hartree (15.755 eV) stated; s fails the gate, d passes marginally (TC-1126).
+  The minimum
+  of |D|^2 on the axis is at a photon energy of 42.3 eV.
+- **Checked:** V8: Le et al. (Phys. Rev. A 80, 013401 (2009), read in the group library,
+  p. 23) say the Tong-Lin potential 'shows a Cooper minimum near 42 eV': within 1 eV.
+  V6, V7, V15 and the regeneration (TC-1125).
+- **Doubt:** none beyond TC-1126.
+- **Decision:** shipped as a comparison; with Muller's (TC-1130) it gives the phase's
+  sensitivity to the potential.
+- **Status:** implemented (2026-12-19), OEP 12 phase 2.
+
+## TC-1130 Argon's calculated table in Muller's potential (2026-12-19)
+
+- **Where:** `src/optmat/data/gas/models/photorecombination/Ar_muller_1999.json`;
+  `pr.amplitudes("Ar", source="calculated", potential="muller_1999")`.
+- **Claim:** the 3p -> s, d radial dipoles and phase shifts of argon in Muller's
+  potential (muller_1999, sign corrected; TC-1122), threshold 15.759612 eV, status
+  `comparison`; eigenvalue 15.819966 eV (the configuration average); both waves pass the
+  gate (TC-1126). R_0 = -0.33, -0.23, -0.17 at 20, 30 and 40 eV, as OEP 12's Part III.
+- **Checked:** V14 against higuet_2011 (TC-1131); V6, V7, V15 and the regeneration
+  (TC-1125).
+- **Doubt:** the selector differs from Part I's `higuet_2011` (TC-1122).
+- **Decision:** shipped as a comparison; no recommended table in this phase.
+- **Status:** implemented (2026-12-19), OEP 12 phase 2.
+
+## TC-1131 V14: argon in Muller's potential against Higuet et al.'s printed energies (2026-12-19)
+
+- **Where:** `tests/test_photorecombination_tables.py`
+  (`test_v14_argon_in_mullers_potential_reproduces_the_printed_energies`).
+- **Claim:** in electron energy, the zero of R_2 at 30.66 eV against 30.6 eV (0.1 eV);
+  the minimum of sigma at 34.38 eV against 50.1 - 15.7 = 34.4 eV and of |D|^2 on the
+  axis at 35.83 eV against 51.6 - 15.7 = 35.9 eV (0.15 eV); differences 0.06, 0.02 and
+  0.07 eV (Part I: 0.06, 0.00, 0.08 from the solution made for the proposal).
+- **Checked:** the solver passes the hydrogen tests first (TC-1125).
+- **Doubt:** sigma's minimum depends slightly on the threshold used in omega (the
+  measured one here); the 0.02 eV against Part I's 0.00 is that.
+- **Decision:** tolerances as Part I fixes them; passed.
+- **Status:** verified (2026-12-19), OEP 12 phase 2.
+
+## TC-1132 NIST's accuracy grades read as standard uncertainties; the plus grades unconfirmed (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml`, `data/gas/euv/Ne.toml` (`[uncertainty] line_grades`),
+  `optmat.gas.euv` (`nist_line_accuracy`, `_lines`).
+- **Transcribed:** the grades AAA, AA, A, B, C, D and E, with the limits <= 0.3 %, 1 %,
+  3 %, 10 %, 25 % and 50 % and E > 50 %, from the definitions printed in Wiese & Fuhr,
+  J. Phys. Chem. Ref. Data 38, 565 (2009), section 1.4, "List of Symbols"
+  (doi:10.1063/1.3077727), checked word for word against the group library's copy. Each
+  limit is read as a standard uncertainty of the oscillator strength (OEP 10, section
+  4.3).
+- **Checked:** helium's ten NIST lines carry AAA (1s np, n = 2-10) and AA (the
+  intercombination line); argon, krypton and xenon use Chan et al.'s printed
+  uncertainties, so no grade enters them.
+- **Doubt:** neon's lines also carry B+, C+ and D+. No NIST source in hand defines
+  their limits: Wiese & Fuhr define none, and a secondary source (`savukov_2018`, the
+  captions of its Tables 7 and 8) quotes C+ as 18 % and D+ as 40 %, which supports
+  TC-7's values for those two only. A+ and B+ are not confirmed anywhere.
+- **Decision:** the most conservative reading: a plus grade takes the limit of the
+  next wider grade it qualifies (B+ as B, 10 %; C+ as C, 25 %; D+ as D, 50 %). Neon's
+  coverage is marked provisional until NIST's definitions of the plus grades are in
+  hand (OEP 10, phase 2, question 1).
+- **Status:** open (2026-12-19): the plus grades.
+
+## TC-1133 Helium's uncertainty inputs (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`[uncertainty]`),
+  `optmat.gas.models.euv_uncertainty`.
+- **Transcribed:** the continuum's accuracy, `samson_1994/measured` as curated (1 %, 1.5 %
+  and 2 % by row, level not stated, read as one standard deviation); the line strengths
+  at their grade limits (TC-1132); the line positions from NIST's Ritz-wavelength
+  uncertainties (1.3e-7 to 1.5e-7 eV); the static polarizability's
+  `puchalski_2016/cauchy_total` uncertainty (1.4e-7 a.u.).
+- **Choices:** one 10 % scale on the members continued above n = 10 (labelled a choice;
+  OEP 10, section 4.3); one 10 % scale on the resonance terms, the spread between the
+  two curated compilations of the excess strengths (`sakamoto_2010`,
+  `berkowitz_1997`: 8 % in the sum of the nine members both list); the second complex
+  at 71.2-72.5 eV, not in the model, as a bound from nothing to its whole listed
+  strength; the scattering factors above 120 eV as one scale whose standard
+  uncertainty is their relative difference from the measured density at the join,
+  7.4 %.
+- **Status:** decided (2026-12-19).
+
+## TC-1134 Argon's, krypton's and xenon's uncertainty inputs (2026-12-19)
+
+- **Where:** `data/gas/euv/{Ar,Kr,Xe}.toml` (`[uncertainty]`),
+  `optmat.gas.models.euv_uncertainty`.
+- **Transcribed:** Chan et al.'s continuum, "estimated to be ~5 %" (`chan_1992`, p. 151,
+  level not stated: one standard deviation); that sentence is about the low-resolution
+  continuum. Their printed uncertainty of each line strength and of the discrete total
+  (journal p. 161, the text before Tables IV-IX: about 5 % for resolved
+  transitions, up to 10 % for unresolved peaks); their line energies, printed to
+  1 meV, read as a standard uncertainty of 1 meV in each position. The lines are
+  normalised separately from the continuum: the high-resolution spectra "normalized in
+  the smooth continuum regions at 21.218 eV for argon and krypton, and at 16.848 eV for
+  xenon using the absolute data determined by Samson and Yin" (journal p. 160, checked
+  in the group library), the same energies and the same absolute data as the
+  low-resolution continuum. So every line and the discrete total are taken to carry
+  the continuum's relative error at that energy. The paper does not say whether the
+  printed line uncertainties include the normalisation. The static polarizabilities' stated
+  uncertainties (`lesiuk_2023/cauchy_Ar`, `kumar_2010/huot_bose_1991_Kr` and `_Xe`).
+- **Choices:** the autoionising region between the two limits of the ion is filled at
+  the first tabulated density (TC-99); no measured mean is curated, so the fill is
+  uniform from nothing to twice the present fill (OEP 10, Q4: a labelled choice). The
+  pseudo-line's position is uniform from the last listed line to the first threshold
+  and integrated by a 64-node Gauss-Legendre rule, the smallest of 8, 16, 32, 64
+  that reproduces 1024 nodes within 1 % from 1 meV above each threshold (32 nodes miss
+  by 3 %). The tail as for helium: 20 % (Ar), 5.7 % (Kr), 5.8 % (Xe).
+- **Doubt:** Chan et al.'s printed line uncertainties may already contain the
+  normalisation, which is then counted twice; and the discrete total's printed
+  uncertainty goes whole to the pseudo-line (TC-1136).
+- **Status:** decided (2026-12-19).
+
+## TC-1135 Neon's uncertainty inputs (2026-12-19)
+
+- **Where:** `data/gas/euv/Ne.toml` (`[uncertainty]`).
+- **Transcribed:** the NIST line strengths at their grade limits (TC-1132) and the
+  positions from the Ritz-wavelength uncertainties; the discrete total's printed
+  uncertainty (`chan_1992_neon/present_total_Ne`, 0.015); `lesiuk_2020/cauchy_Ne`.
+- **Choices:** `chan_1992_neon` states no accuracy for its continuum: 5 %, labelled a
+  choice (OEP 10, Q16), the accuracy Chan et al. state for the heavier gases measured
+  the same way. The fill and the tail as for argon (tail 7.4 %).
+- **Doubt:** the plus grades (TC-1132). Neon's coverage is provisional.
+- **Status:** decided (2026-12-19).
+
+## TC-1136 The estimator's decisions (2026-12-19)
+
+- **Where:** `optmat.gas.models.euv_uncertainty`, `optmat.gas.euv`
+  (`OscillatorDistribution.continuum_response_au`), `EUVModel.polarizability_uncertainty`
+  and `dipole_sum`.
+- **Decisions:** (1) the continuum's relative error lives on nodes 0.1 apart in ln E
+  from the first threshold to the last measured energy, each taking the stated accuracy
+  of the measured row nearest it, interpolated linearly in ln E and zero above; its
+  prior covariance exp(-|ln E/E'|/ell) is expanded in independent eigenmodes. (2) A
+  bound (helium's second complex) counts by its root mean square about the model's
+  value, nothing: 1/sqrt(3) of the whole. (3) The pseudo-line's strength enters with
+  the discrete total's printed uncertainty, separately from the measured lines'. (4)
+  The normalisation is shared by every Chan line and the discrete total. (5) The fill
+  is a constant density on [threshold, first measured energy], in closed form; its real
+  part diverges logarithmically at the first measured energy, which lies in each
+  heavier gas's `averaged` gap, and the uncertainty is infinite exactly there. (6) The
+  sensitivities are computed directly, not interpolated: 1e4 frequencies take about
+  0.3 s, so OEP 10's interpolated-components check does not apply. (7) The offset
+  (Q14) is the released single-factor value's difference from the least-variance
+  estimate plus the mean shift over the pseudo-line's position, counted in the
+  uncertainty and fully correlated between frequencies with its sign.
+- **Checked:** the sensitivities against rebuilt distributions (second order in the
+  step), the sum of the squared components against a'a - (a'g)^2/V, the linearisation
+  against an ensemble of 1000 draws (within its sampling error), the position against
+  an ensemble that rebuilds and constrains the model, and the closed-form moments of
+  1/(x^2 - w^2) (`tests/test_euv_uncertainty.py`).
+  The eigenmodes against the stated covariance, written out independently.
+- **Also:** (8) a stored `bound` singular point (kind added to the structure record)
+  at each pole of a bound, helium's six resonances at 71.225-72.549 eV inside its
+  `averaged` gap: the uncertainty of the real part has a pole there, the values are
+  finite and `support().singular` is false; the record lists them so that a grid can
+  be checked against them as against the other singular points (section 4.4). The
+  bound enters as a symmetric input of standard uncertainty 1/sqrt(3) of the whole,
+  although it is one-sided (from nothing to the whole). (9) The first measured energy
+  of argon, krypton, xenon and neon is a knot in the structure record, where section
+  4.4 promises a finite uncertainty; the fill, a constant density that stops there,
+  makes the real part's uncertainty infinite at it: a deviation, recorded.
+- **Doubt:** (4) may count the normalisation twice if Chan et al.'s line
+  uncertainties contain it; the conservative reading is kept. (3) gives the discrete
+  total's whole printed uncertainty to the pseudo-line as an independent input (Ar
+  0.1357 +- 0.043, 32 %; Kr 33 %; Xe 37 %; Ne 33 %), although for argon, krypton and
+  xenon the total shares the 5 % normalisation the listed lines carry and, with the
+  total fixed, the pseudo-line is the total less the listed lines, an anticorrelation
+  the parametrisation leaves out. Checked: argon's u(Re) at 17.5 eV is 0.859 a.u.
+  against 0.657 with the pseudo-line at 5 % (+31 %), and u(Im)/Im at 20 eV 2.20 %
+  against 1.89 %; krypton at 15.7 eV 2.620 against 2.587; xenon at 14.5 eV 3.893
+  against 3.886; neon at 22.66 eV 0.340 against 0.143, the discrete total 57 % of
+  u^2(Re) there. Conservative, and what section 4.3 prescribes; not changed.
+- **Status:** decided (2026-12-19).
+
+## TC-1137 Liu's real parts above threshold curated as polarizability_real (2026-12-19)
+
+- **Where:** `data/sources/liu_1997.toml` (`alpha_real`),
+  `data/values/absorption/He/liu_1997__alpha_real.csv`, `tools/extract/liu_1997.py`,
+  `optmat.vocabulary` (`polarizability_real`).
+- **Transcribed:** Table II tbl_936a0db2e146, the real parts of the eight complex
+  polarizabilities at 27-58 eV (-0.57 to -0.426 a.u.), written by the extraction
+  script from the same printed cells as the imaginary parts, and checked against the
+  table's image. A new quantity, the real part of the complex polarizability above
+  threshold, which may be negative (OEP 10, Q12). No uncertainty is stated.
+- **Status:** verified (2026-12-19).
+
+## TC-1138 Coverage of the EUV entries against the held-out validators (2026-12-19)
+
+- **Where:** `docs/euv.md` (the tables written by `tools/euv_uncertainty_tables.py`),
+  `tests/test_euv_uncertainty.py`, `data/gas/euv/<gas>.toml` (`status_reason`).
+- **Checked:** helium against Liu's complex polarizability (TC-1137), counted with the
+  model's uncertainty alone, as Liu states none: at ell = 1 two of the sixteen values
+  lie outside twice it, the real part at 55 eV (z = +2.7) and the imaginary part at
+  45 eV (-2.2); the real part at 58 eV is at +1.95. The agreement worsens with ell
+  (z = +3.8 at 55 eV for ell = 3). Liu's values are for an infinite nuclear mass
+  (TC-16): the reduced-mass scaling of the frequency axis would move the real part by
+  about 1e-4 a.u. at 55 eV, and the scaling of the polarizability itself, a factor of
+  about (1 + 3 m/M), by a further -1.9e-4 a.u.; together at most 0.1 standard
+  uncertainty, so the conclusion stands. The dipole sums S(-4) and S(-6)
+  against the ab initio values: helium +0.73 and +0.50, neon -0.58 and -1.83, argon
+  -0.13 and +0.15.
+- **Decision:** every entry stays `provisional` (OEP 10, section 8: an interval whose
+  validator lies outside twice the uncertainty keeps the status, and the uncertainty
+  is not widened). Helium's reason names Liu and the ratios; the others have no
+  independent validator of the complex polarizability, and the status is per entry
+  while the validators cover only some intervals.
+- **Status:** open (2026-12-19).
+
+## TC-1139 Helium's guard: the recomputation from the stated uncertainty, and why 10 meV is kept (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`[structure] guard_ev`).
+- **Checked:** the real part of the series continued to n = 3000 against one continued
+  to n = 30000, against 1 % of the stated uncertainty of the real part: the ratio is
+  1.0 % at 0.23 meV above the threshold, 0.53 % at 0.5 meV, 0.06 % at 10 meV, so the
+  criterion is met from 0.23 meV. But next to the threshold the stated uncertainty is
+  dominated by the 10 % scale on the continued series (97 % of u^2(Re) at 24.59 eV),
+  applied with the continuum unchanged: it reintroduces the density step that section
+  4.4 removed and makes the uncertainty diverge logarithmically at the threshold
+  (0.50 a.u. at 1 meV, 0.27 at 10 meV, against Re alpha of about -0.19). Without that
+  component it is 0.091 a.u. at 1 meV and 0.054 at 10 meV, and the criterion is met
+  only from about 2 meV (0.96 % at 2 meV, 1.7 % at 1 meV), later with a perturbation
+  that keeps the density continuous.
+- **Decision:** kept at 10 meV (TC-1109), the conservative choice, until the scale of
+  the continued series is tied to the continuum's error at the threshold and the guard
+  recomputed (OEP 10, phase 2, open question). The test of section 8 compares the
+  artefact with the stated uncertainty less the continued series' component.
+- **Status:** open (2026-12-19).
+
+## TC-1140 The structure coefficients of Ne+ and Ar+ computed in their curated potentials (2026-12-19)
 
 - **Where:** `tools/ion_structure_coefficients.py`, `src/optmat/data/gas/ion_structure.toml`
   (written by the script), `optmat.gas.ions` (`computed_structure_coefficient`, the second
@@ -30018,7 +30961,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   provisional (Q16).
 - **Status:** decided (2026-12-19).
 
-## TC-1301 The rates of Ne+ and Ar+: channels by term, the two orientations of the hole and their mixture (2026-12-19)
+## TC-1141 The rates of Ne+ and Ar+: channels by term, the two orientations of the hole and their mixture (2026-12-19)
 
 - **Where:** `optmat.gas.ionisation_rates` (`Channel.m`, `AlignedIonisationRateModel`,
   `AlignmentComponents`, `AlignmentRange`, `ionisation_ladder`, `energy_loss_rate(...,
@@ -30093,7 +31036,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   V10 having no data.
 - **Status:** decided (2026-12-19).
 
-## TC-1302 The hole of Ne+ and Ar+: its alignment, its motion and the limit of the average (2026-12-19)
+## TC-1142 The hole of Ne+ and Ar+: its alignment, its motion and the limit of the average (2026-12-19)
 
 - **Where:** `optmat.gas.ions` (`hole_alignment`, `hole_motion`, `HoleMotion`,
   `spin_orbit_splitting`, `HISTORY_LIMIT`, `DEFAULT_SHARE`),
