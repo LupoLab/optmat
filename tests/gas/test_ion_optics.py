@@ -32,6 +32,7 @@ from optmat.gas.ion_optics import (
     STATIC_UNCERTAINTY_FLOOR,
     SumRuleBandModel,
     band_models,
+    single_value_models,
     tarazkar_cubic_response,
 )
 from optmat.gas.ions import (
@@ -153,7 +154,8 @@ _LINES = {
 
 def test_the_band_models_in_the_registry():
     assert set(band_models()) == {f"sum-rule-band/{ion}" for ion in BAND_IONS}
-    assert set(ion_models()) == {"exact/He+", *band_models()}
+    # With the untested models of Ar+4 to Ar+6 (phase 6; test_ion_single_values.py).
+    assert set(ion_models()) == {"exact/He+", *band_models(), *single_value_models()}
     for ion in BAND_IONS:
         name = f"sum-rule-band/{ion}"
         assert model(name) is band_models()[name]
@@ -350,7 +352,8 @@ def test_an_ion_has_no_index():
 
 
 def test_the_ions_still_without_a_polarizability():
-    for ion in ("Ne+4", "Ne+5", "Ar+4", "Ar+5", "Ar+6"):
+    # Ar+4 to Ar+6 have untested models since phase 6 (test_ion_single_values.py).
+    for ion in ("Ne+4", "Ne+5"):
         assert models(ion) == {}
         with pytest.raises(UnavailableModelError, match="none in hand"):
             ion_default(ion)

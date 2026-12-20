@@ -66,6 +66,16 @@ def test_the_derivative_is_the_difference_of_the_polarizability(name):
         analytic = m.dpolarizability_domega(wavelength, warn=False)
         coarse = _difference(m, omega, 1e-4)
         fine = _difference(m, omega, 5e-5)
+    if not np.any(analytic):
+        # A value that is the same at every frequency (an ion's single published
+        # value): the derivative is zero, and the difference of four equal numbers is
+        # their rounding, a few units in the last place of alpha over the step. A
+        # relative error against a zero derivative has no meaning.
+        alpha = np.abs(m.complex_polarizability(wavelength, warn=False))
+        floor = 64 * np.finfo(float).eps * alpha / (5e-5 * omega)
+        assert np.all(np.abs(coarse) <= floor), (name, coarse)
+        assert np.all(np.abs(fine) <= floor), (name, fine)
+        return
     scale = np.maximum(np.abs(analytic), 1e-300)
     error_coarse = np.abs(coarse - analytic) / scale
     error_fine = np.abs(fine - analytic) / scale

@@ -28,6 +28,13 @@ value of its own, not in hand (OEP 11, section 4.7). An ion has no equation of s
 the models give the polarizability of one ion and refuse a refractive index. The
 choices are TC-1146.
 
+**The argon ions without a static value.** :class:`SingleValueModel` gives Ar5+ and
+Ar6+ their one published value, Popmintchev et al.'s :math:`\alpha_{zz}` at 270 nm
+(``single-value/<ion>``), and Ar4+, which has none, the middle of the bracket between
+its neighbours (``series-bracket/Ar+4``), each with a judged uncertainty, from 270 nm
+to zero frequency, ``untested`` and obtained by name (OEP 11, section 4.7 and Q12;
+TC-1155, TC-1156).
+
 **The cubic response.** :func:`tarazkar_cubic_response` gives the static second
 hyperpolarizability of the ions of helium, neon and argon from Tarazkar, Romanov and
 Levis's multiconfiguration cubic response (``tarazkar_2016``, Table II; TC-1145), with
@@ -43,6 +50,9 @@ References
 - M. Tarazkar, D. A. Romanov and R. J. Levis, "Nonlinear optical responses of multiply
   ionized noble gases: Dispersion and spin multiplicity effects", Phys. Rev. A 94,
   012514 (2016).
+- D. Popmintchev et al., "Ultraviolet surprise: Efficient soft x-ray high-harmonic
+  generation in multiply ionized plasmas", Science 350, 1225 (2015), supplementary
+  materials.
 
 Examples
 --------
@@ -58,10 +68,10 @@ import functools
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import ClassVar, Final
+from typing import ClassVar, Final, override
 
 import numpy as np
-from jaxtyping import Complex, Float
+from jaxtyping import Bool, Complex, Float
 from numpy.typing import ArrayLike
 
 from optmat import _catalogue
@@ -82,9 +92,14 @@ from optmat.identity import Status
 
 __all__ = [
     "BAND_IONS",
+    "BRACKET_IONS",
+    "SINGLE_VALUE_IONS",
+    "SINGLE_VALUE_UNCERTAINTY",
     "STATIC_UNCERTAINTY_FLOOR",
+    "SingleValueModel",
     "SumRuleBandModel",
     "band_models",
+    "single_value_models",
     "tarazkar_cubic_response",
 ]
 
@@ -826,3 +841,497 @@ def tarazkar_cubic_response(ion: str) -> IonHyperpolarizability:
             ),
         },
     )
+
+
+# ------------------------------------------------------------------------------------
+# The argon ions without a static value (OEP 11, section 4.7 and Q12; phase 6)
+# ------------------------------------------------------------------------------------
+
+SINGLE_VALUE_IONS: Final[Mapping[str, tuple[Gas, int]]] = {
+    "Ar+5": (Gas.Ar, 5),
+    "Ar+6": (Gas.Ar, 6),
+}
+r"""The ions whose one value is Popmintchev et al.'s at 270 nm: parent gas and charge.
+
+No static polarizability of either is in hand; ``popmintchev_2015`` holds their
+:math:`\alpha_{zz}` at 270 nm (Table S2; TC-1144), which is the model's value
+(``single-value/<ion>``; OEP 11, section 4.7).
+"""
+
+BRACKET_IONS: Final[Mapping[str, tuple[Gas, int]]] = {"Ar+4": (Gas.Ar, 4)}
+"""The ion with no published value, bracketed by its neighbours (OEP 11, Q12)."""
+
+SINGLE_VALUE_UNCERTAINTY: Final = 0.20
+"""The relative uncertainty of a single value at 270 nm (OEP 11, section 4.7 and Q5).
+
+A judgement, not a statistical interval: the size of the one failure found among the
+rows of Popmintchev et al.'s Table S2 that can be checked, Ar3+ 15 % below its band
+(TC-1148), rounded up.
+"""
+
+_BRACKET_ENDS: Final[Mapping[str, tuple[str, str]]] = {
+    # The static value of the ion below (Wang et al.'s CCSD(T)) and the value at 270
+    # nm of the ion above (Popmintchev et al.): OEP 11, section 4.7 and Q12.
+    "Ar+4": ("wang_2021/ccsdt_Ar+3", "popmintchev_2015/alpha_zz_270nm_Ar+5"),
+}
+"""Each bracketed ion's two ends: the dataset of the upper and of the lower value."""
+
+_SINGLE_VALUE_TERMS: Final[Mapping[str, str]] = {
+    "Ar+5": (
+        "The ground term is 2P: alpha_zz is one component of the tensor, for a "
+        "sublevel the table does not name, and not the mean over the sublevels, "
+        "which differs from it by a tensor part that is not in hand (OEP 11, "
+        "section 4.7)."
+    ),
+    "Ar+6": (
+        "The ground term is 1S: there is no tensor part, and alpha_zz is the "
+        "polarizability (OEP 11, section 4.7)."
+    ),
+}
+"""What the 270 nm component means for each single-value ion's ground term."""
+
+
+@dataclass(frozen=True)
+class SingleValueModel(Model):
+    r"""The polarizability of an ion with one value and no static value to test it.
+
+    A model of the registry, ``untested``: ``single-value/<ion>`` for an ion whose one
+    published value is a calculation at one wavelength, and ``series-bracket/<ion>``
+    for an ion with no published value, whose value is the middle of the bracket its
+    neighbours in the series give (OEP 11, section 4.7 and Q12). The value is the same
+    at every wavelength of the range, which runs from the wavelength of the value to
+    zero frequency: below the first line the polarizability rises with the frequency,
+    so the static value lies below the value at 270 nm by at most the factor
+    :math:`1 - \omega^2/E_1^2` of OEP 11's equation (8), and the stated uncertainty
+    covers that factor where the first line lies above 10.3 eV. Shorter wavelengths
+    warn (:class:`~optmat.exceptions.ModelRangeWarning`) and return the value; at and
+    beyond the first line the value is NaN. An ion has no equation of state:
+    :meth:`refractivity` and :meth:`refractive_index` refuse.
+
+    Attributes
+    ----------
+    value : float
+        The polarizability, C m\ :sup:`2`/V.
+    relative_uncertainty : float
+        The relative uncertainty of :attr:`value`, a judgement.
+    line_energy : float
+        The photon energy of the ion's first allowed line :math:`E_1`, J.
+    electron_count : int
+        The number of electrons of the ion.
+    source_records : tuple of str
+        The source records the model rests on.
+    sources : dict of str to str
+        Where each input comes from.
+    reasons : dict of str to str
+        Why each choice was made.
+    """
+
+    value: float = 0.0
+    relative_uncertainty: float = 0.0
+    line_energy: float = math.inf
+    electron_count: int = 1
+    source_records: tuple[str, ...] = ()
+    sources: Mapping[str, str] = field(default_factory=dict, repr=False)
+    reasons: Mapping[str, str] = field(default_factory=dict, repr=False)
+
+    IDENTITY_KIND: ClassVar[str] = "gas_refractive"
+    EVALUATION_VERSION: ClassVar[int] = 1
+    INPUTS: ClassVar[tuple[str, ...]] = ()
+
+    @property
+    def first_line(self) -> float:
+        """The photon energy of the ion's first allowed line.
+
+        Returns
+        -------
+        float
+            J.
+        """
+        return self.line_energy
+
+    @property
+    def electrons(self) -> int:
+        """The number of electrons of the ion.
+
+        Returns
+        -------
+        int
+            The ion's electrons.
+        """
+        return self.electron_count
+
+    def _sources(self) -> tuple[str, ...]:
+        """Return the source records the model rests on.
+
+        Returns
+        -------
+        tuple of str
+            :attr:`source_records`.
+        """
+        return self.source_records
+
+    def _below_line(
+        self, wavelength: Float[np.ndarray, "*shape"]
+    ) -> Bool[np.ndarray, "*shape"]:
+        """Return where the frequency lies below the first line.
+
+        Parameters
+        ----------
+        wavelength : numpy.ndarray
+            Vacuum wavelength, m.
+
+        Returns
+        -------
+        numpy.ndarray
+            True below the first line, the shape of ``wavelength``.
+        """
+        return np.asarray(_omega(wavelength) < self.line_energy / AU_ENERGY)
+
+    def _polarizability(
+        self, wavelength: Float[np.ndarray, "*shape"]
+    ) -> Float[np.ndarray, "*shape"]:
+        """Return the polarizability, without a range check.
+
+        Parameters
+        ----------
+        wavelength : numpy.ndarray
+            Vacuum wavelength, m.
+
+        Returns
+        -------
+        numpy.ndarray
+            C m^2/V: :attr:`value` below the first line, NaN at and beyond it.
+        """
+        return np.asarray(np.where(self._below_line(wavelength), self.value, np.nan))
+
+    def _dcomplex_polarizability_domega(
+        self, wavelength: Float[np.ndarray, "*shape"]
+    ) -> Complex[np.ndarray, "*shape"]:
+        """Return d alpha / d omega, without a range check: zero, the value being flat.
+
+        Parameters
+        ----------
+        wavelength : numpy.ndarray
+            Vacuum wavelength, m.
+
+        Returns
+        -------
+        numpy.ndarray
+            C m^2 V^-1 s, complex: zero below the first line, NaN at and beyond it.
+        """
+        flat = np.where(self._below_line(wavelength), 0.0, np.nan)
+        return np.asarray(flat, dtype=complex)
+
+    def polarizability_uncertainty(
+        self, wavelength: ArrayLike | float
+    ) -> Complex[np.ndarray, "*shape"]:
+        r"""Return the uncertainty of the complex polarizability.
+
+        The real part is :attr:`value` times :attr:`relative_uncertainty`; the
+        imaginary part is zero: the ion does not absorb below its first line.
+
+        Parameters
+        ----------
+        wavelength : array_like or float
+            Vacuum wavelength, m; ``inf`` is static.
+
+        Returns
+        -------
+        numpy.ndarray
+            ``u.real`` and ``u.imag``, C m\ :sup:`2`/V, the shape of ``wavelength``;
+            NaN at and beyond the first line.
+
+        Warns
+        -----
+        ModelRangeWarning
+            Outside the model's range.
+        """
+        alpha = self.polarizability(wavelength)
+        return np.asarray(alpha * self.relative_uncertainty, dtype=complex)
+
+    def _refused(self) -> UnavailableModelError:
+        """Return the error of a quantity that needs a density.
+
+        Returns
+        -------
+        UnavailableModelError
+            The error, with the reason.
+        """
+        return UnavailableModelError(
+            f"{self.name}: an ion has no equation of state, so no density and no "
+            "refractive index; weight the polarizability of one ion by the population "
+            "of ions"
+        )
+
+    @override
+    def refractivity(
+        self,
+        wavelength: ArrayLike | float,
+        state: State = ONE_ATM_0C,
+        *,
+        ideal: bool = False,
+        warn: bool = True,
+    ) -> Float[np.ndarray, "*shape"]:
+        """Refuse: an ion has no density of its own.
+
+        Parameters
+        ----------
+        wavelength : array_like or float
+            Vacuum wavelength, m.
+        state : State, optional
+            Ignored.
+        ideal : bool, optional
+            Ignored.
+        warn : bool, optional
+            Ignored.
+
+        Returns
+        -------
+        numpy.ndarray
+            Never.
+
+        Raises
+        ------
+        UnavailableModelError
+            Always.
+        """
+        raise self._refused()
+
+    @override
+    def refractive_index(
+        self,
+        wavelength: ArrayLike | float,
+        state: State = ONE_ATM_0C,
+        *,
+        ideal: bool = False,
+        warn: bool = True,
+    ) -> Complex[np.ndarray, "*shape"]:
+        """Refuse: an ion has no density of its own.
+
+        Parameters
+        ----------
+        wavelength : array_like or float
+            Vacuum wavelength, m.
+        state : State, optional
+            Ignored.
+        ideal : bool, optional
+            Ignored.
+        warn : bool, optional
+            Ignored.
+
+        Returns
+        -------
+        numpy.ndarray
+            Never.
+
+        Raises
+        ------
+        UnavailableModelError
+            Always.
+        """
+        raise self._refused()
+
+
+def _static_floor(wavelength: float, line: float) -> float:
+    r"""Return the least ratio of the static value to the value at a wavelength.
+
+    Below the first line, :math:`\alpha(0) \ge \alpha(\omega)\,(1 - \omega^2/E_1^2)`
+    (OEP 11, equation (8), the upper bound read the other way).
+
+    Parameters
+    ----------
+    wavelength : float
+        Vacuum wavelength of the value, m.
+    line : float
+        The first line's photon energy, J.
+
+    Returns
+    -------
+    float
+        :math:`1 - \omega^2/E_1^2`.
+    """
+    photon = 2 * math.pi * HBAR * C / wavelength
+    return 1 - (photon / line) ** 2
+
+
+_UNTESTED_SINGLE: Final = (
+    "One published calculation at one wavelength, Popmintchev et al.'s "
+    "multiconfiguration alpha_zz at 270 nm, from a table whose one checkable failure "
+    "is 15 % (Ar3+), with no static value of the ion to test it: uncalibrated (OEP "
+    "11, sections 4.1 and 4.7); never a default, obtained by name (Q13)."
+)
+
+
+def _single_value_model(ion: str) -> SingleValueModel:
+    """Return the single-value model of an ion, its value Popmintchev et al.'s.
+
+    Parameters
+    ----------
+    ion : str
+        One of :data:`SINGLE_VALUE_IONS`.
+
+    Returns
+    -------
+    SingleValueModel
+        ``single-value/<ion>``, ``untested``.
+    """
+    gas, charge = SINGLE_VALUE_IONS[ion]
+    dataset = _catalogue.dataset(f"popmintchev_2015/alpha_zz_270nm_{ion}")
+    wavelength = float(dataset.vacuum_wavelength()[0])
+    line, line_dataset = _first_line(ion)
+    floor = _static_floor(wavelength, line)
+    return SingleValueModel(
+        gas=ion,
+        name=f"single-value/{ion}",
+        citation=(
+            "Popmintchev et al.'s alpha_zz at 270 nm (Science 350, 1225 (2015), "
+            "supplementary materials, Table S2), with NIST ASD's first line"
+        ),
+        wavelength_range=(wavelength, math.inf),
+        kind="theory",
+        value=_au_polarizability(dataset),
+        relative_uncertainty=SINGLE_VALUE_UNCERTAINTY,
+        line_energy=line,
+        electron_count=info(gas).electrons - charge,
+        source_records=("nist_asd_2026", "popmintchev_2015"),
+        sources={
+            "value": dataset.key,
+            "first_line": line_dataset.key,
+            "uncertainty": "OEP 11, section 4.7 and Q5",
+        },
+        reasons={
+            "value": (
+                "No static polarizability of the ion is in hand; the one published "
+                "value is Popmintchev et al.'s multiconfiguration alpha_zz at 270 nm, "
+                "which the same group later called preliminary (OEP 11, section 4.7)."
+            ),
+            "term": _SINGLE_VALUE_TERMS[ion],
+            "range": (
+                "The same value from 270 nm to zero frequency: below the first line "
+                "the static value lies below the value at 270 nm by at most the "
+                f"factor 1 - w^2/E_1^2 = {floor:.3f} of OEP 11's equation (8), with "
+                f"NIST's lowest electric-dipole line, "
+                f"{line_dataset.parameters['configuration']} "
+                f"{line_dataset.parameters['term']}<{line_dataset.parameters['j']}> "
+                "(an intercombination line, the lowest and so the wider factor); "
+                "shorter wavelengths, where the polarizability rises further, are "
+                "outside the range."
+            ),
+            "uncertainty": (
+                f"{SINGLE_VALUE_UNCERTAINTY:.0%}, a judgement: the size of the one "
+                "failure found among the checkable rows of the same table, Ar3+ 15 % "
+                "below its band, rounded up (OEP 11, Q5); it covers the factor of "
+                "the range."
+            ),
+        },
+        status="untested",
+        status_reason=_UNTESTED_SINGLE,
+    )
+
+
+def _bracket_model(ion: str) -> SingleValueModel:
+    """Return the bracket of an ion with no published value, between its neighbours.
+
+    Parameters
+    ----------
+    ion : str
+        One of :data:`BRACKET_IONS`.
+
+    Returns
+    -------
+    SingleValueModel
+        ``series-bracket/<ion>``, ``untested``: the middle of the bracket, with its
+        half-width as the uncertainty.
+    """
+    gas, charge = BRACKET_IONS[ion]
+    upper_key, lower_key = _BRACKET_ENDS[ion]
+    upper_dataset = _catalogue.dataset(upper_key)
+    lower_dataset = _catalogue.dataset(lower_key)
+    upper = _au_polarizability(upper_dataset)
+    lower = _au_polarizability(lower_dataset)
+    wavelength = float(lower_dataset.vacuum_wavelength()[0])
+    line, line_dataset = _first_line(ion)
+    value = (upper + lower) / 2
+    half = (upper - lower) / 2
+    return SingleValueModel(
+        gas=ion,
+        name=f"series-bracket/{ion}",
+        citation=(
+            "The middle of the bracket between the static polarizability of the ion "
+            "below (Wang et al., Eur. Phys. J. D 75, 46 (2021)) and the value at 270 "
+            "nm of the ion above (Popmintchev et al., Science 350, 1225 (2015), "
+            "supplementary materials)"
+        ),
+        wavelength_range=(wavelength, math.inf),
+        kind="theory",
+        value=value,
+        relative_uncertainty=half / value,
+        line_energy=line,
+        electron_count=info(gas).electrons - charge,
+        source_records=("nist_asd_2026", "popmintchev_2015", "wang_2021"),
+        sources={
+            "upper": upper_dataset.key,
+            "lower": lower_dataset.key,
+            "first_line": line_dataset.key,
+            "rule": "OEP 11, section 4.7 and Q12",
+        },
+        reasons={
+            "value": (
+                f"No polarizability of {ion} is published. In every series in hand "
+                "the polarizability falls as the charge rises, so it is expected "
+                f"between its neighbours: {upper_dataset.key}, "
+                f"{upper / AU_POLARIZABILITY:g} a.u., and {lower_dataset.key}, "
+                f"{lower / AU_POLARIZABILITY:g} a.u. The value is the middle of that "
+                f"bracket and its uncertainty the half-width, "
+                f"{half / AU_POLARIZABILITY:.3g} a.u. (OEP 11, section 4.7 and Q12)."
+            ),
+            "expectation": (
+                "An expectation from the trend of the series, not a bound: nothing "
+                "constrains the ion's polarizability to lie between its neighbours'. "
+                "Both ends are themselves untested: the ion below has one "
+                "calculation of its static value, whose one comparison contradicts "
+                "it; the ion above has one calculation at 270 nm (OEP 11, sections "
+                "4.1 and 4.7)."
+            ),
+            "range": (
+                "The one end is a static value and the other a value at 270 nm, so "
+                "the bracket is stated from 270 nm to zero frequency, the same at "
+                "every wavelength; shorter wavelengths are outside the range."
+            ),
+            "term": (
+                "The ground term is 3P: the value stands for the mean over the "
+                "sublevels; an ion with its hole along the field has a value of its "
+                "own, not in hand (OEP 11, section 4.7)."
+            ),
+        },
+        status="untested",
+        status_reason=(
+            "No published value: an expectation between the neighbours in the "
+            "series, each end itself one untested calculation; never a default, "
+            "obtained by name (OEP 11, sections 4.1 and 4.7, Q12 and Q13)."
+        ),
+    )
+
+
+@functools.cache
+def single_value_models() -> dict[str, SingleValueModel]:
+    """Return the models of the argon ions without a static value, by name.
+
+    Returns
+    -------
+    dict of str to SingleValueModel
+        ``single-value/<ion>`` for each of :data:`SINGLE_VALUE_IONS` and
+        ``series-bracket/<ion>`` for each of :data:`BRACKET_IONS`, all ``untested``.
+
+    Examples
+    --------
+    >>> sorted(single_value_models())
+    ['series-bracket/Ar+4', 'single-value/Ar+5', 'single-value/Ar+6']
+    >>> single_value_models()["single-value/Ar+6"].status
+    'untested'
+    """
+    singles = {
+        f"single-value/{ion}": _single_value_model(ion) for ion in SINGLE_VALUE_IONS
+    }
+    brackets = {f"series-bracket/{ion}": _bracket_model(ion) for ion in BRACKET_IONS}
+    return {**brackets, **singles}
