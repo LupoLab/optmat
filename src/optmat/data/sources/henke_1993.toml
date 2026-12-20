@@ -16,9 +16,10 @@ PHOTOABSORPTION, SCATTERING, TRANSMISSION, AND REFLECTION AT E = 50-30,000 eV, Z
 Tables, Vol. 54, No. 2, July 1993', pp. 181-342 (pdf page N is journal page 180 + N; \
 the pdf has no text layer, the library text is OCR). No DOI in the library.
 
-This record holds no datasets: the package keeps CXRO's .nff files of these tables \
-(src/optmat/data/external/henke/, PROVENANCE.md) and the paper's 464 \
-tables are not extracted. What the tables contain (Table I, pp. 213-304, one page \
+The package keeps CXRO's .nff files of the scattering-factor tables \
+(src/optmat/data/external/henke/, PROVENANCE.md), and Tables I, II and IV are not \
+extracted; of Table III, the mirrors whose .nff files are held are extracted as \
+datasets (below, TC-1118). What the tables contain (Table I, pp. 213-304, one page \
 per element Z = 1-92): at the energies of ~50 characteristic x-ray lines from H \
 Lyman-alpha 10.2 eV and He I 21.2 eV to 29 779 eV ('Line', E (eV), lambda (A)), the \
 photoabsorption cross section mu (cm^2/g), f1 and f2 (dimensionless, forward \
@@ -103,7 +104,110 @@ CHECK (scratch computation, 2026-09-26): Eq. (3) with the atoms' f1, f2 from Tab
 Mo K-alpha, and Eqs. (54)-(57), reproduce all 50 printed values per material at those \
 five energies to 0.3 % (to 1.1 % at C K-alpha, 125-400 mrad, where f1 and f2 are printed \
 to 3-4 digits); e.g. SiO2 at 8047.8 eV, 5 mrad: 4.32 % computed and printed.
-NOT EXTRACTED: the vocabulary has no quantity for a reflectance (with the grazing \
-angle and polarization as parameters), so these 700 values are recorded only here \
-(TC-385). The other eight mirrors (Be, C, Al, Ni, Cu, Mo, Pt, Au) are not in the list \
-requested."""
+NOT EXTRACTED: these 700 values (TC-385), and the Be, Ni, Mo and Pt mirrors (pp. \
+306, 311, 313, 314), whose scattering-factor files the package does not hold.
+
+THE C, Al, Cu AND Au MIRRORS (TC-1118), extracted as `reflectance` (scale 0.01 of the \
+printed P(%); abscissa the printed E(eV); column angle, the grazing angle in mrad): \
+Carbon (C), rho = 2.00 gm/cm3, p. 307, tbl_48a4e661770c; Aluminum (Al), rho = 2.70 \
+gm/cm3, p. 308, tbl_55b480c5451e; Copper (Cu), rho = 8.96 gm/cm3, p. 312, \
+tbl_601d97a07a4b; Gold (Au), rho = 19.30 gm/cm3, p. 315, tbl_b3ac70806d22 (all JSON \
+only; headers checked on the page images). Each prints 35 line energies x the 10 \
+grazing angles; carbon's lines differ from the others' (Mo Mzeta, Fe, Ge, Nb and Mo \
+Lalpha, ending at Ge Kalpha 9886.4 eV; the metals end at Xe Kalpha 29 779.0 eV). The \
+values are calculations, Eqs. (54)-(57), for an ideally smooth semi-infinite surface \
+of the element at the printed density, its atoms scattering independently with this \
+paper's f1, f2 (Table I; the atomic weights printed there are recorded with each \
+dataset): no form (bulk, film) applies, no uncertainty is printed, and they are \
+checks of the stack optics, never fitted. Every cell was compared with the page \
+images; three misread cells of the aluminium table are corrected in the extraction \
+script and two printed '0.' cells are left out (TC-1118). Recomputed with Eqs. \
+(54)-(57) from the held .nff files (f1 linear, f2 log-log in energy), the tables are \
+reproduced to a median of 0.05-0.1 % (C, Al, Cu) and 0.7 % (Au); the differences \
+reach 30-90 % at the line energies just below an absorption edge of the mirror's own \
+element (C Kalpha 277.0 eV for carbon, Cu Lalpha 929.7 eV for copper) and 10-30 % for \
+gold from 108 eV to 3.7 keV, where the files have been revised since 1993 \
+(tests/solid/test_henke_mirrors.py, TC-1118)."""
+
+[[datasets]]
+id = "reflectance_C"
+material = "C"
+file = "C/henke_1993__reflectance_C.csv"
+table = "tbl_48a4e661770c"
+quantity = "reflectance"
+unit = "1"
+scale = "0.01"
+abscissa_unit = "eV"
+columns = { angle = "mrad" }
+use = "check"
+notes = "Table III, p. 307 (pdf p. 127): Carbon (C), rho = 2.00 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-9886.4 eV and the grazing angles 5, 10, 15, 20, 30, 50, 80, 125, 200 and 400 mrad: 350 values. A calculation from the paper's scattering factors (Table I, p. 218: Atomic Weight = 12.011), so no form applies; no uncertainty is printed. Every cell agrees with the page image. Row id <line>/<angle in mrad>."
+[datasets.uncertainty]
+level = "not stated"
+[datasets.parameters]
+polarization = "unpolarized"
+angle_from = "grazing"
+mass_density_g_cm3 = 2.00
+atomic_weight = 12.011
+
+[[datasets]]
+id = "reflectance_Al"
+material = "Al"
+file = "Al/henke_1993__reflectance_Al.csv"
+table = "tbl_55b480c5451e"
+quantity = "reflectance"
+unit = "1"
+scale = "0.01"
+abscissa_unit = "eV"
+columns = { angle = "mrad" }
+use = "check"
+notes = "Table III, p. 308 (pdf p. 128): Aluminum (Al), rho = 2.70 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-29 779.0 eV and the grazing angles 5-400 mrad: 350 values. A calculation from the paper's scattering factors (Table I, p. 225: Atomic Weight = 26.982), so no form applies; no uncertainty is printed. The page's 200 mrad column prints the left half of its leading digit faintly; three cells the library misreads are corrected in the extraction script (Cl Kalpha 9.71E-5, Cr Kalpha 5.31E-6 and Y Kalpha 8.68E-8, read as 3.71E-5, 3.31E-6, 3.68E-8; TC-1118). Every other cell agrees with the page image. Row id <line>/<angle in mrad>."
+[datasets.uncertainty]
+level = "not stated"
+[datasets.parameters]
+polarization = "unpolarized"
+angle_from = "grazing"
+mass_density_g_cm3 = 2.70
+atomic_weight = 26.982
+[datasets.excluded_rows]
+"Sn Kalpha/400" = "The page prints 0. (the value is below the table's printed range, about 6e-10 %): not a reflectance (TC-1118)."
+"Xe Kalpha/400" = "The page prints 0. (the value is below the table's printed range, about 3e-10 %): not a reflectance (TC-1118)."
+
+[[datasets]]
+id = "reflectance_Cu"
+material = "Cu"
+file = "Cu/henke_1993__reflectance_Cu.csv"
+table = "tbl_601d97a07a4b"
+quantity = "reflectance"
+unit = "1"
+scale = "0.01"
+abscissa_unit = "eV"
+columns = { angle = "mrad" }
+use = "check"
+notes = "Table III, p. 312 (pdf p. 132): Copper (Cu), rho = 8.96 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-29 779.0 eV and the grazing angles 5-400 mrad: 350 values. A calculation from the paper's scattering factors (Table I, p. 241: Atomic Weight = 63.546), so no form applies; no uncertainty is printed. Every cell agrees with the page image (the 200 mrad column's leading digits are faint from F Kalpha down, read 9.92E-2 and 9.16E-3 at F and Al Kalpha). Row id <line>/<angle in mrad>."
+[datasets.uncertainty]
+level = "not stated"
+[datasets.parameters]
+polarization = "unpolarized"
+angle_from = "grazing"
+mass_density_g_cm3 = 8.96
+atomic_weight = 63.546
+
+[[datasets]]
+id = "reflectance_Au"
+material = "Au"
+file = "Au/henke_1993__reflectance_Au.csv"
+table = "tbl_b3ac70806d22"
+quantity = "reflectance"
+unit = "1"
+scale = "0.01"
+abscissa_unit = "eV"
+columns = { angle = "mrad" }
+use = "check"
+notes = "Table III, p. 315 (pdf p. 135): Gold (Au), rho = 19.30 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-29 779.0 eV and the grazing angles 5-400 mrad: 350 values. A calculation from the paper's scattering factors (Table I, p. 291: Atomic Weight = 196.967), so no form applies; no uncertainty is printed. Every cell agrees with the page image. Row id <line>/<angle in mrad>."
+[datasets.uncertainty]
+level = "not stated"
+[datasets.parameters]
+polarization = "unpolarized"
+angle_from = "grazing"
+mass_density_g_cm3 = 19.30
+atomic_weight = 196.967

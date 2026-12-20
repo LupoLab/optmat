@@ -15,8 +15,8 @@
 | **Requires** | — |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0010-euv-registry` |
-| **Manual pages** | {doc}`../euv`; {doc}`../gas_models`; {doc}`../propagation` |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0010-euv-registry`; phase 3 on `feature/oep-0010-films` |
+| **Manual pages** | {doc}`../euv`; {doc}`../gas_models`; {doc}`../films`; {doc}`../metals`; {doc}`../propagation` |
 
 ## Part I — Proposal
 
@@ -1893,6 +1893,71 @@ edges of argon and krypton are wide for want of sources.
 guard is recomputed, carries the line positions' uncertainties into the record, and
 can lift the status when coverage passes.
 
+### Phase 3 — The stack optics, on materials already held (2026-12-19)
+
+**Scope.** Phase 3 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+Travers, on `feature/oep-0010-films`.
+
+**Delivered.**
+
+- `optmat.solid.films`: `Layer`, `Stack` (an identity of kind `film_stack`),
+  `amplitudes` and `unpolarized`, s and p at any angle including grazing, computed in
+  the admittance form of section 4.5; the exact first-order sensitivities of ln T, R and
+  the phase of the relative transmission to every thickness and to the n and k of every
+  model; the uncertainty of section 4.7 with Q6 (combined where every input that
+  matters has one, NaN with the list of the others otherwise); `index_uncertainty`
+  (TC-1119, TC-1120).
+- The `reflectance` and film `transmittance` quantities, documented on the quantities
+  page first; TC-1116 decides TC-385.
+- `table/Al2O3_amorphous` from the DESY report's Table 9, status `untested`, its
+  assumptions stated (TC-1117). A table may now declare its own status.
+- Henke et al.'s Table III mirrors of carbon, aluminium, copper and gold as
+  `reflectance` datasets, by `tools/extract/henke_1993.py`, every cell checked against
+  the page images: three misread aluminium cells corrected from the image, two printed
+  "0." cells left out (TC-1118). A material `C` (carbon, form not stated) holds the
+  carbon mirror.
+- Q7: aluminium's oxide has no default; a stack with an exposed aluminium face and no
+  stated oxide is refused, zero allowed; `metal_after_oxidation` and
+  `metal_before_oxidation`; the range from Hunter, Harth et al. and Higuet et al., read
+  in the library (TC-1121).
+- `data/solid/films.toml` (the surface layer of aluminium and the kinds of index
+  uncertainty); the manual page *Films, filters and mirrors*; updates to the metals,
+  solids, propagation and wanted pages; the gallery example of filter transmission.
+
+**Verification (section 8, part B, all rows but "Filter materials").** All pass; the
+numbers are in TC-1119. Two differ from what Part I states:
+
+- *Grazing reflectance, the form*: with `table/Al2O3_amorphous`'s delta and beta the
+  exact and small-angle forms differ by up to 4.3 % at 400 mrad (72 eV), not 2 %. The
+  2 % is reproduced as 2.4 % with the index of the held Al and O factors at 3.96 g/cm3.
+- *Sensitivities, the linear uncertainty*: against direct evaluation at the ends of
+  each range, it holds for the indices (0.7 %) and the oxide thickness (5 %), but not
+  for 200 +- 5 nm of aluminium at 30 and 50 eV, where ln T oscillates with the
+  thickness at the fringe period and the linear term is twice the direct change. The
+  manual says so.
+
+The motivating number of section 2 is reproduced: 1.638, 1.088 and 1.012 at 16, 20 and
+30 eV (printed 1.6, 1.09, 1.01).
+
+**Not done, or deferred.** Roughness (phase 5: nothing applied, no parameter); new
+filter materials and scattering-factor files (phase 4); the oxide uncertainty "from
+the documented range by name" of section 4.7 (the caller states it); a stack in a
+medium other than vacuum; the SiO2 and Al2O3 tables of TC-385; spreads for silica and
+silicon (their kind is `none`). `mpmath` was added to the development group for the
+50-digit checks.
+
+**Open questions.**
+1. Should the film uncertainty also offer a direct evaluation at the ends of each
+   range? The linear result fails for a metal thickness uncertain by about a fringe.
+2. `table/Al2O3_amorphous` is not the registry default of `Al2O3_amorphous`; a layer
+   names it. Should it become the default?
+3. The oxide uncertainty "from the documented range, by name" of section 4.7 is not
+   implemented: the caller states the thickness uncertainty.
+4. The incidence medium is vacuum only.
+5. `reflectance` and `transmittance` sit in the `absorption` family of quantities.
+   Should they have a family of their own?
+6. The SiO2 and Al2O3 tables of TC-385 are not extracted; the quantity now exists.
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
@@ -2125,3 +2190,8 @@ can lift the status when coverage passes.
   structure record and the three corrections of section 4.4) implemented by Opus 5.5
   (AI) on `feature/oep-0010-euv-registry`, reviewed and integrated by Fable 5.2 (AI);
   its report is in Part II. The header reads `In progress`.
+- 2026-12-19: Phase 3 (the optics of a stack of films with sharp interfaces,
+  `optmat.solid.films`; the `reflectance` and `transmittance` quantities; a table model
+  of amorphous alumina; four of Henke et al.'s mirror tables) implemented by Opus 5.5
+  (AI) on `feature/oep-0010-films`, reviewed and integrated by Fable 5.2 (AI); its
+  report is in Part II.

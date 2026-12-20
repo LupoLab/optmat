@@ -56,6 +56,7 @@ SURFACE_MODULES = (
     "optmat.gas.raman_response",
     "optmat.gas.transport",
     "optmat.solid.bundle",
+    "optmat.solid.films",
     "optmat.solid.kerr",
     "optmat.solid.models.base",
     "optmat.solid.models.fitted",

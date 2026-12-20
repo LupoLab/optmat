@@ -25,6 +25,7 @@ signatures (`tests/data/public_api.json`). What a propagation code needs:
 | Two-photon ionisation of a noble gas | `optmat.gas.two_photon.two_photon_ionisation_model(gas, polarization)`: `cross_section`, `available`, `region`, `rate`, `loss_coefficient`, `pair_cross_section`; NaN where unavailable, never an error on a grid ({doc}`two_photon`) |
 | Transport | `optmat.gas.transport.transport_model(gas)`: `viscosity`, `heat_capacity`, `molar_mass` |
 | Fused silica | `optmat.solid.bundle.silica_bundle()`, and the solids' `optmat.solid.models.registry` |
+| A filter, window or mirror | `optmat.solid.films.Stack(layers, substrate)`: `amplitudes(wavelength, angle)` gives `relative_transmission` (multiplies a spectral amplitude), `transmittance`, `reflectance`, `sensitivities` and `uncertainty`; `unpolarized` ({doc}`films`) |
 
 ## Units
 
@@ -92,6 +93,10 @@ record = {
 }
 assert identity.kind == "gas_refractive" and len(record["digest"]) == 64
 ```
+
+A stack of films ({doc}`films`) has an identity of its own (kind `film_stack`): its
+digest covers every layer's model, thickness and thickness uncertainty, and the
+substrate. Store it with any spectrum a filter or a mirror shaped.
 
 **The status.** `validated` is a default with a stated uncertainty. `provisional` and
 `untested` say why in `status_reason`. `comparison` is a curated alternative. A code
