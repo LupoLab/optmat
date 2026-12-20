@@ -113,14 +113,24 @@ it is curated, with its register entry
     (1967), which would settle the factor of 2 in Ilkov et al.'s Eq. (8);
   - R. H. Garvey, C. H. Jackman and A. E. S. Green, Phys. Rev. A 12, 1144 (1975): the
     model potentials behind Batishchev et al.'s and Trinh et al.'s rates.
-- **Photorecombination amplitudes** (OEP 12, after its phase 2):
-  - a tabulated phase of helium's two-electron $^1P$ continuum below the $n = 2$
-    threshold: Tong and Lin's one-electron potential misses the threshold phase by
-    0.138 rad against the gate's 0.05 rad, so helium has no recommended table;
+- **Photorecombination amplitudes** (OEP 12, after its phase 3):
+  - helium's two-electron $^1P$ phase from threshold to $k = 0.2$ and from $k = 1.4$ to
+    the $2s2p$ resonance, tabulated: McGreevy and Stewart's (1977), which gives helium
+    its recommended table, has rows at $k = 0.2$ to 1.6 only, the last on the
+    resonance's wing, so the table covers 25.13 to 51.25 eV;
   - a one-electron potential for neon whose $s$- and $d$-wave threshold phases pass the
     gate (Tong and Lin's fails both), and one for argon's $s$ wave other than Muller's;
-  - measured partial cross-sections and asymmetry parameters of neon's $2p$ and argon's
-    $3p$ shells below their $ns$ thresholds, which the recommended tables need.
+  - measured asymmetry parameters of neon's $2p$ and argon's $3p$ shells below their
+    $ns$ thresholds, which the recommended tables need. In the group's library but
+    not yet readable there: Dehmer et al., Phys. Rev. A 12, 1966 (1975) (argon's
+    $3p$ $\beta$ as a table) and Houlgate et al., J. Electron Spectrosc. Relat.
+    Phenom. 9, 205 (1976) (argon's $3p$ $\beta$ and its $3s$ partial cross-section, as
+    figures);
+  - argon's $3s$ partial cross-section above its threshold (29.24 eV), to subtract
+    from the total: Möbus et al., Phys. Rev. A 47, 3888 (1993), also in the library
+    and not yet readable;
+  - the intended value of Bizau and Wuilleumier's (1995) helium cross-section at 26 eV,
+    printed 7.80 Mb in their Tables 1 and 5 against 6.79 Mb in Samson et al. (TC-1233).
 - **Raman:**
   - **for Q-branch line mixing:** relaxation-matrix (exponential-gap or
     energy-corrected sudden) parameters of N2, O2 and CO2 fitted to Q-branch spectra up

@@ -9,13 +9,15 @@ fixes the normalisation and the phase conventions of that amplitude, assembles i
 radial dipoles and phase shifts, and supplies the analytic table of a hydrogen-like
 ion as the reference.
 
-**No gas has a recommended table yet.** `amplitudes(gas)` refuses helium, neon,
-argon, krypton and xenon, with the reason, and refuses molecules and ions. What exists
+**Helium has a recommended table, from 25.13 to 51.25 eV**: the measured modulus with
+a published two-electron phase, status `provisional`
+([below](#the-recommended-table-of-helium)). `amplitudes(gas)` refuses neon, argon,
+krypton and xenon, with the reason, and refuses molecules and ions. What else exists
 is the hydrogen-like atom, exact for hydrogen and for He⁺, the plane-wave amplitude in
 the same convention, the machinery that builds a table from radial dipoles and phase
 shifts, and the one-electron tables of He, Ne and Ar in curated potentials, which are
 kept for comparison and returned only when asked for by potential
-([below](#the-calculated-tables)). The measured moduli are a later phase of OEP 12.
+([below](#the-calculated-tables)).
 
 ```python
 import numpy as np
@@ -336,6 +338,67 @@ neither is recommended. Helium's cross-section in Tong and Lin's potential is 12
 above Samson et al.'s measurement at 25 eV and 21 % below it at 59 eV. The phase
 sensitivity to the potential is available for argon alone.
 
+## The recommended table of helium
+
+Table E of OEP 12: the modulus on the axis is the measured one, through the identity
+with $\beta = 2$, and the phase is a published two-electron calculation. Its class is
+`MeasuredTable`, its status `provisional`.
+
+- **Modulus.** Samson et al.'s cross-section (`samson_1994`), interpolated linearly in
+  the logarithms of cross-section and photon energy between its samples, as
+  {doc}`euv` does. The samples at or above the first $2snp$ resonance (60.15 eV, the
+  first row of `sakamoto_2010`'s excess strengths) are never nodes, so the window
+  point at 60.19 eV changes nothing; the measured cross-section ends at its 59 eV
+  sample. `cross_section` returns it, `asymmetry_parameter` returns 2, and
+  `modulus_uncertainty` half its relative uncertainty (0.5 % below 49 eV, 0.75 %
+  above).
+- **Phase.** $\arg D_\mathrm{rec} = \sigma_1 + \pi/2 + \delta_1$, with McGreevy and
+  Stewart's phase shift of the $1skp\ ^1P$ channel (`mcgreevy_1977`, Table 1), a
+  perturbation-variational calculation of the electron scattered by He⁺ that includes
+  exchange and correlation, interpolated linearly in electron energy between its rows.
+  The radial dipole is positive in the calculated table, which fixes $\arg R_1 = 0$.
+- **Gate.** The published phase starts at $k = 0.2$ atomic units, 0.54 eV above
+  threshold. Its linear extrapolation in electron energy to threshold, and its first
+  row itself, are both within 0.003 rad of $\pi\mu$ of the $1snp\ ^1P$ series
+  (V7, gate 0.05 rad); read with the opposite sign it would miss by 0.08 rad, so the
+  comparison also fixes the sign of the published shift.
+- **Range.** From the first row, $k = 0.2$ (25.13 eV), to $k = 1.4$ (51.25 eV). Below
+  25.13 eV the table refuses: the phase is not extended to threshold. The last row,
+  $k = 1.6$ (59.42 eV), lies on the wing of the $2s2p\ ^1P$ resonance, which linear
+  interpolation from $k = 1.4$ would not follow, so 51.25 to 59 eV is refused too
+  (OEP 12, Part II, phase 3 report).
+- **Phase uncertainty** (`phase_uncertainty`): at each row the larger of the gate's
+  distance and the largest difference from the other calculations McGreevy and
+  Stewart tabulate (two close-coupling calculations and a bound-state method), from
+  0.016 rad at 25 eV to 0.023 rad at 51 eV.
+- **A second measurement** of the modulus, Bizau and Wuilleumier's $n = 1$ partial
+  cross-section (`bizau_1995`), agrees with it within one combined standard
+  uncertainty at each of its 17 points below 59 eV (V10). It is not independent: its
+  recommended total rests partly on Samson et al.'s. Its 26 eV row, 7.80 Mb, is
+  excluded as a probable misprint.
+
+```python
+from optmat.gas.photorecombination import MeasuredTable
+
+helium = pr.amplitudes("He")
+assert isinstance(helium, MeasuredTable) and helium.identity.status == "provisional"
+omega = np.array([30.0, 40.0, 50.0]) * E_CHARGE / HBAR  # photon energies, rad/s
+d = helium.amplitude(omega)  # m^(5/2): measured modulus, published phase
+relative = helium.modulus_uncertainty(omega)  # one sigma, relative
+radians = helium.phase_uncertainty(omega)  # one sigma, rad
+assert helium.calculation.key == "mcgreevy_1977/delta"  # where the phase comes from
+try:
+    helium.amplitude(55.0 * E_CHARGE / HBAR)
+except UnavailableModelError as refusal:
+    assert "2s2p 1P resonance" in str(refusal)
+```
+
+The same machinery serves a $p$ shell, with a measured $\beta$ in the modulus and the
+phase of a calculated table at the same electron energy; no measured $\beta$ of a
+valence $p$ shell is curated yet, so argon and neon have no recommended table. Argon's
+total cross-section of Samson and Stolte (`samson_2002`) and neon's $2p$ partial
+cross-section of Bizau and Wuilleumier are curated for comparison.
+
 ## What is refused, and why
 
 | Request | Exception | Why |
@@ -343,7 +406,9 @@ sensitivity to the potential is available for argon alone.
 | A frequency at or below the threshold | `ArgumentError` | $k \le 0$; the table applies no margin above it |
 | A frequency beyond the table, or in a gap of its amplitude | `UnavailableModelError` | not qualified there; the gap states its reason |
 | The phase where the amplitude passes through or near zero | `UnavailableModelError` | not defined, or not resolved by the grid |
-| `amplitudes(gas)` for He, Ne, Ar, Kr, Xe | `UnavailableModelError` | no recommended table: helium's calculated phase fails the gate on the threshold phase, and the other gases have no measured asymmetry parameter; the message names the calculated tables there are |
+| `amplitudes(gas)` for Ne, Ar, Kr, Xe | `UnavailableModelError` | no recommended table: no measured asymmetry parameter is curated (and neon's calculated phases fail the gate); the message names the calculated tables there are |
+| Helium's recommended table below 25.13 eV or above 51.25 eV | `UnavailableModelError` | the published phase starts at $k = 0.2$ and is used to $k = 1.4$; the message says which |
+| `radial_dipole` or `phase_shift` of a recommended table | `UnavailableModelError` | it holds the modulus on the axis and a phase, not a pair of radial dipoles |
 | `amplitudes(gas, source="calculated")` for Kr, Xe, or in a potential the gas does not have | `UnavailableModelError` | the one-electron tables are built for He, Ne and Ar; the message lists the gas's potentials |
 | `amplitudes("Ar", source="calculated")` with no potential | `ArgumentError` | argon has two potentials and none is a default |
 | A molecule | `UnavailableModelError` | its amplitude depends on orientation and nuclear geometry |
