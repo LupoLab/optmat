@@ -272,7 +272,7 @@ def test_v4_the_value_below_the_first_line_is_exact_he_plus():
 
 def test_the_cross_section_is_hydrogens_scaled():
     # sigma = omega Im alpha / (eps0 c) equals (1 + m_e/M) times optmat.gas.ions's
-    # hydrogen_like_cross_section (normalised to S(0) = 1; TC-1294). The two routes
+    # hydrogen_like_cross_section (normalised to S(0) = 1; TC-1292). The two routes
     # use different CODATA constants, consistent to about 1e-12.
     entry = _entry()
     wavelength = np.geomspace(0.5e-9, 22.7e-9, 9)

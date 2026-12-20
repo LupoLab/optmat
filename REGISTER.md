@@ -31377,3 +31377,89 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   lists a layer's density as an input of the uncertainty); the index uncertainty of a
   scattering-factor model is of kind `none`.
 - **Status:** done.
+
+## TC-1290 euv/He+: He+ in the harmonic band as a registry entry (2026-12-19)
+
+- **Where:** `src/optmat/gas/models/euv_ions.py` (`HydrogenLikeEUVModel`, `Completion`,
+  `ion_euv_entries`); `optmat.gas.models.registry` (`models("He+")`, `model("euv/He+")`,
+  `spectral_structure("He+")`); the shared classification helpers of
+  `optmat.gas.models.euv`; `tests/gas/test_ions_harmonic_band.py`; OEP 11, phase 7
+  (first part).
+- **Claim:** hydrogen's distribution (OEP 11, eq. (4); `optmat.gas.ions`, TC-1104),
+  every line n = 2 to 2000 as a pole, the members above as a band of their mean density
+  g-bar(E) = (2^8/3) exp(-4 A(u)) / (2E)^4, A(u) = sum u^m/(2m+1), u = 1 - 2E (which
+  is n^3 f_n at E_n and the continuum's density without its factor 1 - exp(-2 pi/k),
+  so smooth through the threshold), and the continuum by a principal value in
+  t = k/(1+k) with the pole subtracted; scaled with the reduced mass as `exact/He+`.
+  The strengths of the entry are (1 + m_e/M) f_n: S(0) = 1 + m_e/M and S(-2) is
+  `exact/He+`'s static value. The frequency derivative is analytic (the principal
+  value's integrated by parts onto g').
+- **Checked:** n^3 f_n = g-bar(E_n) for every n to 1e-10 (the closed form of f_n loses
+  about 6e-12 at n = 2000); S(0) and S(-2) to a few parts in 1e14 (V13 asks 1e-8),
+  S(-4) against hydrogen's 319/12 scaled; the value and derivative below the first line
+  against `exact/He+` (a different quadrature) to a few parts in 1e14 (V4); the
+  principal values of g, of (g'/E - g/E^2) and of (2E - 1) g against QUADPACK's Cauchy
+  weight to 1e-13; the derivative and g' against central differences; the
+  cross-section against (1 + m_e/M) `hydrogen_like_cross_section` to 1e-10 (CODATA
+  routes differ by 1.5e-12); NIST's ionisation energy of He+ and its first line lie
+  within one stated uncertainty of the model's (54.4153 eV against 54.41776 eV).
+- **Decision (form):** OEP 10's form, so that a propagation code treats the neutral's
+  and the ion's entries alike: the `lines` and `series` gaps (complex value NaN in
+  both, the real part given between the lines), a structure record with every pole and
+  the band's lower end as the one step (inside the `series` gap), `support`, the
+  uncertainty by component and `dipole_sum`. The entry is outside below the first line,
+  where `exact/He+` is the model, as a gas's entry is below its first resonance. A
+  new line kind `exact` marks the listed lines of a closed form.
+- **Decision (coverages, OEP 11 section 4.9):** `absorption_intervals` equals
+  `intervals`, one interval; `completion` records that the strength outside it (0.566 of
+  the electron's) is the closed form, with the two sum rules and nothing to vary. OEP 11
+  says He+'s two coverages are "the whole spectrum"; the entry qualifies less (the
+  gaps, and nothing above 2.6 keV), which is the conservative reading (TC-1291).
+- **Decision (registry):** registered beside `exact/He+`, not in `ion_models()`;
+  `default_model("He+")` stays `exact/He+`, which is bit-identical, with its golden
+  record. Status `validated` ("exact", OEP 11's grade), although it is not a default;
+  an open question in the phase report.
+- **Not done:** V24's synthetic ion with two completions (no class of model has a
+  completion other than the closed form yet); the entries of Ar+ and Ne+ (no data).
+- **Status:** done (phase 7, first part).
+
+## TC-1291 euv/He+: its gaps, guard, extent and uncertainty (2026-12-19)
+
+- **Where:** `src/optmat/gas/models/euv_ions.py` (`_RESOLVED_FACTOR`, `_GUARD_FACTOR`,
+  `_EXTENT`, `HydrogenLikeEUVModel.polarizability_uncertainty`).
+- **Decision (declared judgements, no source):** a line's position has the standard
+  uncertainty (Z alpha_fs)^2 E, the size of relativity and the radiative terms; a line
+  is listed (the `lines` gap) while its spacing to the next exceeds twice that, which
+  lists n = 2 to 16 (40.81 to 54.20 eV); the `series` gap runs from n = 16 to the
+  threshold plus a guard of twice the threshold's uncertainty, (Z alpha_fs)^2 I =
+  11.6 meV, so 23 meV; the qualified interval ends where 2 alpha_fs^2 E (hartree), the
+  order of the photoelectron's retardation and relativity, reaches 1 %: 2555 eV.
+- **Decision (uncertainty):** three signed components, each one parameter: `energies`,
+  a common shift of every level by (Z alpha_fs)^2 at fixed matrix elements,
+  -(Z alpha_fs)^2 (alpha + omega dalpha/domega); `strengths`, (Z alpha_fs)^2 of every
+  bound strength and 2 alpha_fs^2 E of the continuum's (continuous at the threshold);
+  `pair`, 2 m_e/(M + m_e) alpha, as for `exact/He+` (TC-1104). The result: 3.3e-4 of
+  the real part and 6.7e-4 of the imaginary part at the threshold, 1 % of the imaginary
+  part at 2.5 keV. These are estimates of order, not computed corrections: a
+  relativistic calculation of the ion's distribution would replace the first two.
+- **Open:** whether the complex value between the resolved lines (zero absorption, the
+  lines having only natural widths) should be qualified, as OEP 11's "lines included"
+  may intend; the factors two and the 1 % extent.
+- **Status:** decided (2026-12-19), the questions open in the phase report.
+
+## TC-1292 The reduced mass in phase 2's functions of He+'s distribution (2026-12-19)
+
+- **Where:** `optmat.gas.ions.hydrogen_like_cross_section`,
+  `hydrogen_like_dipole_sum`, `hydrogen_like_polarizability`, `HydrogenLikeModel`.
+- **Noticed:** with a finite nuclear mass the cross-section and the dipole sums are
+  normalised to S(0) = 1 (hydrogen's density divided by the energy scale), while the
+  polarizability is scaled by (1 + m_e/M)^3 / Z^4, which corresponds to strengths
+  summing to 1 + m_e/M. The two differ by 1 + m_e/M = 1.000137: S(-2) of
+  `hydrogen_like_dipole_sum` is (1 + m_e/M)^2 (9/2)/Z^4, the static polarizability
+  (1 + m_e/M)^3 (9/2)/Z^4.
+- **Decision:** `euv/He+` follows `exact/He+` (strengths summing to 1 + m_e/M, so that
+  its S(-2) is the static polarizability and its cross-section is the imaginary part of
+  that polarizability); the functions are not changed, since no value may move in this
+  phase. Which normalisation the functions should state is an open question; the
+  difference is below the stated uncertainty of either model (4.9e-4).
+- **Status:** open.
