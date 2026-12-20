@@ -37,9 +37,13 @@ it stands, as one sigma; it is the smaller, so a comparison against it is the st
 THE ARGON ROWS OF OTHER AUTHORS. Niehaus and Ruf's and Carlson and Jonas's values are \
 by level, at 16.67, 16.85 and 21.22 eV; Niehaus and Ruf's 0.26 +- 0.03 is braced over \
 the 2P1/2 row at 736 A and the 2P3/2 row at 744 A (both 0.91 eV) and is curated in both. \
-Their own papers are not in the group library. (Dehmer et al.'s remark that the values of \
-Refs. 11 and 10 at the Ne I line 'seem somewhat too high', p. 1971, is about xenon's \
-Fig. 4, not argon.)"""
+Their own papers are not in the group library. Dehmer et al. judge these two sets high \
+at the Ne I line: their own point agrees with the others in Fig. 4 (argon's 3p beta, p. \
+1970), whereas the values of 0.25 and 0.2 (Niehaus and Ruf's and Carlson and Jonas's \
+2P1/2 values at 744 A) 'reported in Refs. 11 and 10, respectively, seem somewhat too \
+high' (p. 1971). Dehmer et al.'s 0.08 +- 0.05 and Niehaus and Ruf's 0.26 +- 0.03 differ \
+by 3.1 standard uncertainties, so the comparison sets are not independent confirmations \
+of one value (TC-1191)."""
 
 [[datasets]]
 id = "he_1s"
