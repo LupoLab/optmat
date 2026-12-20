@@ -1709,14 +1709,30 @@ before acceptance.
   perturbation-variational calculation of $e^- + $He$^+$ in the $^1P$ channel, with
   exchange and correlation) linear in electron energy between its rows, and
   $\arg R_1 = 0$ from the sign of $R_1$ in Tong and Lin's table, positive throughout.
+  A shift is defined modulo $\pi$ and $(\delta_1 + \pi, -R_1)$ gives the same
+  amplitude, so the pairing needs both phases on one branch: Tong and Lin's shift lies
+  0.141 to 0.158 rad above McGreevy and Stewart's at the published rows, far from
+  $\pi$; the measured cross-section is positive throughout, so a real $R_1$ cannot
+  change sign on the range; and the hydrogen-like $R_1$ is positive. The sign of the
+  published shift is fixed by the paper itself: its Eq. (2),
+  $\tan\eta_2 = -\pi\langle\Psi_1 Q|H|P\Psi_0\rangle$, is the first-order form in
+  which an attractive interaction gives a positive shift, $\Psi_1$ is variational
+  (Eq. (4)), $\tan\eta_2$ is printed positive in every row, and the resonance term of
+  Eq. (8) rises through the resonance (TC-1231).
   The published table starts at $k = 0.2$ (0.54 eV above threshold). The gate takes
   its phase at threshold as the linear extrapolation in electron energy from the first
   two rows and counts the larger of that extrapolation's and the first row's distance
-  from $\pi\mu$: 0.0026 rad against 0.05 rad, passed. Read with the opposite sign the
-  rows would miss by 0.079 rad, so the gate also fixes the sign of the published
-  shift. The phase uncertainty is the larger of that distance and the largest
+  from $\pi\mu$: 0.0026 rad against 0.05 rad, passed. That distance is the first
+  row's; the stored `threshold_phase` is the extrapolation, whose own distance is
+  0.0020 rad (documented on `ThresholdGate.distance`). Read with the opposite sign the
+  rows would miss by 0.079 rad, so the gate confirms the paper's sign. The phase uncertainty is the larger of that distance and the largest
   difference from the other calculations McGreevy and Stewart tabulate, 0.016 to
-  0.023 rad; the modulus uncertainty is half samson_1994's relative one.
+  0.023 rad, a bound from the largest difference and not a standard deviation; the
+  modulus uncertainty is half samson_1994's stated relative one, which has no stated
+  confidence level and is used as a standard uncertainty. The table's identity lists
+  every curated input: samson_1994, sakamoto_2010 (whose first row decides the
+  nodes), mcgreevy_1977, tong_2005 and nist_asd_2026. Adding sakamoto_2010 after
+  review changed the table's digest; no golden record holds it.
 - **Deviations from the proposal:**
   - **Helium's table covers 25.13 to 51.25 eV, not 24.587 to 59 eV** (sections 7 and
     12). The conservative choice was made at both ends. Below the first published row
@@ -1737,13 +1753,23 @@ before acceptance.
     not a calculated table (section 6).
   - **A table held as markup only.** Samson and Stolte's argon table exists in the group
     library only as HTML, with no cell-level marks. A helper reads it and refuses
-    unless the script states that every used cell was compared with the image; that
-    was done (TC-1234; Q25).
+    unless the script states that every used cell was compared with the image, and
+    refuses any table for which the library holds cells, which `archive_table` must
+    read; the image comparison was done (TC-1234; Q25).
+  - **The uncertainties are not "one sigma" as section 6 labels them.**
+    `modulus_uncertainty` uses the measurements' stated uncertainties, and
+    samson_1994 states no confidence level; `phase_uncertainty` is a bound from the
+    largest of section 4.10's terms. The docstrings and the manual say so; Part I is
+    not edited.
+  - **`photoelectron_asymmetry_parameter` is added before its first dataset**, which
+    waits for the library (TC-1230).
   - **`gaps="background"` is not implemented.** Helium's table has no interior gap; the
     first table with one is argon's, in part 2 (Q10 not yet settled).
 - **Section 8:**
   - V7 on the published phase: passed, 0.0026 rad against 0.05 rad, recomputed in the
     test from the curated data; the opposite sign fails.
+  - V7, how it is checked: the distance and the sign discrimination are regression
+    checks that transcribe the module's rule.
   - V9: the modulus returns $\sigma(1+\beta)$, and the phase is the published one (the
     Coulomb phase recomputed with mpmath), to $10^{-12}$; for a $p$ shell, on
     synthetic inputs, the phase is the calculated table's at the same electron energy.
@@ -1752,10 +1778,18 @@ before acceptance.
     energies, 24.6 to 58 eV: all within one combined standard uncertainty (largest
     0.64 of it), against the tolerance of two fixed beforehand. Not independent: their
     total rests partly on samson_1994, and 11 of the 17 agree to the printed digits
-    (TC-1235). Their 26 eV row, 7.80 Mb, is excluded as a probable misprint (TC-1233).
+    (TC-1235). Their 26 eV row, 7.80 Mb, is excluded as a probable misprint; the
+    paper's Fig. 11 plots it near 6.8 Mb (TC-1233). A second test compares the table's
+    modulus with the one their cross-section gives through the identity of section
+    4.5, written out in the test, at their 12 energies from 28 to 50 eV. (The first
+    version of that test compared quantities in which the table's modulus cancelled,
+    and the cross-section comparison used the module's interpolation; both were
+    corrected after review.)
   - V12: the stated modulus uncertainty against a Monte Carlo of 40 000 draws, helium
     and the synthetic $p$ shell, within four standard errors plus the second-order
-    term of the square root.
+    term of the square root. Helium's draws take samson_1994's stated uncertainty from
+    the dataset (the first version drew from the table's own uncertainty and could
+    not fail; corrected after review).
   - V16: below 25.13 eV, above 51.25 eV, at or below threshold, `radial_dipole` and
     `phase_shift`, a phase gap of the calculated table, a gap of the modulus; the
     calculated table still only by name; neon and argon still refused.
@@ -1763,6 +1797,14 @@ before acceptance.
     60.19 eV point; 59.01 to 60.14 eV refused with section 5's reason.
   - Not run: V8 against a measured $\beta$ and V10 on $\beta$, which need part 2; V11
     (phase 5).
+  - Which tests are independent and which are regression checks
+    (`tests/test_photorecombination_measured.py`). Independent, recomputed in the test
+    from the curated datasets without the module's interpolation or arithmetic: the
+    V9 phase (Coulomb phase with mpmath), the V9 modulus (log-log interpolation
+    written out), V10 (both comparisons), helium's V12, V19 and the refusals.
+    Regression checks, which transcribe the module's own rule: the V7 distance, the
+    sign discrimination (it calls `_published_gate`), the sign of the radial dipole
+    (with the branch check above) and `test_the_uncertainties_follow_section_4_10`.
 - **Argon and neon.** Argon's total is its $3p$ partial cross-section from 15.937 to
   26 eV, below the first window (26.614 eV); inside the windows and above the $3s$
   threshold it contains the $3s$ channel, and no $3s$ partial cross-section is curated
@@ -1772,23 +1814,29 @@ before acceptance.
   curated (TC-1237).
 - **Verified against a primary source:** McGreevy and Stewart's Table 1, Bizau and
   Wuilleumier's Tables 5 and 6 and Samson and Stolte's Table 3, each against its image;
-  the internal consistency of every row of McGreevy and Stewart's table; the quoted
-  accuracy statements. Not verified: the sign convention of McGreevy and Stewart's
-  shift from their own text (they refer to Stewart 1977 for the method, not in hand),
-  which rests on the gate; the comparison columns as their original papers print them
-  (they are McGreevy and Stewart's interpolations).
+  the internal consistency of every row of McGreevy and Stewart's table; the sign of
+  their shift from their Eqs. (2), (4) and (8) and Table 1 (equation images checked);
+  their Fig. 11 for Bizau and Wuilleumier's 26 eV point; the quoted accuracy
+  statements. Not verified: their asymptotic form, which they leave to Stewart 1977
+  (not in hand); the comparison columns as their original papers print them (they are
+  McGreevy and Stewart's interpolations).
 - **Open questions:**
   22. **Q22, helium below 25.13 eV.** Should the table be taken to threshold, with
       $\pi\mu$ as a node at $\varepsilon = 0$ (the two differ by 0.0026 rad), at the
       cost of putting the gate's measurement into the table, or should it keep
       refusing the first 0.54 eV?
-  23. **Q23, helium from 51.25 to 59 eV.** The modulus exists there. Should the phase
-      be continued with McGreevy and Stewart's resonance fit, Eq. (8), and its
-      background, or with the $k = 1.6$ row and a stated bound on the resonance's
-      contribution, or stay refused until a calculation tabulated there is found?
+  23. **Q23, helium from 51.25 to 59 eV.** The modulus exists there. With the shape of
+      McGreevy and Stewart's resonance fit, Eq. (8), linear interpolation between the
+      $k = 1.4$ and $k = 1.6$ rows errs by at most 0.0128 rad over 51.25 to 59 eV (at
+      57.6 eV), below the 0.023 rad stated at $k = 1.4$; Eq. (8) is fitted near the
+      resonance and misses the $k = 1.4$ row's $\tan\eta$ by 0.005, so the figure is
+      an estimate. Should the phase be interpolated to the $k = 1.6$ row with that
+      bound added to its uncertainty, continued with Eq. (8), or stay refused until a
+      calculation tabulated there is found?
   24. **Q24, Bizau and Wuilleumier's 26 eV row.** Excluded as a probable misprint
       (7.80 Mb, against 6.79 Mb in samson_1994 and the paper's own statement of 1 %
-      agreement). Is exclusion without a corrected value the right treatment?
+      agreement; the paper's Fig. 11 plots the point near 6.8 Mb). Is exclusion
+      without a corrected value the right treatment?
   25. **Q25, tables held as markup only.** Is a reading of the library's HTML, checked
       by eye against the image, acceptable for a curated table, or should such a table
       wait for the library's cell-level reading?
