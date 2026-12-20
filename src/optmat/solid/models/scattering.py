@@ -158,7 +158,7 @@ class ScatteringFactorModel(Model):
         Returns
         -------
         tuple of str
-            henke_1993 and the density's source, where it has one.
+            The record henke_1993 and the density's source, where it has one.
         """
         head = self.density_source.split("/")[0]
         return (
