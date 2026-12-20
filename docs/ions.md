@@ -159,12 +159,15 @@ multiplicity and is weak, and the lowest line that keeps it is also held
 {func}`~optmat.gas.ions.charge_states` and {func}`~optmat.gas.ions.ionisation_stage`
 raise {class}`~optmat.exceptions.UnavailableModelError` for a gas other than helium,
 neon and argon, and for a stage outside one to two (helium) or one to six. A rate
-is given for the first stage of each gas and for He⁺, Ne⁺ and Ar⁺, by
-{func}`~optmat.gas.ionisation_rates.ionisation_rate_model`; for the higher stages it
-raises the same exception, and so does
-{func}`~optmat.gas.ionisation_rates.ionisation_ladder` beyond the second stage (OEP 11,
-phase 4). An `alignment` or a `share` is refused for a species whose rate does not
-depend on it: a neutral, He⁺ and the higher ions. The rate of Ne⁺ or Ar⁺ in a
+is given for every stage, by
+{func}`~optmat.gas.ionisation_rates.ionisation_rate_model`. The stages after the
+second have one model each, `tunnelling`, which is untested and so has no default:
+asking for an ion's default raises the same exception, and so does
+{func}`~optmat.gas.ionisation_rates.ionisation_ladder` beyond the second stage unless
+`allow_untested=True` (OEP 11, Q13; {ref}`the later stages <ion-later-stages>`).
+An `alignment` or a `share` is refused for a species whose rate does not
+depend on it: a neutral, He⁺ and the higher ions. An `initial_term` is refused for any
+species but the ions of the later stages. The rate of Ne⁺ or Ar⁺ in a
 circularly polarised field is refused, since its channels remove electrons of given
 sublevels about a fixed field.
 
@@ -493,8 +496,9 @@ model low, together a factor 3.5 to 4, outside 3.
 
 **The ladder.** {func}`~optmat.gas.ionisation_rates.ionisation_ladder` returns the
 models of the first two stages, the neutral's first and, to the last bit, today's
-(V8); the alignment and share go to the second stage only. The higher stages are to
-come (OEP 11, phase 4). The energies of the second stage are counted from the ion's
+(V8); the alignment and share go to the second stage only. With `stages` up to six and
+`allow_untested=True` it adds the later stages ({ref}`the later stages
+<ion-later-stages>`). The energies of the second stage are counted from the ion's
 ²P₃/₂ ground level whatever level the ion is in, while the first stage charges
 $I_p + \Delta$ for an ion left in ²P₁/₂. Over the two stages an atom whose ion was made in
 ²P₁/₂ is charged $\Delta$ too much: at most $\Delta/3$ per doubly ionised atom on
@@ -561,6 +565,121 @@ reports its result as a sensitivity to the alignment and not as a bound.
 not curated. For the ions of neon and argon see
 {ref}`the cubic response of the ions of neon and argon <ion-cubic-response>`; for
 any other species `ion_hyperpolarizability` raises `UnavailableModelError`.
+
+(ion-later-stages)=
+## The later stages: Ne²⁺ to Ne⁵⁺ and Ar²⁺ to Ar⁵⁺
+
+The ions from p⁴ to p¹ ionise by the tunnelling formula of the neutrals and of Ne⁺ and
+Ar⁺, with no calculation or measurement of the ion to test it: each has one model,
+`tunnelling`, of status `untested` (OEP 11, section 4.5; TC-1260). It is never a
+default, and is asked for by name:
+
+```python
+import pytest
+
+from optmat.exceptions import UnavailableModelError
+from optmat.gas.ionisation_rates import ionisation_rate_model
+
+model = ionisation_rate_model("Ar+2", 800e-9, model="tunnelling")
+assert (model.charge, model.status, model.electrons) == (3, "untested", 2.0)
+with pytest.raises(UnavailableModelError, match="no default"):
+    ionisation_rate_model("Ar+2", 800e-9)
+```
+
+**The terms and the channels.** The ion is taken in its ground term (³P for p⁴, ⁴S for
+p³, ³P for p², ²P for p) with its sublevels statistically populated. An electron
+removed from it leaves the next ion in one of the terms of its ground configuration, in
+the shares of the shell's fractional parentage; those shares are the same whichever
+sublevel the electron leaves, and a third of the electrons are in $m = 0$.
+{func}`~optmat.gas.ions.p_shell_channels` computes them from the Slater determinants of
+the six p spin-orbitals: from p⁴ ³P the shares of ⁴S, ²D and ²P are 1/3, 5/12 and 1/4,
+and p³ ⁴S reaches ³P only. For p⁵ they reproduce the coefficients of Ne⁺ and Ar⁺
+averaged over the hole. Each channel is charged the stage's energy to the lowest level
+of its term (NIST); the fine structure of a term is left out.
+
+```python
+from optmat.gas.ions import p_shell_channels
+
+shares = p_shell_channels(4)  # p4 3P: {(|m|, term of p3): coefficient}, summing to 4
+assert round(shares[0, "2D"] + shares[1, "2D"], 4) == round(4 * 5 / 12, 4)
+```
+
+**The rest of the formula.** The structure coefficient is Hartree's formula with
+$l^* = n^* - 1$ at each channel's energy, since no potential of these ions is curated;
+Tong and Lin's static correction takes $\alpha = 9$, their suggestion for an electron of
+a higher partial wave, outside the binding energies they examined (0.15 to 1.5 a.u.;
+these ions bind by 1.5 to 5.8 a.u.); $N_\text{eff} = n/2$ for $n$ p electrons; the
+frequency factor is the neutrals', carried over. The removal of an s electron is left
+out, and so is any alignment of the ion: `alignment` is refused. Each model holds its
+rate above twice its barrier-suppression field, with a warning, and warns at photon
+energies above 0.225 of its ionisation energy (V15): below 135 nm for Ar²⁺, 35 nm for
+Ne⁵⁺.
+
+**The ion in another term (Q11).** `initial_term` takes the ion in another term of its
+ground configuration, with statistical sublevels; each channel is then lower by that
+term's energy. A population spread over terms ionises at the sum of each term's rate
+times its share:
+
+```python
+singlet = ionisation_rate_model("Ar+2", 800e-9, model="tunnelling", initial_term="1D")
+assert {c.label.split(",")[0] for c in singlet.channels} == {"2D", "2P"}  # no 4S
+```
+
+The ladder passes no term: each stage starts from the ground term whatever terms the
+stage before left. What that costs the third stage (V16; TC-1262), at 800 nm, is the
+ratio of the rate of the ions as the second stage leaves them (the shares of ³P, ¹D
+and ¹S among its events of a cycle) to the rate from the ground term:
+
+| Field (a.u.), Ar | 0.08 | 0.10 | 0.15 | 0.20 | 0.30 |
+|---|---|---|---|---|---|
+| Ar⁺ averaged | 0.97 | 0.98 | 1.03 | 1.07 | 1.09 |
+| Ar⁺ as made | 0.88 | 0.94 | 1.09 | 1.18 | 1.19 |
+| Ar⁺ statistical | 0.98 | 0.99 | 1.02 | 1.04 | 1.06 |
+
+| Field (a.u.), Ne | 0.15 | 0.20 | 0.30 | 0.40 | 0.50 |
+|---|---|---|---|---|---|
+| Ne⁺ averaged | 0.97 | 0.96 | 0.98 | 1.02 | 1.06 |
+| Ne⁺ as made | 0.83 | 0.83 | 0.95 | 1.07 | 1.14 |
+| Ne⁺ statistical | 0.98 | 0.97 | 0.98 | 1.01 | 1.04 |
+
+Below the barrier the ground term overestimates the rate: an ion in ¹D cannot reach
+the next ion's ⁴S and ionises more slowly. Above it, the lower binding of the excited
+terms wins. The largest departure is a factor 1.21.
+
+**The uncertainty (Q5).** A factor 5 for every later stage, a judgement (TC-1261). Its
+named parts: $\eta$, 2; the static correction outside its range, 2; the structure
+coefficient, for which Hartree's formula gives 0.70, 0.50, 0.45 and 0.40 of Mironov et
+al.'s Hartree-Fock values in the rate for Ar²⁺ to Ar⁵⁺, and 2.2 times the value
+computed in Ne⁺'s potential; and the memory of terms, 1.21. In quadrature they make
+3.9; at their extremes together, 12. The formula's coefficient is low for every ion of
+argon, so that part is a bias, not a scatter; the rate is not corrected for it.
+
+**Against measured yields (V9; TC-1263, TC-1264).** Schultze et al. (2011) scanned a
+detection volume, 13 µm long and 10 µm across, through the focus of 780 nm, 48 fs
+pulses in argon and recorded Ar⁺ to Ar⁶⁺ on one scale (`schultze_2011`, Figure 2,
+read from its vector drawing). Their intensity is not measured. `tools/ladder_yields.py`
+solves the ladder's rate equations, `ionisation_ladder("Ar", 780e-9, stages=6,
+allow_untested=True)`, over a sin² envelope and a Gaussian focus averaged over the
+volume, and fits the peak intensity and the focal width to the shares of the charge
+states at every position: ratios between stages only.
+
+| | Data | optmat's ladder |
+|---|---|---|
+| Fitted focus | — | 1.61×10¹⁶ W/cm², 14.0 µm FWHM |
+| rms difference of the shares | — | 0.045 (0.173 at the authors' ADK focus, 7.4×10¹⁵ W/cm², 15 µm) |
+| Outer maximum of Ar⁺, Ar²⁺, Ar³⁺, Ar⁴⁺ (µm) | 15.5, 12.5, 10.0, 5.0 | 16.5, 13.0, 9.0, 2.0 |
+| Shares of Ar⁴⁺, Ar⁵⁺, Ar⁶⁺ at the centre | 0.18, 0.59, 0.15 | 0.27, 0.65, 0.08 |
+| Ar⁵⁺/Ar⁶⁺ at the centre | 4.07 | 8.58 (4.27 with Ar⁵⁺'s rate doubled) |
+
+The shells of the lower charge states fall where they are measured, and the last stage
+is low by about a factor 2, inside its factor 5. Two things limit the test. The fitted
+intensity absorbs any error common to the rates, so it tests the spacing of the stages,
+not their scale. And at the fitted peak the third stage passes twice its
+barrier-suppression field with 23 % of the atoms still Ar²⁺: at the centre of the focus
+that rate is held. The model leaves no Ar⁺ to Ar³⁺ at the centre, where 2 to 4 % of the
+ions are measured; Schultze et al. found the same with ADK. Neon has no measured yields
+in optmat, and Augst et al.'s appearance intensities at 1053 nm, printed only as figures
+of a count of ten ions, are not used.
 
 (ion-band-models)=
 ## The polarizability of the ions of neon and argon: the band of two sum rules
