@@ -65,7 +65,7 @@ coefficient is the one the stage's tunnelling rate would use, with its normalisa
   Lin's $C_l$ ({doc}`ionisation_rates`).
 - **Stage two:** the coefficient of the ion's rate model: for He⁺ the scaled hydrogen
   orbital, $C_l = 2Z^{3/2}$ (below); for Ne⁺ and Ar⁺ the one computed in the ion's
-  curated potential, `provisional` (below, TC-1130).
+  curated potential, `provisional` (below, TC-1300).
 - **Stages three to six:** Hartree's formula with $l^*=n^*-1$ (Ammosov, Delone and
   Krainov 1986, Eq. 19), in their normalisation, at NIST's energy: no one-electron
   potential of these ions is curated, and nothing tests it (`untested`). For argon's
@@ -353,7 +353,7 @@ script `tools/ion_structure_coefficients.py`: the valence p orbital is integrate
 outwards from the nucleus and inwards from the Coulomb function at 70 bohr, matched at
 its outer turning point and normalised; $C_l$ is read from its tail. The script gives
 hydrogen's 2p coefficient, $2/\sqrt3$, to 3e-14 (OEP 11, V18), and the results are the
-data file `ion_structure.toml`, which a test recomputes (TC-1130).
+data file `ion_structure.toml`, which a test recomputes (TC-1300).
 
 | Ion | Orbital energy in the potential (eV) | $C_l$ (Tong, Zhao and Lin) | $\lvert C_{\kappa l}\rvert$ (ADK), NIST's energy | Ammosov et al.'s handbook |
 |---|---|---|---|---|
@@ -459,7 +459,7 @@ second takes 1.28 eV more than the ground term's energy, one of the first 0.10 e
 the alignment rests on OEP 11's estimate, which no many-electron calculation in hand
 tests: the one published ratio of yields of the two sublevels of Ar⁺, four at 390 nm
 and 4×10¹⁴ W/cm² (OEP 11, section 4.4), sits beside the model's 6.2 for the ratio of the
-cycle-averaged rates there (V10, TC-1131). The named model `ground-term` puts every
+cycle-averaged rates there (V10, TC-1301). The named model `ground-term` puts every
 channel at the ground term's energy, for comparison (Q2).
 
 **The three ranges.** `alignment_range(E)` returns the rate and the drain at the
@@ -555,5 +555,5 @@ ionisation half a spin-orbit period apart, with the estimate's rates, it gives t
 doubly ionised share 0.4 to 6 % high for $f_2$ from 0.07 to 0.72 when the ions are
 made in one burst and ionised in the other, and 1.4 to 38 % high for $f_2$ from 0.04 to
 0.59 when each burst makes and ionises them; below $f_2 = 0.1$ it is within 4 %
-(V23, TC-1132). Above the limit the consumer integrates the equation of the hole, or
+(V23, TC-1302). Above the limit the consumer integrates the equation of the hole, or
 reports its result as a sensitivity to the alignment and not as a bound.

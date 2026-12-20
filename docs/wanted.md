@@ -120,16 +120,16 @@ it is curated, with its register entry
     tunnelling regime, including the deposited data of Hassouneh et al., Phys. Rev. A
     98, 043419 (2018) (their reference 50), and the earlier calculation for Ne⁺ they
     cite (their reference 13): the ratio of the rates of the two orientations of the
-    hole would calibrate optmat's (OEP 11, V10; TC-1131), and a density-matrix
+    hole would calibrate optmat's (OEP 11, V10; TC-1301), and a density-matrix
     calculation of argon's hole, as Rohringer and Santra made for neon, would give the
-    coherence $g$ and whether the field stops the hole's motion (Q14; TC-1132);
+    coherence $g$ and whether the field stops the hole's motion (Q14; TC-1302);
   - **one-electron calculations:** static rates of Ne⁺ and Ar⁺ in their curated
     potentials (an independent test of Ar⁺'s static correction, and the only test of
-    Ne⁺'s, OEP 11, V18; TC-1131), time-dependent rates of Ar⁺ at 270 to 1030 nm (V14)
+    Ne⁺'s, OEP 11, V18; TC-1301), time-dependent rates of Ar⁺ at 270 to 1030 nm (V14)
     and of hydrogen at 1.1 to 4.1 µm, which are He⁺ at 280 nm to 1 µm by scaling, where
     its rate has no test (OEP 11, V3; TC-1103); and Tong and Lin's own static rates of
     Ne⁺ and Ar⁺ (J. Phys. B 38, 2593 (2005), Fig. 2) in a tabulated or vector-drawn form,
-    to see whether they agree with Zhang et al.'s (Q16; TC-1130);
+    to see whether they agree with Zhang et al.'s (Q16; TC-1300);
   - **the measured photoionisation of Ne⁺** of Covington et al. (Kjeldsen's review,
     J. Phys. B 39, R325 (2006), its reference 27), and of Ne³⁺ and Ne⁴⁺; **the
     photoionisation experiment on Ar⁺** that Brown and van der Hart cite (Phys. Rev. A

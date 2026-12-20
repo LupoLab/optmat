@@ -2100,7 +2100,7 @@ that cite them and have no reference here, because none has been read.
   provisional. Q17: `history_limit` 0.1, `hole_motion` in optmat. Q5 for the rates of
   Ne⁺ and Ar⁺: 3 and 2.5. V6 passed for Zhang et al.'s factor (as the reproduction of a
   fit) and failed for Tong and Lin's, as section 4.3 expected.
-- **Register entries:** TC-1130 to TC-1132.
+- **Register entries:** TC-1300 to TC-1302.
 - **Verification:** V6 (Zhang et al.'s factor 1.39 at 0.58 $F_b$, where the factor is
   0.933 and the bare formula 1.49 times the table, and 0.82 to 0.95 to 3.07 $F_b$, inside
   1.5; the factor is held at one below 0.555 $F_b$, 0.0716 a.u., the lower root of its

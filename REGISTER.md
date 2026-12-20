@@ -29981,7 +29981,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   agree with the image.
 - **Status:** decided (2026-12-19).
 
-## TC-1130 The structure coefficients of Ne+ and Ar+ computed in their curated potentials (2026-12-19)
+## TC-1300 The structure coefficients of Ne+ and Ar+ computed in their curated potentials (2026-12-19)
 
 - **Where:** `tools/ion_structure_coefficients.py`, `src/optmat/data/gas/ion_structure.toml`
   (written by the script), `optmat.gas.ions` (`computed_structure_coefficient`, the second
@@ -30018,7 +30018,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   provisional (Q16).
 - **Status:** decided (2026-12-19).
 
-## TC-1131 The rates of Ne+ and Ar+: channels by term, the two orientations of the hole and their mixture (2026-12-19)
+## TC-1301 The rates of Ne+ and Ar+: channels by term, the two orientations of the hole and their mixture (2026-12-19)
 
 - **Where:** `optmat.gas.ionisation_rates` (`Channel.m`, `AlignedIonisationRateModel`,
   `AlignmentComponents`, `AlignmentRange`, `ionisation_ladder`, `energy_loss_rate(...,
@@ -30093,7 +30093,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   V10 having no data.
 - **Status:** decided (2026-12-19).
 
-## TC-1132 The hole of Ne+ and Ar+: its alignment, its motion and the limit of the average (2026-12-19)
+## TC-1302 The hole of Ne+ and Ar+: its alignment, its motion and the limit of the average (2026-12-19)
 
 - **Where:** `optmat.gas.ions` (`hole_alignment`, `hole_motion`, `HoleMotion`,
   `spin_orbit_splitting`, `HISTORY_LIMIT`, `DEFAULT_SHARE`),
