@@ -723,9 +723,11 @@ def test_the_measured_uncertainty_is_the_stated_one_between_its_samples():
     measured = pr._measured_cross_section(*_samson())
     ev = np.array([30.0, 48.0, 48.25, 49.0, 55.0])
     relative = measured.uncertainty(ev * EV)
-    assert relative == pytest.approx(_samson_relative(ev), rel=1e-12)
-    assert relative[[0, 1, 3, 4]] == pytest.approx([0.01, 0.01, 0.015, 0.015])
-    assert relative[2] == pytest.approx(0.01 + 0.25 * 0.005, rel=1e-9)
+    assert relative == pytest.approx(_samson_relative(ev), rel=1e-12, abs=0.0)
+    assert relative[[0, 1, 3, 4]] == pytest.approx(
+        [0.01, 0.01, 0.015, 0.015], rel=1e-9, abs=0.0
+    )
+    assert relative[2] == pytest.approx(0.01 + 0.25 * 0.005, rel=1e-9, abs=0.0)
 
 
 def test_the_measured_cross_section_refuses_beyond_its_samples():
