@@ -326,6 +326,121 @@ def test_every_sublevel_gives_the_statistical_shares():
         assert mean / 5 == pytest.approx(share, rel=0, abs=1e-12)
 
 
+def _two_hole_channels(m_hole: int, spin_hole: int) -> dict[tuple[int, str], float]:
+    """Derive the channel coefficients from the Slater determinants of two p holes.
+
+    Independent of the Clebsch-Gordan coefficients: the six spin-orbitals (m, s) of a
+    p shell, the fifteen antisymmetric two-hole states (the determinants of p^4 by
+    particle-hole symmetry), L^2 and S^2 built from the one-particle ladder operators,
+    and the terms as the eigenspaces of L^2 + 10 S^2 (3P at 2 + 20, 1D at 6, 1S at 0).
+    Removing each of the five electrons in turn from an ion with its hole at
+    (``m_hole``, ``spin_hole``) leaves one determinant; its projection on each term,
+    summed over the electrons with the same |m|, is the coefficient of w_|m|(I_T).
+    """
+    orbitals = [(m, s) for m in (-1, 0, 1) for s in (1, -1)]  # s: twice m_s
+    size = len(orbitals)
+
+    def one_particle(kind: str) -> np.ndarray:
+        op = np.zeros((size, size))
+        for j, (m, s) in enumerate(orbitals):
+            if kind == "lz":
+                op[j, j] = m
+            elif kind == "sz":
+                op[j, j] = s / 2
+            elif kind == "l+" and m < 1:
+                op[orbitals.index((m + 1, s)), j] = math.sqrt(2 - m * (m + 1))
+            elif kind == "s+" and s == -1:
+                op[orbitals.index((m, 1)), j] = 1.0
+        return op
+
+    eye = np.eye(size)
+
+    def two_particle(op: np.ndarray) -> np.ndarray:
+        return np.kron(op, eye) + np.kron(eye, op)
+
+    def squared(z: np.ndarray, raising: np.ndarray) -> np.ndarray:
+        lowering = raising.T
+        return z @ z + (raising @ lowering + lowering @ raising) / 2
+
+    l_squared = squared(
+        two_particle(one_particle("lz")), two_particle(one_particle("l+"))
+    )
+    s_squared = squared(
+        two_particle(one_particle("sz")), two_particle(one_particle("s+"))
+    )
+    pairs = [(i, j) for i in range(size) for j in range(i + 1, size)]
+    basis = np.zeros((size * size, len(pairs)))  # the antisymmetric two-hole states
+    for k, (i, j) in enumerate(pairs):
+        basis[i * size + j, k] = math.sqrt(0.5)
+        basis[j * size + i, k] = -math.sqrt(0.5)
+    casimir = basis.T @ (l_squared + 10 * s_squared) @ basis
+    values, vectors = np.linalg.eigh(casimir)
+    terms = {"3P": 22.0, "1D": 6.0, "1S": 0.0}
+    projectors = {}
+    dimensions = []
+    for term, value in terms.items():
+        chosen = vectors[:, np.abs(values - value) < 1e-9]
+        projectors[term] = chosen @ chosen.T
+        dimensions.append(chosen.shape[1])
+    assert dimensions == [9, 5, 1]  # (2S + 1)(2L + 1): the fifteen states, all placed
+    hole = orbitals.index((m_hole, spin_hole))
+    coefficients: dict[tuple[int, str], float] = {}
+    for removed, (m, _) in enumerate(orbitals):
+        if removed == hole:
+            continue
+        state = np.zeros(len(pairs))
+        state[pairs.index((min(hole, removed), max(hole, removed)))] = 1.0
+        for term, projector in projectors.items():
+            share = float(state @ projector @ state)
+            if share > 1e-12:
+                key = (abs(m), term)
+                coefficients[key] = coefficients.get(key, 0.0) + share
+    return coefficients
+
+
+@pytest.mark.parametrize("hole", [-1, 0, 1])
+@pytest.mark.parametrize("spin", [1, -1])
+def test_the_coefficients_from_the_determinants_of_p4(hole, spin):
+    # V7, independently of the Clebsch-Gordan coefficients and of (7): the channels
+    # derived from the two-hole determinants equal p_hole_channels, 1e-12 (rounding of
+    # an eigen-decomposition of a 15 x 15 matrix of small integers).
+    derived = _two_hole_channels(hole, spin)
+    got = p_hole_channels(hole)
+    assert set(derived) == set(got)
+    for key, value in derived.items():
+        assert got[key] == pytest.approx(value, rel=0, abs=1e-12)
+
+
+def test_each_sublevel_of_the_electron_gives_9_5_1_when_statistical():
+    # At P0 = 1/3 the electrons of each |m| leave the three terms in the ratio of
+    # their multiplicities, 9 : 5 : 1: (1, 5/9, 1/9) for m = 0 and (2, 10/9, 2/9) for
+    # |m| = 1, the two sublevels. A wrong split between |m| = 0 and 1 that kept each
+    # orientation's sums would pass the statistical shares and fail this.
+    expected = {
+        0: {"3P": 1.0, "1D": 5 / 9, "1S": 1 / 9},
+        1: {"3P": 2.0, "1D": 10 / 9, "1S": 2 / 9},
+    }
+    for ion in ("Ne+", "Ar+"):
+        model = ionisation_rate_model(ion, 800e-9, alignment="statistical")
+        sums: dict[tuple[int, str], float] = {}
+        for channel in model.channels:
+            # "hole along: 1D, |m| = 0": the term after the orientation
+            key = (channel.m, channel.label.split(": ")[-1].split(",")[0])
+            sums[key] = sums.get(key, 0.0) + 5 * channel.weight
+        for m, shares in expected.items():
+            for term, value in shares.items():
+                assert sums.get((m, term), 0.0) == pytest.approx(
+                    value, rel=0, abs=1e-12
+                )
+    mean = {}
+    for hole in (-1, 0, 1):
+        for key, value in p_hole_channels(hole).items():
+            mean[key] = mean.get(key, 0.0) + value / 3
+    for m, shares in expected.items():
+        for term, value in shares.items():
+            assert mean.get((m, term), 0.0) == pytest.approx(value, rel=0, abs=1e-12)
+
+
 def test_a_bad_hole_is_refused():
     with pytest.raises(ValueError, match="m = -1, 0 or 1"):
         p_hole_channels(2)

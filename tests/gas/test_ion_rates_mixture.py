@@ -989,7 +989,7 @@ _RECORDED_NEUTRAL = [
 
 @pytest.mark.parametrize(("ion", "wavelength"), list(_RECORDED))
 def test_the_cycle_averaged_drain_is_the_recorded_one(ion, wavelength):
-    model = ionisation_rate_model(ion, wavelength)
+    model = _aligned(ion, wavelength)
     recorded = _RECORDED[(ion, wavelength)]
     drain = model.energy_loss_rate(_RECORDED_FIELDS, cycle_averaged=True)
     np.testing.assert_allclose(drain, recorded["drain"], rtol=_RESTRUCTURED, atol=0)
