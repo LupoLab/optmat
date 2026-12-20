@@ -393,12 +393,17 @@ def test_ten_thousand_frequencies_take_well_under_a_second():
 
     m = entries.euv_entry("euv/Ar")
     wavelength = np.linspace(2.5e-9, 100e-9, 10_000)
-    start = time.perf_counter()
-    m.complex_polarizability(wavelength, warn=False)
-    m.dpolarizability_domega(wavelength, warn=False)
+    elapsed = []
+    for _ in range(3):
+        start = time.perf_counter()
+        m.complex_polarizability(wavelength, warn=False)
+        m.dpolarizability_domega(wavelength, warn=False)
+        elapsed.append(time.perf_counter() - start)
     # The target of OEP 10, section 7 (1e4 frequencies well under a second); about
-    # 0.25 s here, with room for a slow runner.
-    assert time.perf_counter() - start < 2.0
+    # 0.2 s here, with room for a slow runner. The best of three, because the test
+    # runs beside every other worker of the suite, under coverage: one run took 3 s on
+    # a machine loaded with two full gates.
+    assert min(elapsed) < 2.0
 
 
 # --- the structure record ------------------------------------------------------------
