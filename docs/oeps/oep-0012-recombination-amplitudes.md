@@ -1622,7 +1622,7 @@ curated from the library's published copy.
     Hamiltonian with $+V$ (TC-1122).
   - **The "0.060 eV offset" is not a defect.** Sections 5 and 7 report that the 3p
     eigenvalue in Muller's potential, 15.820 eV, lies 0.060 eV above the measured
-    threshold. Muller states that the parameters reproduce the configuration averages
+    threshold (section 5 was revised before acceptance to say what follows). Muller states that the parameters reproduce the configuration averages
     of the binding energies. The $(2J+1)$-weighted mean of argon's $^2P_{3/2}$ and
     $^2P_{1/2}$ thresholds is 15.8188 eV, within 0.001 eV of the eigenvalue. The
     potential binds the electron at the configuration average, as it was made to. The
@@ -1662,7 +1662,7 @@ curated from the library's published copy.
     mean, and the scatter is $\pi$ times the weighted standard deviation.
   - The gate is run for every potential and wave, and recorded. No table is
     recommended, so no verdict moves a value.
-- **Register entries:** TC-1122 to TC-1131 (provisional numbers).
+- **Register entries:** TC-1122 to TC-1131.
 - **Verification:** `uv run poe check` (the full gate) and the fits lane on the branch's
   tree. The rows of section 8 owned by this phase:
   - **V1:** hydrogen $R_1$ and $\sigma$ against section 4.8 to $10^{-4}$ (in fact
