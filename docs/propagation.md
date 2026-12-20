@@ -15,6 +15,7 @@ signatures (`tests/data/public_api.json`). What a propagation code needs:
 |---|---|
 | A gas's linear response | `optmat.gas.models.registry.default_model(gas)`: `polarizability`, `complex_polarizability`, `dpolarizability_domega`, `refractivity(wavelength, state)`, `refractive_index(wavelength, state)` |
 | A noble gas above its first resonance | `optmat.gas.models.registry.model("euv/<gas>")`: `complex_polarizability`, `absorption_cross_section`, `dpolarizability_domega`, `support(wavelength)`, `gaps`; its structure without evaluating anything: `spectral_structure(gas)` ({doc}`euv`) |
+| He⁺ above its first line | `model("euv/He+")`, the same interface as a noble gas's entry, with `absorption_intervals` and `completion`; `spectral_structure("He+")`; one ion's polarizability, so no `refractive_index` ({doc}`ions`) |
 | Air | `optmat.gas.air.air_model()` |
 | A gas's density | `optmat.gas.eos.equation_of_state(gas)`: `number_density(state)`, `pressure(N, T)`, `phase_domain(T)`, `speed_of_sound(state)`, `molar_mass`; air's: `optmat.gas.eos.air_equation_of_state()` |
 | A mixture | `optmat.gas.mixture.mixture_optics(species)` and `optmat.gas.mixture_eos.mixture_equation_of_state(composition)` ({doc}`mixtures`) |

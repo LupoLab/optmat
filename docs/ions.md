@@ -289,7 +289,8 @@ from optmat.constants import AU_POLARIZABILITY
 from optmat.gas.models.registry import default_model, model, models
 
 exact_ion = model("exact/He+")
-assert default_model("He+") is exact_ion and list(models("He+")) == ["exact/He+"]
+assert default_model("He+") is exact_ion
+assert list(models("He+")) == ["exact/He+", "euv/He+"]  # euv/He+: the harmonic band
 static = float(exact_ion.polarizability(math.inf)) / AU_POLARIZABILITY
 assert abs(static / (9 / 32) - 1 - 4.1e-4) < 1e-5
 uv = float(exact_ion.polarizability(270e-9)) / AU_POLARIZABILITY  # 0.2844 au
@@ -307,8 +308,8 @@ An ion is a constituent of a plasma, not a gas with an equation of state: the mo
 **Above the first line** the distribution is available as plain functions of
 {mod}`optmat.gas.ions`: `hydrogen_like_lines` gives the lines' energies and strengths and
 `hydrogen_like_cross_section` the photoionisation cross-section, 1.576 Mb at He⁺'s
-threshold (6.304 Mb for hydrogen at 13.6 eV). The registry form of the harmonic band,
-with its coverages, waits for OEP 10's and is OEP 11's phase 7.
+threshold (6.304 Mb for hydrogen at 13.6 eV), both normalised to $S(0) = 1$. The
+registry form of the harmonic band is `euv/He+`, below.
 
 **The band of two sum rules.** For an ion known only by its static polarizability
 $\alpha_0$, its first line $E_1$ and its electrons $N$, the polarizability below the
@@ -325,6 +326,67 @@ low, high = polarizability_band(
 )
 assert low < exact_ion.polarizability(800e-9) < high
 ```
+
+## He⁺ in the harmonic band: `euv/He+`
+
+<!-- OEP 11, phase 7 (first part) -->
+
+Above the first line He⁺ has a registry entry of the form the noble gases' `euv/<gas>`
+entries have ({doc}`euv`): `euv/He+` ({mod}`optmat.gas.models.euv_ions`), asked for by
+name. `default_model("He+")` is still `exact/He+`, and the two agree below the first line
+to a few parts in $10^{14}$ (OEP 11, V4). The distribution is the closed form above,
+scaled with the reduced mass: the lines $n = 2$ to 2000 as poles, the members above as a
+band of their mean density $n^3 f_n$ (which joins the continuum's density at the
+threshold with every derivative, so the threshold is not a step), and the continuum by a
+principal value with the pole subtracted. $S(0) = 1 + m_e/M$ (the strengths of the
+electron's coordinate relative to the nucleus) and $S(-2)$ is `exact/He+`'s static value,
+both to a few parts in $10^{14}$ (V13 asks 1e-8). The cross-section is
+$(1 + m_e/M)$ times `hydrogen_like_cross_section`, 1.575 Mb just above the threshold.
+
+```python
+from optmat.gas.models.registry import spectral_structure
+
+ion = model("euv/He+")
+alpha = ion.complex_polarizability(20e-9)  # 62 eV: C m^2/V, Im > 0
+sigma = ion.absorption_cross_section(20e-9)  # m^2
+assert ion.support([29e-9, 22.8e-9, 20e-9]).kind.tolist() == [
+    "lines",
+    "series",
+    "qualified",
+]
+assert spectral_structure("He+") is ion.structure
+assert ion.absorption_intervals == ion.intervals  # both coverages
+assert abs(ion.dipole_sum(0).value - 1.000137) < 1e-6
+```
+
+It is exact as a model of the non-relativistic ion, and the structure record says where
+that is a model of the real ion:
+
+| Class | Where | Why |
+|---|---|---|
+| `outside` | below the first line, 40.81 eV | `exact/He+` is the model there |
+| `lines` | from the first line to $n = 16$, 54.20 eV | the lines carry no widths: the real part is given between them, the complex value is NaN |
+| `series` | from $n = 16$ to 23 meV above the threshold, 54.415 eV | above $n = 16$ the lines are closer than twice the uncertainty of their positions, $(Z\alpha_\text{fs})^2 E$; the guard is twice the threshold's, 11.6 meV |
+| qualified | from there to 2555 eV (22.78 to 0.485 nm) | one interval; both coverages |
+| `outside` | above 2555 eV | the photoelectron's retardation and relativity, $2\alpha_\text{fs}^2 E$, reach 1 % |
+
+The record lists every line (`exact` for the 15 listed, `continued` above), the threshold
+`He2+` and the band's lower end, the one step, inside the `series` gap. NIST's
+ionisation energy and first line lie within one stated uncertainty of the model's.
+
+**Its uncertainty** has three signed components (`polarizability_uncertainty`), each a
+single parameter: `energies`, relativity and the radiative terms as a common shift of the
+levels by $(Z\alpha_\text{fs})^2$; `strengths`, their effect on the strengths, the same
+fraction for the bound part and $2\alpha_\text{fs}^2 E$ in the continuum (an estimate of
+order); and `pair`, the pair's dipole, $2m_e/(M + m_e)$, as for `exact/He+`. They give
+3.3e-4 of the real part and 6.7e-4 of the imaginary part at the threshold, and 1 % of
+the imaginary part at the top of the interval. `dipole_sum(k)` carries the same
+components. The status is `validated` (TC-1163, TC-1164).
+
+**The completion** (OEP 11, section 4.9) is the closed form itself: `completion` records
+the strength outside the interval, 0.566 of the electron's, with the two sum rules, and
+there is nothing to vary. The entries of Ne⁺ and Ar⁺ in the harmonic band wait for their
+cross-sections ({doc}`wanted`): this is phase 7's first part.
 
 ## He⁺'s cubic response
 
