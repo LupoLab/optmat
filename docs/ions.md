@@ -655,10 +655,81 @@ The gallery's
 sets the model beside the polarizability of the electron the ion freed,
 $-e^2/m_e\omega^2$: 1.3 % of it at 1030 nm, 2.2 % at 800 nm and 21 % at 270 nm.
 
-**What is refused.** Ne⁴⁺, Ne⁵⁺, Ar⁴⁺, Ar⁵⁺ and Ar⁶⁺ have no static value in hand:
-`models` is empty for them and `default_model` raises `UnavailableModelError`. Like
-He⁺'s, the band models give the polarizability of one ion and refuse `refractivity`
-and `refractive_index`.
+**What is refused.** Ne⁴⁺, Ne⁵⁺, Ar⁴⁺, Ar⁵⁺ and Ar⁶⁺ have no static value in hand.
+Ne⁴⁺ and Ne⁵⁺ have no value at all: `models` is empty for them and `default_model`
+raises `UnavailableModelError`. Ar⁴⁺ to Ar⁶⁺ have untested models, obtained by name
+({ref}`below <ion-single-value-models>`). Like He⁺'s, the band models give the
+polarizability of one ion and refuse `refractivity` and `refractive_index`.
+
+(ion-single-value-models)=
+## The argon ions without a static value: one value, or a bracket
+
+No static polarizability of Ar⁴⁺, Ar⁵⁺ or Ar⁶⁺ is in hand. For Ar⁵⁺ and Ar⁶⁺ the one
+published value is Popmintchev et al.'s multiconfiguration $\alpha_{zz}$ at 270 nm
+(`popmintchev_2015`, Table S2; TC-1144), which the same group later called
+preliminary; for Ar⁴⁺ nothing is published. Each has an `untested` registry model
+({class}`~optmat.gas.ion_optics.SingleValueModel`), which is never a default and is
+obtained by name (OEP 11, section 4.7, Q12 and Q13; TC-1155, TC-1156):
+
+<!-- ion-single-value-models:start -->
+| Ion | Model | Value (a.u.) | Its uncertainty | First line (eV) | Range | `status` |
+|---|---|---|---|---|---|---|
+| Ar+4 | `series-bracket/Ar+4` | 3.005 | 18 % | 15.08 | 270 nm to static | untested |
+| Ar+5 | `single-value/Ar+5` | 2.46 | 20 % | 12.42 | 270 nm to static | untested |
+| Ar+6 | `single-value/Ar+6` | 2.21 | 20 % | 14.12 | 270 nm to static | untested |
+<!-- ion-single-value-models:end -->
+
+```python
+from optmat.gas.models.registry import model
+
+ar5 = model("single-value/Ar+5")  # by name; default_model("Ar+5") refuses
+assert ar5.status == "untested"
+alpha_ar5 = ar5.polarizability(800e-9)  # C m^2/V, per ion: the value at 270 nm
+u_ar5 = ar5.polarizability_uncertainty(800e-9).real  # 20 % of it
+ar4 = model("series-bracket/Ar+4")  # 3.0 +- 0.55 a.u.
+```
+
+**`single-value/Ar+5` and `single-value/Ar+6`.** The value is $\alpha_{zz}$ at 270 nm,
+the same at every wavelength from 270 nm to zero frequency, with an uncertainty of
+20 %. That is a judgement, not a statistical interval: the one failure found among the
+rows of the same table that can be checked, Ar³⁺ 15 % below its band, rounded up
+(OEP 11, Q5). Below the first line the polarizability rises with the frequency, so if
+the value is right the static value lies below it by at most the factor
+$1 - \omega^2/E_1^2$ of eq. (8): 0.863 for Ar⁵⁺ and 0.894 for Ar⁶⁺ with NIST's lowest
+line, an intercombination line for both, which gives the wider factor. Both lie within
+the 20 %, as they do for any first line above 10.3 eV. Shorter wavelengths, where the
+polarizability rises further, are outside the range: the model warns there
+(`ModelRangeWarning`) and returns the value, and at and beyond the first line it
+returns NaN. Ar⁶⁺ has a ¹S ground term, so its $\alpha_{zz}$ is its polarizability;
+Ar⁵⁺ has a ²P term, so its $\alpha_{zz}$ is one component for a sublevel the table does
+not name, not the mean over the sublevels.
+
+**A check of Ar⁶⁺ along its series.** Ar⁶⁺ continues the magnesium-like series Al⁺,
+Si²⁺, P³⁺ and S⁴⁺, whose static values Wang et al. computed (Table 3; Cl⁵⁺ is not
+in the table). Extended to $Z = 18$ with two power laws, $\alpha^{-1/3}$ and
+$\alpha^{-1/4}$ against $Z$, each linearly through the last two members and
+quadratically through the last three, the static values give 1.97 to 2.14 a.u., 0.89
+to 0.97 of the model's 2.21 a.u. and so within its 20 %. With the factor of eq. (8)
+they allow at most 2.21 to 2.39 a.u. at 270 nm, which holds Popmintchev et al.'s value
+at its lower edge. The extrapolation depends on the form chosen; it is an observation,
+not a test (TC-1157; `tools/ion_series_extrapolation.py`). No such series is in the
+table for Ar⁵⁺.
+
+**`series-bracket/Ar+4`.** In every series in hand the polarizability falls as the
+charge rises, so Ar⁴⁺ is expected between its neighbours: the static value of Ar³⁺,
+3.549 a.u. (`wang_2021`), and the value of Ar⁵⁺ at 270 nm, 2.46 a.u. The model is the
+middle of that bracket, 3.0 a.u., with its half-width, 0.55 a.u. (18 %), as the
+uncertainty, from 270 nm to zero frequency (OEP 11, Q12). It is an expectation from
+the trend, not a bound, and both its ends are themselves untested: Ar³⁺'s static value
+is one calculation whose one comparison contradicts it, and Ar⁵⁺'s is one calculation
+at 270 nm. It is offered so that a propagation through the six stages has no hole at
+the fourth; a consumer that cannot accept an expectation leaves Ar⁴⁺ out.
+
+**V11.** The check compares the value at 270 nm with the band of the static value for
+each ion with both: Ar⁺ and Ar²⁺ inside, Ar³⁺ 15 % below its lower bound and recorded
+as contradicted ({ref}`above <ion-band-models>`; TC-1148). None of Ar⁴⁺ to Ar⁶⁺ has a
+static value, so for them the check cannot be made, and the row of Ar³⁺ at 270 nm
+enters no model, the bracket of Ar⁴⁺ included.
 
 (ion-cubic-response)=
 ## The cubic response of the ions of neon and argon
