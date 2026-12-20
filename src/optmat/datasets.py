@@ -605,9 +605,9 @@ class Dataset:
         -------
         numpy.ndarray
             A temperature in K, a pressure in Pa, a density in m^-3, an intensity in
-            W/m^2, a field in V/m, a position in m, an order as printed; a wavelength, wavenumber or
-            energy in its printed unit (use :meth:`vacuum_wavelength` for the vacuum
-            wavelength).
+            W/m^2, a field in V/m, a position in m, an order as printed; a
+            wavelength, wavenumber or energy in its printed unit (use
+            :meth:`vacuum_wavelength` for the vacuum wavelength).
 
         Raises
         ------
