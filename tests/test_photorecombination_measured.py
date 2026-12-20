@@ -716,6 +716,18 @@ def test_v19_between_59_ev_and_the_first_resonance_is_refused(ev):
     )
 
 
+def test_the_measured_uncertainty_is_the_stated_one_between_its_samples():
+    # samson_1994 states 1 % to 48 eV and 1.5 % from 49 eV; between two samples the
+    # helper interpolates linearly in photon energy. Against the dataset, with the
+    # interpolation written out for one point between the 48 and 49 eV samples.
+    measured = pr._measured_cross_section(*_samson())
+    ev = np.array([30.0, 48.0, 48.25, 49.0, 55.0])
+    relative = measured.uncertainty(ev * EV)
+    assert relative == pytest.approx(_samson_relative(ev), rel=1e-12)
+    assert relative[[0, 1, 3, 4]] == pytest.approx([0.01, 0.01, 0.015, 0.015])
+    assert relative[2] == pytest.approx(0.01 + 0.25 * 0.005, rel=1e-9)
+
+
 def test_the_measured_cross_section_refuses_beyond_its_samples():
     measured = pr._measured_cross_section(*_samson())
     with pytest.raises(UnavailableModelError, match="at or above the first resonance"):
