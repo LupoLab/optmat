@@ -4081,7 +4081,12 @@ class AlignedIonisationRateModel(IonisationRateModel):
     def energy_loss_rate(
         self, field_strength: ArrayLike, cycle_averaged: bool = False
     ) -> Float[np.ndarray, " *shape"]:
-        """Return the energy drained, the mixture of the two orientations' drains.
+        r"""Return the energy drained, the mixture of the two orientations' drains.
+
+        Each channel's energy is counted from the ion's ²P₃/₂ ground level, whatever
+        level of its fine structure the ion is in; with the first stage's ²P₁/₂
+        channel, which charges :math:`I_p + \Delta`, two stages over-count up to
+        :math:`\Delta/3` per doubly ionised atom (see :func:`ionisation_ladder`).
 
         Parameters
         ----------
@@ -4473,7 +4478,7 @@ def ionisation_ladder(
     alignment: float | str | None = None,
     share: float | None = None,
 ) -> tuple[IonisationRateModel, ...]:
-    """Return the rate models of the successive stages of a gas, the first first.
+    r"""Return the rate models of the successive stages of a gas, the first first.
 
     The first element is :func:`ionisation_rate_model` of the neutral, to the last
     bit (OEP 11, V8); the second is that of its first ion, Ne+ or Ar+ at the given
@@ -4510,6 +4515,17 @@ def ionisation_ladder(
     -----
     ModelRangeWarning
         As each stage's model does.
+
+    Notes
+    -----
+    Each stage counts its energies from the ground level of the species it ionises.
+    The first stage of neon and argon charges :math:`I_p + \Delta` for the ion it
+    leaves in ²P₁/₂, but the second stage counts from the ion's ²P₃/₂ level whatever
+    level the ion is in. Over the two stages an atom whose ion was made in ²P₁/₂ is
+    therefore charged :math:`\Delta` too much. That is about a third of the ions (the
+    ²P₁/₂ channel's share of the first stage's events, 0.29 for argon at
+    3e10 V/m and 800 nm), so at most :math:`\Delta/3` per doubly ionised atom:
+    0.059 eV for argon and 0.032 eV for neon.
 
     Examples
     --------

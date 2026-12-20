@@ -2374,6 +2374,12 @@ class HoleMotion:
     with different :math:`M_L` for the same outgoing electron. optmat supplies the
     right-hand side; the consumer integrates it with its populations (Q17).
 
+    Every ion is made with full coherence, :math:`g = 1`: :math:`\rho_\text{made}` is
+    diagonal in :math:`|m_l, m_s\rangle`, so the two levels ²P₃/₂ and ²P₁/₂ are made in
+    phase, as OEP 11, section 4.4 keeps for equation (11). Unlike
+    :func:`hole_alignment`, which takes ``coherence``, a partly coherent birth is not
+    offered.
+
     Attributes
     ----------
     ion : str
@@ -2487,6 +2493,9 @@ class HoleMotion:
 
 def hole_motion(ion: str, share: float = DEFAULT_SHARE) -> HoleMotion:
     """Return the equation of the hole's density matrix for Ne+ or Ar+ (equation 11).
+
+    The ions are made with full coherence, :math:`g = 1` (OEP 11, section 4.4); see
+    :class:`HoleMotion`.
 
     Parameters
     ----------
