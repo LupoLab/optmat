@@ -140,6 +140,14 @@ assert mask.kind.tolist() == ["lines", "qualified"]
 assert spectral_structure("Ar").digest == argon.structure.digest
 ```
 
+He⁺ has an entry of the same form, `euv/He+` ({mod}`optmat.gas.models.euv_ions`;
+OEP 11, phase 7): hydrogen's distribution in closed form, scaled with the reduced mass,
+with the `lines` and `series` gaps and the structure record of the gases' entries, both
+coverages of OEP 11 (`absorption_intervals` equal to `intervals`) and a `completion`
+record. It is `validated`: exact as a model of the non-relativistic ion, with an
+uncertainty stated by component. An ion has no density, so it gives the polarizability of
+one ion and refuses the index. Its classes, guard and uncertainty are in {doc}`ions`.
+
 **The four classes.** Every frequency from the lowest listed line to the last measured
 energy is in one class:
 
