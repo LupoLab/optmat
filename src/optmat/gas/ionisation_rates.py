@@ -3550,10 +3550,7 @@ def _ion_model(
     """
     ions = _ions_table()
     if ion not in ions:
-        msg = (
-            f"no ionisation rate of {ion}: optmat gives the rates of the stages of "
-            "helium (He and He+) and of the first six of neon and argon (OEP 11)"
-        )
+        msg = f"no ionisation rate of {ion}: " + _why_no_rate(ion)
         raise UnavailableModelError(msg)
     if model == "default" and "default" not in ions[ion]:
         named = ", ".join(
@@ -3639,7 +3636,7 @@ def ionisation_rate_model(
     share: float | None = None,
     initial_term: str | None = None,
 ) -> IonisationRateModel:
-    """Return the ionisation rate of a gas at a wavelength.
+    r"""Return the ionisation rate of a gas at a wavelength.
 
     Parameters
     ----------
@@ -3668,8 +3665,12 @@ def ionisation_rate_model(
     initial_term : str or None, optional
         For the ions of the later stages: the LS term the ion is in (``"1D"``), with
         statistical sublevels; its ground term when None (OEP 11, Q11). A
-        population in several terms ionises at the sum of each term's rate times
-        its share. Refused for any other species.
+        population in several terms, shares :math:`p_T`, ionises at
+        :math:`\sum_T p_T \Gamma_T`, and takes from the field
+        :math:`\sum_T p_T L_T` (each term's ``energy_loss_rate``); its energy per
+        event is the ratio of the two, not the share-weighted mean of each term's
+        energy per event (OEP 11, section 4.4: mix the rates and the drains, then
+        divide). Refused for any other species.
 
     Returns
     -------
@@ -4624,8 +4625,8 @@ def ionisation_ladder(
         raise UnavailableModelError(msg)
     if stages > 2 and not allow_untested:  # the stages with a default model
         msg = (
-            f"the rates of stages 3 to {stages} of {species.value} are untested "
-            "(OEP 11, Q13): pass allow_untested=True to include them"
+            f"the {_stage_span(stages, species.value)} untested (OEP 11, Q13): "
+            "pass allow_untested=True to include them"
         )
         raise UnavailableModelError(msg)
     ladder: list[IonisationRateModel] = [ionisation_rate_model(species, wavelength)]
@@ -4701,6 +4702,53 @@ def _option[T: str](
         msg = f"{where}: {key} = {value!r} is not one of {sorted(options)}"
         raise DataError(msg)
     return options[value]
+
+
+def _stage_span(stages: int, gas: str) -> str:
+    """Return the later stages of a gas up to ``stages`` in words, with their verb.
+
+    Parameters
+    ----------
+    stages : int
+        The last stage asked for, 3 or more.
+    gas : str
+        The gas.
+
+    Returns
+    -------
+    str
+        ``"rate of stage 3 of Ar is"`` or ``"rates of stages 3 to 5 of Ar are"``.
+    """
+    if stages == 3:
+        return f"rate of stage 3 of {gas} is"
+    return f"rates of stages 3 to {stages} of {gas} are"
+
+
+def _why_no_rate(ion: str) -> str:
+    """Return why an ion has no ionisation rate in optmat.
+
+    Parameters
+    ----------
+    ion : str
+        An ion without a rate model.
+
+    Returns
+    -------
+    str
+        For the last ion of neon or argon, that its next electron is an s electron,
+        outside the form of the later stages; otherwise, which ions have rates.
+    """
+    parent, _, charge = ion.partition("+")
+    if parent in {"Ne", "Ar"} and charge == "6":
+        configuration = ionisation_stage(parent, 6).terms[0].configuration
+        return (
+            f"its next electron is an s electron ({configuration}), outside the p "
+            "shell that the later stages' model describes (OEP 11, section 4.5)"
+        )
+    return (
+        "optmat gives the rates of the stages of helium (He and He+) and of the "
+        "first six of neon and argon (OEP 11)"
+    )
 
 
 def _bare(term: str) -> str:

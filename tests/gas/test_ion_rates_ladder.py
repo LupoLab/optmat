@@ -249,8 +249,11 @@ def test_an_untested_model_is_never_a_default():
     for ion in ("Ar+2", "Ne+5"):
         with pytest.raises(UnavailableModelError, match="'tunnelling' \\(untested\\)"):
             ionisation_rate_model(ion, 800e-9)
-    with pytest.raises(UnavailableModelError, match="Ar\\+6"):
+    # The last ions: their next electron is an s electron, outside the model's form.
+    with pytest.raises(UnavailableModelError, match=r"s electron \(3s2\)"):
         _higher("Ar+6")
+    with pytest.raises(UnavailableModelError, match=r"s electron \(2s2\)"):
+        ionisation_rate_model("Ne+6", 800e-9)
 
 
 def test_the_initial_term_moves_the_channels():
@@ -337,8 +340,10 @@ def test_the_ladder_of_six_stages(gas):
 
 
 def test_the_ladder_refuses_the_untested_stages_unless_allowed():
-    with pytest.raises(UnavailableModelError, match="allow_untested=True"):
+    with pytest.raises(UnavailableModelError, match="the rate of stage 3 of Ar is"):
         ionisation_ladder("Ar", 800e-9, stages=3)
+    with pytest.raises(UnavailableModelError, match="rates of stages 3 to 6 of Ne are"):
+        ionisation_ladder("Ne", 800e-9, stages=6)
     first, second, third = ionisation_ladder(
         "Ar", 800e-9, stages=3, alignment="as-made", allow_untested=True
     )
