@@ -121,8 +121,8 @@ against measured gains ({doc}`/raman`).
       ({doc}`/molecular_ionisation_rates`);
     - two-photon ionisation cross sections and curated bound-level information for
       the noble gases ({doc}`/two_photon`).
-- **Solids:** 96 of the records hold data of glasses, crystals and metals: 2031
-  datasets for 164 materials:
+- **Solids:** 97 of the records hold data of glasses, crystals and metals: 2048
+  datasets for 173 materials:
   - the linear index and the band gap;
   - n2 and the Raman response;
   - two-photon and multiphoton absorption;
