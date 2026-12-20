@@ -1,0 +1,100 @@
+citation = "B. Möbus, B. Magel, K.-H. Schartner, B. Langer, U. Becker, M. Wildberger and H. Schmoranzer, \"Measurements of absolute Ar 3s photoionization cross sections\", Phys. Rev. A 47, 3888 (1993)"
+doi = "10.1103/physreva.47.3888"
+library = "Mobus_1993_MeasurementsAbsoluteAr"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Two methods (pp. 3889-3890). Photon-induced fluorescence spectroscopy (PIFS) \
+at BESSY's TGM-4 (bandwidth about 90 meV): the 3s3p6 2S1/2 -> 3s2 3p5 2P fluorescence \
+at 92.0 and 93.2 nm, the photon flux from a Faraday cup calibrated by the PTB and \
+compared with a NIST-calibrated cup, and the absolute scale from emission cross \
+sections for electron-impact excitation measured in situ; absolute, independent of any \
+photoelectron or absorption data. Time-of-flight photoelectron spectroscopy (TOF) at \
+HASYLAB and BESSY, 36-77 eV, two analysers (along the polarisation and at the magic \
+angle) on a chamber rotated about the beam: partial cross sections relative to helium \
+1s in an argon-helium mixture, normalised at 77 eV to the argon total of Samson et al. \
+(1991) and to West and Marr's helium total, and the asymmetry parameter from spectra \
+at eight angles."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the \
+version of record. Page 1 of the library's copy is flagged as possibly foreign \
+(FOREIGN_PAGE_SUSPECTED); the tables are on pages 3-5, and their captions and the \
+paper's text agree with them. Read for OEP 12, phase 3: argon's 3s partial \
+cross-section above the 3s threshold (29.24 eV), which an argon 3p modulus above that \
+threshold would have to subtract from the total (OEP 12 section 4.7). It is curated as \
+data for that extension; argon's recommended table does not use it yet, because the \
+satellites, double ionisation and the doubly excited resonances are not curated \
+(TC-1192, TC-1193).
+
+WHAT IS CURATED. Table I (p. 3890): the 3s cross section by PIFS, 113 rows from 28.40 \
+to 100 eV, printed in two pairs of columns, read left pair then right pair. Table II \
+(p. 3891): the 3s cross section by TOF, 14 rows from 36.20 to 77.00 eV. Table III \
+(p. 3892): the 3s asymmetry parameter by TOF, 9 rows from 36.20 to 77.0 eV. The library \
+marks no cell unresolved and agrees on the tables' structure; every cell was compared \
+with the tables' images (TC-1192).
+
+UNCERTAINTY. Each value is printed with its uncertainty in units of the last digit \
+('The numbers in parentheses indicate the uncertainty of the last digit(s)', the \
+tables' captions). For PIFS the paper states a total error of 18 %, 'mainly caused by \
+the error in the determination of the exciting photon flux' (p. 3889); above 35 eV \
+cascades from satellite states may add up to 5 %, not corrected, so the PIFS values \
+there are upper limits in the authors' words. The level is not stated.
+
+RESONANCES. The PIFS data between about 30.8 and 37 eV carry the doubly excited \
+resonances the paper discusses (p. 3891): the rows are the cross section as measured \
+at each photon energy with a bandwidth of about 90 meV, not a smooth background."""
+
+[[datasets]]
+id = "pifs_3s"
+material = "Ar"
+file = "Ar/mobus_1993__pifs_3s.csv"
+table = "tbl_I"
+quantity = "partial_photoionization_cross_section"
+unit = "Mb"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+notes = "Table I, the 3s cross section by PIFS, 28.40-100 eV (113 rows): zero within 0.001 Mb below the 3s threshold, 0.89 Mb just above it, resonances between about 30.8 and 37 eV, the minimum near 40-45 eV (0.021-0.022 Mb). Absolute, independent of absorption data; upper limits above 35 eV by up to 5 % (cascades). Not used in a table (TC-1192)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "3s"
+ion_level = "Ar+ 3s3p6 2S1/2"
+satellites = "excluded"
+
+[[datasets]]
+id = "tof_3s"
+material = "Ar"
+file = "Ar/mobus_1993__tof_3s.csv"
+table = "tbl_II"
+quantity = "partial_photoionization_cross_section"
+unit = "Mb"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+notes = "Table II, the 3s cross section by TOF, 36.20-77.00 eV (14 rows), the minimum 0.010 Mb at 43.05 eV; relative, normalised at 77 eV to the argon total of Samson et al. (1991) and to helium. Not used in a table (TC-1192)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "3s"
+ion_level = "Ar+ 3s3p6 2S1/2"
+satellites = "excluded"
+
+[[datasets]]
+id = "beta_3s"
+material = "Ar"
+file = "Ar/mobus_1993__beta_3s.csv"
+table = "tbl_III"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+notes = "Table III, the 3s asymmetry parameter by TOF, 36.20-77.0 eV (9 rows), 1.91-1.99: within its uncertainty of the value 2 of an s electron throughout. Not used in a table (TC-1192)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "3s"
+ion_level = "Ar+ 3s3p6 2S1/2"
+polarization = "linearly polarised synchrotron radiation; beta from spectra at eight angles about the polarisation"
