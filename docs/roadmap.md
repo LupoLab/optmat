@@ -67,6 +67,21 @@ being implemented.
   ([solprop #1032](https://github.com/LupoLab/solprop/issues/1032)), and its response in
   the harmonic band waits for OEP 10. Tracked in
   [#57](https://github.com/LupoLab/optmat/issues/57).
+- [OEP 12 — Photorecombination amplitudes of the rare
+  gases](oeps/oep-0012-recombination-amplitudes.md) (Accepted). For the valence shell of
+  He, Ne, Ar, Kr and Xe it proposes the radial dipole and the short-range phase shift
+  of each partial wave against energy from a one-electron calculation, in one stated
+  normalisation and phase convention, and the amplitude for an electron returning
+  along the polarisation axis. The modulus of the recommended amplitude is the
+  measured one, from partial cross-sections and asymmetry parameters with no
+  inversion; its phase is that of the calculation in a stated potential, with its
+  uncertainty stated separately. It serves the recombination correction of solprop's
+  high-harmonic proposal
+  ([solprop #1032](https://github.com/LupoLab/solprop/issues/1032)). Molecules, inner
+  shells, ions other than hydrogen-like ones and the harmonic spectrum itself are out
+  of scope. The measurements for helium, neon and argon are identified (its section 5)
+  and are curated in its third phase; the potentials for Kr and Xe are not yet in hand.
+  Tracked in [#58](https://github.com/LupoLab/optmat/issues/58).
 
 ## Draft enhancement proposals
 
@@ -109,19 +124,3 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
   polarisation, electron accounting, plasma coupling and propagation energy balance
   (TC-1057). The internal atomic fixtures test material coefficients and conventions.
   Tracked in [#36](https://github.com/LupoLab/optmat/issues/36).
-- [OEP 12 — Photorecombination amplitudes of the rare
-  gases](oeps/oep-0012-recombination-amplitudes.md) (Draft). For the valence shell of
-  He, Ne, Ar, Kr and Xe it proposes the radial dipole and the short-range phase shift
-  of each partial wave against energy from a one-electron calculation, in one stated
-  normalisation and phase convention, and the amplitude for an electron returning
-  along the polarisation axis. The modulus of the recommended amplitude is the
-  measured one, from partial cross-sections and asymmetry parameters with no
-  inversion; its phase is that of the calculation in a stated potential, with its
-  uncertainty stated separately. It serves the recombination correction of solprop's
-  high-harmonic proposal
-  ([solprop #1032](https://github.com/LupoLab/solprop/issues/1032)). Molecules, inner
-  shells, ions other than hydrogen-like ones and the harmonic spectrum itself are out
-  of scope. With the data in hand only helium's recommended table can be built: the
-  measured asymmetry parameters, the partial cross-sections above the ns thresholds
-  and the potentials for Kr and Xe are not yet in hand. Tracked in
-  [#58](https://github.com/LupoLab/optmat/issues/58).

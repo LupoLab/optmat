@@ -6,12 +6,12 @@
 | **Title** | Photorecombination amplitudes of the rare gases |
 | **Author** | John Travers |
 | **Drafting agent** | Fable 5.2 |
-| **Status** | Draft |
-| **Review status** | In review |
-| **Reviewers** | GPT-6 (AI) |
+| **Status** | Accepted |
+| **Review status** | Reviewed |
+| **Reviewers** | John Travers (human); GPT-6 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-18 |
-| **Resolution** | — |
+| **Resolution** | Accepted 2026-12-20 by John Travers in [#61](https://github.com/LupoLab/optmat/pull/61). Q2: `plane_wave` is the hydrogen-like form in convention C7, as recommended. Q6: the survey of section 5. Q7: argon is covered through its minimum by a measurement in a figure, which may be digitised and used on the conditions section 5 states. Q11: the phase of a recommended table may come from the calculation of section 7 under its conditions, as proposed. Q13 is decided in phase 3. Every other question is settled in the phase section 12 names for it. |
 | **Requires** | — |
 | **Supersedes** | — |
 | **Superseded-by** | — |
@@ -40,13 +40,14 @@ judged by the analytic hydrogen atom, by the plane-wave limit, by the reproducti
 published one-electron values, by the identities that tie the assembled amplitude to
 the cross-section and the asymmetry parameter it implies, by measured quantum defects
 and asymmetry parameters held out of the table, and by a stated uncertainty of the
-modulus and of the phase at every tabulated energy. With the data in hand no
-recommended table can yet be built. The measured modulus exists for helium alone, from
-24.59 to 59 eV: for the other gases the measured asymmetry parameters, and the partial
-cross-sections above the $ns$ thresholds, are still to be identified (section 5). And
-helium's phase in the one potential in hand misses the measured quantum defect at
-threshold by 0.138 rad, against a gate of 0.05 rad, so it is shipped as a comparison
-and not as a recommended phase (section 7).
+modulus and of the phase at every tabulated energy. With the data curated when this
+proposal was drafted no recommended table could be built: the measured modulus existed
+for helium alone, from 24.59 to 59 eV, and helium's phase in the one potential in hand
+misses the quantum defect at threshold by 0.138 rad, against a gate of 0.05 rad, so
+that it is shipped as a comparison and not as a recommended phase (section 7). The
+survey made before acceptance (section 5) identifies the measurements for neon and
+argon and a published two-electron phase for helium; what they allow is phase 3's to
+establish.
 
 ### 2. Motivation and scope
 
@@ -675,10 +676,11 @@ the logarithms of cross-section and photon energy, the rule of `optmat.gas.euv`.
 is the cross-section as measured; the continuum of `optmat.gas.euv` is the same
 measurement scaled to a static polarizability, and the two stay distinct (section 6).
 
-With the data in hand the measured modulus therefore exists for helium from 24.587
-to 59 eV and for no other gas, because no measured $\beta$ of neon, argon,
-krypton or xenon is in hand. No source in hand gives the modulus of any gas above its
-$ns$ threshold. Argon's interval ends 21 eV below the 48 to 49 eV of its measured
+With the data curated when this proposal was drafted the measured modulus therefore
+exists for helium from 24.587 to 59 eV and for no other gas, because no measured
+$\beta$ of neon, argon, krypton or xenon was in hand, and no source then in hand
+gives the modulus of any gas above its $ns$ threshold. The survey at the end of this
+section says what has been found since. Argon's interval ends 21 eV below the 48 to 49 eV of its measured
 cross-section minimum [10], which is the feature the consumer tests.
 
 **In hand in the group's paper library, not curated source records:** the theory and
@@ -689,16 +691,19 @@ None of them prints a table of radial dipoles or phase shifts; their amplitudes 
 figures. Higuet et al. print Muller's one-electron potential for argon,
 $V(r) = -1/r - [A e^{-Br} + (17 - A) e^{-Cr}]/r$ with $A = 5.4$, $B = 1$ and
 $C = 3.682$ in atomic units, and four energies calculated in it (section 4.6) [10].
-Le et al. use Muller's potential as their second [8]. Muller's own paper [26] is not
-in hand, and the parameters are to be checked against it.
+Le et al. use Muller's potential as their second [8]. Muller's own paper [26] is in
+the library, and it gives the same three parameters (the survey below).
 
 **What a solution in the printed potential gives.** Two radial solutions were made
 for this proposal and its review, independently, and agree to the digits quoted.
 They are scratch calculations, not validated code. The $3p$ eigenvalue of the
 potential with the printed parameters is 15.820 eV, 0.060 eV above the measured
-threshold of 15.7596 eV. The parameters are printed to too few digits to settle that
-difference: a change of $A$ by half its last printed digit, 0.05, moves the
-eigenvalue by 0.29 eV, and a change of $C$ by 0.0005 moves it by 0.004 eV. The zero
+threshold of 15.7596 eV. The difference is not a defect of the printed digits: Muller
+built the potential to reproduce configuration averages [26], and the
+$(2J+1)$-weighted mean of argon's two fine-structure thresholds is 15.8188 eV, 0.001 eV
+from the eigenvalue (the survey below). The eigenvalue is sensitive to the printed
+digits all the same: a change of $A$ by half its last printed digit, 0.05, moves it by
+0.29 eV, and a change of $C$ by 0.0005 moves it by 0.004 eV. The zero
 of the $d$-wave radial dipole is at an electron energy of 30.66 eV, the minimum of
 the cross-section at 34.40 eV and the minimum of $|D|^2$ on the axis at 35.82 eV. The
 first agrees with the 30.6 eV that [10] prints. The photon energies [10] prints are
@@ -709,18 +714,19 @@ the three photon energies are 46.48, 50.22 and 51.64 eV, and the first two miss 
 printed 46.3 and 50.1 eV by more than 0.1 eV. A reproduction of [10] therefore
 compares electron energies (V14).
 
-**To be requested.** None of the following is in hand, and each is listed as its
-citing paper prints it; every one is to be checked against the paper itself before
-acceptance:
+**To be requested.** When this proposal was drafted none of the following was in
+hand, and each is listed as its citing paper prints it. The survey below says which
+have since been obtained and read:
 
 - measured asymmetry parameters and partial cross-sections of the valence subshells:
   the neon $2s$ and $2p$ and argon $3s$ and $3p$ measurements that [9] cites as its
   references 36 and 37 ([22], [23]), and their counterparts for krypton and xenon,
-  which no paper in hand identifies. A survey of what exists for each gas, over what
-  energies, whether as tables and with what uncertainties, is owed before acceptance
-  (Q6). A value read from a raster figure is never `primary` in optmat
+  which no paper in hand identified. A survey of what exists for each gas, over what
+  energies, whether as tables and with what uncertainties, was owed before acceptance
+  (Q6) and follows. A value read from a raster figure is never `primary` in optmat
   ({doc}`../data`), so a $\beta$ that exists only as a figure can check a modulus and
-  cannot fix one;
+  cannot fix one without the maintainer's decision; the survey records one such
+  decision, for argon;
 - the measured spin polarisation of xenon's $5p$ photoelectrons that [13] reports
   ([27]), as a measurement of a phase difference;
 - the compilations of total cross-sections that [9] cites, Marr and West [20] and
@@ -732,6 +738,58 @@ acceptance:
 - Muller's paper [26], to confirm the argon potential printed in [10]; a second
   one-electron potential for helium and for neon, and a first for krypton and xenon,
   none of which any paper in hand identifies; open question Q5.
+
+**The survey of Q6, made before acceptance (2026-12-19 and 20).** The papers below
+were obtained and added to the group's paper library. A statement marked *read* was
+checked in the library's published copy; one marked *first reading* comes from the
+text of a paper added on the day, whose published copy was not yet available, and is
+to be confirmed when the source is curated. Nothing here is a curated value.
+
+- *Helium, the modulus.* Bizau and Wuilleumier tabulate the partial cross-section that
+  leaves He$^+$ in $n = 1$ from 24.6 eV in steps of 2 eV to 58 eV and again from 64 eV
+  upwards, with uncertainties, in a paper that covers 20 to 300 eV ([28], Table 5;
+  read). It is a second measurement beside `samson_1994`, and it has no point between
+  58 and 64 eV, where the resonances are.
+- *Helium, the phase.* McGreevy and Stewart tabulate the phase shift of the
+  $^1P$ continuum of e$^-$ + He$^+$, a two-electron calculation, at $k = 0.2$ to 1.6 in
+  steps of 0.2, which is electron energies of 0.5 to 35 eV and photon energies of 25 to
+  59 eV ([29], Table 1, with the close-coupling and bound-state values of three other
+  calculations beside it; read). At $k = 0.2$ it is $-0.041$ rad; the quantum defect of
+  the $1snp\ ^1P$ series gives $-0.038$ rad at threshold. That is inside the gate of
+  0.05 rad, where the one-electron phase of section 7 is 0.138 rad away. Whether it
+  serves as helium's phase (eight points, its last on the wing of the first resonance)
+  is phase 3's to establish, and it changes the premise of Q13.
+- *Neon.* The $2p$ partial cross-section is tabulated from the threshold at 21.56 eV
+  with uncertainties, and the $2s$ from 50 eV ([28], Table 6; read). The asymmetry
+  parameter of the $2p$ electrons is in figures only in [22] (read: the paper has no
+  table); Dehmer et al. tabulate it at three photon energies, 26.86, 40.81 and
+  48.37 eV ([30], Table I; first reading).
+- *Argon, the asymmetry parameter.* [23] has figures only (read). Dehmer et al.
+  tabulate $\beta$ of the $3p$ electrons at five photon energies from 16.67 to
+  40.81 eV with uncertainties ([30], Table I; first reading), which stops short of the
+  minimum. Houlgate et al. measured it from threshold to 70 eV, through the minimum,
+  and give it in one figure with error bars and no table ([31], Fig. 1; first reading).
+- *Argon, the cross-section.* Samson and Stolte tabulate the total cross-section [21]
+  (read; the library marks cells of every one of its tables as unresolved, so each is
+  read against its image when curated). Below the $3s$ threshold at 29.24 eV the total
+  is the $3p$ cross-section. Above it Möbus et al. tabulate the $3s$ partial
+  cross-section and its asymmetry parameter ([32], Tables I to III; first reading).
+- *The maintainer's decision for argon (2026-12-20).* The asymmetry parameter of
+  argon's $3p$ electrons may be digitised from Fig. 1 of [31] and used in argon's
+  recommended table, provided it is checked against the tabulated points that exist
+  ([30]) and is reasonable. It is recorded in the review register when the figure is
+  curated. With it the measurements cover argon through its minimum (Q7).
+- *Krypton and xenon.* Partial cross-sections of krypton [33] and xenon [34] and the
+  asymmetry parameters of both in [30] were obtained and not yet read. Phase 4.
+- *Calculations.* Johnson and Cheng [25] was obtained; a first reading finds no table
+  in it. Huang, Johnson and Cheng's tables [24] and Marr and West's compilation [20]
+  could not be obtained; West and Marr's paper of the same year on the absolute
+  cross-sections was [35].
+- *Muller's potential.* Muller's paper [26] gives $A = 5.4$, $B = 1$ and $C = 3.682$
+  and says that the eigenenergies reproduce the configuration averages of the binding
+  energies (read). That accounts for the 0.060 eV above.
+- *The references as printed.* [22] is of 1976 and [23] of 1974 (read); [9] prints
+  2001 for both.
 
 **Transcribed or extracted:** from each measurement, the tabulated partial
 cross-section and asymmetry parameter against photon energy with the stated
@@ -1267,13 +1325,16 @@ Each question is resolved, or carries the phase or the point at which it is sett
    settle in phase 4.
 6. **Q6, the measurements.** Which measured partial cross-sections and asymmetry
    parameters exist as tables with uncertainties for each gas, above and below the
-   $ns$ threshold, and how are satellites counted? The survey is owed before
-   acceptance, because until it is made the primary sources of the recommended table
-   of neon, argon, krypton and xenon are not identified (section 5). The curation is
-   phase 3's.
+   $ns$ threshold, and how are satellites counted? The survey was owed before
+   acceptance and is in section 5: cross-sections are tabulated for helium, neon and
+   argon; the asymmetry parameter is tabulated at three energies for neon and five
+   for argon, and beyond them exists in figures. How satellites are counted, and the
+   curation, are phase 3's.
 7. **Q7, the upper energy.** How far must each table reach? The least that serves
    the consumer's test is argon through its Cooper minimum, which the survey of Q6
-   has to show is covered; that part is settled before acceptance. Helium's
+   had to show is covered. It is, by a measurement that exists as a figure, which the
+   maintainer has allowed to be digitised and used on stated conditions (section 5);
+   that part is settled. Helium's
    measured modulus ends at 59 eV with the data in hand (section 5). The reach to the
    several hundred electronvolts of harmonics from long-wavelength drivers, and
    whether xenon is refused above the onset of the $4d$ coupling or supplied there
@@ -1363,9 +1424,13 @@ Curated source records are named by their record. The others are marked.
     minimum in singly ionized and neutral argon," *Phys. Rev. A* **98**, 043419 (2018).
     doi:10.1103/physreva.98.043419. Not a curated source record.
 
-The remaining references are **not in hand**. Each is given as the citing paper prints
-it, is not a curated source record, and is to be checked against the paper itself
-before acceptance.
+The remaining references were **not in hand** when this proposal was drafted. Each
+of [16] to [27] is given as the citing paper prints it and is not a curated source
+record. The survey of section 5 says which were obtained before acceptance: [17] to
+[19], [21] to [23], [25] and [26] are in the group's paper library, [20] and [24]
+could not be obtained, and [16] and [27] were not identified. [28] to [35] were found
+by the survey; the author lists of [31] to [34] are abbreviated until each paper is
+curated from the library's published copy.
 
 16. J. Cooper and R. N. Zare (1968), named in [12] as the source of the angular
     distribution; its bibliographic details are to be taken from the paper.
@@ -1390,6 +1455,37 @@ before acceptance.
 27. Heinzmann (2013), named in [13] as the source of the spin polarisation of
     xenon's $5p$ photoelectrons and of the delay drawn from it; its bibliographic
     details are to be taken from the paper.
+28. J. M. Bizau and F. J. Wuilleumier, "Redetermination of absolute partial
+    photoionization cross sections of He and Ne atoms between 20 and 300 eV photon
+    energy," *J. Electron Spectrosc. Relat. Phenom.* **71**, 205 (1995).
+    doi:10.1016/0368-2048(94)02268-2. Not a curated source record.
+29. E. McGreevy and A. L. Stewart, "Phaseshifts for the $^1P$ continuum of helium,"
+    *J. Phys. B: At. Mol. Phys.* **10**, L527 (1977). doi:10.1088/0022-3700/10/14/006.
+    Not a curated source record.
+30. J. L. Dehmer, W. A. Chupka, J. Berkowitz and W. T. Jivery, "Wavelength dependence
+    of the photoelectron angular distributions of the rare gases," *Phys. Rev. A*
+    **12**, 1966 (1975). doi:10.1103/physreva.12.1966. Not a curated source record;
+    first reading only.
+31. R. G. Houlgate et al., "The angular distribution
+    of the 3p electrons and the partial cross section of the 3s electrons of argon
+    from threshold to 70 eV," *J. Electron Spectrosc. Relat. Phenom.* **9**, 205
+    (1976). doi:10.1016/0368-2048(76)81030-4. Not a curated source record; first
+    reading only.
+32. B. Möbus, B. Magel, K.-H. Schartner, B. Langer, U. Becker et al.,
+    "Measurements of absolute Ar 3s photoionization cross sections,"
+    *Phys. Rev. A* **47**, 3888 (1993). doi:10.1103/physreva.47.3888. Not a curated
+    source record; first reading only.
+33. Tulkki et al.,
+    "Krypton 4p, 4s, and 3d partial photoionization cross sections below a photon
+    energy of 260 eV," *Phys. Rev. A* **45**, 4640 (1992).
+    doi:10.1103/physreva.45.4640. Not a curated source record; not yet read.
+34. Becker et al., "Subshell photoionization of Xe between 40 and
+    1000 eV," *Phys. Rev. A* **39**, 3902 (1989). doi:10.1103/physreva.39.3902. Not a
+    curated source record; not yet read.
+35. J. B. West and G. V. Marr, "The absolute photoionization cross sections of
+    helium, neon, argon and krypton in the extreme vacuum ultraviolet region of the
+    spectrum," *Proc. R. Soc. Lond. A* **349**, 397 (1976).
+    doi:10.1098/rspa.1976.0081. Not a curated source record; not yet read.
 
 ## Part II — Implementation record
 
@@ -1504,6 +1600,25 @@ before acceptance.
   reproduced helium ships as comparison data only until another phase passes. It was
   reproduced, and Part I was revised against all six findings; the findings and the
   responses are at the end of this part.
+- 2026-12-20: Revised in Draft with the survey that Q6 and Q7 required before
+  acceptance. Section 5 gains the survey: tabulated partial cross-sections of helium,
+  neon and argon; a tabulated two-electron phase of helium's $^1P$ continuum that lies
+  inside the gate at threshold; the asymmetry parameter of argon's $3p$ electrons
+  tabulated at five energies below the minimum and measured through it in a figure.
+  The maintainer decided on the same day that the figure may be digitised and used,
+  provided it is checked against the tabulated points. Muller's paper was read: its
+  parameters are those printed in [10], and the 0.060 eV between its eigenvalue and
+  the measured threshold is the configuration average the potential was built to
+  give, not a defect of the printed digits. The abstract, section 5, Q6, Q7 and the
+  references are revised accordingly; references [28] to [35] are new.
+- 2026-12-20: Reviewed by John Travers (human), who is satisfied with the proposal as
+  revised.
+- 2026-12-20: Accepted by John Travers in
+  [#61](https://github.com/LupoLab/optmat/pull/61). Settled at acceptance: Q2, the
+  hydrogen-like `plane_wave` in convention C7; Q6, by the survey; Q7 for argon; Q11,
+  as proposed. Q13 is decided in phase 3. Every other question is settled in the
+  phase section 12 names for it. The header reads `Accepted`, review status
+  `Reviewed`.
 
 ### Review of 2026-12-18: findings and responses
 
