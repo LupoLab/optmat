@@ -73,9 +73,10 @@ def test_the_derivative_is_the_difference_of_the_polarizability(name):
     # floor (up to about 2e-7 here), halving the step must cut its error by nearly 16:
     # the difference converges to the analytic value, not merely near it. O3's spline
     # is tested between its knots below, since these steps cross them.
-    if name == "fit/O3" or name.startswith("euv/"):
-        # The EUV entries' tabulated densities have knots every 0.1 to 2 eV, which
-        # these steps cross; tests/test_euv_entries.py checks them between the knots.
+    if name == "fit/O3" or (name.startswith("euv/") and name != "euv/He+"):
+        # The gases' EUV entries' tabulated densities have knots every 0.1 to 2 eV,
+        # which these steps cross; tests/test_euv_entries.py checks them between the
+        # knots. euv/He+ is a closed form without knots (OEP 11, phase 7).
         return
     assert np.all(error_fine < 1e-5), (name, error_fine)
     converging = error_coarse > 1e-6

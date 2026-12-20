@@ -286,7 +286,8 @@ from optmat.constants import AU_POLARIZABILITY
 from optmat.gas.models.registry import default_model, model, models
 
 exact_ion = model("exact/He+")
-assert default_model("He+") is exact_ion and list(models("He+")) == ["exact/He+"]
+assert default_model("He+") is exact_ion
+assert list(models("He+")) == ["exact/He+", "euv/He+"]  # euv/He+: the harmonic band
 static = float(exact_ion.polarizability(math.inf)) / AU_POLARIZABILITY
 assert abs(static / (9 / 32) - 1 - 4.1e-4) < 1e-5
 uv = float(exact_ion.polarizability(270e-9)) / AU_POLARIZABILITY  # 0.2844 au

@@ -598,7 +598,8 @@ def test_he_plus_statically_and_at_270_nm():
 
 def test_the_registry_model_of_he_plus():
     helium = model("exact/He+")
-    assert models("He+") == {"exact/He+": helium}
+    # The harmonic band's entry is the other (OEP 11, phase 7); the default stays.
+    assert models("He+") == {"exact/He+": helium, "euv/He+": model("euv/He+")}
     assert default_model("He+") is helium
     assert ion_default("He+") == "exact/He+"
     assert ion_models()["exact/He+"] is helium
