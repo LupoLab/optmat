@@ -20,7 +20,13 @@ import numpy as np
 import pytest
 
 from optmat.constants import AU_ANGULAR_FREQUENCY, AU_ENERGY, AU_FIELD, HBAR, C
-from optmat.exceptions import ArgumentError, ModelRangeWarning, UnavailableModelError
+from optmat.exceptions import (
+    ArgumentError,
+    DataError,
+    ModelRangeWarning,
+    UnavailableModelError,
+)
+from optmat.gas import ionisation_rates
 from optmat.gas.ionisation import hartree_coefficient_squared
 from optmat.gas.ionisation_rates import (
     HIGHER_STAGE_MODEL,
@@ -461,3 +467,62 @@ def test_the_manual_prints_the_v16_table():
     for (gas, alignment), row in V16_TABLE.items():
         cells = " | ".join(f"{value:.2f}" for value in row)
         assert f"| {ions_[gas]} {names[alignment]} | {cells} |" in page
+
+
+# ------------------------------------------------------------------------------------
+# The builder's checks of a later stage's entry
+# ------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("changes", "match"),
+    [
+        # The stage the entry names must be the one that ionises the ion.
+        ({"charge": 4}, "charge 4 is not the stage that ionises Ar\\+2"),
+        # Its energy must be the stage record's own.
+        (
+            {"ionization_energy": "nist_asd_2026/ie_Ar_II"},
+            "is not the energy of the stage's record",
+        ),
+        # An option the class does not have.
+        ({"coulomb": "static-field"}, "coulomb = 'static-field' is not one of"),
+    ],
+)
+def test_a_later_stages_entry_is_checked(changes, match):
+    by_key = ionisation_rates._catalogue.by_key()  # pyright: ignore[reportPrivateUsage]
+    entry = dict(ionisation_rates._ions_table()["Ar+2"]["tunnelling"]) | changes  # pyright: ignore[reportPrivateUsage]
+    with pytest.raises(DataError, match=match):
+        ionisation_rates._build_ion("Ar+2", "tunnelling", entry, by_key)  # pyright: ignore[reportPrivateUsage]
+
+
+def test_a_shell_that_is_not_a_p_shell_is_refused():
+    # The form holds for an ion whose outer shell is a p shell; Ar6+'s is 3s2.
+    assert ionisation_rates._p_electrons("3s2.3p4", "an entry") == 4  # pyright: ignore[reportPrivateUsage]
+    assert ionisation_rates._p_electrons("2p", "an entry") == 1  # pyright: ignore[reportPrivateUsage]
+    with pytest.raises(DataError, match="'3s2', is not a p shell"):
+        ionisation_rates._p_electrons("2p6.3s2", "an entry")  # pyright: ignore[reportPrivateUsage]
+
+
+def test_a_ground_level_outside_hunds_term_is_refused(monkeypatch):
+    # NIST's ground level of each ion is in the term Hund's rules give (tested above
+    # for every ion); the builder checks it all the same. Here the rule is made to
+    # answer wrongly, so that the check is seen to act.
+    monkeypatch.setattr(ionisation_rates, "p_shell_ground_term", lambda _: "1S")
+    by_key = ionisation_rates._catalogue.by_key()  # pyright: ignore[reportPrivateUsage]
+    entry = dict(ionisation_rates._ions_table()["Ar+2"]["tunnelling"])  # pyright: ignore[reportPrivateUsage]
+    with pytest.raises(DataError, match="the ion's ground level is not in 1S, p4's"):
+        ionisation_rates._build_ion("Ar+2", "tunnelling", entry, by_key)  # pyright: ignore[reportPrivateUsage]
+
+
+@pytest.mark.parametrize("electrons", [-1, 7])
+def test_a_p_shell_holds_at_most_six_electrons(electrons):
+    with pytest.raises(ValueError, match="a p shell holds 0 to 6 electrons"):
+        p_shell_terms(electrons)
+
+
+@pytest.mark.parametrize("ion", ["Kr+", "He+2"])
+def test_an_ion_outside_the_ladders_is_refused_with_what_there_is(ion):
+    # An ion of a gas without a ladder, or the bare nucleus: the refusal says which
+    # stages have rates.
+    with pytest.raises(UnavailableModelError, match="the first six of neon and argon"):
+        ionisation_rate_model(ion, 800e-9)
