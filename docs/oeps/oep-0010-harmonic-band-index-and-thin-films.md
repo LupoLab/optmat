@@ -2011,7 +2011,9 @@ fixed: the front pages' counts of curated values (one new dataset) and a doctest
 bound; those tests and the manual's build were then run alone and pass. The library
 lane (`poe test-library`, the extracted data changed) passes, 512 tests. After the
 review's changes (the guard, the `bound` points, the tests) only the cheap steps and
-the two EUV test files were run, single-process; the full gate is to be rerun.
+the two EUV test files were run, single-process. The full gate was then rerun on
+the tree merged with the phases before it (2026-12-20, on Linux): 22,404 tests pass
+with one skipped, 100 % coverage, and the manual builds.
 
 **Sources checked, and not.** Read in the library: Wiese & Fuhr (2009), the grades'
 definitions (verified quote); Chan et al.'s argon, krypton and xenon paper: the
