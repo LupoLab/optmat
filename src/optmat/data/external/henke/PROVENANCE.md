@@ -4,8 +4,8 @@ Files `<element>.nff` from the Center for X-Ray Optics, Lawrence Berkeley Nation
 Laboratory, https://henke.lbl.gov/optical_constants/sf/<element>.nff, fetched
 2026-09-24 for He, Ne, Ar, Kr, Xe, H, C, N, O, F and S, 2026-09-28 for the metals
 Al, Ag, Au and Cu, and 2026-12-19 for Be, Si, Cl, Ti, Ni, Zr, Mo, In, Sn and Pt (OEP 10,
-Q10: the maintainer decided on 2026-12-19 that these ten are redistributed on the same
-basis as the fifteen above; TC-1210).
+Q10, decided on 2026-12-19: these ten are redistributed on the same basis as the
+fifteen above; TC-1210).
 
 Each file tabulates the photon energy E (eV) and the atomic scattering factors f1 and f2
 (electrons per atom) from 10 eV to 30 keV; f1 = -9999 marks energies where no f1 is
