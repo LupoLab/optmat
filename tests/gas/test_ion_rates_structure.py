@@ -92,6 +92,18 @@ def test_the_stored_coefficients_are_the_scripts(tool, computed):
         stored = tomllib.load(handle)
     assert tool.stale(stored, computed) == []
     assert tool.main(["--check"]) == 0
+    # A residual (the tail read at two radii, 1e-9 to 1e-11) is rounding, and its
+    # digits differ between platforms: it is held to its bound, not to its digits. A
+    # value is held to its digits.
+    moved = {s: {k: dict(v) for k, v in computed[s].items()} for s in computed}
+    moved["ions"]["Ar+"]["radius_spread"] *= 3.0
+    assert tool.stale(stored, moved) == []
+    moved["ions"]["Ar+"]["radius_spread"] = 1e-7
+    moved["ions"]["Ar+"]["coefficient_tong"] *= 1 + 1e-6
+    assert tool.stale(stored, moved) == [
+        "ions.Ar+.coefficient_tong",
+        "ions.Ar+.radius_spread",
+    ]
 
 
 @pytest.mark.parametrize("ion", ["Ne+", "Ar+"])
