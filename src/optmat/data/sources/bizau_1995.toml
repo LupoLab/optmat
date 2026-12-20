@@ -27,8 +27,10 @@ agrees with Samson et al.'s 'within 1%, between threshold and 100 eV' (p. 214).
 Helium's 26 eV row, sigma_tot = sigma^+ = sigma_n=1 = 7.80 (7) Mb in Tables 1 and 5 alike \
 (both images checked), contradicts that statement: samson_1994 gives 6.79 Mb at 26 eV, \
 and the row lies above the paper's own 7.42 Mb at 24.6 eV where every other row falls \
-with energy. It is excluded, not corrected: the paper does not give the intended value \
-(TC-1233). The tables' other columns (the total of single ionisation sigma^+, sigma^2+, \
+with energy. The paper's Fig. 11 (p. 15, 'Present determination') plots its 26 eV \
+point near 6.8 Mb, on the smooth curve, consistent with a misprint of one digit. It is \
+excluded, not corrected: no table of the paper prints the intended value, and a \
+reading of a raster figure is not a printed one (TC-1233). The tables' other columns (the total of single ionisation sigma^+, sigma^2+, \
 the satellites and neon's 2s) are not extracted."""
 
 [[datasets]]
@@ -41,7 +43,7 @@ unit = "Mb"
 abscissa_unit = "eV"
 wavelength_medium = "vacuum"
 use = "check"
-excluded_rows = { "26" = "7.80 (7) Mb, as printed in Tables 1 and 5, lies 15 % above samson_1994's 6.79 Mb and above the paper's own 7.42 Mb at 24.6 eV, against the paper's statement that its total agrees with samson_1994 within 1 % from threshold to 100 eV (p. 214); probably a misprint whose intended value is not given (TC-1233)" }
+excluded_rows = { "26" = "7.80 (7) Mb, as printed in Tables 1 and 5, lies 15 % above samson_1994's 6.79 Mb and above the paper's own 7.42 Mb at 24.6 eV, against the paper's statement that its total agrees with samson_1994 within 1 % from threshold to 100 eV (p. 214); probably a misprint: the paper's Fig. 11 plots the point near 6.8 Mb, but no table prints the intended value (TC-1233)" }
 notes = "Table 5 and its continuation, sigma_{n=1}: the 1s cross section leaving He+ in its ground level, 24.6-58 eV and 64-300 eV in steps of 2 eV to 100 eV, then 5 eV (77 rows, of which 26 eV is excluded). Below the n = 2 threshold (65.40 eV) it equals sigma^+ and the total; the satellites He+(n >= 2) are columns of their own. A second measurement of helium's modulus beside samson_1994 (OEP 12, V10), not independent of it: the recommended total rests partly on samson_1994 (TC-1235). Uncertainty: the printed one, that of a weighted mean (Eq. (6)), level not stated."
 [datasets.uncertainty]
 column = true

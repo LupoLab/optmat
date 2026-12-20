@@ -15,10 +15,16 @@ resonance in helium' at wavenumbers k = 0.2 (0.2) 1.6, with E = k^2 - Z^2 (p. L5
 2): k is in atomic units and the electron's energy k^2 rydberg, k^2/2 hartree; the \
 resonance's position 2.6142 Ryd in Eq. (8) is in the same continuum energy. The phase \
 is that of the electron in the field of He+ (residual charge 1), beyond the Coulomb \
-phase: the short-range phase shift of OEP 12's convention C3. The paper does not print \
-its asymptotic form (it refers to Stewart 1977); the sign of the shift is fixed by the \
-comparison at threshold with the quantum defect of the 1snp 1P series, which is \
-negative, as the tabulated shifts are (TC-1231).
+phase: eta_0, 'which arises from the non-Coulomb direct and exchange interactions' \
+(p. L527), is the phase beyond the Coulomb phase, in radians: the short-range phase \
+shift of OEP 12's convention C3. The paper does not print its asymptotic form (it \
+refers to Stewart 1977), but its equations fix the sign: Eq. (2), tan eta_2 = \
+-pi <Psi_1 Q|H|P Psi_0>, is the first-order form under which an attractive interaction \
+gives a positive shift; Psi_1 makes the functional of Eq. (4) stationary, so that \
+matrix element is negative, and Table 1 prints tan eta_2 positive in every row; and \
+the resonance term of Eq. (8) rises through the resonance, the standard sign. The \
+comparison at threshold with the 1snp 1P quantum defect, which is negative as the \
+tabulated shifts are, confirms it (TC-1231).
 
 Columns 7-9 are other calculations as the paper reproduces them: 1s2s2p \
 close-coupling of Norcross (1971) and of Jacobs (1971), 'obtained by interpolation from \
