@@ -2411,9 +2411,10 @@ class HoleMotion:
     0. the population with the hole along the field (:math:`m_l = 0`, both spins);
     1. the population of the two states of :math:`m_j = \pm\tfrac12` with
        :math:`|m_l| = 1`;
-    2. and 3. the real and imaginary parts of the coherence between those two pairs of
-       states, :math:`\langle m_l=0, m_s=\pm\tfrac12|\rho|m_l=\pm1, m_s=\mp\tfrac12
+    2. the real part of the coherence between those two pairs of states,
+       :math:`\langle m_l=0, m_s=\pm\tfrac12|\rho|m_l=\pm1, m_s=\mp\tfrac12
        \rangle` summed over the sign;
+    3. the imaginary part of that coherence;
     4. the population of :math:`m_j = \pm\tfrac32`.
 
     The next ion is made at the rate :math:`W_\parallel x_0 + W_\perp (x_1 + x_4)`, and
