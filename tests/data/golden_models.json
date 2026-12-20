@@ -12283,6 +12283,80 @@
   "digest": "dd36763a4f60dd645114b5ad49f7a50ba2f31e58f7253e7cc20e85adaa756925"
  },
  {
+  "id": "solid/table/polyimide",
+  "class": "optmat.solid.models.tabulated.TabulatedModel",
+  "quantity": "permittivity",
+  "arguments": {
+   "wavelength": [
+    9.359591450349432e-10,
+    2.232533086683914e-09,
+    5.325236693907536e-09,
+    1.2702228699446064e-08,
+    3.0298486848034994e-08
+   ]
+  },
+  "values": [
+   [
+    0.9996531983245618,
+    2.6296510696810443e-05
+   ],
+   [
+    0.9982341823426972,
+    0.000689738962028909
+   ],
+   [
+    0.9933647189705995,
+    0.0005875945107684868
+   ],
+   [
+    0.9552873268063586,
+    0.009372920052846285
+   ],
+   [
+    0.7850440839064918,
+    0.12765303570249914
+   ]
+  ],
+  "digest": "0e796a088d57afd4b56ac774681703bd78cdaddb9c38de2bb1868b7244436e4d"
+ },
+ {
+  "id": "solid/table/polyimide",
+  "class": "optmat.solid.models.tabulated.TabulatedModel",
+  "quantity": "dpermittivity_domega",
+  "arguments": {
+   "wavelength": [
+    9.359591450349432e-10,
+    2.232533086683914e-09,
+    5.325236693907536e-09,
+    1.2702228699446064e-08,
+    3.0298486848034994e-08
+   ]
+  },
+  "values": [
+   [
+    3.492281119042666e-22,
+    -4.809649404397512e-23
+   ],
+   [
+    -1.0905052849908325e-21,
+    -9.377890508850778e-21
+   ],
+   [
+    5.331577927264687e-20,
+    -5.824129366581968e-21
+   ],
+   [
+    6.035691418929245e-19,
+    -2.0550329036358516e-19
+   ],
+   [
+    5.528795178460464e-18,
+    -5.5662783720467996e-18
+   ]
+  ],
+  "digest": "0e796a088d57afd4b56ac774681703bd78cdaddb9c38de2bb1868b7244436e4d"
+ },
+ {
   "id": "solid/tamosauskas_2018/sellmeier_e",
   "class": "optmat.solid.models.formulas.FormulaModel",
   "quantity": "permittivity",
