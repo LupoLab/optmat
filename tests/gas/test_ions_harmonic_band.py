@@ -7,8 +7,9 @@ part).
 
 The checks of OEP 11's section 8 are named where they are made: V13 (the two sum
 rules, to 1e-8), V24 as far as it concerns He+ (its two coverages and its completion),
-and V4 and V12 as the registry form states them (the agreement with ``exact/He+``
-below the first line, and the ion's refusals).
+and V4 as the registry form states it (the sums scaled with the reduced mass, and the
+agreement with ``exact/He+`` below the first line). V12, the cubic response, is not
+carried by the entry and is unchanged.
 """
 
 import dataclasses
@@ -104,7 +105,7 @@ def test_the_entry_is_in_the_registry_and_not_a_second_default():
 
 
 def test_an_ion_has_no_index():
-    # V12 in the registry form: the quantities of one particle only.
+    # An ion's model gives the quantities of one particle only (OEP 11, section 6).
     entry = _entry()
     with pytest.raises(UnavailableModelError, match="no equation of state"):
         entry.refractivity(20e-9)

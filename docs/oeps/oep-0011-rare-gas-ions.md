@@ -2283,6 +2283,93 @@ that cite them and have no reference here, because none has been read.
   Ar⁶⁺'s $\alpha_{zz}$ are in it as `check`. A new ion with a static value is a row of
   `BAND_IONS` and of `_ION_DEFAULTS`.
 
+### Phase 7 (first part) — He⁺ in the harmonic band, as a registry entry
+
+- **Scope:** Phase 7 (first part) of section 12, 2026-12-19, implemented by Opus 5.5
+  (AI) for John Travers, on `feature/oep-0011-harmonic-band`. The first clause only:
+  He⁺ exactly, as a registry model with both coverages. The absorption of Ar⁺ and Ne⁺,
+  the completion of Ar⁺ and the higher ions are not done: neither the deposited
+  cross-sections of Hassouneh et al. nor the measured ones of Covington et al. are in
+  hand. They stay on the *wanted* page, and Q8 and Q18 are not settled.
+- **Delivered:** `src/optmat/gas/models/euv_ions.py` (new: `HydrogenLikeEUVModel`,
+  `Completion`, `ion_euv_entries`; the entry `euv/He+`);
+  `src/optmat/gas/models/euv.py` (the classification, support, range message and masks
+  of the entries moved into helpers that read only the structure record and the
+  intervals, so that both classes use them, with no value or digest changed;
+  `SpectralStructure.gas` takes an ion's name; the line kind `exact`);
+  `src/optmat/gas/models/registry.py` (`model("euv/He+")`, `models("He+")`,
+  `spectral_structure("He+")`); `tests/gas/test_ions_harmonic_band.py` (new);
+  `tests/gas/test_ions_hydrogenlike.py` and `docs/ions.md` (`models("He+")` lists two
+  models); `tests/test_polarizability_derivative.py` (`euv/He+`, which has no knots,
+  is not skipped); `tests/data/golden_models.json` (two records added, none changed);
+  `tests/data/public_api.json` (with `optmat.gas.models.euv_ions` added to
+  `tools/public_api.py`); `docs/ions.md` (a section), `docs/euv.md`,
+  `docs/propagation.md`, `docs/wanted.md`; `REGISTER.md`; a changelog fragment.
+- **Deviations from the proposal:**
+  - Section 4.9 says He⁺'s two coverages are "the whole spectrum". The entry qualifies
+    less, in OEP 10's form: below the first line it is `outside` (`exact/He+` is the
+    model there); between the lines (40.81 to 54.20 eV, n = 2 to 16) the real part is
+    given and the complex value is NaN, as in a gas's `lines` gap; from n = 16 to 23 meV
+    above the threshold it is a `series` gap; above 2555 eV it is `outside`. Both
+    coverages are the same single interval, 22.78 to 0.485 nm. This is the
+    conservative reading (question 2).
+  - V24's synthetic ion with two completions is not built: no class of model has a
+    completion other than the closed form yet, and a class written only for the test
+    would test itself. The He⁺ part of V24 is tested: the two coverages are equal,
+    `complex_polarizability` is finite on them, `absorption_cross_section` is the
+    imaginary part's, and the completion's strength with the interval's adds up to S(0).
+  - The entry is registered beside `ion_models()`, not in it: the ions' optical models
+    below the first line stay as they were, and `models("He+")` and the registry list
+    both.
+- **Decisions:** the strengths with the reduced mass sum to $1 + m_e/M$, so that S(−2)
+  is `exact/He+`'s static value and the cross-section is the imaginary part of the same
+  polarizability (TC-1290; phase 2's functions differ, TC-1292). The status is
+  `validated`, OEP 11's grade "exact", although `default_model("He+")` stays
+  `exact/He+` (question 1). The gaps, the guard and the extent are declared judgements:
+  a line's position has the uncertainty $(Z\alpha_\text{fs})^2E$, a line is listed
+  while its spacing exceeds twice that, the guard is twice the threshold's,
+  11.6 meV, and the interval ends where $2\alpha_\text{fs}^2E$ reaches 1 %
+  (TC-1291). The uncertainty has three signed components, `energies`, `strengths` and
+  `pair`, each a single parameter (TC-1291). `completion` records the closed form, with
+  the strength outside the interval (0.566), the two sum rules and nothing varied.
+- **Register entries:** TC-1290 to TC-1292.
+- **Verification:** V13 for He⁺: S(0) = 1 + m_e/M and S(−2) = α(0) of `exact/He+` to a
+  few parts in 10¹⁴ (asked: 10⁻⁸). V4 as the registry form states it: S(−4) is
+  hydrogen's 319/12 scaled, and below the first line the value and the derivative agree
+  with `exact/He+`, a different quadrature, to a few parts in 10¹⁴. V24 for He⁺ as
+  above. Also: $n^3f_n$ equals the band's density at every line to 10⁻¹⁰; the principal
+  values against QUADPACK's Cauchy weight to 10⁻¹³; the derivative and the density's
+  slope against central differences; the cross-section against $(1 + m_e/M)$
+  `hydrogen_like_cross_section` to 10⁻¹⁰; NIST's ionisation energy of He⁺ (54.41776 eV)
+  and first line within one stated uncertainty of the model's (54.4153 and 40.8115 eV).
+  `exact/He+` and every other golden record are unchanged.
+- **Sources checked:** none new. NIST's values through their curated records
+  (TC-1098); the distribution is phase 2's (TC-1104).
+- **Limitations:** the uncertainty is an estimate of order, not a relativistic
+  calculation; the absorption between the lines is refused, not modelled (the lines
+  have natural widths only); the entry starts at the first line and ends at 2.6 keV.
+- **Open questions:**
+  1. `euv/He+` is `validated` but not a default (`exact/He+` is He⁺'s default and holds
+     only below the first line). Should it be the default of He⁺ in the harmonic band,
+     or `provisional` like the gases' entries, until the registry can name a default by
+     region?
+  2. Should the complex value between the resolved lines be qualified (zero absorption
+     away from the lines), as section 4.9's "lines included" may intend, at the cost of
+     the gases' form, where a `lines` gap refuses it?
+  3. The factors of two for the listed lines and the guard, and the 1 % extent: are
+     these the right judgements, or should the extent follow a stated non-dipole
+     correction?
+  4. Phase 2's `hydrogen_like_cross_section` and `hydrogen_like_dipole_sum` normalise
+     S(0) = 1 with the reduced mass, while `exact/He+` and `euv/He+` correspond to
+     $1 + m_e/M$ (TC-1292): should the functions state the other normalisation, which
+     would move their values by 1.4×10⁻⁴?
+  5. V24's synthetic part: build it with Ar⁺'s completion, when that exists, or with a
+     test-only model now?
+- **Handoff:** the second part of phase 7 needs the two datasets on the *wanted* page.
+  An ion's entry with a measured or calculated cross-section is a new class beside
+  `HydrogenLikeEUVModel`, using the helpers of `optmat.gas.models.euv` for its classes
+  and `Completion` for its completion, and a row of `ion_euv_entries`.
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
