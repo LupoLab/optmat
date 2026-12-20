@@ -126,7 +126,7 @@ refractive polarizability, with the magnetic term where the configuration gives 
 which is curated at optical wavelengths, and recorded so in its identity. Its status is
 `provisional` (TC-1106): its uncertainty is stated (see *The uncertainty* below), but
 no entry has an independent validator in every qualified interval, and helium's is
-exceeded in places (TC-1176). Its kind is `distribution`, a model constructed from a
+exceeded in places (TC-1138). Its kind is `distribution`, a model constructed from a
 measured distribution.
 
 ```python
@@ -190,7 +190,7 @@ than 1 % of its stated uncertainty. Recomputed from the uncertainty below it wou
 0.23 meV, but that uncertainty is dominated next to the threshold by the 10 % scale on
 the continued series, which reintroduces the step at the threshold; without that
 component the criterion is met only from about 2 meV. The guard is kept at 10 meV
-until the scale is tied to the continuum's error at the threshold (TC-1177). A
+until the scale is tied to the continuum's error at the threshold (TC-1139). A
 `bound` point is a resonance that is not in the model but is counted in its
 uncertainty as a bound (helium's second complex, at 71.2-72.5 eV, inside its
 `averaged` gap): the values there are finite, `support().singular` is false, and the
@@ -253,11 +253,11 @@ autoionising region, uniform from nothing to twice the present fill (Q4); neon's
 continuum, 5 % (Q16; Chan et al.'s neon paper states no accuracy); and the 10 % scale
 on helium's continued series. A NIST grade's limit is read as a standard uncertainty;
 the limits of the plus grades (B+, C+, D+) that some neon lines carry are not defined
-by any NIST source in hand and take the next wider grade's (TC-1170). Chan et al.'s
+by any NIST source in hand and take the next wider grade's (TC-1132). Chan et al.'s
 lines share their continuum's normalisation (to Samson and Yin at 21.218 eV for argon
 and krypton, 16.848 eV for xenon), so each line carries the continuum's relative error
 there as well as its printed uncertainty, which may count the normalisation twice
-(TC-1174). The pseudo-line, which stands for the unlisted members, takes the whole
+(TC-1136). The pseudo-line, which stands for the unlisted members, takes the whole
 printed uncertainty of the discrete total as an independent input (about a third of
 its strength), although the total shares the lines' normalisation and the pseudo-line
 is the total less the listed lines. The stated uncertainty next to the lines is
@@ -468,7 +468,7 @@ uncertainty that remains after the constraint. The dipole sums agree within thei
 uncertainty, neon's $S(-6)$ at $-1.8$. Every entry stays `provisional`: helium's
 validator is exceeded in places, the other gases have none for the complex
 polarizability, and the status is per entry while the validators cover only some
-intervals (TC-1176).
+intervals (TC-1138).
 
 ## The three corrections
 

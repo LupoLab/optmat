@@ -16,8 +16,9 @@ response. The next step in the guide is {doc}`/propagation`.
 ../silicon
 ../crystals
 ../metals
+../films
 ```
 
 See the {doc}`solid gallery </auto_gallery/solids/index>` and the reference
-interfaces {mod}`optmat.solid.models.registry`, {mod}`optmat.solid.kerr`, and
-{mod}`optmat.solid.bundle`.
+interfaces {mod}`optmat.solid.models.registry`, {mod}`optmat.solid.kerr`,
+{mod}`optmat.solid.bundle` and {mod}`optmat.solid.films`.

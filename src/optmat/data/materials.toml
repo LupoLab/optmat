@@ -819,6 +819,11 @@ kind = "crystal"
 optics = "uniaxial"
 axes = ["o", "e"]
 
+[C]
+name = "carbon, form not stated (an idealised mirror or film at a stated density)"
+formula = "C"
+kind = "glass"
+
 [a-Si_H]
 name = "hydrogenated amorphous silicon (a-Si:H), films"
 kind = "glass"

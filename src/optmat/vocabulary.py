@@ -556,6 +556,31 @@ QUANTITIES: Final = MappingProxyType(
             _ONE,
             required=("thickness_mm",),
         ),
+        # The powers of a surface or a stack of films (OEP 10, TC-385): the angle of
+        # each row is in the column "angle" (rad, mrad or deg), from the surface or
+        # from the normal as parameters.angle_from says.
+        "reflectance": Quantity(
+            "the specular power reflectance R of a surface or a stack of films, a "
+            "fraction (parameters.polarization: s, p or unpolarized; .angle_from: "
+            "grazing, the angle from the surface, or normal, the angle of incidence, "
+            "the angle of each row in the column angle; .roughness_nm where the source "
+            "states one; the substrate, the layers and the density in notes)",
+            "absorption",
+            _ONE,
+            required=("polarization", "angle_from"),
+            columns=("angle",),
+        ),
+        "transmittance": Quantity(
+            "the power transmittance T of a film or a stack of films, the transmitted "
+            "over the incident power with the reflections at its faces included "
+            "(parameters.thickness_nm: the film's thickness, its layers in notes; "
+            ".mounting: free-standing or what the film is mounted on; "
+            ".polarization, .angle_from and the column angle as for reflectance)",
+            "absorption",
+            _ONE,
+            required=("thickness_nm", "mounting", "polarization", "angle_from"),
+            columns=("angle",),
+        ),
         "absorption_coefficient": Quantity(
             "attenuation coefficient of the intensity per length in a solid "
             "(parameters.base: e for I = I0 exp(-a z), 10 for I = I0 10^(-a z))",

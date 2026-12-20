@@ -299,7 +299,7 @@ def test_helium_series_reaches_the_threshold(variant):
     # its stated uncertainty at each (OEP 10, section 8), the scale of the continued
     # series left out of it: that component reintroduces the step at the threshold
     # and makes the stated uncertainty diverge there, so it would test the criterion
-    # against an artefact of the error model (TC-1177).
+    # against an artefact of the error model (TC-1139).
     u = m.polarizability_uncertainty(wavelength)
     stated = (
         np.sqrt(u.real**2 - np.real(u.components["continued scale"]) ** 2)

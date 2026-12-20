@@ -82,7 +82,7 @@ position_nodes = 64
 # (2009), section 1.4, "List of Symbols" (doi:10.1063/1.3077727). The grades B+, C+
 # and D+ that neon's lines carry are defined in no NIST source in hand: each is given
 # the limit of the next wider grade that is (B, C, D), the conservative reading
-# (TC-7, TC-1170).
+# (TC-7, TC-1132).
 line_grades = { AAA = 0.003, AA = 0.01, A = 0.03, B = 0.10, C = 0.25, D = 0.50, "B+" = 0.10, "C+" = 0.25, "D+" = 0.50 }
 
 # Chan et al.'s neon continuum states no accuracy: the 5 % that the same authors give

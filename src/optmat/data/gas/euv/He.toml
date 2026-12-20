@@ -82,7 +82,7 @@ region_max_ev = 120.5
 # 1 % of the stated uncertainty of the real part (section 4.4, Q18; TC-1109). Kept at
 # OEP 10's 10 meV: the recomputation from the stated uncertainty (0.23 meV) rests on
 # the scale of the continued series, which reintroduces the step at the threshold;
-# without it the criterion is met only from about 2 meV (TC-1177).
+# without it the criterion is met only from about 2 meV (TC-1139).
 guard_ev = 0.010
 # The relative distance from a knot within which the frequency derivative is the mean
 # of the two sides (OEP 10, Q18; TC-1109).
@@ -128,7 +128,7 @@ tail = true
 # NIST's accuracy grades, the limit of each read as a standard uncertainty (OEP 10,
 # section 4.3), from the definitions printed in Wiese & Fuhr, J. Phys. Chem. Ref.
 # Data 38, 565 (2009), section 1.4, "List of Symbols" (doi:10.1063/1.3077727).
-# Helium's lines are AAA and AA (TC-7, TC-1170).
+# Helium's lines are AAA and AA (TC-7, TC-1132).
 line_grades = { AAA = 0.003, AA = 0.01, A = 0.03, B = 0.10, C = 0.25, D = 0.50 }
 
 # The continuum's stated accuracy at each energy is its dataset's (1 %, 1.5 % and 2 %
@@ -153,7 +153,7 @@ reason = "the spread between the two curated compilations of the excess strength
 
 # The second complex, not in the model: a bound, uniform between nothing and the whole
 # listed strength, counted by its root mean square about the model's value (nothing),
-# 1/sqrt(3) of the whole (TC-1174).
+# 1/sqrt(3) of the whole (TC-1136).
 [[uncertainty.bounds]]
 dataset = "sakamoto_2010/excess_He"
 rows = ["II-13", "II-14", "II-15", "II-16", "II-17", "II-18"]
