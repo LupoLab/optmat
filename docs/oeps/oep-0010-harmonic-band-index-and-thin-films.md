@@ -1958,6 +1958,73 @@ silicon (their kind is `none`). `mpmath` was added to the development group for 
    Should they have a family of their own?
 6. The SiO2 and Al2O3 tables of TC-385 are not extracted; the quantity now exists.
 
+### Phase 4 — The filter materials (2026-12-19)
+
+**Scope.** Phase 4 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+Travers, on `feature/oep-0010-filter-materials`.
+
+**Delivered.**
+
+- Q10: the scattering-factor files of beryllium, silicon, chlorine, titanium, nickel,
+  zirconium, molybdenum, indium, tin and platinum, fetched on 2026-12-19 after the
+  maintainer's decision, checked and recorded in `PROVENANCE.md` (TC-1210). Platinum's
+  file is a composite below 37 eV and has no model.
+- The quantities `atom_mass`, `mass_density` and `permittivity_decrement`, documented on
+  the quantities page first; henke_1993's atom masses of fourteen elements from Table I
+  (TC-1211) and the densities its Table III assumes for beryllium, carbon and aluminium
+  (TC-1212).
+- `optmat.solid.models.scattering`: `henke/<material>` for Zr, Si, Sn, In, Ti, Be, C, Al
+  and Si3N4 (`data/solid/scattering_factors.toml`), with the density required (Q9): a
+  model with no curated density refuses evaluation until one is given, and a
+  scattering-factor `Layer` takes `mass_density` (kg/m³, or `"bulk"` where one is
+  curated). Silicon takes franta_2013's density; Zr, Sn, In, Ti and Si3N4 have none
+  (TC-1212, TC-1215).
+- Q11: `scattering_factor_qualification`, the rule; `henke/Al` is qualified in three
+  intervals from 277 to 1542 eV against `table/Al`'s spread and is `comparison`; every
+  other model is `untested` and qualified nowhere, so it warns at every evaluation
+  (TC-1213). Tin and indium have nothing qualified in their pass bands, and the manual
+  says so.
+- Q13: silicon nitride as the sum of Si3N4's atoms at a stated density; polyimide from
+  Wolf, Birken and Kunz (1992), Table 3, extracted by `tools/extract/wolf_1992.py` from
+  the group library, as `table/polyimide` (40-1350 eV, status `untested`, two printed
+  cells excluded as likely misprints), compared with the sum of Kapton's atoms at the
+  paper's 1.40 g/cm³ (TC-1214).
+- The manual: a section *Filter materials from scattering factors* on the films page,
+  updates to the solids page, and the wanted page's filter-material requests.
+
+**Verification (section 8, part B).**
+
+- *Filter materials*: not done. No measured transmittance of a zirconium, tin, indium,
+  titanium, beryllium or silicon nitride foil is curated to test a stack against.
+- *The scattering-factor index*: Eq. 3 at the files' energies (rtol 1e-12), the
+  compound sums, the derivative, and a thick beryllium film against Beer-Lambert pass
+  (TC-1215).
+- *Polyimide against its atoms (reported)*: within 2.3 % and 3.3 % from 560 to 1350 eV,
+  inside the paper's errors; up to 11 % below the carbon edge, outside them (TC-1214).
+- *Grazing reflectance, the print*, for the beryllium, nickel, molybdenum, platinum and
+  silica mirrors: not done (below).
+
+**Not done, or deferred.** The remaining Table III mirrors (silica, Be, Ni, Mo, Pt) are
+not extracted: their files are now held, and the extraction with every cell compared
+with the page image is left for a later change. No gallery example was added. A
+density uncertainty, and its sensitivity, are not implemented. The cheap gate steps
+and the new test files were run on the development machine; the coverage check, the
+documentation build and the library lane were not (they run elsewhere).
+
+**Open questions.**
+1. The qualification rule asks for runs of agreement at least 10 % wide in energy
+   (TC-1213). Is that width acceptable, or should every agreeing run count, or should
+   it be set otherwise?
+2. A layer's density has no uncertainty input. Should `Layer` take
+   `mass_density_uncertainty`, with its sensitivity, as section 4.7 lists?
+3. Henke et al.'s mirror densities (Be 1.85, C 2.00, Al 2.70 g/cm³) serve as the bulk
+   densities of `henke/Be`, `henke/C` and `henke/Al`. Are they acceptable as "citable
+   bulk densities" in the sense of Q9, given that the paper gives no source?
+4. Wolf et al.'s errors are stated at a few energies only and are not curated per row,
+   so `table/polyimide` has an index uncertainty of kind `none` and no scattering-factor
+   comparison can qualify against it. Should the stated percentages be curated as a
+   piecewise uncertainty?
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
