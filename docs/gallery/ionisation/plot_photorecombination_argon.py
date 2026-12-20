@@ -14,8 +14,16 @@ potential's: 42.3 eV in Tong and Lin's, 51.6 eV in Muller's, where the
 :math:`d`-wave radial dipole has passed through zero and the :math:`s` wave dominates.
 The phase swings by about 2 rad across it. The plane-wave amplitude of a hydrogen-like
 1s orbital with argon's threshold (dotted) has neither the minimum nor the swing: its
-phase is :math:`\\pi/2` at every energy (convention C7). Argon has no recommended table
-yet: no measured asymmetry parameter of its 3p shell is curated.
+phase is :math:`\\pi/2` at every energy (convention C7).
+
+Argon's recommended table (solid, with its stated uncertainty shaded) runs from 16.70
+to 26.00 eV: the modulus is the measured one, from Samson and Stolte's cross-section
+and the asymmetry parameter digitised from Houlgate et al., and the phase is Muller's
+at the same electron energy, whose band is dominated by the displacement of the
+calculated minimum from the measured one (OEP 12, section 4.10). The measured modulus
+lies below both calculations near threshold (half of them at 16.8 eV) and above them
+from about 21.5 eV (1.6 and 2.0 times them at 26 eV): the one-electron tables omit the
+coupling between channels there.
 """
 
 # %%
@@ -35,6 +43,19 @@ for potential, style in (("tong_2005", "-"), ("muller_1999", "--")):
     bottom.plot(photon, table.phase(omega), style, label=potential)
 argon = pr.amplitudes("Ar", source="calculated", potential="muller_1999")
 plane = pr.plane_wave(omega, argon.threshold) / BOHR_RADIUS**2.5
+recommended = pr.amplitudes("Ar")
+inside = np.linspace(16.701, 26.0, 200)  # eV, the recommended table's range
+w = inside * E_CHARGE / HBAR
+modulus = np.abs(recommended.amplitude(w)) / BOHR_RADIUS**2.5
+spread = recommended.modulus_uncertainty(w)
+top.semilogy(inside, modulus, "-", color="k", label="recommended (measured modulus)")
+top.fill_between(
+    inside, modulus * (1 - spread), modulus * (1 + spread), color="k", alpha=0.2
+)
+phase = recommended.phase(w)
+radians = recommended.phase_uncertainty(w)
+bottom.plot(inside, phase, "-", color="k", label="recommended")
+bottom.fill_between(inside, phase - radians, phase + radians, color="k", alpha=0.2)
 top.semilogy(photon, np.abs(plane), ":", color="0.4", label="plane wave, 1s")
 bottom.plot(photon, np.angle(plane), ":", color="0.4", label="plane wave, 1s")
 top.set_ylabel(r"$|D_\mathrm{rec}|$ (atomic units)")

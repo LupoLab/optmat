@@ -9,10 +9,12 @@ fixes the normalisation and the phase conventions of that amplitude, assembles i
 radial dipoles and phase shifts, and supplies the analytic table of a hydrogen-like
 ion as the reference.
 
-**Helium has a recommended table, from 25.13 to 51.25 eV**: the measured modulus with
-a published two-electron phase, status `provisional`
-([below](#the-recommended-table-of-helium)). `amplitudes(gas)` refuses neon, argon,
-krypton and xenon, with the reason, and refuses molecules and ions. What else exists
+**Helium and argon have recommended tables**, status `provisional`: helium's from
+25.13 to 51.25 eV, the measured modulus with a published two-electron phase
+([below](#the-recommended-table-of-helium)), and argon's from 16.70 to 26.00 eV, the
+measured modulus with the phase of a one-electron calculation
+([below](#the-recommended-table-of-argon)). `amplitudes(gas)` refuses neon, krypton
+and xenon, with the reason, and refuses molecules and ions. What else exists
 is the hydrogen-like atom, exact for hydrogen and for He⁺, the plane-wave amplitude in
 the same convention, the machinery that builds a table from radial dipoles and phase
 shifts, and the one-electron tables of He, Ne and Ar in curated potentials, which are
@@ -36,10 +38,10 @@ ratio = d / pr.plane_wave(omega, hydrogen.threshold)  # to the plane wave, conve
 assert hydrogen.identity.status == "validated" and np.all(beta == 2.0)
 assert np.allclose(np.angle(ratio), np.angle(np.exp(1j * (phase - np.pi / 2))))
 try:
-    pr.amplitudes("Ar")
+    pr.amplitudes("Kr")
 except UnavailableModelError as refusal:
-    reason = str(refusal)  # no measured asymmetry parameter, no calculated table
-assert "asymmetry parameter" in reason
+    reason = str(refusal)  # no calculated table, so no phase that passes the gate
+assert "no calculated table" in reason
 ```
 
 ## The conventions
@@ -404,11 +406,98 @@ except UnavailableModelError as refusal:
     assert "2s2p 1P resonance" in str(refusal)
 ```
 
-The same machinery serves a $p$ shell, with a measured $\beta$ in the modulus and the
-phase of a calculated table at the same electron energy; no measured $\beta$ of a
-valence $p$ shell is curated yet, so argon and neon have no recommended table. Argon's
-total cross-section of Samson and Stolte (`samson_2002`) and neon's $2p$ partial
-cross-section of Bizau and Wuilleumier are curated for comparison.
+## The recommended table of argon
+
+Table E for a $p$ shell: the modulus on the axis is the measured one, through the
+identity with the measured $\beta$, and the phase is that of the one-electron table in
+Muller's potential at the same electron energy (OEP 12, Q11 and Q12). What is measured:
+the cross-section and $\beta$, so the modulus. What is calculated: the phase, all of
+it. Its class is `MeasuredTable`, its status `provisional`.
+
+- **Cross-section.** Samson and Stolte's total photoabsorption (`samson_2002`), which
+  below the $3s \to np$ windows and the $3s$ threshold is the $3p$ partial
+  cross-section summed over both levels of the ion, interpolated in log-log between its
+  samples. The samples at or above the first window (26.614 eV, the first row of
+  `sakamoto_2010`'s windows) are never nodes; the cross-section ends at its 26 eV
+  sample. Its stated 3 % is a standard uncertainty.
+- **Asymmetry parameter.** Houlgate et al.'s $\beta$ of both levels together
+  (`houlgate_1976`), digitised from the scan of their Fig. 1: the paper prints no
+  table. A figure's image is a check under the data rules, never fitted; the maintainer
+  decided that this one may be used for argon's table on condition that it is
+  cross-checked against the tabulated points there are and looks reasonable, and the
+  table's configuration records that decision (`approved_figures`); the builder
+  refuses a raster dataset without it. The cross-check, made before use, compared the
+  digitised points with Dehmer et al.'s Table I (`dehmer_1975`, which also reproduces
+  Niehaus and Ruf's and Carlson and Jonas's argon rows): every difference is within
+  0.92 of the combined uncertainty, and the weighted mean offset from Dehmer et al.'s
+  four points is $+0.046 \pm 0.082$. $\beta$ is interpolated linearly in photon
+  energy; its uncertainty is the half-length of the printed error bar with the
+  digitising and the abscissa's share, 0.12 to 0.17 inside the range. The photon energy
+  is the photoelectron energy plus the $^2P_{3/2}$ threshold.
+- **Range.** From Houlgate et al.'s first point, 16.70 eV (0.94 eV above threshold,
+  above the $^2P_{1/2}$ threshold at 15.94 eV), to the last sample of the
+  cross-section below the first window, 26.00 eV: argon's from 16.70 to 26.00 eV.
+  Above it lie the windows and, above the $3s$ threshold at 29.24 eV, the $3s$,
+  satellite and double-ionisation channels. Möbus et al.'s $3s$ cross-section and
+  $\beta$ are curated (`mobus_1993`); the satellites, double ionisation and the
+  doubly excited resonances are not, so the $3p$ partial cross-section cannot yet be
+  formed there and the table does not reach the Cooper minimum. A tabulated $3p$
+  main-line cross-section through 30 to 60 eV, or those channels curated, would
+  extend it.
+- **Phase.** Muller's calculated phase at the same electron energy; it passes the
+  gate on the threshold phase for both waves (0.0012 and 0.0066 rad against 0.073 and
+  0.29 rad, V7). Its axis is not shifted to put its minimum at the measured one (Q12);
+  the displacement enters the uncertainty instead.
+- **Phase uncertainty** (`phase_uncertainty`): at the calculated table's grid energies,
+  the largest of the threshold floor (0.0066 rad, the larger wave's gate distance), the
+  sensitivity to the potential (the difference from Tong and Lin's phase, 0.22 to
+  0.26 rad) and the displacement term of OEP 12, section 4.10. The measured minimum of
+  $\sigma(1+\beta)/(\omega k)$, formed at Houlgate et al.'s points from the total less
+  Möbus et al.'s $3s$ cross-section, lies between the points at 31.99 and 39.91 eV
+  above threshold; the calculated one is at 35.83 eV, so the displacement is bounded
+  by 4.08 eV. Near threshold the calculated phase changes fast, and the displacement
+  term dominates everywhere: from 0.93 rad at 16.7 eV to 0.28 rad at 26 eV, and
+  1.69 rad at its largest, near 19.7 eV. It is a bound, not a standard deviation.
+- **Modulus uncertainty** (`modulus_uncertainty`): 7.7 % at 16.8 eV, where
+  $\beta = 0.14 \pm 0.17$, and 3.6 to 3.8 % from 20 to 26 eV.
+- **A held-out $\beta$** (V10): with Dehmer et al.'s $\beta$ at the unresolved Ne I
+  lines (16.76 eV) and at 21.22 eV in place of Houlgate et al.'s, the modulus changes
+  by 0.35 and 0.26 of the two measurements' combined uncertainty.
+- **The calculated tables' own $\beta$** (V8), against the measured, at Dehmer et al.'s
+  photon energies (eV):
+
+| eV | Table | Calculated $\beta$ | Measured (`dehmer_1975`) |
+|---|---|---|---|
+| 21.22 | muller_1999 | 1.56 | 0.89 ± 0.04 |
+| 21.22 | tong_2005 | 1.67 | 0.89 ± 0.04 |
+| 26.86 | muller_1999 | 1.85 | 1.35 ± 0.06 |
+| 26.86 | tong_2005 | 1.91 | 1.35 ± 0.06 |
+| 40.81 | muller_1999 | 0.96 | 1.77 ± 0.04 |
+| 40.81 | tong_2005 | -0.27 | 1.77 ± 0.04 |
+
+  Neither one-electron table reproduces the measured $\beta$ below 30 eV, where the
+  coupling between channels matters (OEP 12, section 4.7): their relative phase of
+  the $s$ and $d$ waves is not the atom's there, which is why the table carries only
+  their phase, with its uncertainty, and the measured modulus.
+
+```python
+argon = pr.amplitudes("Ar")
+assert isinstance(argon, MeasuredTable) and argon.identity.status == "provisional"
+omega = np.array([17.0, 21.22, 25.0]) * E_CHARGE / HBAR  # photon energies, rad/s
+d = argon.amplitude(omega)  # m^(5/2): measured modulus, Muller's phase
+beta = argon.asymmetry_parameter(omega)  # Houlgate et al.'s, digitised
+radians = argon.phase_uncertainty(omega)  # rad, dominated by the displacement term
+assert argon.calculation.potential == "muller_1999"  # where the phase comes from
+try:
+    argon.amplitude(30.0 * E_CHARGE / HBAR)
+except UnavailableModelError as refusal:
+    assert "3s threshold" in str(refusal)
+```
+
+Neon's $2p$ partial cross-section of Bizau and Wuilleumier and its $\beta$ at three
+photon energies (`dehmer_1975`) are curated, but neon has no recommended table: no
+calculated phase of neon passes the gate. Krypton's and xenon's $\beta$ are curated
+at four photon energies per level of the ion, with no calculated table.
 
 ## What is refused, and why
 
@@ -417,8 +506,9 @@ cross-section of Bizau and Wuilleumier are curated for comparison.
 | A frequency at or below the threshold | `ArgumentError` | $k \le 0$; the table applies no margin above it |
 | A frequency beyond the table, or in a gap of its amplitude | `UnavailableModelError` | not qualified there; the gap states its reason |
 | The phase where the amplitude passes through or near zero | `UnavailableModelError` | not defined, or not resolved by the grid |
-| `amplitudes(gas)` for Ne, Ar, Kr, Xe | `UnavailableModelError` | no recommended table: no measured asymmetry parameter is curated (and neon's calculated phases fail the gate); the message names the calculated tables there are |
+| `amplitudes(gas)` for Ne, Kr, Xe | `UnavailableModelError` | no recommended table: neon's calculated phase fails the gate, krypton and xenon have no calculated table; the message names the calculated tables there are |
 | Helium's recommended table below 25.13 eV or above 51.25 eV | `UnavailableModelError` | the published phase starts at $k = 0.2$ and is used to $k = 1.4$; the message says which |
+| Argon's recommended table below 16.70 eV or above 26.00 eV | `UnavailableModelError` | the measured $\beta$ starts at 16.70 eV; the measured cross-section is the $3p$ partial one only below the first window; the message says which |
 | `radial_dipole` or `phase_shift` of a recommended table | `UnavailableModelError` | it holds the modulus on the axis and a phase, not a pair of radial dipoles |
 | `amplitudes(gas, source="calculated")` for Kr, Xe, or in a potential the gas does not have | `UnavailableModelError` | the one-electron tables are built for He, Ne and Ar; the message lists the gas's potentials |
 | `amplitudes("Ar", source="calculated")` with no potential | `ArgumentError` | argon has two potentials and none is a default |
