@@ -15,7 +15,7 @@
 | **Requires** | — |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0012-conventions`; phase 2 on `feature/oep-0012-solver`; phase 3 on `feature/oep-0012-measured` |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0012-conventions`; phase 2 on `feature/oep-0012-solver`; phase 3 on `feature/oep-0012-measured` (helium) and `feature/oep-0012-argon-table` (argon) |
 | **Manual pages** | {doc}`../photorecombination`; {doc}`../propagation` (*Photorecombination amplitudes*) |
 
 ## Part I — Proposal
@@ -1953,19 +1953,19 @@ curated from the library's published copy.
 - **Delivered:**
   - Source records and extraction scripts: `dehmer_1975` (Table I: the valence $\beta$
     of He, Ne, Ar, Kr and Xe, and the argon rows of Niehaus and Ruf and of Carlson and
-    Jonas that it reproduces; TC-1190), `houlgate_1976` (argon's $3p$ $\beta$ digitised
-    from the scan of Fig. 1; TC-1191) and `mobus_1993` (argon's $3s$ cross-section, PIFS
-    and TOF, and its $3s$ $\beta$; TC-1192). `tools/extract/_figure.py` gains `strips`,
+    Jonas that it reproduces; TC-1174), `houlgate_1976` (argon's $3p$ $\beta$ digitised
+    from the scan of Fig. 1; TC-1175) and `mobus_1993` (argon's $3s$ cross-section, PIFS
+    and TOF, and its $3s$ $\beta$; TC-1176). `tools/extract/_figure.py` gains `strips`,
     which stacks a page scanned as image strips.
   - `optmat.gas.photorecombination`: `amplitudes("Ar")` returns argon's table E,
-    status `provisional`, from 16.70 to 26.00 eV (TC-1193). The builder of a $p$ shell
+    status `provisional`, from 16.70 to 26.00 eV (TC-1177). The builder of a $p$ shell
     (`_calculated_phase_table`) with the measured $\beta$; data rule 8 on every dataset
     a builder reads, with a raster one admitted only by its recorded approval and after
     its cross-check, repeated at every build, and the approval in the table's identity
     (`MeasuredTable.approved_figures`); the displacement term of section 4.10 and the
     consistency term of the calculation's $\beta$. The configuration gains `[Ar]`, its
     `approved_figures` and its `figure_checks`. The refusals of neon,
-    krypton and xenon now give the reason that holds (TC-1194).
+    krypton and xenon now give the reason that holds (TC-1178).
   - Tests: `tests/test_photorecombination_argon.py`; updates to
     `tests/test_photorecombination.py`, `tests/test_photorecombination_refusals.py`,
     `tests/test_photorecombination_measured.py`.
@@ -1992,7 +1992,7 @@ curated from the library's published copy.
   outermost caps; the overlay inspected; Dehmer et al.'s four filled circles in the
   figure within 0.32 eV and 0.022 of their Table I values, carried as a plotting
   uncertainty. The digitising adds 0.023 to $\beta$ in quadrature and 0.35 eV to the
-  abscissa (through the slope), beside half-bars of 0.11 to 0.27 (TC-1191).
+  abscissa (through the slope), beside half-bars of 0.11 to 0.27 (TC-1175).
 - **The cross-check, made before use and repeated by the builder at every build**
   (criteria fixed beforehand: every $|z| \le 2$ and the weighted mean offset within two
   standard errors, for each check dataset and for all together). Against Dehmer et al.'s four
@@ -2009,7 +2009,7 @@ curated from the library's published copy.
   for this check only, lies 0.07 to 0.14 above from 10 to 25 eV and within 0.86 of the
   1976 uncertainty at each of its 13 points. The one-electron tables' $\beta$, a
   sanity check only, follows neither below 30 eV (V8 below).
-- **Phase uncertainty.** At the calculated grid, the largest of four terms (TC-1193):
+- **Phase uncertainty.** At the calculated grid, the largest of four terms (TC-1177):
   the floor, 0.0066 rad (the larger wave's gate distance); the sensitivity to Tong and
   Lin's potential, 0.22 to 0.26 rad (their table fails the gate for the $s$ wave but
   is a second potential); the displacement term; and the consistency of the
@@ -2092,7 +2092,7 @@ curated from the library's published copy.
     reading (Q34).
   - **The refusal messages of Ne, Kr and Xe changed**; the status_reason strings of the
     calculated tables of Ne and Ar, which say that no measured $\beta$ is curated, are
-    left, because they enter phase 2's identities (TC-1194).
+    left, because they enter phase 2's identities (TC-1178).
 - **Section 8:**
   - V7: argon's table carries Muller's gate, passed for both waves.
   - V8 (reported): the calculated tables' $\beta$ at 21.22, 26.86 and 40.81 eV is 1.56,
@@ -2247,6 +2247,18 @@ curated from the library's published copy.
   and found the paper's own equations fix the sign of its phase, and integrated by Fable
   5.2 (AI); its report is in Part II. Argon's table waits for the measured asymmetry
   parameter.
+- 2026-12-20: Phase 3, part 2 (argon's recommended table, `provisional`, from 16.70 to
+  26.00 eV: the modulus from the measured cross-section and the measured asymmetry
+  parameter, the latter digitised from a figure by the maintainer's decision of this
+  date and cross-checked against the tabulated points; the phase from the calculation
+  in Muller's potential, with an uncertainty of 0.91 to 2.25 rad because that
+  calculation's own asymmetry parameter disagrees with the measured one) implemented by
+  Opus 5.5 (AI) on `feature/oep-0012-argon-table`. A fresh-context reviewer recomputed
+  the modulus, the phase and the cross-check, and found that the phase uncertainty
+  displaced an exact Coulomb phase and left out the comparison with the measured
+  asymmetry parameter; both were corrected, with a fourth term added to the three of
+  section 4.10. Integrated by Fable 5.2 (AI); its report is in Part II. Q13 is not
+  decided: it now asks also whether a phase this uncertain should be served.
 
 ### Review of 2026-12-18: findings and responses
 

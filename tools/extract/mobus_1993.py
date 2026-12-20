@@ -14,7 +14,7 @@ r"""Extract Möbus et al. (1993): argon's 3s partial cross-section and beta.
 Each value is printed with its uncertainty in units of its last digit, ``0.89(16)``:
 the ``sigma`` column is that uncertainty (``0.16``), and ``printed`` keeps the cell.
 The library marks no cell of these tables unresolved and agrees on their structure;
-the cells were compared with the tables' images (TC-1192).
+the cells were compared with the tables' images (TC-1176).
 """
 
 import re

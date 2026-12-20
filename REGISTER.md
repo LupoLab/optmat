@@ -31931,7 +31931,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Decision:** a comparison only, as OEP 12 section 12 has it.
 - **Status:** decided (2026-12-20), OEP 12 phase 3.
 
-## TC-1190 Dehmer et al. 1975: rare-gas valence asymmetry parameters, from a table held as markup (2026-12-20)
+## TC-1174 Dehmer et al. 1975: rare-gas valence asymmetry parameters, from a table held as markup (2026-12-20)
 
 - **Where:** `src/optmat/data/sources/dehmer_1975.toml`; `tools/extract/dehmer_1975.py`.
 - **Extracted:** J. L. Dehmer, W. A. Chupka, J. Berkowitz and W. T. Jivery, Phys. Rev. A
@@ -31957,11 +31957,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the authors' words, a lower limit of the absolute error; the record takes them as
   printed (the stricter comparison).
 - **Decision:** curated with `use = "check"`: the held-out set of V10 for argon and the
-  tabulated points of the cross-check of `houlgate_1976` (TC-1191). Neon's three values
+  tabulated points of the cross-check of `houlgate_1976` (TC-1175). Neon's three values
   do not give neon a table: no calculated phase of neon passes the gate (TC-1126).
 - **Status:** verified (2026-12-20), OEP 12 phase 3.
 
-## TC-1191 Houlgate et al. 1976 Fig. 1: argon's 3p beta digitised from a scan, the maintainer's approval and the cross-check (2026-12-20)
+## TC-1175 Houlgate et al. 1976 Fig. 1: argon's 3p beta digitised from a scan, the maintainer's approval and the cross-check (2026-12-20)
 
 - **Where:** `src/optmat/data/sources/houlgate_1976.toml`; `tools/extract/houlgate_1976.py`;
   `tools/extract/_figure.py` (`strips`); `src/optmat/data/gas/photorecombination_recommended.toml`
@@ -32007,7 +32007,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   of them repeat Niehaus and Ruf's braced 0.26 +- 0.03, which differs from Dehmer et
   al.'s 0.08 +- 0.05 at the same lines by 3.1 standard uncertainties, and Dehmer et al.
   judge Niehaus and Ruf's and Carlson and Jonas's values there 'somewhat too high'
-  (TC-1190); the figure lies between them. Dehmer et al.'s points are not wholly
+  (TC-1174); the figure lies between them. Dehmer et al.'s points are not wholly
   independent of the figure either: the figure's plotting uncertainty is set from its
   filled circles, which are their points. The builder repeats this check, with the
   criteria above applied to each check dataset and to all together, before every build
@@ -32018,7 +32018,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   from 10 to 25 eV and agrees within 0.09 below 8 eV and within 0.01 from 31 to 34 eV, with -0.22
   at 28.6 eV: within 0.86 of the 1976 uncertainty at each of its 13 points; the 1976
   paper is the later reduction of the same experiment. As a sanity check only, the
-  one-electron tables' beta does not follow either measurement below 30 eV (TC-1193,
+  one-electron tables' beta does not follow either measurement below 30 eV (TC-1177,
   V8).
 - **Doubt:** a raster reading of a scan; the error bars' meaning is not stated; the
   abscissa's reference threshold is not stated. The 1974 comparison is not reproducible
@@ -32026,7 +32026,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Decision:** passed; used for argon's table under the recorded approval.
 - **Status:** verified (2026-12-20), OEP 12 phase 3.
 
-## TC-1192 Möbus et al. 1993: argon's 3s partial cross-section and beta (2026-12-20)
+## TC-1176 Möbus et al. 1993: argon's 3s partial cross-section and beta (2026-12-20)
 
 - **Where:** `src/optmat/data/sources/mobus_1993.toml`; `tools/extract/mobus_1993.py`.
 - **Extracted:** B. Möbus et al., Phys. Rev. A 47, 3888 (1993): Table I (PIFS, 113 rows,
@@ -32040,11 +32040,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   (upper limits in the authors' words); the PIFS rows from about 30.8 to 37 eV carry
   doubly excited resonances.
 - **Decision:** curated with `use = "check"`. Not in argon's table, which ends below the
-  windows (TC-1193); used only to subtract the 3s channel from the total where the
+  windows (TC-1177); used only to subtract the 3s channel from the total where the
   measured minimum on the axis is located (40 to 80 eV), for the displacement term.
 - **Status:** verified (2026-12-20), OEP 12 phase 3.
 
-## TC-1193 Argon's recommended table: range, phase uncertainty, Q10 and Q12 (2026-12-20)
+## TC-1177 Argon's recommended table: range, phase uncertainty, Q10 and Q12 (2026-12-20)
 
 - **Where:** `src/optmat/gas/photorecombination.py` (`_calculated_phase_table`,
   `_admitted`, `_figure_cross_check`, `_measured_minimum`, `_calculated_minimum`,
@@ -32059,14 +32059,14 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Range:** below, Houlgate et al.'s first point (16.70 eV; above the 2P1/2 threshold,
   15.94 eV, and samson_2002's first sample); above, samson_2002's last sample below the
   first window (26 eV). Not extended above the 3s threshold: the 3s channel is curated
-  (TC-1192) but the satellites, double ionisation and the doubly excited resonances
+  (TC-1176) but the satellites, double ionisation and the doubly excited resonances
   are not, so the 3p partial cross-section cannot be formed; a tabulated 3p main-line
   cross-section through 30-60 eV, or those channels curated, would extend it to the
   Cooper minimum.
 - **Inputs (data rule 8):** every dataset the builder reads (cross-section, resonance,
   asymmetry, upper threshold, the subtracted channels) is checked; a raster one needs
   its recorded approval and passes the figure's cross-check before every build
-  (TC-1191). The approval (figure and decision) is a field of the table and part of its
+  (TC-1175). The approval (figure and decision) is a field of the table and part of its
   identity: a table built under another approval has another digest.
 - **Phase uncertainty:** at the calculated grid, the largest of four terms.
   (1) The floor, 0.0066 rad (the larger wave's gate distance). (2) The sensitivity,
@@ -32127,11 +32127,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** the bias of the measured minimum from the satellites and the double
   ionisation left in the "3p" cross-section (from 43.39 eV): positive on the axis, of
   unknown size and slope, so of unestablished direction on the minimum. The raster beta
-  (TC-1191).
+  (TC-1175).
 - **Decision:** built, `provisional`.
 - **Status:** decided (2026-12-20), OEP 12 phase 3.
 
-## TC-1194 Stale reasons after the curation of measured beta (2026-12-20)
+## TC-1178 Stale reasons after the curation of measured beta (2026-12-20)
 
 - **Where:** `src/optmat/gas/photorecombination.py` (`_NO_TABLE`, `_no_recommended`);
   `src/optmat/data/gas/photorecombination.toml` (the status_reason of the calculated
