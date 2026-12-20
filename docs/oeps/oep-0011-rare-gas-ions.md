@@ -2323,11 +2323,11 @@ that cite them and have no reference here, because none has been read.
     `typing.override` rather than suppressing the unused-argument rule.
 - **Decisions:** Q12, the bracket, by name only, as recommended: it agrees with phase
   5's precedent that an `untested` model is never a default, so nothing more
-  conservative was needed (TC-1281). Ar⁵⁺ and Ar⁶⁺ `untested`, never defaults, with
-  Q5's 20 % (TC-1280). The factor of eq. (8) is taken with NIST's lowest line, an
+  conservative was needed (TC-1156). Ar⁵⁺ and Ar⁶⁺ `untested`, never defaults, with
+  Q5's 20 % (TC-1155). The factor of eq. (8) is taken with NIST's lowest line, an
   intercombination line for both ions, which gives the wider factor (0.863 and 0.894;
-  TC-1280).
-- **Register entries:** TC-1280 to TC-1282.
+  TC-1155).
+- **Register entries:** TC-1155 to TC-1157.
 - **Verification:** V11: the comparison for every ion with both values is phase 5's
   (TC-1148); for Ar⁴⁺ to Ar⁶⁺, which have no static value, it cannot be made, and a test
   holds that the record has none and that no model uses the contradicted row of Ar³⁺.
@@ -2337,7 +2337,7 @@ that cite them and have no reference here, because none has been read.
   uncertainty from 2000 to 270 nm and statically; the warning below 270 nm and NaN
   beyond the first line; the refusals of an index; the defaults refused with the
   model's name; distinct identities; the manual's table. The extrapolation of Ar⁶⁺
-  (TC-1282): 1.97 to 2.14 a.u. static, 0.89 to 0.97 of 2.21, within the 20 %. Run on
+  (TC-1157): 1.97 to 2.14 a.u. static, 0.89 to 0.97 of 2.21, within the 20 %. Run on
   this machine, each with `-n 0`: `tests/gas/test_ion_single_values.py` (22 passed),
   `tests/gas/test_ion_optics.py` (107), `tests/gas/test_ions_hydrogenlike.py` (51),
   `tests/test_golden_models.py` (673), `tests/test_model_identity.py`,

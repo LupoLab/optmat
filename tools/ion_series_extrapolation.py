@@ -19,7 +19,7 @@ OEP 11, equation (2)), each extended linearly through the last two members and
 quadratically through the last three. The spread of the four is the check's
 resolution. It prints each extrapolated static value, the band of the model at 270 nm
 that it implies, and its ratio to the model's value. Nothing is written: the outcome is
-recorded in the register (TC-1282), and the values of the series are not curated
+recorded in the register (TC-1157), and the values of the series are not curated
 (their ions are not materials of optmat).
 
 Run with ``PAPER_LIBRARY`` set (the earlier library, from which ``wang_2021`` is

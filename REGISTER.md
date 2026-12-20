@@ -31378,7 +31378,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   scattering-factor model is of kind `none`.
 - **Status:** done.
 
-## TC-1280 The single-value models of Ar5+ and Ar6+ (2026-12-20)
+## TC-1155 The single-value models of Ar5+ and Ar6+ (2026-12-20)
 
 - **Where:** `optmat.gas.ion_optics` (`SingleValueModel`, `single_value_models`,
   `SINGLE_VALUE_IONS`, `SINGLE_VALUE_UNCERTAINTY`), `optmat.gas.ions` (`ion_models`,
@@ -31407,13 +31407,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the curated line; the flat value, zero derivative and uncertainty at 2000 to 270 nm
   and statically; the warning below 270 nm and NaN beyond the first line. No existing
   model's value or identity moved: the golden records gain the three models of this
-  phase (TC-1281 for Ar4+) and change nowhere else.
+  phase (TC-1156 for Ar4+) and change nowhere else.
 - **Doubt:** the same group later calls these calculations preliminary (tarazkar_2016,
   p. 7), and the one checkable row of the table that fails does so by 15 %; the 20 %
   is a judgement, not an interval.
 - **Status:** decided (2026-12-20).
 
-## TC-1281 Ar4+: the bracket between its neighbours, OEP 11 Q12 (2026-12-20)
+## TC-1156 Ar4+: the bracket between its neighbours, OEP 11 Q12 (2026-12-20)
 
 - **Where:** `optmat.gas.ion_optics` (`SingleValueModel`, `BRACKET_IONS`,
   `single_value_models`), `optmat.gas.models.registry` (`series-bracket/Ar+4`),
@@ -31435,12 +31435,12 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** an expectation from the trend of every series in hand (the polarizability
   falls as the charge rises), not a bound; both ends are themselves untested (Ar3+'s
   static value has one comparison, which contradicts it, TC-1146; Ar5+'s is one
-  calculation at 270 nm, TC-1280). The section 11 alternative rejected, an
+  calculation at 270 nm, TC-1155). The section 11 alternative rejected, an
   interpolation of the 270 nm values, would have used the contradicted row of Ar3+;
   the bracket does not.
 - **Status:** decided (2026-12-20).
 
-## TC-1282 Ar6+ along the magnesium-like series, and V11 for the ions without a static value (2026-12-20)
+## TC-1157 Ar6+ along the magnesium-like series, and V11 for the ions without a static value (2026-12-20)
 
 - **Where:** `tools/ion_series_extrapolation.py` (reads `wang_2021`'s Table 3 parts
   through its extraction script; writes nothing); `tests/gas/test_ion_single_values.py`;

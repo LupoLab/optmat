@@ -33,7 +33,7 @@ Ar6+ their one published value, Popmintchev et al.'s :math:`\alpha_{zz}` at 270 
 (``single-value/<ion>``), and Ar4+, which has none, the middle of the bracket between
 its neighbours (``series-bracket/Ar+4``), each with a judged uncertainty, from 270 nm
 to zero frequency, ``untested`` and obtained by name (OEP 11, section 4.7 and Q12;
-TC-1280, TC-1281).
+TC-1155, TC-1156).
 
 **The cubic response.** :func:`tarazkar_cubic_response` gives the static second
 hyperpolarizability of the ions of helium, neon and argon from Tarazkar, Romanov and

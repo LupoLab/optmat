@@ -669,7 +669,7 @@ published value is Popmintchev et al.'s multiconfiguration $\alpha_{zz}$ at 270 
 (`popmintchev_2015`, Table S2; TC-1144), which the same group later called
 preliminary; for Ar⁴⁺ nothing is published. Each has an `untested` registry model
 ({class}`~optmat.gas.ion_optics.SingleValueModel`), which is never a default and is
-obtained by name (OEP 11, section 4.7, Q12 and Q13; TC-1280, TC-1281):
+obtained by name (OEP 11, section 4.7, Q12 and Q13; TC-1155, TC-1156):
 
 <!-- ion-single-value-models:start -->
 | Ion | Model | Value (a.u.) | Its uncertainty | First line (eV) | Range | `status` |
@@ -712,7 +712,7 @@ quadratically through the last three, the static values give 1.97 to 2.14 a.u., 
 to 0.97 of the model's 2.21 a.u. and so within its 20 %. With the factor of eq. (8)
 they allow at most 2.21 to 2.39 a.u. at 270 nm, which holds Popmintchev et al.'s value
 at its lower edge. The extrapolation depends on the form chosen; it is an observation,
-not a test (TC-1282; `tools/ion_series_extrapolation.py`). No such series is in the
+not a test (TC-1157; `tools/ion_series_extrapolation.py`). No such series is in the
 table for Ar⁵⁺.
 
 **`series-bracket/Ar+4`.** In every series in hand the polarizability falls as the
