@@ -2227,9 +2227,11 @@ class MeasuredTable(RecombinationTable):
     at the same electron energy (:attr:`phase_table`), or, for an :math:`s` shell,
     :math:`\sigma_{l'} + \pi/2 + \delta_{l'} + \arg R_{l'}` from a published phase shift
     interpolated linearly in electron energy (:attr:`phase_energies`,
-    :attr:`bracket_phases`). The table holds no radial dipoles: :meth:`radial_dipole`
-    and :meth:`phase_shift` raise, and :meth:`cross_section` and
-    :meth:`asymmetry_parameter` return the measurements the modulus rests on.
+    :attr:`bracket_phases`). The table holds no radial dipoles:
+    :meth:`~RecombinationTable.radial_dipole` and
+    :meth:`~RecombinationTable.phase_shift` raise, and
+    :meth:`~RecombinationTable.cross_section` and :meth:`asymmetry_parameter` return
+    the measurements the modulus rests on.
 
     Built by :func:`amplitudes`; the status is ``provisional`` (OEP 12, section 7).
 
@@ -2242,7 +2244,7 @@ class MeasuredTable(RecombinationTable):
         Photon energies of the cross-section's nodes, hartree.
     cross_sections : numpy.ndarray
         The measured partial cross-section there, :math:`a_0^2`, counting
-        :attr:`electrons` electrons.
+        :attr:`~RecombinationTable.electrons` electrons.
     cross_section_uncertainties : numpy.ndarray
         Its relative uncertainty there, as the source states it (a standard
         uncertainty where the source gives no confidence level).
@@ -2663,7 +2665,7 @@ class MeasuredTable(RecombinationTable):
     def phase(
         self, omega: ArrayLike, direction: int = 1
     ) -> Float[np.ndarray, "*shape"]:
-        r"""Return the phase of :meth:`amplitude`.
+        r"""Return the phase of :meth:`~RecombinationTable.amplitude`.
 
         Parameters
         ----------
@@ -2704,9 +2706,10 @@ class MeasuredTable(RecombinationTable):
         Returns
         -------
         numpy.ndarray
-            :math:`\sigma`, :math:`a_0^2`, counting :attr:`electrons` electrons: the
-            measurement the modulus rests on, interpolated linearly in the logarithms
-            of cross-section and photon energy.
+            :math:`\sigma`, :math:`a_0^2`, counting
+            :attr:`~RecombinationTable.electrons` electrons: the measurement the
+            modulus rests on, interpolated linearly in the logarithms of cross-section
+            and photon energy.
 
         Raises
         ------
