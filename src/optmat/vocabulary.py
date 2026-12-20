@@ -66,6 +66,8 @@ ABSCISSAE: Final = MappingProxyType(
         "intensity": frozenset({"W/m2", "W/cm2"}),
         "field": frozenset({"V/m", "V/cm", "au"}),
         "duration": frozenset({"s", "ns", "ps", "fs"}),
+        # OEP 11, phase 4: the position of a detection volume across a focus.
+        "position": frozenset({"m", "mm", "um"}),
         "electron_wavenumber": frozenset({"bohr-1"}),
         "label": frozenset({""}),
         "none": frozenset({""}),
@@ -76,7 +78,9 @@ ABSCISSAE: Final = MappingProxyType(
 ``wavelength`` is a wavelength, a vacuum (or air) wavenumber or a photon energy; the
 cell ``inf`` is the static limit and ``not stated`` a wavelength the source does not
 give. ``order`` is the order of a moment. ``duration`` is a pulse duration (a
-laser-damage threshold against pulse length). ``field`` is the amplitude of a static
+laser-damage threshold against pulse length). ``position`` is a distance along a
+stated axis from a stated origin (an ion yield against where in the focus it was
+collected). ``field`` is the amplitude of a static
 (or peak) electric field; ``au`` is the atomic unit of field, E_h / (e a_0).
 ``electron_wavenumber`` is the wavenumber k of a free electron in the field of an ion
 (``bohr-1``, the atomic unit 1/a_0): 0 is the threshold, and the electron's energy is
@@ -312,6 +316,14 @@ QUANTITIES: Final = MappingProxyType(
             "refractive",
             _ONE,
         ),
+        # OEP 10, phase 4: soft x-ray tables of a film's permittivity print 1 - Re eps.
+        "permittivity_decrement": Quantity(
+            "1 - epsilon_1, the decrement of the real part of a solid's relative "
+            "permittivity below 1, as soft x-ray tables print it (parameters as for "
+            "refractive_index)",
+            "refractive",
+            _ONE,
+        ),
         "refractive_index_deviation": Quantity(
             "a solid's measured n minus the value of the formula parameters.reference "
             "(a formula id, source/formula) at the same wavelength",
@@ -441,6 +453,12 @@ QUANTITIES: Final = MappingProxyType(
         ),
         "polarizability_imaginary": Quantity(
             "imaginary part of the polarizability above threshold",
+            "absorption",
+            _POLARIZABILITY_UNITS,
+        ),
+        "polarizability_real": Quantity(
+            "real part of the complex polarizability above threshold, beside "
+            "polarizability_imaginary; it may be negative, unlike polarizability",
             "absorption",
             _POLARIZABILITY_UNITS,
         ),
@@ -577,6 +595,31 @@ QUANTITIES: Final = MappingProxyType(
             "absorption",
             _ONE,
             required=("thickness_mm",),
+        ),
+        # The powers of a surface or a stack of films (OEP 10, TC-385): the angle of
+        # each row is in the column "angle" (rad, mrad or deg), from the surface or
+        # from the normal as parameters.angle_from says.
+        "reflectance": Quantity(
+            "the specular power reflectance R of a surface or a stack of films, a "
+            "fraction (parameters.polarization: s, p or unpolarized; .angle_from: "
+            "grazing, the angle from the surface, or normal, the angle of incidence, "
+            "the angle of each row in the column angle; .roughness_nm where the source "
+            "states one; the substrate, the layers and the density in notes)",
+            "absorption",
+            _ONE,
+            required=("polarization", "angle_from"),
+            columns=("angle",),
+        ),
+        "transmittance": Quantity(
+            "the power transmittance T of a film or a stack of films, the transmitted "
+            "over the incident power with the reflections at its faces included "
+            "(parameters.thickness_nm: the film's thickness, its layers in notes; "
+            ".mounting: free-standing or what the film is mounted on; "
+            ".polarization, .angle_from and the column angle as for reflectance)",
+            "absorption",
+            _ONE,
+            required=("thickness_nm", "mounting", "polarization", "angle_from"),
+            columns=("angle",),
         ),
         "absorption_coefficient": Quantity(
             "attenuation coefficient of the intensity per length in a solid "
@@ -967,6 +1010,17 @@ QUANTITIES: Final = MappingProxyType(
             abscissae=frozenset({"intensity"}),
             required=("wavelength_nm", "pulse_fs", "polarization", "read_at"),
         ),
+        # OEP 11, phase 4: yields resolved in space across a focus (V9).
+        "ionization_yield_profile": Quantity(
+            "ion yield of one charge state against the position of a small detection "
+            "volume scanned across the laser focus, at a fixed pulse energy "
+            "(parameters.wavelength_nm, .pulse_fs, .polarization, .ion: the charge "
+            "state counted, .position: the axis and origin of the abscissa; "
+            ".pulse_envelope and the detection volume where stated; unit as printed)",
+            "ionisation",
+            abscissae=frozenset({"position"}),
+            required=("wavelength_nm", "pulse_fs", "polarization", "ion", "position"),
+        ),
         "ionization_yield_spectrum": Quantity(
             "ion yield or probability against the photon energy or wavelength at a "
             "fixed peak intensity (parameters.intensity_w_cm2, .pulse_cycles: the "
@@ -1116,6 +1170,24 @@ QUANTITIES: Final = MappingProxyType(
             frozenset({"1", "ppm", "mol/mol"}),
             abscissae=frozenset({"none"}),
             required=("mixture",),
+        ),
+        # The inputs of a scattering-factor index (OEP 10, phase 4): the number density
+        # of each element follows from a mass density, a composition and the mass of
+        # each atom.
+        "atom_mass": Quantity(
+            "the mass of one atom of the dataset's material (an element), as a source "
+            "prints it",
+            "composition",
+            frozenset({"g", "kg"}),
+            abscissae=frozenset({"none"}),
+        ),
+        "mass_density": Quantity(
+            "the mass density of a solid (parameters.form: bulk or film where the "
+            "source says; how the source obtained it, measured, assumed or fitted, in "
+            "notes)",
+            "thermodynamic",
+            frozenset({"kg/m3", "g/cm3"}),
+            abscissae=frozenset({"none"}),
         ),
         # The dilute gases' transport and ideal-gas properties (OEP 1, section 4.3).
         "dilute_viscosity": Quantity(

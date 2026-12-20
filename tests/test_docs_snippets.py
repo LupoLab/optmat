@@ -31,6 +31,7 @@ PAGES = (
     "docs/raman_response.md",
     "docs/ionisation.md",
     "docs/ionisation_rates.md",
+    "docs/ions.md",
     "docs/user-guide/ionisation-theory.md",
     "docs/two_photon.md",
     "docs/photorecombination.md",

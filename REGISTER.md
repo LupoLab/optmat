@@ -115,6 +115,8 @@ Status: `open`, `verified (date)`, `corrected (date)`, `decided (date)`.
   B+ <= 7 %, B <= 10 %, C+ <= 18 %, C <= 25 %, D+ <= 40 %, D <= 50 %, E > 50 %) are
   written from memory of the ASD documentation; they will set the priors of the
   resonance oscillator strengths.
+- **Note (2026-12-19):** confirmed for AAA, AA, A, B, C, D and E from Wiese & Fuhr
+  (2009); C+ and D+ only from a secondary source; A+ and B+ not confirmed (TC-1132).
 - **Status:** open.
 
 ## TC-8 mansfield_peck_1969 (identity unverified)
@@ -265,6 +267,8 @@ Status: `open`, `verified (date)`, `corrected (date)`, `decided (date)`.
   quantity (polarizability must be > 0.5 a.u. in the tests); not extracted.
 - To confirm: infinite-mass frequency axis (reduced-mass scaling ~1.4e-4 matters near
   0.75 a.u.); use = primary for an ab initio theory.
+- **Note (2026-12-19):** the real parts of Table II are now extracted, as
+  `polarizability_real` (TC-1137); the frequency axis is still to confirm.
 - **Status:** open.
 
 ## TC-17 migneron_1965
@@ -1701,6 +1705,9 @@ Status: `open`, `verified (date)`, `corrected (date)`, `decided (date)`.
   - No line widths: between the first line and the threshold the index is given between
     the lines only.
   - Neon: built from `chan_1992_neon` and NIST's lines (TC-126).
+- **Note (2026-12-19):** the fill of the autoionising region now carries an
+  uncertainty, uniform from nothing to twice the present fill, and the pseudo-line's
+  position is integrated over (TC-1134, TC-1136).
 - **Status:** open.
 
 ## TC-100: parity with solprop's gas formulas
@@ -2239,6 +2246,9 @@ Status: `open`, `verified (date)`, `corrected (date)`, `decided (date)`.
 - **Also (TC-125):** `lesiuk_2020/chan_1992_Ne` attributes S(-4) and S(-6) to
   Chan et al. 1992, but that paper prints no S(k); the values are presumably Lesiuk's
   own integration of Chan's data. The record is left as reproduced; to review.
+- **Note (2026-12-19):** with the model's own uncertainty (TC-1135, TC-1138), S(-4)
+  and S(-6) are -0.58 and -1.83 combined standard uncertainties from Lesiuk's values,
+  the pseudo-line's position, the scale and the grades included.
 - **Status:** open.
 
 ## TC-127: Kumar & Thakkar's 2010 pseudospectra against the fits
@@ -7842,7 +7852,8 @@ TC-276 to TC-293 (293.15 K assumed for "1 atm"; Maryland n2 are self coefficient
 - **Decision for review:** add a `reflectance` quantity (grazing angle and polarization
   as parameters, unit percent) if these 700 values are wanted; the extraction is then a
   short script over the two JSON tables.
-- **Status:** open (vocabulary).
+- **Status:** decided (2026-12-19): the quantity is added (TC-1116); the two tables are
+  not yet extracted.
 
 ## TC-386 dubietis_2019 (2026-09-26)
 
@@ -9962,7 +9973,7 @@ TC-276 to TC-293 (293.15 K assumed for "1 atm"; Maryland n2 are self coefficient
   hydrogen-like rate with C = 1: the table follows kappa^(3/2), not sqrt(kappa). The two
   readings differ by a factor kappa: 8 % for Ar, 43 % for Ar+. With kappa^(3/2), 2 C of
   this paper = ADK's C_n*l*. This must be settled before converting.
-- **Status:** open.
+- **Status:** open; resolved by TC-1099 (2026-12-19): the table follows kappa^(3/2).
 
 ## TC-451 wang_2021 (existing record, extended) (2026-09-26)
 
@@ -29713,6 +29724,491 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   against a paper's own derived numbers remain necessary.
 - **Status:** decided (2026-12-19).
 
+## TC-1098 nist_asd_2026: the ionisation stages of helium, neon and argon (2026-12-19)
+
+- **Where:** `src/optmat/data/external/nist_asd/` (`ionization_energies_stages.csv`,
+  `<He II, Ne III ... Ne VII, Ar III ... Ar VII>_levels.tsv`,
+  `<He II, Ne II ... Ne VII, Ar II ... Ar VII>_lines_ground.tsv`; PROVENANCE.md, with
+  each query and sha256), `src/optmat/data/sources/nist_asd_2026.toml`,
+  `tests/test_nist_asd.py`; used by `optmat.gas.ions` (OEP 11, TC-1101).
+- **Transcribed:** NIST ASD 5.12 (the version-history page read on 2026-12-19 names it
+  current), queried 2026-12-19 with the forms and options of TC-443, TC-862 and TC-983,
+  and the lines limited to the ground level. Files kept byte for byte. 51 inline points,
+  NIST's strings:
+  - the ionisation energies of stages three to six of neon and argon (Ne III ... Ne VI,
+    Ar III ... Ar VI, eV), each recorded as the initial ion's (`Ne+2` ... `Ne+5`,
+    `Ar+2` ... `Ar+5`), as TC-443 recorded the cations': 63.4233, [97.1900], 126.247,
+    157.934 eV for neon and [40.735], [59.58], [74.84], 91.290 eV for argon;
+  - every level of the ground configuration of `Ne+2` ... `Ne+6` and `Ar+2` ... `Ar+6`
+    above its ground level (26 levels, cm⁻¹): the three terms of p⁴, p³ and p² with
+    their fine structure, the 2P*<3/2> level of p, none for s² (one level);
+  - the upper level of each ion's lowest electric-dipole line from its ground level
+    (13: He⁺, Ne⁺ ... Ne⁶⁺, Ar⁺ ... Ar⁶⁺): the lowest upper level among the lines NIST
+    lists from the ground level with no transition type, leaving out upper levels marked
+    `+x`/`+z` (relative to an unconnected system) or `?`. For Ne⁺ and Ar⁺ this is the
+    lowest even level of the files of TC-663, 2s.2p6 2S<1/2> (217047.598 cm⁻¹, 26.911 eV)
+    and 3s.3p6 2S<1/2> (108721.537 cm⁻¹, 13.480 eV). For Ne⁵⁺, Ne⁶⁺, Ar⁵⁺ and Ar⁶⁺ that
+    line changes the multiplicity (2P* to 4P, 1S to 3P*; f = 2.04e-6 and 6.6e-6 for
+    neon, none given for argon), and a second dataset holds the lowest line that keeps
+    it (`_first_line_same_spin`).
+- **Checked:** `tests/test_nist_asd.py` compares every string, uncertainty, final state
+  and configuration, term and J with the files, re-derives the selection of the levels
+  and of the first lines from the files, checks the sha256 of each file against
+  PROVENANCE.md, and that each first line's level agrees with the line file's upper
+  level within 0.01 cm⁻¹. `tests/gas/test_ions_stages.py` checks that each energy's
+  final state is the next ion's ground level in its levels file. Against the numbers
+  OEP 11 took from the literature for its estimates (not sources here): Ar²⁺'s ¹D2 and
+  ¹S0 at 1.737 and 4.124 eV above ³P2 (Hassouneh et al.'s Table I, quoted in OEP 11
+  §4.4: 1.73 and 4.12 eV); Ar²⁺'s lowest odd level, 3s.3p5 3P*<2> at 14.110 eV (Brown
+  and van der Hart's 14.10 eV, OEP 11 §4.7); Ne⁺'s and Ar⁺'s first lines at 26.91 and
+  13.48 eV, as OEP 11 §4.7 read them from the files of TC-663.
+- **Doubt:**
+  - **Semi-empirical:** NIST brackets the energies of Ne IV, Ar III, Ar IV and Ar V
+    (their uncertainties 0.0025, 0.012, 0.18 and 0.17 eV) and parenthesises every
+    excited level of He II (ab initio): those datasets are `check`, as TC-443 did.
+  - **Level:** the confidence level of NIST's uncertainties is not stated ("not stated").
+  - **Which first line:** for an ion whose lowest dipole line is an intercombination
+    line, which of the two bounds its polarizability below the first line is a choice
+    for the band of OEP 11 §4.7; both are curated.
+  - **For OEP 11 §4.5 (V16):** the ²D term of Ar³⁺ lies 2.615 eV (J = 3/2) above its
+    ⁴S ground level, and the ¹D2 level of Ar²⁺ 1.737 eV above its ³P2; for neon 5.112
+    eV (²D, J = 5/2) and 3.204 eV.
+- **Status:** verified (2026-12-19).
+
+## TC-1099 mironov_2025: the normalisation of the structure coefficients settled (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/mironov_2025.toml` (the `normalisation` parameter
+  of its five datasets, and its notes), `tests/test_mironov_2025.py`; resolves the doubt
+  of TC-450. Required by OEP 11 (§4.5) before the coefficients of argon's ions are
+  compared with Hartree's formula.
+- **Finding:** Mironov et al.'s coefficients follow
+  ψ ≈ 2 C κ^(3/2) (κr)^(n*−1) e^(−κr) Y_lm, not the printed 2 C √κ (κr)^(n*−1) e^(−κr)
+  Y_lm of their Eq. (8) (p. 4, page image checked: √κ). So 2 C of this paper is ADK's
+  C_n*l* of `ammosov_1986` Eq. (3), and |C_κl|² of the manual's rate is 4 C².
+- **Checked** (`tests/test_mironov_2025.py`, against the paper in the library, pp. 4,
+  5 and 17):
+  - their Eq. (11), 2^(2n*−2)/(n* Γ(n*+l+1) Γ(n*−l)), is ADK's Eq. (19) divided by 4:
+    half ADK's coefficient, to rounding;
+  - a hydrogen-like 1s orbital, 2 Z^(3/2) e^(−Zr), has C = 1 for every Z with κ^(3/2)
+    and C = Z with √κ. Eq. (11) gives 1 there and Table III prints 1.0 (Hartree) and
+    1.003 (exact) for Ar17+ (Z* = 18); their rate Eq. (6) with C = 1 is hydrogen's exact
+    static rate 4/F e^(−2/3F);
+  - Table III's Hartree (0.426) and ADK (0.869) values for Ar⁺ are Eq. (11) at one n*,
+    1.383 (the two agree within the 2.7e-3 that their printed digits allow): the
+    columns are that formula. The n* is not that of NIST's 27.630 eV (1.403, where Eq.
+    (11) gives 0.435 and 0.860); the energy the table used is not stated. The same
+    holds for Ar²⁺ and Ar³⁺; beyond, the Hartree value passes through a maximum near
+    the n* in question and fixes nothing;
+  - the exact coefficient of Ar⁺, 0.914, doubled is 1.828, within the handbook value
+    `ammosov_1986` converts to ADK's normalisation, 1.73 ± 0.15; read with √κ it is
+    2.605, 5.8 times that error away. OEP 11 §4.3's one-off calculation in Tong and
+    Lin's potential, 1.82 in the same normalisation, agrees (not a record).
+- **Doubt:** for neutral argon (κ = 1.076) the two readings differ by 8 % and the
+  independent values do not decide: 2.002 (κ^(3/2)) and 2.155 (√κ) against the
+  handbook's 1.90 ± 0.04 and Tong, Zhao & Lin's C_l = 2.44 (`tong_2002`), which is
+  2.20 in ADK's normalisation (C_l/κ^(n*+1/2)). The conclusion rests on the ion and on
+  the paper's internal consistency. The values are unchanged; only their stated
+  normalisation is.
+- **Transcribed (with the materials of TC-1100):** Table III's rows for Ar²⁺ ... Ar⁵⁺
+  (3p⁴ ... 3p¹, row l = 1) and Ar⁶⁺ (3s², the 3s orbital, row l = 0), exact, Hartree
+  and ADK: 15 datasets by `tools/extract/mironov_2025.py`, the table image checked for
+  these rows (`check`).
+- **Status:** corrected (2026-12-19).
+
+## TC-1100 The multiply charged ions of helium, neon and argon as materials; their names (2026-12-19)
+
+- **Where:** `src/optmat/data/materials.toml`; used by `nist_asd_2026` (TC-1098),
+  `mironov_2025` (TC-1099) and `optmat.gas.ions` (TC-1101).
+- **Decision:** following TC-440 (an ion is a material of kind `ion`, not a `charge`
+  argument on the gas), eleven materials: `Ne+2` ... `Ne+6`, `Ar+2` ... `Ar+6`, and
+  `He+2`, the bare helium nucleus, the final state of helium's second stage, so that
+  the ladder of `optmat.gas.ions.charge_states` names every population of the rate
+  equations. The names are OEP 11's Q1, decided by John Travers at acceptance: a
+  charge above one is written `+q`. `Ar2+` would read as the dimer cation beside `N2+`,
+  and repeated signs do not scale. `He+`, `Ne+` and `Ar+` are unchanged, and the
+  molecular dications keep `N2++` and `O2++`, so a double charge has two spellings in
+  one registry. The species is the ion (OEP 11 Q6, strategy A): the stage is reached
+  through its ions. Krypton's and xenon's higher ions are not added (Q9).
+- **Doubt:** `He+2` is this branch's choice; OEP 11 names `Ne+2` to `Ne+6` and `Ar+2`
+  to `Ar+6`, and its interface lists the ladder of argon only. A bare nucleus has no
+  bound electron and no data of its own.
+- **Status:** decided (2026-12-19).
+
+## TC-1101 optmat.gas.ions: the stage records (2026-12-19)
+
+- **Where:** `src/optmat/gas/ions.py` (`charge_states`, `ionisation_stage`,
+  `IonisationStage`, `IonLevel`, `StructureCoefficient`), `tests/gas/test_ions_stages.py`;
+  the manual page *Ions of the rare gases* (`docs/ions.md`). OEP 11 phase 1.
+- **Decision:**
+  - **What a stage holds:** the ionisation energy from the lowest level of the initial
+    ion to the lowest of the final one (`nist_asd_2026`, TC-443, TC-1098); the levels of
+    the final ion's ground configuration with their energies, the lowest read from the
+    energy's final state and the others from the level datasets of the ion whose
+    configuration is the ground one with closed subshells before it; the ionising
+    shell (1s, 2p, 3p: the last subshell NIST lists for each initial ion, which the
+    tests check).
+  - **Status:** `validated` when every energy and level of the stage is an evaluated
+    NIST datum, `provisional` when one is marked semi-empirical (brackets: stages four
+    of neon and three to five of argon) or ab initio (parentheses: helium's second
+    stage). The grade of OEP 11 §4.1 for these quantities is *spectroscopic*.
+  - **Structure coefficient:** stage one, the neutral's default rate model's (Tong,
+    Zhao & Lin's C_l, `validated`); stage two, none, since no rate model of He⁺, Ne⁺ or
+    Ar⁺ is chosen; stages three to six, Hartree's formula with l* = n* − 1 at NIST's
+    energy (Ammosov et al. Eq. 19, ADK's normalisation, `untested`), OEP 11 §4.3 and
+    §4.5. Each states its normalisation and |C_κl|² of the manual's rate.
+  - **What is refused:** krypton, xenon and the molecules (`UnavailableModelError`),
+    and a stage outside 1–2 (helium) or 1–6. No rate of a stage beyond the first is
+    given.
+- **Finding (for OEP 11 Q5, phase 4):** at NIST's energies Hartree's formula with
+  l* = n* − 1 gives 0.84, 0.71, 0.67 and 0.63 of Mironov et al.'s Hartree-Fock
+  coefficients of Ar²⁺, Ar³⁺, Ar⁴⁺ and Ar⁵⁺ (twice their values, TC-1099), so 0.70 to
+  0.40 of the rate that their coefficients would give. The test holds the ratios.
+- **Checked:** each stage's energy against NIST's file to rounding, its final state
+  against the first row of the final ion's levels file, its levels against the rows of
+  that file's ground configuration (count, order, energies), the first stage's
+  coefficient against the default rate model's, the later stages' against Hartree's
+  formula.
+- **Status:** decided (2026-12-19).
+
+## TC-1102 The charge in the ionisation-rate model, and an ion's range in omega/I_p (2026-12-19)
+
+- **Where:** `optmat.gas.ionisation_rates` (`IonisationRateModel.charge`,
+  `identity_record`, `wavelength_range`, `_MAXIMUM_PHOTON_FRACTION`,
+  `from_parameters(charge=)`), `tests/gas/test_ions_hydrogenlike.py`,
+  `tests/data/public_api.json`; OEP 11, sections 4.3 and 6, Q15.
+- **Claim:** the rate model carries the charge $Z$ of the core the electron leaves
+  (default 1). It enters the effective quantum number $n^* = Z/\kappa$, the tunnelling
+  exponent's Coulomb term and the frequency Coulomb factor, Tong and Lin's static
+  correction as $-\alpha Z^2 F/(I_p \kappa^3)$, Zhang et al.'s correction through its
+  charge, and the barrier-suppression field $I_p^2/4Z$. A model with charge above one
+  holds up to $\omega/I_p = 0.225$ (argon's 350 nm in that variable; Q15, recommended
+  and adopted) and warns beyond; a charge of one keeps the 350 nm warning, word for word.
+- **Checked:** every model of `ionisation_rate_models()` for every gas, at 800 nm,
+  400 nm and a static field, on nine fields from 1e9 to 1e11 V/m: the cycle-averaged,
+  instantaneous, channel and circular rates, the energy per event and the energy loss
+  rate, the barrier-suppression and maximum fields, are bitwise those of the class
+  before the change (985cdec), and so are the identity fields; a test pins the default
+  of He, Ne and Ar at 800 nm bit for bit on the recording platform (V8's first stage,
+  V15). The charge is left out of the identity record when it is one, so no digest
+  moves (the golden fixture's identities are unchanged); a charge of two or three gives
+  different digests.
+- **Status:** decided (2026-12-19).
+
+## TC-1103 He+'s ionisation rate: hydrogen's model scaled (2026-12-19)
+
+- **Where:** `src/optmat/data/gas/ionisation_rates.toml` (`[ions."He+".default]`),
+  `optmat.gas.ionisation_rates` (`_ions_table`, `_build_ion`, `_ion_model`,
+  `ionisation_rate_model` for an ion, `energy_kind`),
+  `optmat.gas.ions.hydrogen_like_structure_coefficient`,
+  `tests/gas/test_ions_hydrogenlike.py`, `docs/ions.md`; OEP 11, sections 4.1 to 4.3,
+  Q5 and Q13.
+- **Claim:** He+'s default is hydrogen's model with the default's form (PPT, the
+  frequency Coulomb factor with $c = 5.25$, Tong and Lin's static correction with
+  hydrogen's $\alpha = 6$ from `tong_2005/alpha_H`, one electron, $l = 0$) carried to
+  $Z = 2$ by TC-1102, with $C_l = 2Z^{3/2}$, the hydrogen-like 1s orbital in Tong et
+  al.'s normalisation ($\lvert C_{\kappa l}\rvert^2 = 4$ at every charge), and NIST's
+  54.4177655282 eV (`nist_asd_2026/ie_He_II`). Status `validated`, uncertainty factor
+  1.4 for $\gamma_K \le 2$; its `reasons` state the factor 2.7 above $\gamma_K = 2$.
+  `model="default"` of an ion is refused at build time unless validated or
+  provisional (Q13); an ion with no rate raises `UnavailableModelError`.
+- **Checked:**
+  - V1: with the energy set to exactly 2 hartree, the model is four times hydrogen's
+    model (TC-833's `hydrogen_model(..., "frequency")`) at $F/8$ and $\omega/4$ to
+    1e-12, at 400, 800 and 1030 nm and static, for the cycle-averaged, instantaneous,
+    circular and channel rates and the energy per event; the curated model with its
+    energy overridden is the same. With NIST's energy the rate differs from the scaled
+    one by 0.26 % at 0.3 a.u. and 800 nm (0.67 % at 0.1 a.u., 0.15 % at 0.5 a.u.):
+    the reduced mass and relativity in the energy, stated, not tested.
+  - V2: each of TC-833's hydrogen calculations read as He+ (a quarter of the
+    wavelength, 64 times the intensity, the same number of cycles): the exact-ratio
+    model reproduces hydrogen's predicted yields to 1e-10, and the curated model's
+    within 1 %. The geometric means of model over calculation, by Keldysh parameter
+    at the peak, are 0.92 to 1.03 below 1, 0.76 to 1.44 from 1 to 2 (1.42 and 1.44
+    at hydrogen's 400 nm, Bauer's and Le's) and 0.37 to 0.83 above 2: TC-833's ranges.
+    The factor 1.4 covers the first two bands (with the 400 nm points at its edge),
+    2.7 the third.
+  - V17: the reduced-mass energy of ⁴He+ (`hydrogen_like_ionization_energy`, CODATA's
+    alpha-particle mass from scipy) is 54.41531 eV, 4.5e-5 below NIST's, inside the
+    3e-4 of the check.
+  - Hydrogen's 400 nm is He+ at 100 nm, $\omega/I_p = 0.228$, just beyond the range of
+    TC-1102; the comparison is made there deliberately.
+- **Open:** `nist_asd_2026/ie_He_II` is marked `use = "check"` and is here a model's
+  input; the record is not changed in this phase. No one-electron calculation of
+  hydrogen at 1.1 to 4.1 µm (He+ at 280 nm to 1 µm) is in hand (V3).
+- **Status:** decided (2026-12-19).
+
+## TC-1104 He+'s exact polarizability and hydrogen's oscillator distribution (2026-12-19)
+
+- **Where:** `optmat.gas.ions` (`hydrogen_line_strengths`,
+  `hydrogen_continuum_density_au`, `hydrogen_like_lines`, `hydrogen_like_cross_section`,
+  `hydrogen_like_dipole_sum`, `hydrogen_like_polarizability`, `polarizability_band`,
+  `HydrogenLikeModel`, `ion_models`, `ion_default`), `optmat.gas.models.registry`
+  (`exact/He+`, `models("He+")`, `default_model("He+")`),
+  `tests/data/golden_models.json` (two records added), `tests/gas/test_ions_hydrogenlike.py`,
+  `docs/ions.md`, `docs/gallery/dispersion/plot_he_plus_band.py`; OEP 11, sections 4.2
+  and 4.7.
+- **Claim:** hydrogen's distribution of equation (4) of OEP 11, derived from the radial
+  functions, with no published statement of it in hand (listed as wanted): the lines
+  $n = 2$ to 2000 summed, the lines above as one band at the threshold's density, and the
+  continuum by 96-node Gauss-Legendre quadrature in $t = k/(1+k)$. He+ is it scaled to
+  $Z = 2$ and to ⁴He's reduced mass (energies $/(1+m_e/M)$, $\alpha \times
+  (1+m_e/M)^3$, 4.1e-4). `exact/He+` is the polarizability from zero frequency to the
+  first line (40.81 eV, 30.38 nm), validated; the distribution above it is plain
+  functions, the registry form waiting for OEP 10's (OEP 11, phase 7). The
+  uncertainty is $(Z\alpha_\text{fs})^2 + 2m_e/(M+m_e)$, 4.9e-4 of the value, widened by
+  $E_1^2/(E_1^2-\omega^2)$: relativity, and the $2m_e/M$ by which the pair's dipole about
+  its centre of mass exceeds the electron's, which the proposal's $(1+m_e/M)^3$ omits.
+  An ion has no equation of state: `refractivity` and `refractive_index` are refused.
+- **Checked:** V4: $S(0) = 1$, $S(-2) = 9/2$, $S(-4) = 319/12$ to 1e-8 (the
+  distribution gives about 1e-12); the lines hold 0.5650 and the continuum 0.4350 (the
+  continuum by adaptive quadrature too); $f_2$, $f_3$, $f_4$ and $f_6$ against the
+  radial dipole integrals computed by quadrature from the Laguerre radial functions
+  (themselves checked to solve the radial equation), to 1e-10; $n^3 f_n$ meets the
+  continuum's density at threshold; hydrogen's threshold cross-section 6.304 Mb, He+'s
+  1.576 Mb. He+'s static polarizability is 9/32 a.u. with an infinite mass, 0.28424 a.u.
+  at 270 nm (OEP 11, 4.2). V5: the exact curve, with either mass, lies inside the band
+  (8) from 2000 to 101 nm, 0.53 to 0.55 of the way up. V17 is TC-1103's. The derivative
+  agrees with a central difference to 1e-7.
+- **Open:** the 2.7e-4 of the dipole about the centre of mass is in the uncertainty,
+  not the value (OEP 11 Part II, question 1).
+- **Status:** decided (2026-12-19).
+
+## TC-1105 He+'s static cubic response, 10665/8192 (2026-12-19)
+
+- **Where:** `optmat.gas.ions` (`IonHyperpolarizability`, `ion_hyperpolarizability`),
+  `tests/gas/test_ions_hydrogenlike.py`, `docs/ions.md`; OEP 11, section 4.8.
+- **Claim:** He+'s static second hyperpolarizability is hydrogen's over $Z^{10}$: Boyle
+  et al. (1966, p. 4 of the library's copy) give hydrogen's fourth-order Stark energy
+  $-3555/64\,Z^{-10}$, so $\gamma_\text{H} = 10665/8$ with $E = E_0 - \frac12\alpha F^2 -
+  \frac1{24}\gamma F^4$, and He+'s is 10665/8192 = 1.30188 a.u. exactly, validated. Its
+  uncertainty, 2.2e-3 a.u., is the reduced mass with the pair's dipole
+  ($(1+m_e/M)^7(1+m_e/(M+m_e))^4 - 1$, 1.5e-3) and relativity ($(Z\alpha_\text{fs})^2$).
+  The value is static; the band and support are that one value.
+- **Checked:** V12, exactly. Tarazkar et al. (2016), Table II, He¹⁺: $n_2 = 0.107$ at
+  infinite wavelength in 1e-9 cm²/TW, read on the table's image; with the conversion
+  of OEP 11, section 4.8, it is 1.292 a.u., 0.74 % below the exact value, more than its
+  rounding (0.47 %): their method's error for one electron, recorded and not applied.
+  One header cell of the table did not resolve in the library's reading; the values
+  agree with the image.
+- **Status:** decided (2026-12-19).
+
+## TC-1106 The registry entries euv/He, euv/Ne, euv/Ar, euv/Kr and euv/Xe (2026-12-19)
+
+- **Where:** `optmat.gas.models.euv` (`EUVModel`, `euv_entry`, `euv_entries`, `Gap`,
+  `Support`, `SpectralStructure`), `optmat.gas.models.registry` (`spectral_structure`,
+  the `euv` prefix), `data/gas/euv/<gas>.toml` (`status`, `[structure]`, `[[gaps]]`),
+  `tests/test_euv_entries.py`.
+- **Transcribed:** nothing new: each entry wraps the constrained distribution that
+  `optmat.gas.euv.euv_model` builds from the curated datasets of its configuration
+  (OEP 10, strategy A of section 7).
+- **Checked:** the entry against `euv_model` on a grid across the qualified and
+  `averaged` intervals (rounding, 1e-12); the index at 1 atm, 10 and 50 bar against
+  Lorentz-Lorenz with the refractivity virial ratio zero (rounding); the static limit
+  against each constraint's target (1e-12); the first threshold and the first energy
+  of each continuum against the curated ionisation energy (exact); every frequency
+  from the lowest listed line to the last measured energy, on a 1 meV grid, in
+  exactly one class; every stored pole, step and knot and the numbers next to it.
+- **Doubt:** the entries state no uncertainty yet (OEP 10, section 4.3, phase 2); a
+  line position's uncertainty is not carried in the record (NaN) until then.
+- **Decision:** status `provisional`, reason "its uncertainty is not yet stated"; kind
+  `distribution` (a model constructed from a measured distribution); no second default
+  (`default_model` still returns `fit/<gas>`); the refractivity virial ratio is zero
+  and recorded in the identity, as it is curated at optical wavelengths (OEP 10, Q1).
+  The magnetic term is added where the configuration gives one (He, Ne, Ar).
+- **Status:** provisional (2026-12-19).
+
+## TC-1107 Helium's doubly excited resonances below 66 eV: six points out, resonance terms in (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`exclude_rows`, `[[resonances]]`),
+  `optmat.gas.euv` (`_continuum_part`, `_resonances`).
+- **Transcribed:** nothing new. The twelve rows II-1 to II-12 of
+  `sakamoto_2010/excess_He` (60.151 to 65.263 eV, 6.355e-3 in all) are added as poles
+  with no width; the six measured points of `samson_1994/measured` at 60.19, 62.87,
+  64.31, 64.74, 65.20 and 65.40 eV are left out of the continuum.
+- **Checked:** the scale of the measured continuum moves from 1.0117 (the released
+  model with the new quadrature) to 1.0059 with the points left out and 1.0041 with
+  the terms added (OEP 10, section 4.4: 1.0058 and 1.0041). The measured continuum
+  before the constraint, from the threshold to 120 eV, with the points out and the
+  terms in, integrates to 1.419 against Samson et al.'s printed 1.4194 +- 0.021
+  (1.392 as released, 1.413 with the points out only). The terms change the real part
+  by +0.016 a.u. at 58 eV and -0.009 a.u. at 66 eV; the absorption across 59-66 eV now
+  decreases monotonically. The excess strength is 7.4 % of the interpolant's integral
+  over 59-66 eV (0.0855 before the constraint).
+- **Doubt:** the compilation reproduces the rows from works that are not in the
+  library; the primary measurements (the excess strengths and widths of the series)
+  were not read (OEP 10, Q17). The rows II-13 to II-18 (71.2-72.5 eV, 2.43e-4) are not
+  added: the measured points at 71, 72 and 73 eV are kept and may already contain them.
+- **Decision:** added from the curated compilation as the maintainer decided (Q17);
+  the uncertainty this carries (OEP 10's 10 %) belongs to phase 2.
+- **Status:** provisional (2026-12-19).
+
+## TC-1108 Helium's series continued to n = 3000 (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`[lines] rydberg_to_n`), `optmat.gas.euv`
+  (`_rydberg_continuation`, `_lines`).
+- **Transcribed:** nothing: the members above the NIST file's n = 10 follow the
+  constant-quantum-defect, n*^-3 law from the 1s10p line to the curated threshold.
+- **Checked:** the released series stopped at n = 60, 3.78 meV below the threshold;
+  the strength above it is 2.53e-4 and its S(-2) 3.09e-4 (OEP 10, section 4.4). With
+  the series to n = 3000 (1.5 ueV below the threshold) the real part at 10 meV above
+  the threshold falls by 0.14 a.u. from the released +0.17 a.u. (OEP 10: 0.15), with
+  the constraint by 0.33, 0.039, 0.0062 and 0.0006 a.u. at 10 meV, 0.1 eV, 0.72 eV
+  (25.3 eV) and 30 eV (OEP 10: 0.32, 0.037, 0.005, 0.0006). A series continued ten
+  times further (n = 30000) changes the real part by 1.5e-4 a.u. at the lower edge of
+  the first qualified interval and 1.6e-5 a.u. at 0.1 eV, below 1 % of the
+  illustrative uncertainty there.
+- **Doubt:** the continued series' density at the threshold (f n*^3 per hartree, 1.849)
+  is 0.8 % above the measured continuum's first value before the constraint (1.835);
+  OEP 10 prints 0.04 %. Not reproduced: TC-1114.
+- **Decision:** n = 3000; the change closes issue #62 (the real part's artificial
+  rise at the threshold).
+- **Status:** provisional (2026-12-19).
+
+## TC-1109 The guard above a step and the distance eta at a knot (2026-12-19)
+
+- **Where:** `data/gas/euv/<gas>.toml` (`[structure] guard_ev`, `knot_eta`),
+  `optmat.gas.models.euv`, `optmat.gas.euv`
+  (`OscillatorDistribution.dcomplex_polarizability_domega_au`).
+- **Transcribed:** helium's guard of 10 meV, OEP 10's illustrative figure (section 4.4,
+  Q18): the distance above the onset step at which the remaining artefact of the step
+  is below 1 % of the stated uncertainty of the real part.
+- **Checked:** with the series to n = 3000, the real part 10 meV above the threshold
+  differs from the series continued ten times further by 1.5e-4 a.u. No other gas
+  has a qualified interval that starts at its step: the step of each heavier gas is
+  inside its `averaged` gap between the two limits of the ion, so its guard is zero.
+  Within eta = 1e-6 of a knot the derivative is the mean of the two sides at that
+  distance: checked against closed forms on a ramp and at every knot of every gas.
+- **Doubt:** the guard rests on an uncertainty that phase 2 states; when it does, the
+  guard is recomputed from it.
+- **Decision:** both are data of the configuration, not constants of the code (Q18);
+  the guard belongs to the `series` gap, so `qualified` is false throughout it.
+- **Note (2026-12-19):** recomputed from the stated uncertainty in phase 2 and kept at
+  10 meV: the recomputation rests on an artefact of the error model (TC-1139).
+- **Status:** provisional (2026-12-19).
+
+## TC-1110 Every continuum starts at its gas's curated first threshold; neon's absorption from 21.5645 eV (2026-12-19)
+
+- **Where:** `data/gas/euv/<gas>.toml` (`[[thresholds]]`), `optmat.gas.euv`
+  (`construction`, `_threshold`).
+- **Transcribed:** the thresholds from `nist_asd_2026/ie_<gas>_I` and, for the upper
+  limit of each heavier gas, `nist_asd_2026/level_<gas>+_2P12`; helium's limits of He+
+  from `ie_He_I` and `ie_He_II` with the ion's hydrogenic levels (its fine structure
+  left out).
+- **Checked:** neon's continuum started at Chan et al.'s first tabulated energy, 21.6
+  eV, so the released model absorbed nothing from the ionisation energy (21.5645 eV)
+  to 21.6 eV; carrying the first density down to the threshold changes the scale
+  from 1.0543 to 1.0525 (OEP 10: 1.0543 to 1.0525), S(0) from 9.719 to 9.709, the
+  absorption above 21.6 eV by -0.15 to -0.25 % (OEP 10: -0.17 %) and the real part at
+  30 eV by -0.006 a.u. Argon's, krypton's and xenon's continua started at a typed
+  limit (15.760, 14.000, 12.130 eV); they now start at the curated ones (15.7596,
+  13.9996, 12.1298 eV), 0.2-0.4 meV lower.
+- **Doubt:** none beyond the curated energies' own.
+- **Decision:** the onset of the density is the first `[[thresholds]]` entry; a
+  continuum that starts more than 2 eV above it is refused (`DataError`).
+- **Status:** provisional (2026-12-19).
+
+## TC-1111 The EUV quadrature, segment by segment with the pole term in closed form (2026-12-19)
+
+- **Where:** `optmat.gas.euv` (`OscillatorDistribution`: `_segments`,
+  `_continuum_real`, `_near_terms`, `_far_tail`, `sum_rule`, `density`,
+  `dcomplex_polarizability_domega_au`; `EVALUATION_VERSION` 1).
+- **Transcribed:** nothing.
+- **Checked:** against QUADPACK segment by segment for helium at 24.65, 33.3 and 77.7
+  eV (1e-10) and, during the work, for argon at 15.81, 17.76 and 25.3 eV (1e-13);
+  the static limit against S(-2) to 1e-14; the analytic derivative against a central
+  difference from 5 eV to 10 keV (1e-10). 10^4 frequencies take 0.07 s for the value
+  and 0.16 s for the derivative. Against the released model, which integrated on a
+  fixed grid, the change of the quadrature alone moves the scales by at most 7e-5
+  (helium; argon 0.98135 to 0.98131, krypton 0.99420 to 0.99415, xenon 1.00047 to
+  1.00044) and the absorption by up to 0.06 % next to the tabulated energies, which
+  the released grid smoothed over about 1e-3 of the energy. Two printed digits of the
+  manual move: argon's S(0) from 18.51 to 18.50 (18.5059 to 18.5049) and its S(-4)
+  from 27.933 to 27.934, and xenon's scale from 1.0005 to 1.0004 (both at a rounding
+  boundary).
+- **Doubt:** none for the tabulated distributions, whose segments are all narrower
+  than the tail's ratio 1.25; a wider segment is split, its power law kept.
+- **Decision:** the new quadrature replaces the released one for `euv_model` and the
+  registry entries.
+- **Status:** provisional (2026-12-19).
+
+## TC-1112 Helium's averaged gaps: 59-66 eV and 71 eV to double ionisation (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`[[gaps]]`), `optmat.gas.models.euv`.
+- **Transcribed:** the bounds are measured energies of `samson_1994/measured` and a
+  threshold computed from the curated ionisation energies.
+- **Checked:** 59 and 66 eV are the measured points kept on either side of the six
+  left out (TC-1107), around the first listed resonance (60.151 eV) and the N = 2
+  threshold (65.40 eV). 71 eV is the measured point below the first listed member of
+  the series below N = 3 (71.225 eV). Samson et al. state no resolution, so no margin
+  is added beyond the measured points.
+- **Doubt:** where the second gap ends. No curated record lists the series below
+  N = 4 or above; Chan et al. (1991) place the resonances "in the 59-72-eV energy
+  region", but the series converge on every N up to double ionisation.
+- **Decision:** both gaps `background` (the smooth continuum under unresolved
+  resonances), the first with its excess strength in the model (6.355e-3), the
+  second with it not (2.43e-4); the second ends at double ionisation (79.005 eV), the
+  conservative (wider) choice of OEP 10, Q5.
+- **Status:** provisional (2026-12-19).
+
+## TC-1113 The averaged gaps of neon, argon, krypton and xenon: sources and margins (2026-12-19)
+
+- **Where:** `data/gas/euv/{Ne,Ar,Kr,Xe}.toml` (`[[gaps]]`), `optmat.gas.models.euv`.
+- **Transcribed:** the bounds, each widened by the 1 eV resolution of Chan et al.'s
+  tables and, where it comes from a printed energy rather than a threshold, rounded
+  out to the next tabulated energy:
+  - every gas: from the 2P3/2 limit to 1 eV above the 2P1/2 limit (the autoionising
+    region carried at the first tabulated density);
+  - neon: 42.5-54.0 eV, from 1 eV below the lowest structure Chan et al. report
+    (43.735 eV) to 1 eV above the top of Schulz et al.'s range (53 eV), which holds
+    the 2s -> np series below the 2s2p6 threshold of Ne+ and the doubly excited
+    resonances (Phys. Rev. A 54, 3095, 1996);
+  - argon: 25.0-30.5 eV (the 3s window resonances, 26-29.2 eV in Chan et al.'s
+    figure), 243.0-254.0 eV (the 2p edge: the 2p -> 4s resonance at 244.4 eV in the gas
+    column of Haensel et al.'s Table III, Phys. Rev. B 7, 1577, 1973, to the table's
+    maximum at 253 eV) and 321.0-327.0 eV (the 2s edge, a step of the table from 322
+    to 326 eV);
+  - krypton: 23.5-28.5 eV (the 4s resonances, 24.5-27.5 eV in the figure), 90.0-96.0
+    eV (the 3d edge: Haensel et al.'s 3d -> 5p at 91.22 eV; Chan et al. place the 3d
+    thresholds at about 90 eV), 206.0-224.0 eV and 284.0-296.0 eV (the 3p and 3s
+    edges, which Chan et al. place at about 220 and 290 eV);
+  - xenon: 19.5-28.5 eV (the 5s resonances, 20.5-27.4 eV in the figure's caption)
+    and 64.0-72.0 eV (the 4d edge: Haensel et al.'s 4d -> 6p at 65.10 eV to 1 eV above
+    the 4d thresholds at 67.5 and 69.5 eV, Vinbladh et al., Atoms 10, 80, 2022).
+- **Checked:** each bound against the curated tables: every rise, step or peak of
+  Chan et al.'s continua inside a gap.
+- **Doubt:** argon's 2p and 2s, krypton's 3p and 3s thresholds have no source in
+  hand closer than "about"; the gaps around them are wide. Xenon's caption gives
+  20.5-27.4 eV, its text 20-24 eV for the same resonances: the wider range is kept.
+  Neon's 2s gap may extend to the Ne2+ threshold, which spectra above 53 eV would
+  settle (none in hand). Xenon's 4p and 4s edges show no step in the table and have no
+  source in hand: no gap is declared there.
+- **Decision:** the conservative (wider) option of OEP 10, Q5, where a source is
+  missing; every gap `averaged` with a `mean` absorption.
+- **Status:** provisional (2026-12-19).
+
+## TC-1114 Figures of OEP 10, part I, reproduced and not (2026-12-19)
+
+- **Where:** `tests/test_euv_entries.py`, the work behind TC-1107 to TC-1113.
+- **Transcribed:** nothing.
+- **Checked:** reproduced from the repository's data: the corrections' sizes, the
+  scales, S(0), the real-part changes of section 4.4 and section 10 (helium's at 24.60,
+  27-100 eV to their printed digits), the integrated strength against Samson et al.,
+  the excess strengths and their ratios, the released real part at 10, 1 and 0.1 meV
+  above the threshold (+0.17, +1.4, +3.6 a.u.), argon's real part at 18-30 eV, the
+  agreement of the absorption with Liu (1.3 %; 1.32 % at 45 eV), the agreement with
+  the fits below the first line (helium 0.04 % at 70 nm, neon 0.32 % at 120 nm, the
+  others unchanged).
+- **Doubt:** not reproduced beyond the last digit: helium's scale with all three
+  corrections, 1.0037 against the printed 1.0036 (the quadrature alone adds 7e-5);
+  helium's real-part change at 24.69 and 25.30 eV, -0.060 and -0.0154 a.u. against
+  -0.064 and -0.016; the continued series' density at the threshold, 0.8 % above the
+  measured continuum's first value against the printed 0.04 %. The comparisons with
+  Liu's real parts need them curated (TC-16): not reproduced.
+- **Decision:** no value tuned to match; reported in OEP 10's implementation record.
+- **Note (2026-12-19):** Liu's real parts are curated (TC-1137) and compared
+  (TC-1138).
+- **Status:** open (2026-12-19).
+
 ## TC-1115 Photorecombination amplitudes: the conventions, checked on hydrogen (2026-12-19)
 
 - **Where:** `optmat.gas.photorecombination` (`CONVENTIONS`, `RecombinationTable`,
@@ -29766,6 +30262,250 @@ tabulate (the table model clamps outside its range, so only in-range points coun
     `hydrogenic`, other ions as OEP 11's, molecules as such, and each rare gas with its
     reason; no recommended value exists and none moved.
 - **Status:** implemented (2026-12-19), OEP 12 phase 1.
+
+## TC-1116 The reflectance and transmittance quantities: TC-385 decided (2026-12-19)
+
+- **Where:** `optmat.vocabulary.QUANTITIES` (`reflectance`, `transmittance`),
+  `optmat.datasets` (`_SOLID_PARAMETERS["angle_from"]`, the unit of the `angle`
+  column), the manual's *Quantities* page.
+- **Decision (OEP 10, phase 3):** TC-385 asked for a `reflectance` quantity. It is
+  added, with a film `transmittance`, both in the family `absorption` and with unit `1`
+  (a fraction; a source's percentages are kept as printed, with scale 0.01). Each row's
+  angle is in the extra column `angle` (`rad`, `mrad` or `deg`, checked), and
+  `parameters.angle_from` says which angle it is: `grazing` (from the surface, as x-ray
+  mirror tables print it) or `normal` (the angle of incidence). Both require
+  `polarization` (`s`, `p`, `unpolarized`). A transmittance also requires the film's
+  `thickness_nm` and its `mounting` (`free-standing` or what it is mounted on). Layers,
+  substrate and the density a source assumed are described in `notes` or further
+  parameters. These are the quantities `optmat.solid.films` computes; they hold checks
+  of it, never fitted values.
+- **Doubt:** the family `absorption` is the nearest of the closed list; a family of
+  its own (surfaces and films) would separate them from the bulk absorption
+  quantities. Not changed: a family is a grouping, not a meaning.
+- **Consequence:** the first datasets are Henke et al.'s C, Al, Cu and Au mirrors
+  (TC-1118). The SiO2 and Al2O3 tables of TC-385 can now be extracted the same way;
+  they are not part of this phase.
+- **Status:** decided (2026-12-19).
+
+## TC-1117 table/Al2O3_amorphous: amorphous alumina from the DESY report, and what it lacks (2026-12-19)
+
+- **Where:** `src/optmat/data/solid/tables/Al2O3_amorphous.toml`; the datasets
+  `hagemann_1974/n_Al2O3` and `hagemann_1974/k_Al2O3` (Table 9, 6 to 1600 eV, 100
+  rows, an evaporated film); `optmat.solid.models.tabulated.load_table` (a table may
+  now declare its status).
+- **Claim:** a table model of amorphous alumina, one segment, 0.77 to 207 nm, from the
+  report's n and k joined as for the other tables. It is the index of the oxide layer
+  of an aluminium filter (TC-1121).
+- **What it lacks, stated with the model (status `untested`):** one source, which
+  states no uncertainty, so its index uncertainty is of kind `none` (TC-1120) and every
+  stack with an oxide has an unquantified input; no density is printed, so the table
+  cannot be scaled to an oxide of another density; it is a composite of the report's
+  own measurements and of other works it collected, as the report's other tables are;
+  and it is the index of an evaporated film, used for an oxide grown in air on a foil,
+  which is an assumption. Its n is printed to three decimals, so above about 300 eV,
+  where 1 - n is 0.006 or less, 1 - n is resolved to 0.001 only (at 1500 eV the table
+  gives n = 1.000). Franta et al.'s evaporated film (franta_2015b) reaches 10.8 eV only
+  and is not joined.
+- **Checked (the alumina table against the held Al and O factors, reported):** at
+  Henke et al.'s density for their Al2O3 mirror, 3.96 g/cm3 (Table III, p. 309; Al 26.982
+  and O 15.999 from Table I), from 100 to 500 eV (between the Al L and O K edges): the
+  table's 1 - n is 0.71 to 1.18 times the factors' (median 0.83), its k 0.63 to 1.10 times
+  (median 0.83). From 600 to 1500 eV k is 1.39 to 1.67 times the factors', and 1 - n is
+  not resolved. A density of the amorphous oxide below the crystal's would scale the
+  factors' index down in proportion; no density of the grown oxide is curated.
+  `tests/solid/test_films.py::test_the_alumina_table_against_aluminium_and_oxygen_factors`.
+- **Decision:** the model is not the registry default of `Al2O3_amorphous`: a layer
+  names it (`"table/Al2O3_amorphous"`), and the film data name it as aluminium's
+  surface layer.
+- **Status:** open (a second source and the oxide's density).
+
+## TC-1118 henke_1993: the C, Al, Cu and Au mirror reflectivities of Table III (2026-12-19)
+
+- **Where:** Table III, "Specular Reflectivity for Mirrors": Carbon (C), rho = 2.00
+  g/cm3, p. 307 (`tbl_48a4e661770c`); Aluminum (Al), 2.70 g/cm3, p. 308
+  (`tbl_55b480c5451e`); Copper (Cu), 8.96 g/cm3, p. 312 (`tbl_601d97a07a4b`); Gold
+  (Au), 19.30 g/cm3, p. 315 (`tbl_b3ac70806d22`); all JSON only, the headers and
+  densities read on the page images. P(%) = 100 I/I_0 for unpolarized light on an
+  ideally smooth semi-infinite mirror, calculated with Eqs. (54)-(57), p. 193
+  (explanation of tables, p. 212). Atomic weights from Table I: C 12.011 (p. 218), Al
+  26.982 (p. 225), Cu 63.546 (p. 241), Au 196.967 (p. 291). It rests on the
+  `reflectance` quantity that TC-385 decided.
+- **Transcribed:** four `reflectance` datasets, `henke_1993/reflectance_<C, Al, Cu,
+  Au>`, each 35 line energies x 10 grazing angles (5, 10, 15, 20, 30, 50, 80, 125,
+  200, 400 mrad) = 350 values, written by `tools/extract/henke_1993.py`: the printed
+  percentages (scale 0.01), the printed E(eV) as abscissa, the angle in the column
+  `angle` (mrad), row id `<line>/<angle>` (`"Al L2,3/5"`). Parameters: polarization
+  unpolarized, angle_from grazing, the printed density and atomic weight. `use =
+  "check"`; no uncertainty is printed; no form applies (a calculated ideal surface).
+  The new material `C` (carbon, form not stated) holds the carbon mirror. Carbon's 35
+  lines differ from the metals' (Mo Mzeta, Fe, Ge, Nb and Mo Lalpha; it stops at Ge
+  Kalpha, 9886.4 eV); the metals run to Xe Kalpha, 29 779.0 eV. Not extracted: Be, Ni,
+  Mo, Pt (pp. 306, 311, 313, 314; their scattering-factor files are not held) and the
+  SiO2 and Al2O3 tables (TC-385).
+- **Checked:** both of the curators' libraries read every value cell of the four
+  tables identically; the group library marks each table as one whose readings
+  disagree but lists no unresolved cell, and its one alternative reading (copper) differs
+  in four cells, all wrong on the page image (F Kalpha 200 mrad 9.92E-2, Ni Lalpha
+  200 mrad 2.26E-2, Al Kalpha 200 mrad 9.16E-3, Ge Kalpha 5 mrad 66.5, read there as
+  "§92E-2", "§ 2.26E-2", 6.16E-3, 60.5). Every cell was compared with the page images,
+  and every row falls with the angle (no cell breaks it). The aluminium table's 200
+  mrad column prints the left half of its leading digit faintly from O Kalpha down, and
+  three cells are misread "3" by both libraries; corrected in the script from the
+  image: Cl Kalpha 3.71E-5 to **9.71E-5** (one smooth right arc with a stroke at
+  mid-height, the 9s' shape, not the notched 3s of the same column), Cr Kalpha 3.31E-6
+  to **5.31E-6** (a detached top bar over a bowl, as the column's 5.85E-5 and 5.52E-9),
+  Y Kalpha 3.68E-8 to **8.68E-8** (the faint left sides of both bowls show, where the
+  column's 3s show only the end strokes; the least clear of the three). Each corrected
+  value is what Eqs. (54)-(57) give with the held factors to the printed digits
+  (9.710e-5, 5.306e-6, 8.685e-8), and each row's 200/400 mrad ratio becomes its
+  neighbours' 18.4 (it was 7.0, 11.5 and 7.8). Copper's 200 mrad column is faint the
+  same way (F to Zn Lalpha, Al Kalpha); its readings agree with the image and with
+  the equations. The aluminium table prints "0." at 400 mrad for Sn and Xe Kalpha (on
+  the page; the equations give 5.8e-10 and 3.0e-10 %): kept in the file as printed and
+  left out of the dataset (`excluded_rows`).
+- **Checked (the equations):** the four tables recomputed with Eqs. (54)-(57) from
+  the held `.nff` files (f1 interpolated linearly, f2 log-log in energy; n = rho N_A/A
+  atoms per volume; delta, beta = r_e lambda^2 n (f1, f2)/(2 pi)): median relative
+  difference 0.054 % (C), 0.084 % (Al), 0.10 % (Cu), 0.68 % (Au). From 1 keV, away from
+  the mirror's own edges, C, Al and Cu agree within half a unit of the last printed
+  digit plus 0.10, 0.27 and 0.41 % (largest relative difference 0.54 %, Al, Sn Kalpha,
+  200 mrad), against TC-385's 0.3 % with the printed factors; gold from 14 keV within
+  half a unit plus 0.37 %. From 200 eV to 1 keV: up to 0.55 % (C), 0.81 % (Al), 1.49 %
+  (Cu), at the large angles. Below 200 eV: up to 9.1 % (C, 72.4 eV, 400 mrad; 0.15 %
+  at 80 mrad and below), 1.6 % (Al), 2.6 % (Cu). Gold: 1.42 % at 5.4-14 keV and up to
+  27.9 % below (B Kalpha 400 mrad; Zr Lalpha 30 mrad 27.7 %). The largest differences
+  are at the lines next to the mirror's own edges: 59 % (carbon, C Kalpha 277.0 eV,
+  50 mrad), 85 % (copper, Cu Lalpha 929.7 eV, 30 mrad), 10.5 % (aluminium, Al L2,3,
+  400 mrad), 4.3 % (aluminium, Al Kalpha, 20 mrad). They are the revision of the
+  factors since 1993 (TC-88): Table I prints carbon's f1 at 277.0 eV as 1.08 (files
+  1.31), copper's f1, f2 at 929.7 eV as 0.13, 12.91 (files -11.6, 2.18), aluminium's f2
+  at 72.4 eV as 0.48 (0.27), gold's f1 at 2042.4 eV as 45.01 (49.10); recomputed with
+  the printed Table I factors, these rows agree to 1.5 % (C 277.0 eV), 0.4 % (Cu
+  929.7 eV, Al 1486.7 eV), 3.0 % (Al 72.4 eV), 0.3 % (Au 2042.4 eV) and 1.1 % (Au
+  183.3 eV), the rest being the 3-4 digits of the printed factors.
+  `tests/solid/test_henke_mirrors.py` asserts these bounds region by region.
+- **Doubt:** Y Kalpha 200 mrad (aluminium) rests on the faint left half of one glyph;
+  the image favours 8 over 3 and the equations give 8.685e-8, but the image alone is
+  not as clear as for the other two.
+- **Decision:** the four tables are checks of the stack optics, never fitted; they
+  test the files and the equations together, and away from the edges they reproduce
+  the print to its digits.
+- **Status:** corrected (2026-12-19).
+
+## TC-1119 optmat.solid.films: the stack optics and their verification (2026-12-19)
+
+- **Where:** `optmat.solid.films` (`Layer`, `Stack`, `Amplitudes`, `Powers`,
+  `Sensitivities`, `FilmUncertainty`), `tests/solid/test_films.py`.
+- **Claim:** the amplitudes, powers and first-order sensitivities of a plane stack of
+  isotropic films lit from vacuum, s and p, at any angle, computed in the admittance
+  form of OEP 10, section 4.5 (the Airy recursion is the definition), so that a
+  layer's critical angle is an ordinary point and a layer of any thickness is finite.
+  The sensitivities of ln T, R and the phase of t exp(-i k0 kappa0 D) to every
+  thickness and to the n and k of every model are exact derivatives of the same form
+  (forward mode through entire functions of kappa^2); the uncertainty follows section
+  4.7 and Q6 (TC-1120). Roughness is not modelled: no parameter, nothing applied.
+- **Checked:**
+  - one interface against Fresnel's equations with the angle of refraction, one film
+    against the Airy formula, both to rounding; R + T = 1 for 400 random lossless
+    stacks to 1e-13; reciprocity of T; a quarter-wave layer; r_p = 0 at Brewster's
+    angle and r_p = -r_s at normal incidence;
+  - 1000 random absorbing stacks of one to four layers at 0 to 89 degrees, both
+    polarisations, against a characteristic-matrix product written in the tests: at
+    most 2.0e-15 apart (the OEP's 2e-15);
+  - a layer whose amplitude exponent is 2514, where the matrix product overflows: r is
+    the single interface's and ln T its closed form, to rounding;
+  - a film of index 1/2 (moved by a few units in the last place, so that kappa^2 is 0
+    exactly in double), thickness lambda/4, at sin theta0 = 1/2: T = 0.6836963 (s) and
+    0.9718977 (p), equal to 1/[1 + (k0 d xi0 c/2)^2] to 1e-15, R + T = 1; with
+    sin^2 theta0 moved by +-1e-6, +-1e-10 and +-1e-14, against a 50-digit matrix product
+    (mpmath, development only), at most 3.3e-16 apart; a critical layer inside five
+    absorbing layers on an absorbing substrate against the 50-digit product of matrices
+    written with sin(phi)/phi: 2.4e-16 in r, 7.4e-16 relative in t;
+  - the thin-absorber limit at 0 and 60 degrees, both polarisations: ln T against the
+    exponential law and the phase against k0 Re(n - 1) d / cos theta0, within the
+    second-order bound and falling a hundredfold for a tenfold smaller n - 1;
+  - every sensitivity against central differences, with and without a substrate, and
+    at a layer's critical angle;
+  - grazing incidence, the form: the exact mirror against Henke et al.'s small-angle
+    Eqs. (54)-(57) with the same delta and beta. With table/Al2O3_amorphous, at most
+    4.3 % apart at 400 mrad from 72 to 183 eV (at 72 eV) and 3e-5 from 1.5 to 1.6 keV;
+    0.04 % at 5 mrad throughout. The OEP's "up to 2 %" is reproduced as 2.4 % (72 eV,
+    400 mrad) with the index of the held Al and O factors at 3.96 g/cm3; the table's
+    larger 1 - n at 72 eV doubles it. The print against the equations is TC-1118.
+- **Checked (the motivating number of section 2):** a free-standing 200 nm aluminium
+  foil from `table/Al` (no oxide, stated as zero): the exponential law over the stack's
+  transmittance is 1.638, 1.088 and 1.012 at 16, 20 and 30 eV, printed in the OEP as
+  1.6, 1.09 and 1.01.
+- **Checked (linear propagation, reported):** the foil of section 2 with 5 +- 3 nm of
+  oxide on each face, 200 +- 5 nm of metal and the aluminium table's spread, at 16, 20,
+  30 and 50 eV. Against direct evaluation at the ends of each range, the first-order
+  part of the change of ln T agrees with the linear term to 0.7 % for the index and to
+  5.3 % for the oxide's thickness (50 eV). The metal's thickness is not in the linear
+  regime over +- 5 nm: ln T oscillates with it at the fringe period lambda/2n (13 to
+  90 nm here), and at 30 and 50 eV the linear term is about twice the direct change
+  (over +- 0.5 nm it agrees to 2 %). The combined uncertainty is therefore a
+  first-order figure: where a thickness's uncertainty is a sizeable fraction of
+  lambda/4n and fringes are visible, it can be wrong by a factor of 2.
+- **Doubt:** the incidence medium is vacuum only (a stack in a gas, or lit from a
+  substrate, is not offered). The phase sensitivities are of the relative
+  transmission, whose vacuum reference moves with every thickness.
+- **Status:** verified (2026-12-19).
+
+## TC-1120 The kind of index uncertainty of each material used in films (2026-12-19)
+
+- **Where:** `src/optmat/data/solid/films.toml` (`[[index_uncertainty]]`),
+  `optmat.solid.films.index_uncertainty`.
+- **Claim:** per model and interval, one of three kinds (OEP 10, section 4.7):
+  `stated` (the source's own, a bound read as uniform, a permittivity's carried to n
+  and k through dN = d epsilon / 2N), `spread` (half the range of n and of k over the
+  model and the other curated sources named, where at least one of them reaches the
+  wavelength, labelled as a spread) or `none`. A wavelength or a model that no interval
+  covers has none. The error of an index is taken as fully correlated over one
+  interval.
+- **The kinds:**
+  - `table/Al`: spread, 0.79 to 10.16 nm against the DESY report's 1 - n and k
+    (resolved to 0.001 in n), 10.33 to 95.4 nm against its n and k. Measured: u(n)/n
+    0.1 to 0.7 %, u(k)/k 0.6 to 4 % from 16 to 50 eV, 9 to 15 % from 72 to 150 eV.
+  - `table/Au`: spread 3.55 to 24.9 nm (the report's Tables 5 and 6, its own two
+    analyses, which it says cannot be chosen between); stated 25 to 70 nm (Werner et
+    al.'s REELS permittivity, "better than 10 %": about 2 to 3 % in n, 3 to 4 % in k);
+    spread 70.5 to 124 nm against Werner et al. Measured u(k)/k 17 to 50 % from 50 to
+    200 eV.
+  - `table/Ag`: none 4.13 to 24.9 nm (one source), stated 25 to 70 nm, spread 70.5 to
+    124 nm.
+  - `table/Cu`: none 3.1 to 17.5 nm, spread 17.6 to 124 nm against Werner et al. (u(k)/k
+    2 to 29 % from 15 to 70 eV).
+  - `table/Al2O3_amorphous`: none (TC-1117).
+  - `fit/SiO2`, `fit/Si`: none. A fit's covariance is its parameters' uncertainty
+    (`FittedModel.index_sigma`), not the model's, and no spread is computed yet.
+- **Doubt:** a spread is a lower estimate where the sources share data (the DESY report
+  and the tables built partly from it); it is labelled, never presented as stated.
+- **Status:** open (spreads for silica and silicon, and a second alumina source).
+
+## TC-1121 Aluminium's oxide: no default, a stated layer, and its documented range (2026-12-19)
+
+- **Where:** `src/optmat/data/solid/films.toml` (`[surface_layers.Al]`),
+  `optmat.solid.films.Stack` (the check), `surface_layer`, `metal_after_oxidation`,
+  `metal_before_oxidation`.
+- **Decision (OEP 10, Q7):** a stack whose aluminium has a face exposed to vacuum (the
+  first layer; the last too if free-standing; a bare substrate) is refused unless an
+  oxide layer is stated there; zero thickness is a statement and is accepted. There is
+  no default thickness. The oxide's index is `table/Al2O3_amorphous` (TC-1117).
+- **The range, from sources in hand only:** Hunter's review gives "the natural oxide
+  thickness for Al (30-40 A)" and shows a measured 80 nm unbacked film against
+  calculations with no oxide and with 40 A on both surfaces (Appl. Opt. 21, 2103
+  (1982), Fig. 10); Harth et al. say the layers "can vary between 2nm to 8nm" and assume
+  5 nm (+-3 nm) on both faces of a 200 nm filter, citing a work not in hand (J. Opt. 20,
+  014007 (2017), section 4 and Table 2); Higuet et al. compare a measured 200 nm filter
+  with the calculation for 5 nm of alumina on each side (Phys. Rev. A 83, 053401
+  (2011), section II). Each read in the group library and quoted from its page.
+- **The consumed metal:** an oxide of thickness d replaces a metal thickness
+  d a N_ox / N_metal, a = 2 atoms per formula unit for Al2O3; the helpers convert a
+  nominal thickness before and after oxidation with the caller's densities (no density
+  of the grown oxide is curated).
+- **Not implemented:** an oxide uncertainty "from the documented range by name"
+  (section 4.7): the caller states the thickness's uncertainty.
+- **Status:** decided (2026-12-19).
 
 ## TC-1122 Muller's argon potential: the record, the sign of Eq. (1) and the configuration average (2026-12-19)
 
@@ -29995,6 +30735,971 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   measured one here); the 0.02 eV against Part I's 0.00 is that.
 - **Decision:** tolerances as Part I fixes them; passed.
 - **Status:** verified (2026-12-19), OEP 12 phase 2.
+
+## TC-1132 NIST's accuracy grades read as standard uncertainties; the plus grades unconfirmed (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml`, `data/gas/euv/Ne.toml` (`[uncertainty] line_grades`),
+  `optmat.gas.euv` (`nist_line_accuracy`, `_lines`).
+- **Transcribed:** the grades AAA, AA, A, B, C, D and E, with the limits <= 0.3 %, 1 %,
+  3 %, 10 %, 25 % and 50 % and E > 50 %, from the definitions printed in Wiese & Fuhr,
+  J. Phys. Chem. Ref. Data 38, 565 (2009), section 1.4, "List of Symbols"
+  (doi:10.1063/1.3077727), checked word for word against the group library's copy. Each
+  limit is read as a standard uncertainty of the oscillator strength (OEP 10, section
+  4.3).
+- **Checked:** helium's ten NIST lines carry AAA (1s np, n = 2-10) and AA (the
+  intercombination line); argon, krypton and xenon use Chan et al.'s printed
+  uncertainties, so no grade enters them.
+- **Doubt:** neon's lines also carry B+, C+ and D+. No NIST source in hand defines
+  their limits: Wiese & Fuhr define none, and a secondary source (`savukov_2018`, the
+  captions of its Tables 7 and 8) quotes C+ as 18 % and D+ as 40 %, which supports
+  TC-7's values for those two only. A+ and B+ are not confirmed anywhere.
+- **Decision:** the most conservative reading: a plus grade takes the limit of the
+  next wider grade it qualifies (B+ as B, 10 %; C+ as C, 25 %; D+ as D, 50 %). Neon's
+  coverage is marked provisional until NIST's definitions of the plus grades are in
+  hand (OEP 10, phase 2, question 1).
+- **Status:** open (2026-12-19): the plus grades.
+
+## TC-1133 Helium's uncertainty inputs (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`[uncertainty]`),
+  `optmat.gas.models.euv_uncertainty`.
+- **Transcribed:** the continuum's accuracy, `samson_1994/measured` as curated (1 %, 1.5 %
+  and 2 % by row, level not stated, read as one standard deviation); the line strengths
+  at their grade limits (TC-1132); the line positions from NIST's Ritz-wavelength
+  uncertainties (1.3e-7 to 1.5e-7 eV); the static polarizability's
+  `puchalski_2016/cauchy_total` uncertainty (1.4e-7 a.u.).
+- **Choices:** one 10 % scale on the members continued above n = 10 (labelled a choice;
+  OEP 10, section 4.3); one 10 % scale on the resonance terms, the spread between the
+  two curated compilations of the excess strengths (`sakamoto_2010`,
+  `berkowitz_1997`: 8 % in the sum of the nine members both list); the second complex
+  at 71.2-72.5 eV, not in the model, as a bound from nothing to its whole listed
+  strength; the scattering factors above 120 eV as one scale whose standard
+  uncertainty is their relative difference from the measured density at the join,
+  7.4 %.
+- **Status:** decided (2026-12-19).
+
+## TC-1134 Argon's, krypton's and xenon's uncertainty inputs (2026-12-19)
+
+- **Where:** `data/gas/euv/{Ar,Kr,Xe}.toml` (`[uncertainty]`),
+  `optmat.gas.models.euv_uncertainty`.
+- **Transcribed:** Chan et al.'s continuum, "estimated to be ~5 %" (`chan_1992`, p. 151,
+  level not stated: one standard deviation); that sentence is about the low-resolution
+  continuum. Their printed uncertainty of each line strength and of the discrete total
+  (journal p. 161, the text before Tables IV-IX: about 5 % for resolved
+  transitions, up to 10 % for unresolved peaks); their line energies, printed to
+  1 meV, read as a standard uncertainty of 1 meV in each position. The lines are
+  normalised separately from the continuum: the high-resolution spectra "normalized in
+  the smooth continuum regions at 21.218 eV for argon and krypton, and at 16.848 eV for
+  xenon using the absolute data determined by Samson and Yin" (journal p. 160, checked
+  in the group library), the same energies and the same absolute data as the
+  low-resolution continuum. So every line and the discrete total are taken to carry
+  the continuum's relative error at that energy. The paper does not say whether the
+  printed line uncertainties include the normalisation. The static polarizabilities' stated
+  uncertainties (`lesiuk_2023/cauchy_Ar`, `kumar_2010/huot_bose_1991_Kr` and `_Xe`).
+- **Choices:** the autoionising region between the two limits of the ion is filled at
+  the first tabulated density (TC-99); no measured mean is curated, so the fill is
+  uniform from nothing to twice the present fill (OEP 10, Q4: a labelled choice). The
+  pseudo-line's position is uniform from the last listed line to the first threshold
+  and integrated by a 64-node Gauss-Legendre rule, the smallest of 8, 16, 32, 64
+  that reproduces 1024 nodes within 1 % from 1 meV above each threshold (32 nodes miss
+  by 3 %). The tail as for helium: 20 % (Ar), 5.7 % (Kr), 5.8 % (Xe).
+- **Doubt:** Chan et al.'s printed line uncertainties may already contain the
+  normalisation, which is then counted twice; and the discrete total's printed
+  uncertainty goes whole to the pseudo-line (TC-1136).
+- **Status:** decided (2026-12-19).
+
+## TC-1135 Neon's uncertainty inputs (2026-12-19)
+
+- **Where:** `data/gas/euv/Ne.toml` (`[uncertainty]`).
+- **Transcribed:** the NIST line strengths at their grade limits (TC-1132) and the
+  positions from the Ritz-wavelength uncertainties; the discrete total's printed
+  uncertainty (`chan_1992_neon/present_total_Ne`, 0.015); `lesiuk_2020/cauchy_Ne`.
+- **Choices:** `chan_1992_neon` states no accuracy for its continuum: 5 %, labelled a
+  choice (OEP 10, Q16), the accuracy Chan et al. state for the heavier gases measured
+  the same way. The fill and the tail as for argon (tail 7.4 %).
+- **Doubt:** the plus grades (TC-1132). Neon's coverage is provisional.
+- **Status:** decided (2026-12-19).
+
+## TC-1136 The estimator's decisions (2026-12-19)
+
+- **Where:** `optmat.gas.models.euv_uncertainty`, `optmat.gas.euv`
+  (`OscillatorDistribution.continuum_response_au`), `EUVModel.polarizability_uncertainty`
+  and `dipole_sum`.
+- **Decisions:** (1) the continuum's relative error lives on nodes 0.1 apart in ln E
+  from the first threshold to the last measured energy, each taking the stated accuracy
+  of the measured row nearest it, interpolated linearly in ln E and zero above; its
+  prior covariance exp(-|ln E/E'|/ell) is expanded in independent eigenmodes. (2) A
+  bound (helium's second complex) counts by its root mean square about the model's
+  value, nothing: 1/sqrt(3) of the whole. (3) The pseudo-line's strength enters with
+  the discrete total's printed uncertainty, separately from the measured lines'. (4)
+  The normalisation is shared by every Chan line and the discrete total. (5) The fill
+  is a constant density on [threshold, first measured energy], in closed form; its real
+  part diverges logarithmically at the first measured energy, which lies in each
+  heavier gas's `averaged` gap, and the uncertainty is infinite exactly there. (6) The
+  sensitivities are computed directly, not interpolated: 1e4 frequencies take about
+  0.3 s, so OEP 10's interpolated-components check does not apply. (7) The offset
+  (Q14) is the released single-factor value's difference from the least-variance
+  estimate plus the mean shift over the pseudo-line's position, counted in the
+  uncertainty and fully correlated between frequencies with its sign.
+- **Checked:** the sensitivities against rebuilt distributions (second order in the
+  step), the sum of the squared components against a'a - (a'g)^2/V, the linearisation
+  against an ensemble of 1000 draws (within its sampling error), the position against
+  an ensemble that rebuilds and constrains the model, and the closed-form moments of
+  1/(x^2 - w^2) (`tests/test_euv_uncertainty.py`).
+  The eigenmodes against the stated covariance, written out independently.
+- **Also:** (8) a stored `bound` singular point (kind added to the structure record)
+  at each pole of a bound, helium's six resonances at 71.225-72.549 eV inside its
+  `averaged` gap: the uncertainty of the real part has a pole there, the values are
+  finite and `support().singular` is false; the record lists them so that a grid can
+  be checked against them as against the other singular points (section 4.4). The
+  bound enters as a symmetric input of standard uncertainty 1/sqrt(3) of the whole,
+  although it is one-sided (from nothing to the whole). (9) The first measured energy
+  of argon, krypton, xenon and neon is a knot in the structure record, where section
+  4.4 promises a finite uncertainty; the fill, a constant density that stops there,
+  makes the real part's uncertainty infinite at it: a deviation, recorded.
+- **Doubt:** (4) may count the normalisation twice if Chan et al.'s line
+  uncertainties contain it; the conservative reading is kept. (3) gives the discrete
+  total's whole printed uncertainty to the pseudo-line as an independent input (Ar
+  0.1357 +- 0.043, 32 %; Kr 33 %; Xe 37 %; Ne 33 %), although for argon, krypton and
+  xenon the total shares the 5 % normalisation the listed lines carry and, with the
+  total fixed, the pseudo-line is the total less the listed lines, an anticorrelation
+  the parametrisation leaves out. Checked: argon's u(Re) at 17.5 eV is 0.859 a.u.
+  against 0.657 with the pseudo-line at 5 % (+31 %), and u(Im)/Im at 20 eV 2.20 %
+  against 1.89 %; krypton at 15.7 eV 2.620 against 2.587; xenon at 14.5 eV 3.893
+  against 3.886; neon at 22.66 eV 0.340 against 0.143, the discrete total 57 % of
+  u^2(Re) there. Conservative, and what section 4.3 prescribes; not changed.
+- **Status:** decided (2026-12-19).
+
+## TC-1137 Liu's real parts above threshold curated as polarizability_real (2026-12-19)
+
+- **Where:** `data/sources/liu_1997.toml` (`alpha_real`),
+  `data/values/absorption/He/liu_1997__alpha_real.csv`, `tools/extract/liu_1997.py`,
+  `optmat.vocabulary` (`polarizability_real`).
+- **Transcribed:** Table II tbl_936a0db2e146, the real parts of the eight complex
+  polarizabilities at 27-58 eV (-0.57 to -0.426 a.u.), written by the extraction
+  script from the same printed cells as the imaginary parts, and checked against the
+  table's image. A new quantity, the real part of the complex polarizability above
+  threshold, which may be negative (OEP 10, Q12). No uncertainty is stated.
+- **Status:** verified (2026-12-19).
+
+## TC-1138 Coverage of the EUV entries against the held-out validators (2026-12-19)
+
+- **Where:** `docs/euv.md` (the tables written by `tools/euv_uncertainty_tables.py`),
+  `tests/test_euv_uncertainty.py`, `data/gas/euv/<gas>.toml` (`status_reason`).
+- **Checked:** helium against Liu's complex polarizability (TC-1137), counted with the
+  model's uncertainty alone, as Liu states none: at ell = 1 two of the sixteen values
+  lie outside twice it, the real part at 55 eV (z = +2.7) and the imaginary part at
+  45 eV (-2.2); the real part at 58 eV is at +1.95. The agreement worsens with ell
+  (z = +3.8 at 55 eV for ell = 3). Liu's values are for an infinite nuclear mass
+  (TC-16): the reduced-mass scaling of the frequency axis would move the real part by
+  about 1e-4 a.u. at 55 eV, and the scaling of the polarizability itself, a factor of
+  about (1 + 3 m/M), by a further -1.9e-4 a.u.; together at most 0.1 standard
+  uncertainty, so the conclusion stands. The dipole sums S(-4) and S(-6)
+  against the ab initio values: helium +0.73 and +0.50, neon -0.58 and -1.83, argon
+  -0.13 and +0.15.
+- **Decision:** every entry stays `provisional` (OEP 10, section 8: an interval whose
+  validator lies outside twice the uncertainty keeps the status, and the uncertainty
+  is not widened). Helium's reason names Liu and the ratios; the others have no
+  independent validator of the complex polarizability, and the status is per entry
+  while the validators cover only some intervals.
+- **Status:** open (2026-12-19).
+
+## TC-1139 Helium's guard: the recomputation from the stated uncertainty, and why 10 meV is kept (2026-12-19)
+
+- **Where:** `data/gas/euv/He.toml` (`[structure] guard_ev`).
+- **Checked:** the real part of the series continued to n = 3000 against one continued
+  to n = 30000, against 1 % of the stated uncertainty of the real part: the ratio is
+  1.0 % at 0.23 meV above the threshold, 0.53 % at 0.5 meV, 0.06 % at 10 meV, so the
+  criterion is met from 0.23 meV. But next to the threshold the stated uncertainty is
+  dominated by the 10 % scale on the continued series (97 % of u^2(Re) at 24.59 eV),
+  applied with the continuum unchanged: it reintroduces the density step that section
+  4.4 removed and makes the uncertainty diverge logarithmically at the threshold
+  (0.50 a.u. at 1 meV, 0.27 at 10 meV, against Re alpha of about -0.19). Without that
+  component it is 0.091 a.u. at 1 meV and 0.054 at 10 meV, and the criterion is met
+  only from about 2 meV (0.96 % at 2 meV, 1.7 % at 1 meV), later with a perturbation
+  that keeps the density continuous.
+- **Decision:** kept at 10 meV (TC-1109), the conservative choice, until the scale of
+  the continued series is tied to the continuum's error at the threshold and the guard
+  recomputed (OEP 10, phase 2, open question). The test of section 8 compares the
+  artefact with the stated uncertainty less the continued series' component.
+- **Status:** open (2026-12-19).
+
+## TC-1140 The structure coefficients of Ne+ and Ar+ computed in their curated potentials (2026-12-19)
+
+- **Where:** `tools/ion_structure_coefficients.py`, `src/optmat/data/gas/ion_structure.toml`
+  (written by the script), `optmat.gas.ions` (`computed_structure_coefficient`, the second
+  stage's `structure_coefficient`), `tests/gas/test_ion_rates_structure.py`,
+  `tests/gas/test_ions_stages.py`, `docs/ions.md`; OEP 11, section 4.3, V18, Q16.
+- **Transcribed:** nothing: the potentials are `tong_2005/potential_Ne+` and
+  `potential_Ar+` (and the neutrals' `potential_Ne`, `potential_Ar` for the check), read
+  from the catalogue by the script.
+- **Claim:** the valence p orbital of each potential, integrated outwards from the
+  nucleus and inwards from the Coulomb (Whittaker) function at 70 bohr by DOP853 at
+  rtol 1e-13, matched at the outer classical turning point, normalised, gives Tong,
+  Zhao and Lin's $C_l$ (the amplitude of $C_l r^{n^*-1}e^{-\kappa r}$ at the orbital's
+  own energy): Ne+ 3.2129 (orbital energy 40.959 eV), Ar+ 3.5816 (27.649 eV). With
+  NIST's ionisation energies, $|C_{\kappa l}| = C_l/\kappa^{n^*+1/2}$ is 1.292 (Ne+) and
+  1.825 (Ar+), against Ammosov et al.'s handbook values, 1.37 ± 0.08 and 1.73 ± 0.15:
+  Ar+ 0.63 of a standard uncertainty above, Ne+ at the edge, 0.97 below (0.002 inside). The
+  stage records now carry the second stage's coefficient: He+'s scaled hydrogen orbital,
+  $2Z^{3/2}$, validated, and these, provisional.
+- **Checked:** the script gives hydrogen's 2p coefficient, $2/\sqrt3$, to 3e-14 (V18's
+  check); its Whittaker series against the closed form for $\nu = 1$, $l = 0$; the tails
+  read at 35 and 50 bohr agree to 1.3e-9 or better; the orbital energies lie within
+  0.1 % of NIST's (the potential's fit); a test recomputes the data file.
+- **Doubt:** the same calculation for the neutrals gives $C_l$ 2.266 (Ar) and 1.773
+  (Ne), against Tong et al.'s printed 2.44 and 2.10: 16 % and 40 % more in the rate.
+  The printed coefficients are not those of the far asymptote; whether the ions'
+  coefficient should be the far asymptote's or one fitted nearer the barrier is open
+  (Q16). The rate model holds this $C_l$ for every channel, as for the neutrals' two
+  levels: at the channels' energies $|C_{\kappa l}|^2 = C_l^2/\kappa^{2n^*+1}$ of ¹D and
+  ¹S is 0.920 and 0.831 of ³P's for Ar+ (0.928 and 0.862 for Ne+), so those channels are
+  8 % and 17 % (Ne+ 7 % and 14 %) slower than with $C_{\kappa l}$ held equal, as OEP 11,
+  section 4.4 says; held equal, they would be 8.7 % and 20.3 % (Ne+ 7.7 % and 16.1 %)
+  faster than in the model.
+- **Decision:** the computed coefficient is the one of Ne+'s and Ar+'s rate models,
+  provisional (Q16).
+- **Status:** decided (2026-12-19).
+
+## TC-1141 The rates of Ne+ and Ar+: channels by term, the two orientations of the hole and their mixture (2026-12-19)
+
+- **Where:** `optmat.gas.ionisation_rates` (`Channel.m`, `AlignedIonisationRateModel`,
+  `AlignmentComponents`, `AlignmentRange`, `ionisation_ladder`, `energy_loss_rate(...,
+  cycle_averaged)`, the `alignment` and `share` of `ionisation_rate_model`, the form
+  `term-channels`), `optmat.gas.ions` (`p_hole_channels`, `alignment_probability`),
+  `src/optmat/data/gas/ionisation_rates.toml` (`ions."Ar+"` default, `tong-lin`,
+  `ground-term`; `ions."Ne+"` default), `tests/gas/test_ion_rates_structure.py`,
+  `tests/gas/test_ion_rates_mixture.py`, `docs/ions.md`, `docs/ionisation_rates.md`,
+  `docs/propagation.md`; OEP 11, sections 4.3, 4.4, 4.6 and 6, V6, V7, V8, V15, V21,
+  V22, Q2, Q3, Q4, Q5, Q13, Q16.
+- **Transcribed:** nothing new: the term energies are the stage records' (NIST, TC-1098),
+  the static corrections `zhang_2014/tableXI_Ar+` and `tong_2005/alpha_Ar+`,
+  `alpha_Ne+`, the comparison rates `zhang_2014/tableX_*_Ar+`.
+- **Claim:** the rate of Ne+ or Ar+ is OEP 11's equation (7) with $\eta = 1/2$: for each
+  orientation of the hole the channels of the sublevel removed and the term of the next
+  ion left (³P, ¹D, ¹S at the lowest level of each), with the coefficients computed from
+  the Clebsch-Gordan coefficients (two equivalent holes, $2\langle 1 m_h 1 m|LM\rangle^2
+  \langle\frac12\sigma_h\frac12\sigma|SM_S\rangle^2$) over five; each orientation a rate
+  model normalised on its own, and the ion's every rate their mixture at $P_0$, with the
+  energy of an event $L/W$ formed last. The default alignment is the averaged
+  $(2+3a)/9 = 0.539$, $a = 0.95$. Ar+'s default static correction is Zhang et al.'s
+  factor, Ne+'s Tong and Lin's $\alpha = 8$; uncertainty factors 2.5 and 3, provisional.
+  `energy_loss_rate(E, cycle_averaged=True)` is, for every stage, the cycle-averaged rate
+  times the mean energy of a cycle's events (each channel's average over a cycle by the
+  class's quadrature). The ladder gives the first two stages.
+- **Checked:** V6 (from the formulas and through a one-channel model, which agree to
+  1e-12): with the computed coefficient, the rate of one $m = 0$ electron at the
+  ground-term energy over Zhang et al.'s Table X is, with their factor, 1.388 at 0.58
+  $F_b$ and 0.817 to 0.955 from 0.95 to 3.07 $F_b$ (passes the factor 1.5); with Tong and
+  Lin's $\alpha = 8$, 0.655, 0.572, then 0.620 rising to 0.861 up to 2.08 $F_b$ (fails).
+  Their GSZ and Muller rates are 0.755 to 1.099 of the Tong-Lin ones. V7: the
+  coefficients equal (7) to 1e-12, sum to five, average to 3/5, 1/3, 1/15; a statistical
+  ion's static rate equals the direct sum over (7) to 1e-12. V21: the model at $P_0 =
+  0.5$ equals half the sum of its components (instantaneous, cycle-averaged, channel
+  rates, drain) at 270, 800 and 1030 nm, 0.3 to 2 $F_b$, to 1e-12; the synthetic case
+  gives 7/8, and normalising the mixed sum 6/7. V22: static $W$, $L$, $L/W$ at $P_0 = 1$,
+  0, 0.539 against direct sums to 1e-12; at 800 nm against sums written with the
+  module's public formulas and an independent 1200-node quadrature over the cycle, 3e-5;
+  zero field. V8: the ladder's first stage is today's model, its digest and rates
+  identical, at 800 nm, 1030 nm and in a static field. V15: Ar+ warns below 199 nm, Ne+
+  below 135 nm, once. OEP 11's estimate of section 4.4 (0.100, 0.129, 0.200 a.u.) is
+  reproduced from the channel table to its printed digits. Neutral argon at 800 nm: the
+  mean energy of a cycle's events is within 0.001 eV of `energy_per_event` from 2 to
+  4e10 V/m.
+- **Doubt:** the dependence on the alignment rests on the estimate (V10): the model's
+  ratio of the cycle-averaged rates of the two orientations of Ar+ at 390 nm and
+  4e14 W/cm² is 6.2 (8.9 at 800 nm and 0.1 a.u.), beside the one published ratio of
+  yields, four, that OEP 11 reports; no rate by sublevel is in hand. The frequency
+  dependence is carried over untested (V14). The ³P fine structure of the next ion is
+  left out (0.07 eV for its centroid in Ar2+). Only the mixed instantaneous rate is
+  exactly the mixture of the instantaneous components; the class's consistent averaging
+  makes the average of the instantaneous rate over a cycle equal the cycle-averaged rate
+  only to about 1 % (TC-828's construction), so the cycle-averaged drain is defined by
+  the ratio of the two averages, as OEP 11, section 4.6 says. Each channel's average
+  takes its own nodes and each instantaneous rate its own average over a cycle, so the
+  cycle-averaged drain of Ar+ costs about 2.3 ms a field (0.45 s for 200 fields, against
+  4 ms for the cycle-averaged rate); one node set per orientation would be 4.3 times
+  faster but moves the cycle-averaged channel rates by up to 2.6e-4 and the drain by
+  1e-6, so it is not taken. The second stage counts its energies from the ion's ²P₃/₂
+  level whatever level the ion is in, and the first stage charges $I_p + \Delta$ for
+  ²P₁/₂: two stages over-count at most $\Delta/3$ per doubly ionised atom, 0.059 eV
+  (Ar) and 0.032 eV (Ne). The uncertainty factors are OEP 11's judgements (Q5): Ar+'s
+  2.5 does not hold $\eta = 1$ (a factor 2) together with the static part's low side
+  (0.82): 2/0.82 = 2.4 leaves 1.02 for the frequency dependence and the alignment;
+  Ne+'s 3 does not hold the shortfall of 2 and $\eta = 1$ together (2 × 2 = 4, or 2/0.57
+  = 3.5). Zhang et al.'s factor for Ar+ is 0.933 at 0.585 $F_b$ and is held at one only
+  below 0.555 $F_b$ (0.0716 a.u.), the lower root of its polynomial, where the rate is
+  the bare tunnelling formula, about 1.5 above the table's trend (1.49 at 0.585 $F_b$).
+- **Decision:** Q2 by term, with `ground-term` for comparison; Q3 averaged; Q4 $\eta =
+  1/2$; Q16 Zhang et al.'s factor with the computed coefficient, Tong and Lin's kept as
+  `tong-lin`, untested; Q5's rate factors 2.5 (Ar+) and 3 (Ne+). Settled on the estimate,
+  V10 having no data.
+- **Status:** decided (2026-12-19).
+
+## TC-1142 The hole of Ne+ and Ar+: its alignment, its motion and the limit of the average (2026-12-19)
+
+- **Where:** `optmat.gas.ions` (`hole_alignment`, `hole_motion`, `HoleMotion`,
+  `spin_orbit_splitting`, `HISTORY_LIMIT`, `DEFAULT_SHARE`),
+  `tests/gas/test_ion_rates_hole.py`, `docs/ions.md`; OEP 11, section 4.4, equations
+  (9) and (11), V19, V23, Q14, Q17.
+- **Claim:** `hole_alignment` is equation (9) with the splitting from the curated
+  ²P₁/₂ level (periods 23.3 fs for Ar+, 42.7 fs for Ne+). `HoleMotion.derivative` is
+  equation (11) reduced to five real numbers per original atom: in the block $m_j =
+  +\frac12$, basis $|0\uparrow\rangle$, $|1\downarrow\rangle$, $H_\text{so} =
+  -(2\Delta/3)\mathbf l\cdot\mathbf s$ has the elements 0, $-\sqrt2\Delta/3$ and
+  $\Delta/3$; the populations of $m_l = 0$, of $|m_l| = 1$ with $m_j = \pm\frac12$, the
+  real and imaginary parts of their coherence, and the population of $m_j = \pm\frac32$,
+  each summed over the two signs of $m_j$.
+- **Checked:** V19: equation (9) against $U\rho U^\dagger$ of the six states under
+  $\mathbf l\cdot\mathbf s$ built from the angular-momentum matrices, for $a$ = 1, 0.95,
+  0.5, 0, to 1e-12; 1/9 half a period after a hole made along the field, 5/9 averaged.
+  V23: without loss the five numbers give (9) to 1e-8; with time-dependent rates and
+  births they equal the 6×6 density matrix of (11) integrated directly (populations and
+  coherence) to 1e-8. With rectangular bursts 2 % of the period long and the rates of the
+  0.100 a.u. row of the estimate, the average over the ions made gives the doubly
+  ionised share 0.41, 2.24 and 5.90 % high at $f_2$ = 0.07, 0.34, 0.72 (one burst making,
+  one ionising half a period later; the constant averaged value 0.596 to 0.789 of the
+  exact share, the as-made 0.174 to 0.298), and 1.41, 2.93, 8.19, 23.5 and 37.7 % high at
+  $f_2$ = 0.04, 0.08, 0.20, 0.43, 0.59 (both bursts making and ionising, equal births):
+  OEP 11's figures within a tenth of each or their printed rounding, the error of one
+  sign and at most two thirds of $f_2$. At $f_2 = 0.1$ it is within 4 % in both cases.
+- **Doubt:** $g = 1$ for argon is an assumption no calculation in hand tests, and the
+  field's splitting of the sublevels while the pulse is on is left out (Q14);
+  `hole_motion` offers only $g = 1$ (the state as made diagonal in $|m_l, m_s\rangle$),
+  where `hole_alignment` takes `coherence`. The burst
+  shape and equal births are this check's choices; OEP 11 does not state them.
+- **Decision:** Q14: $a = 0.95$, $a = 1/(1+F/F_0)$ documented, $g = 1$; Q17:
+  `history_limit` 0.1, `hole_motion` in optmat with the integration left to the
+  consumer.
+- **Status:** decided (2026-12-19).
+
+## TC-1143 wang_2021: the static polarizabilities of Ne2+, Ne3+, Ne6+, Ar2+ and Ar3+ (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/wang_2021.toml` (datasets `hf_<ion>`,
+  `ccsdt_<ion>`, `calc_medved_2000_Ne+2`, `chf_markiewicz_1981_Ne+6`,
+  `uhf_drake_1968_Ne+6`, `chf_stewart_1975_Ar+2`, `calc_medved_2000_Ar+2`,
+  `chf_stewart_1975_Ar+3`), `tools/extract/wang_2021.py`; extends TC-19 and TC-440;
+  OEP 11, section 4.7.
+- **Transcribed:** Table 3 of Wang et al. (2021), the two library parts on pp. 6 and 7
+  that hold the higher ions which are materials (TC-1100): for each, the HF row and the
+  CCSD(T) row ("Ours."), in atomic units, static, both `check`; and every value quoted
+  from another work, one `reproduced` dataset each: Ne2+ Calc. 0.82 (Medved et al.
+  2000), Ne6+ CHF 0.5251 (Markiewicz et al. 1981) and UHF 0.471 (Drake and Cohen 1968),
+  Ar2+ CHF 4.78 (Stewart 1975) and Calc. 4.69 (Medved et al. 2000), Ar3+ CHF 3.60
+  (Stewart 1975). Ne3+ has no quoted value. The CCSD(T) values are Ne2+ 0.8373, Ne3+
+  0.68325, Ne6+ 0.4500, Ar2+ 4.747 and Ar3+ 3.549; for a P term the mean over the three
+  sublevels (Eq. 3). No uncertainty is printed for them; the paper bounds the neglect
+  of higher excitations by 1.12 % (p. 8).
+- **Checked:** every extracted cell against the two table images, including the
+  footnote of each quoted value against the footnote list (p. 7) and the reference
+  list. Two readings were corrected in the script, not in data: the library reads the
+  footnote of Ar2+'s Calc. value as "ijj", where the image prints "jjj" (Ref. [96]),
+  as it does for Ar+ (TC-19); and the UHF row carries its footnote on its label
+  ("UHF^y", Ref. [104]) with Ne6+'s value printed bare, so the script reads that value
+  with the row's mark. The committed files of He+, Ne+ and Ar+ are unchanged.
+- **Doubt:** the paper does not state that each value is for the ion's ground term;
+  it gives the mean over the sublevels of a P state and names no excited term, so the
+  ground term is presumed. For Ne6+ the two quoted values are both at the Hartree-Fock
+  level and lie 4.7 % and 16.7 % above the CCSD(T) value, whose correlation correction
+  is −0.075 a.u. (−14 % of the HF value). Ne4+, Ne5+, Ar4+, Ar5+ and Ar6+ are not in
+  the table.
+- **Status:** verified (2026-12-19).
+
+## TC-1144 popmintchev_2015: alpha_zz and n2 of argon and its ions at 270 nm (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/popmintchev_2015.toml` (new),
+  `tools/extract/popmintchev_2015.py` (the first source read from the group library
+  with `archive_table`); OEP 11, sections 4.7, 4.8 and V11, V20.
+- **Transcribed:** Table S2 of the supplementary materials (p. 8): for Ar, Ar+, Ar2+,
+  Ar3+, Ar5+ and Ar6+ (no Ar4+), the polarizability component $\alpha_{zz}$ (a.u.) and
+  $n_2$ (1e-8 cm²/TW), multiconfiguration self-consistent-field response with the
+  t-aug-cc-pV5Z basis at 270 nm, twelve `check` datasets. $n_2$ is the supplement's
+  conversion of $\gamma_\parallel^\text{DFWM} = \gamma_{zzzz}(-\omega;\omega,-\omega,\omega)$
+  by $n_2 = 8.28\times10^{-23}$ cm²/W per a.u. (p. 8), Tarazkar et al.'s factor, with
+  no density stated: the datasets carry the state inferred for `tarazkar_2016`
+  (TC-256). The column $(n_0-1)$ follows from $\alpha_{zz}$ and is not written. The
+  wavelength is printed without a medium and is taken as vacuum.
+- **Checked:** the archive's readings agree on every cell and on the structure; every
+  cell was compared with the table's image. Read back with the same factor, the $n_2$
+  values are $\gamma$ = 2684 (Ar), 512 (Ar+), 57 (Ar2+), 34 (Ar3+), −4.8 (Ar5+) and −3.9
+  (Ar6+) a.u.
+- **Doubt:** $\alpha_{zz}$ is one Cartesian component for a sublevel the table does not
+  name, so for the P terms of Ar+, Ar2+ and Ar5+ it is not the mean over the sublevels
+  that `wang_2021` tabulates; the same group's later paper calls these calculations of
+  multiply ionized argon preliminary (`tarazkar_2016`, p. 7). The comparison with the
+  static values is TC-1148.
+- **Status:** verified (2026-12-19).
+
+## TC-1145 tarazkar_2016: the cubic response of the ions of helium, neon and argon (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/tarazkar_2016.toml` (datasets
+  `n2_static_<ion>`, `n2_lambda_min_<ion>` for He+, Ne+ to Ne+6, Ar+ to Ar+6),
+  `tools/extract/tarazkar_2016.py`; extends TC-256 and TC-1105; OEP 11, section 4.8.
+- **Transcribed:** Table II (p. 9), the rows of the thirteen ions of helium, neon and
+  argon, both columns, in 1e-9 cm²/TW: $n_2$ in the static limit, and at
+  $\lambda_\text{min}$, "about 100 nm above the two-photon absorption resonance"
+  (caption), which the paper does not print: that wavelength cell is `not stated`.
+  The rows are computed from the curves of Figs. 8 to 11 with Eq. (5), $n_2 =
+  8.28\times10^{-23}\,\gamma$ (cm²/W, a.u.), for the ground terms the captions of
+  Figs. 9 and 10 name; for a P term the mean $(\gamma_{xxxx}+2\gamma_{zzzz})/3$ over
+  $|M_L| = 0$ and 1 (Eq. 4, p. 3). Inferred state as the neutrals' (TC-256). The ions
+  of krypton are not written (OEP 11, Q9).
+- **Checked:** every cell against the table's image (the image prints a dash for the
+  minus sign). Read back with Eq. (5): He+ 1.292 a.u. static (TC-1105); Ne+ 9.7 and
+  13.6; Ar+ 199.8 and 417.1; Ar2+ 51.1 and 87.1; Ar3+ 12.2 and 14.3; Ar4+ 2.4 and 3.2;
+  Ar5+ −0.56 and −1.88; Ar6+ −3.24 and −7.40 a.u. (static and at $\lambda_\text{min}$),
+  the values of OEP 11, section 4.8.
+- **Doubt:** $\lambda_\text{min}$ of each ion, the end of the wavelengths on which the
+  band from the static value to the value at $\lambda_\text{min}$ holds, is in the
+  figures and in the supplement, neither of which is curated (TC-1147).
+- **Status:** verified (2026-12-19).
+
+## TC-1146 The band models of Ne+, Ne2+, Ne3+, Ne6+, Ar+, Ar2+ and Ar3+ (2026-12-19)
+
+- **Where:** `optmat.gas.ion_optics` (`SumRuleBandModel`, `band_models`, `BAND_IONS`,
+  `STATIC_UNCERTAINTY_FLOOR`), `optmat.gas.ions` (`ion_models`, `ion_default`),
+  `optmat.gas.models.registry` (`sum-rule-band/<ion>`), `tests/gas/test_ion_optics.py`,
+  `tests/data/golden_models.json` (fourteen records added), `docs/ions.md`,
+  `docs/gallery/dispersion/plot_ar_plus_band.py`; OEP 11, sections 4.1, 4.7, Q5, Q7.
+- **Claim:** each of the seven ions whose static polarizability `wang_2021` holds
+  (TC-19, TC-1143) has the registry model `sum-rule-band/<ion>`: the band of two sum rules (OEP 11, eq. (8)) from Wang et al.'s CCSD(T) value,
+  NIST's first line (`level_<ion>_first_line`, TC-1098) and the ion's electrons, its
+  value the bounds' geometric mean (Q7), from zero frequency to the first line. Its
+  uncertainty is the band's half-width plus the static value's relative uncertainty,
+  the largest relative departure of the values the record quotes for the ion
+  (`use = "reproduced"`), not less than 2 % and 5 % for Ar+ (Q5): Ar+ 5.36 % (the
+  measurement 7.2(3)), Ne2+ 2.07 %, Ne6+ 16.7 % (the Hartree-Fock values 0.5251 and
+  0.471 against 0.4500), the others 2 %. For Ne6+ the first line is the
+  intercombination line to 2s2p ³P°₁ (13.85 eV), not the lowest line that keeps the
+  multiplicity (¹P°₁, 26.65 eV): only the lowest line makes the band a bound; the
+  half-width at 270 nm is 6.0 % with it and 1.4 % with the other (OEP 11 Part II,
+  phase 1, question 2). Status: Ne+ and Ar+ `validated` (the static value tested
+  against other calculations of the ion, and for Ar+ a measurement: calibrated at zero
+  frequency, the dispersion bounded, not calibrated); Ne2+, Ne6+, Ar2+ `provisional`
+  (one coupled-cluster calculation, compared with other calculations of the ion, at
+  most at a lower level); Ne3+ and Ar3+ `untested` (section 4.1: one published
+  calculation with no independent test for the ion; Ne3+'s is the only value there
+  is, and Ar3+'s one comparison, Popmintchev et al.'s at 270 nm, contradicts it,
+  TC-1148). An `untested` model is never a default (Q13): Ne+, Ne2+, Ne6+, Ar+ and Ar2+
+  have theirs as the recommended model, and `ion_default("Ne+3")` and
+  `ion_default("Ar+3")` refuse, naming the model to obtain by name. An ion has no equation of state: `refractivity` and
+  `refractive_index` refuse. The value is the mean over the sublevels of a P term; an
+  ion aligned by its ionisation has a value of its own, not in hand and not in the
+  uncertainty (`reasons`). Ne4+, Ne5+ and Ar4+ to Ar6+ have no model.
+- **Checked:** the inputs as curated; the value inside the bounds and their geometric
+  mean to 1e-14; the uncertainty's arithmetic; the analytic derivative against a
+  central difference to 1e-6; NaN beyond the first line with the range warning; the
+  half-widths at 800 nm (under 0.65 %) and 270 nm (Ar+ 5.9 %, Ne+ 1.3 %, Ne6+ 6.0 %).
+  V5 for the neutrals is TC-1148. No neutral gas's value or identity moved: the golden
+  records gain the fourteen of the ions and change nowhere else.
+- **Decision amended (2026-12-19, on review):** Ne3+ and Ar3+, first `provisional`,
+  are `untested` and no longer defaults, by section 4.1's grades and Q13; their
+  identity digests changed with the reason added to `reasons`.
+- **Open:** whether Ne2+, Ne6+ and Ar2+ should also be `untested`, and Ne6+'s 17 %
+  (OEP 11 Part II, phase 5, questions 1 to 3).
+- **Status:** decided (2026-12-19).
+
+## TC-1147 The cubic response of the ions of neon and argon (2026-12-19)
+
+- **Where:** `optmat.gas.ion_optics` (`tarazkar_cubic_response`), `optmat.gas.ions`
+  (`ion_hyperpolarizability`, `IonHyperpolarizability.support`),
+  `tests/gas/test_ion_optics.py`, `docs/ions.md`; OEP 11, section 4.8, Q5, Q10.
+- **Claim:** `ion_hyperpolarizability` gives Ne+ to Ne6+ and Ar+ to Ar6+ from Table II of
+  Tarazkar et al. (2016) (TC-1145), read back with their Eq. (5), $\gamma = n_2/8.28\times
+  10^{-23}$ (cm²/W per a.u.): the static value, the band from it to the value at
+  $\lambda_\text{min}$, `untested`, with the absolute uncertainty of Q5 (Ar+ ±100, Ar2+
+  ±15, Ar3+ ±20, Ar4+ to Ar6+ ±4, Ne+ ±5, Ne2+ to Ne6+ ±1 a.u.). Q10 recommends a
+  `support` that ends at $\lambda_\text{min}$; the paper does not print it, the
+  supplement has been requested and not obtained, and the figures are not digitised,
+  so the support is `(nan, inf)`: the band is not claimed at any finite wavelength
+  until it is. No value needs the supplement (section 4.8): the static values and the
+  values at $\lambda_\text{min}$ are printed.
+- **Checked:** every ion's value, band and uncertainty against the table; Ar+ 199.8 and
+  417.1 a.u. (OEP 11, section 4.8). V20 is TC-1148.
+- **Open:** the support's short end (OEP 11 Part II, phase 5, question 4).
+- **Status:** decided (2026-12-19).
+
+## TC-1148 V5 for the neutrals, V11 and V20 (2026-12-19)
+
+- **Where:** `tests/gas/test_ion_optics.py`; OEP 11, section 8 (V5, V11, V20).
+- **Claim:** V5: the fitted models of helium, neon and argon, with each fit's static
+  value and NIST's first odd $J=1$ level (He 1s2p ¹P₁, the stricter choice: the
+  intercombination level ³P₁ lies 2048 cm⁻¹ lower and would only widen the band), lie
+  inside their bands from 2000 to 125 nm, at 0.444 to 0.445 (He), 0.297 to 0.338 (Ne)
+  and 0.241 to 0.393 (Ar) of the way from the lower bound to the upper. V11: Popmintchev
+  et al.'s $\alpha_{zz}$ at 270 nm (TC-1144) lies inside the band of Ar+ (7.18 in 6.91 to
+  7.73 a.u.) and Ar2+ (5.01 in 4.79 to 5.31), and within each model's uncertainty of its
+  centre; for Ar3+, 3.03 a.u. lies 15.2 % below the lower bound, 3.57, where no
+  polarizability below the first line can lie: that row is contradicted and not used.
+  Their neutral argon is 0.84 % above optmat's fit. V20: Tarazkar et al.'s neutral rows
+  read back with Eq. (5) are He 0.81 % below, Ne 1.31 % above and Ar 0.55 % below
+  optmat's static fits; Popmintchev et al.'s $n_2$ at 270 nm of Ar+, Ar2+, Ar3+, Ar5+ and
+  Ar6+ (γ 512, 57, 34, −4.8 and −3.9 a.u.) lies within each ion's band widened by its
+  Q5 uncertainty, which is built from that disagreement; Ar3+ (33.8 against the band
+  12.2 to 14.3 and ±20) is the nearest to the edge.
+- **Doubt:** $\alpha_{zz}$ is one component of an unnamed sublevel, so for Ar+ the
+  comparison with a sublevel mean is approximate; Tarazkar et al. call these earlier
+  calculations preliminary (p. 7).
+- **Status:** decided (2026-12-19).
+
+## TC-1149 Ten more scattering-factor files: the decision, the fetch and the check (2026-12-19)
+
+- **Where:** `src/optmat/data/external/henke/{be,si,cl,ti,ni,zr,mo,in,sn,pt}.nff`;
+  `PROVENANCE.md` there; `REUSE.toml` (the existing annotation of `henke/*.nff` covers
+  them).
+- **Decision (OEP 10, Q10):** the maintainer decided on 2026-12-19 that these ten files
+  are redistributed on the same basis as the fifteen held since 2026-10-16, and approved
+  fetching them from the service `PROVENANCE.md` names. They were fetched on 2026-12-19,
+  the only download made; the terms were not checked again that day (the record keeps
+  the check of 2026-10-16 and says so).
+- **Checked (each file, before it was copied):** CRLF line ends, kept byte for byte
+  (`.gitattributes`); three numeric columns; increasing energies to 30 000 eV; f2 > 0.
+  Nine have the header `E(eV) f1 f2`; eight start at 10 eV; `zr.nff` starts at 1 eV. Four
+  give f1 at lower energies than the others' 29.3 eV (Be 19.3, Ti 19.27, Zr 19.10, Mo
+  19.2 eV). `pt.nff` is a composite: its first line names Soufli et al. (J. Appl. Phys.
+  125, 085106 (2019)) for platinum, it starts at 0.1 eV on an irregular grid to about 37
+  eV and repeats 6.199 eV with two f1 values (a seam).
+- **Doubt:** the low-energy part of `pt.nff` is not Henke et al.'s. No `henke/Pt` model
+  is built from it; platinum's file serves only the mirror table of Table III when that
+  is extracted (from 72.4 eV). Chlorine's file has no model (no atom mass is curated).
+- **Status:** decided (2026-12-19).
+
+## TC-1150 henke_1993: the atom masses of fourteen elements, from Table I (2026-12-19)
+
+- **Where:** `henke_1993/atom_mass_<H, Be, C, N, O, Al, Si, Ti, Ni, Zr, Mo, In, Sn, Pt>`,
+  inline points. Table I prints on each element's page (pdf page Z + 32, journal page
+  180 + pdf page) the conversion `mu_a(barns/atom) = mu(cm^2/gm) x X`; X is the atom's
+  mass in units of 1e-24 g, transcribed as printed.
+- **Checked:** each page's identity by its f1 and f2 at the line energies from 100 eV
+  to 20 keV against the held file of the element: median differences 0.03 % to 0.8 % in
+  f1 and 0.04 % to 4.6 % in f2 (the files are a later revision); for indium and tin,
+  neighbours, the swapped files differ by 3 % and 9 %. Nickel's page table could not be
+  parsed from the library's text and is identified by its position and its printed
+  atomic weight. Where the page prints the atomic weight in its text (H, C, O, Al, Ni,
+  Sn) or in the figure image (Be, 9.012), X N_A agrees within 0.005 g/mol (tin 118.7145
+  against 118.710; hydrogen's 1.67 gives 1.0057 against 1.008).
+  `tests/solid/test_scattering_factors.py`.
+- **Decision:** one convention for every element, the printed X, rather than the
+  atomic weight where one is printed: N, Si, Ti, Zr, Mo, In and Pt print none in the
+  library's text. X is printed to three or four digits, so the difference where both
+  are printed is 0.2 % for hydrogen (1.0057 against 1.008), 0.03 % for beryllium (9.015
+  against 9.012) and 0.004 % for tin; an independent evaluation of the index of
+  beryllium, zirconium and silicon from the held files, with atomic weights quoted
+  from memory for that check alone, differs from the models' by 0.03 %, 0.0007 % and
+  0.002 % of 1 - n.
+- **Status:** done.
+
+## TC-1151 The densities of the filter materials: what is citable (2026-12-19)
+
+- **Where:** `henke_1993/mass_density_<Be, C, Al>` (Table III's headings: Beryllium
+  1.85 g/cm3, p. 306; Carbon 2.00, p. 307; Aluminum 2.70, p. 308) and
+  `wolf_1992/mass_density_polyimide` (1.40 g/cm3, p. 7323, TC-1153); silicon's bulk
+  density from `franta_2013/atom_density_Si` (4.994e28 m^-3, from the handbook's 2329
+  kg/m3) and henke_1993's atom mass: 2329.2 kg/m3. `scattering_factors.toml` names them.
+- **Doubt:** Henke et al.'s densities are what their ideal mirrors assume, without a
+  source or a form; they are bulk values by assumption, not measurements of films.
+- **Decision (OEP 10, Q9):** no citable bulk density of zirconium, tin, indium,
+  titanium or silicon nitride is in hand (the group library's papers on these films
+  give figures or a composition, not a density), so their models carry none and a
+  layer of them takes the caller's density; `mass_density="bulk"` is refused for them.
+  Listed on the wanted page.
+- **Status:** open (the five densities).
+
+## TC-1152 The qualification of a scattering-factor model (Q11), and aluminium's (2026-12-19)
+
+- **Where:** `optmat.solid.films.scattering_factor_qualification`,
+  `QUALIFYING_SPAN`; `scattering_factors.toml` (`qualified_ev`, `comparison`).
+- **The rule:** at each energy of the model's own grid within the measured model's
+  range, both |n - n_measured| and |k - k_measured| lie within the measured model's
+  index uncertainty (films.toml, stated or spread; an energy with none fails). An
+  interval is a run of consecutive agreeing energies at least 10 % wide in energy
+  (`QUALIFYING_SPAN = 1.1`).
+- **Doubt:** the 10 % width is a judgement, not the OEP's. Against `table/Al`'s
+  spread the agreeing runs are 87.2-91.5, 255.6-259.7, 277.0-325.2, 552.1-561.1,
+  617.8-983.8 and 1032.3-1541.7 eV; the short ones lie where the two indices cross near
+  an edge (the OEP's section 4.7 table shows the index wrong by tens of per cent at 80
+  and 100 eV). The width drops them, so it qualifies less, never more.
+- **Result:** `henke/Al` at Henke et al.'s 2.70 g/cm3 is qualified from 276.957 to
+  325.158 eV, 617.763 to 983.783 eV and 1032.29 to 1541.73 eV, status `comparison`
+  (`table/Al` stays aluminium's model). `henke/Si` against `fit/Si` (which reaches 40
+  eV, with no index uncertainty): nothing agrees. Every other model is `untested`,
+  qualified nowhere, and warns at every evaluation; tin and indium have nothing in
+  their pass bands. A test recomputes the intervals from the rule.
+- **Status:** decided (2026-12-19), the width open as a question.
+
+## TC-1153 wolf_1992: polyimide, Table 3, and the sum of its atoms (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/wolf_1992.toml`; `tools/extract/wolf_1992.py`
+  (the group library's Table 3 and its continuation, pp. 7324-7325, both structure
+  `agreed` with no unresolved cells; both images compared with the cells);
+  `data/solid/tables/polyimide.toml`; the quantity `permittivity_decrement`.
+- **Transcribed:** 1 - Re epsilon and Im epsilon of film P86a, "(0.001)", 19.97 to
+  2000 eV, 233 rows (199.9 eV is printed on both pages, identically, and kept once).
+  The density 1.40 g/cm3 (p. 7323), the one at which Henke et al.'s factors for Kapton's
+  C22H10N2O5 (PIQ 13's composition being unpublished) best match the data at the upper
+  end; the lower end suggests 1.31 g/cm3.
+- **Excluded (`excluded_rows` of Im epsilon):** 51.58 eV, printed 60.09 between 71.68
+  and 63.82; 1096.0 eV, printed 0.5500 between 0.0581 and 0.0501. Both cells agree with
+  the page image, so the paper prints them; misprints are likely (68.09 and 0.0550
+  would fit) but no correction is assumed.
+- **Model:** `table/polyimide`, the measured range 40-1350 eV only (rows 40.88 to
+  1326.0 eV; outside it the rows are the extensions of the Kramers-Kronig input), status
+  `untested`: one film, errors stated in the text at a few energies only (not curated
+  per row), and below 50 to 70 eV joined to Arakawa et al.'s Kapton-H data scaled by
+  0.923.
+- **Checked (Q11 for a polymer, reported):** the sum of C22H10N2O5 at 1.40 g/cm3 from
+  the held factors against the rows: from 560 to 1350 eV within 2.27 % (1 - Re eps) and
+  3.22 % (Im eps), inside the stated 4 % to 13 %; the extension rows from 1358 to 2000
+  eV within 2.2 % and 0.6 %; from 50 to 280 eV up to 10.9 % and 10.5 %, more than the
+  stated 2 % to 8 %; at the C 1s edge 38 %. No `henke/polyimide` model is built: the
+  material has a measured table. `tests/solid/test_polyimide.py`.
+- **Status:** done (a second measurement wanted).
+
+## TC-1154 Scattering-factor models and layers: the implementation (2026-12-19)
+
+- **Where:** `optmat.solid.models.scattering` (`ScatteringFactorModel`,
+  `scattering_factor_models`, registry prefix `henke`); `optmat.solid.films.Layer`
+  (`mass_density`); `optmat.solid.models.base.Model.outside`;
+  `tools/golden_models.py`.
+- **Claim:** n + ik = 1 - r_e lambda^2 sum_q N_q (f1q - i f2q) / (2 pi) (Henke et al.,
+  Eq. 3), N_q = rho n_q / (formula mass), f1 linear in energy and f2 a power law
+  between the union of the files' energies, from the highest first energy with f1 to 30
+  keV; NaN outside. The derivative is that of the interpolant. A model without a
+  density raises on evaluation; `with_parameters(mass_density=...)` gives it one (status
+  `user`, no density source).
+- **Checked:** the index at file energies against Eq. 3 directly (rtol 1e-12); the
+  compound sum at shared energies; the derivative against a central difference; a 1 um
+  beryllium film's transmittance against Beer-Lambert. `tests/solid/test_scattering_factors.py`.
+- **Decision:** the golden records evaluate a model without a curated density at 1000
+  kg/m3 (stated in the tool). Only the new records were added; the committed ones are
+  kept.
+- **Not implemented:** a density uncertainty and its sensitivity (OEP 10, section 4.7
+  lists a layer's density as an input of the uncertainty); the index uncertainty of a
+  scattering-factor model is of kind `none`.
+- **Status:** done.
+
+## TC-1155 The single-value models of Ar5+ and Ar6+ (2026-12-20)
+
+- **Where:** `optmat.gas.ion_optics` (`SingleValueModel`, `single_value_models`,
+  `SINGLE_VALUE_IONS`, `SINGLE_VALUE_UNCERTAINTY`), `optmat.gas.ions` (`ion_models`,
+  `ion_default`), `optmat.gas.models.registry` (`single-value/<ion>`),
+  `tests/gas/test_ion_single_values.py`, `docs/ions.md`; OEP 11, sections 4.1 and 4.7,
+  Q5 and Q13.
+- **Claim:** no static polarizability of Ar5+ or Ar6+ is in hand. Each has the registry
+  model `single-value/<ion>`, whose value is Popmintchev et al.'s multiconfiguration
+  $\alpha_{zz}$ at 270 nm (`popmintchev_2015/alpha_zz_270nm_Ar+5`, 2.46 a.u., and
+  `_Ar+6`, 2.21 a.u.; TC-1144), the same at every wavelength from 270 nm (vacuum) to
+  zero frequency, with a relative uncertainty of 20 %: a judgement, the one failure
+  found among the checkable rows of that table (Ar3+, 15 % below its band; TC-1148)
+  rounded up (Q5). Below the first line the polarizability rises with the frequency,
+  so if the value is right the static value lies below it by at most $1 -
+  \omega^2/E_1^2$ (OEP 11, eq. (8)): 0.863 for Ar5+ and 0.894 for Ar6+, with NIST's
+  lowest electric-dipole line from the ground level (`level_<ion>_first_line`, 12.42
+  and 14.12 eV, intercombination lines both; the lines that keep the multiplicity,
+  16.42 and 21.17 eV, would give narrower factors). Both lie within the 20 %, which
+  holds for any first line above 10.27 eV. Shorter wavelengths are outside the range
+  (`ModelRangeWarning`, the value returned); at and beyond the first line the value is
+  NaN. Ar6+ is ¹S, so its $\alpha_{zz}$ is the polarizability; Ar5+ is ²P, so its
+  $\alpha_{zz}$ is one component for an unnamed sublevel, not the sublevel mean
+  (`reasons`). Status `untested` (section 4.1: one calculation, with no independent
+  test of the ion); never a default (Q13): `ion_default` refuses and names the model.
+- **Checked:** the values and the first lines as curated; the factor of eq. (8) from
+  the curated line; the flat value, zero derivative and uncertainty at 2000 to 270 nm
+  and statically; the warning below 270 nm and NaN beyond the first line. No existing
+  model's value or identity moved: the golden records gain the three models of this
+  phase (TC-1156 for Ar4+) and change nowhere else.
+- **Doubt:** the same group later calls these calculations preliminary (tarazkar_2016,
+  p. 7), and the one checkable row of the table that fails does so by 15 %; the 20 %
+  is a judgement, not an interval.
+- **Status:** decided (2026-12-20).
+
+## TC-1156 Ar4+: the bracket between its neighbours, OEP 11 Q12 (2026-12-20)
+
+- **Where:** `optmat.gas.ion_optics` (`SingleValueModel`, `BRACKET_IONS`,
+  `single_value_models`), `optmat.gas.models.registry` (`series-bracket/Ar+4`),
+  `tests/gas/test_ion_single_values.py`, `docs/ions.md`; OEP 11, section 4.7, Q12 and
+  Q13.
+- **Question (Q12):** refuse Ar4+, whose polarizability nobody has published, or give
+  the bracket between the static value of Ar3+ and the value of Ar5+, `untested`? The
+  proposal recommends the bracket, by name only.
+- **Decision:** the bracket, by name only, as recommended. The recommendation agrees
+  with the precedent of phase 5 (an `untested` model is never a default, TC-1146), so
+  nothing more conservative was needed. `series-bracket/Ar+4` is the middle of the
+  bracket between `wang_2021/ccsdt_Ar+3` (3.549 a.u., static) and
+  `popmintchev_2015/alpha_zz_270nm_Ar+5` (2.46 a.u., at 270 nm): 3.0045 a.u. with the
+  half-width, 0.5445 a.u. (18.1 %), as its uncertainty, which Q12 prints as 3.0 ± 0.55.
+  The range is 270 nm to zero frequency, the same value throughout, since one end is a
+  static value and the other a value at 270 nm. First line: NIST's 3s3p³ ³D°₁, 15.08 eV
+  (`level_Ar+4_first_line`); 14 electrons. Status `untested`; `ion_default("Ar+4")`
+  refuses and names the model.
+- **Doubt:** an expectation from the trend of every series in hand (the polarizability
+  falls as the charge rises), not a bound; both ends are themselves untested (Ar3+'s
+  static value has one comparison, which contradicts it, TC-1146; Ar5+'s is one
+  calculation at 270 nm, TC-1155). The section 11 alternative rejected, an
+  interpolation of the 270 nm values, would have used the contradicted row of Ar3+;
+  the bracket does not.
+- **Status:** decided (2026-12-20).
+
+## TC-1157 Ar6+ along the magnesium-like series, and V11 for the ions without a static value (2026-12-20)
+
+- **Where:** `tools/ion_series_extrapolation.py` (reads `wang_2021`'s Table 3 parts
+  through its extraction script; writes nothing); `tests/gas/test_ion_single_values.py`;
+  OEP 11, section 4.7 and V11.
+- **Transcribed (not curated):** Wang et al.'s CCSD(T) static polarizabilities of the
+  magnesium-like ions in Table 3, the row "Ours.": Al+ 24.317, Si2+ 11.7955 (p. 6), P3+
+  6.7703, S4+ 4.2969 a.u. (p. 7). The library marks the part holding P3+ and S4+
+  unresolved; the four cells were compared with the table images and agree. Cl5+ is
+  not in the table. The ions are not materials of optmat, so the values stay in the
+  paper and are read by the script.
+- **Checked (an observation):** extended to Z = 18 with $\alpha^{-1/3}$ and
+  $\alpha^{-1/4}$ against Z, each linearly through the last two members and
+  quadratically through the last three, the static value of Ar6+ comes out 2.043,
+  2.110, 1.973 and 2.141 a.u.: 0.89 to 0.97 of `single-value/Ar+6`'s 2.21 a.u., within
+  its 20 %. With $1/(1 - \omega^2/E_1^2) = 1.118$ at 270 nm (NIST's lowest line) they
+  allow at most 2.21 to 2.39 a.u. at 270 nm; Popmintchev et al.'s 2.21 lies at the
+  lower edge (0.2 % above the lowest of the four). The forms are a choice; no form of
+  the dependence on Z is established for the series, and the spread of the four is the
+  check's resolution. Al-like Ar5+ has no such series in the table (no P2+, S3+, Cl4+).
+- **V11 (phase 6):** for each ion with both a static value and a value at 270 nm the
+  check is TC-1148 (Ar+ and Ar2+ inside their bands, Ar3+ 15.2 % below and
+  contradicted). Ar4+, Ar5+ and Ar6+ have no static value, so the check cannot be made
+  for them; the row of Ar3+ at 270 nm stays a `check`, marked contradicted, and no
+  model rests on it (a test holds this).
+- **Status:** decided (2026-12-20).
+
+## TC-1158 The stages after the second: an untested rate for Ne+2 to Ne+5 and Ar+2 to Ar+5 (2026-12-20)
+
+- **Where:** `optmat.gas.ions.p_shell_channels`, `p_shell_ground_term`;
+  `ionisation_rates.toml` (`[ions."<ion>".tunnelling]`, form `statistical-terms`);
+  `optmat.gas.ionisation_rates.ionisation_rate_model` (`initial_term`),
+  `ionisation_ladder` (`allow_untested`, up to six stages); OEP 11, section 4.5.
+- **Claim:** the ion in one LS term of its outer p shell with statistical sublevels,
+  its ground term by default. Its channels are (|m|, term of the next ion), with the
+  coefficients of the shell's fractional parentage, computed from Slater determinants of
+  the six p spin-orbitals (L^2 and S^2 diagonalised, c_a projected), divided by the
+  number n of p electrons; each at NIST's lowest level of its term. Hartree's
+  coefficient with l* = n* - 1 at each channel's energy, Tong and Lin's S with alpha = 9,
+  N_eff = n/2, the neutrals' frequency factor, charge Z = q. From p4 3P the shares of
+  4S, 2D and 2P are 1/3, 5/12 and 1/4; p3 4S reaches 3P only.
+- **Checked:** every term's projector has trace (2S + 1)(2L + 1) and the terms span the
+  C(6, n) determinants; the coefficients sum to n; |m| = 1 carries twice m = 0 in every
+  channel; the sum over initial terms weighted by their size gives (7 - n) times each
+  final term's size (the number of holes); for p5 the coefficients equal phase 3's
+  Clebsch-Gordan `p_hole_channels` averaged over the hole (rounding only). The static
+  rate against the sum over channels written out with the public one-electron formulas
+  (1e-12); the channel energies against the stage records; the range omega/I_p <= 0.225
+  (V15). `tests/gas/test_ion_rates_ladder.py`.
+- **Decision (Q13):** the later ions have no `default`; their one model, `tunnelling`,
+  is `untested`, asked for by name; `ionisation_ladder` includes stages 3 to 6 only with
+  `allow_untested=True` and passes `alignment` and `share` to the second stage only.
+- **Decision (Q11), a deviation:** the model takes one `initial_term`, not a mapping of
+  shares; a population in several terms is the sum of each term's model times its share,
+  formed by the caller. The ladder passes none, and the `reasons` say so.
+- **Left out:** removal of an s electron (below 1 % of the 3p ionisation of Ar+ at 800
+  nm, Hassouneh et al.; unknown for the later stages); the fine structure of each term;
+  any alignment of the later ions; Ar+6 and Ne+6 (an s electron next) have no rate.
+- **Status:** done; untested.
+
+## TC-1159 The uncertainty of the later stages' rates (Q5), with Hartree against Mironov et al. (2026-12-20)
+
+- **Where:** `ionisation_rates.toml`, the later ions' `uncertainty_factor` and its
+  reason; `tests/gas/test_ion_rates_ladder.py::test_the_uncertainty_factor_of_the_later_stages`.
+- **Claim:** Hartree's coefficient with l* = n* - 1 at NIST's energy, against Mironov et
+  al.'s Hartree-Fock coefficients of argon's ions (`mironov_2025`, in ADK's
+  normalisation twice the table's), is 0.70, 0.50, 0.45 and 0.40 of theirs in the rate
+  for Ar+2 to Ar+5 (the coefficient ratios 0.84, 0.71, 0.67, 0.63, phase 1's test): the
+  formula is low, by up to 2.5. For Ne+ it is 2.2 high against the coefficient computed
+  in its potential (section 4.3).
+- **Decision:** the factor 5 proposed in Q5 is kept. Its named parts, eta 2, the static
+  correction 2, the coefficient 2.5 (argon's worst) and the memory of terms 1.21 (V16,
+  TC-1160), make 3.9 in quadrature; at their extremes together, 12. The frequency
+  dependence is carried over from argon, untested.
+- **Doubt:** the coefficient is low for every argon ion, so its error is a bias, not a
+  scatter; no rate here is corrected for it (no recommended value moves). The other
+  named parts point the same way: alpha = 9 is set by analogy with a constant that gives
+  about half of Ar+'s static rate, and eta = 1/2 is low if eta = 1 is right. A sum in
+  quadrature assumes independent errors of either sign, so it does not express this.
+  The factor is not symmetric about the model, which is more likely low than high; the
+  product of the parts is 12. V9's last stage is low by a factor 2.1 (TC-1162), with the
+  sign and size of Ar+5's coefficient (0.40 in the rate).
+- **Open (the maintainer's decision):** adopt Mironov et al.'s coefficients for argon's
+  later stages (raising their rates by 1.4 to 2.5), state an asymmetric factor, or
+  widen it.
+- **Status:** done (a judgement); open as above.
+
+## TC-1160 V16: what forgetting the terms costs the third stage (2026-12-20)
+
+- **Where:** `tests/gas/test_ion_rates_ladder.py::test_v16_the_memory_of_terms`;
+  `docs/ions.md`, the section on the later stages.
+- **Claim:** at 800 nm, the shares of 3P, 1D and 1S among the events of a cycle of the
+  second stage (Ar+ or Ne+, at the alignment `averaged`, `as-made` or `statistical`),
+  and the third stage's cycle-averaged rate of an ion in each term, mixed by those
+  shares, over the rate of the ion in its ground term: 0.88 to 1.19 for argon at 0.08
+  to 0.3 au, 0.83 to 1.14 for neon at 0.15 to 0.5 au; the largest departure is a
+  factor 1.21 (Ne, as made, at 0.15 and 0.2 au). Below the barrier the ground term's
+  rate is too high: an ion in 1D cannot reach 4S, the next ion's ground term, and
+  ionises at 0.68 (Ar, 0.08 au) to 0.34 (Ne, 0.15 au) of the ground term's rate, while
+  1S, rare, ionises at 1.3 to 2.2 times it. Above the barrier, too low.
+- **Assumption:** the second stage's shares of the terms and the third stage's rates
+  are taken at the same field. In a pulse the ion is made at lower fields than those at
+  which it ionises again, so this sizes the effect and does not compute a pulse.
+- **Decision (Q11):** the ladder keeps the ground term; the factor 1.21 enters Q5.
+- **Not checked:** the later stages (fourth to sixth), whose term histories are longer
+  (their reasons say the 1.21 is the third stage's only); the populations of the terms
+  across a pulse.
+- **Status:** done (an observation).
+
+## TC-1161 schultze_2011: argon's yields across a focus, Figure 2 (2026-12-20)
+
+- **Where:** `src/optmat/data/sources/schultze_2011.toml`;
+  `tools/extract/schultze_2011.py` (the group library's original, pdf p. 6, vector);
+  six files `ionisation/Ar/schultze_2011__fig2_Ar<q>+.csv`; the new quantity
+  `ionization_yield_profile` and abscissa `position` (`m`, `mm`, `um`), documented on
+  the data pages.
+- **Transcribed:** the circles of Ar1+ to Ar6+, 41 positions from -20 to 20 um (Ar3+
+  has none at -20), in the arbitrary unit the six charge states share. Each circle is a
+  closed path of four cubic curves; its position the centre of its bounding box; every
+  axis calibrated from its own ticks, all read from the drawing (the -20 tick of x is
+  drawn within the frame's path), within 0.03 pt, and its labels checked. 0.001 of the
+  yield, the digitising; the measurement's uncertainty is not stated.
+- **Checked (overlay):** the page rendered at 6x, with each curated point mapped back
+  through its panel's calibration: every circle of the five curated panels carries a
+  cross at its centre, none elsewhere; mapped back, a value lies within 0.016 pt of its
+  drawn marker. Against the library's image by eye: Ar1+'s right maximum 0.245 at 17
+  um, Ar4+'s 0.33 at 5 um, Ar5+'s 0.63, Ar6+'s 0.185 at -2 um (green).
+- **Not curated:** the half-sum panel; the authors' ADK lines.
+- **Doubt:** the intensity is not measured: the authors' 7.4e15 W/cm2 and 15 um FWHM are
+  their ADK fit. The measured profiles are asymmetric between the two sides of the
+  focus: Ar1+'s maximum at -14 um (equal at -13) and +17 um; Ar4+'s left side a plateau
+  (0.2571 at -5 um, 0.2549 at -7 um). Ar1+ remains at the centre, which neither ADK nor
+  optmat gives. The paper gives Ar1+ to Ar5+ there as '1 to 35' (p. 7) without saying
+  from which measurement; the curated profile gives 1 to 28 at x = 0 (0.0223 to 0.6312)
+  and 1 to 24 over -2 to 2 um. The time-of-flight spectrum of Figure 1(b), not curated,
+  may be its source. Not resolved.
+- **Status:** done (`use = "check"`).
+
+## TC-1162 V9: argon's ladder against the yields across a focus (2026-12-20)
+
+- **Where:** `tools/ladder_yields.py`; `tests/gas/test_ion_rates_v9.py`;
+  `docs/ions.md`.
+- **Method:** `ionisation_ladder("Ar", 780e-9, stages=6, allow_untested=True)`; a
+  sin^2 field envelope, 48 fs FWHM in intensity; rate equations in 4000 steps; a
+  Gaussian focus in x and y averaged over the 13 um by 10 um detection cylinder; the
+  peak intensity and the FWHM fitted by least squares on the shares of Ar1+ to Ar6+ at
+  every position (61 x 45 grid). Ratios between stages only.
+- **Outcome:** I0 = 1.61e16 W/cm2, FWHM 14.0 um, rms difference of the shares 0.045.
+  The ladder evaluated at the authors' fitted focus gives 0.173; that is not the misfit
+  of their ADK model. The outer maxima of Ar1+ to Ar3+ are at 16.5, 13.0 and 9.0 um
+  against the measured 15.5, 12.5 and 10.0 um (means of the two sides), within the
+  data's own asymmetry. Ar4+ misses: 2.0 against 5.0 um, and 0.27 against 0.18 of the
+  ions at the centre. Ar6+ misses: Ar5+/Ar6+ at the centre is 8.58 against 4.07, a
+  factor 2.1, with the sign and size of the low Hartree coefficient of Ar+5 (TC-1159);
+  with Ar+5's rate doubled and the focus refitted, 4.15 and an rms of 0.040. The model
+  leaves no Ar1+ to Ar3+ at the centre (measured 0.02 to 0.04 of the ions).
+- **Sensitivity (`tools/ladder_yields.py --perturb`, the focus refitted each time):**
+  one stage's rate times 5, each in turn: rms 0.046 to 0.060, Ar5+/Ar6+ 3.35 to 122;
+  times 0.2: rms 0.047 to 0.066, 2.06 to 86.8; stages 3 to 6 times 5: 0.058, 10.6;
+  stages 3 to 6 times 0.2: 0.044 at 2.68e16 W/cm2, 4.53, a better fit than the ladder;
+  stage 6 times 5: 0.046, 3.35. The outer maxima move by up to 3 um. The profiles do not
+  tell the rates apart at the factor 5. For a Gaussian focus r_q^2 = (w^2/4 ln 2)
+  ln(I0/I_sat,q), so the fitted I0 and w absorb a common scale and a common stretch of
+  the spacing in ln I; only the curvature of the spacing and the shares at the centre
+  remain. The one sensitive number, Ar5+/Ar6+ at the centre, is the one that disagrees.
+  Part I's V9 row expects the check to reject a stage wrong relative to its neighbours
+  by more than the factor; that is not demonstrated, and these numbers suggest it
+  cannot.
+- **Doubt:** the fitted intensity absorbs any common error of the rates, so the test is
+  of the spacing of the stages, not of their scale. At the fitted peak the third stage
+  reaches twice its barrier-suppression field with 23 % of the atoms still Ar2+, and
+  the first with 3.9 % still neutral: there the rates are held. One measurement; no
+  neon data.
+- **Status:** done (an observation; the stages stay untested).
+
+## TC-1163 euv/He+: He+ in the harmonic band as a registry entry (2026-12-19)
+
+- **Where:** `src/optmat/gas/models/euv_ions.py` (`HydrogenLikeEUVModel`, `Completion`,
+  `ion_euv_entries`); `optmat.gas.models.registry` (`models("He+")`, `model("euv/He+")`,
+  `spectral_structure("He+")`); the shared classification helpers of
+  `optmat.gas.models.euv`; `tests/gas/test_ions_harmonic_band.py`; OEP 11, phase 7
+  (first part).
+- **Claim:** hydrogen's distribution (OEP 11, eq. (4); `optmat.gas.ions`, TC-1104),
+  every line n = 2 to 2000 as a pole, the members above as a band of their mean density
+  g-bar(E) = (2^8/3) exp(-4 A(u)) / (2E)^4, A(u) = sum u^m/(2m+1), u = 1 - 2E (which
+  is n^3 f_n at E_n and the continuum's density without its factor 1 - exp(-2 pi/k),
+  so smooth through the threshold), and the continuum by a principal value in
+  t = k/(1+k) with the pole subtracted; scaled with the reduced mass as `exact/He+`.
+  The strengths of the entry are (1 + m_e/M) f_n: S(0) = 1 + m_e/M and S(-2) is
+  `exact/He+`'s static value. The frequency derivative is analytic (the principal
+  value's integrated by parts onto g').
+- **Checked:** n^3 f_n = g-bar(E_n) for every n to 1e-10 (the closed form of f_n loses
+  about 6e-12 at n = 2000); S(0) and S(-2) to a few parts in 1e14 (V13 asks 1e-8),
+  S(-4) against hydrogen's 319/12 scaled; the value and derivative below the first line
+  against `exact/He+` (a different quadrature) to a few parts in 1e14 (V4); the
+  principal values of g, of (g'/E - g/E^2) and of (2E - 1) g against QUADPACK's Cauchy
+  weight to 1e-13; the derivative and g' against central differences; the
+  cross-section against (1 + m_e/M) `hydrogen_like_cross_section` to 1e-10 (CODATA
+  routes differ by 1.5e-12); NIST's ionisation energy of He+ and its first line lie
+  within one stated uncertainty of the model's (54.4153 eV against 54.41776 eV).
+- **Decision (form):** OEP 10's form, so that a propagation code treats the neutral's
+  and the ion's entries alike: the `lines` and `series` gaps (complex value NaN in
+  both, the real part given between the lines), a structure record with every pole and
+  the band's lower end as the one step (inside the `series` gap), `support`, the
+  uncertainty by component and `dipole_sum`. The entry is outside below the first line,
+  where `exact/He+` is the model, as a gas's entry is below its first resonance. A
+  new line kind `exact` marks the listed lines of a closed form.
+- **Decision (coverages, OEP 11 section 4.9):** `absorption_intervals` equals
+  `intervals`, one interval; `completion` records that the strength outside it (0.566 of
+  the electron's) is the closed form, with the two sum rules and nothing to vary. OEP 11
+  says He+'s two coverages are "the whole spectrum"; the entry qualifies less (the
+  gaps, and nothing above 2.6 keV), which is the conservative reading (TC-1164).
+- **Decision (registry):** registered beside `exact/He+`, not in `ion_models()`;
+  `default_model("He+")` stays `exact/He+`, which is bit-identical, with its golden
+  record. Status `validated` ("exact", OEP 11's grade), although it is not a default;
+  an open question in the phase report.
+- **Not done:** V24's synthetic ion with two completions (no class of model has a
+  completion other than the closed form yet); the entries of Ar+ and Ne+ (no data).
+- **Status:** done (phase 7, first part).
+
+## TC-1164 euv/He+: its gaps, guard, extent and uncertainty (2026-12-19)
+
+- **Where:** `src/optmat/gas/models/euv_ions.py` (`_RESOLVED_FACTOR`, `_GUARD_FACTOR`,
+  `_EXTENT`, `HydrogenLikeEUVModel.polarizability_uncertainty`).
+- **Decision (declared judgements, no source):** a line's position has the standard
+  uncertainty (Z alpha_fs)^2 E, the size of relativity and the radiative terms; a line
+  is listed (the `lines` gap) while its spacing to the next exceeds twice that, which
+  lists n = 2 to 16 (40.81 to 54.20 eV); the `series` gap runs from n = 16 to the
+  threshold plus a guard of twice the threshold's uncertainty, (Z alpha_fs)^2 I =
+  11.6 meV, so 23 meV; the qualified interval ends where 2 alpha_fs^2 E (hartree), the
+  order of the photoelectron's retardation and relativity, reaches 1 %: 2555 eV.
+- **Decision (uncertainty):** three signed components, each one parameter: `energies`,
+  a common shift of every level by (Z alpha_fs)^2 at fixed matrix elements,
+  -(Z alpha_fs)^2 (alpha + omega dalpha/domega); `strengths`, (Z alpha_fs)^2 of every
+  bound strength and 2 alpha_fs^2 E of the continuum's (continuous at the threshold);
+  `pair`, 2 m_e/(M + m_e) alpha, as for `exact/He+` (TC-1104). The result: 3.3e-4 of
+  the real part and 6.7e-4 of the imaginary part at the threshold, 1 % of the imaginary
+  part at 2.5 keV. These are estimates of order, not computed corrections: a
+  relativistic calculation of the ion's distribution would replace the first two.
+- **Open:** whether the complex value between the resolved lines (zero absorption, the
+  lines having only natural widths) should be qualified, as OEP 11's "lines included"
+  may intend; the factors two and the 1 % extent.
+- **Status:** decided (2026-12-19), the questions open in the phase report.
+
+## TC-1165 The reduced mass in phase 2's functions of He+'s distribution (2026-12-19)
+
+- **Where:** `optmat.gas.ions.hydrogen_like_cross_section`,
+  `hydrogen_like_dipole_sum`, `hydrogen_like_polarizability`, `HydrogenLikeModel`.
+- **Noticed:** with a finite nuclear mass the cross-section and the dipole sums are
+  normalised to S(0) = 1 (hydrogen's density divided by the energy scale), while the
+  polarizability is scaled by (1 + m_e/M)^3 / Z^4, which corresponds to strengths
+  summing to 1 + m_e/M. The two differ by 1 + m_e/M = 1.000137: S(-2) of
+  `hydrogen_like_dipole_sum` is (1 + m_e/M)^2 (9/2)/Z^4, the static polarizability
+  (1 + m_e/M)^3 (9/2)/Z^4.
+- **Decision:** `euv/He+` follows `exact/He+` (strengths summing to 1 + m_e/M, so that
+  its S(-2) is the static polarizability and its cross-section is the imaginary part of
+  that polarizability); the functions are not changed, since no value may move in this
+  phase. Which normalisation the functions should state is an open question; the
+  difference is below the stated uncertainty of either model (4.9e-4).
+- **Status:** open.
 
 ## TC-1166 The quantities of measured photoionisation channels and of the continuum (2026-12-20)
 

@@ -180,3 +180,358 @@ Ne = { electrons = 1.0 }
 Ar = { electrons = 1.0 }
 Kr = { electrons = 1.0, tong_lin_alpha = 9.0 }
 Xe = { electrons = 1.0, tong_lin_alpha = 9.0 }
+
+# The ions (OEP 11): the rate of the next electron, X(q-1)+ -> Xq+, of an ion that is a
+# material of its own, by the ion's name and the model's. `ionisation_rate_model`
+# resolves an ion through this table and a gas through `models`.
+#
+# Keys of an ion's model:
+#   description, coulomb, static_correction, structure, channel_sum, averaging, as above
+#   form                 hydrogen-like: one electron bound to a nucleus of charge
+#                        `charge`, hydrogen's model scaled (OEP 11, section 4.2): the
+#                        1s orbital (l = 0), its structure coefficient C_l = 2 Z^(3/2)
+#                        computed, Tong & Lin's alpha of hydrogen
+#   charge               Z, the charge the electron leaves behind
+#   ionization_energy    the ion's ionisation energy (an ionization_energy dataset)
+#   tong_lin_alpha       the dataset of Tong & Lin's alpha
+#   electrons, uncertainty_factor, reasons: as for a gas
+#   status, status_reason: the model's; a model named `default` is validated or
+#                        provisional, never untested (OEP 11, Q13)
+# Keys of the form term-channels (Ne+ and Ar+, OEP 11, phase 3): the p hole of the
+# ion, whose rate is the mixture of the two orientations of the hole (section 4.4):
+#   terms                by-term: the channels leave the three terms of the next
+#                        ion at their lowest levels; ground: every channel at the
+#                        ground term's energy, for comparison (Q2)
+#   static_constants     the dataset of the static correction's constants: Tong &
+#                        Lin's alpha, or Zhang et al.'s a_1, a_2, a_3
+#   eta                  the factor on the sum over the shell's five electrons (Q4):
+#                        N_eff = 5 eta
+#   the structure coefficient is the one computed in the ion's curated potential
+#   (ion_structure.toml, section 4.3)
+# Keys of the form statistical-terms (the ions of the stages after the second, OEP 11,
+# phase 4): the ion in one LS term of its outer p shell with statistical sublevels, its
+# ground term unless `initial_term` names another (section 4.5, Q11); the channels are
+# the sublevel removed and the term of the next ion left, with the coefficients of the
+# shell's parentage (optmat.gas.ions.p_shell_channels), at the lowest level of each
+# term; the structure coefficient is Hartree's formula with l* = n* - 1 at each
+# channel's energy; the static correction is Tong & Lin's, with
+#   tong_lin_alpha       their suggestion for an electron of a higher partial wave
+#   eta                  as for term-channels: N_eff = n eta, n the p electrons
+
+[ions."He+".default]
+description = "He+ as hydrogen scaled to Z = 2: optmat's default form (the frequency-dependent Coulomb factor, Tong & Lin's static correction with hydrogen's alpha, the consistent averaging) for the 1s electron of a hydrogen-like ion, with He+'s tabulated ionisation energy."
+form = "hydrogen-like"
+charge = 2
+ionization_energy = "nist_asd_2026/ie_He_II"
+tong_lin_alpha = "tong_2005/alpha_H"
+coulomb = "frequency"
+static_correction = "tong-lin"
+structure = "tong_2002"
+channel_sum = "integral"
+electrons = 1.0
+uncertainty_factor = 1.4
+status = "validated"
+status_reason = "Scaled from hydrogen: the model is identically hydrogen's at an eighth of the field and a quarter of the frequency (OEP 11, section 4.3; TC-1103), with that model's error against hydrogen's exact one-electron calculations (TC-833)."
+[ions."He+".default.reasons]
+form = "One electron bound to a nucleus of charge Z is hydrogen with lengths / Z, times / Z^2, energies x Z^2 and fields x Z^3, and the rate model is covariant under that scaling (n*, gamma, F/F_0, omega/I_p and the argument of S unchanged): with Z = 2, I_p four times hydrogen's, the scaled orbital's C_l = 2 Z^(3/2) and hydrogen's alpha, the rate of He+ at (F, omega) is four times hydrogen's model at (F/8, omega/4), to rounding (TC-1103)."
+ionization_energy = "NIST's tabulated 54.41776 eV, with the reduced mass and relativity in it; hydrogen's model scaled exactly would take four times 13.6057 eV. The difference changes the rate by 0.25 % at 0.3 au and less at higher fields (TC-1103)."
+tong_lin_alpha = "Tong & Lin's alpha for hydrogen, 6.0, fitted to hydrogen's exact static rates (tong_2005 Table 2): under the scaling it is He+'s, and He+ needs no constant of its own (TC-833, TC-1103)."
+electrons = "One electron, in the 1s orbital: no many-electron factor."
+uncertainty_factor = "Against the one-electron calculations of hydrogen (TC-833), which are He+'s at a quarter of each wavelength and 64 times each intensity: 0.92 to 1.03 below gamma = 1; 0.76 to 0.95 between 1 and 2, with 1.4 at hydrogen's 400 nm (He+ at 100 nm); a factor 1.4 for gamma <= 2. Above gamma = 2, in the multiphoton regime with resonances, 0.37 to 0.83, a factor 2.7, where the frequency constant c = 5.25, fitted to argon, overcorrects hydrogen. The comparisons reach omega/I_p = 0.228, so the whole range has a reference; no calculation of hydrogen at 1.1 to 4.1 um (He+ at 270 to 1030 nm) is in hand (OEP 11, Q5 and V3; TC-1103)."
+range = "omega/I_p <= 0.225, argon's 350 nm in the scaled variable: from 101 nm (OEP 11, Q15; TC-1102)."
+
+# Ne+ and Ar+ (OEP 11, phase 3).
+
+[ions."Ar+".default]
+description = "Ar+ -> Ar2+, the p hole of the ion: optmat's default form for one electron of the 3p shell (the frequency-dependent Coulomb factor, the consistent averaging) with the structure coefficient computed in Tong & Lin's potential of Ar+, Zhang et al.'s static correction for Ar+, channels to the three terms of Ar2+ by sublevel removed, and the rate the mixture of the hole along and across the field (OEP 11, sections 4.3 and 4.4)."
+form = "term-channels"
+charge = 2
+ionization_energy = "nist_asd_2026/ie_Ar_II"
+terms = "by-term"
+coulomb = "frequency"
+static_correction = "zhang"
+static_constants = "zhang_2014/tableXI_Ar+"
+structure = "tong_2002"
+channel_sum = "integral"
+eta = 0.5
+uncertainty_factor = 2.5
+status = "provisional"
+status_reason = "The static part is fitted (Zhang et al.'s factor reproduces the static rates it was fitted to, within 1.4 with the computed coefficient, and nothing independent tests it); the frequency dependence is carried over from argon; the many-electron factor and the dependence on the alignment rest on the estimate of OEP 11, section 4.4, which no calculation in hand tests (V10)."
+[ions."Ar+".default.reasons]
+form = "The hole of Ar+ is mostly along the field when the first stage makes it, and the one electron left along the field cannot leave Ar2+ in its ground term. The rate is the mixture P0 W_along + (1 - P0) W_across of the two orientations of the hole, each a sum over the sublevel removed and the term left with the coefficients of OEP 11 equation (7), computed from the Clebsch-Gordan coefficients; each orientation is normalised before the mixing (OEP 11, section 4.4)."
+terms = "The three terms of 3p4, 3P, 1D and 1S, at the lowest level of each from NIST (3P2, 1D2, 1S0; 1.737 and 4.124 eV above the ground level), as the estimate of OEP 11 takes them. The fine structure of 3P, 0.20 eV, is left out: its centroid lies 0.07 eV above 3P2 (OEP 11, section 4.4, Q2)."
+alignment = "The default is the averaged value, P0 = (2 + 3a)/9 = 0.539 with a = 0.95, right for ions made over longer than the spin-orbit period (23.3 fs) and the least sensitive to the estimate; 'as-made' and 'statistical' and any probability may be asked for, and alignment_range gives the extremes. The dependence on the alignment is uncalibrated: no many-electron rate of Ar+ by sublevel is in hand (OEP 11, Q3, Q14, V10)."
+structure_coefficient = "Computed in Tong & Lin's potential of Ar+ (tong_2005 Table 1) by tools/ion_structure_coefficients.py: |C_kappa l| = 1.825 in ADK's normalisation at NIST's energy, 0.63 of its standard uncertainty from Ammosov et al.'s handbook value, 1.73 +- 0.15. The same C_l is used for every channel, as for the neutrals' two levels: at the energies of the 1D and 1S channels |C_kappa l|^2 = C_l^2/kappa^(2n*+1) is 0.920 and 0.831 of the 3P channel's, so these channels are 8 % and 17 % slower than with |C_kappa l| held equal (OEP 11, sections 4.3 and 4.4, Q16)."
+static_correction = "Zhang et al.'s factor for Ar+ (zhang_2014 Table XI, the sign of their eq. 8 corrected), fitted from 0.5 to 4.5 times the barrier-suppression field to their static rates in Tong & Lin's potential. With the computed coefficient the rate of one m = 0 electron at the ground-term energy is 1.39 times their Table X at 0.58 F_b, where the factor is 0.933 and the bare tunnelling formula is 1.49 times the table, and 0.82 to 0.95 of it from 0.95 to 3.07 F_b: inside a factor 1.5 at every field, the gate of V6, passed as the reproduction of a fit. Below 0.555 F_b, the lower root of the polynomial (0.0716 au, 3.68e10 V/m, 1.8e14 W/cm2), the factor is held at one and the rate is the bare tunnelling formula, about 1.5 above the trend of the table. Their rates in two other potentials (GSZ and Muller) are 0.76 to 1.10 of those in Tong & Lin's: the uncertainty of the potential (OEP 11, section 4.3, V6, Q16)."
+coulomb = "The frequency-dependent Coulomb factor of the neutrals, with Z = 2 in n* = Z/kappa: the form is covariant under the hydrogen-like scaling and c = 5.25 is a pure number, so it is carried over; no time-dependent calculation of Ar+ is in hand to test it (OEP 11, section 4.3)."
+electrons = "eta = 1/2 on the sum over the five electrons of the 3p shell, N_eff = 5/2: for neutral neon and argon the factor is half the number of m = 0 electrons. eta = 1 doubles the rate; OEP 11 (Q4) puts it inside the uncertainty factor until a calculation decides (V10), which holds for eta = 1 alone but not together with the low side of the static part (see uncertainty_factor)."
+uncertainty_factor = "A factor 2.5 for the alignment as declared, beside 1.5 for neutral argon, a judgement (OEP 11, Q5): its static part contributes 1.4, the largest departure of the fitted factor from the static rates, which leaves a factor 1.8 for the rest. It does not cover every part at its extreme together: eta = 1 doubles the rate, and where the static part is low (0.82 of the table) the two give 2/0.82 = 2.4, which leaves a factor 1.02 for the frequency dependence carried over from argon and for the dependence on the alignment, neither of which is tested (V10, V14). The range over the motion of the hole is separate (alignment_range)."
+range = "omega/I_p <= 0.225: from 199 nm (OEP 11, Q15)."
+
+[ions."Ar+".tong-lin]
+description = "Ar+ as the default but with Tong & Lin's static correction, alpha = 8 for Ar+ (tong_2005 Table 2), which the static rates of Ar+ contradict below the barrier (OEP 11, section 4.3); for comparison."
+form = "term-channels"
+charge = 2
+ionization_energy = "nist_asd_2026/ie_Ar_II"
+terms = "by-term"
+coulomb = "frequency"
+static_correction = "tong-lin"
+static_constants = "tong_2005/alpha_Ar+"
+structure = "tong_2002"
+channel_sum = "integral"
+eta = 0.5
+status = "untested"
+status_reason = "Fails V6: with the computed coefficient the rate of one m = 0 electron at the ground-term energy is 0.65 and 0.57 of Zhang et al.'s static rates of Ar+ at the two fields below the barrier, and 0.62 to 0.86 between F_b and 2 F_b (OEP 11, section 4.3, Q16)."
+[ions."Ar+".tong-lin.reasons]
+static_correction = "Tong & Lin's alpha = 8 for Ar+, fitted to their own static rates of Ar+, which are a figure not digitised; against Zhang et al.'s Table X in the same potential the ratios are 0.65, 0.57, 0.62, 0.70, 0.77, 0.82 and 0.86 from 0.58 to 2.08 F_b, outside a factor 1.5 up to 1.2 F_b. Kept by name, never the default (OEP 11, section 4.3, V6, Q13, Q16)."
+
+[ions."Ar+".ground-term]
+description = "Ar+ as the default but with every channel at the ground term's energy: the dependence on the sublevel removed without that on the term left; for comparison (OEP 11, Q2)."
+form = "term-channels"
+charge = 2
+ionization_energy = "nist_asd_2026/ie_Ar_II"
+terms = "ground"
+coulomb = "frequency"
+static_correction = "zhang"
+static_constants = "zhang_2014/tableXI_Ar+"
+structure = "tong_2002"
+channel_sum = "integral"
+eta = 0.5
+status = "comparison"
+status_reason = "The channels of the default with the energies of the terms 1D and 1S set to that of 3P: shows what the terms of the next ion change (OEP 11, Q2)."
+
+[ions."Ne+".default]
+description = "Ne+ -> Ne2+, the p hole of the ion: as Ar+'s default, with the structure coefficient computed in Tong & Lin's potential of Ne+ and Tong & Lin's static correction with their alpha for Ne+, the only constant in hand (OEP 11, sections 4.3 and 4.4)."
+form = "term-channels"
+charge = 2
+ionization_energy = "nist_asd_2026/ie_Ne_II"
+terms = "by-term"
+coulomb = "frequency"
+static_correction = "tong-lin"
+static_constants = "tong_2005/alpha_Ne+"
+structure = "tong_2002"
+channel_sum = "integral"
+eta = 0.5
+uncertainty_factor = 3.0
+status = "provisional"
+status_reason = "As Ar+'s, and its static correction is Tong & Lin's alpha for Ne+, which no curated static rate of Ne+ tests: the same construction is low by up to a factor two for Ar+ below the barrier (OEP 11, section 4.3, V18)."
+[ions."Ne+".default.reasons]
+form = "As Ar+'s: the mixture of the two orientations of the 2p hole, each a sum over the sublevel removed and the term of Ne2+ left (OEP 11, section 4.4)."
+terms = "The three terms of 2p4, 3P, 1D and 1S, at the lowest level of each from NIST (3P2, 1D2, 1S0; 3.204 and 6.913 eV above the ground level). The fine structure of 3P, 0.11 eV, is left out (OEP 11, section 4.4, Q2)."
+alignment = "As Ar+'s: the averaged value by default, P0 = (2 + 3a)/9 = 0.539; the spin-orbit period of Ne+ is 42.7 fs. Uncalibrated (OEP 11, Q3, Q14, V10)."
+structure_coefficient = "Computed in Tong & Lin's potential of Ne+ (tong_2005 Table 1) by tools/ion_structure_coefficients.py: |C_kappa l| = 1.292 in ADK's normalisation at NIST's energy, at the edge of the uncertainty of Ammosov et al.'s handbook value, 1.37 +- 0.08: 0.97 of a standard uncertainty below it, 0.002 inside. The same C_l for every channel: at the energies of the 1D and 1S channels |C_kappa l|^2 is 0.928 and 0.862 of the 3P channel's, 7 % and 14 % slower than with |C_kappa l| held equal (OEP 11, section 4.3, Q16)."
+static_correction = "Tong & Lin's alpha = 8 for Ne+ (tong_2005 Table 2), fitted to their own static rates of Ne+, a figure not digitised; no static rate of Ne+ is curated, so nothing tests it, and their alpha = 8 for Ar+ is low by up to a factor two against Zhang et al.'s rates of Ar+ (OEP 11, section 4.3, Q16, V18)."
+coulomb = "As Ar+'s: the neutrals' frequency-dependent factor with Z = 2, carried over untested (OEP 11, section 4.3)."
+electrons = "As Ar+'s: eta = 1/2, N_eff = 5/2. eta = 1 doubles the rate and, with the shortfall of the static correction, lies outside the uncertainty factor (see uncertainty_factor; OEP 11, Q4)."
+uncertainty_factor = "A factor 3, a judgement (OEP 11, Q5), of which 2 is the shortfall Tong & Lin's constant shows for Ar+ below the barrier (0.51 to 0.65 of Zhang et al.'s rates; 0.57 with the computed coefficient at 0.95 F_b), which leaves a factor 1.5 for the rest. The shortfall and eta = 1 both put the model low: together 2 x 2 = 4, or 2/0.57 = 3.5 with Ar+'s ratio at 0.95 F_b, outside 3; and the frequency dependence and the dependence on the alignment are untested (V10, V14, V18)."
+range = "omega/I_p <= 0.225: from 135 nm (OEP 11, Q15)."
+
+# The stages after the second (OEP 11, phase 4): untested, by name only (Q13).
+
+[ions."Ar+2".tunnelling]
+description = "Ar+2 -> Ar3+, from the tunnelling formula alone: optmat's default form (the frequency-dependent Coulomb factor, the consistent averaging) for one electron of the outer p shell of the ion in its ground term, 3p4 3P, with statistical sublevels; Hartree's structure coefficient; Tong & Lin's static correction with their alpha = 9 for higher partial waves; channels to the terms of Ar3+: 4S, 2D and 2P, by the parentage of the shell (OEP 11, section 4.5)."
+form = "statistical-terms"
+charge = 3
+ionization_energy = "nist_asd_2026/ie_Ar_III"
+coulomb = "frequency"
+static_correction = "tong-lin"
+tong_lin_alpha = 9.0
+structure = "hartree"
+channel_sum = "integral"
+eta = 0.5
+uncertainty_factor = 5.0
+status = "untested"
+status_reason = "Uncalibrated (OEP 11, section 4.1): the tunnelling formula with a structure coefficient, a static correction and a many-electron factor that no calculation or measurement of this ion tests; measured yields test the ratios between stages, cannot calibrate a rate, and across a focus do not tell the rates apart at the factor 5 (section 4.5, V9)."
+[ions."Ar+2".tunnelling.reasons]
+form = "The ion in its ground term, 3p4 3P, with its sublevels statistically populated: each of its 4 p electrons is removed from m = 0 with probability 1/3 and from |m| = 1 with 2/3, and leaves the terms of Ar3+ in the shares of the shell's parentage, the same for every m (OEP 11, section 4.5, Q2). The channels are (|m|, term) with those coefficients over 4, computed from Slater determinants by optmat.gas.ions.p_shell_channels."
+terms = "The terms of Ar3+'s ground configuration reached: 4S, 2D and 2P of 3p3 (2.615 and 4.321 eV above 4S at their lowest levels): from 3P the shares of the shell's parentage are 1/3, 5/12 and 1/4. Each at the lowest level of the term, from NIST (nist_asd_2026); the fine structure of a term is left out, as for Ar+ and Ne+ (OEP 11, Q2)."
+initial_state = "Statistical sublevels of the ground term (OEP 11, section 4.5). An open-shell ion made by tunnelling is aligned at every stage and the term in which the previous stage left it is not carried: the model forgets both. initial_term takes the ion in another term of its ground configuration (Q11); what the ground term costs at the third stage is V16, at most a factor 1.21 for Ar+2 and Ne+2 at 800 nm, with the second stage's shares of the terms and the third stage's rates taken at the same field (in a pulse the ion is made at lower fields than those at which it ionises again). No alignment is taken."
+structure_coefficient = "Hartree's formula with l* = n* - 1 (optmat.gas.ionisation.hartree_coefficient_squared) at each channel's energy: no one-electron potential of the ion is curated (OEP 11, sections 4.3 and 4.5). At NIST's energy it is 0.70 of Mironov et al.'s Hartree-Fock coefficient of Ar+2 in the rate (mironov_2025 Table III, in ADK's normalisation twice the table's): the formula is low for every ion of argon, 0.70, 0.50, 0.45 and 0.40 from Ar+2 to Ar+5."
+static_correction = "Tong & Lin's factor with alpha = 9, their suggestion for an electron of a higher partial wave, with which the cases they examined, which bind by 0.15 to 1.5 au, agree within 50 % (tong_2005, p. 2596; OEP 11, section 4.3). This ion binds by more than the top of that range or near it. Their fitted alpha = 8 for Ar+ gives about half of Zhang et al.'s static rate below the barrier (OEP 11, section 4.3), the shortfall that enters the uncertainty factor. Held above twice the barrier-suppression field."
+coulomb = "The neutrals' frequency-dependent Coulomb factor with Z in n* = Z/kappa: covariant under the hydrogen-like scaling, and c = 5.25 a pure number, carried over from argon untested (OEP 11, section 4.3)."
+electrons = "eta = 1/2 on the sum over the 4 p electrons of the ion, N_eff = 2, as for Ar+ and Ne+ (OEP 11, Q4); eta = 1 doubles the rate."
+s_shell = "The removal of an s electron of the same shell is left out: below 1 % of the p ionisation for Ar+ at 800 nm (Hassouneh et al.), not known for the later stages, where few p electrons remain (OEP 11, section 4.5)."
+uncertainty_factor = "A factor 5, a judgement (OEP 11, Q5), kept as proposed. Its named parts: eta, a factor 2 (eta = 1 doubles the rate); the static correction with alpha = 9 outside the binding energies Tong & Lin examined, 2 (the shortfall of their alpha = 8 for Ar+ below the barrier); the structure coefficient, 2.2 for Ne+ and up to 2.5 for argon's ions against Mironov et al.'s Hartree-Fock values, with the formula low; and the memory of terms, at most a factor 1.21 for the third stage (V16). In quadrature they make 3.9, inside 5; at their extremes together they make 2 x 2 x 2.5 x 1.21 = 12, outside it. The frequency dependence is carried over from argon untested, and measured yields cannot calibrate the rate (section 4.5, V9). The factor is not symmetric about the model: its named parts point the same way (Hartree's coefficient is low for every ion of argon; alpha = 9 is set by analogy with a constant that gives about half of the static rate of Ar+; eta = 1/2 is low if eta = 1 is right), so the model is more likely low than high, which a sum in quadrature, assuming independent errors of either sign, does not express. Whether to adopt Mironov et al.'s coefficients, state an asymmetric factor or widen it is the maintainer's decision (OEP 11, Part II, phase 4)."
+range = "omega/I_p <= 0.225: from 135 nm (OEP 11, Q15)."
+
+[ions."Ar+3".tunnelling]
+description = "Ar+3 -> Ar4+, from the tunnelling formula alone: optmat's default form (the frequency-dependent Coulomb factor, the consistent averaging) for one electron of the outer p shell of the ion in its ground term, 3p3 4S, with statistical sublevels; Hartree's structure coefficient; Tong & Lin's static correction with their alpha = 9 for higher partial waves; channels to the terms of Ar4+: 3P only, by the parentage of the shell (OEP 11, section 4.5)."
+form = "statistical-terms"
+charge = 4
+ionization_energy = "nist_asd_2026/ie_Ar_IV"
+coulomb = "frequency"
+static_correction = "tong-lin"
+tong_lin_alpha = 9.0
+structure = "hartree"
+channel_sum = "integral"
+eta = 0.5
+uncertainty_factor = 5.0
+status = "untested"
+status_reason = "Uncalibrated (OEP 11, section 4.1): the tunnelling formula with a structure coefficient, a static correction and a many-electron factor that no calculation or measurement of this ion tests; measured yields test the ratios between stages, cannot calibrate a rate, and across a focus do not tell the rates apart at the factor 5 (section 4.5, V9)."
+[ions."Ar+3".tunnelling.reasons]
+form = "The ion in its ground term, 3p3 4S, with its sublevels statistically populated: each of its 3 p electrons is removed from m = 0 with probability 1/3 and from |m| = 1 with 2/3, and leaves the terms of Ar4+ in the shares of the shell's parentage, the same for every m (OEP 11, section 4.5, Q2). The channels are (|m|, term) with those coefficients over 3, computed from Slater determinants by optmat.gas.ions.p_shell_channels."
+terms = "The terms of Ar4+'s ground configuration reached: 3P of 3p2 only: a quartet and one electron couple to triplets and quintets, so 1D and 1S of Ar4+ are not reached from 4S. Each at the lowest level of the term, from NIST (nist_asd_2026); the fine structure of a term is left out, as for Ar+ and Ne+ (OEP 11, Q2)."
+initial_state = "Statistical sublevels of the ground term (OEP 11, section 4.5). An open-shell ion made by tunnelling is aligned at every stage and the term in which the previous stage left it is not carried: the model forgets both. initial_term takes the ion in another term of its ground configuration (Q11); V16, at most a factor 1.21, was computed for the third stage only (Ar+2 and Ne+2 at 800 nm, with the shares of the terms and the rates taken at the same field); what the ground term costs this stage, whose ion has a longer history of terms, is not computed. No alignment is taken."
+structure_coefficient = "Hartree's formula with l* = n* - 1 (optmat.gas.ionisation.hartree_coefficient_squared) at each channel's energy: no one-electron potential of the ion is curated (OEP 11, sections 4.3 and 4.5). At NIST's energy it is 0.50 of Mironov et al.'s Hartree-Fock coefficient of Ar+3 in the rate (mironov_2025 Table III, in ADK's normalisation twice the table's): the formula is low for every ion of argon, 0.70, 0.50, 0.45 and 0.40 from Ar+2 to Ar+5."
+static_correction = "Tong & Lin's factor with alpha = 9, their suggestion for an electron of a higher partial wave, with which the cases they examined, which bind by 0.15 to 1.5 au, agree within 50 % (tong_2005, p. 2596; OEP 11, section 4.3). This ion binds by more than the top of that range or near it. Their fitted alpha = 8 for Ar+ gives about half of Zhang et al.'s static rate below the barrier (OEP 11, section 4.3), the shortfall that enters the uncertainty factor. Held above twice the barrier-suppression field."
+coulomb = "The neutrals' frequency-dependent Coulomb factor with Z in n* = Z/kappa: covariant under the hydrogen-like scaling, and c = 5.25 a pure number, carried over from argon untested (OEP 11, section 4.3)."
+electrons = "eta = 1/2 on the sum over the 3 p electrons of the ion, N_eff = 1.5, as for Ar+ and Ne+ (OEP 11, Q4); eta = 1 doubles the rate."
+s_shell = "The removal of an s electron of the same shell is left out: below 1 % of the p ionisation for Ar+ at 800 nm (Hassouneh et al.), not known for the later stages, where few p electrons remain (OEP 11, section 4.5)."
+uncertainty_factor = "A factor 5, a judgement (OEP 11, Q5), kept as proposed. Its named parts: eta, a factor 2 (eta = 1 doubles the rate); the static correction with alpha = 9 outside the binding energies Tong & Lin examined, 2 (the shortfall of their alpha = 8 for Ar+ below the barrier); the structure coefficient, 2.2 for Ne+ and up to 2.5 for argon's ions against Mironov et al.'s Hartree-Fock values, with the formula low; and the memory of terms, at most a factor 1.21 for the third stage (V16). In quadrature they make 3.9, inside 5; at their extremes together they make 2 x 2 x 2.5 x 1.21 = 12, outside it. The frequency dependence is carried over from argon untested, and measured yields cannot calibrate the rate (section 4.5, V9). The factor is not symmetric about the model: its named parts point the same way (Hartree's coefficient is low for every ion of argon; alpha = 9 is set by analogy with a constant that gives about half of the static rate of Ar+; eta = 1/2 is low if eta = 1 is right), so the model is more likely low than high, which a sum in quadrature, assuming independent errors of either sign, does not express. Whether to adopt Mironov et al.'s coefficients, state an asymmetric factor or widen it is the maintainer's decision (OEP 11, Part II, phase 4)."
+range = "omega/I_p <= 0.225: from 92 nm (OEP 11, Q15)."
+
+[ions."Ar+4".tunnelling]
+description = "Ar+4 -> Ar5+, from the tunnelling formula alone: optmat's default form (the frequency-dependent Coulomb factor, the consistent averaging) for one electron of the outer p shell of the ion in its ground term, 3p2 3P, with statistical sublevels; Hartree's structure coefficient; Tong & Lin's static correction with their alpha = 9 for higher partial waves; channels to the terms of Ar5+: 2P, by the parentage of the shell (OEP 11, section 4.5)."
+form = "statistical-terms"
+charge = 5
+ionization_energy = "nist_asd_2026/ie_Ar_V"
+coulomb = "frequency"
+static_correction = "tong-lin"
+tong_lin_alpha = 9.0
+structure = "hartree"
+channel_sum = "integral"
+eta = 0.5
+uncertainty_factor = 5.0
+status = "untested"
+status_reason = "Uncalibrated (OEP 11, section 4.1): the tunnelling formula with a structure coefficient, a static correction and a many-electron factor that no calculation or measurement of this ion tests; measured yields test the ratios between stages, cannot calibrate a rate, and across a focus do not tell the rates apart at the factor 5 (section 4.5, V9)."
+[ions."Ar+4".tunnelling.reasons]
+form = "The ion in its ground term, 3p2 3P, with its sublevels statistically populated: each of its 2 p electrons is removed from m = 0 with probability 1/3 and from |m| = 1 with 2/3, and leaves the terms of Ar5+ in the shares of the shell's parentage, the same for every m (OEP 11, section 4.5, Q2). The channels are (|m|, term) with those coefficients over 2, computed from Slater determinants by optmat.gas.ions.p_shell_channels."
+terms = "The terms of Ar5+'s ground configuration reached: 2P of 3p, the one term of the configuration. Each at the lowest level of the term, from NIST (nist_asd_2026); the fine structure of a term is left out, as for Ar+ and Ne+ (OEP 11, Q2)."
+initial_state = "Statistical sublevels of the ground term (OEP 11, section 4.5). An open-shell ion made by tunnelling is aligned at every stage and the term in which the previous stage left it is not carried: the model forgets both. initial_term takes the ion in another term of its ground configuration (Q11); V16, at most a factor 1.21, was computed for the third stage only (Ar+2 and Ne+2 at 800 nm, with the shares of the terms and the rates taken at the same field); what the ground term costs this stage, whose ion has a longer history of terms, is not computed. No alignment is taken."
+structure_coefficient = "Hartree's formula with l* = n* - 1 (optmat.gas.ionisation.hartree_coefficient_squared) at each channel's energy: no one-electron potential of the ion is curated (OEP 11, sections 4.3 and 4.5). At NIST's energy it is 0.45 of Mironov et al.'s Hartree-Fock coefficient of Ar+4 in the rate (mironov_2025 Table III, in ADK's normalisation twice the table's): the formula is low for every ion of argon, 0.70, 0.50, 0.45 and 0.40 from Ar+2 to Ar+5."
+static_correction = "Tong & Lin's factor with alpha = 9, their suggestion for an electron of a higher partial wave, with which the cases they examined, which bind by 0.15 to 1.5 au, agree within 50 % (tong_2005, p. 2596; OEP 11, section 4.3). This ion binds by more than the top of that range or near it. Their fitted alpha = 8 for Ar+ gives about half of Zhang et al.'s static rate below the barrier (OEP 11, section 4.3), the shortfall that enters the uncertainty factor. Held above twice the barrier-suppression field."
+coulomb = "The neutrals' frequency-dependent Coulomb factor with Z in n* = Z/kappa: covariant under the hydrogen-like scaling, and c = 5.25 a pure number, carried over from argon untested (OEP 11, section 4.3)."
+electrons = "eta = 1/2 on the sum over the 2 p electrons of the ion, N_eff = 1, as for Ar+ and Ne+ (OEP 11, Q4); eta = 1 doubles the rate."
+s_shell = "The removal of an s electron of the same shell is left out: below 1 % of the p ionisation for Ar+ at 800 nm (Hassouneh et al.), not known for the later stages, where few p electrons remain (OEP 11, section 4.5)."
+uncertainty_factor = "A factor 5, a judgement (OEP 11, Q5), kept as proposed. Its named parts: eta, a factor 2 (eta = 1 doubles the rate); the static correction with alpha = 9 outside the binding energies Tong & Lin examined, 2 (the shortfall of their alpha = 8 for Ar+ below the barrier); the structure coefficient, 2.2 for Ne+ and up to 2.5 for argon's ions against Mironov et al.'s Hartree-Fock values, with the formula low; and the memory of terms, at most a factor 1.21 for the third stage (V16). In quadrature they make 3.9, inside 5; at their extremes together they make 2 x 2 x 2.5 x 1.21 = 12, outside it. The frequency dependence is carried over from argon untested, and measured yields cannot calibrate the rate (section 4.5, V9). The factor is not symmetric about the model: its named parts point the same way (Hartree's coefficient is low for every ion of argon; alpha = 9 is set by analogy with a constant that gives about half of the static rate of Ar+; eta = 1/2 is low if eta = 1 is right), so the model is more likely low than high, which a sum in quadrature, assuming independent errors of either sign, does not express. Whether to adopt Mironov et al.'s coefficients, state an asymmetric factor or widen it is the maintainer's decision (OEP 11, Part II, phase 4)."
+range = "omega/I_p <= 0.225: from 74 nm (OEP 11, Q15)."
+
+[ions."Ar+5".tunnelling]
+description = "Ar+5 -> Ar6+, from the tunnelling formula alone: optmat's default form (the frequency-dependent Coulomb factor, the consistent averaging) for one electron of the outer p shell of the ion in its ground term, 3p 2P, with statistical sublevels; Hartree's structure coefficient; Tong & Lin's static correction with their alpha = 9 for higher partial waves; channels to the terms of Ar6+: 1S (3s2), by the parentage of the shell (OEP 11, section 4.5)."
+form = "statistical-terms"
+charge = 6
+ionization_energy = "nist_asd_2026/ie_Ar_VI"
+coulomb = "frequency"
+static_correction = "tong-lin"
+tong_lin_alpha = 9.0
+structure = "hartree"
+channel_sum = "integral"
+eta = 0.5
+uncertainty_factor = 5.0
+status = "untested"
+status_reason = "Uncalibrated (OEP 11, section 4.1): the tunnelling formula with a structure coefficient, a static correction and a many-electron factor that no calculation or measurement of this ion tests; measured yields test the ratios between stages, cannot calibrate a rate, and across a focus do not tell the rates apart at the factor 5 (section 4.5, V9)."
+[ions."Ar+5".tunnelling.reasons]
+form = "The ion in its ground term, 3p 2P, with its sublevels statistically populated: each of its 1 p electron is removed from m = 0 with probability 1/3 and from |m| = 1 with 2/3, and leaves the terms of Ar6+ in the shares of the shell's parentage, the same for every m (OEP 11, section 4.5, Q2). The channels are (|m|, term) with those coefficients over 1, computed from Slater determinants by optmat.gas.ions.p_shell_channels."
+terms = "The terms of Ar6+'s ground configuration reached: 1S of 3s2, the closed shell. Each at the lowest level of the term, from NIST (nist_asd_2026); the fine structure of a term is left out, as for Ar+ and Ne+ (OEP 11, Q2)."
+initial_state = "Statistical sublevels of the ground term (OEP 11, section 4.5). An open-shell ion made by tunnelling is aligned at every stage and the term in which the previous stage left it is not carried: the model forgets both. initial_term takes the ion in another term of its ground configuration (Q11); V16, at most a factor 1.21, was computed for the third stage only (Ar+2 and Ne+2 at 800 nm, with the shares of the terms and the rates taken at the same field); what the ground term costs this stage, whose ion has a longer history of terms, is not computed. No alignment is taken."
+structure_coefficient = "Hartree's formula with l* = n* - 1 (optmat.gas.ionisation.hartree_coefficient_squared) at each channel's energy: no one-electron potential of the ion is curated (OEP 11, sections 4.3 and 4.5). At NIST's energy it is 0.40 of Mironov et al.'s Hartree-Fock coefficient of Ar+5 in the rate (mironov_2025 Table III, in ADK's normalisation twice the table's): the formula is low for every ion of argon, 0.70, 0.50, 0.45 and 0.40 from Ar+2 to Ar+5."
+static_correction = "Tong & Lin's factor with alpha = 9, their suggestion for an electron of a higher partial wave, with which the cases they examined, which bind by 0.15 to 1.5 au, agree within 50 % (tong_2005, p. 2596; OEP 11, section 4.3). This ion binds by more than the top of that range or near it. Their fitted alpha = 8 for Ar+ gives about half of Zhang et al.'s static rate below the barrier (OEP 11, section 4.3), the shortfall that enters the uncertainty factor. Held above twice the barrier-suppression field."
+coulomb = "The neutrals' frequency-dependent Coulomb factor with Z in n* = Z/kappa: covariant under the hydrogen-like scaling, and c = 5.25 a pure number, carried over from argon untested (OEP 11, section 4.3)."
+electrons = "eta = 1/2 on the sum over the 1 p electron of the ion, N_eff = 0.5, as for Ar+ and Ne+ (OEP 11, Q4); eta = 1 doubles the rate."
+s_shell = "The removal of an s electron of the same shell is left out: below 1 % of the p ionisation for Ar+ at 800 nm (Hassouneh et al.), not known for the later stages, where few p electrons remain (OEP 11, section 4.5)."
+uncertainty_factor = "A factor 5, a judgement (OEP 11, Q5), kept as proposed. Its named parts: eta, a factor 2 (eta = 1 doubles the rate); the static correction with alpha = 9 outside the binding energies Tong & Lin examined, 2 (the shortfall of their alpha = 8 for Ar+ below the barrier); the structure coefficient, 2.2 for Ne+ and up to 2.5 for argon's ions against Mironov et al.'s Hartree-Fock values, with the formula low; and the memory of terms, at most a factor 1.21 for the third stage (V16). In quadrature they make 3.9, inside 5; at their extremes together they make 2 x 2 x 2.5 x 1.21 = 12, outside it. The frequency dependence is carried over from argon untested, and measured yields cannot calibrate the rate (section 4.5, V9). The factor is not symmetric about the model: its named parts point the same way (Hartree's coefficient is low for every ion of argon; alpha = 9 is set by analogy with a constant that gives about half of the static rate of Ar+; eta = 1/2 is low if eta = 1 is right), so the model is more likely low than high, which a sum in quadrature, assuming independent errors of either sign, does not express. Whether to adopt Mironov et al.'s coefficients, state an asymmetric factor or widen it is the maintainer's decision (OEP 11, Part II, phase 4)."
+range = "omega/I_p <= 0.225: from 60 nm (OEP 11, Q15)."
+
+[ions."Ne+2".tunnelling]
+description = "Ne+2 -> Ne3+, from the tunnelling formula alone: optmat's default form (the frequency-dependent Coulomb factor, the consistent averaging) for one electron of the outer p shell of the ion in its ground term, 2p4 3P, with statistical sublevels; Hartree's structure coefficient; Tong & Lin's static correction with their alpha = 9 for higher partial waves; channels to the terms of Ne3+: 4S, 2D and 2P, by the parentage of the shell (OEP 11, section 4.5)."
+form = "statistical-terms"
+charge = 3
+ionization_energy = "nist_asd_2026/ie_Ne_III"
+coulomb = "frequency"
+static_correction = "tong-lin"
+tong_lin_alpha = 9.0
+structure = "hartree"
+channel_sum = "integral"
+eta = 0.5
+uncertainty_factor = 5.0
+status = "untested"
+status_reason = "Uncalibrated (OEP 11, section 4.1): the tunnelling formula with a structure coefficient, a static correction and a many-electron factor that no calculation or measurement of this ion tests; measured yields test the ratios between stages, cannot calibrate a rate, and across a focus do not tell the rates apart at the factor 5 (section 4.5, V9)."
+[ions."Ne+2".tunnelling.reasons]
+form = "The ion in its ground term, 2p4 3P, with its sublevels statistically populated: each of its 4 p electrons is removed from m = 0 with probability 1/3 and from |m| = 1 with 2/3, and leaves the terms of Ne3+ in the shares of the shell's parentage, the same for every m (OEP 11, section 4.5, Q2). The channels are (|m|, term) with those coefficients over 4, computed from Slater determinants by optmat.gas.ions.p_shell_channels."
+terms = "The terms of Ne3+'s ground configuration reached: 4S, 2D and 2P of 2p3 (5.112 and 7.741 eV above 4S at their lowest levels): from 3P the shares of the shell's parentage are 1/3, 5/12 and 1/4. Each at the lowest level of the term, from NIST (nist_asd_2026); the fine structure of a term is left out, as for Ar+ and Ne+ (OEP 11, Q2)."
+initial_state = "Statistical sublevels of the ground term (OEP 11, section 4.5). An open-shell ion made by tunnelling is aligned at every stage and the term in which the previous stage left it is not carried: the model forgets both. initial_term takes the ion in another term of its ground configuration (Q11); what the ground term costs at the third stage is V16, at most a factor 1.21 for Ar+2 and Ne+2 at 800 nm, with the second stage's shares of the terms and the third stage's rates taken at the same field (in a pulse the ion is made at lower fields than those at which it ionises again). No alignment is taken."
+structure_coefficient = "Hartree's formula with l* = n* - 1 (optmat.gas.ionisation.hartree_coefficient_squared) at each channel's energy: no one-electron potential of the ion is curated (OEP 11, sections 4.3 and 4.5). No Hartree-Fock coefficient of neon's ions is curated; for Ne+ the formula is a factor 2.2 above the coefficient computed in its potential in the rate, which stands for what it can miss (section 4.3)."
+static_correction = "Tong & Lin's factor with alpha = 9, their suggestion for an electron of a higher partial wave, with which the cases they examined, which bind by 0.15 to 1.5 au, agree within 50 % (tong_2005, p. 2596; OEP 11, section 4.3). This ion binds by more than the top of that range or near it. Their fitted alpha = 8 for Ar+ gives about half of Zhang et al.'s static rate below the barrier (OEP 11, section 4.3), the shortfall that enters the uncertainty factor. Held above twice the barrier-suppression field."
+coulomb = "The neutrals' frequency-dependent Coulomb factor with Z in n* = Z/kappa: covariant under the hydrogen-like scaling, and c = 5.25 a pure number, carried over from argon untested (OEP 11, section 4.3)."
+electrons = "eta = 1/2 on the sum over the 4 p electrons of the ion, N_eff = 2, as for Ar+ and Ne+ (OEP 11, Q4); eta = 1 doubles the rate."
+s_shell = "The removal of an s electron of the same shell is left out: below 1 % of the p ionisation for Ar+ at 800 nm (Hassouneh et al.), not known for the later stages, where few p electrons remain (OEP 11, section 4.5)."
+uncertainty_factor = "A factor 5, a judgement (OEP 11, Q5), kept as proposed. Its named parts: eta, a factor 2 (eta = 1 doubles the rate); the static correction with alpha = 9 outside the binding energies Tong & Lin examined, 2 (the shortfall of their alpha = 8 for Ar+ below the barrier); the structure coefficient, 2.2 for Ne+ and up to 2.5 for argon's ions against Mironov et al.'s Hartree-Fock values, with the formula low; and the memory of terms, at most a factor 1.21 for the third stage (V16). In quadrature they make 3.9, inside 5; at their extremes together they make 2 x 2 x 2.5 x 1.21 = 12, outside it. The frequency dependence is carried over from argon untested, and measured yields cannot calibrate the rate (section 4.5, V9). The factor is not symmetric about the model: its named parts point the same way (Hartree's coefficient is low for every ion of argon; alpha = 9 is set by analogy with a constant that gives about half of the static rate of Ar+; eta = 1/2 is low if eta = 1 is right), so the model is more likely low than high, which a sum in quadrature, assuming independent errors of either sign, does not express. Whether to adopt Mironov et al.'s coefficients, state an asymmetric factor or widen it is the maintainer's decision (OEP 11, Part II, phase 4)."
+range = "omega/I_p <= 0.225: from 87 nm (OEP 11, Q15)."
+
+[ions."Ne+3".tunnelling]
+description = "Ne+3 -> Ne4+, from the tunnelling formula alone: optmat's default form (the frequency-dependent Coulomb factor, the consistent averaging) for one electron of the outer p shell of the ion in its ground term, 2p3 4S, with statistical sublevels; Hartree's structure coefficient; Tong & Lin's static correction with their alpha = 9 for higher partial waves; channels to the terms of Ne4+: 3P only, by the parentage of the shell (OEP 11, section 4.5)."
+form = "statistical-terms"
+charge = 4
+ionization_energy = "nist_asd_2026/ie_Ne_IV"
+coulomb = "frequency"
+static_correction = "tong-lin"
+tong_lin_alpha = 9.0
+structure = "hartree"
+channel_sum = "integral"
+eta = 0.5
+uncertainty_factor = 5.0
+status = "untested"
+status_reason = "Uncalibrated (OEP 11, section 4.1): the tunnelling formula with a structure coefficient, a static correction and a many-electron factor that no calculation or measurement of this ion tests; measured yields test the ratios between stages, cannot calibrate a rate, and across a focus do not tell the rates apart at the factor 5 (section 4.5, V9)."
+[ions."Ne+3".tunnelling.reasons]
+form = "The ion in its ground term, 2p3 4S, with its sublevels statistically populated: each of its 3 p electrons is removed from m = 0 with probability 1/3 and from |m| = 1 with 2/3, and leaves the terms of Ne4+ in the shares of the shell's parentage, the same for every m (OEP 11, section 4.5, Q2). The channels are (|m|, term) with those coefficients over 3, computed from Slater determinants by optmat.gas.ions.p_shell_channels."
+terms = "The terms of Ne4+'s ground configuration reached: 3P of 2p2 only: a quartet and one electron couple to triplets and quintets, so 1D and 1S of Ne4+ are not reached from 4S. Each at the lowest level of the term, from NIST (nist_asd_2026); the fine structure of a term is left out, as for Ar+ and Ne+ (OEP 11, Q2)."
+initial_state = "Statistical sublevels of the ground term (OEP 11, section 4.5). An open-shell ion made by tunnelling is aligned at every stage and the term in which the previous stage left it is not carried: the model forgets both. initial_term takes the ion in another term of its ground configuration (Q11); V16, at most a factor 1.21, was computed for the third stage only (Ar+2 and Ne+2 at 800 nm, with the shares of the terms and the rates taken at the same field); what the ground term costs this stage, whose ion has a longer history of terms, is not computed. No alignment is taken."
+structure_coefficient = "Hartree's formula with l* = n* - 1 (optmat.gas.ionisation.hartree_coefficient_squared) at each channel's energy: no one-electron potential of the ion is curated (OEP 11, sections 4.3 and 4.5). No Hartree-Fock coefficient of neon's ions is curated; for Ne+ the formula is a factor 2.2 above the coefficient computed in its potential in the rate, which stands for what it can miss (section 4.3)."
+static_correction = "Tong & Lin's factor with alpha = 9, their suggestion for an electron of a higher partial wave, with which the cases they examined, which bind by 0.15 to 1.5 au, agree within 50 % (tong_2005, p. 2596; OEP 11, section 4.3). This ion binds by more than the top of that range or near it. Their fitted alpha = 8 for Ar+ gives about half of Zhang et al.'s static rate below the barrier (OEP 11, section 4.3), the shortfall that enters the uncertainty factor. Held above twice the barrier-suppression field."
+coulomb = "The neutrals' frequency-dependent Coulomb factor with Z in n* = Z/kappa: covariant under the hydrogen-like scaling, and c = 5.25 a pure number, carried over from argon untested (OEP 11, section 4.3)."
+electrons = "eta = 1/2 on the sum over the 3 p electrons of the ion, N_eff = 1.5, as for Ar+ and Ne+ (OEP 11, Q4); eta = 1 doubles the rate."
+s_shell = "The removal of an s electron of the same shell is left out: below 1 % of the p ionisation for Ar+ at 800 nm (Hassouneh et al.), not known for the later stages, where few p electrons remain (OEP 11, section 4.5)."
+uncertainty_factor = "A factor 5, a judgement (OEP 11, Q5), kept as proposed. Its named parts: eta, a factor 2 (eta = 1 doubles the rate); the static correction with alpha = 9 outside the binding energies Tong & Lin examined, 2 (the shortfall of their alpha = 8 for Ar+ below the barrier); the structure coefficient, 2.2 for Ne+ and up to 2.5 for argon's ions against Mironov et al.'s Hartree-Fock values, with the formula low; and the memory of terms, at most a factor 1.21 for the third stage (V16). In quadrature they make 3.9, inside 5; at their extremes together they make 2 x 2 x 2.5 x 1.21 = 12, outside it. The frequency dependence is carried over from argon untested, and measured yields cannot calibrate the rate (section 4.5, V9). The factor is not symmetric about the model: its named parts point the same way (Hartree's coefficient is low for every ion of argon; alpha = 9 is set by analogy with a constant that gives about half of the static rate of Ar+; eta = 1/2 is low if eta = 1 is right), so the model is more likely low than high, which a sum in quadrature, assuming independent errors of either sign, does not express. Whether to adopt Mironov et al.'s coefficients, state an asymmetric factor or widen it is the maintainer's decision (OEP 11, Part II, phase 4)."
+range = "omega/I_p <= 0.225: from 57 nm (OEP 11, Q15)."
+
+[ions."Ne+4".tunnelling]
+description = "Ne+4 -> Ne5+, from the tunnelling formula alone: optmat's default form (the frequency-dependent Coulomb factor, the consistent averaging) for one electron of the outer p shell of the ion in its ground term, 2p2 3P, with statistical sublevels; Hartree's structure coefficient; Tong & Lin's static correction with their alpha = 9 for higher partial waves; channels to the terms of Ne5+: 2P, by the parentage of the shell (OEP 11, section 4.5)."
+form = "statistical-terms"
+charge = 5
+ionization_energy = "nist_asd_2026/ie_Ne_V"
+coulomb = "frequency"
+static_correction = "tong-lin"
+tong_lin_alpha = 9.0
+structure = "hartree"
+channel_sum = "integral"
+eta = 0.5
+uncertainty_factor = 5.0
+status = "untested"
+status_reason = "Uncalibrated (OEP 11, section 4.1): the tunnelling formula with a structure coefficient, a static correction and a many-electron factor that no calculation or measurement of this ion tests; measured yields test the ratios between stages, cannot calibrate a rate, and across a focus do not tell the rates apart at the factor 5 (section 4.5, V9)."
+[ions."Ne+4".tunnelling.reasons]
+form = "The ion in its ground term, 2p2 3P, with its sublevels statistically populated: each of its 2 p electrons is removed from m = 0 with probability 1/3 and from |m| = 1 with 2/3, and leaves the terms of Ne5+ in the shares of the shell's parentage, the same for every m (OEP 11, section 4.5, Q2). The channels are (|m|, term) with those coefficients over 2, computed from Slater determinants by optmat.gas.ions.p_shell_channels."
+terms = "The terms of Ne5+'s ground configuration reached: 2P of 2p, the one term of the configuration. Each at the lowest level of the term, from NIST (nist_asd_2026); the fine structure of a term is left out, as for Ar+ and Ne+ (OEP 11, Q2)."
+initial_state = "Statistical sublevels of the ground term (OEP 11, section 4.5). An open-shell ion made by tunnelling is aligned at every stage and the term in which the previous stage left it is not carried: the model forgets both. initial_term takes the ion in another term of its ground configuration (Q11); V16, at most a factor 1.21, was computed for the third stage only (Ar+2 and Ne+2 at 800 nm, with the shares of the terms and the rates taken at the same field); what the ground term costs this stage, whose ion has a longer history of terms, is not computed. No alignment is taken."
+structure_coefficient = "Hartree's formula with l* = n* - 1 (optmat.gas.ionisation.hartree_coefficient_squared) at each channel's energy: no one-electron potential of the ion is curated (OEP 11, sections 4.3 and 4.5). No Hartree-Fock coefficient of neon's ions is curated; for Ne+ the formula is a factor 2.2 above the coefficient computed in its potential in the rate, which stands for what it can miss (section 4.3)."
+static_correction = "Tong & Lin's factor with alpha = 9, their suggestion for an electron of a higher partial wave, with which the cases they examined, which bind by 0.15 to 1.5 au, agree within 50 % (tong_2005, p. 2596; OEP 11, section 4.3). This ion binds by more than the top of that range or near it. Their fitted alpha = 8 for Ar+ gives about half of Zhang et al.'s static rate below the barrier (OEP 11, section 4.3), the shortfall that enters the uncertainty factor. Held above twice the barrier-suppression field."
+coulomb = "The neutrals' frequency-dependent Coulomb factor with Z in n* = Z/kappa: covariant under the hydrogen-like scaling, and c = 5.25 a pure number, carried over from argon untested (OEP 11, section 4.3)."
+electrons = "eta = 1/2 on the sum over the 2 p electrons of the ion, N_eff = 1, as for Ar+ and Ne+ (OEP 11, Q4); eta = 1 doubles the rate."
+s_shell = "The removal of an s electron of the same shell is left out: below 1 % of the p ionisation for Ar+ at 800 nm (Hassouneh et al.), not known for the later stages, where few p electrons remain (OEP 11, section 4.5)."
+uncertainty_factor = "A factor 5, a judgement (OEP 11, Q5), kept as proposed. Its named parts: eta, a factor 2 (eta = 1 doubles the rate); the static correction with alpha = 9 outside the binding energies Tong & Lin examined, 2 (the shortfall of their alpha = 8 for Ar+ below the barrier); the structure coefficient, 2.2 for Ne+ and up to 2.5 for argon's ions against Mironov et al.'s Hartree-Fock values, with the formula low; and the memory of terms, at most a factor 1.21 for the third stage (V16). In quadrature they make 3.9, inside 5; at their extremes together they make 2 x 2 x 2.5 x 1.21 = 12, outside it. The frequency dependence is carried over from argon untested, and measured yields cannot calibrate the rate (section 4.5, V9). The factor is not symmetric about the model: its named parts point the same way (Hartree's coefficient is low for every ion of argon; alpha = 9 is set by analogy with a constant that gives about half of the static rate of Ar+; eta = 1/2 is low if eta = 1 is right), so the model is more likely low than high, which a sum in quadrature, assuming independent errors of either sign, does not express. Whether to adopt Mironov et al.'s coefficients, state an asymmetric factor or widen it is the maintainer's decision (OEP 11, Part II, phase 4)."
+range = "omega/I_p <= 0.225: from 44 nm (OEP 11, Q15)."
+
+[ions."Ne+5".tunnelling]
+description = "Ne+5 -> Ne6+, from the tunnelling formula alone: optmat's default form (the frequency-dependent Coulomb factor, the consistent averaging) for one electron of the outer p shell of the ion in its ground term, 2p 2P, with statistical sublevels; Hartree's structure coefficient; Tong & Lin's static correction with their alpha = 9 for higher partial waves; channels to the terms of Ne6+: 1S (2s2), by the parentage of the shell (OEP 11, section 4.5)."
+form = "statistical-terms"
+charge = 6
+ionization_energy = "nist_asd_2026/ie_Ne_VI"
+coulomb = "frequency"
+static_correction = "tong-lin"
+tong_lin_alpha = 9.0
+structure = "hartree"
+channel_sum = "integral"
+eta = 0.5
+uncertainty_factor = 5.0
+status = "untested"
+status_reason = "Uncalibrated (OEP 11, section 4.1): the tunnelling formula with a structure coefficient, a static correction and a many-electron factor that no calculation or measurement of this ion tests; measured yields test the ratios between stages, cannot calibrate a rate, and across a focus do not tell the rates apart at the factor 5 (section 4.5, V9)."
+[ions."Ne+5".tunnelling.reasons]
+form = "The ion in its ground term, 2p 2P, with its sublevels statistically populated: each of its 1 p electron is removed from m = 0 with probability 1/3 and from |m| = 1 with 2/3, and leaves the terms of Ne6+ in the shares of the shell's parentage, the same for every m (OEP 11, section 4.5, Q2). The channels are (|m|, term) with those coefficients over 1, computed from Slater determinants by optmat.gas.ions.p_shell_channels."
+terms = "The terms of Ne6+'s ground configuration reached: 1S of 2s2, the closed shell. Each at the lowest level of the term, from NIST (nist_asd_2026); the fine structure of a term is left out, as for Ar+ and Ne+ (OEP 11, Q2)."
+initial_state = "Statistical sublevels of the ground term (OEP 11, section 4.5). An open-shell ion made by tunnelling is aligned at every stage and the term in which the previous stage left it is not carried: the model forgets both. initial_term takes the ion in another term of its ground configuration (Q11); V16, at most a factor 1.21, was computed for the third stage only (Ar+2 and Ne+2 at 800 nm, with the shares of the terms and the rates taken at the same field); what the ground term costs this stage, whose ion has a longer history of terms, is not computed. No alignment is taken."
+structure_coefficient = "Hartree's formula with l* = n* - 1 (optmat.gas.ionisation.hartree_coefficient_squared) at each channel's energy: no one-electron potential of the ion is curated (OEP 11, sections 4.3 and 4.5). No Hartree-Fock coefficient of neon's ions is curated; for Ne+ the formula is a factor 2.2 above the coefficient computed in its potential in the rate, which stands for what it can miss (section 4.3)."
+static_correction = "Tong & Lin's factor with alpha = 9, their suggestion for an electron of a higher partial wave, with which the cases they examined, which bind by 0.15 to 1.5 au, agree within 50 % (tong_2005, p. 2596; OEP 11, section 4.3). This ion binds by more than the top of that range or near it. Their fitted alpha = 8 for Ar+ gives about half of Zhang et al.'s static rate below the barrier (OEP 11, section 4.3), the shortfall that enters the uncertainty factor. Held above twice the barrier-suppression field."
+coulomb = "The neutrals' frequency-dependent Coulomb factor with Z in n* = Z/kappa: covariant under the hydrogen-like scaling, and c = 5.25 a pure number, carried over from argon untested (OEP 11, section 4.3)."
+electrons = "eta = 1/2 on the sum over the 1 p electron of the ion, N_eff = 0.5, as for Ar+ and Ne+ (OEP 11, Q4); eta = 1 doubles the rate."
+s_shell = "The removal of an s electron of the same shell is left out: below 1 % of the p ionisation for Ar+ at 800 nm (Hassouneh et al.), not known for the later stages, where few p electrons remain (OEP 11, section 4.5)."
+uncertainty_factor = "A factor 5, a judgement (OEP 11, Q5), kept as proposed. Its named parts: eta, a factor 2 (eta = 1 doubles the rate); the static correction with alpha = 9 outside the binding energies Tong & Lin examined, 2 (the shortfall of their alpha = 8 for Ar+ below the barrier); the structure coefficient, 2.2 for Ne+ and up to 2.5 for argon's ions against Mironov et al.'s Hartree-Fock values, with the formula low; and the memory of terms, at most a factor 1.21 for the third stage (V16). In quadrature they make 3.9, inside 5; at their extremes together they make 2 x 2 x 2.5 x 1.21 = 12, outside it. The frequency dependence is carried over from argon untested, and measured yields cannot calibrate the rate (section 4.5, V9). The factor is not symmetric about the model: its named parts point the same way (Hartree's coefficient is low for every ion of argon; alpha = 9 is set by analogy with a constant that gives about half of the static rate of Ar+; eta = 1/2 is low if eta = 1 is right), so the model is more likely low than high, which a sum in quadrature, assuming independent errors of either sign, does not express. Whether to adopt Mironov et al.'s coefficients, state an asymmetric factor or widen it is the maintainer's decision (OEP 11, Part II, phase 4)."
+range = "omega/I_p <= 0.225: from 35 nm (OEP 11, Q15)."

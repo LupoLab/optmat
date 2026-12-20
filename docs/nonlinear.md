@@ -27,7 +27,9 @@ What is not modelled here:
 - **The vibrational and rotational (Raman) response:** in propagation it is a separate,
   delayed term. The one exception is the small vibrational part of the ESHG of CO2, CH4
   and SF6, which could not be separated; see {doc}`/user-guide/nonlinear-conventions`.
-- **Ionisation and plasma.**
+- **Ionisation and plasma.** The static cubic response of the ions of helium, neon and
+  argon is given separately, by `optmat.gas.ions.ion_hyperpolarizability`
+  ({doc}`ions`).
 - **Pair (collision-induced) contributions:** gamma is per molecule, and the
   third-order susceptibility is linear in density.
 - **Higher-order Kerr terms:** the claims of such terms were refuted (TC-313).

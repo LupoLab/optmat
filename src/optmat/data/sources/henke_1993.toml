@@ -16,9 +16,10 @@ PHOTOABSORPTION, SCATTERING, TRANSMISSION, AND REFLECTION AT E = 50-30,000 eV, Z
 Tables, Vol. 54, No. 2, July 1993', pp. 181-342 (pdf page N is journal page 180 + N; \
 the pdf has no text layer, the library text is OCR). No DOI in the library.
 
-This record holds no datasets: the package keeps CXRO's .nff files of these tables \
-(src/optmat/data/external/henke/, PROVENANCE.md) and the paper's 464 \
-tables are not extracted. What the tables contain (Table I, pp. 213-304, one page \
+The package keeps CXRO's .nff files of the scattering-factor tables \
+(src/optmat/data/external/henke/, PROVENANCE.md), and Tables I, II and IV are not \
+extracted, except the atom masses of Table I's pages (TC-1150); of Table III, the \
+C, Al, Cu and Au mirrors are extracted as datasets (below, TC-1118). What the tables contain (Table I, pp. 213-304, one page \
 per element Z = 1-92): at the energies of ~50 characteristic x-ray lines from H \
 Lyman-alpha 10.2 eV and He I 21.2 eV to 29 779 eV ('Line', E (eV), lambda (A)), the \
 photoabsorption cross section mu (cm^2/g), f1 and f2 (dimensionless, forward \
@@ -103,7 +104,353 @@ CHECK (scratch computation, 2026-09-26): Eq. (3) with the atoms' f1, f2 from Tab
 Mo K-alpha, and Eqs. (54)-(57), reproduce all 50 printed values per material at those \
 five energies to 0.3 % (to 1.1 % at C K-alpha, 125-400 mrad, where f1 and f2 are printed \
 to 3-4 digits); e.g. SiO2 at 8047.8 eV, 5 mrad: 4.32 % computed and printed.
-NOT EXTRACTED: the vocabulary has no quantity for a reflectance (with the grazing \
-angle and polarization as parameters), so these 700 values are recorded only here \
-(TC-385). The other eight mirrors (Be, C, Al, Ni, Cu, Mo, Pt, Au) are not in the list \
-requested."""
+NOT EXTRACTED: these 700 values (TC-385), and the Be, Ni, Mo and Pt mirrors (pp. \
+306, 311, 313, 314), whose scattering-factor files are held since 2026-12-19 (TC-1149).
+
+THE C, Al, Cu AND Au MIRRORS (TC-1118), extracted as `reflectance` (scale 0.01 of the \
+printed P(%); abscissa the printed E(eV); column angle, the grazing angle in mrad): \
+Carbon (C), rho = 2.00 gm/cm3, p. 307, tbl_48a4e661770c; Aluminum (Al), rho = 2.70 \
+gm/cm3, p. 308, tbl_55b480c5451e; Copper (Cu), rho = 8.96 gm/cm3, p. 312, \
+tbl_601d97a07a4b; Gold (Au), rho = 19.30 gm/cm3, p. 315, tbl_b3ac70806d22 (all JSON \
+only; headers checked on the page images). Each prints 35 line energies x the 10 \
+grazing angles; carbon's lines differ from the others' (Mo Mzeta, Fe, Ge, Nb and Mo \
+Lalpha, ending at Ge Kalpha 9886.4 eV; the metals end at Xe Kalpha 29 779.0 eV). The \
+values are calculations, Eqs. (54)-(57), for an ideally smooth semi-infinite surface \
+of the element at the printed density, its atoms scattering independently with this \
+paper's f1, f2 (Table I; the atomic weights printed there are recorded with each \
+dataset): no form (bulk, film) applies, no uncertainty is printed, and they are \
+checks of the stack optics, never fitted. Every cell was compared with the page \
+images; three misread cells of the aluminium table are corrected in the extraction \
+script and two printed '0.' cells are left out (TC-1118). Recomputed with Eqs. \
+(54)-(57) from the held .nff files (f1 linear, f2 log-log in energy), the tables are \
+reproduced to a median of 0.05-0.1 % (C, Al, Cu) and 0.7 % (Au); the differences \
+reach 30-90 % at the line energies just below an absorption edge of the mirror's own \
+element (C Kalpha 277.0 eV for carbon, Cu Lalpha 929.7 eV for copper) and 10-30 % for \
+gold from 108 eV to 3.7 keV, where the files have been revised since 1993 \
+(tests/solid/test_henke_mirrors.py, TC-1118)."""
+
+[[datasets]]
+id = "reflectance_C"
+material = "C"
+file = "C/henke_1993__reflectance_C.csv"
+table = "tbl_48a4e661770c"
+quantity = "reflectance"
+unit = "1"
+scale = "0.01"
+abscissa_unit = "eV"
+columns = { angle = "mrad" }
+use = "check"
+notes = "Table III, p. 307 (pdf p. 127): Carbon (C), rho = 2.00 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-9886.4 eV and the grazing angles 5, 10, 15, 20, 30, 50, 80, 125, 200 and 400 mrad: 350 values. A calculation from the paper's scattering factors (Table I, p. 218: Atomic Weight = 12.011), so no form applies; no uncertainty is printed. Every cell agrees with the page image. Row id <line>/<angle in mrad>."
+[datasets.uncertainty]
+level = "not stated"
+[datasets.parameters]
+polarization = "unpolarized"
+angle_from = "grazing"
+mass_density_g_cm3 = 2.00
+atomic_weight = 12.011
+
+[[datasets]]
+id = "reflectance_Al"
+material = "Al"
+file = "Al/henke_1993__reflectance_Al.csv"
+table = "tbl_55b480c5451e"
+quantity = "reflectance"
+unit = "1"
+scale = "0.01"
+abscissa_unit = "eV"
+columns = { angle = "mrad" }
+use = "check"
+notes = "Table III, p. 308 (pdf p. 128): Aluminum (Al), rho = 2.70 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-29 779.0 eV and the grazing angles 5-400 mrad: 350 values. A calculation from the paper's scattering factors (Table I, p. 225: Atomic Weight = 26.982), so no form applies; no uncertainty is printed. The page's 200 mrad column prints the left half of its leading digit faintly; three cells the library misreads are corrected in the extraction script (Cl Kalpha 9.71E-5, Cr Kalpha 5.31E-6 and Y Kalpha 8.68E-8, read as 3.71E-5, 3.31E-6, 3.68E-8; TC-1118). Every other cell agrees with the page image. Row id <line>/<angle in mrad>."
+[datasets.uncertainty]
+level = "not stated"
+[datasets.parameters]
+polarization = "unpolarized"
+angle_from = "grazing"
+mass_density_g_cm3 = 2.70
+atomic_weight = 26.982
+[datasets.excluded_rows]
+"Sn Kalpha/400" = "The page prints 0. (the value is below the table's printed range, about 6e-10 %): not a reflectance (TC-1118)."
+"Xe Kalpha/400" = "The page prints 0. (the value is below the table's printed range, about 3e-10 %): not a reflectance (TC-1118)."
+
+[[datasets]]
+id = "reflectance_Cu"
+material = "Cu"
+file = "Cu/henke_1993__reflectance_Cu.csv"
+table = "tbl_601d97a07a4b"
+quantity = "reflectance"
+unit = "1"
+scale = "0.01"
+abscissa_unit = "eV"
+columns = { angle = "mrad" }
+use = "check"
+notes = "Table III, p. 312 (pdf p. 132): Copper (Cu), rho = 8.96 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-29 779.0 eV and the grazing angles 5-400 mrad: 350 values. A calculation from the paper's scattering factors (Table I, p. 241: Atomic Weight = 63.546), so no form applies; no uncertainty is printed. Every cell agrees with the page image (the 200 mrad column's leading digits are faint from F Kalpha down, read 9.92E-2 and 9.16E-3 at F and Al Kalpha). Row id <line>/<angle in mrad>."
+[datasets.uncertainty]
+level = "not stated"
+[datasets.parameters]
+polarization = "unpolarized"
+angle_from = "grazing"
+mass_density_g_cm3 = 8.96
+atomic_weight = 63.546
+
+[[datasets]]
+id = "reflectance_Au"
+material = "Au"
+file = "Au/henke_1993__reflectance_Au.csv"
+table = "tbl_b3ac70806d22"
+quantity = "reflectance"
+unit = "1"
+scale = "0.01"
+abscissa_unit = "eV"
+columns = { angle = "mrad" }
+use = "check"
+notes = "Table III, p. 315 (pdf p. 135): Gold (Au), rho = 19.30 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-29 779.0 eV and the grazing angles 5-400 mrad: 350 values. A calculation from the paper's scattering factors (Table I, p. 291: Atomic Weight = 196.967), so no form applies; no uncertainty is printed. Every cell agrees with the page image. Row id <line>/<angle in mrad>."
+[datasets.uncertainty]
+level = "not stated"
+[datasets.parameters]
+polarization = "unpolarized"
+angle_from = "grazing"
+mass_density_g_cm3 = 19.30
+atomic_weight = 196.967
+
+# The mass of one atom (OEP 10, phase 4; TC-1150): each element's page of Table I prints
+# 'mu_a(barns/atom) = mu(cm^2/gm) x X', and X is the atom's mass in units of 1e-24 g.
+# The page is identified by comparing its f1 and f2 with the held .nff file.
+
+[[datasets]]
+id = "atom_mass_H"
+material = "H"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "1.67"]]
+notes = "Table I, p. 213 (pdf p. 33), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 1.67', so the atom's mass is 1.67 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held h.nff by a median of 0.06 % and 0.08 % (the files are a later revision; TC-1150). The page's 'Atomic Weight = 1.008' agrees: X N_A 1e-24 = 1.006."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Be"
+material = "Be"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "14.97"]]
+notes = "Table I, p. 216 (pdf p. 36), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 14.97', so the atom's mass is 14.97 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held be.nff by a median of 0.06 % and 0.11 % (the files are a later revision; TC-1150). The page's 'Atomic Weight = 9.012 (on the page image; not in the library's text)' agrees: X N_A 1e-24 = 9.015."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_C"
+material = "C"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "19.95"]]
+notes = "Table I, p. 218 (pdf p. 38), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 19.95', so the atom's mass is 19.95 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held c.nff by a median of 0.04 % and 0.05 % (the files are a later revision; TC-1150). The page's 'Atomic Weight = 12.011' agrees: X N_A 1e-24 = 12.014."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_N"
+material = "N"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "23.26"]]
+notes = "Table I, p. 219 (pdf p. 39), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 23.26', so the atom's mass is 23.26 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held n.nff by a median of 0.05 % and 0.08 % (the files are a later revision; TC-1150). The page's atomic weight is not in the library's text; X N_A 1e-24 = 14.007."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_O"
+material = "O"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "26.57"]]
+notes = "Table I, p. 220 (pdf p. 40), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 26.57', so the atom's mass is 26.57 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held o.nff by a median of 0.03 % and 0.09 % (the files are a later revision; TC-1150). The page's 'Atomic Weight = 15.999' agrees: X N_A 1e-24 = 16.001."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Al"
+material = "Al"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "44.80"]]
+notes = "Table I, p. 225 (pdf p. 45), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 44.80', so the atom's mass is 44.80 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held al.nff by a median of 0.03 % and 0.13 % (the files are a later revision; TC-1150). The page's 'Atomic Weight = 26.982' agrees: X N_A 1e-24 = 26.979."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Si"
+material = "Si"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "46.64"]]
+notes = "Table I, p. 226 (pdf p. 46), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 46.64', so the atom's mass is 46.64 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held si.nff by a median of 0.5 % and 2.7 % (the files are a later revision; TC-1150). The page's atomic weight is not in the library's text; X N_A 1e-24 = 28.087."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Ti"
+material = "Ti"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "79.51"]]
+notes = "Table I, p. 234 (pdf p. 54), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 79.51', so the atom's mass is 79.51 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held ti.nff by a median of 0.06 % and 0.10 % (the files are a later revision; TC-1150). The page's atomic weight is not in the library's text; X N_A 1e-24 = 47.882."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Ni"
+material = "Ni"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "97.46"]]
+notes = "Table I, p. 240 (pdf p. 60), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 97.46', so the atom's mass is 97.46 x 1e-24 g. The library could not order this page's table, so the page is identified by its position (Z + 32) and its printed atomic weight (TC-1150). The page's 'Atomic Weight = 58.693' agrees: X N_A 1e-24 = 58.692."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Zr"
+material = "Zr"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "151.48"]]
+notes = "Table I, p. 252 (pdf p. 72), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 151.48', so the atom's mass is 151.48 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held zr.nff by a median of 0.8 % and 1.7 % (the files are a later revision; TC-1150). The page's atomic weight is not in the library's text; X N_A 1e-24 = 91.223."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Mo"
+material = "Mo"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "159.31"]]
+notes = "Table I, p. 254 (pdf p. 74), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 159.31', so the atom's mass is 159.31 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held mo.nff by a median of 0.4 % and 4.6 % (the files are a later revision; TC-1150). The page's atomic weight is not in the library's text; X N_A 1e-24 = 95.939."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_In"
+material = "In"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "190.67"]]
+notes = "Table I, p. 261 (pdf p. 81), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 190.67', so the atom's mass is 190.67 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held in.nff by a median of 0.09 % and 0.04 % (the files are a later revision; TC-1150). Against sn.nff, the neighbouring element's, the medians are 3 % and 9 %. The page's atomic weight is not in the library's text; X N_A 1e-24 = 114.824."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Sn"
+material = "Sn"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "197.13"]]
+notes = "Table I, p. 262 (pdf p. 82), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 197.13', so the atom's mass is 197.13 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held sn.nff by a median of 0.07 % and 0.04 % (the files are a later revision; TC-1150). Against in.nff, the neighbouring element's, the medians are 3 % and 9 %. The page's 'Atomic Weight = 118.710' agrees: X N_A 1e-24 = 118.714."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "atom_mass_Pt"
+material = "Pt"
+table = "text"
+quantity = "atom_mass"
+unit = "g"
+scale = "1e-24"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "323.94"]]
+notes = "Table I, p. 290 (pdf p. 110), the conversion factor printed under the table: 'mu_a(barns/atom) = mu(cm^2/gm) x 323.94', so the atom's mass is 323.94 x 1e-24 g. The page is this element's: its f1 and f2 at the line energies from 100 eV to 20 keV differ from the held pt.nff by a median of 0.7 % and 0.14 % (the files are a later revision; TC-1150). The page's atomic weight is not in the library's text; X N_A 1e-24 = 195.081."
+[datasets.uncertainty]
+level = "not stated"
+
+# The densities printed over Table III's mirrors, for the scattering-factor models of the
+# filter materials (OEP 10, Q9; TC-1151): the authors' choice for an ideal mirror, not a
+# measurement of a film.
+
+[[datasets]]
+id = "mass_density_Be"
+material = "Be"
+table = "text"
+quantity = "mass_density"
+unit = "g/cm3"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "1.85"]]
+notes = "Table III, p. 306 (pdf p. 126), the mirror's heading: 'Beryllium (Be), rho = 1.85 gm/cm3', the density the paper's reflectivities of that mirror are calculated with. No form is stated and the paper gives no source for it: the bulk density it assumes, not a measurement of a film (TC-1151)."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "mass_density_C"
+material = "C"
+table = "text"
+quantity = "mass_density"
+unit = "g/cm3"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "2.00"]]
+notes = "Table III, p. 307 (pdf p. 127), the mirror's heading: 'Carbon (C), rho = 2.00 gm/cm3', the density the paper's reflectivities of that mirror are calculated with. No form is stated and the paper gives no source for it: the bulk density it assumes, not a measurement of a film (TC-1151)."
+[datasets.uncertainty]
+level = "not stated"
+
+[[datasets]]
+id = "mass_density_Al"
+material = "Al"
+table = "text"
+quantity = "mass_density"
+unit = "g/cm3"
+abscissa = "none"
+use = "primary"
+points = [["1", "", "2.70"]]
+notes = "Table III, p. 308 (pdf p. 128), the mirror's heading: 'Aluminum (Al), rho = 2.70 gm/cm3', the density the paper's reflectivities of that mirror are calculated with. No form is stated and the paper gives no source for it: the bulk density it assumes, not a measurement of a film (TC-1151)."
+[datasets.uncertainty]
+level = "not stated"

@@ -22,7 +22,14 @@ argon.citation, argon.sources, argon.reasons  # and where each part comes from
 ```
 
 The gases are He, Ne, Ar, Kr and Xe. The field is in V/m and the rate in s⁻¹; the
-amplitude of an intensity $I$ is $F = (2I/\varepsilon_0 c)^{1/2}$.
+amplitude of an intensity $I$ is $F = (2I/\varepsilon_0 c)^{1/2}$. The same function
+gives the rate of an ion's next electron where optmat has one: He⁺'s, hydrogen's model
+scaled to a charge of two, and those of Ne⁺ and Ar⁺, the mixture of the two
+orientations of the ion's hole with an `alignment` argument ({doc}`ions`); the later
+ions of neon and argon, Ne²⁺ to Ne⁵⁺ and Ar²⁺ to Ar⁵⁺, have an untested model,
+`tunnelling`, obtained by name. `ionisation_ladder(gas, wavelength)` returns the first
+two stages together, and up to six with `stages` and `allow_untested=True`. An ion's
+rate holds up to $\omega/I_p = 0.225$, a neutral's from 350 nm.
 
 Read the {doc}`/quickstart` for the shorter first calculation. Continue with
 {doc}`user-guide/ionisation-theory` for the physical definitions, or

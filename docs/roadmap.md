@@ -29,9 +29,9 @@ OEPs that have been accepted and are not yet final, each waiting to be picked up
 being implemented.
 
 - [OEP 10 — The complex index above the first resonance in the registry, and thin
-  films](oeps/oep-0010-harmonic-band-index-and-thin-films.md) (Accepted). Two things for a
-  code that propagates high harmonics and for the design of harmonic sources, reviewed,
-  accepted and phased independently:
+  films](oeps/oep-0010-harmonic-band-index-and-thin-films.md) (In progress). Two things for
+  a code that propagates high harmonics and for the design of harmonic sources,
+  reviewed, accepted and phased independently:
   - the oscillator-strength models of He, Ne, Ar, Kr and Xe become registry entries
     `euv/<gas>`, with a record of the resonance lines, the thresholds and the
     intervals in which the entry is not a model of the absorption or holds only a
@@ -49,7 +49,7 @@ being implemented.
   sections 4.6 and 5). Tracked in
   [#56](https://github.com/LupoLab/optmat/issues/56).
 - [OEP 11 — Ions of helium, neon and argon: ionisation stages, rates and optical
-  response](oeps/oep-0011-rare-gas-ions.md) (Accepted). For helium, neon and argon it
+  response](oeps/oep-0011-rare-gas-ions.md) (In progress). For helium, neon and argon it
   proposes:
   - the ionisation energies of the first six stages, with the terms of the ion each
     stage leaves;
@@ -67,6 +67,21 @@ being implemented.
   ([solprop #1032](https://github.com/LupoLab/solprop/issues/1032)), and its response in
   the harmonic band waits for OEP 10. Tracked in
   [#57](https://github.com/LupoLab/optmat/issues/57).
+- [OEP 12 — Photorecombination amplitudes of the rare
+  gases](oeps/oep-0012-recombination-amplitudes.md) (In progress). For the valence shell of
+  He, Ne, Ar, Kr and Xe it proposes the radial dipole and the short-range phase shift
+  of each partial wave against energy from a one-electron calculation, in one stated
+  normalisation and phase convention, and the amplitude for an electron returning
+  along the polarisation axis. The modulus of the recommended amplitude is the
+  measured one, from partial cross-sections and asymmetry parameters with no
+  inversion; its phase is that of the calculation in a stated potential, with its
+  uncertainty stated separately. It serves the recombination correction of solprop's
+  high-harmonic proposal
+  ([solprop #1032](https://github.com/LupoLab/solprop/issues/1032)). Molecules, inner
+  shells, ions other than hydrogen-like ones and the harmonic spectrum itself are out
+  of scope. The measurements for helium, neon and argon are identified (its section 5)
+  and are curated in its third phase; the potentials for Kr and Xe are not yet in hand.
+  Tracked in [#58](https://github.com/LupoLab/optmat/issues/58).
 
 ## Draft enhancement proposals
 
@@ -109,19 +124,3 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
   polarisation, electron accounting, plasma coupling and propagation energy balance
   (TC-1057). The internal atomic fixtures test material coefficients and conventions.
   Tracked in [#36](https://github.com/LupoLab/optmat/issues/36).
-- [OEP 12 — Photorecombination amplitudes of the rare
-  gases](oeps/oep-0012-recombination-amplitudes.md) (Draft). For the valence shell of
-  He, Ne, Ar, Kr and Xe it proposes the radial dipole and the short-range phase shift
-  of each partial wave against energy from a one-electron calculation, in one stated
-  normalisation and phase convention, and the amplitude for an electron returning
-  along the polarisation axis. The modulus of the recommended amplitude is the
-  measured one, from partial cross-sections and asymmetry parameters with no
-  inversion; its phase is that of the calculation in a stated potential, with its
-  uncertainty stated separately. It serves the recombination correction of solprop's
-  high-harmonic proposal
-  ([solprop #1032](https://github.com/LupoLab/solprop/issues/1032)). Molecules, inner
-  shells, ions other than hydrogen-like ones and the harmonic spectrum itself are out
-  of scope. With the data in hand only helium's recommended table can be built: the
-  measured asymmetry parameters, the partial cross-sections above the ns thresholds
-  and the potentials for Kr and Xe are not yet in hand. Tracked in
-  [#58](https://github.com/LupoLab/optmat/issues/58).

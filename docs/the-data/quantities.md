@@ -43,6 +43,15 @@ A solid's datasets also state, in `parameters`, whenever the source does (TC-319
 `form`, `site` (`bulk` or `surface`), `index_medium` and an absorption coefficient's
 `base` (`"e"` or `"10"`) take only the values listed.
 
+A `reflectance` or a `transmittance` (OEP 10; TC-1116, deciding TC-385) is a fraction of
+the incident power, for a stated polarization (`s`, `p` or `unpolarized`). Each row's
+angle is in the extra column `angle`, whose unit is `rad`, `mrad` or `deg`, and
+`parameters.angle_from` says which angle it is: `grazing`, from the surface, as x-ray
+mirror tables print it, or `normal`, the angle of incidence. A transmittance also states
+the film's `thickness_nm` and its `mounting` (`free-standing`, or what it is mounted
+on). The layers, the substrate and any density the source assumed go in `notes` or in
+further parameters. These are the quantities a stack of films computes ({doc}`/films`).
+
 A measured partial photoionisation cross section or photoelectron asymmetry parameter
 (OEP 12, {doc}`/photorecombination`) states the channel: `subshell` (`"1s"`, `"2p"`,
 `"3p"`), `ion_level` (the level the ion is left in, `"1s 2S1/2"`, or a term summed over
@@ -88,6 +97,7 @@ A gas's datasets may also state, in free form:
 | `refractive_index` | refractive | n, the real part of a solid's complex index n + ik (parameters.axis for an anisotropic crystal; .temperature_k, .grade, .form where stated) | `1` | `wavelength` | no |  |  |
 | `permittivity_real` | refractive | epsilon_1, the real part of a solid's relative permittivity epsilon_1 + i epsilon_2 = (n + ik)^2 (parameters as for refractive_index) | `1` | `wavelength` | no |  |  |
 | `refractive_index_decrement` | refractive | delta = 1 - n, the decrement of the real part of a solid's complex index below 1, as x-ray tables print it (parameters as for refractive_index) | `1` | `wavelength` | no |  |  |
+| `permittivity_decrement` | refractive | 1 - epsilon_1, the decrement of the real part of a solid's relative permittivity below 1, as soft x-ray tables print it (parameters as for refractive_index) | `1` | `wavelength` | no |  |  |
 | `refractive_index_deviation` | refractive | a solid's measured n minus the value of the formula parameters.reference (a formula id, source/formula) at the same wavelength | `1` | `wavelength` | no | `reference` |  |
 | `thermo_optic_coefficient` | refractive | dn/dT of a solid (parameters.temperature_k) | `1/K` | `wavelength` | no |  |  |
 | `absorption_cross_section` | absorption | total photoabsorption cross section per particle, below or above the ionisation threshold (parameters.temperature_k) | `Mb`, `cm2` | `wavelength` | no |  |  |
@@ -102,6 +112,7 @@ A gas's datasets may also state, in free form:
 | `two_photon_excitation_cross_section` | absorption | frequency-integrated generalised cross section sigma_0^(2) of the two-photon excitation of a bound level from the ground state, W = sigma_0^(2) g Phi^2 with Phi the photon flux and g the line profile normalised to one (parameters.frequency_variable: angular or ordinary, the variable g is normalised in; .polarization; .photon_statistics: corrected, or the G2(0) of the measurement); a label names the final level, a wavelength is the exciting photon's | `cm4`, `m4` | `label`, `wavelength` | no | `frequency_variable`, `photon_statistics`, `polarization` |  |
 | `integrated_cross_section` | absorption | absorption cross section integrated from the abscissa to the x_upper column (unit as printed: cm2 nm, cm2 cm-1) | as printed | `wavelength` | no |  | `x_upper` |
 | `polarizability_imaginary` | absorption | imaginary part of the polarizability above threshold | `SI`, `angstrom3`, `au`, `cm3` | `wavelength` | no |  |  |
+| `polarizability_real` | absorption | real part of the complex polarizability above threshold, beside polarizability_imaginary; it may be negative, unlike polarizability | `SI`, `angstrom3`, `au`, `cm3` | `wavelength` | no |  |  |
 | `oscillator_strength` | absorption | absorption oscillator strength of the transition at the abscissa, or of the labelled transition | `1` | `label`, `wavelength` | no |  |  |
 | `transition_probability` | absorption | Einstein coefficient A_ki of spontaneous emission from the upper level k to the lower level i of the transition at the abscissa, or of the labelled transition (parameters.notation: the level notation of the labels, e.g. paschen or racah) | `1/s` | `label`, `wavelength` | no | `notation` |  |
 | `radiative_lifetime` | absorption | radiative lifetime of the labelled level of the atom or molecule, the inverse of its total rate of spontaneous decay in the absence of collisions (parameters.method: how it was obtained, e.g. measured and extrapolated to zero pressure, semiempirical or calculated) | `fs`, `ns`, `ps`, `s` | `label` | no | `method` |  |
@@ -115,6 +126,8 @@ A gas's datasets may also state, in free form:
 | `extinction_coefficient` | absorption | k, the imaginary part of a solid's complex index n + ik (k > 0 absorbs; parameters as for refractive_index) | `1` | `wavelength` | no |  |  |
 | `permittivity_imaginary` | absorption | epsilon_2, the imaginary part of a solid's relative permittivity (epsilon_2 > 0 absorbs; parameters as for refractive_index) | `1` | `wavelength` | no |  |  |
 | `internal_transmittance` | absorption | the fraction of the light entering a sample that reaches its far surface, reflection losses excluded, as a glass catalogue prints it (parameters.thickness_mm: the path length) | `1` | `wavelength` | no | `thickness_mm` |  |
+| `reflectance` | absorption | the specular power reflectance R of a surface or a stack of films, a fraction (parameters.polarization: s, p or unpolarized; .angle_from: grazing, the angle from the surface, or normal, the angle of incidence, the angle of each row in the column angle; .roughness_nm where the source states one; the substrate, the layers and the density in notes) | `1` | `wavelength` | no | `angle_from`, `polarization` | `angle` |
+| `transmittance` | absorption | the power transmittance T of a film or a stack of films, the transmitted over the incident power with the reflections at its faces included (parameters.thickness_nm: the film's thickness, its layers in notes; .mounting: free-standing or what the film is mounted on; .polarization, .angle_from and the column angle as for reflectance) | `1` | `wavelength` | no | `angle_from`, `mounting`, `polarization`, `thickness_nm` | `angle` |
 | `absorption_coefficient` | absorption | attenuation coefficient of the intensity per length in a solid (parameters.base: e for I = I0 exp(-a z), 10 for I = I0 10^(-a z)) | `cm-1`, `m-1` | `wavelength` | no | `base` |  |
 | `band_gap` | absorption | band-gap energy of a solid (parameters.kind: optical, tauc, urbach, photoconductivity, exciton, mobility, effective (fitted to a model), assumed for a value a model takes as input, or not stated) | `eV` | `label`, `none` | no | `kind` |  |
 | `hyperpolarizability` | third_order | second hyperpolarizability gamma per molecule (parameters.process, .convention, .part) | `SI`, `au`, `esu` | `wavelength` | no | `convention`, `part`, `process` |  |
@@ -161,6 +174,7 @@ A gas's datasets may also state, in free form:
 | `ionization_rate` | ionisation | field-ionisation rate against intensity or field (parameters.wavelength_nm, inf for a static field; .polarization: linear, circular or static; unit as printed) | as printed | `field`, `intensity` | no | `polarization`, `wavelength_nm` |  |
 | `ionization_yield` | ionisation | ion yield or probability against intensity (parameters.wavelength_nm, .pulse_fs, .polarization; .pulse_envelope and .cep where stated; unit as printed) | as printed | `intensity` | no | `polarization`, `pulse_fs`, `wavelength_nm` |  |
 | `ground_state_survival` | ionisation | probability that a pulse leaves the atom in its initial (ground) state, against the peak intensity, read at a stated time; its complement counts excitation as well as ionisation (parameters.wavelength_nm, .pulse_fs, .polarization, .read_at: when the population is read; .pulse_envelope and .cep where stated) | `1` | `intensity` | no | `polarization`, `pulse_fs`, `read_at`, `wavelength_nm` |  |
+| `ionization_yield_profile` | ionisation | ion yield of one charge state against the position of a small detection volume scanned across the laser focus, at a fixed pulse energy (parameters.wavelength_nm, .pulse_fs, .polarization, .ion: the charge state counted, .position: the axis and origin of the abscissa; .pulse_envelope and the detection volume where stated; unit as printed) | as printed | `position` | no | `ion`, `polarization`, `position`, `pulse_fs`, `wavelength_nm` |  |
 | `ionization_yield_spectrum` | ionisation | ion yield or probability against the photon energy or wavelength at a fixed peak intensity (parameters.intensity_w_cm2, .pulse_cycles: the pulse's length in optical cycles, which fixes its duration at each wavelength, .polarization; .pulse_envelope and .cep where stated; unit as printed) | as printed | `wavelength` | no | `intensity_w_cm2`, `polarization`, `pulse_cycles` |  |
 | `ionization_yield_ratio` | ionisation | ratio of the material's ionisation yield, as the source defines it (singly charged ions, or all channels, or electrons), to a companion species' measured with it, against intensity, wavelength or as one number (parameters.companion; .wavelength_nm, .pulse_fs, .polarization where one value; .detection_correction: how the ion detector's efficiency was treated, e.g. none, Z/sqrt(M), optical) | `1` | `intensity`, `label`, `wavelength` | no | `companion`, `detection_correction`, `polarization` |  |
 | `ionization_phase_shift` | ionisation | phase shift of a probe beam from the electrons a pump pulse leaves, averaged over the probe's profile and normalised to a gas pressure, against the pump's peak intensity (parameters.wavelength_nm, .pulse_fs, .polarization: the pump; .probe_wavelength_nm; .pressure_atm: the pressure normalised to; the beams' sizes where stated) | `rad` | `intensity` | no | `polarization`, `pressure_atm`, `probe_wavelength_nm`, `pulse_fs`, `wavelength_nm` |  |
@@ -178,6 +192,8 @@ A gas's datasets may also state, in free form:
 | `damage_threshold_intensity` | damage | laser-induced damage or breakdown threshold intensity (parameters as for damage_threshold_fluence) | `W/cm2`, `W/m2` | `duration`, `wavelength` | no | `site` |  |
 | `damage_threshold_energy` | damage | pulse energy at the damage or breakdown threshold for a stated focusing (parameters as for damage_threshold_fluence, and .numerical_aperture) | `J`, `nJ`, `uJ` | `duration`, `wavelength` | no | `site` |  |
 | `mole_fraction` | composition | amount-of-substance fraction of the material (a gas) in a mixture (parameters.mixture: the mixture, as the source defines it, such as 'dry air') | `1`, `mol/mol`, `ppm` | `none` | no | `mixture` |  |
+| `atom_mass` | composition | the mass of one atom of the dataset's material (an element), as a source prints it | `g`, `kg` | `none` | no |  |  |
+| `mass_density` | thermodynamic | the mass density of a solid (parameters.form: bulk or film where the source says; how the source obtained it, measured, assumed or fitted, in notes) | `g/cm3`, `kg/m3` | `none` | no |  |  |
 | `dilute_viscosity` | transport | the shear viscosity of the gas in the limit of zero density, a function of temperature alone | `Pa s` | `temperature` | no |  |  |
 | `ideal_gas_heat_capacity` | transport | the molar isobaric heat capacity of the ideal gas, c_p0(T) | `J/(mol K)` | `temperature` | no |  |  |
 | `second_virial_coefficient` | thermodynamic | the second (pressure, density) virial coefficient B(T) of the pure gas, Z = 1 + B rho + ... | `cm3/mol` | `temperature` | no |  |  |
@@ -206,6 +222,7 @@ The abscissae and their units:
 | `intensity` | `W/m2`, `W/cm2` | numbers |
 | `duration` | `s`, `ns`, `ps`, `fs` | numbers (a pulse length) |
 | `field` | `V/m`, `V/cm`, `au` | numbers (a static or peak field; `au` is E_h / (e a0)) |
+| `position` | `m`, `mm`, `um` | numbers (a distance along the axis and from the origin the dataset's parameters state) |
 | `electron_wavenumber` | `bohr-1` | numbers: the wavenumber k of a free electron in the ion's field, in atomic units (1/a0); 0 is the threshold and the electron's energy is k^2/2 hartree |
 | `label` | none | names of the rows (a transition, a state) |
 | `none` | none | empty: the value stands alone, described by its parameters |

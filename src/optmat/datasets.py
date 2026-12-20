@@ -139,6 +139,9 @@ _ABSCISSA_SCALES: Final[dict[str, float]] = {
     "ns": 1e-9,
     "ps": 1e-12,
     "fs": 1e-15,
+    "m": 1.0,  # a position (a wavelength returns as printed before this table)
+    "mm": 1e-3,
+    "um": 1e-6,
     "bohr-1": 1 / BOHR_RADIUS,  # an electron's wavenumber in atomic units (OEP 12)
 }
 """Factors from an abscissa unit to SI (a temperature in C is offset instead)."""
@@ -154,7 +157,12 @@ _SOLID_PARAMETERS: Final[dict[str, frozenset[object]]] = {
     # What a solid's index is relative to: vacuum (absolute) or the room air of the
     # measurement (TC-398).
     "index_medium": frozenset({"vacuum", "air", "not stated"}),
+    # Which angle a reflectance or a transmittance is tabulated against (OEP 10).
+    "angle_from": frozenset({"grazing", "normal"}),
 }
+
+_ANGLE_UNITS: Final = frozenset({"rad", "mrad", "deg"})
+"""The units of the ``angle`` column of a reflectance or a transmittance."""
 
 NOT_STATED: Final = "not stated"
 """The abscissa cell of a wavelength the source does not give."""
@@ -287,7 +295,7 @@ class Dataset:
         What the ``x`` column is (:data:`~optmat.vocabulary.ABSCISSAE`): "wavelength"
         (a wavelength, wavenumber or photon energy; "inf" is the static limit and "not
         stated" a wavelength the source does not give), "order", "temperature",
-        "pressure", "density", "intensity", "duration", "field",
+        "pressure", "density", "intensity", "duration", "field", "position",
         "electron_wavenumber" (an electron's wavenumber, 0 at threshold), "label" or
         "none".
     abscissa_unit : str
@@ -462,6 +470,9 @@ class Dataset:
         if self.column_units.get("x_upper", self.abscissa_unit) != self.abscissa_unit:
             msg = f"{self.key}: x_upper is in the abscissa's unit"
             raise DataError(msg)
+        if "angle" in spec.columns and self.column_units["angle"] not in _ANGLE_UNITS:
+            msg = f"{self.key}: the angle column is in one of {sorted(_ANGLE_UNITS)}"
+            raise DataError(msg)
 
     def _check_abscissa(self) -> None:
         """Check the abscissa, its unit, its medium and its cells.
@@ -597,10 +608,9 @@ class Dataset:
         -------
         numpy.ndarray
             A temperature in K, a pressure in Pa, a density in m^-3, an intensity in
-            W/m^2, a field in V/m, an electron's wavenumber in rad/m, an order as
-            printed; a wavelength, wavenumber or
-            energy in its printed unit (use :meth:`vacuum_wavelength` for the vacuum
-            wavelength).
+            W/m^2, a field in V/m, a position in m, an electron's wavenumber in
+            rad/m, an order as printed; a wavelength, wavenumber or energy in its
+            printed unit (use :meth:`vacuum_wavelength` for the vacuum wavelength).
 
         Raises
         ------

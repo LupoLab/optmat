@@ -1,0 +1,12 @@
+# The complex index of polyimide films (OEP 10, phase 4; TC-1153): one source, Wolf,
+# Birken and Kunz (1992), Table 3, film P86a, in the measured range. It is no material's
+# recommended model.
+material = "polyimide"
+status = "untested"
+status_reason = "One source (Wolf et al. 1992, Table 3: the transmittance of one film of Hitachi's PIQ 13, about 290 nm thick), whose errors are stated in the text at a few energies (4 to 13 %, more at the edges) and are not curated per row; no second measurement of polyimide is held to test it. Below 50 to 70 eV the Kramers-Kronig input was joined to Arakawa et al.'s Kapton-H data scaled by 0.923, and other polyimides (Kapton) differ in density and composition. Two printed Im epsilon cells are excluded as likely misprints (TC-1153)."
+
+[[segments]]
+real = "wolf_1992/eps1_decrement_polyimide"
+imaginary = "wolf_1992/eps2_polyimide"
+range_nm = [0.9184, 30.996]
+reason = "Wolf, Birken & Kunz, Appl. Opt. 31, 7313 (1992), Table 3, the measured range 40-1350 eV only (the table's rows outside it are the extensions of the Kramers-Kronig input): 1 - Re epsilon from the Kramers-Kronig analysis and Im epsilon from the transmittance of film P86a."

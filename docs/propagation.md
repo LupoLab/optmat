@@ -14,16 +14,20 @@ signatures (`tests/data/public_api.json`). What a propagation code needs:
 | Need | Call |
 |---|---|
 | A gas's linear response | `optmat.gas.models.registry.default_model(gas)`: `polarizability`, `complex_polarizability`, `dpolarizability_domega`, `refractivity(wavelength, state)`, `refractive_index(wavelength, state)` |
+| A noble gas above its first resonance | `optmat.gas.models.registry.model("euv/<gas>")`: `complex_polarizability`, `absorption_cross_section`, `dpolarizability_domega`, `support(wavelength)`, `gaps`; its structure without evaluating anything: `spectral_structure(gas)` ({doc}`euv`) |
+| He⁺ above its first line | `model("euv/He+")`, the same interface as a noble gas's entry, with `absorption_intervals` and `completion`; `spectral_structure("He+")`; one ion's polarizability, so no `refractive_index` ({doc}`ions`) |
 | Air | `optmat.gas.air.air_model()` |
 | A gas's density | `optmat.gas.eos.equation_of_state(gas)`: `number_density(state)`, `pressure(N, T)`, `phase_domain(T)`, `speed_of_sound(state)`, `molar_mass`; air's: `optmat.gas.eos.air_equation_of_state()` |
 | A mixture | `optmat.gas.mixture.mixture_optics(species)` and `optmat.gas.mixture_eos.mixture_equation_of_state(composition)` ({doc}`mixtures`) |
 | The Kerr effect of a gas | `optmat.gas.nonlinear.hyperpolarizability_models()[gas]`: `gamma3`, `n2`, `gamma_si`; where its fit is supported and the gas's resonance limits: `support` |
 | The Raman response of a gas | `optmat.gas.raman_response.raman_response(gas, temperature)`: `response`, `spectrum`, `groups()`; its status alone, or None for none: `raman_response_status(gas)` |
-| Ionisation | `optmat.gas.ionisation_rates.ionisation_rate_model(gas, wavelength)`, and the molecules' `molecular_rate_model` |
+| Ionisation | `optmat.gas.ionisation_rates.ionisation_rate_model(gas, wavelength)`, and the molecules' `molecular_rate_model`; for He, Ne and Ar the stages, `ionisation_ladder(gas, wavelength, alignment=..., stages=..., allow_untested=...)` (beyond the second, untested), with each orientation of the hole of Ne+ and Ar+ in `alignment_components` and the hole's motion in `optmat.gas.ions.hole_motion` ({doc}`ions`) |
+| The ionisation stages of He, Ne and Ar | `optmat.gas.ions.charge_states(gas)`, `optmat.gas.ions.ionisation_stage(gas, stage)`: `ionization_energy`, `terms`, `orbital`, `structure_coefficient`, `status` ({doc}`ions`) |
 | Two-photon ionisation of a noble gas | `optmat.gas.two_photon.two_photon_ionisation_model(gas, polarization)`: `cross_section`, `available`, `region`, `rate`, `loss_coefficient`, `pair_cross_section`; NaN where unavailable, never an error on a grid ({doc}`two_photon`) |
 | Photorecombination amplitudes | `optmat.gas.photorecombination`: `hydrogenic(charge)` (H, He⁺), `plane_wave`, and `amplitudes(gas)`, which returns helium's recommended table (25.13 to 51.25 eV, `provisional`: measured modulus, published phase, `modulus_uncertainty` and `phase_uncertainty`) and refuses every other gas. The one-electron tables of He, Ne and Ar, for comparison only: `amplitudes(gas, source="calculated", potential=...)`. A table's `amplitude(omega, direction)`, `phase`, `cross_section`, `asymmetry_parameter`, `electrons`, `threshold`, `partial_waves`, `intervals`, `gaps` ({doc}`photorecombination`) |
 | Transport | `optmat.gas.transport.transport_model(gas)`: `viscosity`, `heat_capacity`, `molar_mass` |
 | Fused silica | `optmat.solid.bundle.silica_bundle()`, and the solids' `optmat.solid.models.registry` |
+| A filter, window or mirror | `optmat.solid.films.Stack(layers, substrate)`: `amplitudes(wavelength, angle)` gives `relative_transmission` (multiplies a spectral amplitude), `transmittance`, `reflectance`, `sensitivities` and `uncertainty`; `unpolarized` ({doc}`films`) |
 
 ## Units
 
@@ -92,6 +96,10 @@ record = {
 assert identity.kind == "gas_refractive" and len(record["digest"]) == 64
 ```
 
+A stack of films ({doc}`films`) has an identity of its own (kind `film_stack`): its
+digest covers every layer's model, thickness and thickness uncertainty, and the
+substrate. Store it with any spectrum a filter or a mirror shaped.
+
 **The status.** `validated` is a default with a stated uncertainty. `provisional` and
 `untested` say why in `status_reason`. `comparison` is a curated alternative. A code
 should report the status of every model it used, and treat `provisional` and `untested`
@@ -118,6 +126,20 @@ results as such.
   beyond the data is the code's own decision; store the record's digest beside the
   model's ({doc}`user-guide/nonlinear-support`;
   {doc}`OEP 5 <oeps/archive/oep-0005-hyperpolarizability-support>`).
+- **Above the first resonance.** An `euv/<gas>` entry says where it is a model of the
+  atom without evaluating anything: `support(wavelength)` gives, per frequency,
+  whether it is strictly inside a qualified interval, its class (`qualified`,
+  `averaged`, `series`, `lines`, `outside`), what the absorption is, and whether it is
+  exactly on a pole or step, where the values are NaN. In a `lines` or `series` gap the
+  complex value is NaN in both parts. A grid point on a threshold, a gap's edge or
+  within the guard above a step is never `qualified`; a point on a knot is, with a
+  finite value. Store `spectral_structure(gas).digest` beside the model's digest; the
+  record lists every line, threshold, singular point and gap as vacuum wavelengths
+  ({doc}`euv`; {doc}`OEP 10 <oeps/oep-0010-harmonic-band-index-and-thin-films>`).
+  `polarizability_uncertainty(wavelength)` gives the standard uncertainty of each part
+  with one signed component per ingredient, so that a code can carry the covariance
+  between its grid points; it is NaN where a part is not given and infinite at a pole
+  or step.
 - **Warnings are part of the answer.** A propagation code should surface them, not
   silence them.
 
@@ -184,7 +206,8 @@ assert h.shape == (3,)
 - `channel_rates(E)`, the rate of each ionic channel;
 - `energy_per_event(E)`, in J: the energy the field gives up per ionisation event, of
   the kind `energy_kind` names;
-- `energy_loss_rate(E)` in W per particle.
+- `energy_loss_rate(E)` in W per particle; with `cycle_averaged=True`, against the
+  amplitude: the cycle-averaged rate times the mean energy of a cycle's events.
 
 These rates are for linear polarisation ({doc}`ionisation_rates`).
 
@@ -197,6 +220,82 @@ w = rate.instantaneous_rate(field)  # 1/s
 energy = rate.energy_per_event(field)  # J
 assert rate.energy_kind == "adiabatic"
 assert np.isclose(rate.energy_loss_rate(field), w * energy, rtol=1e-12)
+```
+
+A gas ionised more than once is a ladder of ions. For helium, neon and argon
+`charge_states` names the populations, and each stage gives the energy an event takes
+from the field at the ion's lowest levels, with the levels of the next ion
+({doc}`ions`). A rate is given for every stage through `ionisation_ladder`: the
+first two by default, and the later ones of neon and argon, untested, with `stages` up
+to six and `allow_untested=True`.
+
+```python
+from optmat.gas.ions import charge_states, ionisation_stage
+
+populations = charge_states("Ar")  # ('Ar', 'Ar+', ..., 'Ar+6'): materials
+energies = [ionisation_stage("Ar", q).ionization_energy for q in range(1, 7)]  # J
+assert populations[2] == ionisation_stage("Ar", 2).final == "Ar+2"
+assert energies == sorted(energies)
+```
+
+The same function gives the rate of an ion's next electron where optmat has one, He⁺'s,
+Ne⁺'s and Ar⁺'s, with its `charge`; the ion's polarizability is a registry model, per
+ion, to be multiplied by the ions' number density ({doc}`ions`), He⁺'s so far:
+
+```python
+from optmat.gas.models.registry import default_model
+
+helium_ion = ionisation_rate_model("He+", 800e-9)
+assert helium_ion.charge == 2
+alpha_ion = default_model("He+").polarizability(800e-9)  # C m^2/V, per ion
+```
+
+The rate of Ar⁺ or Ne⁺ depends on the probability $P_0$ that the ion's hole lies along
+the field (the `alignment`, by default averaged over the motion of the hole). A code
+that follows that motion asks once for each orientation's rate and drain and mixes them
+with its own $P_0(t)$, or integrates the hole's density matrix with them while ions are
+ionised again ({doc}`ions`):
+
+```python
+from optmat.gas.ionisation_rates import ionisation_ladder
+from optmat.gas.ions import hole_alignment
+
+neutral, argon_ion = ionisation_ladder("Ar", 800e-9)
+parts = argon_ion.alignment_components(1e11, cycle_averaged=True)
+p0 = hole_alignment("Ar+", 5e-15)  # ions made 5 fs ago, as made at a = 0.95
+w, drain = parts.mix(p0)  # 1/s and W per ion
+assert parts.rate[0] < w < parts.rate[1]
+```
+
+The ions of neon and argon with a published static value, Ne⁺, Ne²⁺, Ne³⁺, Ne⁶⁺ and
+Ar⁺ to Ar³⁺, have the band of two sum rules as their model, with its uncertainty; their
+cubic response, and that of Ne⁴⁺, Ne⁵⁺ and Ar⁴⁺ to Ar⁶⁺, is Tarazkar et al.'s static
+value with a band ({doc}`ions`):
+
+```python
+from optmat.gas.ions import ion_hyperpolarizability
+
+argon_ion = default_model("Ar+")  # sum-rule-band/Ar+
+alpha_ar_ion = argon_ion.polarizability(800e-9)  # C m^2/V, per ion
+u_ar_ion = argon_ion.polarizability_uncertainty(800e-9).real  # C m^2/V
+gamma_ar_ion = ion_hyperpolarizability("Ar+").gamma3  # a.u., static, untested
+```
+
+Ar⁴⁺, Ar⁵⁺ and Ar⁶⁺ have no static value. Their models are `untested` and are never a
+default, so a code that propagates through all six stages asks for them by name:
+`single-value/Ar+5` and `single-value/Ar+6`, Popmintchev et al.'s value at 270 nm with
+20 %, and `series-bracket/Ar+4`, the middle of the bracket between its neighbours,
+3.0 ± 0.55 a.u. Each holds from 270 nm to zero frequency ({doc}`ions`):
+
+```python
+from optmat.gas.models.registry import model
+
+higher = {
+    "Ar+4": model("series-bracket/Ar+4"),
+    "Ar+5": model("single-value/Ar+5"),
+    "Ar+6": model("single-value/Ar+6"),
+}
+alpha_higher = {ion: m.polarizability(800e-9) for ion, m in higher.items()}  # C m^2/V
 ```
 
 ## Photorecombination amplitudes
