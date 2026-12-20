@@ -261,5 +261,11 @@ quantum number $n^* = Z/\kappa$, the Coulomb factor, Tong and Lin's static corre
 (through $Z^2$) and the barrier-suppression field $I_p^2/4Z$, and an ion's rate holds
 up to $\omega/I_p = 0.225$, argon's 350 nm in that variable, rather than to a fixed
 wavelength (OEP 11, Q15). He⁺ is hydrogen scaled to $Z = 2$, validated by hydrogen's
-one-electron calculations; the ions of neon and argon are to come
-({doc}`/ions`).
+one-electron calculations. Ne⁺ and Ar⁺ ionise by the orientation of their hole, with
+the structure coefficient computed in each ion's potential (provisional). The later
+ions of neon and argon, Ne²⁺ to Ne⁵⁺ and Ar²⁺ to Ar⁵⁺, take the formula alone, untested:
+the channels from the parentage of the p shell, Hartree's coefficient and Tong and
+Lin's $\alpha = 9$, with an uncertainty factor of 5. Against Schultze et al.'s argon
+yields of Ar⁺ to Ar⁶⁺ across a focus (V9), the ladder of six stages puts each charge
+state's shell where it is measured, with the peak intensity fitted, and gives the
+last stage about half its measured yield at the centre ({doc}`/ions`).

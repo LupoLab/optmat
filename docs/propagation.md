@@ -20,7 +20,7 @@ signatures (`tests/data/public_api.json`). What a propagation code needs:
 | A mixture | `optmat.gas.mixture.mixture_optics(species)` and `optmat.gas.mixture_eos.mixture_equation_of_state(composition)` ({doc}`mixtures`) |
 | The Kerr effect of a gas | `optmat.gas.nonlinear.hyperpolarizability_models()[gas]`: `gamma3`, `n2`, `gamma_si`; where its fit is supported and the gas's resonance limits: `support` |
 | The Raman response of a gas | `optmat.gas.raman_response.raman_response(gas, temperature)`: `response`, `spectrum`, `groups()`; its status alone, or None for none: `raman_response_status(gas)` |
-| Ionisation | `optmat.gas.ionisation_rates.ionisation_rate_model(gas, wavelength)`, and the molecules' `molecular_rate_model`; for He, Ne and Ar the first two stages, `ionisation_ladder(gas, wavelength, alignment=...)`, with each orientation of the hole of Ne+ and Ar+ in `alignment_components` and the hole's motion in `optmat.gas.ions.hole_motion` ({doc}`ions`) |
+| Ionisation | `optmat.gas.ionisation_rates.ionisation_rate_model(gas, wavelength)`, and the molecules' `molecular_rate_model`; for He, Ne and Ar the stages, `ionisation_ladder(gas, wavelength, alignment=..., stages=..., allow_untested=...)` (beyond the second, untested), with each orientation of the hole of Ne+ and Ar+ in `alignment_components` and the hole's motion in `optmat.gas.ions.hole_motion` ({doc}`ions`) |
 | The ionisation stages of He, Ne and Ar | `optmat.gas.ions.charge_states(gas)`, `optmat.gas.ions.ionisation_stage(gas, stage)`: `ionization_energy`, `terms`, `orbital`, `structure_coefficient`, `status` ({doc}`ions`) |
 | Two-photon ionisation of a noble gas | `optmat.gas.two_photon.two_photon_ionisation_model(gas, polarization)`: `cross_section`, `available`, `region`, `rate`, `loss_coefficient`, `pair_cross_section`; NaN where unavailable, never an error on a grid ({doc}`two_photon`) |
 | Photorecombination amplitudes | `optmat.gas.photorecombination`: `hydrogenic(charge)` (H, He⁺), `plane_wave`, and `amplitudes(gas)`, which refuses every gas: none has a recommended table yet. The one-electron tables of He, Ne and Ar, for comparison only: `amplitudes(gas, source="calculated", potential=...)`. A table's `amplitude(omega, direction)`, `phase`, `cross_section`, `asymmetry_parameter`, `electrons`, `threshold`, `partial_waves`, `intervals`, `gaps` ({doc}`photorecombination`) |
@@ -224,7 +224,9 @@ assert np.isclose(rate.energy_loss_rate(field), w * energy, rtol=1e-12)
 A gas ionised more than once is a ladder of ions. For helium, neon and argon
 `charge_states` names the populations, and each stage gives the energy an event takes
 from the field at the ion's lowest levels, with the levels of the next ion
-({doc}`ions`). A rate is given for the first two stages, through `ionisation_ladder`.
+({doc}`ions`). A rate is given for every stage through `ionisation_ladder`: the
+first two by default, and the later ones of neon and argon, untested, with `stages` up
+to six and `allow_untested=True`.
 
 ```python
 from optmat.gas.ions import charge_states, ionisation_stage
