@@ -2193,6 +2193,95 @@ documentation build and the library lane were not (they run elsewhere).
    comparison can qualify against it. Should the stated percentages be curated as a
    piecewise uncertainty?
 
+### Phase 4, second part — The remaining mirrors, and a second alumina film (2026-12-20)
+
+**Scope.** Phase 4, second part, of section 12, 2026-12-20, implemented by Opus 5.5 (AI)
+for John Travers, on `feature/oep-0010-mirrors`.
+
+**Delivered.**
+
+- Henke, Gullikson and Davis (1993), Table III: the beryllium, silica, nickel,
+  molybdenum and platinum mirrors (`henke_1993/reflectance_<material>`, 350 rows each,
+  silica's three printed "0." cells excluded), extracted by `tools/extract/henke_1993.py`
+  with phase 3's four; every one of the 1750 cells compared with the page images, with
+  no correction (TC-1210). Henke et al.'s aluminium oxide table remains unextracted.
+- `tests/solid/test_henke_mirrors.py` extended to the nine mirrors: each printed
+  reflectance against the small-angle equations (54)-(57) with the held files at the
+  printed density and atom masses, band by band per mirror.
+- A gallery page, `docs/gallery/solids/plot_grazing_mirror.py`: a beryllium mirror at
+  10, 30 and 80 mrad, the exact stack from `henke/Be` (labelled untested in the figure)
+  against the printed table, titled as two calculations and no measurement.
+- Sinha, Sharma, Singh and Modi (2016), Table I: a sputtered alumina film's measured
+  delta and k, 62-207 eV, and its density 2.93 g/cm³, extracted by
+  `tools/extract/sinha_2016.py` from the group library, as datasets of
+  `Al2O3_amorphous` with no table model (TC-1211).
+- The manual: the films page (mirrors, the second alumina film, the gallery link), the
+  metals page, the wanted page, the front-page counts.
+
+**Verification (section 8, part B).**
+
+- *Grazing reflectance, the print*: median printed-against-computed differences 0.07 %
+  (Be), 0.20 % (SiO2), 0.11 % (Ni), 0.36 % (Mo), 0.62 % (Pt). Away from each mirror's own
+  edges, from 1 keV, half a unit of the last printed digit plus 0.42 % (Be), 0.22 %
+  (SiO2, from 2 keV) and 0.43 % (Mo, from 3.6 keV), and at most 1.8 % (SiO2), 1.1 % (Ni),
+  2.9 % (Mo), 2.2 % (Pt); below 1 keV up to 1.0 % (Be, from 200 eV), 6.6 % (SiO2), 2.5 %
+  (Ni), 11.7 % (Mo), and 13 to 22 % below 200 eV (Be, SiO2, Pt). At line energies on an
+  edge of the mirror's own element: up to 54 % (Be), 92 % (Mo, Cl Kalpha) and a factor
+  of 5.95 (Ni, Ni Lalpha, 1.2 eV below the L3 edge). Every one of the worst rows,
+  recomputed with the f1 and f2 that Table I prints, agrees with the print to 0.1-1.6 %,
+  except platinum at 72-109 eV (6-7 %): the differences are the files' revision, not
+  misprints (TC-1210). The test holds each band at its measured worst with a margin;
+  the edge rows within a factor of 3, nickel's Ni Lalpha within a factor of 8.
+- *The alumina table* (reported): the sputtered film against `table/Al2O3_amorphous`,
+  delta below 1 - n at every row by 4 to 40 %, k from -13 to +42 %; against the sum of
+  aluminium and oxygen at the film's density, -4 to +30 % in delta and -8 to +34 % in k
+  away from the Al L edge (TC-1211, `tests/solid/test_alumina_sputtered.py`). The
+  table's own Henke columns are reproduced from the held files to 0.3 % (1-2 % at one
+  row inside the files' edge step), which confirms the reading of the density.
+- *Filter materials*: not done; no measured foil transmittance is curated.
+
+**Checked against a primary source.** Every cell of the five mirror tables, the five
+printed densities and the atom masses of Be, Si, O, Ni, Mo and Pt on the page images;
+the edge energies cited from Table I's images; Sinha et al.'s Table I against its
+image, and the density in their text. **Not checked:** Table I's f1 and f2 used for the
+diagnosis are the library's readings, not curated or compared cell by cell with the
+images.
+
+**Measured filter constants.** Of the papers the literature survey found for the filter
+materials, the readable ones print no table of optical constants in the 10-100 eV band
+(zirconium, titanium, silicon, tin, thin films in general), or tabulate 13.5 nm only
+(silicon nitride; molybdenum, nickel and platinum). One beryllium paper is in the
+library but not readable; an indium and a first alumina paper are not in it (TC-1211).
+The one table found, Sinha et al.'s, is a second alumina set, curated above.
+
+**Deviations.**
+
+- The print row is tested with the small-angle equations computed in the test, as
+  phase 3 did, not through `optmat.solid.films`: section 8 compares the print with the
+  equations, and the exact stack differs from them by the form (the row above it).
+- Nickel's Ni Lalpha row is held within a factor of 8, not phase 3's 3: it lies 1.2 eV
+  below the L3 edge, where the files and the printed factors differ in sign of f1
+  (TC-1210). A factor-of-ten misread still fails.
+- Sinha et al.'s film has no table model (`table/Al2O3_amorphous` is the evaporated
+  film's name, and the film is one off-stoichiometric sample of reduced density).
+
+**Not done.** The aluminium oxide mirror table; a measurement of the oxide grown on
+aluminium in air; any measured foil transmittance. The coverage check, the documentation
+build and the full gate were not run on the development machine (they run elsewhere);
+no source module changed.
+
+**Open questions.**
+1. Is a factor of 8 acceptable for nickel's Ni Lalpha row, or should edge rows be
+   asserted with Table I's printed factors, which would mean curating Table I's f1 and
+   f2?
+2. Platinum's rows at 72-109 eV recomputed with Table I's own printed factors still
+   differ by 6-7 % from the print, where every other mirror's agree to 1.6 %. Unexplained;
+   should it be pursued?
+3. Should Sinha et al.'s film become a model (a new material for an off-stoichiometric
+   sputtered alumina), or stay as datasets?
+4. Should Henke et al.'s aluminium oxide table be extracted, for the films page's
+   comparison of the exact and small-angle forms?
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
