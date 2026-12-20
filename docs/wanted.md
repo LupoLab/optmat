@@ -209,7 +209,11 @@ it is curated, with its register entry
     recommended table takes it from the scan of Houlgate et al.'s Fig. 1 (1976), by
     the maintainer's approval, and only four energies are tabulated (Dehmer et al.,
     1975); a tabulated set would replace the raster reading and start the table at
-    the $^2P_{1/2}$ threshold rather than at 16.70 eV;
+    the $^2P_{1/2}$ threshold rather than at 16.70 eV. Watson and Stewart's absolute
+    points to 20 eV above threshold (W. S. Watson and D. T. Stewart, J. Phys. B 7,
+    L466 (1974), which Houlgate et al. cite and Dehmer et al. plot), not in the group
+    library, would be a second cross-check of the digitised figure near threshold,
+    where Dehmer et al. and Niehaus and Ruf disagree, if they are printed as a table;
   - argon's $3p$ main-line partial cross-section above its $3s$ threshold, through the
     Cooper minimum (30 to 60 eV), tabulated; or its satellites (Krause et al., J.
     Electron Spectrosc. Relat. Phenom. 58, 79 (1992), which Möbus et al. cite) and

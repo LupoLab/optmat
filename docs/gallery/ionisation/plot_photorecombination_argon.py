@@ -19,8 +19,10 @@ phase is :math:`\\pi/2` at every energy (convention C7).
 Argon's recommended table (solid, with its stated uncertainty shaded) runs from 16.70
 to 26.00 eV: the modulus is the measured one, from Samson and Stolte's cross-section
 and the asymmetry parameter digitised from Houlgate et al., and the phase is Muller's
-at the same electron energy, whose band is dominated by the displacement of the
-calculated minimum from the measured one (OEP 12, section 4.10). The measured modulus
+at the same electron energy. Its band, about a radian or more wide, is dominated by the
+disagreement of the calculation's own asymmetry parameter with the measured one (OEP
+12, section 4.10): the phase is nearly uninformative there, and the table's value is
+its measured modulus. The measured modulus
 lies below both calculations near threshold (half of them at 16.8 eV) and above them
 from about 21.5 eV (1.6 and 2.0 times them at 26 eV): the one-electron tables omit the
 coupling between channels there.

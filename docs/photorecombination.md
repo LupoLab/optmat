@@ -421,19 +421,24 @@ it. Its class is `MeasuredTable`, its status `provisional`.
   `sakamoto_2010`'s windows) are never nodes; the cross-section ends at its 26 eV
   sample. Its stated 3 % is a standard uncertainty.
 - **Asymmetry parameter.** Houlgate et al.'s $\beta$ of both levels together
-  (`houlgate_1976`), digitised from the scan of their Fig. 1: the paper prints no
-  table. A figure's image is a check under the data rules, never fitted; the maintainer
-  decided that this one may be used for argon's table on condition that it is
-  cross-checked against the tabulated points there are and looks reasonable, and the
-  table's configuration records that decision (`approved_figures`); the builder
-  refuses a raster dataset without it. The cross-check, made before use, compared the
-  digitised points with Dehmer et al.'s Table I (`dehmer_1975`, which also reproduces
-  Niehaus and Ruf's and Carlson and Jonas's argon rows): every difference is within
-  0.92 of the combined uncertainty, and the weighted mean offset from Dehmer et al.'s
-  four points is $+0.046 \pm 0.082$. $\beta$ is interpolated linearly in photon
-  energy; its uncertainty is the half-length of the printed error bar with the
-  digitising and the abscissa's share, 0.12 to 0.17 inside the range. The photon energy
-  is the photoelectron energy plus the $^2P_{3/2}$ threshold.
+  (`houlgate_1976`), digitised from the scan of their Fig. 1: the paper prints no table.
+  A figure's image is a check under the data rules, never fitted; the maintainer decided
+  that this one may be used for argon's table on condition that it is cross-checked
+  against the tabulated points there are and looks reasonable, and the table's
+  configuration records that decision (`approved_figures`); the builder refuses a raster
+  dataset without it. The cross-check, which the builder repeats before every build
+  (`figure_checks`), compares the digitised points with Dehmer et al.'s Table I
+  (`dehmer_1975`, which also reproduces Niehaus and Ruf's and Carlson and Jonas's argon
+  rows): every difference is within 0.92 of the combined uncertainty, and the weighted
+  mean offset from Dehmer et al.'s four points is $+0.046 \pm 0.082$. The fourteen
+  points are not fourteen independent confirmations: near 16.7 eV Dehmer et al.'s
+  $0.08 \pm 0.05$ and Niehaus and Ruf's $0.26 \pm 0.03$ differ by 3.1 standard
+  uncertainties, Dehmer et al. judge the other two sets' values there somewhat too high,
+  and the digitised $\beta$ is held at its first point's value for the comparisons at
+  16.67 eV, 0.03 eV below it. $\beta$ is interpolated linearly in photon energy; its
+  uncertainty is the half-length of the printed error bar with the digitising and the
+  abscissa's share, 0.12 to 0.17 inside the range. The photon energy is the
+  photoelectron energy plus the $^2P_{3/2}$ threshold.
 - **Range.** From Houlgate et al.'s first point, 16.70 eV (0.94 eV above threshold,
   above the $^2P_{1/2}$ threshold at 15.94 eV), to the last sample of the
   cross-section below the first window, 26.00 eV: argon's from 16.70 to 26.00 eV.
@@ -449,17 +454,45 @@ it. Its class is `MeasuredTable`, its status `provisional`.
   0.29 rad, V7). Its axis is not shifted to put its minimum at the measured one (Q12);
   the displacement enters the uncertainty instead.
 - **Phase uncertainty** (`phase_uncertainty`): at the calculated table's grid energies,
-  the largest of the threshold floor (0.0066 rad, the larger wave's gate distance), the
-  sensitivity to the potential (the difference from Tong and Lin's phase, 0.22 to
-  0.26 rad) and the displacement term of OEP 12, section 4.10. The measured minimum of
-  $\sigma(1+\beta)/(\omega k)$, formed at Houlgate et al.'s points from the total less
-  Möbus et al.'s $3s$ cross-section, lies between the points at 31.99 and 39.91 eV
-  above threshold; the calculated one is at 35.83 eV, so the displacement is bounded
-  by 4.08 eV. Near threshold the calculated phase changes fast, and the displacement
-  term dominates everywhere: from 0.93 rad at 16.7 eV to 0.28 rad at 26 eV, and
-  1.69 rad at its largest, near 19.7 eV. It is a bound, not a standard deviation.
+  the largest of four terms. The threshold floor: 0.0066 rad, the larger wave's gate
+  distance. The sensitivity to the potential: the difference from Tong and Lin's phase,
+  0.22 to 0.26 rad. The displacement term of OEP 12, section 4.10: the measured minimum
+  of $\sigma(1+\beta)/(\omega k)$, formed at Houlgate et al.'s points from the total
+  less Möbus et al.'s $3s$ cross-section, lies between the points at 31.99 and 39.91 eV
+  above threshold, and the calculated one is at 35.83 eV, so the displacement from the
+  calculated to the measured minimum is between $-3.84$ and $+4.08$ eV. It moves the
+  short-range pieces ($R_{l'}$, $\delta_{l'}$); the Coulomb phases, which are exact,
+  stay at the true energy. The term is 0.31 rad at 16.7 eV, 0.36 rad at its largest,
+  near 19.9 eV, and 0.08 rad at 26 eV. That "3p" cross-section still holds the
+  satellites and, from 43.39 eV, double ionisation, which are not curated: the excess is
+  positive, so the measured axis is biased high; where the excess's share of the axis
+  rises with energy it moves the measured minimum to lower energy, and where it falls,
+  to higher. Neither its size nor its slope is known from the curated data, so the
+  direction of the bias on the minimum is not established. And the consistency of the
+  calculation's own $\beta = (2x^2 - 4x\cos\Delta)/(1 + 2x^2)$, with $x = R_2/R_0$ and
+  $\Delta = \eta_2 - \eta_0$, with the measured one, which section 4.10 names among the
+  bounds on the relative phase $\arg(1 - 2xe^{i\Delta})$ and which the table adds to the
+  three terms it states, as the conservative reading: the calculation's $\beta$ lies 2.8
+  to 5.7 standard uncertainties above the measured one across the range. Keeping
+  $\Delta$ and solving for $x$, or keeping $x$ and solving for $\Delta$ (each at the
+  root nearer the calculation, over the measured $\beta$ plus or minus its uncertainty),
+  moves the relative phase by up to 1.30 rad at 16.7 eV (only $x$ can be moved there: no
+  $\Delta$ reaches the measured $\beta$ below 17.2 eV), 2.08 rad at 18 eV, 2.25 rad at
+  its largest near 18.6 eV, 1.11 rad at 21.2 eV and 0.93 rad at 26 eV. This term
+  dominates everywhere: the phase uncertainty runs from 1.30 rad at 16.7 eV to 0.93 rad
+  at 26 eV, and never falls below 0.91 rad. It is a bound, not a standard deviation.
+  **The phase is therefore nearly uninformative on this range; the table's value is its
+  measured modulus**, with a phase that has the calculation's form and an uncertainty of
+  about a radian or more. Not in the uncertainty, and smaller than it everywhere: the
+  calculation's own threshold is the configuration average of the two levels, 0.06 eV
+  above the $^2P_{3/2}$ threshold the table counts from (taking the short-range pieces
+  at the calculation's own electron energy changes the phase by 0.008 rad at 16.7 eV),
+  and the electron of the $^2P_{1/2}$ channel is 0.1775 eV slower (its phase, Coulomb
+  phase included, differs by 0.67 rad at 16.7 eV, 0.14 rad at 18 eV and 0.01 rad at
+  26 eV).
 - **Modulus uncertainty** (`modulus_uncertainty`): 7.7 % at 16.8 eV, where
-  $\beta = 0.14 \pm 0.17$, and 3.6 to 3.8 % from 20 to 26 eV.
+  $\beta = 0.15 \pm 0.17$, and 3.1 to 4.0 % from 20 to 26 eV (the least at 22.95 eV, the
+  most at 20 eV).
 - **A held-out $\beta$** (V10): with Dehmer et al.'s $\beta$ at the unresolved Ne I
   lines (16.76 eV) and at 21.22 eV in place of Houlgate et al.'s, the modulus changes
   by 0.35 and 0.26 of the two measurements' combined uncertainty.
@@ -476,9 +509,10 @@ it. Its class is `MeasuredTable`, its status `provisional`.
 | 40.81 | tong_2005 | -0.27 | 1.77 ± 0.04 |
 
   Neither one-electron table reproduces the measured $\beta$ below 30 eV, where the
-  coupling between channels matters (OEP 12, section 4.7): their relative phase of
-  the $s$ and $d$ waves is not the atom's there, which is why the table carries only
-  their phase, with its uncertainty, and the measured modulus.
+  coupling between channels matters (OEP 12, section 4.7): the relative phase of their
+  $s$ and $d$ waves is not the atom's there. The table carries the measured modulus
+  and the calculation's phase, and the phase uncertainty counts that disagreement
+  through the consistency term above.
 
 ```python
 argon = pr.amplitudes("Ar")
@@ -486,7 +520,7 @@ assert isinstance(argon, MeasuredTable) and argon.identity.status == "provisiona
 omega = np.array([17.0, 21.22, 25.0]) * E_CHARGE / HBAR  # photon energies, rad/s
 d = argon.amplitude(omega)  # m^(5/2): measured modulus, Muller's phase
 beta = argon.asymmetry_parameter(omega)  # Houlgate et al.'s, digitised
-radians = argon.phase_uncertainty(omega)  # rad, dominated by the displacement term
+radians = argon.phase_uncertainty(omega)  # rad, about 1 or more: beta's consistency
 assert argon.calculation.potential == "muller_1999"  # where the phase comes from
 try:
     argon.amplitude(30.0 * E_CHARGE / HBAR)
