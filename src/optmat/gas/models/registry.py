@@ -7,7 +7,8 @@
 Models come from five places: the fits (``models.fitted``), their compact forms
 (``models.compact``, OEP 2), the published formulas of the source records
 (``models.formulas``), the refractiveindex.info comparison entries (``comparison``) and
-the ions' models (``optmat.gas.ions``, OEP 11). The recommended model of each gas is
+the ions' models (``optmat.gas.ions`` and, in the harmonic band,
+``models.euv_ions``; OEP 11). The recommended model of each gas is
 chosen, with its reason, in ``data/gas/defaults.toml``; an ion's, in
 ``optmat.gas.ions``.
 """
@@ -30,6 +31,7 @@ from optmat.gas.models._defaults import defaults as _defaults
 from optmat.gas.models.base import Model
 from optmat.gas.models.compact import compact_models
 from optmat.gas.models.euv import SpectralStructure, euv_entries, euv_entry
+from optmat.gas.models.euv_ions import ion_euv_entries
 from optmat.gas.models.fitted import fitted_model, fitted_models
 from optmat.gas.models.formulas import published_model, published_models
 from optmat.materials import materials
@@ -49,9 +51,11 @@ _LOOKUPS: Final[dict[str, Callable[[str], Model]]] = {
     "fit": fitted_model,
     "compact": lambda name: compact_models()[name],
     "refractiveindex.info": lambda name: database_models()[name],
-    "euv": euv_entry,
+    "euv": lambda name: ion_euv_entries().get(name) or euv_entry(name),
     "exact": lambda name: ion_models()[name],
     "sum-rule-band": lambda name: ion_models()[name],
+    "series-bracket": lambda name: ion_models()[name],
+    "single-value": lambda name: ion_models()[name],
 }
 """How a name of each prefix is found; any other name is a published formula's
 (``<source>/<formula>``). A fit reads only its own record."""
@@ -73,6 +77,7 @@ def _all_models() -> dict[str, Model]:
         **database_models(),
         **euv_entries(),
         **ion_models(),
+        **ion_euv_entries(),
     }
 
 
@@ -110,17 +115,19 @@ def models(gas: Gas | str) -> dict[str, Model]:
         (``compact/<gas>``), the published formulas (``<source>/<formula>``), the
         refractiveindex.info entries and the complex index above the first resonance
         of the noble gases (``euv/<gas>``); for an ion, its models (``exact/He+``,
-        ``sum-rule-band/<ion>``), none for an ion optmat has no model of yet.
+        ``sum-rule-band/<ion>``, ``series-bracket/Ar+4``, ``single-value/<ion>``, and
+        ``euv/He+`` in the harmonic band), none for an ion optmat has no model of yet.
 
     Examples
     --------
     >>> "fit/Ar" in models("Ar")
     True
     >>> list(models("He+"))
-    ['exact/He+']
+    ['exact/He+', 'euv/He+']
     """
     if _is_ion(gas):
-        return {name: m for name, m in ion_models().items() if m.gas == str(gas)}
+        ions = {**ion_models(), **ion_euv_entries()}
+        return {name: m for name, m in ions.items() if m.gas == str(gas)}
     wanted = as_gas(gas)
     return {name: m for name, m in _all_models().items() if m.gas is wanted}
 
@@ -132,8 +139,9 @@ def model(name: str) -> Model:
     ----------
     name : str
         ``fit/<gas>``, ``compact/<gas>``, ``euv/<gas>``, ``<source>/<formula>``,
-        ``refractiveindex.info/<gas>/<entry>``, or an ion's ``exact/<ion>`` or
-        ``sum-rule-band/<ion>``.
+        ``refractiveindex.info/<gas>/<entry>``, or an ion's ``exact/<ion>``,
+        ``sum-rule-band/<ion>``, ``series-bracket/<ion>``, ``single-value/<ion>`` or
+        ``euv/<ion>``.
 
     Returns
     -------
@@ -276,7 +284,7 @@ def refractive_index(
 
 
 def spectral_structure(gas: Gas | str) -> SpectralStructure:
-    """Return the resonance structure of a gas's EUV entry, evaluating nothing.
+    """Return the resonance structure of an EUV entry, evaluating nothing.
 
     The lowest listed line, the thresholds, every pole, step and knot of the model, its
     gaps and its qualified intervals, with a digest (OEP 10, section 6). It warns of
@@ -286,7 +294,8 @@ def spectral_structure(gas: Gas | str) -> SpectralStructure:
     Parameters
     ----------
     gas : Gas or str
-        A gas with an entry ``euv/<gas>``: He, Ne, Ar, Kr or Xe.
+        A gas with an entry ``euv/<gas>``: He, Ne, Ar, Kr or Xe; or an ion with one:
+        He+ (OEP 11, phase 7).
 
     Returns
     -------
@@ -296,7 +305,7 @@ def spectral_structure(gas: Gas | str) -> SpectralStructure:
     Raises
     ------
     OptmatError
-        If the gas has no EUV entry.
+        If the species has no EUV entry.
 
     Examples
     --------
@@ -304,5 +313,6 @@ def spectral_structure(gas: Gas | str) -> SpectralStructure:
     >>> f"{s.first_resonance.energy_ev:.3f} eV, {s.thresholds[0].energy_ev:.4f} eV"
     '11.624 eV, 15.7596 eV'
     """
-    entry = model(f"euv/{as_gas(gas).value}")
+    species = str(gas) if _is_ion(gas) else as_gas(gas).value
+    entry = model(f"euv/{species}")
     return entry.structure  # pyright: ignore[reportAttributeAccessIssue]

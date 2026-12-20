@@ -401,16 +401,15 @@ def test_v5_the_closed_form_p_shell_beta_of_section_4_4():
 # -- V16: the refusals ----------------------------------------------------------------
 
 
-@pytest.mark.parametrize("gas", ["He", "Ne", "Ar", "Kr", "Xe"])
-def test_v16_every_rare_gas_is_refused_with_its_reason(gas):
+@pytest.mark.parametrize("gas", ["Ne", "Ar", "Kr", "Xe"])
+def test_v16_every_rare_gas_but_helium_is_refused_with_its_reason(gas):
+    # Helium's recommended table (phase 3) is tested in
+    # tests/test_photorecombination_measured.py.
     with pytest.raises(UnavailableModelError, match="no recommended") as refused:
         pr.amplitudes(gas)
     reason = str(refused.value)
     assert "hydrogenic(charge)" in reason
-    if gas == "He":
-        assert "fails the gate" in reason
-    else:
-        assert "no measured asymmetry parameter" in reason
+    assert "no measured asymmetry parameter" in reason
     # Phase 2 builds the calculated tables of He, Ne and Ar
     # (tests/test_photorecombination_tables.py); Kr and Xe have none.
     if gas in {"Kr", "Xe"}:

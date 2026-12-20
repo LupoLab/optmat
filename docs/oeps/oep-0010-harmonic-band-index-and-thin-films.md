@@ -15,7 +15,7 @@
 | **Requires** | — |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0010-euv-registry`; phase 2 on `feature/oep-0010-euv-uncertainty`; phase 3 on `feature/oep-0010-films`; phase 4, in part, on `feature/oep-0010-filter-materials` |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0010-euv-registry`; phase 2 on `feature/oep-0010-euv-uncertainty`; phase 3 on `feature/oep-0010-films`; phase 4, in part, on `feature/oep-0010-filter-materials` and `feature/oep-0010-mirrors` |
 | **Manual pages** | {doc}`../euv`; {doc}`../gas_models`; {doc}`../films`; {doc}`../metals`; {doc}`../propagation` |
 
 ## Part I — Proposal
@@ -2533,3 +2533,11 @@ no source module changed.
   its report is in Part II. Every scattering-factor model but aluminium's is
   `untested`: no measured constants of those materials are curated yet. The remaining
   mirror tables of Henke et al. are not yet extracted.
+- 2026-12-20: Phase 4, second part (the mirror tables of beryllium, silica, nickel,
+  molybdenum and platinum from Henke et al.'s Table III; the measured constants of a
+  sputtered alumina film, as datasets; a gallery page for a grazing-incidence mirror)
+  implemented by Opus 5.5 (AI) on `feature/oep-0010-mirrors`, reviewed and integrated
+  by Fable 5.2 (AI), which recomputed printed cells of the five tables with exact
+  Fresnel formulas; its report is in Part II. No other filter material has tabulated
+  constants in the harmonic band in the group's library, so their models stay
+  `untested`.

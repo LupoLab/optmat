@@ -696,7 +696,7 @@ def test_the_ladder_passes_the_alignment_to_the_second_stage_only():
 @pytest.mark.parametrize(
     ("kwargs", "error", "match"),
     [
-        ({"stages": 3}, UnavailableModelError, "phase 4"),
+        ({"stages": 3}, UnavailableModelError, "allow_untested=True"),
         ({"stages": 0}, ArgumentError, "positive integer"),
         ({"stages": True}, ArgumentError, "positive integer"),
     ],

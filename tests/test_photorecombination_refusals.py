@@ -65,10 +65,21 @@ def test_v16_each_named_potential_returns_its_own_table(gas, potential):
     assert pr.amplitudes(gas, source="calculated", potential=potential) is table
 
 
-def test_v16_helium_has_no_recommended_table_and_names_the_comparison():
+@pytest.fixture
+def helium_unconfigured(monkeypatch):
+    """Helium with no recommended table configured, as after phase 2 (OEP 12)."""
+    monkeypatch.setattr(pr, "_recommended_configuration", dict)
+
+
+def test_v16_helium_without_its_recommended_table_names_the_comparison(
+    helium_unconfigured,
+):
+    # Phase 3 configures helium's recommended table
+    # (tests/test_photorecombination_measured.py); without it the refusal is phase 2's.
     with pytest.raises(UnavailableModelError) as refused:
         pr.amplitudes("He")
     reason = str(refused.value)
+    assert "no recommended table is configured for it" in reason
     # Section 6: the failed gate, by 0.138 rad against 0.05 rad, and the call.
     assert "fails the gate on the threshold phase, by 0.138 rad against 0.05 rad" in (
         reason
@@ -129,7 +140,7 @@ def test_a_missing_or_foreign_record_is_a_data_error(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def helium_with_a_second_potential(tmp_path, monkeypatch):
+def helium_with_a_second_potential(tmp_path, monkeypatch, helium_unconfigured):
     """Helium with a second calculated table, ``second_2030``, in a scratch directory.
 
     The second record is the stored one with its potential renamed and its gate set to
@@ -180,12 +191,12 @@ def test_helium_with_two_failing_potentials_names_both(helium_with_a_second_pote
 def test_helium_with_a_passing_potential_reads_the_verdict(
     helium_with_a_second_potential,
 ):
-    # A phase that passes the gate still gives no recommended table in this phase:
-    # the reason says so, and does not claim that it failed.
+    # A calculated phase that passes the gate gives no recommended table unless one is
+    # configured: the reason says so, and does not claim that it failed.
     helium_with_a_second_potential(True)
     reason = _helium_reason()
     assert "the potential second_2030 passes the gate" in reason
-    assert "not yet combined with a calculated phase" in reason
+    assert "no recommended table is configured for it" in reason
     assert "the potential tong_2005 fails the gate" in reason
 
 

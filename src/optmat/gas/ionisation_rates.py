@@ -131,11 +131,18 @@ from optmat.gas.ionisation import (
     hartree_coefficient_squared,
     ionisation_parameters,
 )
+from optmat.gas.ions import (
+    charge_states,
+    ionisation_stage,
+    p_shell_channels,
+    p_shell_ground_term,
+)
 from optmat.identity import Identified, parse_status, source_ids
 from optmat.materials import materials
 
 __all__ = [
     "EVALUATION_VERSION",
+    "HIGHER_STAGE_MODEL",
     "IONISATION_RATES_FILE",
     "AlignedIonisationRateModel",
     "AlignmentComponents",
@@ -3396,7 +3403,11 @@ def _ion_energy(by_key: Mapping[str, Dataset], ion: str, reference: str) -> floa
 
 
 def _build_ion(
-    ion: str, name: str, entry: Mapping[str, Any], by_key: Mapping[str, Dataset]
+    ion: str,
+    name: str,
+    entry: Mapping[str, Any],
+    by_key: Mapping[str, Dataset],
+    initial_term: str | None = None,
 ) -> IonisationRateModel:
     """Build an ion's model from its entry in ``ionisation_rates.toml``.
 
@@ -3410,6 +3421,9 @@ def _build_ion(
         The model's table.
     by_key : mapping of str to Dataset
         The curated datasets.
+    initial_term : str or None, optional
+        For the form ``statistical-terms``: the term of the ion, its ground term when
+        None (OEP 11, Q11).
 
     Returns
     -------
@@ -3419,15 +3433,16 @@ def _build_ion(
     Raises
     ------
     DataError
-        If the form is not one the builder knows (``hydrogen-like``, or
-        ``term-channels`` for Ne+ and Ar+), a dataset is not what the entry says, or a
-        model named ``default`` is not validated or provisional.
+        If the form is not one the builder knows (``hydrogen-like``,
+        ``term-channels`` for Ne+ and Ar+, ``statistical-terms`` for the later
+        stages), a dataset is not what the entry says, or a model named ``default``
+        is not validated or provisional.
     """
     # Imported here: optmat.gas.ions builds on the rate model's neighbours.
     from optmat.gas.ions import hydrogen_like_structure_coefficient  # noqa: PLC0415
 
     where = f"ionisation_rates.toml (ions.{ion}.{name})"
-    if entry.get("form") not in {"hydrogen-like", "term-channels"}:
+    if entry.get("form") not in {"hydrogen-like", "term-channels", _STATISTICAL}:
         msg = f"{where}: form {entry.get('form')!r} is not one the builder knows"
         raise DataError(msg)
     status, reason = parse_status(entry, where, default="comparison")
@@ -3435,6 +3450,10 @@ def _build_ion(
         # OEP 11, Q13: an untested model is obtained by name, never as the default.
         msg = f"{where}: the default of an ion is validated or provisional"
         raise DataError(msg)
+    if entry["form"] == _STATISTICAL:
+        # The stages after the second (OEP 11, phase 4).
+        model = _build_statistical_ion(ion, name, entry, by_key, where, initial_term)
+        return replace(model, status=status, status_reason=reason)
     if entry["form"] == "term-channels":
         # Ne+ and Ar+ (OEP 11, phase 3).
         aligned = _build_aligned_ion(ion, name, entry, by_key, where)
@@ -3476,7 +3495,9 @@ def _build_ion(
 
 
 @functools.cache
-def _ion_rate_model(ion: str, name: str) -> IonisationRateModel:
+def _ion_rate_model(
+    ion: str, name: str, initial_term: str | None = None
+) -> IonisationRateModel:
     """Build one model of one ion, reading only the datasets it cites.
 
     Parameters
@@ -3485,16 +3506,22 @@ def _ion_rate_model(ion: str, name: str) -> IonisationRateModel:
         An ion of the table.
     name : str
         One of its models.
+    initial_term : str or None, optional
+        The ion's term, for the form ``statistical-terms``.
 
     Returns
     -------
     IonisationRateModel
         The model at 800 nm.
     """
-    return _build_ion(ion, name, _ions_table()[ion][name], _catalogue.by_key())
+    return _build_ion(
+        ion, name, _ions_table()[ion][name], _catalogue.by_key(), initial_term
+    )
 
 
-def _ion_model(ion: str, model: str) -> IonisationRateModel:
+def _ion_model(
+    ion: str, model: str, initial_term: str | None = None
+) -> IonisationRateModel:
     """Return an ion's named model, or refuse.
 
     Parameters
@@ -3503,6 +3530,8 @@ def _ion_model(ion: str, model: str) -> IonisationRateModel:
         A material of kind ``ion``.
     model : str
         The model's name.
+    initial_term : str or None, optional
+        The ion's term, for the ions of the stages after the second.
 
     Returns
     -------
@@ -3512,22 +3541,38 @@ def _ion_model(ion: str, model: str) -> IonisationRateModel:
     Raises
     ------
     UnavailableModelError
-        If the ion has no rate model.
+        If the ion has no rate model, or ``default`` is asked of an ion whose models
+        are all untested (OEP 11, Q13).
     DataError
         If the ion has no model of that name.
+    ArgumentError
+        If an initial term is given for a model whose ion is taken in one state.
     """
     ions = _ions_table()
     if ion not in ions:
+        msg = f"no ionisation rate of {ion}: " + _why_no_rate(ion)
+        raise UnavailableModelError(msg)
+    if model == "default" and "default" not in ions[ion]:
+        named = ", ".join(
+            f"{name!r} ({entry.get('status', 'comparison')})"
+            for name, entry in ions[ion].items()
+        )
         msg = (
-            f"no ionisation rate of {ion}: optmat gives the rates of He+, Ne+ and "
-            "Ar+; those of the higher ions of neon and argon are to come (OEP 11, "
-            "phase 4)"
+            f"{ion} has no default ionisation rate: its models, {named}, are "
+            "untested, and an untested model is never a default (OEP 11, Q13); ask "
+            "for one by name"
         )
         raise UnavailableModelError(msg)
     if model not in ions[ion]:
         msg = f"no ionisation-rate model {model!r} of {ion}; it has {sorted(ions[ion])}"
         raise DataError(msg)
-    return _ion_rate_model(ion, model)
+    if initial_term is not None and ions[ion][model].get("form") != _STATISTICAL:
+        msg = (
+            f"the ionisation rate of {ion} takes no initial term: initial_term applies "
+            "to the ions of the stages after the second (OEP 11, Q11)"
+        )
+        raise ArgumentError(msg)
+    return _ion_rate_model(ion, model, initial_term)
 
 
 def ionisation_rate_coverage() -> dict[str, tuple[Gas, ...]]:
@@ -3589,14 +3634,16 @@ def ionisation_rate_model(
     model: str = "default",
     alignment: float | str | None = None,
     share: float | None = None,
+    initial_term: str | None = None,
 ) -> IonisationRateModel:
-    """Return the ionisation rate of a gas at a wavelength.
+    r"""Return the ionisation rate of a gas at a wavelength.
 
     Parameters
     ----------
     gas : Gas or str
         The gas, He, Ne, Ar, Kr or Xe, for the rate of its first electron; or an
-        ion, ``He+``, ``Ne+`` or ``Ar+``, for the rate of its next (OEP 11).
+        ion, ``He+``, ``Ne+`` to ``Ne+5`` or ``Ar+`` to ``Ar+5``, for the rate of
+        its next (OEP 11).
     wavelength : float
         Vacuum wavelength of the field, m; ``math.inf`` for a static field.
     model : str, optional
@@ -3604,7 +3651,9 @@ def ionisation_rate_model(
         one; the others reproduce forms of the literature, for comparison. An ion's
         ``default`` is the model it has when that is validated or provisional, never
         an untested one (OEP 11, Q13): He+'s is hydrogen's model scaled, validated;
-        those of Ne+ and Ar+ are provisional.
+        those of Ne+ and Ar+ are provisional. The ions of the later stages,
+        ``Ne+2`` to ``Ne+5`` and ``Ar+2`` to ``Ar+5``, have no default: their one
+        model, ``tunnelling``, is untested and is asked for by name.
     alignment : float, str or None, optional
         For Ne+ and Ar+: the probability :math:`P_0` that the hole lies along the
         field, or ``"averaged"`` (the default, :math:`(2 + 3a)/9`), ``"as-made"``
@@ -3613,6 +3662,15 @@ def ionisation_rate_model(
     share : float or None, optional
         For Ne+ and Ar+: the share :math:`a` of the ions made with the hole along the
         field, 0.95 by default (OEP 11, Q14). Refused for any other species.
+    initial_term : str or None, optional
+        For the ions of the later stages: the LS term the ion is in (``"1D"``), with
+        statistical sublevels; its ground term when None (OEP 11, Q11). A
+        population in several terms, shares :math:`p_T`, ionises at
+        :math:`\sum_T p_T \Gamma_T`, and takes from the field
+        :math:`\sum_T p_T L_T` (each term's ``energy_loss_rate``); its energy per
+        event is the ratio of the two, not the share-weighted mean of each term's
+        energy per event (OEP 11, section 4.4: mix the rates and the drains, then
+        divide). Refused for any other species.
 
     Returns
     -------
@@ -3622,12 +3680,13 @@ def ionisation_rate_model(
     Raises
     ------
     ArgumentError
-        If an alignment or a share is given for a species whose rate does not depend
-        on it, or is not a probability.
+        If an alignment, a share or an initial term is given for a species whose
+        rate does not depend on it, or is not one it can take.
     DataError
         If the model does not exist or does not cover the gas.
     UnavailableModelError
-        If the species is an ion without a rate model.
+        If the species is an ion without a rate model, or ``default`` is asked of
+        an ion whose models are untested.
 
     Warns
     -----
@@ -3653,7 +3712,7 @@ def ionisation_rate_model(
     (2, 'validated', 1.4)
     """
     if _is_ion(gas):
-        built = _ion_model(str(gas), model)
+        built = _ion_model(str(gas), model, initial_term)
         if isinstance(built, AlignedIonisationRateModel):
             if alignment is not None or share is not None:
                 built = built.with_alignment(
@@ -3663,6 +3722,12 @@ def ionisation_rate_model(
             _species_alignment(gas, alignment, share)
         return built.at_wavelength(wavelength)
     _species_alignment(gas, alignment, share)
+    if initial_term is not None:
+        msg = (
+            f"the ionisation rate of {gas} takes no initial term: initial_term applies "
+            "to the ions of the stages after the second (OEP 11, Q11)"
+        )
+        raise ArgumentError(msg)
     models = _models_table()
     if model not in models:
         msg = f"no ionisation-rate model {model!r}; the models are {sorted(models)}"
@@ -4477,13 +4542,16 @@ def ionisation_ladder(
     stages: int = 2,
     alignment: float | str | None = None,
     share: float | None = None,
+    allow_untested: bool = False,
 ) -> tuple[IonisationRateModel, ...]:
     r"""Return the rate models of the successive stages of a gas, the first first.
 
     The first element is :func:`ionisation_rate_model` of the neutral, to the last
     bit (OEP 11, V8); the second is that of its first ion, Ne+ or Ar+ at the given
-    alignment, or He+. The higher stages, and ``allow_untested`` for those of them
-    whose rate is untested (Q13), are to come (OEP 11, phase 4).
+    alignment, or He+. The third to the sixth, for neon and argon, are the untested
+    models ``tunnelling`` of ``Ne+2`` to ``Ne+5`` and ``Ar+2`` to ``Ar+5``, each ion
+    in its ground term with statistical sublevels; the ladder includes them only with
+    ``allow_untested=True`` (OEP 11, Q13) and refuses them otherwise.
 
     Parameters
     ----------
@@ -4492,12 +4560,15 @@ def ionisation_ladder(
     wavelength : float
         Vacuum wavelength, m; ``math.inf`` for a static field.
     stages : int, optional
-        How many stages, 1 or 2 (the default).
+        How many stages: 1 or 2 (the default) for helium, 1 to 6 for neon and argon.
     alignment : float, str or None, optional
         The alignment of the second stage of neon and argon (``"averaged"`` when
-        None); refused for helium.
+        None); refused for helium. The later stages take none.
     share : float or None, optional
         The share made along the field, for the second stage of neon and argon.
+    allow_untested : bool, optional
+        Whether to include the stages after the second, whose rates are untested;
+        False by default.
 
     Returns
     -------
@@ -4509,7 +4580,8 @@ def ionisation_ladder(
     ArgumentError
         If ``stages`` is not a positive integer, or an alignment is given for helium.
     UnavailableModelError
-        For more than two stages, or a gas without ions in optmat.
+        For more stages than the gas has in optmat, for a stage after the second
+        without ``allow_untested``, or for a gas without ions in optmat.
 
     Warns
     -----
@@ -4527,28 +4599,355 @@ def ionisation_ladder(
     3e10 V/m and 800 nm), so at most :math:`\Delta/3` per doubly ionised atom:
     0.059 eV for argon and 0.032 eV for neon.
 
+    The ladder carries the charge and nothing else (OEP 11, section 4.6): the terms in
+    which a stage leaves the next ion are its channels, but the next stage starts
+    from the ground term whatever they are (Q11; what that costs is the manual's V16).
+
     Examples
     --------
     >>> ladder = ionisation_ladder("Ar", 800e-9)
     >>> [model.gas for model in ladder]
     [<Gas.Ar: 'Ar'>, 'Ar+']
+    >>> ladder = ionisation_ladder("Ar", 800e-9, stages=6, allow_untested=True)
+    >>> [model.gas for model in ladder[2:]], {model.status for model in ladder[2:]}
+    (['Ar+2', 'Ar+3', 'Ar+4', 'Ar+5'], {'untested'})
     """
-    from optmat.gas.ions import charge_states  # noqa: PLC0415
-
     if isinstance(stages, bool) or not isinstance(stages, int) or stages < 1:
         msg = f"stages is a positive integer, not {stages!r}"
         raise ArgumentError(msg)
     species = as_gas(gas)
     names = charge_states(species)
-    if stages > 2:  # the stages phase 3 gives
+    if stages >= len(names):
         msg = (
-            f"optmat gives the first two stages of {species.value}; the higher ones "
-            "are to come (OEP 11, phase 4)"
+            f"optmat gives stages 1 to {len(names) - 1} of {species.value}, "
+            f"not {stages}"
+        )
+        raise UnavailableModelError(msg)
+    if stages > 2 and not allow_untested:  # the stages with a default model
+        msg = (
+            f"the {_stage_span(stages, species.value)} untested (OEP 11, Q13): "
+            "pass allow_untested=True to include them"
         )
         raise UnavailableModelError(msg)
     ladder: list[IonisationRateModel] = [ionisation_rate_model(species, wavelength)]
-    if stages == 2:
-        ion = names[1]
-        model = ionisation_rate_model(ion, wavelength, alignment=alignment, share=share)
+    if stages >= 2:  # the second stage, the one with an alignment
+        model = ionisation_rate_model(
+            names[1], wavelength, alignment=alignment, share=share
+        )
         ladder.append(model)
+    ladder.extend(
+        ionisation_rate_model(ion, wavelength, model=HIGHER_STAGE_MODEL)
+        for ion in names[2:stages]
+    )
     return tuple(ladder)
+
+
+# ------------------------------------------------------------------------------------
+# The stages after the second: the ion in one term, with statistical sublevels (OEP 11,
+# phase 4; sections 4.5 and 6)
+# ------------------------------------------------------------------------------------
+
+_STATISTICAL: Final = "statistical-terms"
+"""The form of ``ionisation_rates.toml`` of the ions of the stages after the second."""
+
+HIGHER_STAGE_MODEL: Final = "tunnelling"
+"""The name of the one rate model of ``Ne+2`` to ``Ne+5`` and ``Ar+2`` to ``Ar+5``.
+
+The tunnelling formula alone, untested (OEP 11, section 4.5, Q13).
+"""
+
+
+_COULOMB_FACTORS: Final[dict[str, CoulombFactor]] = {
+    "static": "static",
+    "ilkov": "ilkov",
+    "popruzhenko": "popruzhenko",
+    "frequency": "frequency",
+}
+_CHANNEL_SUMS: Final[dict[str, ChannelSum]] = {"integral": "integral", "sum": "sum"}
+_AVERAGINGS: Final[dict[str, Averaging]] = {
+    "consistent": "consistent",
+    "tunnelling": "tunnelling",
+}
+_DEFAULT_OPTIONS: Final = {"channel_sum": "integral", "averaging": "consistent"}
+
+
+def _option[T: str](
+    entry: Mapping[str, Any], key: str, options: Mapping[str, T], where: str
+) -> T:
+    """Return an entry's choice of a named option, checked against the options.
+
+    Parameters
+    ----------
+    entry : mapping
+        The model's table.
+    key : str
+        The option's key; ``channel_sum`` and ``averaging`` have defaults.
+    options : mapping of str to str
+        The values allowed, each to itself as its literal type.
+    where : str
+        The entry, for messages.
+
+    Returns
+    -------
+    str
+        The value.
+
+    Raises
+    ------
+    DataError
+        If the value is not one of the options.
+    """
+    value = entry.get(key, _DEFAULT_OPTIONS.get(key))
+    if not isinstance(value, str) or value not in options:
+        msg = f"{where}: {key} = {value!r} is not one of {sorted(options)}"
+        raise DataError(msg)
+    return options[value]
+
+
+def _stage_span(stages: int, gas: str) -> str:
+    """Return the later stages of a gas up to ``stages`` in words, with their verb.
+
+    Parameters
+    ----------
+    stages : int
+        The last stage asked for, 3 or more.
+    gas : str
+        The gas.
+
+    Returns
+    -------
+    str
+        ``"rate of stage 3 of Ar is"`` or ``"rates of stages 3 to 5 of Ar are"``.
+    """
+    if stages == 3:
+        return f"rate of stage 3 of {gas} is"
+    return f"rates of stages 3 to {stages} of {gas} are"
+
+
+def _why_no_rate(ion: str) -> str:
+    """Return why an ion has no ionisation rate in optmat.
+
+    Parameters
+    ----------
+    ion : str
+        An ion without a rate model.
+
+    Returns
+    -------
+    str
+        For the last ion of neon or argon, that its next electron is an s electron,
+        outside the form of the later stages; otherwise, which ions have rates.
+    """
+    parent, _, charge = ion.partition("+")
+    if parent in {"Ne", "Ar"} and charge == "6":
+        configuration = ionisation_stage(parent, 6).terms[0].configuration
+        return (
+            f"its next electron is an s electron ({configuration}), outside the p "
+            "shell that the later stages' model describes (OEP 11, section 4.5)"
+        )
+    return (
+        "optmat gives the rates of the stages of helium (He and He+) and of the "
+        "first six of neon and argon (OEP 11)"
+    )
+
+
+def _bare(term: str) -> str:
+    """Return an LS term without NIST's mark of odd parity (``2D*`` to ``2D``).
+
+    Parameters
+    ----------
+    term : str
+        NIST's term.
+
+    Returns
+    -------
+    str
+        The term.
+    """
+    return term.removesuffix("*")
+
+
+def _lowest_levels(levels: tuple[Any, ...]) -> dict[str, tuple[float, str]]:
+    """Return the lowest level of each term of a configuration, with its source.
+
+    Parameters
+    ----------
+    levels : tuple of optmat.gas.ions.IonLevel
+        The levels of an ion's ground configuration.
+
+    Returns
+    -------
+    dict of str to (float, str)
+        Each term, without its parity mark, to its lowest level's energy above the
+        ion's ground level, J, and that level's dataset.
+    """
+    lowest: dict[str, tuple[float, str]] = {}
+    for level in levels:
+        term = _bare(level.term)
+        if term not in lowest or level.energy < lowest[term][0]:
+            lowest[term] = (level.energy, level.source)
+    return lowest
+
+
+def _p_electrons(configuration: str, where: str) -> int:
+    """Return the p electrons of an ion's outer shell from its ground configuration.
+
+    Parameters
+    ----------
+    configuration : str
+        NIST's configuration of the ion's ground level, ``3p4`` or ``2s2.2p2``.
+    where : str
+        The entry, for messages.
+
+    Returns
+    -------
+    int
+        The occupation of the last subshell, which is a p shell.
+
+    Raises
+    ------
+    DataError
+        If the outer subshell is not a p shell.
+    """
+    outer = configuration.rsplit(".", maxsplit=1)[-1]
+    n, letter, count = outer[0], outer[1:2], outer[2:]
+    if not n.isdigit() or letter != "p":
+        msg = f"{where}: the ion's outer shell, {outer!r}, is not a p shell"
+        raise DataError(msg)
+    return int(count or 1)
+
+
+def _build_statistical_ion(
+    ion: str,
+    name: str,
+    entry: Mapping[str, Any],
+    by_key: Mapping[str, Dataset],
+    where: str,
+    initial_term: str | None,
+) -> IonisationRateModel:
+    r"""Build the model of an ion of a later stage (form ``statistical-terms``).
+
+    The ion has :math:`n` electrons in its outer p shell and is in one LS term with
+    statistical sublevels, its ground term unless another is named. Its channels are
+    the sublevel removed and the term of the next ion left, with the coefficients of
+    :func:`optmat.gas.ions.p_shell_channels` over :math:`n`, at the lowest level of
+    each term; :math:`N_\text{eff} = n\eta`; the structure coefficient is Hartree's
+    formula with :math:`l^* = n^* - 1` at each channel's energy (OEP 11, section 4.5).
+
+    Parameters
+    ----------
+    ion : str
+        ``"Ne+2"`` to ``"Ne+5"``, ``"Ar+2"`` to ``"Ar+5"``.
+    name : str
+        The model's name.
+    entry : mapping
+        The model's table.
+    by_key : mapping of str to Dataset
+        The curated datasets.
+    where : str
+        The entry, for messages.
+    initial_term : str or None
+        The ion's term; the ground term when None.
+
+    Returns
+    -------
+    IonisationRateModel
+        The model at 800 nm, its status not yet set.
+
+    Raises
+    ------
+    DataError
+        If the entry's charge is not the ion's, its energy is not the stage's, or the
+        ion's ground configuration is not what the parentage assumes.
+    ArgumentError
+        If the initial term is not a term of the ion's ground configuration.
+    """
+    parent, _, _ = ion.partition("+")
+    charge = int(entry["charge"])
+    stage = ionisation_stage(parent, charge)
+    if stage.initial != ion:
+        msg = f"{where}: charge {charge} is not the stage that ionises {ion}"
+        raise DataError(msg)
+    energy_key = str(entry["ionization_energy"])
+    if energy_key != stage.sources["ionization_energy"]:
+        msg = f"{where}: {energy_key} is not the energy of the stage's record"
+        raise DataError(msg)
+    energy = _ion_energy(by_key, ion, energy_key)
+    initial_levels = ionisation_stage(parent, charge - 1).terms
+    electrons = _p_electrons(initial_levels[0].configuration, where)
+    ground = p_shell_ground_term(electrons)
+    if _bare(initial_levels[0].term) != ground:
+        msg = f"{where}: the ion's ground level is not in {ground}, p{electrons}'s"
+        raise DataError(msg)
+    term = ground if initial_term is None else initial_term
+    initial = _lowest_levels(initial_levels)
+    if term not in initial:
+        msg = (
+            f"{term!r} is not a term of the ground configuration of {ion}: "
+            f"{sorted(initial)}"
+        )
+        raise ArgumentError(msg)
+    final = _lowest_levels(stage.terms)
+    above, above_source = initial[term]
+    suffix = "" if term == ground else f" (from {term})"
+    channels: list[Channel] = []
+    for (m, left), coefficient in sorted(
+        p_shell_channels(electrons, term).items(),
+        key=lambda item: (final[item[0][1]][0], item[0][0]),
+    ):
+        level, level_source = final[left]
+        source = energy_key + (f" + {level_source}" if level else "")
+        source += f" - {above_source}" if above else ""
+        channels.append(
+            Channel(
+                label=f"{left}, |m| = {m}{suffix}",
+                ionization_energy=energy + level - above,
+                weight=coefficient / electrons,
+                source=source,
+                m=m,
+            )
+        )
+    eta = float(entry["eta"])
+    reasons = _text(entry, "reasons")
+    reasons["initial_term"] = (
+        f"The ion in {term}, with its sublevels statistically populated: "
+        + (
+            "its ground term, the default. The term in which the previous stage left "
+            "the ion is not carried (OEP 11, section 4.6, Q11)."
+            if term == ground
+            else f"{term} lies {above / E_CHARGE:.4f} eV above the ground level, so "
+            "each channel's energy is that much less (OEP 11, Q11)."
+        )
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", ModelRangeWarning)
+        return IonisationRateModel.from_parameters(
+            ion,
+            800e-9,
+            model=name,
+            channels=tuple(channels),
+            ionization_energy=min(c.ionization_energy for c in channels),
+            orbital_l=1,
+            structure="hartree",
+            electrons=electrons * eta,
+            coulomb=_option(entry, "coulomb", _COULOMB_FACTORS, where),
+            static_correction="tong-lin",
+            static_constants=(float(entry["tong_lin_alpha"]),),
+            channel_sum=_option(entry, "channel_sum", _CHANNEL_SUMS, where),
+            averaging=_option(entry, "averaging", _AVERAGINGS, where),
+            uncertainty_factor=float(entry.get("uncertainty_factor", math.nan)),
+            sources={
+                "ionization_energy": energy_key,
+                "static_correction": f"{where}, tong_2005 (p. 2596)",
+                "structure_coefficient": (
+                    "optmat.gas.ionisation.hartree_coefficient_squared, l* = n* - 1"
+                ),
+                "electrons": where,
+                "channel_weights": (
+                    "the parentage of the p shell, computed from Slater determinants "
+                    "(optmat.gas.ions.p_shell_channels)"
+                ),
+            },
+            reasons=reasons,
+            charge=charge,
+        )

@@ -13,8 +13,10 @@ Every quantity belongs to a **family**, which is also the directory of its files
 anisotropic and vibrational response, and the lines), `ionisation`, `damage` (laser
 damage and breakdown of solids), `composition` (the mole fractions of a gas mixture
 such as dry air; TC-543), `transport` (the dilute gas's viscosity and the ideal gas's
-heat capacity, OEP 1) and `thermodynamic` (the virial coefficients and densities of the
-gases and their mixtures, OEP 4). A quantity of a pair of gases is filed under the first
+heat capacity, OEP 1), `thermodynamic` (the virial coefficients and densities of the
+gases and their mixtures, OEP 4) and `continuum` (published calculations of the states
+an electron reaches above an atom's threshold, such as a scattering phase shift;
+OEP 12). A quantity of a pair of gases is filed under the first
 of the pair in sorted order, with the other as `parameters.partner`; a mole fraction is
 always the material's. A metal's optical constants are `refractive_index` and
 `extinction_coefficient`, or `permittivity_real` and `permittivity_imaginary` where the
@@ -49,6 +51,13 @@ mirror tables print it, or `normal`, the angle of incidence. A transmittance als
 the film's `thickness_nm` and its `mounting` (`free-standing`, or what it is mounted
 on). The layers, the substrate and any density the source assumed go in `notes` or in
 further parameters. These are the quantities a stack of films computes ({doc}`/films`).
+
+A measured partial photoionisation cross section or photoelectron asymmetry parameter
+(OEP 12, {doc}`/photorecombination`) states the channel: `subshell` (`"1s"`, `"2p"`,
+`"3p"`), `ion_level` (the level the ion is left in, `"1s 2S1/2"`, or a term summed over
+its levels, `"2p5 2P (2P3/2 + 2P1/2)"`, as the source counts it) and, for a cross
+section, `satellites`: `excluded` (the ion left excited is counted elsewhere), `included`,
+or `none open` (no satellite channel is open at the dataset's energies).
 
 A gas's datasets may also state, in free form:
 
@@ -93,6 +102,8 @@ A gas's datasets may also state, in free form:
 | `thermo_optic_coefficient` | refractive | dn/dT of a solid (parameters.temperature_k) | `1/K` | `wavelength` | no |  |  |
 | `absorption_cross_section` | absorption | total photoabsorption cross section per particle, below or above the ionisation threshold (parameters.temperature_k) | `Mb`, `cm2` | `wavelength` | no |  |  |
 | `photoionization_cross_section` | absorption | photoionisation cross section per particle, above the ionisation threshold | `Mb`, `cm2` | `wavelength` | no |  |  |
+| `partial_photoionization_cross_section` | absorption | photoionisation cross section per particle into one channel: the subshell parameters.subshell ionised, leaving the ion in parameters.ion_level (a level, a term summed over its levels, or the source's label), against the photon's energy or wavelength; parameters.satellites says whether the satellites (the ion left excited by shake-up) are counted in it (excluded, included, or none open) | `Mb`, `cm2` | `wavelength` | no | `ion_level`, `satellites`, `subshell` |  |
+| `photoelectron_asymmetry_parameter` | absorption | beta of the photoelectron angular distribution dsigma/dOmega = (sigma/4 pi)[1 + beta P2(cos theta)] for linearly polarised light, theta from the polarisation, of the channel of parameters.subshell and .ion_level; parameters.polarization: how the light was polarised and how beta was obtained from it | `1` | `wavelength` | no | `ion_level`, `polarization`, `subshell` |  |
 | `excited_state_photoionization_cross_section` | absorption | one-photon photoionisation cross section of an excited level of the atom or molecule (parameters.initial_level: its configuration, term and J, or the source's label), against the photon's wavelength | `Mb`, `cm2` | `wavelength` | no | `initial_level` |  |
 | `photodissociation_quantum_yield` | absorption | number of a stated product (or of a channel's events) formed per photon absorbed, against the photon's wavelength (parameters.product; .temperature_k where stated) | `1` | `wavelength` | no | `product` |  |
 | `transition_dipole_moment` | absorption | electronic transition dipole moment between two states of the dataset's species (parameters.states: the pair, the row label; .geometry: the nuclear geometry, e.g. a bond length, where the source gives more than one; .component: parallel or perpendicular to the axis, where stated) | `D`, `au` | `label`, `none` | no | `states` |  |
@@ -163,6 +174,7 @@ A gas's datasets may also state, in free form:
 | `ionization_rate` | ionisation | field-ionisation rate against intensity or field (parameters.wavelength_nm, inf for a static field; .polarization: linear, circular or static; unit as printed) | as printed | `field`, `intensity` | no | `polarization`, `wavelength_nm` |  |
 | `ionization_yield` | ionisation | ion yield or probability against intensity (parameters.wavelength_nm, .pulse_fs, .polarization; .pulse_envelope and .cep where stated; unit as printed) | as printed | `intensity` | no | `polarization`, `pulse_fs`, `wavelength_nm` |  |
 | `ground_state_survival` | ionisation | probability that a pulse leaves the atom in its initial (ground) state, against the peak intensity, read at a stated time; its complement counts excitation as well as ionisation (parameters.wavelength_nm, .pulse_fs, .polarization, .read_at: when the population is read; .pulse_envelope and .cep where stated) | `1` | `intensity` | no | `polarization`, `pulse_fs`, `read_at`, `wavelength_nm` |  |
+| `ionization_yield_profile` | ionisation | ion yield of one charge state against the position of a small detection volume scanned across the laser focus, at a fixed pulse energy (parameters.wavelength_nm, .pulse_fs, .polarization, .ion: the charge state counted, .position: the axis and origin of the abscissa; .pulse_envelope and the detection volume where stated; unit as printed) | as printed | `position` | no | `ion`, `polarization`, `position`, `pulse_fs`, `wavelength_nm` |  |
 | `ionization_yield_spectrum` | ionisation | ion yield or probability against the photon energy or wavelength at a fixed peak intensity (parameters.intensity_w_cm2, .pulse_cycles: the pulse's length in optical cycles, which fixes its duration at each wavelength, .polarization; .pulse_envelope and .cep where stated; unit as printed) | as printed | `wavelength` | no | `intensity_w_cm2`, `polarization`, `pulse_cycles` |  |
 | `ionization_yield_ratio` | ionisation | ratio of the material's ionisation yield, as the source defines it (singly charged ions, or all channels, or electrons), to a companion species' measured with it, against intensity, wavelength or as one number (parameters.companion; .wavelength_nm, .pulse_fs, .polarization where one value; .detection_correction: how the ion detector's efficiency was treated, e.g. none, Z/sqrt(M), optical) | `1` | `intensity`, `label`, `wavelength` | no | `companion`, `detection_correction`, `polarization` |  |
 | `ionization_phase_shift` | ionisation | phase shift of a probe beam from the electrons a pump pulse leaves, averaged over the probe's profile and normalised to a gas pressure, against the pump's peak intensity (parameters.wavelength_nm, .pulse_fs, .polarization: the pump; .probe_wavelength_nm; .pressure_atm: the pressure normalised to; the beams' sizes where stated) | `rad` | `intensity` | no | `polarization`, `pressure_atm`, `probe_wavelength_nm`, `pulse_fs`, `wavelength_nm` |  |
@@ -190,6 +202,7 @@ A gas's datasets may also state, in free form:
 | `mixture_second_virial_coefficient` | thermodynamic | the second virial coefficient B_mix(T) of a binary mixture of the dataset's material, at mole fraction parameters.mole_fraction, with parameters.partner | `cm3/mol` | `temperature` | no | `mole_fraction`, `partner` |  |
 | `mixture_compressibility_factor` | thermodynamic | Z = p / (rho R T) of a binary mixture of the dataset's material, at mole fraction parameters.mole_fraction, with parameters.partner; parameters.temperature_k | `1` | `density`, `pressure` | no | `mole_fraction`, `partner`, `temperature_k` |  |
 | `mixture_density` | thermodynamic | the molar (or mass) density of a binary mixture of the dataset's material, at mole fraction parameters.mole_fraction, with parameters.partner; parameters.temperature_k | `g/cm3`, `kg/m3`, `mol/L`, `mol/cm3`, `mol/m3` | `pressure` | no | `mole_fraction`, `partner`, `temperature_k` |  |
+| `scattering_phase_shift` | continuum | the short-range phase shift delta of partial wave parameters.partial_wave of an electron in the field of the residual ion of charge parameters.residual_charge, beyond the phase of the reference parameters.reference (coulomb: the asymptote sin(kr + (Z/k) ln 2kr - l pi/2 + sigma_l + delta) with sigma_l = arg Gamma(l + 1 - iZ/k)), as the source tabulates it; parameters.channel names the channel (the ion's state and the total symmetry) where more than one electron is treated | `rad` | `electron_wavenumber` | no | `partial_wave`, `reference`, `residual_charge` |  |
 <!-- quantities:end -->
 
 The first four refractive quantities each determine the polarizability at their
@@ -209,6 +222,8 @@ The abscissae and their units:
 | `intensity` | `W/m2`, `W/cm2` | numbers |
 | `duration` | `s`, `ns`, `ps`, `fs` | numbers (a pulse length) |
 | `field` | `V/m`, `V/cm`, `au` | numbers (a static or peak field; `au` is E_h / (e a0)) |
+| `position` | `m`, `mm`, `um` | numbers (a distance along the axis and from the origin the dataset's parameters state) |
+| `electron_wavenumber` | `bohr-1` | numbers: the wavenumber k of a free electron in the ion's field, in atomic units (1/a0); 0 is the threshold and the electron's energy is k^2/2 hartree |
 | `label` | none | names of the rows (a transition, a state) |
 | `none` | none | empty: the value stands alone, described by its parameters |
 

@@ -161,10 +161,17 @@ it is curated, with its register entry
     J. Phys. B 39, R325 (2006), its reference 27), and of Ne³⁺ and Ne⁴⁺; **the
     photoionisation experiment on Ar⁺** that Brown and van der Hart cite (Phys. Rev. A
     86, 063416 (2012), their reference 17);
+  - **for the harmonic band** (OEP 11, phase 7, whose first part, He⁺, is done as
+    `euv/He+`; TC-1163): the deposited photoionisation cross-sections of Ar⁺ in the
+    four R-matrix models of Hassouneh et al., Phys. Rev. A 98, 043419 (2018) (their
+    reference 50), and the measured ones of Ne⁺ by Covington et al. above, which give
+    the absorption of Ar⁺ and Ne⁺; the completion of Ar⁺ waits for them (Q18);
   - **photoionisation cross-sections of Ne²⁺ to Ne⁶⁺ and Ar²⁺ to Ar⁶⁺** in their
     ground states from a named calculation, and the oscillator strengths of the lines
     of Ne⁺ and Ar⁺ between the first line and the threshold;
-  - **static polarizabilities of Ar⁴⁺, Ar⁵⁺, Ar⁶⁺, Ne⁴⁺ and Ne⁵⁺**, dynamic
+  - **static polarizabilities of Ar⁴⁺, Ar⁵⁺, Ar⁶⁺, Ne⁴⁺ and Ne⁵⁺** (the models of
+    Ar⁵⁺ and Ar⁶⁺ rest on one value at 270 nm, and that of Ar⁴⁺ on a bracket between
+    its neighbours, all untested; TC-1155, TC-1156), dynamic
     polarizabilities of Ar⁺ and Ar²⁺ below about 215 nm, and the tensor
     polarizabilities of Ne⁺ and Ar⁺;
   - **a second correlated calculation of the static polarizabilities of Ne³⁺ and
@@ -182,18 +189,34 @@ it is curated, with its register entry
   - a textbook or original source for hydrogen's oscillator strengths, $f_n$ of its
     lines and the continuum's density $df/dE$ (OEP 11, §4.2, eq. (4)): optmat derives
     them and checks them by quadrature and by the sum rules (TC-1104), but cites no
-    source for them.
-- **Photorecombination amplitudes** (OEP 12, after its phase 2):
-  - helium's phase: Tong and Lin's one-electron potential misses the threshold phase
-    by 0.138 rad against the gate's 0.05 rad, so helium has no recommended table yet. A
-    tabulated two-electron phase of its $^1P$ continuum is identified
-    ([OEP 12](oeps/oep-0012-recombination-amplitudes.md), §5) and not yet curated;
+    source for them;
+  - **any calculation or measurement of the rate of Ne²⁺ to Ne⁵⁺ or Ar²⁺ to Ar⁵⁺**,
+    whose models are untested (OEP 11, §4.5, Q13; TC-1158): a many-electron or
+    one-electron rate of one of them would test the parentage, Hartree's coefficient and
+    Tong and Lin's $\alpha = 9$ together; and **measured yields of neon's higher
+    charge states**, resolved across a focus or at a known intensity, for neon's part of
+    V9 (only argon's, `schultze_2011`, is curated; TC-1162). Augst et al.'s
+    appearance intensities at 1053 nm (`augst_1989`, `augst_1991`) are printed only as
+    figures; a tabulated form would add a second wavelength.
+- **Photorecombination amplitudes** (OEP 12, after its phase 3):
+  - helium's two-electron $^1P$ phase from threshold to $k = 0.2$ and from $k = 1.4$ to
+    the $2s2p$ resonance, tabulated: McGreevy and Stewart's (1977), which gives helium
+    its recommended table, has rows at $k = 0.2$ to 1.6 only, the last on the
+    resonance's wing, so the table covers 25.13 to 51.25 eV;
   - a one-electron potential for neon whose $s$- and $d$-wave threshold phases pass the
     gate (Tong and Lin's fails both), and one for argon's $s$ wave other than Muller's;
-  - the measured partial cross-sections and asymmetry parameters of neon's $2p$ and
-    argon's $3p$ shells, which the recommended tables need: identified (the same
-    section) and not yet curated. A tabulated asymmetry parameter of either shell
-    through its minimum is still wanted; argon's exists as a figure.
+  - measured asymmetry parameters of neon's $2p$ and argon's $3p$ shells below their
+    $ns$ thresholds, which the recommended tables need. In the group's library but
+    not yet readable there: Dehmer et al., Phys. Rev. A 12, 1966 (1975) (argon's
+    $3p$ $\beta$ as a table) and Houlgate et al., J. Electron Spectrosc. Relat.
+    Phenom. 9, 205 (1976) (argon's $3p$ $\beta$ and its $3s$ partial cross-section, as
+    figures);
+  - argon's $3s$ partial cross-section above its threshold (29.24 eV), to subtract
+    from the total: Möbus et al., Phys. Rev. A 47, 3888 (1993), also in the library
+    and not yet readable;
+  - the intended value of Bizau and Wuilleumier's (1995) helium cross-section at 26 eV,
+    printed 7.80 Mb in their Tables 1 and 5 against 6.79 Mb in Samson et al.; their
+    Fig. 11 plots it near 6.8 Mb, but no table prints it (TC-1169).
 - **Raman:**
   - **for Q-branch line mixing:** relaxation-matrix (exponential-gap or
     energy-corrected sudden) parameters of N2, O2 and CO2 fitted to Q-branch spectra up

@@ -52,6 +52,7 @@ from optmat.conditions import (
 from optmat.constants import (
     AU_ANGULAR_FREQUENCY,
     AU_FIELD,
+    BOHR_RADIUS,
     HBAR,
     K_B,
     N_A,
@@ -138,6 +139,10 @@ _ABSCISSA_SCALES: Final[dict[str, float]] = {
     "ns": 1e-9,
     "ps": 1e-12,
     "fs": 1e-15,
+    "m": 1.0,  # a position (a wavelength returns as printed before this table)
+    "mm": 1e-3,
+    "um": 1e-6,
+    "bohr-1": 1 / BOHR_RADIUS,  # an electron's wavenumber in atomic units (OEP 12)
 }
 """Factors from an abscissa unit to SI (a temperature in C is offset instead)."""
 
@@ -290,7 +295,9 @@ class Dataset:
         What the ``x`` column is (:data:`~optmat.vocabulary.ABSCISSAE`): "wavelength"
         (a wavelength, wavenumber or photon energy; "inf" is the static limit and "not
         stated" a wavelength the source does not give), "order", "temperature",
-        "pressure", "density", "intensity", "duration", "field", "label" or "none".
+        "pressure", "density", "intensity", "duration", "field", "position",
+        "electron_wavenumber" (an electron's wavenumber, 0 at threshold), "label" or
+        "none".
     abscissa_unit : str
         The unit of the ``x`` column: for a wavelength "m", "nm", "um", "angstrom", a
         wavenumber ("cm-1", "um-1") or a photon energy ("eV", "hartree", "rydberg");
@@ -601,9 +608,9 @@ class Dataset:
         -------
         numpy.ndarray
             A temperature in K, a pressure in Pa, a density in m^-3, an intensity in
-            W/m^2, a field in V/m, an order as printed; a wavelength, wavenumber or
-            energy in its printed unit (use :meth:`vacuum_wavelength` for the vacuum
-            wavelength).
+            W/m^2, a field in V/m, a position in m, an electron's wavenumber in
+            rad/m, an order as printed; a wavelength, wavenumber or energy in its
+            printed unit (use :meth:`vacuum_wavelength` for the vacuum wavelength).
 
         Raises
         ------

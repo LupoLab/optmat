@@ -864,9 +864,159 @@
    "kind": "constant",
    "type": "dict"
   },
+  "BRACKET_IONS": {
+   "kind": "constant",
+   "type": "dict"
+  },
+  "SINGLE_VALUE_IONS": {
+   "kind": "constant",
+   "type": "dict"
+  },
+  "SINGLE_VALUE_UNCERTAINTY": {
+   "kind": "constant",
+   "type": "float"
+  },
   "STATIC_UNCERTAINTY_FLOOR": {
    "kind": "constant",
    "type": "dict"
+  },
+  "SingleValueModel": {
+   "bases": [
+    "optmat.gas.models.base.Model"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "gas",
+     "type": "Gas | str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "citation",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wavelength_range",
+     "type": "tuple[float, float]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "kind",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "intervals",
+     "type": "tuple[tuple[float, float], ...]"
+    },
+    {
+     "default": "0.0",
+     "init": true,
+     "kw_only": false,
+     "name": "value",
+     "type": "float"
+    },
+    {
+     "default": "0.0",
+     "init": true,
+     "kw_only": false,
+     "name": "relative_uncertainty",
+     "type": "float"
+    },
+    {
+     "default": "inf",
+     "init": true,
+     "kw_only": false,
+     "name": "line_energy",
+     "type": "float"
+    },
+    {
+     "default": "1",
+     "init": true,
+     "kw_only": false,
+     "name": "electron_count",
+     "type": "int"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": false,
+     "name": "source_records",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": false,
+     "name": "sources",
+     "type": "Mapping[str, str]"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": false,
+     "name": "reasons",
+     "type": "Mapping[str, str]"
+    }
+   ],
+   "init": "(gas: 'Gas | str', name: 'str', citation: 'str', wavelength_range: 'tuple[float, float]', kind: 'str', value: 'float' = 0.0, relative_uncertainty: 'float' = 0.0, line_energy: 'float' = inf, electron_count: 'int' = 1, source_records: 'tuple[str, ...]' = (), sources: 'Mapping[str, str]' = <factory>, reasons: 'Mapping[str, str]' = <factory>, *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', intervals: 'tuple[tuple[float, float], ...]' = ()) -> 'None'",
+   "kind": "class",
+   "members": {
+    "EVALUATION_VERSION": "attribute: int",
+    "IDENTITY_KIND": "attribute: str",
+    "INPUTS": "attribute: tuple",
+    "electrons": "property",
+    "first_line": "property",
+    "polarizability_uncertainty": "method(self, wavelength: 'ArrayLike | float') -> \"Complex[np.ndarray, '*shape']\"",
+    "refractive_index": "method(self, wavelength: 'ArrayLike | float', state: 'State' = State(pressure=101325.0, temperature=273.15), *, ideal: 'bool' = False, warn: 'bool' = True) -> \"Complex[np.ndarray, '*shape']\"",
+    "refractivity": "method(self, wavelength: 'ArrayLike | float', state: 'State' = State(pressure=101325.0, temperature=273.15), *, ideal: 'bool' = False, warn: 'bool' = True) -> \"Float[np.ndarray, '*shape']\""
+   }
   },
   "SumRuleBandModel": {
    "bases": [
@@ -1005,6 +1155,10 @@
   "band_models": {
    "kind": "function",
    "signature": "() -> 'dict[str, SumRuleBandModel]'"
+  },
+  "single_value_models": {
+   "kind": "function",
+   "signature": "() -> 'dict[str, SingleValueModel]'"
   },
   "tarazkar_cubic_response": {
    "kind": "function",
@@ -1624,6 +1778,10 @@
    "kind": "constant",
    "type": "int"
   },
+  "HIGHER_STAGE_MODEL": {
+   "kind": "constant",
+   "type": "str"
+  },
   "IONISATION_RATES_FILE": {
    "kind": "constant",
    "type": "Path"
@@ -1844,7 +2002,7 @@
   },
   "ionisation_ladder": {
    "kind": "function",
-   "signature": "(gas: 'Gas | str', wavelength: 'float', stages: 'int' = 2, alignment: 'float | str | None' = None, share: 'float | None' = None) -> 'tuple[IonisationRateModel, ...]'"
+   "signature": "(gas: 'Gas | str', wavelength: 'float', stages: 'int' = 2, alignment: 'float | str | None' = None, share: 'float | None' = None, allow_untested: 'bool' = False) -> 'tuple[IonisationRateModel, ...]'"
   },
   "ionisation_rate_coverage": {
    "kind": "function",
@@ -1852,7 +2010,7 @@
   },
   "ionisation_rate_model": {
    "kind": "function",
-   "signature": "(gas: 'Gas | str', wavelength: 'float', model: 'str' = 'default', alignment: 'float | str | None' = None, share: 'float | None' = None) -> 'IonisationRateModel'"
+   "signature": "(gas: 'Gas | str', wavelength: 'float', model: 'str' = 'default', alignment: 'float | str | None' = None, share: 'float | None' = None, initial_term: 'str | None' = None) -> 'IonisationRateModel'"
   },
   "ionisation_rate_models": {
    "kind": "function",
@@ -2459,6 +2617,18 @@
   "p_hole_channels": {
    "kind": "function",
    "signature": "(hole: 'int') -> 'dict[tuple[int, str], float]'"
+  },
+  "p_shell_channels": {
+   "kind": "function",
+   "signature": "(electrons: 'int', term: 'str | None' = None) -> 'dict[tuple[int, str], float]'"
+  },
+  "p_shell_ground_term": {
+   "kind": "function",
+   "signature": "(electrons: 'int') -> 'str'"
+  },
+  "p_shell_terms": {
+   "kind": "function",
+   "signature": "(electrons: 'int') -> 'dict[str, int]'"
   },
   "polarizability_band": {
    "kind": "function",
@@ -4023,7 +4193,7 @@
      "init": true,
      "kw_only": false,
      "name": "gas",
-     "type": "Gas"
+     "type": "Gas | str"
     },
     {
      "default": null,
@@ -4096,7 +4266,7 @@
      "type": "float"
     }
    ],
-   "init": "(gas: 'Gas', model: 'str', first_resonance: 'SpectralLine', thresholds: 'tuple[Threshold, ...]', lines: 'tuple[SpectralLine, ...]', singular_points: 'tuple[SingularPoint, ...]', gaps: 'tuple[Gap, ...]', intervals: 'tuple[tuple[float, float], ...]', last_measured: 'float', guard_ev: 'float', knot_eta: 'float') -> 'None'",
+   "init": "(gas: 'Gas | str', model: 'str', first_resonance: 'SpectralLine', thresholds: 'tuple[Threshold, ...]', lines: 'tuple[SpectralLine, ...]', singular_points: 'tuple[SingularPoint, ...]', gaps: 'tuple[Gap, ...]', intervals: 'tuple[tuple[float, float], ...]', last_measured: 'float', guard_ev: 'float', knot_eta: 'float') -> 'None'",
    "kind": "class",
    "members": {
     "digest": "property"
@@ -4192,6 +4362,213 @@
   "euv_entry": {
    "kind": "function",
    "signature": "(name: 'str') -> 'EUVModel'"
+  }
+ },
+ "optmat.gas.models.euv_ions": {
+  "Completion": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "lines",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "continuum",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "strength",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "sources",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "thomas_reiche_kuhn",
+     "type": "tuple[float, float]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "static_polarizability",
+     "type": "tuple[float, float]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "varied",
+     "type": "str"
+    }
+   ],
+   "init": "(lines: 'str', continuum: 'str', strength: 'float', sources: 'tuple[str, ...]', thomas_reiche_kuhn: 'tuple[float, float]', static_polarizability: 'tuple[float, float]', varied: 'str') -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "HydrogenLikeEUVModel": {
+   "bases": [
+    "optmat.gas.models.base.Model"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "gas",
+     "type": "Gas | str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "citation",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wavelength_range",
+     "type": "tuple[float, float]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "kind",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "intervals",
+     "type": "tuple[tuple[float, float], ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "charge",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "mass_ratio",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "structure",
+     "type": "SpectralStructure"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "absorption_intervals",
+     "type": "tuple[tuple[float, float], ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "completion",
+     "type": "Completion"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": true,
+     "name": "sources",
+     "type": "Mapping[str, str]"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": true,
+     "name": "reasons",
+     "type": "Mapping[str, str]"
+    }
+   ],
+   "init": "(gas: 'Gas | str', name: 'str', citation: 'str', wavelength_range: 'tuple[float, float]', kind: 'str', *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', intervals: 'tuple[tuple[float, float], ...]' = (), charge: 'int', mass_ratio: 'float', structure: 'SpectralStructure', absorption_intervals: 'tuple[tuple[float, float], ...]', completion: 'Completion', sources: 'Mapping[str, str]' = <factory>, reasons: 'Mapping[str, str]' = <factory>) -> 'None'",
+   "kind": "class",
+   "members": {
+    "DERIVED": "attribute: tuple",
+    "EVALUATION_VERSION": "attribute: int",
+    "INPUTS": "attribute: tuple",
+    "absorbing": "property",
+    "absorption_cross_section": "method(self, wavelength: 'ArrayLike | float', *, warn: 'bool' = True) -> \"Float[np.ndarray, '*shape']\"",
+    "dipole_sum": "method(self, order: 'float', *, correlation_length: 'float | None' = None) -> 'euv_uncertainty.DipoleSum'",
+    "gaps": "property",
+    "polarizability": "method(self, wavelength: 'ArrayLike | float', *, warn: 'bool' = True) -> \"Float[np.ndarray, '*shape']\"",
+    "polarizability_uncertainty": "method(self, wavelength: 'ArrayLike | float', *, correlation_length: 'float | None' = None, warn: 'bool' = True) -> 'euv_uncertainty.PolarizabilityUncertainty'",
+    "refractive_index": "method(self, wavelength: 'ArrayLike | float', state: 'State' = State(pressure=101325.0, temperature=273.15), *, ideal: 'bool' = False, warn: 'bool' = True) -> \"Complex[np.ndarray, '*shape']\"",
+    "refractivity": "method(self, wavelength: 'ArrayLike | float', state: 'State' = State(pressure=101325.0, temperature=273.15), *, ideal: 'bool' = False, warn: 'bool' = True) -> \"Float[np.ndarray, '*shape']\"",
+    "support": "method(self, wavelength: 'ArrayLike | float') -> 'Support'"
+   }
+  },
+  "ion_euv_entries": {
+   "kind": "function",
+   "signature": "() -> 'dict[str, HydrogenLikeEUVModel]'"
   }
  },
  "optmat.gas.models.fitted": {
@@ -6028,6 +6405,201 @@
    "members": {
     "EVALUATION_VERSION": "attribute: int",
     "nuclear_charge": "property"
+   }
+  },
+  "MeasuredTable": {
+   "bases": [
+    "optmat.gas.photorecombination.RecombinationTable"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "material",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "subshell",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "electrons",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "charge",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "threshold_au",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "energy_range",
+     "type": "tuple[float, float]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "cross_section_energies",
+     "type": "Float[np.ndarray, ' n']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "cross_sections",
+     "type": "Float[np.ndarray, ' n']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "cross_section_uncertainties",
+     "type": "Float[np.ndarray, ' n']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "phase_energies",
+     "type": "Float[np.ndarray, ' m']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "phase_uncertainties",
+     "type": "Float[np.ndarray, ' m']"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": true,
+     "name": "bracket_phases",
+     "type": "Float[np.ndarray, ' m']"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": true,
+     "name": "asymmetry_energies",
+     "type": "Float[np.ndarray, ' b']"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": true,
+     "name": "asymmetries",
+     "type": "Float[np.ndarray, ' b']"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": true,
+     "name": "asymmetry_uncertainties",
+     "type": "Float[np.ndarray, ' b']"
+    },
+    {
+     "default": "None",
+     "init": true,
+     "kw_only": true,
+     "name": "phase_table",
+     "type": "PartialWaveTable | None"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "phase_dataset",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "gate",
+     "type": "tuple[ThresholdGate, ...]"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "amplitude_gaps",
+     "type": "tuple[tuple[float, float, str], ...]"
+    },
+    {
+     "default": "('', '')",
+     "init": true,
+     "kw_only": true,
+     "name": "limits",
+     "type": "tuple[str, str]"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "sources",
+     "type": "tuple[str, ...]"
+    }
+   ],
+   "init": "(*, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', material: 'str', subshell: 'str', electrons: 'int', charge: 'int', threshold_au: 'float', energy_range: 'tuple[float, float]', cross_section_energies: \"Float[np.ndarray, ' n']\", cross_sections: \"Float[np.ndarray, ' n']\", cross_section_uncertainties: \"Float[np.ndarray, ' n']\", phase_energies: \"Float[np.ndarray, ' m']\", phase_uncertainties: \"Float[np.ndarray, ' m']\", bracket_phases: \"Float[np.ndarray, ' m']\" = <factory>, asymmetry_energies: \"Float[np.ndarray, ' b']\" = <factory>, asymmetries: \"Float[np.ndarray, ' b']\" = <factory>, asymmetry_uncertainties: \"Float[np.ndarray, ' b']\" = <factory>, phase_table: 'PartialWaveTable | None' = None, phase_dataset: 'str' = '', gate: 'tuple[ThresholdGate, ...]' = (), amplitude_gaps: 'tuple[tuple[float, float, str], ...]' = (), limits: 'tuple[str, str]' = ('', ''), sources: 'tuple[str, ...]' = ()) -> 'None'",
+   "kind": "class",
+   "members": {
+    "EVALUATION_VERSION": "attribute: int",
+    "amplitude_au": "method(self, omega_au: 'ArrayLike', direction: 'int' = 1) -> \"Complex[np.ndarray, '*shape']\"",
+    "asymmetry_parameter": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "calculation": "property",
+    "cross_section_au": "method(self, omega_au: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "gate_passed": "property",
+    "modulus_uncertainty": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "phase": "method(self, omega: 'ArrayLike', direction: 'int' = 1) -> \"Float[np.ndarray, '*shape']\"",
+    "phase_uncertainty": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\""
    }
   },
   "PartialWaveTable": {
