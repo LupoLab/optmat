@@ -406,17 +406,27 @@ def test_ten_thousand_frequencies_take_well_under_a_second():
 
     m = entries.euv_entry("euv/Ar")
     wavelength = np.linspace(2.5e-9, 100e-9, 10_000)
-    elapsed = []
+    x = np.linspace(1.0, 2.0, 10_000)[:, None]
+    y = np.linspace(3.0, 4.0, 2_000)[None, :]
+    elapsed, reference = [], []
     for _ in range(3):
         start = time.perf_counter()
         m.complex_polarizability(wavelength, warn=False)
         m.dpolarizability_domega(wavelength, warn=False)
         elapsed.append(time.perf_counter() - start)
-    # The target of OEP 10, section 7 (1e4 frequencies well under a second); about
-    # 0.2 s here, with room for a slow runner. The best of three, because the test
-    # runs beside every other worker of the suite, under coverage: one run took 3 s on
-    # a machine loaded with two full gates.
-    assert min(elapsed) < 2.0
+        start = time.perf_counter()
+        (1.0 / (y * y - x * x)).sum(axis=1)
+        reference.append(time.perf_counter() - start)
+    # The target of OEP 10, section 7: 1e4 frequencies well under a second. Alone on
+    # a laptop the two calls take about 0.15 s. A bound in seconds does not hold on a
+    # shared machine: beside the suite's other workers the best of three runs took
+    # 3 s on a Linux machine running two full gates and on a Windows runner. So the
+    # time is measured against a fixed piece of array arithmetic of the evaluation's
+    # size timed in the same loop (2e7 divisions and a sum, about 0.011 s alone, which
+    # the load slows as it slows the entry): the entry takes about 13 of it, and 100
+    # of it is a second on an idle machine. An evaluation that looped over the
+    # frequencies in Python would take thousands.
+    assert min(elapsed) < 100 * min(reference)
 
 
 # --- the structure record ------------------------------------------------------------
