@@ -30481,8 +30481,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   library's text. X is printed to three or four digits, so the difference where both
   are printed is 0.2 % for hydrogen (1.0057 against 1.008), 0.03 % for beryllium (9.015
   against 9.012) and 0.004 % for tin; an independent evaluation of the index of
-  beryllium, zirconium and silicon from the held files with standard atomic weights
-  differs from the models' by 0.03 %, 0.0007 % and 0.002 % of 1 - n.
+  beryllium, zirconium and silicon from the held files, with atomic weights quoted
+  from memory for that check alone, differs from the models' by 0.03 %, 0.0007 % and
+  0.002 % of 1 - n.
 - **Status:** done.
 
 ## TC-1212 The densities of the filter materials: what is citable (2026-12-19)
