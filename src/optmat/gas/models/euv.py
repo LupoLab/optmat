@@ -82,7 +82,7 @@ GAP_KINDS: Final = ("series", "lines", "averaged")
 SUPPORT_KINDS: Final = ("qualified", "averaged", "series", "lines", "outside")
 """The class :meth:`EUVModel.support` gives a frequency."""
 
-LINE_KINDS: Final = ("measured", "continued", "pseudo", "resonance")
+LINE_KINDS: Final = ("measured", "continued", "pseudo", "resonance", "exact")
 """The kinds of pole (:class:`SpectralLine`)."""
 
 SINGULAR_KINDS: Final = ("pole", "step", "knot", "bound")
@@ -202,11 +202,12 @@ class SpectralLine:
     strength : float
         Its oscillator strength.
     kind : str
-        ``measured``, ``continued``, ``pseudo`` or ``resonance`` (:data:`LINE_KINDS`):
-        a listed line, a member of a series continued beyond the listed ones, the
-        pole that stands for the unlisted members (its position is not a line
-        position), or a resonance term above the threshold (an excess strength with
-        no width and no absorption).
+        ``measured``, ``continued``, ``pseudo``, ``resonance`` or ``exact``
+        (:data:`LINE_KINDS`): a listed line, a member of a series continued beyond the
+        listed ones, the pole that stands for the unlisted members (its position is
+        not a line position), a resonance term above the threshold (an excess strength
+        with no width and no absorption), or a listed line of a closed form (a
+        hydrogen-like ion's, OEP 11).
     source : str
         The dataset or file it comes from.
     strength_sigma : float
@@ -217,7 +218,9 @@ class SpectralLine:
         The standard uncertainty of its position, eV: NIST's uncertainty of the
         Ritz wavelength for a NIST line, the printed resolution for a line of a
         table (OEP 10, section 4.3); NaN for a continued member, a resonance term and
-        the pseudo-line, whose position is integrated over instead.
+        the pseudo-line, whose position is integrated over instead. A hydrogen-like
+        ion's lines, exact and continued, state the size of what the closed form
+        leaves out, ``(Z alpha_fs)^2 E`` (OEP 11).
     """
 
     wavelength: float
@@ -319,8 +322,8 @@ class SpectralStructure:
 
     Attributes
     ----------
-    gas : Gas
-        The species.
+    gas : Gas or str
+        The species: a gas, or an ion (``He+``; OEP 11).
     model : str
         The entry's name.
     first_resonance : SpectralLine
@@ -338,15 +341,16 @@ class SpectralStructure:
         The qualified intervals, open, vacuum wavelength, m, ascending.
     last_measured : float
         The last energy of the measured continuum, as a vacuum wavelength, m; above it
-        the values are those of the scattering factors.
+        the values are those of the scattering factors. NaN for an entry without a
+        measured continuum (``euv/He+``).
     guard_ev : float
         The guard above a step that a qualified interval would otherwise follow, eV.
     knot_eta : float
         The relative distance from a knot within which the frequency derivative is the
-        mean of the two sides.
+        mean of the two sides; NaN for an entry without knots (``euv/He+``).
     """
 
-    gas: Gas
+    gas: Gas | str
     model: str
     first_resonance: SpectralLine
     thresholds: tuple[Threshold, ...]
@@ -661,6 +665,170 @@ def _structure(built: euv.Construction) -> SpectralStructure:
     )
 
 
+# ---- The classification an entry of the harmonic band shares (OEP 11, phase 7) ------
+
+
+def _classify(
+    structure: SpectralStructure,
+    intervals: tuple[tuple[float, float], ...],
+    wavelength: Float[np.ndarray, "*shape"],
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Return each wavelength's class, its gap's index and whether it is singular.
+
+    Shared by the gases' entries and the ions' (:mod:`optmat.gas.models.euv_ions`):
+    it reads only the structure record and the qualified intervals.
+
+    Parameters
+    ----------
+    structure : SpectralStructure
+        The entry's record (its gaps and singular points).
+    intervals : tuple of tuple of float
+        The entry's qualified intervals, m.
+    wavelength : numpy.ndarray
+        Vacuum wavelength, m.
+
+    Returns
+    -------
+    tuple of numpy.ndarray
+        The index into :data:`SUPPORT_KINDS`, the index into the gaps (-1 outside
+        every gap), and the singular mask.
+    """
+    shape = np.shape(wavelength)
+    flat = np.ravel(np.asarray(wavelength, dtype=float))
+    kind = np.full(flat.shape, SUPPORT_KINDS.index("outside"))
+    gap_index = np.full(flat.shape, -1)
+    open_ = np.ones(flat.shape, dtype=bool)
+    for gap_kind in GAP_KINDS:
+        for i, gap in enumerate(structure.gaps):
+            if gap.kind != gap_kind:
+                continue
+            inside = open_ & (flat >= gap.lower) & (flat <= gap.upper)
+            kind[inside] = SUPPORT_KINDS.index(gap_kind)
+            gap_index[inside] = i
+            open_ &= ~inside
+    for low, high in intervals:
+        inside = open_ & (flat > low) & (flat < high)
+        kind[inside] = SUPPORT_KINDS.index("qualified")
+    stored = [
+        p.wavelength for p in structure.singular_points if p.kind in {"pole", "step"}
+    ]
+    singular = np.isin(flat, stored)
+    return kind.reshape(shape), gap_index.reshape(shape), singular.reshape(shape)
+
+
+def _support(
+    structure: SpectralStructure,
+    intervals: tuple[tuple[float, float], ...],
+    wavelength: Float[np.ndarray, "*shape"],
+) -> Support:
+    """Return the support of checked wavelengths (see :meth:`EUVModel.support`).
+
+    Parameters
+    ----------
+    structure : SpectralStructure
+        The entry's record.
+    intervals : tuple of tuple of float
+        The entry's qualified intervals, m.
+    wavelength : numpy.ndarray
+        Vacuum wavelength, m, already checked.
+
+    Returns
+    -------
+    Support
+        The mask, the class, what the absorption is and the singular points.
+    """
+    kind, gap_index, singular = _classify(structure, intervals, wavelength)
+    names = np.array(SUPPORT_KINDS, dtype=object)[kind]
+    absorption = np.full(np.shape(kind), "model", dtype=object)
+    averaged = kind == SUPPORT_KINDS.index("averaged")
+    absorption[averaged] = [structure.gaps[i].absorption for i in gap_index[averaged]]
+    absorption[(kind == SUPPORT_KINDS.index("lines")) | singular] = "none"
+    absorption[kind == SUPPORT_KINDS.index("series")] = "none"
+    qualified = (kind == SUPPORT_KINDS.index("qualified")) & ~singular
+    return Support(
+        qualified=np.asarray(qualified),
+        kind=np.asarray(names, dtype=object),
+        absorption=absorption,
+        singular=np.asarray(singular),
+    )
+
+
+def _unqualified(
+    structure: SpectralStructure,
+    intervals: tuple[tuple[float, float], ...],
+    wavelength: Float[np.ndarray, "*shape"],
+    entry: str,
+) -> str | None:
+    """Return the range warning's text, or None where every wavelength is qualified.
+
+    The message names the first gap reached, with its kind, or says the wavelength is
+    outside the gaps and intervals.
+
+    Parameters
+    ----------
+    structure : SpectralStructure
+        The entry's record.
+    intervals : tuple of tuple of float
+        The entry's qualified intervals, m.
+    wavelength : numpy.ndarray
+        Vacuum wavelength, m.
+    entry : str
+        The entry's name and species, as the message names them.
+
+    Returns
+    -------
+    str or None
+        The message.
+    """
+    kind, gap_index, singular = _classify(structure, intervals, wavelength)
+    given = ~np.isnan(wavelength)
+    unqualified = given & ((kind != SUPPORT_KINDS.index("qualified")) | singular)
+    if not np.any(unqualified):
+        return None
+    in_gap = gap_index[unqualified & (gap_index >= 0)]
+    if in_gap.size:
+        gap = structure.gaps[int(in_gap[0])]
+        where = (
+            f"in its {gap.kind} gap {gap.lower * 1e9:.5g}-{gap.upper * 1e9:.5g} nm"
+            f" (absorption: {gap.absorption})"
+        )
+    else:
+        where = "outside its qualified intervals and gaps"
+    return (
+        f"{entry} evaluated {where}; qualified in "
+        f"{_validity.describe(intervals)}, open intervals"
+    )
+
+
+def _masks(
+    structure: SpectralStructure,
+    intervals: tuple[tuple[float, float], ...],
+    wavelength: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return where the complex value and where the real part are NaN, flat.
+
+    Parameters
+    ----------
+    structure : SpectralStructure
+        The entry's record.
+    intervals : tuple of tuple of float
+        The entry's qualified intervals, m.
+    wavelength : numpy.ndarray
+        Vacuum wavelength, m.
+
+    Returns
+    -------
+    tuple of numpy.ndarray
+        NaN for both parts (``lines`` and ``series`` gaps, singular points), and NaN
+        for the real part (``series`` gaps, singular points).
+    """
+    kind, _, singular = _classify(structure, intervals, wavelength)
+    kind, singular = np.ravel(kind), np.ravel(singular)
+    series = kind == SUPPORT_KINDS.index("series")
+    lines = kind == SUPPORT_KINDS.index("lines")
+    return series | lines | singular, series | singular
+
+
 @dataclass(frozen=True)
 class EUVModel(Model):
     """A gas's complex polarizability above the first resonance (OEP 10).
@@ -774,29 +942,7 @@ class EUVModel(Model):
             The index into :data:`SUPPORT_KINDS`, the index into :attr:`gaps` (-1
             outside every gap), and the singular mask.
         """
-        shape = np.shape(wavelength)
-        flat = np.ravel(np.asarray(wavelength, dtype=float))
-        kind = np.full(flat.shape, SUPPORT_KINDS.index("outside"))
-        gap_index = np.full(flat.shape, -1)
-        open_ = np.ones(flat.shape, dtype=bool)
-        for gap_kind in GAP_KINDS:
-            for i, gap in enumerate(self.gaps):
-                if gap.kind != gap_kind:
-                    continue
-                inside = open_ & (flat >= gap.lower) & (flat <= gap.upper)
-                kind[inside] = SUPPORT_KINDS.index(gap_kind)
-                gap_index[inside] = i
-                open_ &= ~inside
-        for low, high in self.intervals:
-            inside = open_ & (flat > low) & (flat < high)
-            kind[inside] = SUPPORT_KINDS.index("qualified")
-        stored = [
-            p.wavelength
-            for p in self.structure.singular_points
-            if p.kind in {"pole", "step"}
-        ]
-        singular = np.isin(flat, stored)
-        return kind.reshape(shape), gap_index.reshape(shape), singular.reshape(shape)
+        return _classify(self.structure, self.intervals, wavelength)
 
     def support(self, wavelength: ArrayLike | float) -> Support:
         """Return where the entry is a model of the atom, evaluating nothing.
@@ -825,20 +971,7 @@ class EUVModel(Model):
         (['lines', 'qualified'], [False, True])
         """
         wavelength = _validity.checked_wavelength(wavelength, self.name, static=True)
-        kind, gap_index, singular = self._classes(wavelength)
-        names = np.array(SUPPORT_KINDS, dtype=object)[kind]
-        absorption = np.full(np.shape(kind), "model", dtype=object)
-        averaged = kind == SUPPORT_KINDS.index("averaged")
-        absorption[averaged] = [self.gaps[i].absorption for i in gap_index[averaged]]
-        absorption[(kind == SUPPORT_KINDS.index("lines")) | singular] = "none"
-        absorption[kind == SUPPORT_KINDS.index("series")] = "none"
-        qualified = (kind == SUPPORT_KINDS.index("qualified")) & ~singular
-        return Support(
-            qualified=np.asarray(qualified),
-            kind=np.asarray(names, dtype=object),
-            absorption=absorption,
-            singular=np.asarray(singular),
-        )
+        return _support(self.structure, self.intervals, wavelength)
 
     def _check_range(self, wavelength: Float[np.ndarray, "*shape"]) -> None:
         """Warn when any wavelength is not strictly inside a qualified interval.
@@ -851,25 +984,11 @@ class EUVModel(Model):
         wavelength : numpy.ndarray
             Vacuum wavelength, m.
         """
-        kind, gap_index, singular = self._classes(wavelength)
-        given = ~np.isnan(wavelength)
-        unqualified = given & ((kind != SUPPORT_KINDS.index("qualified")) | singular)
-        if not np.any(unqualified):
-            return
-        in_gap = gap_index[unqualified & (gap_index >= 0)]
-        if in_gap.size:
-            gap = self.gaps[int(in_gap[0])]
-            where = (
-                f"in its {gap.kind} gap {gap.lower * 1e9:.5g}-{gap.upper * 1e9:.5g} nm"
-                f" (absorption: {gap.absorption})"
-            )
-        else:
-            where = "outside its qualified intervals and gaps"
-        msg = (
-            f"{self.name} ({self.gas}) evaluated {where}; qualified in "
-            f"{_validity.describe(self.intervals)}, open intervals"
+        msg = _unqualified(
+            self.structure, self.intervals, wavelength, f"{self.name} ({self.gas})"
         )
-        warnings.warn(msg, ModelRangeWarning, stacklevel=3)
+        if msg is not None:
+            warnings.warn(msg, ModelRangeWarning, stacklevel=3)
 
     def _omega_au(self, wavelength: np.ndarray) -> np.ndarray:
         """Return photon energies, hartree, flat.
@@ -918,11 +1037,7 @@ class EUVModel(Model):
             NaN for both parts (``lines`` and ``series`` gaps, singular points), and
             NaN for the real part (``series`` gaps, singular points).
         """
-        kind, _, singular = self._classes(wavelength)
-        kind, singular = np.ravel(kind), np.ravel(singular)
-        series = kind == SUPPORT_KINDS.index("series")
-        lines = kind == SUPPORT_KINDS.index("lines")
-        return series | lines | singular, series | singular
+        return _masks(self.structure, self.intervals, wavelength)
 
     def _complex_polarizability(
         self, wavelength: Float[np.ndarray, "*shape"]
