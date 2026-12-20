@@ -28,6 +28,13 @@ value of its own, not in hand (OEP 11, section 4.7). An ion has no equation of s
 the models give the polarizability of one ion and refuse a refractive index. The
 choices are TC-1146.
 
+**The argon ions without a static value.** :class:`SingleValueModel` gives Ar5+ and
+Ar6+ their one published value, Popmintchev et al.'s :math:`\alpha_{zz}` at 270 nm
+(``single-value/<ion>``), and Ar4+, which has none, the middle of the bracket between
+its neighbours (``series-bracket/Ar+4``), each with a judged uncertainty, from 270 nm
+to zero frequency, ``untested`` and obtained by name (OEP 11, section 4.7 and Q12;
+TC-1280, TC-1281).
+
 **The cubic response.** :func:`tarazkar_cubic_response` gives the static second
 hyperpolarizability of the ions of helium, neon and argon from Tarazkar, Romanov and
 Levis's multiconfiguration cubic response (``tarazkar_2016``, Table II; TC-1145), with
@@ -43,6 +50,9 @@ References
 - M. Tarazkar, D. A. Romanov and R. J. Levis, "Nonlinear optical responses of multiply
   ionized noble gases: Dispersion and spin multiplicity effects", Phys. Rev. A 94,
   012514 (2016).
+- D. Popmintchev et al., "Ultraviolet surprise: Efficient soft x-ray high-harmonic
+  generation in multiply ionized plasmas", Science 350, 1225 (2015), supplementary
+  materials.
 
 Examples
 --------

@@ -164,7 +164,9 @@ it is curated, with its register entry
   - **photoionisation cross-sections of Ne²⁺ to Ne⁶⁺ and Ar²⁺ to Ar⁶⁺** in their
     ground states from a named calculation, and the oscillator strengths of the lines
     of Ne⁺ and Ar⁺ between the first line and the threshold;
-  - **static polarizabilities of Ar⁴⁺, Ar⁵⁺, Ar⁶⁺, Ne⁴⁺ and Ne⁵⁺**, dynamic
+  - **static polarizabilities of Ar⁴⁺, Ar⁵⁺, Ar⁶⁺, Ne⁴⁺ and Ne⁵⁺** (the models of
+    Ar⁵⁺ and Ar⁶⁺ rest on one value at 270 nm, and that of Ar⁴⁺ on a bracket between
+    its neighbours, all untested; TC-1280, TC-1281), dynamic
     polarizabilities of Ar⁺ and Ar²⁺ below about 215 nm, and the tensor
     polarizabilities of Ne⁺ and Ar⁺;
   - **a second correlated calculation of the static polarizabilities of Ne³⁺ and
