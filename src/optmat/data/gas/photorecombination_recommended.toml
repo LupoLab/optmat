@@ -24,6 +24,25 @@
 #   sign                the calculated table whose radial dipole gives the sign of R_l'
 #                       (the published phase shift does not carry it);
 #   status_reason       the reason the table is provisional.
+#
+# A p shell takes its phase from a calculated table (OEP 12, Q11) and has, instead of
+# phase, phase_comparisons, phase_last and sign:
+#   asymmetry           the measured asymmetry parameter of the valence subshell;
+#   approved_figures    datasets read from a figure's image (data rule 8) that may
+#                       enter the table, each with the decision that allows it; the
+#                       builder refuses a raster dataset not listed here;
+#   phase_potential     the potential of the calculated table whose phase is used, at
+#                       the same electron energy (Q12); it must pass the gate (V7);
+#   phase_comparisons   the other potentials, whose largest difference from that
+#                       phase is the sensitivity (section 4.10);
+#   upper_threshold     the ion's upper fine-structure level: the table starts at or
+#                       above it (section 4.7);
+#   upper_reason        why the table ends at the last sample below the resonance;
+#   minimum_search      photon energies (eV) between which the measured and the
+#                       calculated minimum of the modulus on the axis are sought, for
+#                       the displacement term of section 4.10;
+#   minimum_subtract    curated cross-sections of other channels taken from the
+#                       measured cross-section there to form the subshell's.
 
 [He]
 cross_section = "samson_1994/measured"
@@ -38,3 +57,18 @@ phase_last = 1.4
 phase_last_reason = "its next row lies on the wing of the 2s2p 1P resonance, which interpolation from this row would not follow"
 sign = "tong_2005"
 status_reason = "the measured cross-section of samson_1994 with the published two-electron phase shift of the 1skp 1P channel (mcgreevy_1977), which passes the gate on the threshold phase; no measured phase or delay has been compared with it (OEP 12, sections 4.10 and 7)"
+
+[Ar]
+cross_section = "samson_2002/ar_total"
+resonance = "sakamoto_2010/window_Ar"
+asymmetry = "houlgate_1976/fig1_3p"
+phase_potential = "muller_1999"
+phase_comparisons = ["tong_2005"]
+upper_threshold = "nist_asd_2026/level_Ar+_2P12"
+upper_reason = "above it lie the 3s -> np windows and, above the 3s threshold, the 3s, satellite and double-ionisation channels, which the curated data do not yet separate from the 3p partial cross-section"
+minimum_search = [40.0, 80.0]
+minimum_subtract = ["mobus_1993/pifs_3s"]
+status_reason = "the measured cross-section of samson_2002 and the asymmetry parameter digitised from houlgate_1976, with the phase of the one-electron table in Muller's potential (muller_1999), which passes the gate on the threshold phase; the phase uncertainty is dominated by the displacement of the calculated minimum from the measured one, and no measured phase or delay has been compared with it (OEP 12, sections 4.10 and 7)"
+
+[Ar.approved_figures]
+"houlgate_1976/fig1_3p" = "the maintainer's decision of 2026-12-20: the figure may be digitised and used for argon's recommended table, on condition that it is cross-checked against the few tabulated points there are from other sources and looks reasonable; cross-checked against dehmer_1975 before use"
