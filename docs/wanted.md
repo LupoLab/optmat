@@ -205,15 +205,17 @@ it is curated, with its register entry
     resonance's wing, so the table covers 25.13 to 51.25 eV;
   - a one-electron potential for neon whose $s$- and $d$-wave threshold phases pass the
     gate (Tong and Lin's fails both), and one for argon's $s$ wave other than Muller's;
-  - measured asymmetry parameters of neon's $2p$ and argon's $3p$ shells below their
-    $ns$ thresholds, which the recommended tables need. In the group's library but
-    not yet readable there: Dehmer et al., Phys. Rev. A 12, 1966 (1975) (argon's
-    $3p$ $\beta$ as a table) and Houlgate et al., J. Electron Spectrosc. Relat.
-    Phenom. 9, 205 (1976) (argon's $3p$ $\beta$ and its $3s$ partial cross-section, as
-    figures);
-  - argon's $3s$ partial cross-section above its threshold (29.24 eV), to subtract
-    from the total: Möbus et al., Phys. Rev. A 47, 3888 (1993), also in the library
-    and not yet readable;
+  - argon's $3p$ asymmetry parameter as a table through 17 to 85 eV: argon's
+    recommended table takes it from the scan of Houlgate et al.'s Fig. 1 (1976), by
+    the maintainer's approval, and only four energies are tabulated (Dehmer et al.,
+    1975); a tabulated set would replace the raster reading and start the table at
+    the $^2P_{1/2}$ threshold rather than at 16.70 eV;
+  - argon's $3p$ main-line partial cross-section above its $3s$ threshold, through the
+    Cooper minimum (30 to 60 eV), tabulated; or its satellites (Krause et al., J.
+    Electron Spectrosc. Relat. Phenom. 58, 79 (1992), which Möbus et al. cite) and
+    double ionisation from 43.39 eV (the sum of `nist_asd_2026`'s first two ionisation
+    energies), beside the curated $3s$ cross-section
+    (`mobus_1993`): either would take argon's table beyond 26 eV to the minimum;
   - the intended value of Bizau and Wuilleumier's (1995) helium cross-section at 26 eV,
     printed 7.80 Mb in their Tables 1 and 5 against 6.79 Mb in Samson et al.; their
     Fig. 11 plots it near 6.8 Mb, but no table prints it (TC-1169).

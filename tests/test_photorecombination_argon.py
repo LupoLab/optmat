@@ -134,6 +134,12 @@ def test_the_range_runs_from_the_first_beta_to_the_last_sample_below_the_window(
     assert high == pytest.approx(last, rel=ROUNDING, abs=0)
     assert last == 26.0
     assert window > last
+    # V19 for argon: samson_2002's rows inside the windows (26.65 eV upward) are never
+    # nodes of the cross-section, which ends at its 26 eV sample.
+    assert np.any(samson > window)
+    nodes = argon.cross_section_energies / EV
+    assert nodes[-1] == pytest.approx(last, rel=ROUNDING, abs=0)
+    assert np.all(nodes < window)
     below, above = argon.limits
     assert "the measured asymmetry parameter starts at its first point" in below
     assert f"{houlgate[0]:.2f} eV" in below

@@ -1944,6 +1944,179 @@ curated from the library's published copy.
       the sensitivity, as now (0.016 to 0.023 rad), or only Oppenheimer et al.'s and
       Jacobs's (about 0.003 to 0.008 rad)?
 
+### Phase 3, part 2 — Argon's asymmetry parameter and recommended table (2026-12-20)
+
+- **Scope:** Phase 3 of section 12, part 2, 2026-12-20, implemented by Claude Opus 5.5
+  (AI) for John Travers, on `feature/oep-0012-argon-table`. Started when the group
+  library showed Dehmer et al. 1975, Houlgate et al. 1976 and Möbus et al. 1993 as
+  published.
+- **Delivered:**
+  - Source records and extraction scripts: `dehmer_1975` (Table I: the valence $\beta$
+    of He, Ne, Ar, Kr and Xe, and the argon rows of Niehaus and Ruf and of Carlson and
+    Jonas that it reproduces; TC-1190), `houlgate_1976` (argon's $3p$ $\beta$ digitised
+    from the scan of Fig. 1; TC-1191) and `mobus_1993` (argon's $3s$ cross-section, PIFS
+    and TOF, and its $3s$ $\beta$; TC-1192). `tools/extract/_figure.py` gains `strips`,
+    which stacks a page scanned as image strips.
+  - `optmat.gas.photorecombination`: `amplitudes("Ar")` returns argon's table E,
+    status `provisional`, from 16.70 to 26.00 eV (TC-1193). The builder of a $p$ shell
+    (`_calculated_phase_table`) with the measured $\beta$, the refusal of a raster
+    dataset without a recorded approval, and the displacement term of section 4.10.
+    The configuration gains `[Ar]` and its `approved_figures`. The refusals of neon,
+    krypton and xenon now give the reason that holds (TC-1194).
+  - Tests: `tests/test_photorecombination_argon.py`; updates to
+    `tests/test_photorecombination.py`, `tests/test_photorecombination_refusals.py`,
+    `tests/test_photorecombination_measured.py`.
+  - Documentation: the section *The recommended table of argon* of
+    {doc}`../photorecombination`, with V8's table; the gallery figure of argon's
+    amplitude with the recommended table beside the calculated ones; {doc}`../wanted`,
+    {doc}`../propagation`; the front-page counts; a changelog fragment; the catalogue
+    index.
+- **How argon's table is made.** Measured: the cross-section, samson_2002's total below
+  the first window (the $3p$ partial cross-section of both levels; log-log between its
+  samples, ending at 26 eV), and $\beta$, houlgate_1976's (linear in photon energy).
+  So the modulus, through section 4.5 with $g = 2$, is measured. Calculated: the
+  phase, all of it, Muller's at the same electron energy (Q11), which passes the gate
+  (0.0012 and 0.0066 rad against 0.073 and 0.29 rad). The range starts at Houlgate et
+  al.'s first point, 16.70 eV, the highest of the first sample of each measurement and
+  the $^2P_{1/2}$ threshold (15.94 eV).
+- **The raster figure.** Houlgate et al. print $\beta$ only in Fig. 1, a scan. The
+  maintainer decided (2026-12-20) that it may be digitised and used for argon's table
+  on condition that it is cross-checked against the few tabulated points there are and
+  looks reasonable. Data rule 8 is kept: the dataset is `digitised = "raster"`, `use =
+  "check"`; the table's configuration lists it in `approved_figures` with the decision,
+  and the builder refuses a raster input not listed. The reading: axes from the ticks
+  (worst 2.2 and 1.6 pixels), each circle at its hole's centroid, each bar to its
+  outermost caps; the overlay inspected; Dehmer et al.'s four filled circles in the
+  figure within 0.32 eV and 0.022 of their Table I values, carried as a plotting
+  uncertainty. The digitising adds 0.023 to $\beta$ in quadrature and 0.35 eV to the
+  abscissa (through the slope), beside half-bars of 0.11 to 0.27 (TC-1191).
+- **The cross-check, made before use** (criteria fixed beforehand: every $|z| \le 2$ and
+  the weighted mean offset within two standard errors). Against Dehmer et al.'s four
+  points: $z$ = +0.34, +0.25, +0.27 and +0.26 (differences +0.062, +0.034, +0.046,
+  +0.051), weighted mean offset $+0.046 \pm 0.082$. With Niehaus and Ruf's and Carlson
+  and Jonas's argon rows, fourteen comparisons: $|z| \le 0.92$, weighted mean offset
+  $-0.017 \pm 0.043$. Passed. Houlgate et al.'s 1974 figure of the same experiment, read
+  for this check only, lies 0.07 to 0.14 above from 10 to 25 eV and within 0.86 of the
+  1976 uncertainty at each of its 13 points. The one-electron tables' $\beta$, a
+  sanity check only, follows neither below 30 eV (V8 below).
+- **Phase uncertainty.** The largest of section 4.10's terms at the calculated grid:
+  the floor, 0.0066 rad (the larger wave's gate distance); the sensitivity to Tong and
+  Lin's potential, 0.22 to 0.26 rad (their table fails the gate for the $s$ wave but
+  is a second potential); and the displacement term. The measured minimum on the axis,
+  $\sigma(1+\beta)/(\omega k)$ at Houlgate et al.'s points from 40 to 80 eV with
+  samson_2002 less mobus_1993's $3s$, lies between the points at 31.99 and 39.91 eV
+  above threshold (the two lowest, 34.28 and 36.55 eV, agree within 0.2 %); the
+  calculated minimum is at 35.83 eV, so the displacement is bounded by 4.08 eV. The
+  term, the largest change of the calculated phase less the Coulomb phase over that
+  displacement, is 0.93 rad at 16.7 eV, 1.69 rad near 19.7 eV and 0.28 rad at 26 eV,
+  and dominates everywhere (TC-1193).
+- **Q10, settled as recommended:** refusal stays the default. Argon's table has no
+  interior gap (the fine-structure interval and the windows lie outside it), so
+  `gaps="background"` is not needed and is not implemented.
+- **Q12, settled as recommended:** the phase is taken at the same electron energy, not
+  shifted; the measured minimum is in hand only as an interval, and the displacement
+  enters the uncertainty.
+- **Q13, not decided.** What a modulus-only table of helium would add, for the
+  maintainer: (1) the measured modulus from threshold, 24.59 eV, to 59 eV, against
+  25.13 to 51.25 eV now, so the first 0.54 eV and 51.25 to 59 eV, where helium's
+  published phase stops; (2) a yield or a spectrum of one species, which uses $|D|^2$
+  alone, from optmat without the caller forming it from `samson_1994` and the identity;
+  (3) the modulus uncertainty, 0.5 to 0.75 %, served with it; (4) a slot for neon, whose
+  $2p$ cross-section and three $\beta$ points are curated but whose phase fails the
+  gate, though neon's modulus would need $\beta$ between its three points; (5) a
+  defined refusal of `amplitude` and `phase` with the reason, rather than of the whole
+  table. Against it: a second class or a flag, and the risk that a caller multiplies
+  the modulus by a phase of its own.
+- **Deviations from the proposal:**
+  - **Argon's table ends at 26 eV, below the windows and the $3s$ threshold** (sections
+    5 and 12 ask for argon through its minimum). The $3s$ channel is now curated
+    (`mobus_1993`), but the satellites, double ionisation and the doubly excited
+    resonances (about 30.8 to 37 eV) are not, so the $3p$ partial cross-section cannot
+    be formed above 29.24 eV. A tabulated $3p$ main-line cross-section through 30 to
+    60 eV, or those channels, would extend it ({doc}`../wanted`).
+  - **The table starts at 16.70 eV**, Houlgate et al.'s first point, not at the
+    $^2P_{1/2}$ threshold (15.94 eV): Dehmer et al.'s point at the Ne I lines is held
+    out for V10.
+  - **A raster figure enters a recommended table** by the maintainer's approval, through
+    `approved_figures` (data rule 8 kept for every other use).
+  - **The error bars' level is not stated** by Houlgate et al.; the half-bar is used as
+    a standard uncertainty.
+  - **The displacement term uses a bracket, not a measured position**, and is applied
+    literally near threshold, where it dominates (Q28).
+  - **V8's $\beta$ comparison is reported and not turned into a phase bound.**
+  - **The refusal messages of Ne, Kr and Xe changed**; the status_reason strings of the
+    calculated tables of Ne and Ar, which say that no measured $\beta$ is curated, are
+    left, because they enter phase 2's identities (TC-1194).
+- **Section 8:**
+  - V7: argon's table carries Muller's gate, passed for both waves.
+  - V8 (reported): the calculated tables' $\beta$ at 21.22, 26.86 and 40.81 eV is 1.56,
+    1.85, 0.96 (Muller) and 1.67, 1.91, -0.27 (Tong and Lin), against Dehmer et al.'s
+    0.89, 1.35, 1.77; at 16.76 eV, 0.90 and 0.99 against 0.08. Their cross-section is
+    2.2 and 2.0 times samson_2002's at 17 eV and 0.33 and 0.20 times it at 26 eV. The
+    displacement of Muller's minimum from the measured one enters the phase
+    uncertainty (above). `test_v8_the_calculated_beta_against_the_measured` checks the
+    manual's table.
+  - V9: the modulus returns $\sigma(1+\beta)$ of the inputs (log-log and linear
+    interpolation and the identity in SI written out in the test) and the phase is
+    Muller's at the same electron energy, both directions, to $10^{-12}$.
+  - V10: Dehmer et al.'s $\beta$ held out; input houlgate_1976, test dehmer_1975. At
+    16.76 and 21.22 eV the modulus it gives differs from the table's by 0.35 and 0.26
+    of the two asymmetry parameters' combined uncertainty (criterion: at most one,
+    fixed before).
+  - V12: the stated modulus uncertainty against a Monte Carlo of 40 000 draws at
+    Houlgate et al.'s three points inside the range, from the datasets' stated
+    uncertainties.
+  - V16: below 16.70 eV and above 26 eV with their reasons; `radial_dipole`; a raster
+    input without approval; a failing phase (Tong and Lin's); a minimum at the edge of
+    the search; two lowest points apart; neon, krypton and xenon still refused.
+  - V19 for argon: samson_2002's rows inside the windows are never nodes.
+  - Not run: V11 (phase 5).
+  - Which tests are independent and which are regression checks
+    (`tests/test_photorecombination_argon.py`). Independent, recomputed from the
+    curated datasets: the range and limits, V9 (modulus and phase), V10, V12, the
+    measured minimum and the displacement term (a brute-force scan with the Coulomb
+    phase from mpmath), the refusals. Regression checks, transcribing the module's
+    rule: the floor and the sensitivity, and V8's printed numbers.
+- **Neon** stays without a table: its $\beta$ is curated at three energies, but its one
+  potential fails the gate for both waves.
+- **Verified against a primary source:** Dehmer et al.'s Table I (markup only) against
+  its image, cell by cell; Möbus et al.'s Tables I to III against their images; Houlgate
+  et al.'s Fig. 1 against the scan (overlay), and its calibration against Dehmer et
+  al.'s printed points; every quotation in the records with the library's quote check.
+  Not verified: Niehaus and Ruf's and Carlson and Jonas's values in their own papers
+  (not in the library; Dehmer et al.'s reproduction is curated); the meaning of
+  Houlgate et al.'s error bars and the threshold their abscissa counts from (not
+  stated); Houlgate et al. 1974 is read for the check only and not curated.
+- **Open questions:**
+  27. **Q27, a raster figure in a recommended table.** Is `approved_figures` in the
+      table's configuration, with the dataset kept `use = "check"`, the form the
+      maintainer wants for the approval, or should the dataset record it?
+  28. **Q28, the displacement term near threshold.** Applied as section 4.10 writes it,
+      the term is 0.93 to 1.69 rad below 20 eV, driven by the calculated phase's fast
+      rise near threshold, which the gate on the threshold phase constrains to
+      0.007 rad at threshold. Should it apply to the relative part alone, be limited
+      to where the swing lies, or stand as now?
+  29. **Q29, the interval of the measured minimum.** It is taken between the points on
+      either side of the two lowest (bound 4.08 eV). Between the two lowest themselves
+      the bound would be 1.54 eV: the term would be the same within 1.3 eV of
+      threshold (0.9 to 1.1 rad) and three to five times smaller from 3 eV above it
+      (0.08 to 0.43 rad).
+  30. **Q30, Houlgate et al.'s abscissa.** The paper does not say from which threshold
+      the photoelectron energy counts; the $^2P_{3/2}$ threshold is assumed and half
+      the splitting enters the uncertainty.
+  31. **Q31, argon above 26 eV.** Which route should take the table to the minimum: a
+      tabulated $3p$ main-line partial cross-section, or the satellites and double
+      ionisation curated beside the $3s$ channel, with the windows and the doubly
+      excited resonances as gaps (then Q10 returns)?
+  32. **Q32, the stale status_reason of the calculated tables of Ne and Ar.** Change it,
+      moving phase 2's identities, in a later phase?
+  33. **Q33, argon from 15.94 to 16.70 eV.** Should Dehmer et al.'s or Niehaus and Ruf's
+      points take the table to the $^2P_{1/2}$ threshold, at the cost of the held-out
+      set?
+  34. **Q34, the one-electron $\beta$ below 30 eV.** The calculated $\beta$ is 0.8 above
+      the measured near threshold. Should that disagreement, through the relation of
+      section 4.10, bound the relative phase as a fourth term?
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
