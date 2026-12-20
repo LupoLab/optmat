@@ -15,7 +15,7 @@
 | **Requires** | OEP 10: the complex index above the first resonance as a model of the gas registry, the form the ions' response in the harmonic band takes (phase 7 only) |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0011-stages`; phase 2 on `feature/oep-0011-he-plus`; phase 3 on `feature/oep-0011-ion-rates` |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0011-stages`; phase 2 on `feature/oep-0011-he-plus`; phase 3 on `feature/oep-0011-ion-rates`; phase 5 on `feature/oep-0011-ion-optics` |
 | **Manual pages** | {doc}`../ions`; {doc}`../ionisation` (*The ions' parameters*); {doc}`../propagation` |
 
 ## Part I — Proposal
@@ -2199,6 +2199,90 @@ that cite them and have no reference here, because none has been read.
   headings. The Ar⁺ and Ne⁺ rates are `AlignedIonisationRateModel`; `Channel.m` is
   dropped from identity records when zero, so no neutral's digest moved.
 
+### Phase 5 — The ions' optics at the driver, where a static value exists
+
+- **Scope:** Phase 5 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+  Travers, on `feature/oep-0011-ion-optics`.
+- **Delivered:** `src/optmat/gas/ion_optics.py` (new: `SumRuleBandModel`,
+  `band_models`, `tarazkar_cubic_response`); `src/optmat/gas/ions.py` (`ion_models`
+  and `_ION_DEFAULTS` take the band models, `ion_hyperpolarizability` the ions of neon
+  and argon); `src/optmat/gas/models/registry.py` (the prefix `sum-rule-band`);
+  `src/optmat/data/sources/wang_2021.toml` and `tools/extract/wang_2021.py` (Ne²⁺,
+  Ne³⁺, Ne⁶⁺, Ar²⁺, Ar³⁺); `src/optmat/data/sources/tarazkar_2016.toml` and
+  `tools/extract/tarazkar_2016.py` (the thirteen ions of helium, neon and argon, both
+  columns); `src/optmat/data/sources/popmintchev_2015.toml` and
+  `tools/extract/popmintchev_2015.py` (new; Table S2 from the group library);
+  `tests/gas/test_ion_optics.py`; `tests/gas/test_ions_hydrogenlike.py` (two
+  refusals moved to ions still without a value); `tests/data/golden_models.json`
+  (fourteen records added, none changed) and `tests/data/public_api.json` (with
+  `optmat.gas.ion_optics` added to `tools/public_api.py`); `docs/ions.md` (two
+  sections, and the end of He⁺'s cubic response), `docs/propagation.md`,
+  `docs/nonlinear.md`, `docs/wanted.md`, `docs/gallery/dispersion/plot_ar_plus_band.py`.
+- **Deviations from the proposal:**
+  - Popmintchev et al.'s Table S2, listed for phase 6, is curated here, because V11 and
+    V20, which are this phase's checks, need it. Only its `check` datasets enter.
+  - The `support` of the ions' cubic response is `(nan, inf)`, not a support that ends
+    at $\lambda_\text{min}$ (Q10): the paper does not print $\lambda_\text{min}$, the
+    supplement has not been obtained, and the figures are not digitised (question 4).
+  - The band models' `polarizability_uncertainty` is a complex array, as He⁺'s is.
+  - The static value's uncertainty is added to the half-width linearly (section 4.7,
+    "added to"), which is the wider of the readings of Q5's "combined with".
+  - Ne⁴⁺, Ne⁵⁺ and Ar⁴⁺ to Ar⁶⁺, which have no static value, have no polarizability
+    model; they do have a cubic response, which is printed for them.
+- **Decisions:** Q5 for the optics: the static value's uncertainty is the largest
+  relative departure of the values its record quotes, at least 2 % and 5 % for Ar⁺;
+  the cubic responses' absolute numbers as proposed (TC-1146, TC-1147). Q7 as resolved.
+  Q10: the static value with a band to the value at $\lambda_\text{min}$, the support
+  not stated until $\lambda_\text{min}$ is in hand (TC-1147). Phase 1's question 2:
+  the first line of the band is the lowest electric-dipole line, an intercombination
+  line where it is lowest (Ne⁶⁺): only it makes the band a bound (TC-1146). Statuses:
+  Ne⁺ and Ar⁺ `validated`; Ne²⁺, Ne⁶⁺ and Ar²⁺ `provisional`; Ne³⁺ and Ar³⁺
+  `untested`, by section 4.1's grades: one published calculation with no independent
+  test of the ion, Ne³⁺'s being the only value there is and Ar³⁺'s one comparison
+  contradicting it (TC-1146); the cubic responses `untested`. Q13: the five band
+  models that are `validated` or `provisional` are their ions' defaults; Ne³⁺'s and
+  Ar³⁺'s are obtained by name, and `ion_default` refuses with the model's name.
+- **Register entries:** TC-1143 to TC-1148.
+- **Verification:** V5 for the neutrals (He, Ne and Ar inside their bands from 2000 to
+  125 nm, 0.24 to 0.45 of the way up); V11 (Ar⁺ and Ar²⁺ inside, Ar³⁺ 15 % below the
+  lower bound, recorded as contradicted; neutral argon 0.84 % above optmat's fit); V20
+  (the neutrals of Table II within 1.31 % of optmat's fits; the earlier calculation of
+  argon's ions at 270 nm within each band widened by its uncertainty). The value as
+  the bounds' geometric mean, the uncertainty, and the derivative against a central
+  difference; no neutral model's record moved.
+- **Sources checked:** Wang et al.'s Table 3, both parts, and the footnote list;
+  Tarazkar et al.'s Table II, its caption, Eqs. (4) and (5), and the captions of Figs.
+  9 and 10; Popmintchev et al.'s supplement, Table S2 and its conversion (p. 8): every
+  cell against the images. NIST's first lines through their curated record (TC-1098).
+  Bristow and Glass (1972) and Thakkar and Das (2001) are not published in the group
+  library (the first disputed, the second's identity unconfirmed): leads only, nothing
+  taken from them.
+- **Limitations:** the dispersion is bounded, not calibrated; the half-width passes
+  10 % between 216 and 202 nm for argon's ions; the static value is the sublevel mean, not that of
+  an aligned ion; Ne⁶⁺'s uncertainty, 17 %, comes from Hartree-Fock values only; the
+  cubic response has no support at finite wavelength.
+- **Open questions:**
+  1. Ne⁶⁺'s first line: the intercombination line (13.85 eV, $f\approx7\times10^{-6}$)
+     is taken, which keeps the band a bound but makes it about four times wider at
+     270 nm than the line that keeps the multiplicity (26.65 eV) would. Should the weak
+     line be treated as a small, separately bounded term instead? For the maintainer.
+  2. Should Ne²⁺, Ne⁶⁺ and Ar²⁺ also be `untested` (section 4.1: "one calculation,
+     with no independent test")? Their second values are a quoted calculation (Ne²⁺),
+     Hartree-Fock values (Ne⁶⁺), and quoted calculations with one calculation at 270 nm
+     (Ar²⁺). Ne³⁺ and Ar³⁺ are `untested` already.
+  3. Ne⁶⁺'s static uncertainty, 16.7 %, is set by a Hartree-Fock value against the
+     coupled-cluster one; should the rule exclude values of a lower level than the
+     model's?
+  4. The support's short end of the ions' cubic response: wait for the supplement, or
+     digitise Figs. 8 to 11 now (Q10)?
+  5. Ar³⁺: Popmintchev et al.'s $\alpha_{zz}$ at 270 nm lies 15 % below the band's lower
+     bound. Their component for an unnamed sublevel, or an error in their row? A
+     correlated calculation is wanted.
+- **Handoff:** phase 6 gives the bracket of Ar⁴⁺ (Q12) and the dispersion of Ar⁺ and
+  Ar²⁺ from Popmintchev et al. if wanted: `popmintchev_2015` is curated, and Ar⁵⁺ and
+  Ar⁶⁺'s $\alpha_{zz}$ are in it as `check`. A new ion with a static value is a row of
+  `BAND_IONS` and of `_ION_DEFAULTS`.
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
@@ -2399,3 +2483,10 @@ that cite them and have no reference here, because none has been read.
   fresh-context reviewer that derived the term weights and the hole's motion
   independently, and reviewed and integrated by Fable 5.2 (AI); its report is in
   Part II. No neutral's rate moves.
+- 2026-12-20: Phase 5 (the ions' optics at the driver: the polarizability of the ions
+  with a published static value as a band between two sum rules, and the static
+  cubic response of one published calculation) implemented by Opus 5.5 (AI) on
+  `feature/oep-0011-ion-optics`, reviewed and integrated by Fable 5.2 (AI), which
+  recomputed the bounds of four ions and made the band models of Ne³⁺ and Ar³⁺
+  `untested` and no defaults, each resting on one calculation with no independent
+  test; its report is in Part II. Phase 4 is not yet implemented.

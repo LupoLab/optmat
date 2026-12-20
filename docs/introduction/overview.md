@@ -99,7 +99,7 @@ against measured gains ({doc}`/raman`).
 
 ## Available data and models
 
-- **The curated records:** 765 source records: 8587 datasets and 199,311 values, 259
+- **The curated records:** 766 source records: 8641 datasets and 199,365 values, 259
   errata and 784 published formulas.
 - **15 gases:** He, Ne, Ar, Kr, Xe, H2, D2, N2, O2, CO, CO2, CH4, SF6, N2O and O3.
   - A fitted refractive-index model for every gas:

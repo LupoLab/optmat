@@ -167,9 +167,18 @@ it is curated, with its register entry
   - **static polarizabilities of Ar⁴⁺, Ar⁵⁺, Ar⁶⁺, Ne⁴⁺ and Ne⁵⁺**, dynamic
     polarizabilities of Ar⁺ and Ar²⁺ below about 215 nm, and the tensor
     polarizabilities of Ne⁺ and Ar⁺;
+  - **a second correlated calculation of the static polarizabilities of Ne³⁺ and
+    Ne⁶⁺**: Wang et al. (2021) quote none for Ne³⁺ and only Hartree-Fock values for
+    Ne⁶⁺, which set its 17 % uncertainty (TC-1146); and a correlated dynamic
+    polarizability of Ar³⁺ at 270 nm, where Popmintchev et al.'s value lies below the
+    band of two sum rules (TC-1148);
   - M. P. F. Bristow and I. I. Glass, Phys. Fluids 15, 2066 (1972), the measured
     polarizability of Ar⁺ that Wang et al. (2021) reproduce, for its method and its
-    uncertainty; the supplement of Tarazkar et al., Phys. Rev. A 94, 012514 (2016);
+    uncertainty, and Thakkar and Das's calculation (2001), whose identity
+    the group library has not confirmed; the supplement of Tarazkar et al., Phys.
+    Rev. A 94, 012514 (2016), for the shortest wavelength $\lambda_\text{min}$ of
+    each ion's band in their Table II, which is not printed and leaves the bands of
+    the ions' cubic response without a support (OEP 11, Q10; TC-1147);
   - a textbook or original source for hydrogen's oscillator strengths, $f_n$ of its
     lines and the continuum's density $df/dE$ (OEP 11, §4.2, eq. (4)): optmat derives
     them and checks them by quadrature and by the sum rules (TC-1104), but cites no

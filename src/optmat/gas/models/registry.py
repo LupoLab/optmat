@@ -51,6 +51,7 @@ _LOOKUPS: Final[dict[str, Callable[[str], Model]]] = {
     "refractiveindex.info": lambda name: database_models()[name],
     "euv": euv_entry,
     "exact": lambda name: ion_models()[name],
+    "sum-rule-band": lambda name: ion_models()[name],
 }
 """How a name of each prefix is found; any other name is a published formula's
 (``<source>/<formula>``). A fit reads only its own record."""
@@ -108,8 +109,8 @@ def models(gas: Gas | str) -> dict[str, Model]:
         The fitted models (``fit/<gas>``), the compact models of the molecules
         (``compact/<gas>``), the published formulas (``<source>/<formula>``), the
         refractiveindex.info entries and the complex index above the first resonance
-        of the noble gases (``euv/<gas>``); for an ion, its models (``exact/He+``),
-        none for an ion optmat has no model of yet.
+        of the noble gases (``euv/<gas>``); for an ion, its models (``exact/He+``,
+        ``sum-rule-band/<ion>``), none for an ion optmat has no model of yet.
 
     Examples
     --------
@@ -131,7 +132,8 @@ def model(name: str) -> Model:
     ----------
     name : str
         ``fit/<gas>``, ``compact/<gas>``, ``euv/<gas>``, ``<source>/<formula>``,
-        ``refractiveindex.info/<gas>/<entry>`` or an ion's ``exact/<ion>``.
+        ``refractiveindex.info/<gas>/<entry>``, or an ion's ``exact/<ion>`` or
+        ``sum-rule-band/<ion>``.
 
     Returns
     -------
@@ -165,7 +167,7 @@ def default_model(gas: Gas | str) -> Model:
     -------
     Model
         The model ``data/gas/defaults.toml`` names for a gas; an ion's, which
-        :mod:`optmat.gas.ions` names (``exact/He+``).
+        :mod:`optmat.gas.ions` names (``exact/He+``, ``sum-rule-band/<ion>``).
 
     Raises
     ------

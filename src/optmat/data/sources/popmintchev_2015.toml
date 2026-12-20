@@ -1,0 +1,202 @@
+citation = "D. Popmintchev, C. Hernández-García, F. Dollar, C. Mancuso, J. A. Pérez-Hernández, M.-C. Chen, A. Hankla, X. Gao, B. Shim, A. L. Gaeta, M. Tarazkar, D. A. Romanov, R. J. Levis, J. A. Gaffney, M. Foord, S. B. Libby, A. Jaron-Becker, A. Becker, L. Plaja, M. M. Murnane, H. C. Kapteyn and T. Popmintchev, \"Ultraviolet surprise: Efficient soft x-ray high-harmonic generation in multiply ionized plasmas\", Science 350, 1225 (2015), supplementary materials"
+doi = "10.1126/science.aac9755"
+library = "Popmintchev_2015_UltravioletSurpriseEfficient"
+identity = "VALIDATED"
+kind = "theory"
+technique = """Supplementary materials, Table S2 (p. 8 of the supplement): multiconfiguration \
+self-consistent-field (MCSCF) linear and cubic response (DALTON) with the \
+t-aug-cc-pV5Z basis, for neutral argon and Ar+, Ar2+, Ar3+, Ar5+ and Ar6+ at 0.27 um, \
+each with the active space the table names ((8,13) for Ar to (2,11) for Ar6+); no entry \
+for Ar4+."""
+notes = """Only Table S2 of the supplement is curated (OEP 11, phase 5; TC-1144): the \
+columns alpha_zz (a.u.) and n2 (10^-8 cm^2/TW). The column (n0 - 1) (10^-4), for \
+'atmospheric-pressure' gas (caption), follows from alpha_zz and is not written. The \
+table is read from the group library's archive, whose readings agree on every cell and \
+on the structure; the image was compared cell by cell.
+
+WHAT THE VALUES ARE. alpha_zz is one Cartesian component of the polarizability, for a \
+sublevel the table does not name; for an ion in a P term (Ar+, Ar2+, Ar5+) it is not \
+the mean over the sublevels that wang_2021 tabulates (OEP 11, section 4.7). n2 is \
+converted from gamma_par^DFWM = gamma_zzzz(-w; w, -w, w) 'through the convenient \
+numerical relation' n2 (cm^2/W) = 8.28e-23 gamma (a.u.) (supplement p. 8), the factor of \
+tarazkar_2016's Eq. (5), with no density stated (TC-256). The wavelength is printed \
+'0.27 um' and '270 nm' without a medium; vacuum is taken (the difference, 0.08 nm, is \
+far below anything the comparison resolves).
+
+STANDING. The same group's later paper calls these MCSCF calculations of multiply \
+ionized argon 'preliminary' (tarazkar_2016, p. 7). Ar3+ has a 4S ground term and so no \
+tensor part, and its alpha_zz, 3.03 a.u., lies below every static value in wang_2021 \
+(3.549 CCSD(T), 3.60 CHF, 3.713 HF), where no polarizability below the first line can \
+lie: the row is recorded as contradicted and is not used (OEP 11, V11; TC-1148). Every \
+dataset is a check.
+
+The main paper's opacities (Fig. S7 of the supplement) are not ion properties and are \
+not curated (OEP 11, section 4.9)."""
+
+[[datasets]]
+id = "alpha_zz_270nm_Ar"
+material = "Ar"
+file = "Ar/popmintchev_2015__alpha_zz_270nm_Ar.csv"
+table = "si1_tbl_S2"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "nm"
+use = "check"
+notes = "Table S2, alpha_zz at 270 nm, active space (8,13). For the 1S atom alpha_zz is the polarizability."
+
+[[datasets]]
+id = "alpha_zz_270nm_Ar+"
+material = "Ar+"
+file = "Ar+/popmintchev_2015__alpha_zz_270nm_Ar+.csv"
+table = "si1_tbl_S2"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "nm"
+use = "check"
+notes = "Table S2, alpha_zz at 270 nm, active space (7,13): one component for an unnamed sublevel of the 2P term, not the mean over the sublevels."
+
+[[datasets]]
+id = "alpha_zz_270nm_Ar+2"
+material = "Ar+2"
+file = "Ar+2/popmintchev_2015__alpha_zz_270nm_Ar+2.csv"
+table = "si1_tbl_S2"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "nm"
+use = "check"
+notes = "Table S2, alpha_zz at 270 nm, active space (6,13): one component for an unnamed sublevel of the 3P term, not the mean over the sublevels."
+
+[[datasets]]
+id = "alpha_zz_270nm_Ar+3"
+material = "Ar+3"
+file = "Ar+3/popmintchev_2015__alpha_zz_270nm_Ar+3.csv"
+table = "si1_tbl_S2"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "nm"
+use = "check"
+notes = "Table S2, alpha_zz at 270 nm, active space (5,10), the smallest of the table. CONTRADICTED: the 4S ground term has no tensor part, and 3.03 lies 15 % below the lower bound of the band of the static value, 3.57 a.u. at 270 nm, and below every static value in wang_2021 (TC-1148). Not used."
+
+[[datasets]]
+id = "alpha_zz_270nm_Ar+5"
+material = "Ar+5"
+file = "Ar+5/popmintchev_2015__alpha_zz_270nm_Ar+5.csv"
+table = "si1_tbl_S2"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "nm"
+use = "check"
+notes = "Table S2, alpha_zz at 270 nm, active space (3,11): one component for an unnamed sublevel of the 2P term. No static value of Ar5+ is curated to test it (OEP 11, phase 6)."
+
+[[datasets]]
+id = "alpha_zz_270nm_Ar+6"
+material = "Ar+6"
+file = "Ar+6/popmintchev_2015__alpha_zz_270nm_Ar+6.csv"
+table = "si1_tbl_S2"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "nm"
+use = "check"
+notes = "Table S2, alpha_zz at 270 nm, active space (2,11). The 1S ground term has no tensor part. No static value of Ar6+ is curated to test it (OEP 11, phase 6)."
+
+[[datasets]]
+id = "n2_270nm_Ar"
+material = "Ar"
+file = "Ar/popmintchev_2015__n2_270nm_Ar.csv"
+table = "si1_tbl_S2"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-20
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table S2, n2 (10^-8 cm^2/TW = 1e-20 cm^2/W) at 270 nm, active space (8,13), from gamma_zzzz(-w; w, -w, w) by n2 = 8.28e-23 cm^2/W per a.u. (supplement p. 8). THE STATE IS INFERRED, as for tarazkar_2016, whose factor this is (TC-256): optmat reads gamma back with the same factor."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_270nm_Ar+"
+material = "Ar+"
+file = "Ar+/popmintchev_2015__n2_270nm_Ar+.csv"
+table = "si1_tbl_S2"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-20
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table S2, n2 (10^-8 cm^2/TW = 1e-20 cm^2/W) at 270 nm, active space (7,13), from gamma_zzzz(-w; w, -w, w) by n2 = 8.28e-23 cm^2/W per a.u. (supplement p. 8). THE STATE IS INFERRED, as for tarazkar_2016, whose factor this is (TC-256): optmat reads gamma back with the same factor."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_270nm_Ar+2"
+material = "Ar+2"
+file = "Ar+2/popmintchev_2015__n2_270nm_Ar+2.csv"
+table = "si1_tbl_S2"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-20
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table S2, n2 (10^-8 cm^2/TW = 1e-20 cm^2/W) at 270 nm, active space (6,13), from gamma_zzzz(-w; w, -w, w) by n2 = 8.28e-23 cm^2/W per a.u. (supplement p. 8). THE STATE IS INFERRED, as for tarazkar_2016, whose factor this is (TC-256): optmat reads gamma back with the same factor."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_270nm_Ar+3"
+material = "Ar+3"
+file = "Ar+3/popmintchev_2015__n2_270nm_Ar+3.csv"
+table = "si1_tbl_S2"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-20
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table S2, n2 (10^-8 cm^2/TW = 1e-20 cm^2/W) at 270 nm, active space (5,10), from gamma_zzzz(-w; w, -w, w) by n2 = 8.28e-23 cm^2/W per a.u. (supplement p. 8). THE STATE IS INFERRED, as for tarazkar_2016, whose factor this is (TC-256): optmat reads gamma back with the same factor."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_270nm_Ar+5"
+material = "Ar+5"
+file = "Ar+5/popmintchev_2015__n2_270nm_Ar+5.csv"
+table = "si1_tbl_S2"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-20
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table S2, n2 (10^-8 cm^2/TW = 1e-20 cm^2/W) at 270 nm, active space (3,11), from gamma_zzzz(-w; w, -w, w) by n2 = 8.28e-23 cm^2/W per a.u. (supplement p. 8). THE STATE IS INFERRED, as for tarazkar_2016, whose factor this is (TC-256): optmat reads gamma back with the same factor."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_270nm_Ar+6"
+material = "Ar+6"
+file = "Ar+6/popmintchev_2015__n2_270nm_Ar+6.csv"
+table = "si1_tbl_S2"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-20
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table S2, n2 (10^-8 cm^2/TW = 1e-20 cm^2/W) at 270 nm, active space (2,11), from gamma_zzzz(-w; w, -w, w) by n2 = 8.28e-23 cm^2/W per a.u. (supplement p. 8). THE STATE IS INFERRED, as for tarazkar_2016, whose factor this is (TC-256): optmat reads gamma back with the same factor."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
