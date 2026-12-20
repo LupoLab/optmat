@@ -156,6 +156,17 @@ it is curated, with its register entry
     lines and the continuum's density $df/dE$ (OEP 11, §4.2, eq. (4)): optmat derives
     them and checks them by quadrature and by the sum rules (TC-1104), but cites no
     source for them.
+- **Photorecombination amplitudes** (OEP 12, after its phase 2):
+  - helium's phase: Tong and Lin's one-electron potential misses the threshold phase
+    by 0.138 rad against the gate's 0.05 rad, so helium has no recommended table yet. A
+    tabulated two-electron phase of its $^1P$ continuum is identified
+    ([OEP 12](oeps/oep-0012-recombination-amplitudes.md), §5) and not yet curated;
+  - a one-electron potential for neon whose $s$- and $d$-wave threshold phases pass the
+    gate (Tong and Lin's fails both), and one for argon's $s$ wave other than Muller's;
+  - the measured partial cross-sections and asymmetry parameters of neon's $2p$ and
+    argon's $3p$ shells, which the recommended tables need: identified (the same
+    section) and not yet curated. A tabulated asymmetry parameter of either shell
+    through its minimum is still wanted; argon's exists as a figure.
 - **Raman:**
   - **for Q-branch line mixing:** relaxation-matrix (exponential-gap or
     energy-corrected sudden) parameters of N2, O2 and CO2 fitted to Q-branch spectra up

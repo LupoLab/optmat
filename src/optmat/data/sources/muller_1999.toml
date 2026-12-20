@@ -1,0 +1,52 @@
+citation = "H. G. Muller, \"Numerical simulation of high-order above-threshold-ionization enhancement in argon\", Phys. Rev. A 60, 1341 (1999)"
+doi = "10.1103/PhysRevA.60.1341"
+library = "Muller_1999_NumericalSimulationHighorder"
+identity = "VALIDATED"
+kind = "theory"
+technique = """A single-active-electron model of argon for the numerical solution of the \
+time-dependent Schrodinger equation (Sec. II A, p. 1342): one nonrelativistic electron \
+in the local potential well of Eq. (1), with three parameters A, B and C, spin-orbit \
+coupling neglected."""
+notes = """Journal pages 1341-1350. Identity checked against the first page (H. G. \
+Muller, Amsterdam).
+
+THE POTENTIAL (p. 1342). Eq. (1) prints V(r) = [1 + A e^(-Br) + (17 - A) e^(-Cr)]/r, \
+'a (three-dimensional) potential well', in atomic units; the text gives A = 5.4, B = 1, \
+C = 3.682 and says that with them 'the eigenenergies of an electron bound in this \
+potential faithfully reproduce the configuration averages of the binding energies of \
+the singly excited states [21], but of course lack the splitting of levels within one \
+configuration', and that 'the K-shell, L-shell, and 3s ionization potentials are \
+reproduced correctly', with the proper asymptotic behaviour at r -> infinity (charge \
+1) and r -> 0 (charge 18 = 1 + A + 17 - A). The printed bracket carries no minus sign \
+(the equation image, checked 2026-12-19): as an energy the expression is the depth of \
+the well, and the potential energy of the electron is its negative, the form Higuet \
+et al. print (higuet_2011, Eq. (1)) and the only one with bound states (the formula's \
+correction below; TC-1122). The paper then imposes a hard core near r = 0.47 bohr for \
+its time-dependent runs (p. 1342); that modification is not recorded here: the formula \
+is Eq. (1) itself, as Higuet et al. and Zhang et al. (zhang_2014, Table III, Ar: Z = \
+18, Z_c = 1, A = 5.40, B = 1.000, C = 3.682) use it.
+
+THE CONFIGURATION AVERAGE (OEP 12, phase 2; TC-1122). The 3p eigenvalue of Eq. (1) \
+with the printed parameters is 15.819966 eV (tools/photorecombination, the record \
+data/gas/models/photorecombination/Ar_muller_1999.json). The (2J+1)-weighted mean of \
+argon's two ionisation thresholds, the 2P3/2 ground level of the ion and the 2P1/2 \
+level 1431.5831 cm^-1 above it (nist_asd_2026), is 15.8188 eV: the potential binds the \
+3p electron at the configuration average of the two thresholds, to 0.001 eV, as the \
+paper says it was built to, and not at the 2P3/2 threshold of 15.7596 eV."""
+
+[[formulas]]
+id = "potential_Ar"
+material = "Ar"
+equation = "Eq. (1), p. 1342"
+printed = "V(r) = [1 + A e^(-Br) + (17 - A) e^(-Cr)]/r"
+variable = "r: distance from the nucleus (bohr); V: hartree; A (charge), B and C (inverse bohr) from the text of p. 1342; 17 = Z - 1 for argon"
+coefficients = { leading_sign = "+1", A = "5.4", B = "1", C = "3.682", nuclear_charge = "18" }
+check = "With the leading sign -1, the 3p eigenvalue is 15.819966 eV, the configuration average 15.8188 eV of argon's two thresholds (nist_asd_2026) to 0.001 eV; the zero of the p -> d radial dipole lies at an electron energy of 30.66 eV against Higuet et al.'s printed 30.6 eV (higuet_2011, p. 4). Computed with tools/photorecombination (OEP 12, V14; TC-1122, TC-1131). The parameters agree with higuet_2011 (Eq. (1) and p. 4) and zhang_2014 (Table III, Ar)."
+notes = "The nuclear charge is not printed as a coefficient: it is 1 + A + (17 - A) = 18, the 'proper asymptotic behavior' at the origin the text states. The hard core the paper adds for its own runs (near r = 0.47 bohr) is not part of this formula."
+
+[[formulas.corrections]]
+term = "leading_sign"
+printed = "+1"
+corrected = "-1"
+reason = "As printed the expression is positive at every r, a repulsive potential with no bound state; the text calls it 'a simple potential well' that binds the 3p electron and reproduces argon's binding energies, so it is the depth of the well and the potential energy is its negative."
+evidence = "Higuet et al. print the same potential with the minus signs, V(r) = -1/r - [A e^(-Br) + (17 - A) e^(-Cr)]/r, citing this paper for it (higuet_2011, Eq. (1) and ref. 34). Within this paper a positive term is repulsive: Eq. (2), W(r) = F{[(R_x - r)/G]^5 - [(R_x - r)/G]^4} with F = 2.5, is called 'a soft repulsive core' (p. 1342). Toma and Muller, J. Phys. B 35, 3435 (2002) (doi:10.1088/0953-4075/35/16/306, read in the group library), print the same expression unsigned, Eq. (20), V(r) = (1 + 5.4 e^(-r) + 11.6 e^(-3.682 r))/r, beside the radial Hamiltonian -(1/2) d^2/dr^2 + V(r) + l(l+1)/(2r^2) of their Eq. (5), and say it gives the correct binding energies of the K, L and M shells: the unsigned form is the authors' habit. With the sign -1 the 3p eigenvalue is 15.82 eV, the configuration average of argon's thresholds (notes). Equation image checked 2026-12-19."

@@ -119,10 +119,14 @@ def _lowest(rows: list[dict[str, str]], *, odd: bool, j: str) -> dict[str, str]:
 def test_the_record_holds_the_ions_neutrals_and_energies():
     record = sources()["nist_asd_2026"]
     levels = [d for d in record.datasets if d.quantity == "level_energy"]
-    # Four ion levels; three for helium and four for each heavier atom; and the
-    # levels of the stages (TC-1098): 26 of the ground configurations, 13 first lines
-    # and 4 first lines that keep the multiplicity.
-    assert len(levels) == len(IONS) + 3 + 4 * len(IONS) + 26 + 13 + 4
+    # Four ion levels; three for helium and four for each heavier atom; the levels of
+    # the stages (TC-1098): 26 of the ground configurations, 13 first lines and 4 first
+    # lines that keep the multiplicity; and OEP 12's (phase 2): two ns thresholds, one
+    # helium Rydberg level and, for neon and argon, the 4 levels of an s and the 12 of
+    # a d configuration.
+    stages = 26 + 13 + 4
+    gate = 2 + 1 + 2 * (4 + 12)
+    assert len(levels) == len(IONS) + 3 + 4 * len(IONS) + stages + gate
     assert len(record.datasets) == 10 + 8 + len(levels)
 
 
@@ -132,7 +136,9 @@ def test_the_neutral_levels_are_nists_strings(gas: str):
     datasets = {
         d.id.removeprefix(f"level_{gas}_"): d
         for d in record.datasets
-        if d.quantity == "level_energy" and d.material == gas
+        if d.quantity == "level_energy"
+        and d.material == gas
+        and d.id.startswith("level_")
     }
     rows = [row for row in _levels(gas, "I") if row["J"] and row["Level (cm-1)"]]
     if gas == "He":
