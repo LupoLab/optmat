@@ -1712,7 +1712,7 @@ def ion_models() -> dict[str, Model]:
     Examples
     --------
     >>> sorted(ion_models())[:2]
-    ['exact/He+', 'sum-rule-band/Ar+']
+    ['exact/He+', 'series-bracket/Ar+4']
     """
     # The band models live in their own module, which imports this one (OEP 11,
     # phase 5).
