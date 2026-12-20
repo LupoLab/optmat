@@ -30015,16 +30015,21 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   `electron_energy` (eV, hartree, rydberg); the first published phase in hand prints the
   wavenumber k, so the kind added is `electron_wavenumber`, and the family arrives with
   it in phase 3. `radial_dipole_matrix_element` is not added: no table of it is in hand.
-- **Decision:** added as above, each with its first dataset; recorded as a deviation in
-  the phase 3 report.
-- **Status:** implemented (2026-12-20), OEP 12 phase 3.
+- **Decision:** added as above. `partial_photoionization_cross_section` and
+  `scattering_phase_shift` come with their first datasets; `photoelectron_asymmetry_parameter`
+  has none yet: its first (argon's 3p beta) waits for the library, and the quantity is
+  added now so that the recommended table's p-shell machinery is documented in the
+  vocabulary it will read. Recorded as a deviation in the phase 3 report.
+- **Status:** decided (2026-12-20), OEP 12 phase 3.
 
 ## TC-1231 McGreevy and Stewart 1977: helium's 1skp 1P phase shifts (2026-12-20)
 
 - **Where:** `src/optmat/data/sources/mcgreevy_1977.toml`; `tools/extract/mcgreevy_1977.py`;
   `src/optmat/data/values/continuum/He/mcgreevy_1977__*.csv`.
 - **Extracted:** E. McGreevy and A. L. Stewart, J. Phys. B 10, L527 (1977), Table 1, read
-  in the group library (`tbl_1`, structure agreed, no unresolved cell): the column delta
+  in the group library (`tbl_1`, structure agreed, no unresolved cell; the library
+  flags a disagreement of its readings of pages 2 and 3 and marks the table's caption
+  block unresolved, so every used cell was compared with the image): the column delta
   (this work, k = 0.2 to 1.6 by 0.2) and the three comparison columns delta^a, delta^b,
   delta^c (Norcross 1971, Jacobs 1971, Oppenheimer et al. 1975 as the paper reproduces
   them, k = 0.2 to 1.4), with the raised decimal point written as a full stop and the
@@ -30034,10 +30039,21 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   tan eta_4), each within the rounding of the printed digits. E = k^2 - Z^2 rydberg
   (p. L527) puts k in atomic units, the electron's energy k^2/2 hartree. The sign: the
   paper does not print its asymptote. pi mu of the 1snp 1P series is -0.0381 rad
-  (phase 2's gate), and the first row is -0.0407; read with the opposite sign the rows
-  miss pi mu by 0.079 rad, which the gate of V7 fails
-  (`tests/test_photorecombination_measured.py`). The tabulated shift is therefore the
-  phase beyond the Coulomb phase in OEP 12's convention C3.
+  (phase 2's gate), and the first row is -0.0407. The sign is fixed by the paper
+  itself (pp. L527-L528, the equation images checked): eta_0, 'which arises from the
+  non-Coulomb direct and exchange interactions', is the phase beyond the Coulomb
+  phase, in radians; Eq. (2), tan eta_2 = -pi <Psi_1 Q|H|P Psi_0>, is the first-order
+  form under which an attractive interaction gives a positive shift; Psi_1 makes the
+  functional of Eq. (4) stationary, where <Psi_1 Q|H|P Psi_0> = -<Psi_1 Q|(H - E)|Q
+  Psi_1>, negative where H - E is positive on the closed-channel space, the condition
+  of the minimum principle the paper invokes (Hahn et al.), and Table 1 prints
+  tan eta_2 positive in every row; and the resonance term of Eq. (8),
+  0.00275/[2(2.6142 - k^2)], rises with energy through the resonance, the standard
+  sign. That is OEP 12's convention C3. The gate confirms it: read with the opposite
+  sign the rows miss pi mu by 0.079 rad, which V7 fails
+  (`tests/test_photorecombination_measured.py`). The paper also says that 'the exact
+  values are perhaps represented by' Oppenheimer et al.'s, whose first row, -0.038, is
+  pi mu to its last digit.
 - **Doubt:** no uncertainty is stated. The last row, k = 1.6 (photon 59.42 eV), is on
   the wing of the 2s2p 1P resonance (Eq. (8)). The paper's own delta is curated with
   `use = "primary"`, not the `check` that section 5 gives a curated calculation, because
@@ -30045,7 +30061,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   `reproduced`.
 - **Decision:** curated as above; Table 2, four of whose row labels the library marks
   unresolved, is not extracted.
-- **Status:** implemented (2026-12-20), OEP 12 phase 3.
+- **Status:** verified (2026-12-20), OEP 12 phase 3.
 
 ## TC-1232 Helium's recommended photorecombination table (2026-12-20)
 
@@ -30057,30 +30073,53 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   samples below the first 2snp resonance (60.151 eV, the first row of
   `sakamoto_2010/excess_He`); the phase sigma_1 + pi/2 + delta_1 with delta_1 from
   `mcgreevy_1977/delta`, linear in electron energy, and arg R_1 = 0 from the sign of
-  R_1 in `tong_2005`'s calculated table (positive throughout the range). Range: the
+  R_1 in `tong_2005`'s calculated table. The pairing is consistent: a tabulated shift
+  is defined modulo pi, and (delta + pi, -R_1) gives the same amplitude, so the sign
+  of R_1 must be taken on the branch of delta. Tong and Lin's shift is +0.1003 rad at
+  threshold and +0.100 to +0.131 rad at the published rows, 0.141 to 0.158 rad above
+  McGreevy and Stewart's, far from pi: the same branch. Their R_1 is positive on the
+  range (at least 0.42 atomic units), as the hydrogen-like R_1 of phase 1 is
+  everywhere; and the measured cross-section is positive throughout, so a real R_1
+  cannot pass through zero there. The table's identity lists samson_1994,
+  sakamoto_2010, mcgreevy_1977, tong_2005 and nist_asd_2026, every curated input.
+  Range: the
   published rows k = 0.2 to 1.4, photon 25.13 to 51.25 eV. Phase uncertainty at each
   row: the larger of the gate's distance and the largest difference from the three
   comparison columns, 0.016 to 0.023 rad (Norcross's close coupling sets it
-  everywhere). Modulus uncertainty: half samson_1994's relative one.
+  everywhere), a bound from the largest difference, not a standard deviation. Modulus
+  uncertainty: half samson_1994's stated relative one, which has no stated confidence
+  level and is used as a standard uncertainty: 0.5 % to 48 eV, 0.75 % from 49 eV,
+  linear between.
 - **Checked:** V7 on the published phase: the extrapolation to threshold, linear in
   electron energy from the first two rows, is -0.04017 rad and the first row -0.0407
   against pi mu = -0.03813 rad; the larger distance, 0.0026 rad, against 0.05 rad:
-  passed. V9 and V4 against a log-log interpolation and Coulomb phase recomputed in the
-  test (mpmath), to 1e-12; V12 against a Monte Carlo (40 000 draws, within four standard
-  errors); V16 refusals; V19 on the measured cross-section (58.9 eV against the 58 and
-  59 eV samples; unchanged without the 60.19 eV window point; 59.01 to 60.14 eV refused
-  with section 5's reason).
+  passed. That distance is the first row's; `threshold_phase` holds the extrapolation,
+  whose own distance is 0.0020 rad (documented on `ThresholdGate.distance` and tested).
+  Independent checks: V9 and V4 against a log-log interpolation and Coulomb phase
+  recomputed in the test (mpmath), to 1e-12; V12 against a Monte Carlo drawn from
+  samson_1994's stated uncertainty (40 000 draws, within four standard errors; the
+  first version drew from the table's own uncertainty and could not fail, and is
+  replaced); V10 (TC-1235); V16 refusals; V19 on the measured cross-section (58.9 eV
+  against the 58 and 59 eV samples; unchanged without the 60.19 eV window point; 59.01
+  to 60.14 eV refused with section 5's reason). Regression checks of the module's own
+  rule: the V7 distance, the sign discrimination, the sign of R_1 and the
+  uncertainties' arithmetic.
 - **Doubt:** (1) Below k = 0.2 the table refuses: taking the phase to threshold through
   pi mu as a node would put the gate's own measurement into the table. (2) 51.25 to
-  59 eV, where the modulus exists, is refused: the next row is on the resonance wing,
-  and interpolating to it would misplace the phase by up to the resonance's own
-  contribution there. Both are open questions of the phase 3 report. (3) The phase of a
+  59 eV, where the modulus exists, is refused: the next row is on the resonance wing.
+  With the shape of the paper's Eq. (8), tan eta = 0.0455 + 0.00275/[2(2.6142 - k^2)]
+  (k^2 the electron's energy in rydberg), linear interpolation in energy between
+  k = 1.4 and 1.6 errs by at most 0.0128 rad over 51.25 to 59 eV, at 57.6 eV (the
+  resonance term is 0.0021 at k = 1.4 and 0.0254 at k = 1.6); that is below the stated
+  0.023 rad at k = 1.4. Eq. (8) is fitted near the resonance and gives tan eta = 0.0476
+  at k = 1.4 against the table's 0.0429, so the figure is an estimate of the shape's
+  effect. Both are open questions of the phase 3 report (Q22, Q23). (3) The phase of a
   single-channel calculation below n = 2; no measured phase or delay has been compared
   (V11, phase 5). (4) The `calculation` of this table is the published dataset, not a
   calculated table as section 6 has it.
 - **Decision:** shipped as `provisional`; `pr.amplitudes("He")` returns it. Q13 does not
   arise for helium and stays open; no modulus-only table is built.
-- **Status:** implemented (2026-12-20), OEP 12 phase 3.
+- **Status:** decided (2026-12-20), OEP 12 phase 3.
 
 ## TC-1233 Bizau and Wuilleumier 1995: helium's n = 1 and neon's 2p partial cross-sections (2026-12-20)
 
@@ -30097,12 +30136,16 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** helium's 26 eV row prints 7.80 (7) Mb in Tables 1 and 5 alike, above the
   paper's own 7.42 Mb at 24.6 eV and 15 % above samson_1994's 6.79 Mb, against the
   paper's statement that its total agrees with samson_1994 within 1 % from threshold to
-  100 eV. A misprint is likely; the intended value is not given anywhere in the paper.
-- **Decision:** the row is kept as printed and excluded (`excluded_rows`), not corrected;
-  the intended value is on the wanted page. Helium's column is `check` (a second
+  100 eV. The paper's Fig. 11 (p. 15, total photoionisation cross-section of helium
+  below n = 2, 'Present determination'; the image viewed) plots the 26 eV point near
+  6.8 Mb, on the smooth curve: a misprint of one digit is likely. No table prints the
+  intended value, and a reading of a raster figure is not a printed value.
+- **Decision:** the row is kept as printed and excluded (`excluded_rows`), with the
+  figure as evidence; no corrected value is curated, and the printed intended value is
+  on the wanted page. Helium's column is `check` (a second
   measurement of the modulus, TC-1235); neon's 2p is `primary`, a comparison only
   (TC-1237).
-- **Status:** implemented (2026-12-20), OEP 12 phase 3.
+- **Status:** verified (2026-12-20), OEP 12 phase 3.
 
 ## TC-1234 Samson and Stolte 2002: argon's total cross-section, from a table held as markup (2026-12-20)
 
@@ -30113,16 +30156,18 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   read in the group library. The library holds this table only as its HTML reading,
   with no cells and no cell-level marks (structure unchecked), which `archive_table`
   cannot read. A narrow helper reads the `<td>` cells and refuses unless the script
-  states that every used cell was compared with the table's image.
+  states that every used cell was compared with the table's image; it also refuses
+  any table for which the library holds cells, so that it cannot bypass
+  `archive_table`'s checks of unresolved cells and structure.
 - **Checked:** every extracted energy and cross-section against the image of Table 3,
   including the eight lines inside the window resonances (26.65 to 29.45 eV) and the
   minimum, 0.735 Mb at 48 eV; the extraction reads the energies in increasing order.
 - **Doubt:** the reading of a markup-only table is checked by eye, not by the library's
   independent readings. The stated accuracy is 'between +-1 and 3%'; the record takes
   3 %.
-- **Decision:** curated with `use = "check"`; the helper and its test are part of this
+- **Decision:** curated with `use = "check"`; the helper and its tests are part of this
   phase; the deviation is in the phase 3 report.
-- **Status:** implemented (2026-12-20), OEP 12 phase 3.
+- **Status:** verified (2026-12-20), OEP 12 phase 3.
 
 ## TC-1235 V10: helium's modulus against a second measurement (2026-12-20)
 
@@ -30134,7 +30179,12 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   most 0.64 of the two relative standard uncertainties combined (1.3 % at 58 eV); 11 of
   the 17 are equal to the printed digits.
 - **Checked:** the tolerance, two combined standard uncertainties, was fixed before the
-  comparison; every point is also within one.
+  comparison; every point is also within one. The test interpolates samson_1994 in
+  log-log itself, not through the module. A second test compares the table's modulus
+  with the one Bizau and Wuilleumier's cross-section gives through the identity of
+  section 4.5, written out in the test, at their 12 energies from 28 to 50 eV inside
+  the table's range (the first version compared quantities in which the table's
+  modulus cancelled, and is replaced).
 - **Doubt:** the two are not independent: Bizau and Wuilleumier's recommended total of
   helium rests partly on samson_1994 (their ref. [8], Fig. 5), and the equality to the
   printed digits shows it. V10 is a consistency check here, not a validation.
@@ -30174,4 +30224,4 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   `tests/test_photorecombination_refusals.py`).
 - **Doubt:** none.
 - **Decision:** a comparison only, as OEP 12 section 12 has it.
-- **Status:** implemented (2026-12-20), OEP 12 phase 3.
+- **Status:** decided (2026-12-20), OEP 12 phase 3.
