@@ -571,7 +571,7 @@ any other species `ion_hyperpolarizability` raises `UnavailableModelError`.
 
 The ions from p⁴ to p¹ ionise by the tunnelling formula of the neutrals and of Ne⁺ and
 Ar⁺, with no calculation or measurement of the ion to test it: each has one model,
-`tunnelling`, of status `untested` (OEP 11, section 4.5; TC-1260). It is never a
+`tunnelling`, of status `untested` (OEP 11, section 4.5; TC-1158). It is never a
 default, and is asked for by name:
 
 ```python
@@ -629,7 +629,7 @@ assert {c.label.split(",")[0] for c in singlet.channels} == {"2D", "2P"}  # no 4
 ```
 
 The ladder passes no term: each stage starts from the ground term whatever terms the
-stage before left. What that costs the third stage (V16; TC-1262), at 800 nm, is the
+stage before left. What that costs the third stage (V16; TC-1160), at 800 nm, is the
 ratio of the rate of the ions as the second stage leaves them (the shares of ³P, ¹D
 and ¹S among its events of a cycle) to the rate from the ground term. The shares and
 the third stage's rates are taken at the same field. In a pulse the ion is made at
@@ -654,7 +654,7 @@ terms wins. The largest departure is a factor 1.21. It is computed for the third
 only; the later stages' ions have longer histories of terms, whose cost is not
 computed.
 
-**The uncertainty (Q5).** A factor 5 for every later stage, a judgement (TC-1261). Its
+**The uncertainty (Q5).** A factor 5 for every later stage, a judgement (TC-1159). Its
 named parts: $\eta$, 2; the static correction outside its range, 2; the structure
 coefficient, for which Hartree's formula gives 0.70, 0.50, 0.45 and 0.40 of Mironov et
 al.'s Hartree-Fock values in the rate for Ar²⁺ to Ar⁵⁺, and 2.2 times the value
@@ -668,7 +668,7 @@ $\eta = 1$ is right. The rate is not corrected for any of them. Whether to adopt
 et al.'s coefficients, to state an asymmetric factor or to widen it is left to the
 maintainer (OEP 11, Part II, phase 4).
 
-**Against measured yields (V9; TC-1263, TC-1264).** Schultze et al. (2011) scanned a
+**Against measured yields (V9; TC-1161, TC-1162).** Schultze et al. (2011) scanned a
 detection volume, 13 µm long and 10 µm across, through the focus of 780 nm, 48 fs
 pulses in argon and recorded Ar⁺ to Ar⁶⁺ on one scale (`schultze_2011`, Figure 2,
 read from its vector drawing). Their intensity is not measured. `tools/ladder_yields.py`

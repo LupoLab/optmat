@@ -184,11 +184,11 @@ it is curated, with its register entry
     them and checks them by quadrature and by the sum rules (TC-1104), but cites no
     source for them;
   - **any calculation or measurement of the rate of Ne²⁺ to Ne⁵⁺ or Ar²⁺ to Ar⁵⁺**,
-    whose models are untested (OEP 11, §4.5, Q13; TC-1260): a many-electron or
+    whose models are untested (OEP 11, §4.5, Q13; TC-1158): a many-electron or
     one-electron rate of one of them would test the parentage, Hartree's coefficient and
     Tong and Lin's $\alpha = 9$ together; and **measured yields of neon's higher
     charge states**, resolved across a focus or at a known intensity, for neon's part of
-    V9 (only argon's, `schultze_2011`, is curated; TC-1264). Augst et al.'s
+    V9 (only argon's, `schultze_2011`, is curated; TC-1162). Augst et al.'s
     appearance intensities at 1053 nm (`augst_1989`, `augst_1991`) are printed only as
     figures; a tabulated form would add a second wavelength.
 - **Photorecombination amplitudes** (OEP 12, after its phase 2):

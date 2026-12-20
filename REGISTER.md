@@ -31378,7 +31378,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   scattering-factor model is of kind `none`.
 - **Status:** done.
 
-## TC-1260 The stages after the second: an untested rate for Ne+2 to Ne+5 and Ar+2 to Ar+5 (2026-12-20)
+## TC-1158 The stages after the second: an untested rate for Ne+2 to Ne+5 and Ar+2 to Ar+5 (2026-12-20)
 
 - **Where:** `optmat.gas.ions.p_shell_channels`, `p_shell_ground_term`;
   `ionisation_rates.toml` (`[ions."<ion>".tunnelling]`, form `statistical-terms`);
@@ -31411,7 +31411,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   any alignment of the later ions; Ar+6 and Ne+6 (an s electron next) have no rate.
 - **Status:** done; untested.
 
-## TC-1261 The uncertainty of the later stages' rates (Q5), with Hartree against Mironov et al. (2026-12-20)
+## TC-1159 The uncertainty of the later stages' rates (Q5), with Hartree against Mironov et al. (2026-12-20)
 
 - **Where:** `ionisation_rates.toml`, the later ions' `uncertainty_factor` and its
   reason; `tests/gas/test_ion_rates_ladder.py::test_the_uncertainty_factor_of_the_later_stages`.
@@ -31423,7 +31423,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   in its potential (section 4.3).
 - **Decision:** the factor 5 proposed in Q5 is kept. Its named parts, eta 2, the static
   correction 2, the coefficient 2.5 (argon's worst) and the memory of terms 1.21 (V16,
-  TC-1262), make 3.9 in quadrature; at their extremes together, 12. The frequency
+  TC-1160), make 3.9 in quadrature; at their extremes together, 12. The frequency
   dependence is carried over from argon, untested.
 - **Doubt:** the coefficient is low for every argon ion, so its error is a bias, not a
   scatter; no rate here is corrected for it (no recommended value moves). The other
@@ -31431,14 +31431,14 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   about half of Ar+'s static rate, and eta = 1/2 is low if eta = 1 is right. A sum in
   quadrature assumes independent errors of either sign, so it does not express this.
   The factor is not symmetric about the model, which is more likely low than high; the
-  product of the parts is 12. V9's last stage is low by a factor 2.1 (TC-1264), with the
+  product of the parts is 12. V9's last stage is low by a factor 2.1 (TC-1162), with the
   sign and size of Ar+5's coefficient (0.40 in the rate).
 - **Open (the maintainer's decision):** adopt Mironov et al.'s coefficients for argon's
   later stages (raising their rates by 1.4 to 2.5), state an asymmetric factor, or
   widen it.
 - **Status:** done (a judgement); open as above.
 
-## TC-1262 V16: what forgetting the terms costs the third stage (2026-12-20)
+## TC-1160 V16: what forgetting the terms costs the third stage (2026-12-20)
 
 - **Where:** `tests/gas/test_ion_rates_ladder.py::test_v16_the_memory_of_terms`;
   `docs/ions.md`, the section on the later stages.
@@ -31460,7 +31460,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   across a pulse.
 - **Status:** done (an observation).
 
-## TC-1263 schultze_2011: argon's yields across a focus, Figure 2 (2026-12-20)
+## TC-1161 schultze_2011: argon's yields across a focus, Figure 2 (2026-12-20)
 
 - **Where:** `src/optmat/data/sources/schultze_2011.toml`;
   `tools/extract/schultze_2011.py` (the group library's original, pdf p. 6, vector);
@@ -31489,7 +31489,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   may be its source. Not resolved.
 - **Status:** done (`use = "check"`).
 
-## TC-1264 V9: argon's ladder against the yields across a focus (2026-12-20)
+## TC-1162 V9: argon's ladder against the yields across a focus (2026-12-20)
 
 - **Where:** `tools/ladder_yields.py`; `tests/gas/test_ion_rates_v9.py`;
   `docs/ions.md`.
@@ -31504,7 +31504,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   against the measured 15.5, 12.5 and 10.0 um (means of the two sides), within the
   data's own asymmetry. Ar4+ misses: 2.0 against 5.0 um, and 0.27 against 0.18 of the
   ions at the centre. Ar6+ misses: Ar5+/Ar6+ at the centre is 8.58 against 4.07, a
-  factor 2.1, with the sign and size of the low Hartree coefficient of Ar+5 (TC-1261);
+  factor 2.1, with the sign and size of the low Hartree coefficient of Ar+5 (TC-1159);
   with Ar+5's rate doubled and the focus refitted, 4.15 and an rms of 0.040. The model
   leaves no Ar1+ to Ar3+ at the centre (measured 0.02 to 0.04 of the ions).
 - **Sensitivity (`tools/ladder_yields.py --perturb`, the focus refitted each time):**

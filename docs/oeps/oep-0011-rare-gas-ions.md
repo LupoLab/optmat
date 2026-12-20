@@ -2253,13 +2253,13 @@ that cite them and have no reference here, because none has been read.
   argon's ions against Mironov et al.) and the memory of terms 1.21 (V16), make 3.9 in
   quadrature; at their extremes together they make 12. The parts are one-sided (the
   model is more likely low than high), which a sum in quadrature does not express, and
-  the factor is not symmetric about the model; the reasons, the manual and TC-1261 say
+  the factor is not symmetric about the model; the reasons, the manual and TC-1159 say
   so, and the choice is open (question 6). Section 4.5 as
   written: NIST's energies and terms, Hartree with $l^*=n^*-1$, $\alpha=9$, parentage
   shares for a statistical ground term, $\eta = 1/2$, the frequency factor carried over,
   the s electron left out. `alignment` and `share` are refused for the later ions and go
   to the second stage only in the ladder.
-- **Register entries:** TC-1260 to TC-1264 (the models' `reasons` cite OEP sections
+- **Register entries:** TC-1158 to TC-1162 (the models' `reasons` cite OEP sections
   only, so renumbering moves no digest). The reasons are part of a model's identity:
   their revision after review (the factor's asymmetry, V16's scope) changed the digests
   of the eight later ions' models, all new in this phase, and of no other.
@@ -2304,7 +2304,7 @@ that cite them and have no reference here, because none has been read.
     Mironov et al.'s in the rate); with Ar⁵⁺'s rate doubled and the focus refitted, 4.15
     (rms 0.040). `tools/ladder_yields.py --perturb` refits the focus with rates scaled:
     the profiles do not tell the rates apart at the factor 5 (the table is in the manual
-    and TC-1264; the outer maxima move by up to 3 µm). For a Gaussian focus
+    and TC-1162; the outer maxima move by up to 3 µm). For a Gaussian focus
     $r_q^2 = (w^2/4\ln 2)\ln(I_0/I_{\mathrm{sat},q})$, so the fitted $I_0$ and $w$
     absorb a common scale and stretch of the rates. The one sensitive number,
     Ar⁵⁺/Ar⁶⁺ at the centre, is the one that disagrees.
