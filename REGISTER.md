@@ -31377,3 +31377,63 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   lists a layer's density as an input of the uncertainty); the index uncertainty of a
   scattering-factor model is of kind `none`.
 - **Status:** done.
+
+## TC-1210 henke_1993: the Be, SiO2, Ni, Mo and Pt mirror reflectivities of Table III (2026-12-20)
+
+- **Where:** Table III, "Specular Reflectivity for Mirrors": Beryllium (Be), rho = 1.85
+  g/cm3, p. 306 (`tbl_0a093575cdcf`); Quartz (SiO2), 2.20 g/cm3, p. 310
+  (`tbl_54a15c06ece9`); Nickel (Ni), 8.90 g/cm3, p. 311 (`tbl_1ff27f0e2ae7`);
+  Molybdenum (Mo), 10.20 g/cm3, p. 313 (`tbl_aff5b19b4a05`); Platinum (Pt), 21.40
+  g/cm3, p. 314 (`tbl_2657b6e7af52`); all JSON only. The same quantity, equations and
+  layout as TC-1118. Atomic weights printed on Table I's pages, read on the page
+  images: Be 9.012 (p. 216), Si 28.086 (p. 226), O 15.999 (p. 220), Ni 58.693 (p.
+  240), Mo 95.940 (p. 254), Pt 195.080 (p. 290).
+- **Transcribed:** five `reflectance` datasets, `henke_1993/reflectance_<Be, SiO2, Ni,
+  Mo, Pt>`, 350 values each, by `tools/extract/henke_1993.py`, as TC-1118 (scale 0.01
+  of the printed P(%); abscissa the printed E(eV); column `angle`, mrad; parameters
+  polarization unpolarized, angle_from grazing, the printed density and the atomic
+  weights, `atomic_weight_Si` and `atomic_weight_O` for silica). `use = "check"`; no
+  uncertainty is printed. Beryllium's 35 lines are carbon's (to Ge Kalpha, 9886.4 eV);
+  the others run to Xe Kalpha, 29 779.0 eV. The silica table is labelled Quartz, but
+  2.20 g/cm3 is silica glass's density, so its material is `SiO2` (TC-385). Not
+  extracted: the Al2O3 table (p. 309, TC-385).
+- **Checked (the page):** every cell of the five tables and their headers were compared
+  with the page images, rendered at 400 dpi: every cell agrees with the library's
+  reading, so no correction is made. The 200 mrad columns of the beryllium and platinum
+  tables print the left part of the leading digit faintly (beryllium Al L2,3; platinum
+  Al, Si L2,3, Be K, Zr Mzeta): read 60.8 and 48.5, 62.6, 62.6, 28.5, the digits the page
+  shows when enlarged. The silica table prints "8.87F-5" at Ge Kalpha, 50 mrad, an F for
+  the exponent's E; the library's 8.87E-5 is kept (the equations give 8.871E-5). The
+  silica table prints "0." at 400 mrad for Pd, Sn and Xe Kalpha: kept in the file as
+  printed and left out of the dataset (`excluded_rows`). Every printed row falls with
+  the angle.
+- **Checked (the equations):** recomputed with Eqs. (54)-(57) from the held `.nff`
+  files (f1 linear, f2 log-log in energy; formula units rho N_A / sum of atomic
+  weights per volume), the median relative difference is 0.070 % (Be), 0.20 % (SiO2),
+  0.11 % (Ni), 0.36 % (Mo), 0.62 % (Pt). Away from the mirror's own edges the largest
+  differences are, from 1 keV: half a unit of the last printed digit plus 0.42 % (Be),
+  0.22 % (SiO2, from 2 keV), 0.43 % (Mo, from 3.6 keV); 1.76 % (SiO2, Zn Lalpha), 1.13 %
+  (Ni, Zn Lalpha, 3 eV above nickel's L1 edge), 2.92 % (Mo, Zn Lalpha), 2.19 % (Pt, Mo
+  Kalpha, 5 mrad). Below 1 keV: 0.98 % (Be, from 200 eV), 6.56 % (SiO2, O Kalpha, below
+  oxygen's K edge), 2.53 % (Ni), 11.7 % (Mo, Cr Lalpha), and up to 16.0 % (Be, Al L2,3),
+  13.2 % (SiO2, Be K), 21.9 % (Pt, Be K) below 200 eV. At the line energies at or next to
+  an edge of the mirror's own element (Table I's edge energies): beryllium Si L2,3 and
+  Be K (K edge 111.5 eV) up to 54 %; molybdenum C Kalpha (M5, M4 227.9, 231.1 eV) 22 %,
+  N Kalpha (M3 394.0 eV) 27 %, Cl Kalpha (2622.4 eV, between L3 2520.2 and L2 2625.1
+  eV) 92 %; nickel Ni Lalpha (851.5 eV, L3 852.7 eV) a factor of 5.95.
+- **Checked (the cause):** each of the worst rows recomputed with the f1 and f2 that
+  Table I prints at that line (the library's readings of Table I; not curated)
+  agrees with the print: Be Si L2,3 0.66 %, Zr Mzeta 1.0 %; SiO2 O Kalpha 0.26 %, Be K
+  1.6 %; Ni Ni Lalpha 0.11 % (printed f1, f2 = 5.41, 6.48 against the files' -4.78, 2.14),
+  Co Lalpha 0.31 %; Mo C Kalpha 0.27 %, N Kalpha 0.30 %, Cl Kalpha 0.29 %, Cr Lalpha
+  0.48 %; Pt Cl Kalpha 0.38 %, Zr Lalpha 0.51 %, O Kalpha 0.55 %, but Al L2,3 7.3 % and
+  Be K 6.2 % (Table I prints platinum's factors there to four digits). So the print is
+  consistent with the paper's own factors: the differences are the revision of the
+  files since 1993 (TC-88), concentrated at the mirror's absorption edges, and no row
+  is a misprint. `tests/solid/test_henke_mirrors.py` asserts the measured agreement
+  band by band; the edge rows within a factor of 3, nickel's Ni Lalpha within a factor
+  of 8.
+- **Decision:** the datasets are checks of the stack optics and of the files, never
+  fitted; the densities are the authors' choice for an ideal mirror (no source given),
+  and only beryllium's serves a model (`henke/Be`, TC-1151).
+- **Status:** verified (2026-12-20).
