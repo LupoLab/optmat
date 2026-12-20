@@ -33,9 +33,10 @@ tens of per cent from 40 to at least 100 eV). There is no energy above which it 
 qualified: a model is qualified only in the intervals where a comparison with measured
 constants of the same material holds for both n and k within the measured constants'
 stated or spread uncertainty. With such intervals its status is ``comparison``;
-without, ``untested``, and every evaluation warns. :attr:`ScatteringFactorModel.
-qualified` holds them; :attr:`~optmat.solid.models.base.Model.intervals` is the range in
-which the model has values. The configuration is ``data/solid/scattering_factors.toml``.
+without, ``untested``, and every evaluation warns. The model's
+:attr:`~ScatteringFactorModel.qualified` holds them;
+:attr:`~optmat.solid.models.base.Model.intervals` is the range in which the model has
+values. The configuration is ``data/solid/scattering_factors.toml``.
 """
 
 import functools
