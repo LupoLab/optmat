@@ -99,7 +99,7 @@ against measured gains ({doc}`/raman`).
 
 ## Available data and models
 
-- **The curated records:** 774 source records: 8689 datasets and 200,586 values, 259
+- **The curated records:** 775 source records: 8697 datasets and 202,376 values, 259
   errata and 784 published formulas.
 - **15 gases:** He, Ne, Ar, Kr, Xe, H2, D2, N2, O2, CO, CO2, CH4, SF6, N2O and O3.
   - A fitted refractive-index model for every gas:
@@ -121,7 +121,7 @@ against measured gains ({doc}`/raman`).
       ({doc}`/molecular_ionisation_rates`);
     - two-photon ionisation cross sections and curated bound-level information for
       the noble gases ({doc}`/two_photon`).
-- **Solids:** 97 of the records hold data of glasses, crystals and metals: 2048
+- **Solids:** 98 of the records hold data of glasses, crystals and metals: 2056
   datasets for 173 materials:
   - the linear index and the band gap;
   - n2 and the Raman response;

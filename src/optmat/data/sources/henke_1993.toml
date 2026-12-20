@@ -19,7 +19,8 @@ the pdf has no text layer, the library text is OCR). No DOI in the library.
 The package keeps CXRO's .nff files of the scattering-factor tables \
 (src/optmat/data/external/henke/, PROVENANCE.md), and Tables I, II and IV are not \
 extracted, except the atom masses of Table I's pages (TC-1150); of Table III, the \
-C, Al, Cu and Au mirrors are extracted as datasets (below, TC-1118). What the tables contain (Table I, pp. 213-304, one page \
+C, Al, Cu and Au mirrors (TC-1118) and the Be, SiO2, Ni, Mo and Pt mirrors (TC-1174) \
+are extracted as datasets (below). What the tables contain (Table I, pp. 213-304, one page \
 per element Z = 1-92): at the energies of ~50 characteristic x-ray lines from H \
 Lyman-alpha 10.2 eV and He I 21.2 eV to 29 779 eV ('Line', E (eV), lambda (A)), the \
 photoabsorption cross section mu (cm^2/g), f1 and f2 (dimensionless, forward \
@@ -104,8 +105,8 @@ CHECK (scratch computation, 2026-09-26): Eq. (3) with the atoms' f1, f2 from Tab
 Mo K-alpha, and Eqs. (54)-(57), reproduce all 50 printed values per material at those \
 five energies to 0.3 % (to 1.1 % at C K-alpha, 125-400 mrad, where f1 and f2 are printed \
 to 3-4 digits); e.g. SiO2 at 8047.8 eV, 5 mrad: 4.32 % computed and printed.
-NOT EXTRACTED: these 700 values (TC-385), and the Be, Ni, Mo and Pt mirrors (pp. \
-306, 311, 313, 314), whose scattering-factor files are held since 2026-12-19 (TC-1149).
+The SiO2 table is extracted as reflectance_SiO2 (TC-1174); the Al2O3 table is not \
+extracted.
 
 THE C, Al, Cu AND Au MIRRORS (TC-1118), extracted as `reflectance` (scale 0.01 of the \
 printed P(%); abscissa the printed E(eV); column angle, the grazing angle in mrad): \
@@ -127,7 +128,22 @@ reproduced to a median of 0.05-0.1 % (C, Al, Cu) and 0.7 % (Au); the differences
 reach 30-90 % at the line energies just below an absorption edge of the mirror's own \
 element (C Kalpha 277.0 eV for carbon, Cu Lalpha 929.7 eV for copper) and 10-30 % for \
 gold from 108 eV to 3.7 keV, where the files have been revised since 1993 \
-(tests/solid/test_henke_mirrors.py, TC-1118)."""
+(tests/solid/test_henke_mirrors.py, TC-1118).
+
+THE Be, SiO2, Ni, Mo AND Pt MIRRORS (TC-1174), extracted the same way: Beryllium \
+(Be), rho = 1.85 gm/cm3, p. 306, tbl_0a093575cdcf (carbon's 35 lines); Quartz \
+(SiO2), 2.20 gm/cm3, p. 310, tbl_54a15c06ece9 (material SiO2, TC-385); Nickel (Ni), \
+8.90 gm/cm3, p. 311, tbl_1ff27f0e2ae7; Molybdenum (Mo), 10.20 gm/cm3, p. 313, \
+tbl_aff5b19b4a05; Platinum (Pt), 21.40 gm/cm3, p. 314, tbl_2657b6e7af52 (all JSON \
+only; headers, densities and Table I's atomic weights read on the page images). \
+Every cell was compared with the page images and agrees with the library's reading; \
+the SiO2 table's three printed '0.' cells are left out. Recomputed from the held \
+.nff files, the tables are reproduced to a median of 0.07 % (Be), 0.20 % (SiO2), \
+0.11 % (Ni), 0.35 % (Mo) and 0.62 % (Pt); the rows that differ most lie at or near \
+the mirror's own absorption edges (Ni Lalpha 851.5 eV, 1.2 eV below nickel's L3 \
+edge, by a factor of up to 6), and each of them, recomputed with the factors Table I \
+prints, agrees to 0.1-1.6 % (to 6-7 % for platinum at 72-109 eV), so the \
+differences are the files' revision, not the print (TC-1174)."""
 
 [[datasets]]
 id = "reflectance_C"
@@ -211,6 +227,111 @@ polarization = "unpolarized"
 angle_from = "grazing"
 mass_density_g_cm3 = 19.30
 atomic_weight = 196.967
+
+[[datasets]]
+id = "reflectance_Be"
+material = "Be"
+file = "Be/henke_1993__reflectance_Be.csv"
+table = "tbl_0a093575cdcf"
+quantity = "reflectance"
+unit = "1"
+scale = "0.01"
+abscissa_unit = "eV"
+columns = { angle = "mrad" }
+use = "check"
+notes = "Table III, p. 306 (pdf p. 126): Beryllium (Be), rho = 1.85 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-9886.4 eV and the grazing angles 5, 10, 15, 20, 30, 50, 80, 125, 200 and 400 mrad: 350 values. A calculation from the paper's scattering factors (Table I, p. 216: Atomic Weight = 9.012, on the page image), so no form applies; no uncertainty is printed. Every cell agrees with the page image (the 200 mrad column's leading digit is faint at Al L2,3, read 60.8). Its lines are carbon's (Mo Mzeta, Fe, Ge, Nb and Mo Lalpha; it stops at Ge Kalpha). Row id <line>/<angle in mrad>."
+[datasets.uncertainty]
+level = "not stated"
+[datasets.parameters]
+polarization = "unpolarized"
+angle_from = "grazing"
+mass_density_g_cm3 = 1.85
+atomic_weight = 9.012
+
+[[datasets]]
+id = "reflectance_SiO2"
+material = "SiO2"
+file = "SiO2/henke_1993__reflectance_SiO2.csv"
+table = "tbl_54a15c06ece9"
+quantity = "reflectance"
+unit = "1"
+scale = "0.01"
+abscissa_unit = "eV"
+columns = { angle = "mrad" }
+use = "check"
+notes = "Table III, p. 310 (pdf p. 130): Quartz (SiO2), rho = 2.20 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-29 779.0 eV and the grazing angles 5, 10, 15, 20, 30, 50, 80, 125, 200 and 400 mrad: 350 values. A calculation from the paper's scattering factors (Table I: Atomic Weight = 28.086 for Si, p. 226, and 15.999 for O, p. 220, on the page images), so no form applies; no uncertainty is printed. The table is labelled Quartz, but 2.20 g/cm3 is silica glass's density (TC-385): SiO2. Every cell agrees with the page image; the page prints 8.87F-5 at Ge Kalpha, 50 mrad, an F for the E of the exponent, read 8.87E-5 (TC-1174). Row id <line>/<angle in mrad>."
+[datasets.uncertainty]
+level = "not stated"
+[datasets.parameters]
+polarization = "unpolarized"
+angle_from = "grazing"
+mass_density_g_cm3 = 2.20
+atomic_weight_Si = 28.086
+atomic_weight_O = 15.999
+[datasets.excluded_rows]
+"Pd Kalpha/400" = "The page prints 0. (the value is below the table's printed range): not a reflectance (TC-1174)."
+"Sn Kalpha/400" = "The page prints 0. (the value is below the table's printed range): not a reflectance (TC-1174)."
+"Xe Kalpha/400" = "The page prints 0. (the value is below the table's printed range): not a reflectance (TC-1174)."
+
+[[datasets]]
+id = "reflectance_Ni"
+material = "Ni"
+file = "Ni/henke_1993__reflectance_Ni.csv"
+table = "tbl_1ff27f0e2ae7"
+quantity = "reflectance"
+unit = "1"
+scale = "0.01"
+abscissa_unit = "eV"
+columns = { angle = "mrad" }
+use = "check"
+notes = "Table III, p. 311 (pdf p. 131): Nickel (Ni), rho = 8.90 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-29 779.0 eV and the grazing angles 5, 10, 15, 20, 30, 50, 80, 125, 200 and 400 mrad: 350 values. A calculation from the paper's scattering factors (Table I, p. 240: Atomic Weight = 58.693, on the page image), so no form applies; no uncertainty is printed. Every cell agrees with the page image. Row id <line>/<angle in mrad>."
+[datasets.uncertainty]
+level = "not stated"
+[datasets.parameters]
+polarization = "unpolarized"
+angle_from = "grazing"
+mass_density_g_cm3 = 8.90
+atomic_weight = 58.693
+
+[[datasets]]
+id = "reflectance_Mo"
+material = "Mo"
+file = "Mo/henke_1993__reflectance_Mo.csv"
+table = "tbl_aff5b19b4a05"
+quantity = "reflectance"
+unit = "1"
+scale = "0.01"
+abscissa_unit = "eV"
+columns = { angle = "mrad" }
+use = "check"
+notes = "Table III, p. 313 (pdf p. 133): Molybdenum (Mo), rho = 10.20 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-29 779.0 eV and the grazing angles 5, 10, 15, 20, 30, 50, 80, 125, 200 and 400 mrad: 350 values. A calculation from the paper's scattering factors (Table I, p. 254: Atomic Weight = 95.940, on the page image), so no form applies; no uncertainty is printed. Every cell agrees with the page image. Row id <line>/<angle in mrad>."
+[datasets.uncertainty]
+level = "not stated"
+[datasets.parameters]
+polarization = "unpolarized"
+angle_from = "grazing"
+mass_density_g_cm3 = 10.20
+atomic_weight = 95.940
+
+[[datasets]]
+id = "reflectance_Pt"
+material = "Pt"
+file = "Pt/henke_1993__reflectance_Pt.csv"
+table = "tbl_2657b6e7af52"
+quantity = "reflectance"
+unit = "1"
+scale = "0.01"
+abscissa_unit = "eV"
+columns = { angle = "mrad" }
+use = "check"
+notes = "Table III, p. 314 (pdf p. 134): Platinum (Pt), rho = 21.40 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-29 779.0 eV and the grazing angles 5, 10, 15, 20, 30, 50, 80, 125, 200 and 400 mrad: 350 values. A calculation from the paper's scattering factors (Table I, p. 290: Atomic Weight = 195.080, on the page image), so no form applies; no uncertainty is printed. Every cell agrees with the page image (the 200 mrad column's leading digits are faint in the first four rows, read 48.5, 62.6, 62.6 and 28.5). Row id <line>/<angle in mrad>."
+[datasets.uncertainty]
+level = "not stated"
+[datasets.parameters]
+polarization = "unpolarized"
+angle_from = "grazing"
+mass_density_g_cm3 = 21.40
+atomic_weight = 195.080
 
 # The mass of one atom (OEP 10, phase 4; TC-1150): each element's page of Table I prints
 # 'mu_a(barns/atom) = mu(cm^2/gm) x X', and X is the atom's mass in units of 1e-24 g.
