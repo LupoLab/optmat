@@ -735,6 +735,7 @@
 "wilmouth_2019": {"size": 7235, "datasets": [["Ar", "rayleigh_cross_section"], ["CO2", "rayleigh_cross_section"], ["SF6", "rayleigh_cross_section"], ["CH4", "rayleigh_cross_section"]], "formulas": ["CH4"]},
 "wilmouth_2020": {"size": 9647, "datasets": [], "formulas": ["SF6", "CH4", "He", "N2", "Ar", "CO2"]},
 "windholz_1980": {"size": 7472, "datasets": [], "formulas": []},
+"wolf_1992": {"size": 4345, "datasets": [["polyimide", "permittivity_decrement"], ["polyimide", "permittivity_imaginary"], ["polyimide", "mass_density"]], "formulas": []},
 "wu_2006": {"size": 6309, "datasets": [["N2", "kinetic_energy_release"], ["O2", "kinetic_energy_release"]], "formulas": []},
 "xenakis_1996": {"size": 5380, "datasets": [], "formulas": []},
 "yang_2018": {"size": 1168, "datasets": [], "formulas": []},

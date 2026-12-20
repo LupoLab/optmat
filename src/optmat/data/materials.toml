@@ -867,9 +867,8 @@ kind = "glass"
 aliases = ["silicon nitride"]
 
 [polyimide]
-name = "polyimide films (Kapton, or a polyimide whose composition is taken as Kapton's)"
+name = "polyimide films (the measured films are Hitachi's PIQ 13, whose composition is unpublished; Kapton's, C22H10N2O5, is assumed where one is needed)"
 kind = "glass"
-aliases = ["Kapton"]
 
 # Metals (TC-543). Polycrystalline films and bulk samples of one metal are one material;
 # a dataset's parameters.form and notes say which, with the deposition, the substrate and
