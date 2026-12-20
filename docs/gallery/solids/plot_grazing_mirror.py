@@ -19,8 +19,8 @@ Markers: Henke, Gullikson and Davis's printed Table III for the same mirror
 factors with small-angle equations. The two agree to 0.5 % from 200 eV up, at every
 printed angle. Below, around beryllium's K edge (111.5 eV), they differ by up to 5 % at
 these angles and 28 % at 400 mrad: the factors were revised after 1993, and with the
-factors the paper prints the table is reproduced (TC-1210). Neither is a measured reflectance; a real mirror is also rough
-and oxidised, which neither includes.
+factors the paper prints the table is reproduced (TC-1210). Neither is a measured
+reflectance; a real mirror is also rough and oxidised, which neither includes.
 """
 
 # %%

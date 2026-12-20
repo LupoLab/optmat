@@ -32,7 +32,7 @@ def _measured() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 def _ratios(index: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Return measured delta and k over those of ``index``, minus 1."""
     _, delta, kappa = _measured()
-    return delta / (1 - index.real) - 1, kappa / index.imag - 1
+    return delta / (1 - np.real(index)) - 1, kappa / np.imag(index) - 1
 
 
 def _away_from_the_edge() -> np.ndarray:

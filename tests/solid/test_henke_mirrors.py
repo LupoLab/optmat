@@ -98,9 +98,9 @@ EDGE_FACTORS = {"Ni": 8.0}
 #   Lalpha, 80 mrad; with the printed factors, 0.31 %), 2.40 % (B Kalpha, 400 mrad).
 #   Asserted: 1.5 %, 3 %.
 # - Mo from 3.6 keV: half a unit plus 0.43 % (Pd Kalpha, 5 mrad); from 1 keV, 2.92 %
-#   (Zn Lalpha, 50 mrad), 1.83 % elsewhere (Al Kalpha, 30 mrad); below, 11.7 % (Cr Lalpha, 80 mrad, above the M1 edge at
-#   506.3 eV; with the printed factors, 0.48 %), 10.6 % (Si L2,3, 400 mrad). Asserted:
-#   settled, 3 %, 15 %.
+#   (Zn Lalpha, 50 mrad), 1.83 % elsewhere (Al Kalpha, 30 mrad); below, 11.7 % (Cr
+#   Lalpha, 80 mrad, above the M1 edge at 506.3 eV; with the printed factors, 0.48 %),
+#   10.6 % (Si L2,3, 400 mrad). Asserted: settled, 3 %, 15 %.
 # - Pt from 3.6 keV: 2.19 % (Mo Kalpha, 5 mrad), 1.2 % elsewhere; below, 21.9 % (Be
 #   K, 400 mrad), 10.6 % (Cl Kalpha, 30 mrad, 23 eV below the M3 edge; with the printed
 #   factors, 0.38 %): as for gold, across the N and M edges the files differ from the
@@ -150,7 +150,8 @@ def _recomputed(dataset: Dataset) -> np.ndarray:
     """Return the table recomputed from the held factors, a fraction per row."""
     energy = dataset.abscissa_values()  # eV, as printed
     theta = dataset.column_values("angle") * 1e-3
-    # Formula units per m^3 from the printed density (g/cm^3) and atomic weights (g/mol).
+    # Formula units per m^3 from the printed density (g/cm^3) and atomic weights
+    # (g/mol).
     parameters = dataset.parameters
     density = cast("float", parameters["mass_density_g_cm3"])
     composition = COMPOSITION.get(dataset.material, {dataset.material: 1})
@@ -166,8 +167,8 @@ def _recomputed(dataset: Dataset) -> np.ndarray:
     weight = sum(count * weights[element] for element, count in composition.items())
     units = density * 1e6 / weight * N_A
     wavelength = 2 * math.pi * HBAR * C / (energy * E_CHARGE)
-    # delta, beta = r_e lambda^2 sum_q N_q (f1q, f2q) / (2 pi): Eq. (3), p. 184, and Eqs.
-    # (17)-(18), p. 187, for a compound (record notes).
+    # delta, beta = r_e lambda^2 sum_q N_q (f1q, f2q) / (2 pi): Eq. (3), p. 184, and
+    # Eqs. (17)-(18), p. 187, for a compound (record notes).
     factor = CLASSICAL_ELECTRON_RADIUS * wavelength**2 * units / (2 * math.pi)
     f1 = np.zeros_like(energy)
     f2 = np.zeros_like(energy)
