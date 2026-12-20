@@ -233,6 +233,20 @@ TC-393, TC-325 onwards):
     nm is not in hand);
   - measured transmittances of aluminium foils of stated thickness, with their oxide,
     to test the stack against.
+- **Filter materials** (OEP 10, phase 4; TC-1151 to TC-1153): their scattering-factor
+  models are qualified nowhere until measured optical constants test them ({doc}`films`):
+  - n and k of zirconium, titanium and beryllium films in the extreme ultraviolet and
+    soft x-rays, with a stated uncertainty and the film's density;
+  - n and k of tin and indium below about 30 eV, their pass bands, where no
+    scattering-factor index can be used (tabulated values, not only figures);
+  - n and k of silicon through and above its L edge, tabulated;
+  - n and k of silicon nitride films of stated composition and density over the
+    extreme ultraviolet (not at one wavelength), of amorphous carbon, and of parylene,
+    with its composition and density;
+  - the bulk or film densities of zirconium, tin, indium, titanium and silicon nitride
+    from a citable source (none is curated, so their layers take the caller's);
+  - per-energy uncertainties of a polyimide measurement, or a second one, to test
+    Wolf et al.'s table.
 - **Raman gain:** a second absolute measurement of fused silica's Raman gain, bulk or
   in a pure-silica-core fibre (TC-696 rests on Stolen & Ippen's one), and its polarised
   and depolarised spectra, to test Lin & Agrawal's isotropic and anisotropic parts.

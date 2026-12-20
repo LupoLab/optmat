@@ -7,8 +7,9 @@
 # [[index_uncertainty]]: the kind of a model's index uncertainty per interval (TC-1120):
 # "stated" (the source's own, from the named pair of datasets), "spread" (half the range
 # of n and of k between the model and the other curated sources named, where they
-# overlap) or "none". A wavelength no interval covers has none. Film densities (for the
-# scattering-factor layers of phase 4) are not yet needed.
+# overlap) or "none". A wavelength no interval covers has none. Film densities are not
+# curated: a scattering-factor layer takes the caller's (Layer's mass_density), and the
+# bulk densities it may take instead are named in scattering_factors.toml (OEP 10, Q9).
 
 [surface_layers.Al]
 material = "Al2O3_amorphous"

@@ -76,6 +76,17 @@ kind = "gas"
 name = "hydrogen (atomic)"
 kind = "gas"
 
+# Atomic nitrogen and oxygen: named only by the per-atom data of the scattering-factor
+# tables (henke_1993's atom masses), which the scattering-factor models of compounds use
+# (OEP 10, phase 4). Not optmat's gases.
+[N]
+name = "nitrogen (atomic)"
+kind = "gas"
+
+[O]
+name = "oxygen (atomic)"
+kind = "gas"
+
 # Molecules named only by reference data on their dissociation and ionisation (TC-954):
 # not optmat's gases (no models).
 [NO2]
@@ -848,6 +859,17 @@ name = "amorphous alumina (evaporated or sputtered films); sapphire is Al2O3"
 formula = "Al2O3"
 kind = "glass"
 
+# Filter supports and films of OEP 10, phase 4.
+[Si3N4]
+name = "silicon nitride (amorphous films, stoichiometric Si3N4 as a stated composition; deposited films are often non-stoichiometric and hydrogenated)"
+formula = "Si3N4"
+kind = "glass"
+aliases = ["silicon nitride"]
+
+[polyimide]
+name = "polyimide films (the measured films are Hitachi's PIQ 13, whose composition is unpublished; Kapton's, C22H10N2O5, is assumed where one is needed)"
+kind = "glass"
+
 # Metals (TC-543). Polycrystalline films and bulk samples of one metal are one material;
 # a dataset's parameters.form and notes say which, with the deposition, the substrate and
 # the thickness, since these change the optical constants.
@@ -874,6 +896,56 @@ name = "copper"
 formula = "Cu"
 kind = "metal"
 aliases = ["copper"]
+
+# The filter and mirror metals of OEP 10, phase 4 (scattering-factor models and Henke et
+# al.'s mirror tables; no measured optical constants are curated for them yet).
+[Be]
+name = "beryllium"
+formula = "Be"
+kind = "metal"
+aliases = ["beryllium"]
+
+[Ti]
+name = "titanium"
+formula = "Ti"
+kind = "metal"
+aliases = ["titanium"]
+
+[Ni]
+name = "nickel"
+formula = "Ni"
+kind = "metal"
+aliases = ["nickel"]
+
+[Zr]
+name = "zirconium"
+formula = "Zr"
+kind = "metal"
+aliases = ["zirconium"]
+
+[Mo]
+name = "molybdenum"
+formula = "Mo"
+kind = "metal"
+aliases = ["molybdenum"]
+
+[In]
+name = "indium"
+formula = "In"
+kind = "metal"
+aliases = ["indium"]
+
+[Sn]
+name = "tin"
+formula = "Sn"
+kind = "metal"
+aliases = ["tin"]
+
+[Pt]
+name = "platinum"
+formula = "Pt"
+kind = "metal"
+aliases = ["platinum"]
 
 # The vacuum-ultraviolet glasses. Rife and Osantowski's glass B (Corning 7971 ULE, a high-silica
 # glass with 7.5 % TiO2) is SiO2-TiO2, registered above; glass A is new.

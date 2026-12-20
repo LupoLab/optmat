@@ -31241,3 +31241,139 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   comparison with a sublevel mean is approximate; Tarazkar et al. call these earlier
   calculations preliminary (p. 7).
 - **Status:** decided (2026-12-19).
+
+## TC-1149 Ten more scattering-factor files: the decision, the fetch and the check (2026-12-19)
+
+- **Where:** `src/optmat/data/external/henke/{be,si,cl,ti,ni,zr,mo,in,sn,pt}.nff`;
+  `PROVENANCE.md` there; `REUSE.toml` (the existing annotation of `henke/*.nff` covers
+  them).
+- **Decision (OEP 10, Q10):** the maintainer decided on 2026-12-19 that these ten files
+  are redistributed on the same basis as the fifteen held since 2026-10-16, and approved
+  fetching them from the service `PROVENANCE.md` names. They were fetched on 2026-12-19,
+  the only download made; the terms were not checked again that day (the record keeps
+  the check of 2026-10-16 and says so).
+- **Checked (each file, before it was copied):** CRLF line ends, kept byte for byte
+  (`.gitattributes`); three numeric columns; increasing energies to 30 000 eV; f2 > 0.
+  Nine have the header `E(eV) f1 f2`; eight start at 10 eV; `zr.nff` starts at 1 eV. Four
+  give f1 at lower energies than the others' 29.3 eV (Be 19.3, Ti 19.27, Zr 19.10, Mo
+  19.2 eV). `pt.nff` is a composite: its first line names Soufli et al. (J. Appl. Phys.
+  125, 085106 (2019)) for platinum, it starts at 0.1 eV on an irregular grid to about 37
+  eV and repeats 6.199 eV with two f1 values (a seam).
+- **Doubt:** the low-energy part of `pt.nff` is not Henke et al.'s. No `henke/Pt` model
+  is built from it; platinum's file serves only the mirror table of Table III when that
+  is extracted (from 72.4 eV). Chlorine's file has no model (no atom mass is curated).
+- **Status:** decided (2026-12-19).
+
+## TC-1150 henke_1993: the atom masses of fourteen elements, from Table I (2026-12-19)
+
+- **Where:** `henke_1993/atom_mass_<H, Be, C, N, O, Al, Si, Ti, Ni, Zr, Mo, In, Sn, Pt>`,
+  inline points. Table I prints on each element's page (pdf page Z + 32, journal page
+  180 + pdf page) the conversion `mu_a(barns/atom) = mu(cm^2/gm) x X`; X is the atom's
+  mass in units of 1e-24 g, transcribed as printed.
+- **Checked:** each page's identity by its f1 and f2 at the line energies from 100 eV
+  to 20 keV against the held file of the element: median differences 0.03 % to 0.8 % in
+  f1 and 0.04 % to 4.6 % in f2 (the files are a later revision); for indium and tin,
+  neighbours, the swapped files differ by 3 % and 9 %. Nickel's page table could not be
+  parsed from the library's text and is identified by its position and its printed
+  atomic weight. Where the page prints the atomic weight in its text (H, C, O, Al, Ni,
+  Sn) or in the figure image (Be, 9.012), X N_A agrees within 0.005 g/mol (tin 118.7145
+  against 118.710; hydrogen's 1.67 gives 1.0057 against 1.008).
+  `tests/solid/test_scattering_factors.py`.
+- **Decision:** one convention for every element, the printed X, rather than the
+  atomic weight where one is printed: N, Si, Ti, Zr, Mo, In and Pt print none in the
+  library's text. X is printed to three or four digits, so the difference where both
+  are printed is 0.2 % for hydrogen (1.0057 against 1.008), 0.03 % for beryllium (9.015
+  against 9.012) and 0.004 % for tin; an independent evaluation of the index of
+  beryllium, zirconium and silicon from the held files, with atomic weights quoted
+  from memory for that check alone, differs from the models' by 0.03 %, 0.0007 % and
+  0.002 % of 1 - n.
+- **Status:** done.
+
+## TC-1151 The densities of the filter materials: what is citable (2026-12-19)
+
+- **Where:** `henke_1993/mass_density_<Be, C, Al>` (Table III's headings: Beryllium
+  1.85 g/cm3, p. 306; Carbon 2.00, p. 307; Aluminum 2.70, p. 308) and
+  `wolf_1992/mass_density_polyimide` (1.40 g/cm3, p. 7323, TC-1153); silicon's bulk
+  density from `franta_2013/atom_density_Si` (4.994e28 m^-3, from the handbook's 2329
+  kg/m3) and henke_1993's atom mass: 2329.2 kg/m3. `scattering_factors.toml` names them.
+- **Doubt:** Henke et al.'s densities are what their ideal mirrors assume, without a
+  source or a form; they are bulk values by assumption, not measurements of films.
+- **Decision (OEP 10, Q9):** no citable bulk density of zirconium, tin, indium,
+  titanium or silicon nitride is in hand (the group library's papers on these films
+  give figures or a composition, not a density), so their models carry none and a
+  layer of them takes the caller's density; `mass_density="bulk"` is refused for them.
+  Listed on the wanted page.
+- **Status:** open (the five densities).
+
+## TC-1152 The qualification of a scattering-factor model (Q11), and aluminium's (2026-12-19)
+
+- **Where:** `optmat.solid.films.scattering_factor_qualification`,
+  `QUALIFYING_SPAN`; `scattering_factors.toml` (`qualified_ev`, `comparison`).
+- **The rule:** at each energy of the model's own grid within the measured model's
+  range, both |n - n_measured| and |k - k_measured| lie within the measured model's
+  index uncertainty (films.toml, stated or spread; an energy with none fails). An
+  interval is a run of consecutive agreeing energies at least 10 % wide in energy
+  (`QUALIFYING_SPAN = 1.1`).
+- **Doubt:** the 10 % width is a judgement, not the OEP's. Against `table/Al`'s
+  spread the agreeing runs are 87.2-91.5, 255.6-259.7, 277.0-325.2, 552.1-561.1,
+  617.8-983.8 and 1032.3-1541.7 eV; the short ones lie where the two indices cross near
+  an edge (the OEP's section 4.7 table shows the index wrong by tens of per cent at 80
+  and 100 eV). The width drops them, so it qualifies less, never more.
+- **Result:** `henke/Al` at Henke et al.'s 2.70 g/cm3 is qualified from 276.957 to
+  325.158 eV, 617.763 to 983.783 eV and 1032.29 to 1541.73 eV, status `comparison`
+  (`table/Al` stays aluminium's model). `henke/Si` against `fit/Si` (which reaches 40
+  eV, with no index uncertainty): nothing agrees. Every other model is `untested`,
+  qualified nowhere, and warns at every evaluation; tin and indium have nothing in
+  their pass bands. A test recomputes the intervals from the rule.
+- **Status:** decided (2026-12-19), the width open as a question.
+
+## TC-1153 wolf_1992: polyimide, Table 3, and the sum of its atoms (2026-12-19)
+
+- **Where:** `src/optmat/data/sources/wolf_1992.toml`; `tools/extract/wolf_1992.py`
+  (the group library's Table 3 and its continuation, pp. 7324-7325, both structure
+  `agreed` with no unresolved cells; both images compared with the cells);
+  `data/solid/tables/polyimide.toml`; the quantity `permittivity_decrement`.
+- **Transcribed:** 1 - Re epsilon and Im epsilon of film P86a, "(0.001)", 19.97 to
+  2000 eV, 233 rows (199.9 eV is printed on both pages, identically, and kept once).
+  The density 1.40 g/cm3 (p. 7323), the one at which Henke et al.'s factors for Kapton's
+  C22H10N2O5 (PIQ 13's composition being unpublished) best match the data at the upper
+  end; the lower end suggests 1.31 g/cm3.
+- **Excluded (`excluded_rows` of Im epsilon):** 51.58 eV, printed 60.09 between 71.68
+  and 63.82; 1096.0 eV, printed 0.5500 between 0.0581 and 0.0501. Both cells agree with
+  the page image, so the paper prints them; misprints are likely (68.09 and 0.0550
+  would fit) but no correction is assumed.
+- **Model:** `table/polyimide`, the measured range 40-1350 eV only (rows 40.88 to
+  1326.0 eV; outside it the rows are the extensions of the Kramers-Kronig input), status
+  `untested`: one film, errors stated in the text at a few energies only (not curated
+  per row), and below 50 to 70 eV joined to Arakawa et al.'s Kapton-H data scaled by
+  0.923.
+- **Checked (Q11 for a polymer, reported):** the sum of C22H10N2O5 at 1.40 g/cm3 from
+  the held factors against the rows: from 560 to 1350 eV within 2.27 % (1 - Re eps) and
+  3.22 % (Im eps), inside the stated 4 % to 13 %; the extension rows from 1358 to 2000
+  eV within 2.2 % and 0.6 %; from 50 to 280 eV up to 10.9 % and 10.5 %, more than the
+  stated 2 % to 8 %; at the C 1s edge 38 %. No `henke/polyimide` model is built: the
+  material has a measured table. `tests/solid/test_polyimide.py`.
+- **Status:** done (a second measurement wanted).
+
+## TC-1154 Scattering-factor models and layers: the implementation (2026-12-19)
+
+- **Where:** `optmat.solid.models.scattering` (`ScatteringFactorModel`,
+  `scattering_factor_models`, registry prefix `henke`); `optmat.solid.films.Layer`
+  (`mass_density`); `optmat.solid.models.base.Model.outside`;
+  `tools/golden_models.py`.
+- **Claim:** n + ik = 1 - r_e lambda^2 sum_q N_q (f1q - i f2q) / (2 pi) (Henke et al.,
+  Eq. 3), N_q = rho n_q / (formula mass), f1 linear in energy and f2 a power law
+  between the union of the files' energies, from the highest first energy with f1 to 30
+  keV; NaN outside. The derivative is that of the interpolant. A model without a
+  density raises on evaluation; `with_parameters(mass_density=...)` gives it one (status
+  `user`, no density source).
+- **Checked:** the index at file energies against Eq. 3 directly (rtol 1e-12); the
+  compound sum at shared energies; the derivative against a central difference; a 1 um
+  beryllium film's transmittance against Beer-Lambert. `tests/solid/test_scattering_factors.py`.
+- **Decision:** the golden records evaluate a model without a curated density at 1000
+  kg/m3 (stated in the tool). Only the new records were added; the committed ones are
+  kept.
+- **Not implemented:** a density uncertainty and its sensitivity (OEP 10, section 4.7
+  lists a layer's density as an input of the uncertainty); the index uncertainty of a
+  scattering-factor model is of kind `none`.
+- **Status:** done.
