@@ -31377,3 +31377,113 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   lists a layer's density as an input of the uncertainty); the index uncertainty of a
   scattering-factor model is of kind `none`.
 - **Status:** done.
+
+## TC-1260 The stages after the second: an untested rate for Ne+2 to Ne+5 and Ar+2 to Ar+5 (2026-12-20)
+
+- **Where:** `optmat.gas.ions.p_shell_channels`, `p_shell_ground_term`;
+  `ionisation_rates.toml` (`[ions."<ion>".tunnelling]`, form `statistical-terms`);
+  `optmat.gas.ionisation_rates.ionisation_rate_model` (`initial_term`),
+  `ionisation_ladder` (`allow_untested`, up to six stages); OEP 11, section 4.5.
+- **Claim:** the ion in one LS term of its outer p shell with statistical sublevels,
+  its ground term by default. Its channels are (|m|, term of the next ion), with the
+  coefficients of the shell's fractional parentage, computed from Slater determinants of
+  the six p spin-orbitals (L^2 and S^2 diagonalised, c_a projected), divided by the
+  number n of p electrons; each at NIST's lowest level of its term. Hartree's
+  coefficient with l* = n* - 1 at each channel's energy, Tong and Lin's S with alpha = 9,
+  N_eff = n/2, the neutrals' frequency factor, charge Z = q. From p4 3P the shares of
+  4S, 2D and 2P are 1/3, 5/12 and 1/4; p3 4S reaches 3P only.
+- **Checked:** every term's projector has trace (2S + 1)(2L + 1) and the terms span the
+  C(6, n) determinants; the coefficients sum to n; |m| = 1 carries twice m = 0 in every
+  channel; the sum over initial terms weighted by their size gives (7 - n) times each
+  final term's size (the number of holes); for p5 the coefficients equal phase 3's
+  Clebsch-Gordan `p_hole_channels` averaged over the hole (rounding only). The static
+  rate against the sum over channels written out with the public one-electron formulas
+  (1e-12); the channel energies against the stage records; the range omega/I_p <= 0.225
+  (V15). `tests/gas/test_ion_rates_ladder.py`.
+- **Decision (Q13):** the later ions have no `default`; their one model, `tunnelling`,
+  is `untested`, asked for by name; `ionisation_ladder` includes stages 3 to 6 only with
+  `allow_untested=True` and passes `alignment` and `share` to the second stage only.
+- **Decision (Q11), a deviation:** the model takes one `initial_term`, not a mapping of
+  shares; a population in several terms is the sum of each term's model times its share,
+  formed by the caller. The ladder passes none, and the `reasons` say so.
+- **Left out:** removal of an s electron (below 1 % of the 3p ionisation of Ar+ at 800
+  nm, Hassouneh et al.; unknown for the later stages); the fine structure of each term;
+  any alignment of the later ions; Ar+6 and Ne+6 (an s electron next) have no rate.
+- **Status:** done; untested.
+
+## TC-1261 The uncertainty of the later stages' rates (Q5), with Hartree against Mironov et al. (2026-12-20)
+
+- **Where:** `ionisation_rates.toml`, the later ions' `uncertainty_factor` and its
+  reason; `tests/gas/test_ion_rates_ladder.py::test_the_uncertainty_factor_of_the_later_stages`.
+- **Claim:** Hartree's coefficient with l* = n* - 1 at NIST's energy, against Mironov et
+  al.'s Hartree-Fock coefficients of argon's ions (`mironov_2025`, in ADK's
+  normalisation twice the table's), is 0.70, 0.50, 0.45 and 0.40 of theirs in the rate
+  for Ar+2 to Ar+5 (the coefficient ratios 0.84, 0.71, 0.67, 0.63, phase 1's test): the
+  formula is low, by up to 2.5. For Ne+ it is 2.2 high against the coefficient computed
+  in its potential (section 4.3).
+- **Decision:** the factor 5 proposed in Q5 is kept. Its named parts, eta 2, the static
+  correction 2, the coefficient 2.5 (argon's worst) and the memory of terms 1.21 (V16,
+  TC-1262), make 3.9 in quadrature; at their extremes together, 12. The frequency
+  dependence is carried over from argon, untested.
+- **Doubt:** the coefficient is low for every argon ion, so its error is a bias, not a
+  scatter; no rate here is corrected for it (no recommended value moves).
+- **Status:** done (a judgement).
+
+## TC-1262 V16: what forgetting the terms costs the third stage (2026-12-20)
+
+- **Where:** `tests/gas/test_ion_rates_ladder.py::test_v16_the_memory_of_terms`;
+  `docs/ions.md`, the section on the later stages.
+- **Claim:** at 800 nm, the shares of 3P, 1D and 1S among the events of a cycle of the
+  second stage (Ar+ or Ne+, at the alignment `averaged`, `as-made` or `statistical`),
+  and the third stage's cycle-averaged rate of an ion in each term, mixed by those
+  shares, over the rate of the ion in its ground term: 0.88 to 1.19 for argon at 0.08
+  to 0.3 au, 0.83 to 1.14 for neon at 0.15 to 0.5 au; the largest departure is a
+  factor 1.21 (Ne, as made, at 0.15 and 0.2 au). Below the barrier the ground term's
+  rate is too high: an ion in 1D cannot reach 4S, the next ion's ground term, and
+  ionises at 0.68 (Ar, 0.08 au) to 0.34 (Ne, 0.15 au) of the ground term's rate, while
+  1S, rare, ionises at 1.3 to 2.2 times it. Above the barrier, too low.
+- **Decision (Q11):** the ladder keeps the ground term; the factor 1.21 enters Q5.
+- **Not checked:** the later stages (fourth to sixth), whose term histories are longer;
+  the populations of the terms across a pulse.
+- **Status:** done (an observation).
+
+## TC-1263 schultze_2011: argon's yields across a focus, Figure 2 (2026-12-20)
+
+- **Where:** `src/optmat/data/sources/schultze_2011.toml`;
+  `tools/extract/schultze_2011.py` (the group library's original, pdf p. 6, vector);
+  six files `ionisation/Ar/schultze_2011__fig2_Ar<q>+.csv`; the new quantity
+  `ionization_yield_profile` and abscissa `position` (`m`, `mm`, `um`), documented on
+  the data pages.
+- **Transcribed:** the circles of Ar1+ to Ar6+, 41 positions from -20 to 20 um (Ar3+
+  has none at -20), in the arbitrary unit the six charge states share. Each circle is a
+  closed path of four cubic curves; its position the centre of its bounding box; every
+  axis calibrated from its own ticks (within 0.03 pt) and its labels checked. 0.001 of
+  the yield, the digitising; the measurement's uncertainty is not stated.
+- **Not curated:** the half-sum panel; the authors' ADK lines.
+- **Doubt:** the intensity is not measured: the authors' 7.4e15 W/cm2 and 15 um FWHM are
+  their ADK fit. The measured profiles are asymmetric between the two sides of the
+  focus; Ar1+ remains at the centre (1 to 35 of Ar5+, p. 7), which neither ADK nor
+  optmat gives.
+- **Status:** done (`use = "check"`).
+
+## TC-1264 V9: argon's ladder against the yields across a focus (2026-12-20)
+
+- **Where:** `tools/ladder_yields.py`; `tests/gas/test_ion_rates_v9.py`;
+  `docs/ions.md`.
+- **Method:** `ionisation_ladder("Ar", 780e-9, stages=6, allow_untested=True)`; a
+  sin^2 field envelope, 48 fs FWHM in intensity; rate equations in 4000 steps; a
+  Gaussian focus in x and y averaged over the 13 um by 10 um detection cylinder; the
+  peak intensity and the FWHM fitted by least squares on the shares of Ar1+ to Ar6+ at
+  every position (61 x 45 grid). Ratios between stages only.
+- **Outcome:** I0 = 1.61e16 W/cm2, FWHM 14.0 um, rms difference of the shares 0.045 (at
+  the authors' ADK focus, 0.173). The shells are in place: the outer maxima of Ar1+ to
+  Ar3+ at 16.5, 13.0 and 9.0 um against the measured 15.5, 12.5 and 10.0 um; Ar4+'s at
+  2.0 against 5.0 um. At the centre the model gives Ar5+/Ar6+ = 8.58 against 4.07
+  measured; doubling Ar+5's rate gives 4.27, inside its factor 5. The model leaves no
+  Ar1+ to Ar3+ at the centre (measured 0.02 to 0.04 of the ions).
+- **Doubt:** the fitted intensity absorbs any common error of the rates, so the test is
+  of the spacing of the stages, not of their scale. At the fitted peak the third stage
+  reaches twice its barrier-suppression field with 23 % of the atoms still Ar2+, and
+  the first with 3.9 % still neutral: there the rates are held. One measurement; no
+  neon data.
+- **Status:** done (an observation; the stages stay untested).
