@@ -146,6 +146,17 @@ above about 300 eV $1 - n$ is resolved to 0.001 only. Between the Al L and O K e
 is 0.7 to 1.2 times the index of the aluminium and oxygen scattering factors at 3.96
 g/cm³ (the density Henke et al. use for Al2O3).
 
+A second film is held as datasets, not as a model (TC-1175): Sinha et al. (2016),
+Table I, a reactively sputtered film 24 nm thick of density 2.93 g/cm³, not
+stoichiometric, measured by reflectance at 21 energies from 62 to 207 eV, with no
+uncertainty stated (`sinha_2016/delta_Al2O3`, `sinha_2016/k_Al2O3`). Its $\delta$ is
+4 to 40 % below the DESY report's $1 - n$ at every energy, and its k differs from the
+report's by -13 to +42 %. Against the scattering factors at its own density it is
+-4 to +30 % in $\delta$ and -8 to +34 % in k away from the Al L edge. The two films
+differ in preparation, density and composition. So the second measurement tests no
+interval of `table/Al2O3_amorphous`. Between 62 and 207 eV an amorphous alumina layer's
+index depends on the film by tens of per cent.
+
 ## Aluminium's oxide
 
 Aluminium carries amorphous alumina on every face exposed to air, and its thickness
@@ -191,12 +202,23 @@ grazing incidence.
 A mirror is a stack whose substrate is the mirror's material. optmat uses the exact
 form. Henke et al.'s mirror tables (Table III) come from small-angle equations; for
 alumina these differ from the exact form by up to 4 % at 400 mrad from 72 to 183 eV
-and by less than 0.01 % above 1.5 keV. The printed tables of the carbon, aluminium,
-copper and gold mirrors are held as `reflectance` datasets
-(`henke_1993/reflectance_<C, Al, Cu, Au>`, TC-1118): checks of the scattering factors
-and the equations, never fitted. The scattering-factor files of beryllium, nickel,
-molybdenum and platinum are now held (TC-1149), and their mirror tables and silica's
-are not yet extracted.
+and by less than 0.01 % above 1.5 keV. The printed tables of nine mirrors are held as
+`reflectance` datasets, `henke_1993/reflectance_<material>`: carbon, aluminium, copper
+and gold (TC-1118), and beryllium, silica, nickel, molybdenum and platinum (TC-1174).
+They are checks of the scattering factors and the equations, never fitted. Henke et
+al.'s aluminium oxide table is not extracted.
+
+Recomputed from the held scattering-factor files at each mirror's printed density, the
+tables agree to a median of 0.05 to 0.7 %. They differ most at the line energies next
+to an absorption edge of the mirror's own element. For nickel, at 851.5 eV, 1.2 eV
+below its L3 edge, they differ by up to a factor of 6; for molybdenum at 2622.4 eV,
+between its L3 and L2 edges, by 92 %. Below a few keV the files differ by up to tens of
+per cent for gold and platinum, across their N and M edges. With the factors the paper
+prints, those rows agree to about 1 %, so the files are a revision of the factors and
+the print is consistent with the paper (TC-1174). Near an edge, a scattering-factor
+reflectance carries the files' uncertainty, which is not stated. The
+{ref}`gallery <sphx_glr_auto_gallery_solids_plot_grazing_mirror.py>` compares a
+beryllium mirror from the untested `henke/Be` with the printed table.
 
 ## What is not modelled
 
