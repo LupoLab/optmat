@@ -1725,7 +1725,11 @@ class ThresholdGate:
         The gate, rad: 0.05 rad plus the scatter.
     distance : float
         :math:`|\delta_{l'}(0) - \pi\mu|` modulo :math:`\pi`, rad, in
-        :math:`[0, \pi/2]`.
+        :math:`[0, \pi/2]`. For a published phase that starts above threshold (the
+        gate of a recommended table, OEP 12 phase 3) it is the larger of the
+        distances of :attr:`threshold_phase`, the linear extrapolation to threshold,
+        and of the first published row, so it can exceed the distance recomputed from
+        :attr:`threshold_phase` alone.
     passed : bool
         ``distance <= tolerance``.
     levels : tuple of str
@@ -2087,7 +2091,7 @@ class _MeasuredCrossSection:
     values : numpy.ndarray
         The cross-section there, :math:`a_0^2`, counting the subshell's electrons.
     relative : numpy.ndarray
-        Its relative standard uncertainty there.
+        Its relative uncertainty there, as stated (factor 1 where no level is stated).
     resonance : float
         The photon energy of the first resonance, hartree.
     """
@@ -2149,7 +2153,7 @@ class _MeasuredCrossSection:
         )
 
     def uncertainty(self, omega_au: np.ndarray) -> np.ndarray:
-        """Return the relative standard uncertainty at photon energies.
+        """Return the relative uncertainty, as stated, at photon energies.
 
         Parameters
         ----------
@@ -2179,7 +2183,7 @@ def _measured_cross_section(
     values_mb : numpy.ndarray
         The cross-section, Mb.
     relative : numpy.ndarray
-        Its relative standard uncertainty.
+        Its relative uncertainty, as stated (factor 1 where no level is stated).
     resonance_ev : float
         The first resonance, eV: samples at or above it are dropped.
 
@@ -2240,7 +2244,8 @@ class MeasuredTable(RecombinationTable):
         The measured partial cross-section there, :math:`a_0^2`, counting
         :attr:`electrons` electrons.
     cross_section_uncertainties : numpy.ndarray
-        Its relative standard uncertainty there.
+        Its relative uncertainty there, as the source states it (a standard
+        uncertainty where the source gives no confidence level).
     asymmetry_energies, asymmetries, asymmetry_uncertainties : numpy.ndarray
         Photon energies (hartree), the measured :math:`\beta` and its standard
         uncertainty; empty for an :math:`s` shell.
@@ -2739,7 +2744,7 @@ class MeasuredTable(RecombinationTable):
         return self._beta(energy + self.threshold_au).reshape(w.shape)
 
     def modulus_uncertainty(self, omega: ArrayLike) -> Float[np.ndarray, "*shape"]:
-        r"""Return the relative standard uncertainty of the modulus (OEP 12, 4.10).
+        r"""Return the relative uncertainty of the modulus (OEP 12, 4.10).
 
         Parameters
         ----------
@@ -2750,8 +2755,9 @@ class MeasuredTable(RecombinationTable):
         -------
         numpy.ndarray
             :math:`\tfrac12[(\delta\sigma/\sigma)^2 + (\delta\beta/(1+\beta))^2]^{1/2}`,
-            each uncertainty interpolated linearly in photon energy; no calculated
-            quantity enters.
+            with the measurements' stated uncertainties (each taken as a standard
+            uncertainty where its source gives no confidence level), interpolated
+            linearly in photon energy; no calculated quantity enters.
 
         Raises
         ------
@@ -2785,7 +2791,8 @@ class MeasuredTable(RecombinationTable):
         -------
         numpy.ndarray
             The largest of the threshold floor, the displacement term and the
-            sensitivity at the nodes, interpolated linearly in electron energy.
+            sensitivity at the nodes, interpolated linearly in electron energy: a
+            bound from the largest of those differences, not a standard deviation.
 
         Raises
         ------
@@ -3072,6 +3079,7 @@ def _recommended_table(species: Gas) -> MeasuredTable:
                 str(name).partition("/")[0]
                 for name in (
                     entry["cross_section"],
+                    entry["resonance"],
                     key,
                     *entry["phase_comparisons"],
                     entry["sign"],

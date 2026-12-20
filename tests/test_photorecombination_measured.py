@@ -13,9 +13,13 @@ measured cross-section at the end of its interval (V19). The machinery of a ``p`
 whose phase is a calculated table's, is checked on synthetic inputs: no measured
 asymmetry parameter of a ``p`` shell is curated yet.
 
-The independent checks are the recomputations here from the curated datasets (the
-Coulomb phase with mpmath, the log-log interpolation, the gate's arithmetic) and V10;
-none reuses the module's own interpolation.
+Independent checks, recomputed here from the curated datasets without the module's
+interpolation or arithmetic: the V9 phase (the Coulomb phase with mpmath), the V9
+modulus (log-log interpolation written out), V10 (both comparisons), helium's V12 (draws
+from samson_1994's stated uncertainty), V19 and the refusals. Regression checks, which
+transcribe the module's own rule and so test its arithmetic rather than its choices:
+the V7 distance, the sign-discrimination test (which calls ``_published_gate``), the
+sign of the radial dipole and ``test_the_uncertainties_follow_section_4_10``.
 """
 
 import dataclasses
@@ -112,6 +116,13 @@ def test_v7_the_published_phase_passes_the_gate(helium):
     assert gate.tolerance == pytest.approx(0.05, rel=ROUNDING, abs=ROUNDING)
     assert gate.distance < 0.003
     assert gate.levels == measured.levels
+    # The distance is the first row's here; recomputed from threshold_phase alone it
+    # is smaller (0.0020 against 0.0026 rad), as ThresholdGate documents.
+    alone = abs(gate.threshold_phase - math.pi * defect)
+    assert alone < gate.distance
+    assert gate.distance == pytest.approx(
+        abs(delta[0] - math.pi * defect), rel=ROUNDING, abs=ROUNDING
+    )
 
 
 def test_v7_the_gate_tells_the_sign_convention_apart():
@@ -155,6 +166,14 @@ def _samson_log_log(ev: np.ndarray) -> np.ndarray:
     return np.array(out)
 
 
+def _samson_relative(ev: np.ndarray) -> np.ndarray:
+    """Return samson_1994's stated relative uncertainty, linear in photon energy."""
+    measured = dataset("samson_1994/measured")
+    values = measured.scaled_values()
+    relative = measured.standard_uncertainty() / values
+    return np.interp(ev, measured.abscissa_values(), relative)
+
+
 def test_helium_covers_the_published_phase_and_the_measurement(helium):
     energies, _ = _published()
     ((low, high),) = helium.intervals
@@ -173,6 +192,7 @@ def test_helium_covers_the_published_phase_and_the_measurement(helium):
     assert helium.identity.name == "photorecombination/He/1s/recommended"
     assert helium.identity.sources == (
         "samson_1994",
+        "sakamoto_2010",
         "mcgreevy_1977",
         "tong_2005",
         "nist_asd_2026",
@@ -224,11 +244,19 @@ def test_v9_the_phase_is_the_published_one(helium, ev):
 
 
 def test_the_sign_of_the_radial_dipole_is_the_calculations(helium):
+    # A regression check of the pairing (TC-1232): R_1 of tong_2005's table is positive
+    # on the range, and the published shift is on the same branch as that table's
+    # (they differ by 0.14 to 0.16 rad, far from pi), so arg R_1 = 0 with
+    # McGreevy and Stewart's delta. It does not check the sign of a two-electron
+    # dipole, which no curated source gives; the measured cross-section being positive
+    # throughout is what keeps a real R_1 from changing sign on the range.
     calculated = _calculated_helium()
     low, high = helium._energy_range_au()
     on = (calculated.energies >= low) & (calculated.energies <= high)
     assert np.all(calculated.radial_dipoles[1][on] > 0)
-    _, delta = _published()
+    energies, delta = _published()
+    one_electron = np.interp(energies, calculated.energies, calculated.phase_shifts[1])
+    assert np.all(np.abs(one_electron - delta) < math.pi / 2)
     assert helium.bracket_phases == pytest.approx(
         math.pi / 2 + delta, rel=ROUNDING, abs=ROUNDING
     )
@@ -291,9 +319,8 @@ def test_v10_bizau_agrees_with_samson_within_their_combined_uncertainty():
     keep = ev <= 58.0  # below the first resonance, as helium's measured modulus
     ev, sigma = ev[keep], bizau.scaled_values()[keep]
     relative = (bizau.standard_uncertainty()[keep]) / sigma
-    measured = pr._helium_cross_section(_helium_entry())
-    samson = measured(ev * EV) * BOHR_RADIUS**2 / 1e-22
-    combined = np.hypot(relative, measured.uncertainty(ev * EV))
+    samson = _samson_log_log(ev)
+    combined = np.hypot(relative, _samson_relative(ev))
     deviation = np.abs(sigma - samson) / samson
     assert len(ev) == 17
     assert np.all(deviation <= 2 * combined)
@@ -302,17 +329,24 @@ def test_v10_bizau_agrees_with_samson_within_their_combined_uncertainty():
 
 
 def test_v10_in_modulus_on_the_tables_range(helium):
+    # The table's modulus against the one Bizau and Wuilleumier's cross-section gives
+    # through the identity of section 4.5, written out in SI with beta = 2 and g = 2:
+    # |D|^2 = 3 sigma hbar / (32 pi^3 alpha m_e omega k). Tolerance as above.
+    from optmat.constants import M_E  # noqa: PLC0415
+
     bizau = dataset("bizau_1995/he_n1")
     ev = bizau.abscissa_values()
     keep = (ev >= 25.2) & (ev <= 51.2)
     ev, sigma = ev[keep], bizau.scaled_values()[keep] * 1e-22
     relative = bizau.standard_uncertainty()[keep] * 1e-22 / sigma
     omega = _omega(ev)
+    threshold = float(dataset("nist_asd_2026/ie_He_I").scaled_values()[0]) * E_CHARGE
+    k = np.sqrt(2 * M_E * (HBAR * omega - threshold)) / HBAR
+    second = np.sqrt(3 * sigma * HBAR / (32 * math.pi**3 * pr.ALPHA * M_E * omega * k))
     table = np.abs(helium.amplitude(omega))
-    # beta = 2 for both: the moduli scale as sqrt(sigma).
-    second = table * np.sqrt(sigma / helium.cross_section(omega))
-    stated = np.hypot(helium.modulus_uncertainty(omega), relative / 2)
-    assert np.all(np.abs(second / table - 1) <= 2 * stated)
+    combined = np.hypot(_samson_relative(ev), relative) / 2
+    assert len(ev) == 12  # 28 to 50 eV; 26 eV is excluded
+    assert np.all(np.abs(second / table - 1) <= 2 * combined)
 
 
 # -- V12: the stated modulus uncertainty against a Monte Carlo -------------------------
@@ -331,11 +365,16 @@ def _sampling_tolerance(spread: float) -> float:
 
 
 def test_v12_helium_modulus_uncertainty_against_a_monte_carlo(helium):
+    # The draws take samson_1994's stated relative uncertainty from the dataset at its
+    # own samples, not the table's: the table's modulus_uncertainty is then compared
+    # with the spread the draws give.
     rng = np.random.default_rng(20261220)
+    measured = dataset("samson_1994/measured")
     for ev in (30.0, 50.0):
+        row = int(np.flatnonzero(measured.abscissa_values() == ev)[0])
+        sigma = float(measured.scaled_values()[row])
+        relative = float(measured.standard_uncertainty()[row]) / sigma
         omega = _omega(ev)
-        sigma = float(helium.cross_section(omega))
-        relative = 2 * float(helium.modulus_uncertainty(omega))
         draws = sigma * (1 + relative * rng.standard_normal(SAMPLES))
         modulus = np.sqrt(draws * 3)  # the constant factor drops out of the ratio
         stated = float(helium.modulus_uncertainty(omega))
