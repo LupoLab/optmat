@@ -135,6 +135,10 @@ results as such.
   finite value. Store `spectral_structure(gas).digest` beside the model's digest; the
   record lists every line, threshold, singular point and gap as vacuum wavelengths
   ({doc}`euv`; {doc}`OEP 10 <oeps/oep-0010-harmonic-band-index-and-thin-films>`).
+  `polarizability_uncertainty(wavelength)` gives the standard uncertainty of each part
+  with one signed component per ingredient, so that a code can carry the covariance
+  between its grid points; it is NaN where a part is not given and infinite at a pole
+  or step.
 - **Warnings are part of the answer.** A propagation code should surface them, not
   silence them.
 
