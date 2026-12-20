@@ -1778,6 +1778,10 @@
    "kind": "constant",
    "type": "int"
   },
+  "HIGHER_STAGE_MODEL": {
+   "kind": "constant",
+   "type": "str"
+  },
   "IONISATION_RATES_FILE": {
    "kind": "constant",
    "type": "Path"
@@ -1998,7 +2002,7 @@
   },
   "ionisation_ladder": {
    "kind": "function",
-   "signature": "(gas: 'Gas | str', wavelength: 'float', stages: 'int' = 2, alignment: 'float | str | None' = None, share: 'float | None' = None) -> 'tuple[IonisationRateModel, ...]'"
+   "signature": "(gas: 'Gas | str', wavelength: 'float', stages: 'int' = 2, alignment: 'float | str | None' = None, share: 'float | None' = None, allow_untested: 'bool' = False) -> 'tuple[IonisationRateModel, ...]'"
   },
   "ionisation_rate_coverage": {
    "kind": "function",
@@ -2006,7 +2010,7 @@
   },
   "ionisation_rate_model": {
    "kind": "function",
-   "signature": "(gas: 'Gas | str', wavelength: 'float', model: 'str' = 'default', alignment: 'float | str | None' = None, share: 'float | None' = None) -> 'IonisationRateModel'"
+   "signature": "(gas: 'Gas | str', wavelength: 'float', model: 'str' = 'default', alignment: 'float | str | None' = None, share: 'float | None' = None, initial_term: 'str | None' = None) -> 'IonisationRateModel'"
   },
   "ionisation_rate_models": {
    "kind": "function",
@@ -2613,6 +2617,18 @@
   "p_hole_channels": {
    "kind": "function",
    "signature": "(hole: 'int') -> 'dict[tuple[int, str], float]'"
+  },
+  "p_shell_channels": {
+   "kind": "function",
+   "signature": "(electrons: 'int', term: 'str | None' = None) -> 'dict[tuple[int, str], float]'"
+  },
+  "p_shell_ground_term": {
+   "kind": "function",
+   "signature": "(electrons: 'int') -> 'str'"
+  },
+  "p_shell_terms": {
+   "kind": "function",
+   "signature": "(electrons: 'int') -> 'dict[str, int]'"
   },
   "polarizability_band": {
    "kind": "function",

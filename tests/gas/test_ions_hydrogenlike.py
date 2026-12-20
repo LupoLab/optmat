@@ -360,7 +360,10 @@ def test_he_plus_states_its_uncertainty_and_its_reasons():
 
 
 def test_an_ion_without_a_rate_is_refused_with_the_reason():
-    with pytest.raises(UnavailableModelError, match="Ar\\+3"):
+    # Ar+6 (3s2) has no rate; Ar+3 has an untested one but no default (phase 4).
+    with pytest.raises(UnavailableModelError, match="no ionisation rate of Ar\\+6"):
+        ionisation_rate_model("Ar+6", 800e-9)
+    with pytest.raises(UnavailableModelError, match="Ar\\+3 has no default"):
         ionisation_rate_model("Ar+3", 800e-9)
     with pytest.raises(
         DataError, match="no ionisation-rate model 'ppt_ilkov' of He\\+"

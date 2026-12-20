@@ -29,9 +29,12 @@ stages and neon and argon six; krypton and xenon are not covered. For each stage
 
 :func:`charge_states` lists the materials of the ladder, the neutral first.
 
-The rate of a first stage, and of helium's second (He+), is
-:func:`optmat.gas.ionisation_rates.ionisation_rate_model`; the rates of the other
-stages are not provided yet.
+The rate of every stage is
+:func:`optmat.gas.ionisation_rates.ionisation_rate_model`, and
+:func:`optmat.gas.ionisation_rates.ionisation_ladder` gives the stages together. The
+stages after the second, Ne+2 to Ne+5 and Ar+2 to Ar+5, have one model, untested and
+obtained by name, whose channels :func:`p_shell_channels` gives from the parentage of
+the p shell (OEP 11, phase 4).
 
 Beside the stages, the module holds what optmat gives for an ion as a species:
 
@@ -87,6 +90,7 @@ Examples
 """
 
 import functools
+import itertools
 import math
 import re
 import tomllib
@@ -148,6 +152,9 @@ __all__ = [
     "ion_models",
     "ionisation_stage",
     "p_hole_channels",
+    "p_shell_channels",
+    "p_shell_ground_term",
+    "p_shell_terms",
     "polarizability_band",
     "spin_orbit_splitting",
 ]
@@ -2580,3 +2587,289 @@ def hole_motion(ion: str, share: float = DEFAULT_SHARE) -> HoleMotion:
         period=2 * math.pi / splitting,
         made=np.array([share, (1 - share) / 2, 0.0, 0.0, (1 - share) / 2]),
     )
+
+
+# ------------------------------------------------------------------------------------
+# The higher stages: the terms a p electron leaves, from the parentage of the shell
+# (OEP 11, phase 4; section 4.5)
+# ------------------------------------------------------------------------------------
+
+_P_ORBITALS: Final = tuple((m, s) for m in (-1, 0, 1) for s in (1, -1))
+"""The six spin-orbitals of a p shell, (m, 2 m_s), in a fixed order."""
+
+_TERM_LETTERS: Final = "SPDFG"
+
+
+def _determinants(electrons: int) -> tuple[tuple[int, ...], ...]:
+    """Return the Slater determinants of a p shell with a number of electrons.
+
+    Parameters
+    ----------
+    electrons : int
+        0 to 6.
+
+    Returns
+    -------
+    tuple of tuple of int
+        Each determinant as the ordered indices of its occupied spin-orbitals.
+    """
+    return tuple(itertools.combinations(range(len(_P_ORBITALS)), electrons))
+
+
+def _annihilation(electrons: int, orbital: int) -> np.ndarray:
+    """Return the matrix of an annihilation operator from p^n to p^(n-1).
+
+    Parameters
+    ----------
+    electrons : int
+        The number of electrons n, 1 to 6.
+    orbital : int
+        The spin-orbital removed, an index of :data:`_P_ORBITALS`.
+
+    Returns
+    -------
+    numpy.ndarray
+        Shape ``(len(p^(n-1)), len(p^n))``, with the fermion sign: removing the
+        orbital at position ``k`` of an ordered determinant gives ``(-1)^k``.
+    """
+    upper, lower = _determinants(electrons), _determinants(electrons - 1)
+    index = {d: i for i, d in enumerate(lower)}
+    matrix = np.zeros((len(lower), len(upper)))
+    for j, determinant in enumerate(upper):
+        if orbital in determinant:
+            k = determinant.index(orbital)
+            rest = determinant[:k] + determinant[k + 1 :]
+            matrix[index[rest], j] = (-1) ** k
+    return matrix
+
+
+def _one_body(electrons: int, element: Any) -> np.ndarray:
+    r"""Return a one-body operator on p^n from its matrix elements between orbitals.
+
+    Parameters
+    ----------
+    electrons : int
+        The number of electrons n, 0 to 6.
+    element : callable
+        ``element(a, b)``, the matrix element between the orbitals ``a`` and ``b``
+        (each ``(m, 2 m_s)``).
+
+    Returns
+    -------
+    numpy.ndarray
+        :math:`\sum_{ab} t_{ab}\, c_a^\dagger c_b` on the determinants of p^n.
+    """
+    size = len(_determinants(electrons))
+    operator = np.zeros((size, size))
+    if electrons == 0:
+        return operator
+    for b, orbital_b in enumerate(_P_ORBITALS):
+        remove = _annihilation(electrons, b)
+        for a, orbital_a in enumerate(_P_ORBITALS):
+            value = element(orbital_a, orbital_b)
+            if value:
+                operator += value * _annihilation(electrons, a).T @ remove
+    return operator
+
+
+def _raising(a: tuple[int, int], b: tuple[int, int]) -> tuple[float, float]:
+    r"""Return the elements of the orbital and the spin raising operators.
+
+    Parameters
+    ----------
+    a, b : tuple of int
+        Two spin-orbitals, ``(m, 2 m_s)``: the element is :math:`\langle a|X|b\rangle`.
+
+    Returns
+    -------
+    tuple of float
+        :math:`\langle a|l_+|b\rangle = \sqrt{2 - m_b(m_b + 1)}` for
+        :math:`m_a = m_b + 1` and the same spin, and :math:`\langle a|s_+|b\rangle = 1`
+        for :math:`m_{s,a} = \tfrac12`, :math:`m_{s,b} = -\tfrac12` and the same
+        :math:`m`; zero otherwise.
+    """
+    orbital = (
+        math.sqrt(2 - b[0] * (b[0] + 1)) if a[1] == b[1] and a[0] == b[0] + 1 else 0.0
+    )
+    spin = 1.0 if a[0] == b[0] and (a[1], b[1]) == (1, -1) else 0.0
+    return orbital, spin
+
+
+@functools.cache
+def _p_terms(electrons: int) -> dict[str, np.ndarray]:
+    """Return the projector onto each LS term of p^n.
+
+    The total :math:`L^2` and :math:`S^2` are built from the one-body operators and
+    diagonalised together; in a p shell each :math:`(L, S)` occurs once, so a term
+    is its pair.
+
+    Parameters
+    ----------
+    electrons : int
+        The number of electrons n, 0 to 6.
+
+    Returns
+    -------
+    dict of str to numpy.ndarray
+        ``"3P"``, ... to the projector on the determinants of p^n.
+    """
+    lz = _one_body(electrons, lambda a, b: float(a[0]) if a == b else 0.0)
+    lp = _one_body(electrons, lambda a, b: _raising(a, b)[0])
+    sz = _one_body(electrons, lambda a, b: a[1] / 2 if a == b else 0.0)
+    sp = _one_body(electrons, lambda a, b: _raising(a, b)[1])
+    l2 = lp.T @ lp + lz @ lz + lz
+    s2 = sp.T @ sp + sz @ sz + sz
+    # A generic combination separates every (L, S) pair of a p shell; each
+    # eigenvector's L and S are then read from its expectation values.
+    values, vectors = np.linalg.eigh(l2 + math.pi * s2)
+    terms: dict[str, np.ndarray] = {}
+    for value in np.unique(np.round(values, 8)):
+        chosen = vectors[:, np.isclose(values, value, atol=1e-8)]
+        first = chosen[:, 0]
+        big_l = (math.sqrt(1 + 4 * float(first @ l2 @ first)) - 1) / 2
+        big_s = (math.sqrt(1 + 4 * float(first @ s2 @ first)) - 1) / 2
+        label = f"{round(2 * big_s + 1)}{_TERM_LETTERS[round(big_l)]}"
+        terms[label] = chosen @ chosen.T
+    return terms
+
+
+def p_shell_terms(electrons: int) -> dict[str, int]:
+    """Return the LS terms of a p shell and the number of states of each.
+
+    Computed from the Slater determinants of the six p spin-orbitals: each term's
+    number of states is the trace of its projector, :math:`(2S + 1)(2L + 1)`, and the
+    terms together hold every determinant (OEP 11, section 4.5).
+
+    Parameters
+    ----------
+    electrons : int
+        The number of p electrons, 0 to 6.
+
+    Returns
+    -------
+    dict of str to int
+        Each term (``"3P"``) to its number of states.
+
+    Raises
+    ------
+    ValueError
+        If ``electrons`` is not 0 to 6.
+
+    Examples
+    --------
+    >>> p_shell_terms(2)
+    {'1D': 5, '1S': 1, '3P': 9}
+    """
+    if not 0 <= electrons <= len(_P_ORBITALS):
+        msg = f"a p shell holds 0 to 6 electrons, not {electrons!r}"
+        raise ValueError(msg)
+    return {
+        term: round(float(np.trace(projector)))
+        for term, projector in sorted(_p_terms(electrons).items())
+    }
+
+
+def p_shell_ground_term(electrons: int) -> str:
+    """Return the ground term of a p shell by Hund's rules: largest S, then largest L.
+
+    Parameters
+    ----------
+    electrons : int
+        The number of p electrons, 0 to 6.
+
+    Returns
+    -------
+    str
+        The term, ``"3P"`` for p² and p⁴, ``"4S"`` for p³, ``"2P"`` for p and p⁵,
+        ``"1S"`` for the empty and the full shell.
+
+    Raises
+    ------
+    ValueError
+        If ``electrons`` is not 0 to 6.
+
+    Examples
+    --------
+    >>> [p_shell_ground_term(n) for n in range(7)]
+    ['1S', '2P', '3P', '4S', '3P', '2P', '1S']
+    """
+    if electrons not in range(7):
+        msg = f"a p shell holds 0 to 6 electrons, not {electrons!r}"
+        raise ValueError(msg)
+    return max(
+        _p_terms(electrons), key=lambda t: (int(t[:-1]), _TERM_LETTERS.index(t[-1]))
+    )
+
+
+def p_shell_channels(
+    electrons: int, term: str | None = None
+) -> dict[tuple[int, str], float]:
+    r"""Return the coefficients of a pⁿ ion's rate by sublevel removed and term left.
+
+    The ion is in one LS term of pⁿ with its sublevels statistically populated (OEP 11,
+    section 4.5: the stages after the second take the ion with statistical sublevels of
+    its term, its ground term unless another is named). Removing one p electron of
+    sublevel :math:`m` leaves pⁿ⁻¹ in a superposition of its terms. The coefficient of
+    the channel :math:`(|m|, T')` is
+
+    .. math::
+
+       c_{|m|, T'} = \sum_{a:\,|m_a| = |m|}
+           \operatorname{Tr}\big(P_{T'}\, c_a\, \rho\, c_a^\dagger\big),
+       \qquad \rho = P_T / \operatorname{Tr} P_T,
+
+    summed over the spin-orbitals :math:`a` of that :math:`|m|`, with :math:`P_T` and
+    :math:`P_{T'}` the projectors onto the terms, which are built from Slater
+    determinants by diagonalising :math:`L^2` and :math:`S^2`, and :math:`c_a` the
+    annihilation operator. The coefficients sum to :math:`n`; their sum over
+    :math:`|m|` divided by :math:`n` is the squared coefficient of fractional parentage
+    of :math:`T'` in :math:`T`, and the statistical ion has :math:`n/3` of its electrons
+    in :math:`m = 0` and :math:`2n/3` in :math:`|m| = 1`, each spread over the terms in
+    the same proportion. The rate is :math:`\sum c_{|m|,T'}\, w_{|m|}(I_{T'})`, as
+    :func:`p_hole_channels` gives it for p⁵ with a hole of given sublevel.
+
+    Parameters
+    ----------
+    electrons : int
+        :math:`n`, the p electrons of the ion, 1 to 6.
+    term : str or None, optional
+        The ion's term, ``"1D"`` say; its ground term (:func:`p_shell_ground_term`)
+        when None.
+
+    Returns
+    -------
+    dict of (int, str) to float
+        :math:`(|m|, T')` to the coefficient, for the non-zero ones.
+
+    Raises
+    ------
+    ValueError
+        If ``electrons`` is not 1 to 6, or ``term`` is not a term of pⁿ.
+
+    Examples
+    --------
+    A quartet and one electron couple to triplets only: the ⁴S ion of p³ ionises to the
+    ³P term of p² and to nothing else.
+
+    >>> {k: round(v, 6) for k, v in p_shell_channels(3).items()}
+    {(0, '3P'): 1.0, (1, '3P'): 2.0}
+    """
+    if electrons not in range(1, 7):
+        msg = f"an ion with a p electron to lose has 1 to 6 of them, not {electrons!r}"
+        raise ValueError(msg)
+    terms = _p_terms(electrons)
+    chosen = p_shell_ground_term(electrons) if term is None else term
+    if chosen not in terms:
+        msg = f"{chosen!r} is not a term of p{electrons}: {sorted(terms)}"
+        raise ValueError(msg)
+    rho = terms[chosen] / np.trace(terms[chosen])
+    coefficients: dict[tuple[int, str], float] = {}
+    for a, (m, _) in enumerate(_P_ORBITALS):
+        remove = _annihilation(electrons, a)
+        left = remove @ rho @ remove.T
+        for label, projector in _p_terms(electrons - 1).items():
+            share = float(np.trace(projector @ left))
+            if share > 1e-12:
+                key = (abs(m), label)
+                coefficients[key] = coefficients.get(key, 0.0) + share
+    return dict(sorted(coefficients.items(), key=lambda kv: (kv[0][1], kv[0][0])))
