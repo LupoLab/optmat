@@ -31426,8 +31426,17 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   TC-1262), make 3.9 in quadrature; at their extremes together, 12. The frequency
   dependence is carried over from argon, untested.
 - **Doubt:** the coefficient is low for every argon ion, so its error is a bias, not a
-  scatter; no rate here is corrected for it (no recommended value moves).
-- **Status:** done (a judgement).
+  scatter; no rate here is corrected for it (no recommended value moves). The other
+  named parts point the same way: alpha = 9 is set by analogy with a constant that gives
+  about half of Ar+'s static rate, and eta = 1/2 is low if eta = 1 is right. A sum in
+  quadrature assumes independent errors of either sign, so it does not express this.
+  The factor is not symmetric about the model, which is more likely low than high; the
+  product of the parts is 12. V9's last stage is low by a factor 2.1 (TC-1264), with the
+  sign and size of Ar+5's coefficient (0.40 in the rate).
+- **Open (the maintainer's decision):** adopt Mironov et al.'s coefficients for argon's
+  later stages (raising their rates by 1.4 to 2.5), state an asymmetric factor, or
+  widen it.
+- **Status:** done (a judgement); open as above.
 
 ## TC-1262 V16: what forgetting the terms costs the third stage (2026-12-20)
 
@@ -31442,9 +31451,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   rate is too high: an ion in 1D cannot reach 4S, the next ion's ground term, and
   ionises at 0.68 (Ar, 0.08 au) to 0.34 (Ne, 0.15 au) of the ground term's rate, while
   1S, rare, ionises at 1.3 to 2.2 times it. Above the barrier, too low.
+- **Assumption:** the second stage's shares of the terms and the third stage's rates
+  are taken at the same field. In a pulse the ion is made at lower fields than those at
+  which it ionises again, so this sizes the effect and does not compute a pulse.
 - **Decision (Q11):** the ladder keeps the ground term; the factor 1.21 enters Q5.
-- **Not checked:** the later stages (fourth to sixth), whose term histories are longer;
-  the populations of the terms across a pulse.
+- **Not checked:** the later stages (fourth to sixth), whose term histories are longer
+  (their reasons say the 1.21 is the third stage's only); the populations of the terms
+  across a pulse.
 - **Status:** done (an observation).
 
 ## TC-1263 schultze_2011: argon's yields across a focus, Figure 2 (2026-12-20)
@@ -31457,13 +31470,23 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Transcribed:** the circles of Ar1+ to Ar6+, 41 positions from -20 to 20 um (Ar3+
   has none at -20), in the arbitrary unit the six charge states share. Each circle is a
   closed path of four cubic curves; its position the centre of its bounding box; every
-  axis calibrated from its own ticks (within 0.03 pt) and its labels checked. 0.001 of
-  the yield, the digitising; the measurement's uncertainty is not stated.
+  axis calibrated from its own ticks, all read from the drawing (the -20 tick of x is
+  drawn within the frame's path), within 0.03 pt, and its labels checked. 0.001 of the
+  yield, the digitising; the measurement's uncertainty is not stated.
+- **Checked (overlay):** the page rendered at 6x, with each curated point mapped back
+  through its panel's calibration: every circle of the five curated panels carries a
+  cross at its centre, none elsewhere; mapped back, a value lies within 0.016 pt of its
+  drawn marker. Against the library's image by eye: Ar1+'s right maximum 0.245 at 17
+  um, Ar4+'s 0.33 at 5 um, Ar5+'s 0.63, Ar6+'s 0.185 at -2 um (green).
 - **Not curated:** the half-sum panel; the authors' ADK lines.
 - **Doubt:** the intensity is not measured: the authors' 7.4e15 W/cm2 and 15 um FWHM are
   their ADK fit. The measured profiles are asymmetric between the two sides of the
-  focus; Ar1+ remains at the centre (1 to 35 of Ar5+, p. 7), which neither ADK nor
-  optmat gives.
+  focus: Ar1+'s maximum at -14 um (equal at -13) and +17 um; Ar4+'s left side a plateau
+  (0.2571 at -5 um, 0.2549 at -7 um). Ar1+ remains at the centre, which neither ADK nor
+  optmat gives. The paper gives Ar1+ to Ar5+ there as '1 to 35' (p. 7) without saying
+  from which measurement; the curated profile gives 1 to 28 at x = 0 (0.0223 to 0.6312)
+  and 1 to 24 over -2 to 2 um. The time-of-flight spectrum of Figure 1(b), not curated,
+  may be its source. Not resolved.
 - **Status:** done (`use = "check"`).
 
 ## TC-1264 V9: argon's ladder against the yields across a focus (2026-12-20)
@@ -31475,12 +31498,27 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   Gaussian focus in x and y averaged over the 13 um by 10 um detection cylinder; the
   peak intensity and the FWHM fitted by least squares on the shares of Ar1+ to Ar6+ at
   every position (61 x 45 grid). Ratios between stages only.
-- **Outcome:** I0 = 1.61e16 W/cm2, FWHM 14.0 um, rms difference of the shares 0.045 (at
-  the authors' ADK focus, 0.173). The shells are in place: the outer maxima of Ar1+ to
-  Ar3+ at 16.5, 13.0 and 9.0 um against the measured 15.5, 12.5 and 10.0 um; Ar4+'s at
-  2.0 against 5.0 um. At the centre the model gives Ar5+/Ar6+ = 8.58 against 4.07
-  measured; doubling Ar+5's rate gives 4.27, inside its factor 5. The model leaves no
-  Ar1+ to Ar3+ at the centre (measured 0.02 to 0.04 of the ions).
+- **Outcome:** I0 = 1.61e16 W/cm2, FWHM 14.0 um, rms difference of the shares 0.045.
+  The ladder evaluated at the authors' fitted focus gives 0.173; that is not the misfit
+  of their ADK model. The outer maxima of Ar1+ to Ar3+ are at 16.5, 13.0 and 9.0 um
+  against the measured 15.5, 12.5 and 10.0 um (means of the two sides), within the
+  data's own asymmetry. Ar4+ misses: 2.0 against 5.0 um, and 0.27 against 0.18 of the
+  ions at the centre. Ar6+ misses: Ar5+/Ar6+ at the centre is 8.58 against 4.07, a
+  factor 2.1, with the sign and size of the low Hartree coefficient of Ar+5 (TC-1261);
+  with Ar+5's rate doubled and the focus refitted, 4.15 and an rms of 0.040. The model
+  leaves no Ar1+ to Ar3+ at the centre (measured 0.02 to 0.04 of the ions).
+- **Sensitivity (`tools/ladder_yields.py --perturb`, the focus refitted each time):**
+  one stage's rate times 5, each in turn: rms 0.046 to 0.060, Ar5+/Ar6+ 3.35 to 122;
+  times 0.2: rms 0.047 to 0.066, 2.06 to 86.8; stages 3 to 6 times 5: 0.058, 10.6;
+  stages 3 to 6 times 0.2: 0.044 at 2.68e16 W/cm2, 4.53, a better fit than the ladder;
+  stage 6 times 5: 0.046, 3.35. The outer maxima move by up to 3 um. The profiles do not
+  tell the rates apart at the factor 5. For a Gaussian focus r_q^2 = (w^2/4 ln 2)
+  ln(I0/I_sat,q), so the fitted I0 and w absorb a common scale and a common stretch of
+  the spacing in ln I; only the curvature of the spacing and the shares at the centre
+  remain. The one sensitive number, Ar5+/Ar6+ at the centre, is the one that disagrees.
+  Part I's V9 row expects the check to reject a stage wrong relative to its neighbours
+  by more than the factor; that is not demonstrated, and these numbers suggest it
+  cannot.
 - **Doubt:** the fitted intensity absorbs any common error of the rates, so the test is
   of the spacing of the stages, not of their scale. At the fitted peak the third stage
   reaches twice its barrier-suppression field with 23 % of the atoms still Ar2+, and
