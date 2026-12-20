@@ -66,7 +66,7 @@ def _au(alpha):
 
 
 # ------------------------------------------------------------------------------------
-# The curated values (TC-1150, TC-1151, TC-1152)
+# The curated values (TC-1143, TC-1144, TC-1145)
 # ------------------------------------------------------------------------------------
 
 
@@ -125,7 +125,7 @@ def test_the_curated_sets_are_whole():
 
 
 # ------------------------------------------------------------------------------------
-# The band models (TC-1153)
+# The band models (TC-1146)
 # ------------------------------------------------------------------------------------
 
 _STATIC = {
@@ -411,21 +411,21 @@ def test_v11_argon_ions_at_270_nm():
         centre = _au(_band(ion).polarizability(270e-9))
         assert abs(alpha_zz[ion] - centre) < _au(u)
     # Ar3+: below the lower bound, where no polarizability below the first line can
-    # lie; recorded as contradicted (TC-1155). 15 % below, to the printed digits.
+    # lie; recorded as contradicted (TC-1148). 15 % below, to the printed digits.
     low, _ = _au(_band("Ar+3").bounds(270e-9))
     assert alpha_zz["Ar+3"] / low - 1 == pytest.approx(-0.152, abs=0.001)
 
 
 def test_v11_neutral_argon_at_270_nm():
     # The same calculation for the neutral against optmat's fitted model: 0.8 % above,
-    # within what a single-configuration response of argon gives (TC-1155).
+    # within what a single-configuration response of argon gives (TC-1148).
     fit = _au(default_model("Ar").polarizability(270e-9))
     printed = _value("popmintchev_2015/alpha_zz_270nm_Ar")
     assert printed / fit - 1 == pytest.approx(0.0084, abs=0.0005)
 
 
 # ------------------------------------------------------------------------------------
-# The cubic response (TC-1154) and V20
+# The cubic response (TC-1147) and V20
 # ------------------------------------------------------------------------------------
 
 _CUBIC = {

@@ -8,10 +8,10 @@ r"""Extract W.-C. Liu (1997): helium dynamic polarizability, 0-58 eV.
   state helium in atomic units at photon energies omega = 0 to 0.75 a.u. (below the
   first excitation threshold).
 - Table II (``tbl_936a0db2e146``): above the ionisation threshold, the complex
-  polarizability printed as ``-0.758+1.911i`` (split here into its parts: only the
-  imaginary part is extracted, as the format has no quantity for a negative real part
-  above threshold), the photoionisation cross section (present work) and Samson et
-  al.'s measured cross section, at photon energies in eV.
+  polarizability printed as ``-0.758+1.911i`` (split here into its real part,
+  ``polarizability_real``, and its imaginary part, ``polarizability_imaginary``), the
+  photoionisation cross section (present work) and Samson et al.'s measured cross
+  section, at photon energies in eV.
 - Table IV (``tbl_5f861154394b``): the q = 1 row, |chi_1| in esu (a polarizability
   volume in cm^3) at "lambda ~ 46 um (low frequency limit)", 1064, 532 and 248 nm. All
   four are printed with ``x 10^-25``; the script checks that exponent.
@@ -43,17 +43,19 @@ def _table_i() -> list[Point]:
 
 
 def _table_ii() -> dict[str, list[Point]]:
-    imaginary, cross_section, samson = [], [], []
+    real, imaginary, cross_section, samson = [], [], [], []
     for cells in table(DIRECTORY, TABLE_II)[1:]:
         energy, printed = number(cells[0]), " | ".join(cells)
         parts = _COMPLEX.match(cells[1].strip().replace("\N{MINUS SIGN}", "-"))
         if parts is None:
             msg = f"cannot read the complex polarizability {cells[1]!r}"
             raise ValueError(msg)
+        real.append(Point(energy, energy, number(parts.group(1)), "", printed))
         imaginary.append(Point(energy, energy, number(parts.group(2)), "", printed))
         cross_section.append(Point(energy, energy, number(cells[2]), "", printed))
         samson.append(Point(energy, energy, number(cells[3]), "", printed))
     return {
+        f"{PREFIX}alpha_real.csv": real,
         f"{PREFIX}alpha_imaginary.csv": imaginary,
         f"{PREFIX}cross_section.csv": cross_section,
         f"{PREFIX}samson_cross_section.csv": samson,
@@ -78,7 +80,7 @@ def _table_iv() -> list[Point]:
 
 
 def extract() -> dict[str, list[Point]]:
-    """Return Tables I and II (imaginary part, cross sections) and IV (q = 1)."""
+    """Return Tables I and II (both parts, cross sections) and IV (q = 1)."""
     files = {f"{PREFIX}alpha.csv": _table_i()}
     files |= _table_ii()
     files[f"{PREFIX}chi1.csv"] = _table_iv()

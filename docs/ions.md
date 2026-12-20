@@ -24,7 +24,7 @@ stage = ionisation_stage("Ar", 2)  # Ar+ -> Ar+2
 stage.ionization_energy  # J, to the lowest level of Ar+2
 stage.terms  # the levels of Ar+2's ground configuration, IonLevel records
 stage.orbital  # (3, 1): the 3p shell
-stage.structure_coefficient  # None: not carried by this stage's record yet
+stage.structure_coefficient  # computed in Ar+'s curated potential (phase 3)
 stage.status, stage.sources, stage.reasons
 assert [level.label for level in stage.terms][:2] == ["3P<2>", "3P<1>"]
 ```
@@ -42,15 +42,15 @@ not described.
 | Gas | Stage | Ion → ion | I_p (eV) | ± (eV) | Shell | n* | Structure coefficient | Status |
 |---|---|---|---|---|---|---|---|---|
 | He | 1 | He → He+ | 24.5874 | 2.5e-08 | 1s | 0.744 | 3.130 (tong_2002, validated) | validated |
-| He | 2 | He+ → He+2 | 54.4178 | 1e-09 | 1s | 1.000 | not chosen | provisional |
+| He | 2 | He+ → He+2 | 54.4178 | 1e-09 | 1s | 1.000 | 5.657 (tong_2002, validated) | provisional |
 | Ne | 1 | Ne → Ne+ | 21.5645 | 7e-06 | 2p | 0.794 | 2.100 (tong_2002, validated) | validated |
-| Ne | 2 | Ne+ → Ne+2 | 40.9630 | 4e-05 | 2p | 1.153 | not chosen | validated |
+| Ne | 2 | Ne+ → Ne+2 | 40.9630 | 4e-05 | 2p | 1.153 | 3.213 (tong_2002, provisional) | validated |
 | Ne | 3 | Ne+2 → Ne+3 | 63.4233 | 0.0003 | 2p | 1.389 | 1.732 (adk, untested) | validated |
 | Ne | 4 | Ne+3 → Ne+4 | 97.1900 | 0.0025 | 2p | 1.497 | 1.636 (adk, untested) | provisional |
 | Ne | 5 | Ne+4 → Ne+5 | 126.2470 | 0.012 | 2p | 1.641 | 1.500 (adk, untested) | validated |
 | Ne | 6 | Ne+5 → Ne+6 | 157.9340 | 0.005 | 2p | 1.761 | 1.384 (adk, untested) | validated |
 | Ar | 1 | Ar → Ar+ | 15.7596 | 5e-07 | 3p | 0.929 | 2.440 (tong_2002, validated) | validated |
-| Ar | 2 | Ar+ → Ar+2 | 27.6297 | 0.00012 | 3p | 1.403 | not chosen | validated |
+| Ar | 2 | Ar+ → Ar+2 | 27.6297 | 0.00012 | 3p | 1.403 | 3.582 (tong_2002, provisional) | validated |
 | Ar | 3 | Ar+2 → Ar+3 | 40.7350 | 0.012 | 3p | 1.734 | 1.410 (adk, untested) | provisional |
 | Ar | 4 | Ar+3 → Ar+4 | 59.5800 | 0.18 | 3p | 1.911 | 1.239 (adk, untested) | provisional |
 | Ar | 5 | Ar+4 → Ar+5 | 74.8400 | 0.17 | 3p | 2.132 | 1.033 (adk, untested) | provisional |
@@ -63,8 +63,9 @@ coefficient is the one the stage's tunnelling rate would use, with its normalisa
 
 - **Stage one:** the coefficient of the neutral's default rate model, Tong, Zhao and
   Lin's $C_l$ ({doc}`ionisation_rates`).
-- **Stage two:** the record carries none yet. The rate model of He⁺ uses the scaled
-  hydrogen orbital (below); optmat has no rate model of Ne⁺ or Ar⁺.
+- **Stage two:** the coefficient of the ion's rate model: for He⁺ the scaled hydrogen
+  orbital, $C_l = 2Z^{3/2}$ (below); for Ne⁺ and Ar⁺ the one computed in the ion's
+  curated potential, `provisional` (below, TC-1140).
 - **Stages three to six:** Hartree's formula with $l^*=n^*-1$ (Ammosov, Delone and
   Krainov 1986, Eq. 19), in their normalisation, at NIST's energy: no one-electron
   potential of these ions is curated, and nothing tests it (`untested`). For argon's
@@ -158,9 +159,14 @@ multiplicity and is weak, and the lowest line that keeps it is also held
 {func}`~optmat.gas.ions.charge_states` and {func}`~optmat.gas.ions.ionisation_stage`
 raise {class}`~optmat.exceptions.UnavailableModelError` for a gas other than helium,
 neon and argon, and for a stage outside one to two (helium) or one to six. A rate
-is given for the first stage of each gas and for He⁺, by
-{func}`~optmat.gas.ionisation_rates.ionisation_rate_model`; for the other stages it
-raises the same exception.
+is given for the first stage of each gas and for He⁺, Ne⁺ and Ar⁺, by
+{func}`~optmat.gas.ionisation_rates.ionisation_rate_model`; for the higher stages it
+raises the same exception, and so does
+{func}`~optmat.gas.ionisation_rates.ionisation_ladder` beyond the second stage (OEP 11,
+phase 4). An `alignment` or a `share` is refused for a species whose rate does not
+depend on it: a neutral, He⁺ and the higher ions. The rate of Ne⁺ or Ar⁺ in a
+circularly polarised field is refused, since its channels remove electrons of given
+sublevels about a fixed field.
 
 ## He⁺: one electron, scaled from hydrogen
 
@@ -335,6 +341,223 @@ assert cubic.gamma3 == 10665 / 8192 and cubic.status == "validated"
 ```
 
 The value is static: the dispersion of hydrogen's $\gamma$ has been calculated but is
+not curated. For the other ions, `ion_hyperpolarizability` raises
+`UnavailableModelError`.
+
+## Ne⁺ and Ar⁺: the structure coefficient and the static correction
+
+The tunnelling rate of an ion's p electron needs the amplitude $C_l$ of the orbital's
+tail, $C_l\,r^{n^*-1}e^{-\kappa r}$. For Ne⁺ and Ar⁺ optmat computes it in Tong and
+Lin's single-active-electron potential of each ion (`tong_2005`, Table 1), with the
+script `tools/ion_structure_coefficients.py`: the valence p orbital is integrated
+outwards from the nucleus and inwards from the Coulomb function at 70 bohr, matched at
+its outer turning point and normalised; $C_l$ is read from its tail. The script gives
+hydrogen's 2p coefficient, $2/\sqrt3$, to 3e-14 (OEP 11, V18), and the results are the
+data file `ion_structure.toml`, which a test recomputes (TC-1140).
+
+| Ion | Orbital energy in the potential (eV) | $C_l$ (Tong, Zhao and Lin) | $\lvert C_{\kappa l}\rvert$ (ADK), NIST's energy | Ammosov et al.'s handbook |
+|---|---|---|---|---|
+| Ne⁺ | 40.959 | 3.213 | 1.292 | 1.37 ± 0.08 |
+| Ar⁺ | 27.649 | 3.582 | 1.825 | 1.73 ± 0.15 |
+
+Ar⁺'s lies 0.63 of the handbook's standard uncertainty above its value; Ne⁺'s is at the
+edge of it, 0.97 of a standard uncertainty below (0.002 inside). They are
+`provisional`: the same
+calculation for the neutrals' orbitals gives $C_l$ of 2.27 (Ar) and 1.77 (Ne), against
+Tong, Zhao and Lin's printed 2.44 and 2.10, 16 % and 40 % more in the rate, so the
+printed coefficients of the neutrals are not those of the far asymptote (OEP 11, Q16).
+The rate model holds the same $C_l$ for every channel, as it does for a neutral's two
+levels: at the energies of the ¹D and ¹S channels $\lvert C_{\kappa l}\rvert^2 =
+C_l^2/\kappa^{2n^*+1}$ is 0.920 and 0.831 of the ³P channel's for Ar⁺ (0.928 and 0.862
+for Ne⁺), so those channels are 8 % and 17 % (Ne⁺: 7 % and 14 %) slower than with
+$\lvert C_{\kappa l}\rvert$ held equal (OEP 11, sections 4.3 and 4.4, Q16).
+
+```python
+from optmat.gas.ions import computed_structure_coefficient
+
+coefficient = computed_structure_coefficient("Ar+")
+assert coefficient == ionisation_stage("Ar", 2).structure_coefficient
+assert abs(coefficient.kappa_l_squared**0.5 - 1.825) < 1e-3  # ADK's normalisation
+```
+
+**The static correction of Ar⁺, chosen by V6.** Zhang et al. tabulate the static rate
+of one electron of Ar⁺ in Tong and Lin's potential at fifteen fields from 0.58 to 3.07
+times the barrier-suppression field $F_b = I_p^2/4Z$ (`zhang_2014`, Table X). The rate
+of one p electron with $m = 0$ at the ground-term energy, with the computed coefficient,
+over the table:
+
+| Static correction | Below $F_b$ | From $F_b$ to the correction's limit | V6, a factor 1.5 at every field |
+|---|---|---|---|
+| Zhang et al.'s fitted factor (Table XI) | 1.39 at 0.58 $F_b$ | 0.82 to 0.95, to 3.07 $F_b$ | passes, as the reproduction of a fit |
+| Tong and Lin's $\alpha = 8$ | 0.65 and 0.57 | 0.62 rising to 0.86, to 2 $F_b$ | fails |
+
+At 0.58 $F_b$ Zhang et al.'s factor is 0.933, and the bare tunnelling formula is 1.49
+times the table. Below 0.555 $F_b$ (0.0716 a.u., 3.68×10¹⁰ V/m, 1.8×10¹⁴ W/cm²), the
+lower root of the factor's polynomial, the factor is held at one and the rate is the
+bare tunnelling formula, about 1.5 above the trend of the table.
+
+Ar⁺'s default therefore takes Zhang et al.'s factor, which is `provisional`, since the
+rates it is compared with are the ones it was fitted to; Tong and Lin's constant is
+kept by name, `tong-lin`, `untested`, with its ratios in its status reason (Q13, Q16).
+Zhang et al.'s rates in two other potentials are 0.76 to 1.10 of those in Tong and
+Lin's: that spread is the uncertainty of the potential. Ne⁺ takes Tong and Lin's
+$\alpha = 8$ for Ne⁺, the only constant in hand; no static rate of Ne⁺ is curated to
+test it ({doc}`wanted`).
+
+## Ne⁺ and Ar⁺: the rate by orientation of the hole
+
+Tunnelling from the closed shell of neon or argon removes an $m = 0$ electron in
+preference, so the ion is made with its hole mostly along the field: a share
+$a = 1/(1 + F/F_0)$, about 0.95 (OEP 11, section 4.4). The hole's orientation sets
+which terms of the next ion the second electron can leave. In LS coupling the two
+holes left are a superposition of the terms ³P, ¹D and ¹S, with the probabilities
+of the Clebsch-Gordan coefficients ({func}`~optmat.gas.ions.p_hole_channels`); summed
+over the five electrons of the shell, the rate of an ion whose hole lies along the
+field with probability $P_0$ is OEP 11's equation (7),
+
+$$
+\begin{aligned}
+W_2 ={}& P_0\Big[\tfrac23 w_0(I_D) + \tfrac13 w_0(I_S) + 3\,w_1(I_P) + w_1(I_D)\Big]\\
+&+ (1 - P_0)\Big[\tfrac32 w_0(I_P) + \tfrac12 w_0(I_D) + \tfrac32 w_1(I_P)
++ \tfrac76 w_1(I_D) + \tfrac13 w_1(I_S)\Big],
+\end{aligned}
+$$
+
+times $\eta = 1/2$ (Q4), with $w_{|m|}$ the rate of one electron of sublevel $m$ and
+$I_T$ the energy to the lowest level of each term, from NIST. The one electron left
+along the field cannot leave the next ion in its ground term. Each bracket sums to
+five, and the mean over the three sublevels of the hole gives the statistical shares
+3/5, 1/3 and 1/15 (V7).
+
+`ionisation_rate_model("Ar+", wavelength)` returns an
+{class}`~optmat.gas.ionisation_rates.AlignedIonisationRateModel`. Its two
+`orientation_models` are the rate models of the two brackets, each normalised (its
+frequency dependence and its cycle average) as any model is; every rate of the ion is
+their mixture, $W = P_0 W_\parallel + (1 - P_0) W_\perp$ and $L = P_0 L_\parallel +
+(1 - P_0) L_\perp$, with nothing normalised after the mixing, and the energy of an
+event is $L/W$ formed last (OEP 11, equation (10), V21, V22). The channels carry the
+sublevel `m` of the electron removed.
+
+```python
+from optmat.gas.ionisation_rates import ionisation_rate_model
+
+argon_ion = ionisation_rate_model("Ar+", 800e-9)  # alignment="averaged" by default
+assert argon_ion.status == "provisional" and argon_ion.uncertainty_factor == 2.5
+assert abs(argon_ion.alignment - (2 + 3 * 0.95) / 9) < 1e-15
+parts = argon_ion.alignment_components(1.0e11)  # the two orientations
+w, drain = parts.mix(argon_ion.alignment)
+assert abs(w / argon_ion.instantaneous_rate(1.0e11) - 1) < 1e-12
+assert parts.rate[1] > 3 * parts.rate[0]  # the hole across the field ionises faster
+```
+
+**The alignment.** `alignment` is a probability $P_0$, or `"averaged"`, $(2 + 3a)/9 =
+0.539$, the default (Q3), right for ions made over longer than the spin-orbit period;
+`"as-made"`, $a$; or `"statistical"`, 1/3. `share` sets $a$ (0.95 by default, Q14).
+Averaged over a cycle of amplitude 0.1 a.u. at 800 nm, the ion with its hole across the
+field ionises 8.9 times faster than the ion with its hole along it; an event of the
+second takes 1.28 eV more than the ground term's energy, one of the first 0.10 eV more. The dependence on
+the alignment rests on OEP 11's estimate, which no many-electron calculation in hand
+tests: the one published ratio of yields of the two sublevels of Ar⁺, four at 390 nm
+and 4×10¹⁴ W/cm² (OEP 11, section 4.4), sits beside the model's 6.2 for the ratio of the
+cycle-averaged rates there (V10, TC-1141). The named model `ground-term` puts every
+channel at the ground term's energy, for comparison (Q2).
+
+**The three ranges.** `alignment_range(E)` returns the rate and the drain at the
+extremes of the free motion of the hole, $P_0 = a$ and $(4 - 3a)/9$, a bound only while
+few ions have been ionised again; and at $P_0 = 1$ and 0, a bound within the model for
+any state of the hole. Neither includes the uncertainty factor.
+
+**The drain over a cycle.** `energy_loss_rate(E, cycle_averaged=True)`, for every stage,
+is the cycle-averaged rate at the amplitude $E$ times the mean energy of the events of
+one cycle (OEP 11, section 4.6). For neutral argon at 800 nm that energy differs from
+`energy_per_event` at the amplitude by less than 0.001 eV.
+
+```python
+from optmat.constants import E_CHARGE
+
+mean = argon_ion.energy_loss_rate(1.0e11, cycle_averaged=True) / (
+    argon_ion.cycle_averaged_rate(1.0e11)
+)
+assert 27.63 < mean / E_CHARGE < 28.5  # eV: above the ground term's 27.63
+```
+
+**The range in frequency and the uncertainty.** An ion's rate holds up to
+$\omega/I_p = 0.225$: from 199 nm for Ar⁺ and 135 nm for Ne⁺ (V15). The uncertainty
+factor, a judgement (Q5), is 2.5 for Ar⁺ and 3 for Ne⁺. Ar⁺'s holds its static part,
+1.4, and a factor 1.8 for the rest; Ne⁺'s holds the shortfall of 2 that Tong and Lin's
+constant shows for Ar⁺ below the barrier, and 1.5 for the rest. Neither covers every part
+at its extreme together. $\eta = 1$ doubles the rate: with the static part of Ar⁺ at its
+low side, 0.82 of the table, that is a factor 2.4, which leaves 1.02 for the untested
+frequency dependence and alignment; for Ne⁺ the shortfall and $\eta = 1$ both put the
+model low, together a factor 3.5 to 4, outside 3.
+
+**The ladder.** {func}`~optmat.gas.ionisation_rates.ionisation_ladder` returns the
+models of the first two stages, the neutral's first and, to the last bit, today's
+(V8); the alignment and share go to the second stage only. The higher stages are to
+come (OEP 11, phase 4). The energies of the second stage are counted from the ion's
+²P₃/₂ ground level whatever level the ion is in, while the first stage charges
+$I_p + \Delta$ for an ion left in ²P₁/₂. Over the two stages an atom whose ion was made in
+²P₁/₂ is charged $\Delta$ too much: at most $\Delta/3$ per doubly ionised atom on
+average, 0.059 eV for argon and 0.032 eV for neon.
+
+```python
+from optmat.gas.ionisation_rates import ionisation_ladder
+
+neutral, ion = ionisation_ladder("Ar", 800e-9, alignment="as-made")
+assert neutral == ionisation_rate_model("Ar", 800e-9) and ion.alignment == 0.95
+```
+
+## The hole of Ne⁺ and Ar⁺ moves
+
+A hole along the field is not a stationary state of the ion: it is a superposition of
+the levels ²P₃/₂ and ²P₁/₂, which beat at the spin-orbit splitting $\Delta$. For ions
+made a time $\tau$ earlier with a share $a$ along the field,
+
+$$
+P_0(\tau) = \frac13 + \frac{3a - 1}{9}\big(1 + 2g\cos\Delta\tau\big)
+$$
+
+(OEP 11, equation (9); {func}`~optmat.gas.ions.hole_alignment`), from $a$ to $(4 -
+3a)/9$ half a period later. The period is 23.3 fs for Ar⁺ and 42.7 fs for Ne⁺, from the
+curated splittings. $g = 1$ when the two levels are populated in phase, as for ions made
+in a burst short beside the period; for argon that is an assumption (Q14). The function
+agrees with the evolution of the six states of the hole under $\mathbf l\cdot\mathbf s$
+to 1e-12 (V19).
+
+```python
+from optmat.gas.ions import hole_alignment, hole_motion
+
+motion = hole_motion("Ar+")
+assert abs(motion.period - 23.3e-15) < 0.05e-15
+assert abs(hole_alignment("Ar+", motion.period / 2, share=1.0) - 1 / 9) < 1e-15
+```
+
+**The ions that remain.** The rate removes ions with the hole across the field faster,
+so the ions that remain are enriched in those along it. For any pulse,
+{func}`~optmat.gas.ions.hole_motion` gives the right-hand side of the equation of the
+hole's density matrix with loss and births, OEP 11's equation (11), reduced to five real
+numbers per original atom; the consumer integrates it with the rates of
+`alignment_components` (Q17). Every ion is made with full coherence, $g = 1$, as
+OEP 11 keeps for (11); unlike `hole_alignment`, `hole_motion` takes no `coherence`. It reproduces (9) without loss, and the six-state
+density matrix with loss, to 1e-8 (V23).
+
+```python
+state = motion.made  # one ion as made: (a, (1 - a)/2, 0, 0, (1 - a)/2)
+rate = motion.derivative(state, rate_along=1e12, rate_across=1e13, birth_rate=0.0)
+assert motion.alignment(state) == 0.95 and rate.shape == (5,)
+```
+
+**The average over the ions made, and its limit.** A consumer that keeps only one
+complex number beside its populations can average $P_0$ over every ion made (OEP 11,
+section 4.4). That average holds while few ions have been ionised again:
+`history_limit`, 0.1 in the share $f_2$ ionised again (Q17). For two bursts of
+ionisation half a spin-orbit period apart, with the estimate's rates, it gives the
+doubly ionised share 0.4 to 6 % high for $f_2$ from 0.07 to 0.72 when the ions are
+made in one burst and ionised in the other, and 1.4 to 38 % high for $f_2$ from 0.04 to
+0.59 when each burst makes and ionises them; below $f_2 = 0.1$ it is within 4 %
+(V23, TC-1142). Above the limit the consumer integrates the equation of the hole, or
+reports its result as a sensitivity to the alignment and not as a bound.
+
 not curated. For the ions of neon and argon see
 {ref}`the cubic response of the ions of neon and argon <ion-cubic-response>`; for
 any other species `ion_hyperpolarizability` raises `UnavailableModelError`.
@@ -344,11 +567,11 @@ any other species `ion_hyperpolarizability` raises `UnavailableModelError`.
 
 Seven ions have a static polarizability from one coupled-cluster calculation,
 Wang et al.'s (2021) CCSD(T): Ne⁺, Ne²⁺, Ne³⁺, Ne⁶⁺, Ar⁺, Ar²⁺ and Ar³⁺ (`wang_2021`;
-TC-1150). For each, the registry model `sum-rule-band/<ion>`
+TC-1143). For each, the registry model `sum-rule-band/<ion>`
 ({class}`~optmat.gas.ion_optics.SumRuleBandModel`) is
 the band of two sum rules from that static value, the ion's first line and its
 number of electrons (OEP 11, eq. (8)): its value is the geometric mean of the two
-bounds, and it holds from zero frequency to the first line (TC-1153).
+bounds, and it holds from zero frequency to the first line (TC-1146).
 
 ```python
 import math
@@ -420,10 +643,10 @@ except UnavailableModelError:
 value and NIST's first odd $J = 1$ level, lie inside their bands from 2000 nm to 125
 nm, 0.24 to 0.45 of the way from the lower bound to the upper (OEP 11, V5). Popmintchev
 et al.'s multiconfiguration $\alpha_{zz}$ at 270 nm (`popmintchev_2015`, Table S2;
-TC-1151) lies inside the band for Ar⁺ (7.18 a.u.) and Ar²⁺ (5.01 a.u.); for Ar³⁺ it
+TC-1144) lies inside the band for Ar⁺ (7.18 a.u.) and Ar²⁺ (5.01 a.u.); for Ar³⁺ it
 is 3.03 a.u., 15 % below the band's lower bound, where no polarizability below the
 first line can lie, and the row is recorded as contradicted. Their neutral argon is
-0.8 % above optmat's fit (V11; TC-1155). The value is the mean over the sublevels of a
+0.8 % above optmat's fit (V11; TC-1148). The value is the mean over the sublevels of a
 P term, which a gas of ions with statistical sublevels has; an ion with its hole
 along the field has a value of its own, which is not in hand.
 
@@ -442,12 +665,12 @@ and `refractive_index`.
 
 {func}`~optmat.gas.ions.ion_hyperpolarizability` gives the ions of neon and argon,
 Ne⁺ to Ne⁶⁺ and Ar⁺ to Ar⁶⁺, from Tarazkar et al.'s multiconfiguration cubic response
-(`tarazkar_2016`, Table II; TC-1152), read back to atomic units with their conversion
+(`tarazkar_2016`, Table II; TC-1145), read back to atomic units with their conversion
 $n_2 = 8.28\times10^{-23}\,\gamma$ (cm²/W). The value is the static $\gamma$, for the
 ground term (for a P term the mean over the sublevels); the band runs from it to the
 value at the shortest wavelength they explored, about 100 nm above the ion's
 two-photon resonance. Each is `untested`: one calculation, with no independent test of
-the ion (TC-1154).
+the ion (TC-1147).
 
 ```python
 from optmat.gas.ions import ion_hyperpolarizability

@@ -205,9 +205,9 @@ def test_a_listed_euv_strength_equal_to_the_total_adds_no_pseudo_line(
         listed, id="total", rows=("0",), abscissae=("1",), values=("3",), sigmas=("",)
     )
     curated(listed, total)
-    terms = euv._lines({"dataset": listed.key, "total": total.key}, Gas.Ar)
+    terms = euv._lines({"dataset": listed.key, "total": total.key}, Gas.Ar, 15.76)
     assert len(terms) == 2
-    assert sum(f for _, f in terms) == 3
+    assert sum(t.strength for t in terms) == 3
 
 
 def test_zero_order_absorbing_dispersion_is_frequency_times_polarizability():

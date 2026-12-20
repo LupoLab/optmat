@@ -8,7 +8,7 @@ self-consistent-field (MCSCF) linear and cubic response (DALTON) with the \
 t-aug-cc-pV5Z basis, for neutral argon and Ar+, Ar2+, Ar3+, Ar5+ and Ar6+ at 0.27 um, \
 each with the active space the table names ((8,13) for Ar to (2,11) for Ar6+); no entry \
 for Ar4+."""
-notes = """Only Table S2 of the supplement is curated (OEP 11, phase 5; TC-1151): the \
+notes = """Only Table S2 of the supplement is curated (OEP 11, phase 5; TC-1144): the \
 columns alpha_zz (a.u.) and n2 (10^-8 cm^2/TW). The column (n0 - 1) (10^-4), for \
 'atmospheric-pressure' gas (caption), follows from alpha_zz and is not written. The \
 table is read from the group library's archive, whose readings agree on every cell and \
@@ -27,7 +27,7 @@ STANDING. The same group's later paper calls these MCSCF calculations of multipl
 ionized argon 'preliminary' (tarazkar_2016, p. 7). Ar3+ has a 4S ground term and so no \
 tensor part, and its alpha_zz, 3.03 a.u., lies below every static value in wang_2021 \
 (3.549 CCSD(T), 3.60 CHF, 3.713 HF), where no polarizability below the first line can \
-lie: the row is recorded as contradicted and is not used (OEP 11, V11; TC-1155). Every \
+lie: the row is recorded as contradicted and is not used (OEP 11, V11; TC-1148). Every \
 dataset is a check.
 
 The main paper's opacities (Fig. S7 of the supplement) are not ion properties and are \
@@ -75,7 +75,7 @@ quantity = "polarizability"
 unit = "au"
 abscissa_unit = "nm"
 use = "check"
-notes = "Table S2, alpha_zz at 270 nm, active space (5,10), the smallest of the table. CONTRADICTED: the 4S ground term has no tensor part, and 3.03 lies 15 % below the lower bound of the band of the static value, 3.57 a.u. at 270 nm, and below every static value in wang_2021 (TC-1155). Not used."
+notes = "Table S2, alpha_zz at 270 nm, active space (5,10), the smallest of the table. CONTRADICTED: the 4S ground term has no tensor part, and 3.03 lies 15 % below the lower bound of the band of the static value, 3.57 a.u. at 270 nm, and below every static value in wang_2021 (TC-1148). Not used."
 
 [[datasets]]
 id = "alpha_zz_270nm_Ar+5"

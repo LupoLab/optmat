@@ -20,19 +20,19 @@ static polarizability :math:`\alpha(0) = S(-2)` and its number of electrons
 uncertainty their half-width, :math:`(\text{upper}/\text{lower} - 1)/2`, plus the
 relative uncertainty of the static value (OEP 11, section 4.7 and Q5). The models are
 those of Ne+, Ne2+, Ne3+, Ne6+, Ar+, Ar2+ and Ar3+, the ions whose static value Wang
-et al. (2021) computed by coupled cluster (``wang_2021``, Table 3; TC-19, TC-1150),
+et al. (2021) computed by coupled cluster (``wang_2021``, Table 3; TC-19, TC-1143),
 with the first line from NIST (``nist_asd_2026``, ``level_<ion>_first_line``;
 TC-1098). The static value is the mean over the sublevels of a P term, which is what a
 gas of ions with statistical sublevels has; an ion with its hole along the field has a
 value of its own, not in hand (OEP 11, section 4.7). An ion has no equation of state:
 the models give the polarizability of one ion and refuse a refractive index. The
-choices are TC-1153.
+choices are TC-1146.
 
 **The cubic response.** :func:`tarazkar_cubic_response` gives the static second
 hyperpolarizability of the ions of helium, neon and argon from Tarazkar, Romanov and
-Levis's multiconfiguration cubic response (``tarazkar_2016``, Table II; TC-1152), with
+Levis's multiconfiguration cubic response (``tarazkar_2016``, Table II; TC-1145), with
 the band from the static value to the value at the shortest wavelength they explored,
-and the absolute uncertainty of OEP 11, Q5 (TC-1154). That wavelength is not printed,
+and the absolute uncertainty of OEP 11, Q5 (TC-1147). That wavelength is not printed,
 so the band's support is not stated. :func:`optmat.gas.ions.ion_hyperpolarizability`
 returns it for every ion but He+, whose value is exact.
 
@@ -104,13 +104,13 @@ BAND_IONS: Final[Mapping[str, tuple[Gas, int]]] = {
 """The ions with a band model: their parent gas and charge (OEP 11, section 4.7).
 
 They are the ions of neon and argon whose static polarizability ``wang_2021`` holds;
-Ne4+, Ne5+, Ar4+, Ar5+ and Ar6+ have none (TC-1150).
+Ne4+, Ne5+, Ar4+, Ar5+ and Ar6+ have none (TC-1143).
 """
 
 STATIC_UNCERTAINTY_FLOOR: Final[Mapping[str, float]] = {
     ion: 0.05 if ion == "Ar+" else 0.02 for ion in BAND_IONS
 }
-"""The least relative uncertainty of each ion's static value (OEP 11, Q5; TC-1153).
+"""The least relative uncertainty of each ion's static value (OEP 11, Q5; TC-1146).
 
 The uncertainty of a static value is the largest relative departure from it of the
 other values its record quotes for that ion, and never less than this: 2 %, and 5 %
@@ -122,23 +122,23 @@ _VALIDATED: Final = frozenset({"Ne+", "Ar+"})
 """The ions whose static value is tested against another calculation or a measurement
 of that ion (OEP 11, section 4.1: calibrated at zero frequency); Ne2+, Ne6+ and Ar2+
 are one calculation, compared at most with calculations at a lower level, and
-``provisional`` (TC-1153)."""
+``provisional`` (TC-1146)."""
 
 _UNTESTED: Final[Mapping[str, str]] = {
     "Ne+3": (
         "One published calculation of the static value, Wang et al.'s, the only "
         "value there is: no independent test for the ion, so uncalibrated (OEP 11, "
-        "section 4.1); never a default, obtained by name (Q13; TC-1153)."
+        "section 4.1); never a default, obtained by name (Q13; TC-1146)."
     ),
     "Ar+3": (
         "One published calculation of the static value, and its only comparison, "
         "Popmintchev et al.'s alpha_zz at 270 nm, contradicts the band built on it "
         "(15 % below the lower bound): no independent test that holds, so "
         "uncalibrated (OEP 11, section 4.1 and V11); never a default, obtained by "
-        "name (Q13; TC-1153)."
+        "name (Q13; TC-1146)."
     ),
 }
-"""The ions whose band model is ``untested``, with the reason (TC-1153)."""
+"""The ions whose band model is ``untested``, with the reason (TC-1146)."""
 
 _CM1: Final = 2 * math.pi * HBAR * C * 100
 """One cm^-1 as an energy, J."""
@@ -541,7 +541,7 @@ def _first_line(ion: str) -> tuple[float, Dataset]:
     The lowest electric-dipole line from the ground level (``level_<ion>_first_line``
     of ``nist_asd_2026``). For Ne6+ it is an intercombination line, weak but not zero,
     below the lowest line that keeps the multiplicity: the band is a bound only if
-    every line lies at or above :math:`E_1`, so the lowest is taken (TC-1153).
+    every line lies at or above :math:`E_1`, so the lowest is taken (TC-1146).
 
     Parameters
     ----------
@@ -638,13 +638,13 @@ def _band_model(ion: str) -> SumRuleBandModel:
         "validated": (
             "Calibrated at zero frequency: the static value is compared with other "
             "calculations of the ion (and for Ar+ with a measurement); the dispersion "
-            "is bounded, not calibrated (OEP 11, section 4.1; TC-1153)."
+            "is bounded, not calibrated (OEP 11, section 4.1; TC-1146)."
         ),
         "provisional": (
             "One coupled-cluster calculation of the static value, compared with "
             "other calculations of the ion, at most at a lower level, with no "
             "measurement; the dispersion is bounded, not calibrated (OEP 11, section "
-            "4.1; TC-1153)."
+            "4.1; TC-1146)."
         ),
     }[status]
     return SumRuleBandModel(
@@ -706,7 +706,7 @@ _CUBIC_UNCERTAINTY: Final[Mapping[str, float]] = {
     # and their earlier calculation at 270 nm (popmintchev_2015) rounded up, or a
     # quarter of the response where the two agree; for neon, which has one
     # calculation, half the response for Ne+ and 1 for the small values of the higher
-    # ions. The tests hold the argon numbers to the comparison (V20; TC-1154).
+    # ions. The tests hold the argon numbers to the comparison (V20; TC-1147).
     "Ne+": 5.0,
     "Ne+2": 1.0,
     "Ne+3": 1.0,
@@ -751,7 +751,7 @@ def tarazkar_cubic_response(ion: str) -> IonHyperpolarizability:
     resonance. That wavelength is not printed, and the figures and the supplement that
     would give it are not curated, so the band's support is stated as ``(nan, inf)``:
     the band is not claimed at any finite wavelength until it is (OEP 11, Q10;
-    TC-1154). The uncertainty is absolute, from OEP 11, Q5: the values change sign
+    TC-1147). The uncertainty is absolute, from OEP 11, Q5: the values change sign
     along the series.
 
     Parameters
@@ -793,7 +793,7 @@ def tarazkar_cubic_response(ion: str) -> IonHyperpolarizability:
         status_reason=(
             "One multiconfiguration cubic-response calculation (Tarazkar et al. "
             "2016), with no independent test of the ion (OEP 11, sections 4.1 and "
-            "4.8; TC-1154)."
+            "4.8; TC-1147)."
         ),
         sources={
             "gamma3": f"tarazkar_2016/n2_static_{ion}, over 8.28e-23 cm2/W per a.u.",

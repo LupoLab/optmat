@@ -29,7 +29,7 @@ calculations): datasets n2_800nm_He, n2_800nm_Kr (reproduced from tarazkar_2014,
 paper states only the gamma^(4) and n4 values; the n2 here are this paper's \
 statement).
 
-ADDED 2026-12-19 (OEP 11, phase 5; TC-1152). The ions of helium, neon and argon are \
+ADDED 2026-12-19 (OEP 11, phase 5; TC-1145). The ions of helium, neon and argon are \
 now materials (TC-440, TC-1100), and Table II's rows for He+, Ne+ to Ne+6 and Ar+ to \
 Ar+6 are datasets, both columns: n2_static_<ion> and n2_lambda_min_<ion>, the second \
 with its wavelength 'not stated'. The ions of krypton are not written (OEP 11, Q9). \
