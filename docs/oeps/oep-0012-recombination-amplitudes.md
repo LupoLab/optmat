@@ -6,7 +6,7 @@
 | **Title** | Photorecombination amplitudes of the rare gases |
 | **Author** | John Travers |
 | **Drafting agent** | Fable 5.2 |
-| **Status** | Accepted |
+| **Status** | In progress |
 | **Review status** | Reviewed |
 | **Reviewers** | John Travers (human); GPT-6 (AI) |
 | **Type** | Feature |
@@ -15,8 +15,8 @@
 | **Requires** | — |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | — |
-| **Manual pages** | — |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0012-conventions` |
+| **Manual pages** | {doc}`../photorecombination`; {doc}`../propagation` (*Photorecombination amplitudes*) |
 
 ## Part I — Proposal
 
@@ -1491,8 +1491,8 @@ curated from the library's published copy.
 
 ### Phase 1 — Conventions and hydrogen (2026-12-19)
 
-- **Scope:** Phase 1, 2026-12-19, Fable 5.2 (AI) for John Travers, branch
-  `feature/oep-0012-conventions`.
+- **Scope:** Phase 1 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+  Travers, on `feature/oep-0012-conventions`.
 - **Delivered:**
   - `src/optmat/gas/photorecombination.py`: `RecombinationTable` (the interface of
     section 6), `HydrogenicTable` and `hydrogenic(charge)`, `PartialWaveTable` (a table
@@ -1619,6 +1619,11 @@ curated from the library's published copy.
   as proposed. Q13 is decided in phase 3. Every other question is settled in the
   phase section 12 names for it. The header reads `Accepted`, review status
   `Reviewed`.
+- 2026-12-20: Implementation started. Phase 1 (the conventions, the assembly, the
+  Coulomb phase, `plane_wave` and the hydrogen-like table, with every gas refused)
+  implemented by Opus 5.5 (AI) on `feature/oep-0012-conventions`, reviewed and
+  integrated by Fable 5.2 (AI); its report is in Part II. The header reads
+  `In progress`.
 
 ### Review of 2026-12-18: findings and responses
 

@@ -68,7 +68,7 @@ being implemented.
   the harmonic band waits for OEP 10. Tracked in
   [#57](https://github.com/LupoLab/optmat/issues/57).
 - [OEP 12 — Photorecombination amplitudes of the rare
-  gases](oeps/oep-0012-recombination-amplitudes.md) (Accepted). For the valence shell of
+  gases](oeps/oep-0012-recombination-amplitudes.md) (In progress). For the valence shell of
   He, Ne, Ar, Kr and Xe it proposes the radial dipole and the short-range phase shift
   of each partial wave against energy from a one-electron calculation, in one stated
   normalisation and phase convention, and the amplitude for an electron returning
