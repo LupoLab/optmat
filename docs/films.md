@@ -146,7 +146,7 @@ above about 300 eV $1 - n$ is resolved to 0.001 only. Between the Al L and O K e
 is 0.7 to 1.2 times the index of the aluminium and oxygen scattering factors at 3.96
 g/cm³ (the density Henke et al. use for Al2O3).
 
-A second film is held as datasets, not as a model (TC-1211): Sinha et al. (2016),
+A second film is held as datasets, not as a model (TC-1175): Sinha et al. (2016),
 Table I, a reactively sputtered film 24 nm thick of density 2.93 g/cm³, not
 stoichiometric, measured by reflectance at 21 energies from 62 to 207 eV, with no
 uncertainty stated (`sinha_2016/delta_Al2O3`, `sinha_2016/k_Al2O3`). Its $\delta$ is
@@ -204,7 +204,7 @@ form. Henke et al.'s mirror tables (Table III) come from small-angle equations; 
 alumina these differ from the exact form by up to 4 % at 400 mrad from 72 to 183 eV
 and by less than 0.01 % above 1.5 keV. The printed tables of nine mirrors are held as
 `reflectance` datasets, `henke_1993/reflectance_<material>`: carbon, aluminium, copper
-and gold (TC-1118), and beryllium, silica, nickel, molybdenum and platinum (TC-1210).
+and gold (TC-1118), and beryllium, silica, nickel, molybdenum and platinum (TC-1174).
 They are checks of the scattering factors and the equations, never fitted. Henke et
 al.'s aluminium oxide table is not extracted.
 
@@ -215,7 +215,7 @@ below its L3 edge, they differ by up to a factor of 6; for molybdenum at 2622.4 
 between its L3 and L2 edges, by 92 %. Below a few keV the files differ by up to tens of
 per cent for gold and platinum, across their N and M edges. With the factors the paper
 prints, those rows agree to about 1 %, so the files are a revision of the factors and
-the print is consistent with the paper (TC-1210). Near an edge, a scattering-factor
+the print is consistent with the paper (TC-1174). Near an edge, a scattering-factor
 reflectance carries the files' uncertainty, which is not stated. The
 {ref}`gallery <sphx_glr_auto_gallery_solids_plot_grazing_mirror.py>` compares a
 beryllium mirror from the untested `henke/Be` with the printed table.

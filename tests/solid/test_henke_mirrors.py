@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Henke et al.'s mirror tables against their small-angle equations (TC-1118, TC-1210).
+"""Henke et al.'s mirror tables against their small-angle equations (TC-1118, TC-1174).
 
 Table III of Henke, Gullikson and Davis (1993) prints P(%) = 100 I/I_0 for unpolarized
 light on an ideally smooth semi-infinite mirror, from Eqs. (54)-(57) (p. 193) with the
@@ -47,7 +47,7 @@ EDGE_LINES = {
     "Al": {"Al L2,3", "Al Kalpha"},
     "Cu": {"Ni Lalpha", "Cu Lalpha", "Zn Lalpha"},
     "Au": set(),
-    # TC-1210, the edges printed on Table I's pages: beryllium's K edge is 111.5 eV
+    # TC-1174, the edges printed on Table I's pages: beryllium's K edge is 111.5 eV
     # (Si L2,3 at 91.5 eV differs by 54 %, Be K by 2.9 %); molybdenum's M5, M4 at 227.9,
     # 231.1 eV (C Kalpha, 22 %), M3 at 394.0 eV (N Kalpha, 27 %), L3, L2 at 2520.2,
     # 2625.1 eV (Cl Kalpha, 2622.4 eV, 92 %); nickel's L3 at 852.7 eV (Ni Lalpha, 851.5
@@ -83,7 +83,7 @@ EDGE_FACTORS = {"Ni": 8.0}
 #   across gold's N and M edges the files differ from the factors of 1993 (Table I, at
 #   Zr Lalpha: f1 45.01 printed, 49.10 in the files); recomputed with the printed
 #   factors, the Zr Lalpha row agrees to 0.3 %. Asserted: 35 %.
-# The five tables of TC-1210, with the printed density and Table I's atomic weights:
+# The five tables of TC-1174, with the printed density and Table I's atomic weights:
 # - Be from 1 keV: half a unit plus 0.42 % (Ge Kalpha, 400 mrad); from 200 eV, 0.98 %
 #   (N Kalpha, 80 mrad); below, 16.0 % (Al L2,3, 400 mrad), 10.0 % (Zr Mzeta, 200
 #   mrad), across the K edge, where Table I's factors and the files differ (with the
@@ -202,7 +202,7 @@ def _lines(dataset: Dataset) -> list[str]:
 def test_each_table_is_350_values_with_the_printed_angles(material):
     dataset = _mirror(material)
     # Aluminium's two and silica's three printed "0." cells are left out (TC-1118,
-    # TC-1210).
+    # TC-1174).
     assert len(dataset.rows) == 350 - ZEROS.get(material, 0)
     assert set(dataset.columns["angle"]) == {
         "5", "10", "15", "20", "30", "50", "80", "125", "200", "400"

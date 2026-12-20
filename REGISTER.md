@@ -31378,7 +31378,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   scattering-factor model is of kind `none`.
 - **Status:** done.
 
-## TC-1210 henke_1993: the Be, SiO2, Ni, Mo and Pt mirror reflectivities of Table III (2026-12-20)
+## TC-1174 henke_1993: the Be, SiO2, Ni, Mo and Pt mirror reflectivities of Table III (2026-12-20)
 
 - **Where:** Table III, "Specular Reflectivity for Mirrors": Beryllium (Be), rho = 1.85
   g/cm3, p. 306 (`tbl_0a093575cdcf`); Quartz (SiO2), 2.20 g/cm3, p. 310
@@ -31438,7 +31438,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   and only beryllium's serves a model (`henke/Be`, TC-1151).
 - **Status:** verified (2026-12-20).
 
-## TC-1211 sinha_2016: a sputtered alumina film, Table I, against the sum and the evaporated film (2026-12-20)
+## TC-1175 sinha_2016: a sputtered alumina film, Table I, against the sum and the evaporated film (2026-12-20)
 
 - **Where:** `src/optmat/data/sources/sinha_2016.toml`; `tools/extract/sinha_2016.py`
   (the group library's Table I, pdf p. 5, no unresolved cells; its structure is marked

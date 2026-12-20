@@ -2204,7 +2204,7 @@ for John Travers, on `feature/oep-0010-mirrors`.
   molybdenum and platinum mirrors (`henke_1993/reflectance_<material>`, 350 rows each,
   silica's three printed "0." cells excluded), extracted by `tools/extract/henke_1993.py`
   with phase 3's four; every one of the 1750 cells compared with the page images, with
-  no correction (TC-1210). Henke et al.'s aluminium oxide table remains unextracted.
+  no correction (TC-1174). Henke et al.'s aluminium oxide table remains unextracted.
 - `tests/solid/test_henke_mirrors.py` extended to the nine mirrors: each printed
   reflectance against the small-angle equations (54)-(57) with the held files at the
   printed density and atom masses, band by band per mirror.
@@ -2214,7 +2214,7 @@ for John Travers, on `feature/oep-0010-mirrors`.
 - Sinha, Sharma, Singh and Modi (2016), Table I: a sputtered alumina film's measured
   delta and k, 62-207 eV, and its density 2.93 g/cm³, extracted by
   `tools/extract/sinha_2016.py` from the group library, as datasets of
-  `Al2O3_amorphous` with no table model (TC-1211).
+  `Al2O3_amorphous` with no table model (TC-1175).
 - The manual: the films page (mirrors, the second alumina film, the gallery link), the
   metals page, the wanted page, the front-page counts.
 
@@ -2230,12 +2230,12 @@ for John Travers, on `feature/oep-0010-mirrors`.
   of 5.95 (Ni, Ni Lalpha, 1.2 eV below the L3 edge). Every one of the worst rows,
   recomputed with the f1 and f2 that Table I prints, agrees with the print to 0.1-1.6 %,
   except platinum at 72-109 eV (6-7 %): the differences are the files' revision, not
-  misprints (TC-1210). The test holds each band at its measured worst with a margin;
+  misprints (TC-1174). The test holds each band at its measured worst with a margin;
   the edge rows within a factor of 3, nickel's Ni Lalpha within a factor of 8.
 - *The alumina table* (reported): the sputtered film against `table/Al2O3_amorphous`,
   delta below 1 - n at every row by 4 to 40 %, k from -13 to +42 %; against the sum of
   aluminium and oxygen at the film's density, -4 to +30 % in delta and -8 to +34 % in k
-  away from the Al L edge (TC-1211, `tests/solid/test_alumina_sputtered.py`). The
+  away from the Al L edge (TC-1175, `tests/solid/test_alumina_sputtered.py`). The
   table's own Henke columns are reproduced from the held files to 0.3 % (1-2 % at one
   row inside the files' edge step), which confirms the reading of the density.
 - *Filter materials*: not done; no measured foil transmittance is curated.
@@ -2251,7 +2251,7 @@ images.
 materials, the readable ones print no table of optical constants in the 10-100 eV band
 (zirconium, titanium, silicon, tin, thin films in general), or tabulate 13.5 nm only
 (silicon nitride; molybdenum, nickel and platinum). One beryllium paper is in the
-library but not readable; an indium and a first alumina paper are not in it (TC-1211).
+library but not readable; an indium and a first alumina paper are not in it (TC-1175).
 The one table found, Sinha et al.'s, is a second alumina set, curated above.
 
 **Deviations.**
@@ -2261,7 +2261,7 @@ The one table found, Sinha et al.'s, is a second alumina set, curated above.
   equations, and the exact stack differs from them by the form (the row above it).
 - Nickel's Ni Lalpha row is held within a factor of 8, not phase 3's 3: it lies 1.2 eV
   below the L3 edge, where the files and the printed factors differ in sign of f1
-  (TC-1210). A factor-of-ten misread still fails.
+  (TC-1174). A factor-of-ten misread still fails.
 - Sinha et al.'s film has no table model (`table/Al2O3_amorphous` is the evaporated
   film's name, and the film is one off-stoichiometric sample of reduced density).
 

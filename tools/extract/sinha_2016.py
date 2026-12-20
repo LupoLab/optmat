@@ -12,7 +12,7 @@ a calculation, are not. The row id and the abscissa are the energy as printed.
 The group library flattens the two-level header (delta: Exp., Henke; beta: Exp., Henke)
 into one row and marks the structure unchecked: the columns were compared with the
 table's image (2026-12-20) and are, in order, energy, wavelength, delta Exp., delta
-Henke, beta Exp., beta Henke; every cell agrees with the image (TC-1211).
+Henke, beta Exp., beta Henke; every cell agrees with the image (TC-1175).
 """
 
 from _library import Point, archive_table, number, write

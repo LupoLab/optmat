@@ -13,11 +13,11 @@ Nevot-Croce roughness at each wavelength (pdf pp. 3-4). XPS shows two phases, Al
 Al2O3."""
 notes = """The library's copy is the version of record, registry-confirmed; its pdf \
 page 1 is the publisher's cover. Table I (pdf p. 5) is extracted by tools/extract/ \
-sinha_2016.py (TC-1211): the measured delta and beta; the table's Henke columns (Henke \
+sinha_2016.py (TC-1175): the measured delta and beta; the table's Henke columns (Henke \
 et al.'s values for Al2O3 at 2.93 g/cm3) are not extracted, and are reproduced to 0.3 % \
 or better from the held scattering factors at that density, except 1-2 % at 72.71 eV, \
 inside the files' step at aluminium's L edge (between their points at 72.6 and 72.8 \
-eV; TC-1211). The paper states no uncertainty for delta \
+eV; TC-1175). The paper states no uncertainty for delta \
 and beta. The film is not stoichiometric Al2O3 and its density is 73 % of the bulk \
 oxide's; the paper finds delta and beta 5-33 % above Henke et al.'s values at 2.93 \
 g/cm3 away from the Al L edge and attributes the difference to the density and the \
@@ -62,7 +62,7 @@ unit = "g/cm3"
 abscissa = "none"
 use = "primary"
 points = [["1", "", "2.93"]]
-notes = "pdf p. 4: 'The density obtained by GIXRR analysis was found to be 2.93 g/cm3, which is 73% of the bulk density of stoichiometric Al2O3 (3.97 g/cm3)': the density of the 24.0 nm sputtered film from the fit of its Cu Kalpha reflectivity. The bulk density is quoted by the paper, not measured, and is not curated here (TC-1211)."
+notes = "pdf p. 4: 'The density obtained by GIXRR analysis was found to be 2.93 g/cm3, which is 73% of the bulk density of stoichiometric Al2O3 (3.97 g/cm3)': the density of the 24.0 nm sputtered film from the fit of its Cu Kalpha reflectivity. The bulk density is quoted by the paper, not measured, and is not curated here (TC-1175)."
 [datasets.uncertainty]
 level = "not stated"
 [datasets.parameters]

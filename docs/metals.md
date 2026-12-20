@@ -189,7 +189,7 @@ The choice of source and interpolant can change the optical constants appreciabl
   A table can take a Henke segment (`henke = "<element>"` with an `atom_density`
   dataset) where that is wanted. Henke et al.'s printed mirror tables of carbon,
   aluminium, copper and gold are held as `reflectance` checks (TC-1118), with those of
-  beryllium, silica, nickel, molybdenum and platinum ({doc}`films`, TC-1210).
+  beryllium, silica, nickel, molybdenum and platinum ({doc}`films`, TC-1174).
 - **Group-velocity dispersion** of a metal from a table is the interpolant's (see
   {doc}`solid`). For a reflection the phase on reflection matters more, and it follows
   from n + ik.

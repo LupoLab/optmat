@@ -15,11 +15,11 @@ constants of beryllium are curated to qualify it anywhere (OEP 10, Q11), so the
 figure is a comparison of two calculations, not of a calculation with a measurement.
 
 Markers: Henke, Gullikson and Davis's printed Table III for the same mirror
-(``henke_1993/reflectance_Be``, TC-1210), calculated in 1993 from their scattering
+(``henke_1993/reflectance_Be``, TC-1174), calculated in 1993 from their scattering
 factors with small-angle equations. The two agree to 0.5 % from 200 eV up, at every
 printed angle. Below, around beryllium's K edge (111.5 eV), they differ by up to 5 % at
 these angles and 28 % at 400 mrad: the factors were revised after 1993, and with the
-factors the paper prints the table is reproduced (TC-1210). Neither is a measured
+factors the paper prints the table is reproduced (TC-1174). Neither is a measured
 reflectance; a real mirror is also rough and oxidised, which neither includes.
 """
 

@@ -19,7 +19,7 @@ the pdf has no text layer, the library text is OCR). No DOI in the library.
 The package keeps CXRO's .nff files of the scattering-factor tables \
 (src/optmat/data/external/henke/, PROVENANCE.md), and Tables I, II and IV are not \
 extracted, except the atom masses of Table I's pages (TC-1150); of Table III, the \
-C, Al, Cu and Au mirrors (TC-1118) and the Be, SiO2, Ni, Mo and Pt mirrors (TC-1210) \
+C, Al, Cu and Au mirrors (TC-1118) and the Be, SiO2, Ni, Mo and Pt mirrors (TC-1174) \
 are extracted as datasets (below). What the tables contain (Table I, pp. 213-304, one page \
 per element Z = 1-92): at the energies of ~50 characteristic x-ray lines from H \
 Lyman-alpha 10.2 eV and He I 21.2 eV to 29 779 eV ('Line', E (eV), lambda (A)), the \
@@ -105,7 +105,7 @@ CHECK (scratch computation, 2026-09-26): Eq. (3) with the atoms' f1, f2 from Tab
 Mo K-alpha, and Eqs. (54)-(57), reproduce all 50 printed values per material at those \
 five energies to 0.3 % (to 1.1 % at C K-alpha, 125-400 mrad, where f1 and f2 are printed \
 to 3-4 digits); e.g. SiO2 at 8047.8 eV, 5 mrad: 4.32 % computed and printed.
-The SiO2 table is extracted as reflectance_SiO2 (TC-1210); the Al2O3 table is not \
+The SiO2 table is extracted as reflectance_SiO2 (TC-1174); the Al2O3 table is not \
 extracted.
 
 THE C, Al, Cu AND Au MIRRORS (TC-1118), extracted as `reflectance` (scale 0.01 of the \
@@ -130,7 +130,7 @@ element (C Kalpha 277.0 eV for carbon, Cu Lalpha 929.7 eV for copper) and 10-30 
 gold from 108 eV to 3.7 keV, where the files have been revised since 1993 \
 (tests/solid/test_henke_mirrors.py, TC-1118).
 
-THE Be, SiO2, Ni, Mo AND Pt MIRRORS (TC-1210), extracted the same way: Beryllium \
+THE Be, SiO2, Ni, Mo AND Pt MIRRORS (TC-1174), extracted the same way: Beryllium \
 (Be), rho = 1.85 gm/cm3, p. 306, tbl_0a093575cdcf (carbon's 35 lines); Quartz \
 (SiO2), 2.20 gm/cm3, p. 310, tbl_54a15c06ece9 (material SiO2, TC-385); Nickel (Ni), \
 8.90 gm/cm3, p. 311, tbl_1ff27f0e2ae7; Molybdenum (Mo), 10.20 gm/cm3, p. 313, \
@@ -143,7 +143,7 @@ the SiO2 table's three printed '0.' cells are left out. Recomputed from the held
 the mirror's own absorption edges (Ni Lalpha 851.5 eV, 1.2 eV below nickel's L3 \
 edge, by a factor of up to 6), and each of them, recomputed with the factors Table I \
 prints, agrees to 0.1-1.6 % (to 6-7 % for platinum at 72-109 eV), so the \
-differences are the files' revision, not the print (TC-1210)."""
+differences are the files' revision, not the print (TC-1174)."""
 
 [[datasets]]
 id = "reflectance_C"
@@ -259,7 +259,7 @@ scale = "0.01"
 abscissa_unit = "eV"
 columns = { angle = "mrad" }
 use = "check"
-notes = "Table III, p. 310 (pdf p. 130): Quartz (SiO2), rho = 2.20 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-29 779.0 eV and the grazing angles 5, 10, 15, 20, 30, 50, 80, 125, 200 and 400 mrad: 350 values. A calculation from the paper's scattering factors (Table I: Atomic Weight = 28.086 for Si, p. 226, and 15.999 for O, p. 220, on the page images), so no form applies; no uncertainty is printed. The table is labelled Quartz, but 2.20 g/cm3 is silica glass's density (TC-385): SiO2. Every cell agrees with the page image; the page prints 8.87F-5 at Ge Kalpha, 50 mrad, an F for the E of the exponent, read 8.87E-5 (TC-1210). Row id <line>/<angle in mrad>."
+notes = "Table III, p. 310 (pdf p. 130): Quartz (SiO2), rho = 2.20 gm/cm3. P(%) for unpolarized light, an ideally smooth semi-infinite mirror, Eqs. (54)-(57) p. 193 (explanation of tables p. 212), at 35 line energies 72.4-29 779.0 eV and the grazing angles 5, 10, 15, 20, 30, 50, 80, 125, 200 and 400 mrad: 350 values. A calculation from the paper's scattering factors (Table I: Atomic Weight = 28.086 for Si, p. 226, and 15.999 for O, p. 220, on the page images), so no form applies; no uncertainty is printed. The table is labelled Quartz, but 2.20 g/cm3 is silica glass's density (TC-385): SiO2. Every cell agrees with the page image; the page prints 8.87F-5 at Ge Kalpha, 50 mrad, an F for the E of the exponent, read 8.87E-5 (TC-1174). Row id <line>/<angle in mrad>."
 [datasets.uncertainty]
 level = "not stated"
 [datasets.parameters]
@@ -269,9 +269,9 @@ mass_density_g_cm3 = 2.20
 atomic_weight_Si = 28.086
 atomic_weight_O = 15.999
 [datasets.excluded_rows]
-"Pd Kalpha/400" = "The page prints 0. (the value is below the table's printed range): not a reflectance (TC-1210)."
-"Sn Kalpha/400" = "The page prints 0. (the value is below the table's printed range): not a reflectance (TC-1210)."
-"Xe Kalpha/400" = "The page prints 0. (the value is below the table's printed range): not a reflectance (TC-1210)."
+"Pd Kalpha/400" = "The page prints 0. (the value is below the table's printed range): not a reflectance (TC-1174)."
+"Sn Kalpha/400" = "The page prints 0. (the value is below the table's printed range): not a reflectance (TC-1174)."
+"Xe Kalpha/400" = "The page prints 0. (the value is below the table's printed range): not a reflectance (TC-1174)."
 
 [[datasets]]
 id = "reflectance_Ni"
