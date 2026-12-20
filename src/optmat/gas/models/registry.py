@@ -54,6 +54,8 @@ _LOOKUPS: Final[dict[str, Callable[[str], Model]]] = {
     "euv": lambda name: ion_euv_entries().get(name) or euv_entry(name),
     "exact": lambda name: ion_models()[name],
     "sum-rule-band": lambda name: ion_models()[name],
+    "series-bracket": lambda name: ion_models()[name],
+    "single-value": lambda name: ion_models()[name],
 }
 """How a name of each prefix is found; any other name is a published formula's
 (``<source>/<formula>``). A fit reads only its own record."""
@@ -113,8 +115,8 @@ def models(gas: Gas | str) -> dict[str, Model]:
         (``compact/<gas>``), the published formulas (``<source>/<formula>``), the
         refractiveindex.info entries and the complex index above the first resonance
         of the noble gases (``euv/<gas>``); for an ion, its models (``exact/He+``,
-        ``sum-rule-band/<ion>``, and ``euv/He+`` in the harmonic band), none for an
-        ion optmat has no model of yet.
+        ``sum-rule-band/<ion>``, ``series-bracket/Ar+4``, ``single-value/<ion>``, and
+        ``euv/He+`` in the harmonic band), none for an ion optmat has no model of yet.
 
     Examples
     --------
@@ -138,7 +140,8 @@ def model(name: str) -> Model:
     name : str
         ``fit/<gas>``, ``compact/<gas>``, ``euv/<gas>``, ``<source>/<formula>``,
         ``refractiveindex.info/<gas>/<entry>``, or an ion's ``exact/<ion>``,
-        ``sum-rule-band/<ion>`` or ``euv/<ion>``.
+        ``sum-rule-band/<ion>``, ``series-bracket/<ion>``, ``single-value/<ion>`` or
+        ``euv/<ion>``.
 
     Returns
     -------

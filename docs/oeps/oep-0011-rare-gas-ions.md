@@ -15,7 +15,7 @@
 | **Requires** | OEP 10: the complex index above the first resonance as a model of the gas registry, the form the ions' response in the harmonic band takes (phase 7 only) |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0011-stages`; phase 2 on `feature/oep-0011-he-plus`; phase 3 on `feature/oep-0011-ion-rates`; phase 5 on `feature/oep-0011-ion-optics` |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0011-stages`; phase 2 on `feature/oep-0011-he-plus`; phase 3 on `feature/oep-0011-ion-rates`; phase 4 on `feature/oep-0011-ladder`; phase 5 on `feature/oep-0011-ion-optics`; phase 6 on `feature/oep-0011-argon-ions`; phase 7 (He⁺) on `feature/oep-0011-harmonic-band` |
 | **Manual pages** | {doc}`../ions`; {doc}`../ionisation` (*The ions' parameters*); {doc}`../propagation` |
 
 ## Part I — Proposal
@@ -2199,6 +2199,187 @@ that cite them and have no reference here, because none has been read.
   headings. The Ar⁺ and Ne⁺ rates are `AlignedIonisationRateModel`; `Channel.m` is
   dropped from identity records when zero, so no neutral's digest moved.
 
+### Phase 4 — The higher stages and the ladder
+
+- **Scope:** Phase 4 of section 12, 2026-12-20, implemented by Opus 5.5 (AI) for John
+  Travers, on `feature/oep-0011-ladder`. Argon and neon both delivered; V9 for argon
+  only.
+- **Delivered:** `src/optmat/gas/ions.py` (a section of its own: `p_shell_terms`,
+  `p_shell_ground_term`, `p_shell_channels`, the parentage of p^n from Slater
+  determinants); `src/optmat/gas/ionisation_rates.py` (`initial_term` on
+  `ionisation_rate_model`, the refusal of an ion's default when its models are untested,
+  `allow_untested` and up to six stages on `ionisation_ladder`, and a section of its
+  own: the form `statistical-terms`, `HIGHER_STAGE_MODEL`); `src/optmat/data/gas/ionisation_rates.toml`
+  (`ions."Ne+2"` to `"Ne+5"` and `"Ar+2"` to `"Ar+5"`, one model `tunnelling` each,
+  with reasons); `src/optmat/vocabulary.py`, `src/optmat/datasets.py`, `docs/data.md`
+  and `docs/the-data/quantities.md` (the quantity `ionization_yield_profile`, the
+  abscissa `position`); `src/optmat/data/sources/schultze_2011.toml`,
+  `tools/extract/schultze_2011.py` and six data files; `tools/extract/_figure.py` (a
+  group-library original accepted as a path); `tools/ladder_yields.py` (V9);
+  `tests/gas/test_ion_rates_ladder.py`, `tests/gas/test_ion_rates_v9.py`;
+  `tests/gas/test_ion_rates_mixture.py` and `tests/gas/test_ions_hydrogenlike.py` (two
+  refusals that assumed no later-stage rate, updated); `tests/data/public_api.json`;
+  `src/optmat/data/catalogue_index.json`; `docs/ions.md` (a section of its own, and the
+  refusals and the ladder paragraphs), `docs/ionisation_rates.md`,
+  `docs/user-guide/ionisation-theory.md` (the paragraph on the second electron),
+  `docs/propagation.md`, `docs/wanted.md`;
+  `docs/gallery/ionisation/plot_ion_ladder.py`; `changelog.d/oep-0011-ladder.added.md`.
+- **Deviations from the proposal:**
+  - Q11 asks for `initial_terms`, the shares of the terms. The model takes one
+    `initial_term` instead: a model has one set of channels, and a population in several
+    terms ionises at the sum of each term's model times its share, which the caller
+    forms; its energy per event is the mixed drain over the mixed rate, not the mean of
+    the terms' energies per event (section 4.4), as the docstring and the manual say.
+    The ladder passes none.
+  - V9 compares with Schultze et al.'s yields across a focus only. Augst et al.'s
+    appearance intensities at 1053 nm are not used: they are printed only as figures of
+    a scanned page, the threshold is a count of ten ions, which depends on the focal
+    volume and the density, and the absolute intensity is uncertain by a factor 2. The
+    paper is named on the *wanted* page for a tabulated form.
+  - Section 10 foresaw a quantity for a term's share of a channel; none was needed (the
+    shares are computed). A quantity for yields resolved in space was needed instead,
+    `ionization_yield_profile` with the abscissa `position`, rather than widening
+    `ionization_yield`, which is defined against intensity.
+  - Part I's V9 row says the check "can reject a stage whose rate is wrong relative to
+    its neighbours by more than the factor". That is not demonstrated, and the numbers
+    suggest it cannot: with the focus refitted, scaling one stage's rate by 5 or 0.2
+    moves the rms of the shares from 0.045 to between 0.046 and 0.066, and dividing the
+    rates of stages 3 to 6 by 5 fits better (0.044). Part I is not edited.
+- **Decisions:** Q13 as recommended: the later ions have no `default`; asking for one
+  raises `UnavailableModelError`, naming the model `tunnelling`, which is obtained by
+  name; the ladder includes stages 3 to 6 only with `allow_untested=True`. Q11 as
+  recommended apart from the deviation above; V16 gives its size. Q5, the rates: the
+  factor 5 is kept. Its parts, $\eta$ 2, $S$ 2, the coefficient 2.5 (the worst of
+  argon's ions against Mironov et al.) and the memory of terms 1.21 (V16), make 3.9 in
+  quadrature; at their extremes together they make 12. The parts are one-sided (the
+  model is more likely low than high), which a sum in quadrature does not express, and
+  the factor is not symmetric about the model; the reasons, the manual and TC-1159 say
+  so, and the choice is open (question 6). Section 4.5 as
+  written: NIST's energies and terms, Hartree with $l^*=n^*-1$, $\alpha=9$, parentage
+  shares for a statistical ground term, $\eta = 1/2$, the frequency factor carried over,
+  the s electron left out. `alignment` and `share` are refused for the later ions and go
+  to the second stage only in the ladder.
+- **Register entries:** TC-1158 to TC-1162 (the models' `reasons` cite OEP sections
+  only, so renumbering moves no digest). The reasons are part of a model's identity:
+  their revision after review (the factor's asymmetry, V16's scope) changed the digests
+  of the eight later ions' models, all new in this phase, and of no other.
+- **Verification:**
+  - Parentage: each term's projector has trace (2S + 1)(2L + 1) and the terms hold
+    C(6, n) determinants, p^n and p^(6-n) alike; the coefficients sum to n, with
+    |m| = 1 twice m = 0; the sum over initial terms weighted by their sizes is the
+    number of holes times the final term's size; for p⁵ they equal phase 3's
+    `p_hole_channels` averaged over the hole (rounding only). Every coefficient of p¹ to
+    p⁶ equals n times a squared coefficient of fractional parentage written out in the
+    test and derived by hand in its comment (stretched states and the sum rule); no
+    table of them is in the group library.
+  - The models: untested, charge q, $N_\text{eff} = n/2$, Hartree, $\alpha = 9$,
+    factor 5; each channel at NIST's lowest level of its term, the lowest at the
+    stage's energy; the static rate against the channel sum written out with the public
+    one-electron formulas, 1e-12, for Ar²⁺, Ar⁵⁺ and Ne³⁺; `initial_term` moves each
+    channel by the term's energy and drops 4S for ¹D; the refusals.
+  - V8: the ladder's first stage equals `ionisation_rate_model` of the neutral, its
+    digest and its rates bit for bit, with six stages and `allow_untested=True`; the
+    second equals the ion's model at the alignment asked.
+  - V15: each of the eight later stages warns above $\omega/I_p = 0.225$ and not below,
+    its limit $2\pi\hbar c/(0.225\,I_p)$ from NIST's energy: 135.27, 92.49, 73.63 and
+    60.36 nm for Ar²⁺ to Ar⁵⁺, 86.88, 56.70, 43.65 and 34.89 nm for Ne²⁺ to Ne⁵⁺.
+  - V16 (an observation): at 800 nm, the third stage's rate from the terms the second
+    leaves (its cycle-averaged channel rates, at each alignment) over the rate from the
+    ground term, 0.88 to 1.19 for argon at 0.08 to 0.3 a.u. and 0.83 to 1.14 for neon at
+    0.15 to 0.5 a.u.; a factor 1.21 at most. It takes the second stage's shares of the
+    terms and the third stage's rates at the same field, whereas in a pulse the ion is
+    made at lower fields than those at which it ionises again; and it is computed for the
+    third stage only, as the reasons of Ar³⁺ to Ar⁵⁺ and Ne³⁺ to Ne⁵⁺ say. The table is
+    in the manual, and the test checks the page against it.
+  - V9 (an observation): `tools/ladder_yields.py` solves the six stages' rate equations
+    at 780 nm over a sin² envelope of 48 fs FWHM and a Gaussian focus averaged over the
+    detection cylinder, and fits the peak intensity and the FWHM (61 × 45 grid) to the
+    shares of Ar⁺ to Ar⁶⁺ at 40 positions: 1.61e16 W/cm², 14.0 µm, rms 0.045. The
+    ladder at the authors' fitted focus gives 0.173; that is not their ADK model's
+    misfit. The outer maxima of Ar⁺ to Ar³⁺ fall within 1 µm of the measured ones, no
+    closer than the data's own asymmetry (Ar⁺ at −14 and +17 µm, averaged to 15.5).
+    Ar⁴⁺ misses: 2.0 against 5.0 µm (itself a plateau), and 0.27 against 0.18 of the
+    ions at the centre. Ar⁶⁺ misses: Ar⁵⁺/Ar⁶⁺ at the centre is 8.58 against 4.07, a
+    factor 2.1, with the sign and size of the low Hartree coefficient of Ar⁵⁺ (0.40 of
+    Mironov et al.'s in the rate); with Ar⁵⁺'s rate doubled and the focus refitted, 4.15
+    (rms 0.040). `tools/ladder_yields.py --perturb` refits the focus with rates scaled:
+    the profiles do not tell the rates apart at the factor 5 (the table is in the manual
+    and TC-1162; the outer maxima move by up to 3 µm). For a Gaussian focus
+    $r_q^2 = (w^2/4\ln 2)\ln(I_0/I_{\mathrm{sat},q})$, so the fitted $I_0$ and $w$
+    absorb a common scale and stretch of the rates. The one sensitive number,
+    Ar⁵⁺/Ar⁶⁺ at the centre, is the one that disagrees.
+  - Tests independent of the code's own output: the parentage coefficients (derived by
+    hand), the channel sum against the public one-electron formulas, V8's equality with
+    `ionisation_rate_model`, V15's limits from NIST's energies, and the integrator
+    against two closed forms (one stage with a rate going as the field squared, exactly;
+    two equal stages, $W e^{-W}$, to 1e-3). Pinned to the code's or the tool's own
+    output, as regression checks: the two V16 tests (the table and the page), the fitted
+    focus and its numbers, the held shares, the doubled-rate ratio and the stages 3 to 6
+    row of the perturbation table; `test_a_later_stage_against_a_direct_sum` tests the
+    assembly of the channels only.
+  - No existing model or golden record moved: the ion models are not in
+    `golden_models.json`, no registry model was added, and the test files of phases 1 to
+    3 pass unchanged apart from the two refusals named above. Run on this machine:
+    those single test files with `-n 0`, the two modules' doctests, the snippets of the
+    edited pages, the light tests of `tests/test_extraction.py`,
+    `tests/test_catalogue_index.py` and `tests/test_package.py`; `ruff check` and
+    `ruff format --check` on the repository, `basedpyright`, `numpydoc lint` of the
+    package, `codespell`, `reuse lint`, `changelog-check`. Not run: the full suite, the
+    library lane (the fresh extraction of `schultze_2011` against its files),
+    coverage, the docs build.
+- **Sources checked:** Schultze et al. (2011), pdf pp. 2 to 7, read in the group
+  library, every quoted phrase confirmed, Figure 2 read from the original's vector
+  drawing with its ticks (all read, the −20 µm tick within the frame's path) and labels
+  checked, and the points overlaid on the page rendered at 6× (every marker crossed,
+  within 0.016 pt). Their "1 to 35" for Ar⁺ to Ar⁵⁺ at the centre (p. 7) does not say
+  from which measurement; the curated profile gives 1 to 28 at x = 0 and 1 to 24 over
+  ±2 µm. Unresolved; Figure 1(b), not curated, may be its source. Mironov et al.'s coefficients and NIST's
+  levels through their existing records, not re-read. Tong and Lin's suggestion of
+  $\alpha = 9$ and Hassouneh et al.'s share of s-electron removal through section 4.3
+  and 4.5 of this proposal and the `tong_2005` record, not re-read. Augst et al.'s
+  records read; their papers not re-read.
+- **Limitations:** the later stages are untested: no calculation or measurement of
+  any of them tests a rate. V9 does not tell the rates apart at the factor 5, since
+  the fitted focus absorbs a common scale and stretch; at the fitted peak the third stage passes twice its
+  barrier-suppression field with 23 % of the atoms still Ar²⁺, so at the centre of the
+  focus its rate is held. Neon has no measured yields. The ion is taken statistical in
+  its ground term at every stage after the second; the term history and the alignment
+  are forgotten (V16 sizes the first only, for the third stage). Fine structure, the s
+  electrons and Ar⁶⁺'s and Ne⁶⁺'s further ionisation are left out.
+- **Open questions:**
+  1. Q11: is one `initial_term` per model acceptable, or should the model take the
+     mapping of shares the question names?
+  2. Q5: Hartree's coefficient is low for every argon ion, 0.70 to 0.40 of Mironov et
+     al.'s Hartree-Fock value in the rate. Should argon's later stages take Mironov et
+     al.'s coefficients (now `check`), which would raise their rates by 1.4 to 2.5, and
+     narrow the factor? V9's one sensitive number bears on it: the last stage is low by
+     a factor 2.1, with the sign and size of Ar⁵⁺'s coefficient (0.40), and doubling that
+     rate brings the ratio to 4.15 against 4.07. That changes untested models only, but
+     it is a change of value, so it is not made here.
+  3. V9: is the row run with argon alone, or partly run until neon's yields are found?
+     And is a raster reading of Augst et al.'s Figure 2, a scanned page, wanted for a
+     second wavelength?
+  4. The names of the new quantity and abscissa, `ionization_yield_profile` and
+     `position`: accepted, or should `ionization_yield` be widened?
+  5. Where a later stage's rate is held above twice its barrier-suppression field (the
+     third stage at the centre of Schultze et al.'s focus), should the ladder say so
+     beyond the model's warning, or should the range of $\alpha = 9$ be reconsidered for
+     the later stages?
+  6. Q5, the factor: it is not symmetric about the model, whose named parts all point
+     low, and their product is 12. Adopt Mironov et al.'s coefficients (question 2),
+     state an asymmetric factor, or widen it? The maintainer's decision; the factor
+     stays 5 here.
+  7. V9: since the profiles do not discriminate at the factor, should Part I's V9 row
+     be reworded at the next revision, or another measurement (absolute yields against
+     a measured intensity) be sought for the later stages?
+- **Handoff:** the ladder is complete for helium, neon and argon. The later ions'
+  models are of the form `statistical-terms`, built from the stage records and
+  `p_shell_channels`; a calibration, if one comes, replaces `tunnelling` or adds a
+  `default` beside it. `tools/ladder_yields.py` can rerun V9 for another ladder or
+  another dataset of the same quantity. This phase's code is under its own banners in
+  `optmat.gas.ions` and `optmat.gas.ionisation_rates`, and its manual text under its own
+  heading.
+
 ### Phase 5 — The ions' optics at the driver, where a static value exists
 
 - **Scope:** Phase 5 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
@@ -2282,6 +2463,100 @@ that cite them and have no reference here, because none has been read.
   Ar²⁺ from Popmintchev et al. if wanted: `popmintchev_2015` is curated, and Ar⁵⁺ and
   Ar⁶⁺'s $\alpha_{zz}$ are in it as `check`. A new ion with a static value is a row of
   `BAND_IONS` and of `_ION_DEFAULTS`.
+
+### Phase 6 — The argon ions without a static value
+
+- **Scope:** Phase 6 of section 12, 2026-12-19, implemented by Opus 5.5 (AI) for John
+  Travers, on `feature/oep-0011-argon-ions`.
+- **Delivered:** `src/optmat/gas/ion_optics.py` (a section of its own:
+  `SingleValueModel`, `single_value_models`, `SINGLE_VALUE_IONS`, `BRACKET_IONS`,
+  `SINGLE_VALUE_UNCERTAINTY`); `src/optmat/gas/ions.py` (`ion_models` takes the three
+  models, `ion_default` refuses Ar⁴⁺ to Ar⁶⁺ naming the model);
+  `src/optmat/gas/models/registry.py` (the prefixes `single-value` and
+  `series-bracket`); `tools/ion_series_extrapolation.py` (new: the magnesium-like
+  series extrapolated to Ar⁶⁺, an observation that writes nothing);
+  `tests/gas/test_ion_single_values.py` (new); `tests/gas/test_ion_optics.py` and
+  `tests/gas/test_ions_hydrogenlike.py` (three assertions that these ions had no model,
+  moved to Ne⁴⁺ and Ne⁵⁺); `tests/data/golden_models.json` (six records added, none
+  changed) and `tests/data/public_api.json`; `docs/ions.md` (a section of its own, and
+  the sentence of phase 5's section that said these ions had no model),
+  `docs/propagation.md`, `docs/wanted.md`; `changelog.d/oep-0011-argon-ions.added.md`.
+- **Deviations from the proposal:**
+  - The values at 270 nm, with Ar³⁺ recorded as contradicted, were curated by phase 5
+    (TC-1144, TC-1148), which needed them for V11 and V20; this phase extracts nothing
+    and leaves `popmintchev_2015` byte for byte.
+  - Section 6 lists `.static`, `.first_line` and `.electrons` for the ions' models.
+    `SingleValueModel` has `.value`, not `.static`, because its value is not a static
+    value; `.first_line` and `.electrons` are as in the band models.
+  - The single value is the same at every wavelength from 270 nm to zero frequency,
+    which is the range of the model. Section 4.7 gives the value and the argument that
+    20 % covers the static end; it does not say what the model returns away from 270
+    nm. Shorter wavelengths warn and return the value; at and beyond the first line the
+    value is NaN, as in the band models.
+  - Ar⁴⁺'s model is named `series-bracket/Ar+4` (section 6 names none), and is of the
+    same class, with the bracket's half-width as its relative uncertainty, over the
+    same range.
+  - The extrapolation of section 4.7 along the magnesium-like series is made by a tool
+    script that reads `wang_2021`'s Table 3 through its extraction script; the values
+    of Al⁺, Si²⁺, P³⁺ and S⁴⁺ are not curated, since those ions are not materials of
+    optmat. The forms of the extrapolation are this phase's choice (question 3).
+  - The new class overrides `refractivity` and `refractive_index` with
+    `typing.override` rather than suppressing the unused-argument rule.
+- **Decisions:** Q12, the bracket, by name only, as recommended: it agrees with phase
+  5's precedent that an `untested` model is never a default, so nothing more
+  conservative was needed (TC-1156). Ar⁵⁺ and Ar⁶⁺ `untested`, never defaults, with
+  Q5's 20 % (TC-1155). The factor of eq. (8) is taken with NIST's lowest line, an
+  intercombination line for both ions, which gives the wider factor (0.863 and 0.894;
+  TC-1155).
+- **Register entries:** TC-1155 to TC-1157.
+- **Verification:** V11: the comparison for every ion with both values is phase 5's
+  (TC-1148); for Ar⁴⁺ to Ar⁶⁺, which have no static value, it cannot be made, and a test
+  holds that the record has none and that no model uses the contradicted row of Ar³⁺.
+  Tests of the three models: the values, first lines and electrons as curated; Q12's
+  3.0 ± 0.55 (the half-width, 0.5445, printed rounded up); the factor of eq. (8) within
+  the 20 % and the threshold 10.27 eV; the flat value, zero derivative and the
+  uncertainty from 2000 to 270 nm and statically; the warning below 270 nm and NaN
+  beyond the first line; the refusals of an index; the defaults refused with the
+  model's name; distinct identities; the manual's table. The extrapolation of Ar⁶⁺
+  (TC-1157): 1.97 to 2.14 a.u. static, 0.89 to 0.97 of 2.21, within the 20 %. Run on
+  this machine, each with `-n 0`: `tests/gas/test_ion_single_values.py` (22 passed),
+  `tests/gas/test_ion_optics.py` (107), `tests/gas/test_ions_hydrogenlike.py` (51),
+  `tests/test_golden_models.py` (673), `tests/test_model_identity.py`,
+  `tests/test_registry.py`, `tests/test_tolerances.py`, `tests/test_public_api.py`,
+  `tests/test_register.py`, `tests/test_docs_snippets.py`, `tests/test_proposals.py`,
+  and the module's doctests; ruff, basedpyright, numpydoc, codespell, reuse and the
+  release-note check. Not run here: the coverage gate, the docs build, the library
+  lane; the orchestrator runs the full gate elsewhere.
+- **Sources checked:** Wang et al.'s Table 3, the parts holding Al⁺, Si²⁺, P³⁺ and S⁴⁺
+  (the second marked unresolved by the library), against the table images in the
+  group library; NIST's first lines and Popmintchev et al.'s values through their
+  curated records (TC-1098, TC-1144). No static value of Ar⁴⁺ to Ar⁶⁺ was found in the
+  group library.
+- **Limitations:** the three values rest on one calculation, or on none; Ar⁵⁺'s value
+  is one component of the tensor of a ²P term for an unnamed sublevel, and Ar⁴⁺'s
+  bracket mixes a static value with one at 270 nm; the 20 % and the bracket are
+  judgements, not intervals; nothing is given below 270 nm but the value with a
+  warning.
+- **Open questions:**
+  1. Should Ar⁵⁺'s uncertainty be wider than 20 %? Its $\alpha_{zz}$ is one component
+     for an unnamed sublevel of a ²P term, and the tensor part, which section 4.7 puts
+     outside the stated uncertainty of the band models, is not in hand.
+  2. Is a flat value from 270 nm to zero frequency the form wanted, or should the
+     model descend towards a static estimate, $\alpha_{270}(1-\omega_{270}^2/E_1^2)$,
+     or carry the factor of eq. (8) as an asymmetric uncertainty? Both are inside the
+     20 % at every wavelength of the range.
+  3. The extrapolation of Ar⁶⁺ uses $\alpha^{-1/3}$ and $\alpha^{-1/4}$ in $Z$, linear
+     and quadratic: is another form wanted before the observation is cited as a check?
+     Popmintchev et al.'s 2.21 a.u. lies at the lower edge of what the four allow at
+     270 nm with the intercombination line's factor.
+  4. Ar⁴⁺'s bracket is stated from 270 nm to zero frequency, although its upper end is
+     a static value and its lower end a value at 270 nm; is that the reading of Q12
+     wanted?
+- **Handoff:** phase 7 has no polarizability of Ar⁴⁺ to Ar⁶⁺ in the harmonic band: these
+  models end at their first lines. A static value of any of the three, when one is
+  curated, replaces its model by a band (a row of `BAND_IONS` and, if its status
+  allows, of `_ION_DEFAULTS`), and makes V11 possible for it; the bracket of Ar⁴⁺ is
+  then rebuilt from whichever ends exist, or withdrawn.
 
 ### Phase 7 (first part) — He⁺ in the harmonic band, as a registry entry
 
@@ -2577,3 +2852,24 @@ that cite them and have no reference here, because none has been read.
   recomputed the bounds of four ions and made the band models of Ne³⁺ and Ar³⁺
   `untested` and no defaults, each resting on one calculation with no independent
   test; its report is in Part II. Phase 4 is not yet implemented.
+- 2026-12-20: Phase 6 (the argon ions without a static polarizability: Ar⁵⁺ and Ar⁶⁺ as
+  their one published value at 270 nm, Ar⁴⁺ as the bracket between its neighbours, all
+  `untested` and obtained by name) implemented by Opus 5.5 (AI) on
+  `feature/oep-0011-argon-ions`, reviewed and integrated by Fable 5.2 (AI), which
+  checked the three values and the bracket against the curated datasets; its report is
+  in Part II.
+- 2026-12-20: Phase 4 (rate models of Ar²⁺ to Ar⁵⁺ and Ne²⁺ to Ne⁵⁺ from the term
+  parentage of the p shell, all `untested` and obtained by name; `ionisation_ladder` to
+  six stages; argon's charge-state yields across a focus compared with Schultze et al.'s
+  digitised figure, as an observation) implemented by Opus 5.5 (AI) on
+  `feature/oep-0011-ladder`, reviewed by a fresh-context Opus 5.5 reviewer, which
+  rebuilt the parentage and the static rates independently and found that the comparison
+  of yields does not tell the rates apart at their stated factor, and integrated by
+  Fable 5.2 (AI); its report is in Part II.
+- 2026-12-20: Phase 7, first part (He⁺ in the harmonic band as the registry entry
+  `euv/He+`, from the exact hydrogen-like oscillator strengths) implemented by Opus 5.5
+  (AI) on `feature/oep-0011-harmonic-band`, reviewed and integrated by Fable 5.2 (AI),
+  which recomputed the complex polarizability at five photon energies from 20 to 1000 eV
+  with a separately written bound sum and principal-value integral, in agreement to
+  1.4e-9; its report is in Part II. Ar⁺ and Ne⁺ in the harmonic band wait for their
+  data.

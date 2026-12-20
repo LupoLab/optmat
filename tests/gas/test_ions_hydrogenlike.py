@@ -360,7 +360,10 @@ def test_he_plus_states_its_uncertainty_and_its_reasons():
 
 
 def test_an_ion_without_a_rate_is_refused_with_the_reason():
-    with pytest.raises(UnavailableModelError, match="Ar\\+3"):
+    # Ar+6 (3s2) has no rate; Ar+3 has an untested one but no default (phase 4).
+    with pytest.raises(UnavailableModelError, match="no ionisation rate of Ar\\+6"):
+        ionisation_rate_model("Ar+6", 800e-9)
+    with pytest.raises(UnavailableModelError, match="Ar\\+3 has no default"):
         ionisation_rate_model("Ar+3", 800e-9)
     with pytest.raises(
         DataError, match="no ionisation-rate model 'ppt_ilkov' of He\\+"
@@ -632,11 +635,11 @@ def test_an_ion_has_no_density_and_no_index():
 
 
 def test_the_ions_without_a_model():
-    # Ne+ and Ar+ to Ar+3 have band models since OEP 11, phase 5; Ar+4 has no static
-    # value in hand.
-    assert models("Ar+4") == {}
-    with pytest.raises(UnavailableModelError, match="Ar\\+4"):
-        default_model("Ar+4")
+    # Ne+ and Ar+ to Ar+3 have band models since OEP 11, phase 5, and Ar+4 to Ar+6
+    # untested models since phase 6; Ne+4 has no value in hand.
+    assert models("Ne+4") == {}
+    with pytest.raises(UnavailableModelError, match="Ne\\+4"):
+        default_model("Ne+4")
 
 
 def test_the_uncertainty_of_he_plus():

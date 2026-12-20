@@ -169,7 +169,9 @@ it is curated, with its register entry
   - **photoionisation cross-sections of Ne²⁺ to Ne⁶⁺ and Ar²⁺ to Ar⁶⁺** in their
     ground states from a named calculation, and the oscillator strengths of the lines
     of Ne⁺ and Ar⁺ between the first line and the threshold;
-  - **static polarizabilities of Ar⁴⁺, Ar⁵⁺, Ar⁶⁺, Ne⁴⁺ and Ne⁵⁺**, dynamic
+  - **static polarizabilities of Ar⁴⁺, Ar⁵⁺, Ar⁶⁺, Ne⁴⁺ and Ne⁵⁺** (the models of
+    Ar⁵⁺ and Ar⁶⁺ rest on one value at 270 nm, and that of Ar⁴⁺ on a bracket between
+    its neighbours, all untested; TC-1155, TC-1156), dynamic
     polarizabilities of Ar⁺ and Ar²⁺ below about 215 nm, and the tensor
     polarizabilities of Ne⁺ and Ar⁺;
   - **a second correlated calculation of the static polarizabilities of Ne³⁺ and
@@ -187,7 +189,15 @@ it is curated, with its register entry
   - a textbook or original source for hydrogen's oscillator strengths, $f_n$ of its
     lines and the continuum's density $df/dE$ (OEP 11, §4.2, eq. (4)): optmat derives
     them and checks them by quadrature and by the sum rules (TC-1104), but cites no
-    source for them.
+    source for them;
+  - **any calculation or measurement of the rate of Ne²⁺ to Ne⁵⁺ or Ar²⁺ to Ar⁵⁺**,
+    whose models are untested (OEP 11, §4.5, Q13; TC-1158): a many-electron or
+    one-electron rate of one of them would test the parentage, Hartree's coefficient and
+    Tong and Lin's $\alpha = 9$ together; and **measured yields of neon's higher
+    charge states**, resolved across a focus or at a known intensity, for neon's part of
+    V9 (only argon's, `schultze_2011`, is curated; TC-1162). Augst et al.'s
+    appearance intensities at 1053 nm (`augst_1989`, `augst_1991`) are printed only as
+    figures; a tabulated form would add a second wavelength.
 - **Photorecombination amplitudes** (OEP 12, after its phase 2):
   - helium's phase: Tong and Lin's one-electron potential misses the threshold phase
     by 0.138 rad against the gate's 0.05 rad, so helium has no recommended table yet. A

@@ -8214,6 +8214,228 @@
   "digest": "2fdcc2ac12bf1deef46216b807fd869dc2eb3a12e30a7786ac909f0f46c30a30"
  },
  {
+  "id": "gas/series-bracket/Ar+4",
+  "class": "optmat.gas.ion_optics.SingleValueModel",
+  "quantity": "complex_polarizability",
+  "arguments": {
+   "wavelength": [
+    2.7027e-07,
+    7.924963163083132e-07,
+    2.3237888458291552e-06,
+    6.813904984637406e-06,
+    1.9980000000000002e-05
+   ]
+  },
+  "values": [
+   [
+    4.953751314090319e-41,
+    0.0
+   ],
+   [
+    4.953751314090319e-41,
+    0.0
+   ],
+   [
+    4.953751314090319e-41,
+    0.0
+   ],
+   [
+    4.953751314090319e-41,
+    0.0
+   ],
+   [
+    4.953751314090319e-41,
+    0.0
+   ]
+  ],
+  "digest": "00e27905e03bb945add1930d32a77c11390e8590f1aa41931806bdfcf0e16312"
+ },
+ {
+  "id": "gas/series-bracket/Ar+4",
+  "class": "optmat.gas.ion_optics.SingleValueModel",
+  "quantity": "dpolarizability_domega",
+  "arguments": {
+   "wavelength": [
+    2.7027e-07,
+    7.924963163083132e-07,
+    2.3237888458291552e-06,
+    6.813904984637406e-06,
+    1.9980000000000002e-05
+   ]
+  },
+  "values": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ]
+  ],
+  "digest": "00e27905e03bb945add1930d32a77c11390e8590f1aa41931806bdfcf0e16312"
+ },
+ {
+  "id": "gas/single-value/Ar+5",
+  "class": "optmat.gas.ion_optics.SingleValueModel",
+  "quantity": "complex_polarizability",
+  "arguments": {
+   "wavelength": [
+    2.7027e-07,
+    7.924963163083132e-07,
+    2.3237888458291552e-06,
+    6.813904984637406e-06,
+    1.9980000000000002e-05
+   ]
+  },
+  "values": [
+   [
+    4.0559920894199317e-41,
+    0.0
+   ],
+   [
+    4.0559920894199317e-41,
+    0.0
+   ],
+   [
+    4.0559920894199317e-41,
+    0.0
+   ],
+   [
+    4.0559920894199317e-41,
+    0.0
+   ],
+   [
+    4.0559920894199317e-41,
+    0.0
+   ]
+  ],
+  "digest": "6d0aa5a61698eb5145c3656bdf68f88621edfbb668f898cf7d7b0e676fa57930"
+ },
+ {
+  "id": "gas/single-value/Ar+5",
+  "class": "optmat.gas.ion_optics.SingleValueModel",
+  "quantity": "dpolarizability_domega",
+  "arguments": {
+   "wavelength": [
+    2.7027e-07,
+    7.924963163083132e-07,
+    2.3237888458291552e-06,
+    6.813904984637406e-06,
+    1.9980000000000002e-05
+   ]
+  },
+  "values": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ]
+  ],
+  "digest": "6d0aa5a61698eb5145c3656bdf68f88621edfbb668f898cf7d7b0e676fa57930"
+ },
+ {
+  "id": "gas/single-value/Ar+6",
+  "class": "optmat.gas.ion_optics.SingleValueModel",
+  "quantity": "complex_polarizability",
+  "arguments": {
+   "wavelength": [
+    2.7027e-07,
+    7.924963163083132e-07,
+    2.3237888458291552e-06,
+    6.813904984637406e-06,
+    1.9980000000000002e-05
+   ]
+  },
+  "values": [
+   [
+    3.643797771389451e-41,
+    0.0
+   ],
+   [
+    3.643797771389451e-41,
+    0.0
+   ],
+   [
+    3.643797771389451e-41,
+    0.0
+   ],
+   [
+    3.643797771389451e-41,
+    0.0
+   ],
+   [
+    3.643797771389451e-41,
+    0.0
+   ]
+  ],
+  "digest": "0127c5801b12ec67201a5442286a42e3d51c7dd4c458e9e3ce91c4a43897f39a"
+ },
+ {
+  "id": "gas/single-value/Ar+6",
+  "class": "optmat.gas.ion_optics.SingleValueModel",
+  "quantity": "dpolarizability_domega",
+  "arguments": {
+   "wavelength": [
+    2.7027e-07,
+    7.924963163083132e-07,
+    2.3237888458291552e-06,
+    6.813904984637406e-06,
+    1.9980000000000002e-05
+   ]
+  },
+  "values": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ]
+  ],
+  "digest": "0127c5801b12ec67201a5442286a42e3d51c7dd4c458e9e3ce91c4a43897f39a"
+ },
+ {
   "id": "gas/stone_2004/eq8",
   "class": "optmat.gas.models.formulas.FormulaModel",
   "quantity": "complex_polarizability",

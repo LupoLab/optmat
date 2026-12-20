@@ -65,6 +65,8 @@ ABSCISSAE: Final = MappingProxyType(
         "intensity": frozenset({"W/m2", "W/cm2"}),
         "field": frozenset({"V/m", "V/cm", "au"}),
         "duration": frozenset({"s", "ns", "ps", "fs"}),
+        # OEP 11, phase 4: the position of a detection volume across a focus.
+        "position": frozenset({"m", "mm", "um"}),
         "label": frozenset({""}),
         "none": frozenset({""}),
     }
@@ -74,7 +76,9 @@ ABSCISSAE: Final = MappingProxyType(
 ``wavelength`` is a wavelength, a vacuum (or air) wavenumber or a photon energy; the
 cell ``inf`` is the static limit and ``not stated`` a wavelength the source does not
 give. ``order`` is the order of a moment. ``duration`` is a pulse duration (a
-laser-damage threshold against pulse length). ``field`` is the amplitude of a static
+laser-damage threshold against pulse length). ``position`` is a distance along a
+stated axis from a stated origin (an ion yield against where in the focus it was
+collected). ``field`` is the amplitude of a static
 (or peak) electric field; ``au`` is the atomic unit of field, E_h / (e a_0). A
 ``label`` abscissa is not a number: its cells name the rows (a transition, a state).
 ``none`` has empty cells: the value stands alone (an ionisation energy), described by
@@ -977,6 +981,17 @@ QUANTITIES: Final = MappingProxyType(
             _ONE,
             abscissae=frozenset({"intensity"}),
             required=("wavelength_nm", "pulse_fs", "polarization", "read_at"),
+        ),
+        # OEP 11, phase 4: yields resolved in space across a focus (V9).
+        "ionization_yield_profile": Quantity(
+            "ion yield of one charge state against the position of a small detection "
+            "volume scanned across the laser focus, at a fixed pulse energy "
+            "(parameters.wavelength_nm, .pulse_fs, .polarization, .ion: the charge "
+            "state counted, .position: the axis and origin of the abscissa; "
+            ".pulse_envelope and the detection volume where stated; unit as printed)",
+            "ionisation",
+            abscissae=frozenset({"position"}),
+            required=("wavelength_nm", "pulse_fs", "polarization", "ion", "position"),
         ),
         "ionization_yield_spectrum": Quantity(
             "ion yield or probability against the photon energy or wavelength at a "

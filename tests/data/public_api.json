@@ -864,9 +864,159 @@
    "kind": "constant",
    "type": "dict"
   },
+  "BRACKET_IONS": {
+   "kind": "constant",
+   "type": "dict"
+  },
+  "SINGLE_VALUE_IONS": {
+   "kind": "constant",
+   "type": "dict"
+  },
+  "SINGLE_VALUE_UNCERTAINTY": {
+   "kind": "constant",
+   "type": "float"
+  },
   "STATIC_UNCERTAINTY_FLOOR": {
    "kind": "constant",
    "type": "dict"
+  },
+  "SingleValueModel": {
+   "bases": [
+    "optmat.gas.models.base.Model"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "gas",
+     "type": "Gas | str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "citation",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wavelength_range",
+     "type": "tuple[float, float]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "kind",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "intervals",
+     "type": "tuple[tuple[float, float], ...]"
+    },
+    {
+     "default": "0.0",
+     "init": true,
+     "kw_only": false,
+     "name": "value",
+     "type": "float"
+    },
+    {
+     "default": "0.0",
+     "init": true,
+     "kw_only": false,
+     "name": "relative_uncertainty",
+     "type": "float"
+    },
+    {
+     "default": "inf",
+     "init": true,
+     "kw_only": false,
+     "name": "line_energy",
+     "type": "float"
+    },
+    {
+     "default": "1",
+     "init": true,
+     "kw_only": false,
+     "name": "electron_count",
+     "type": "int"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": false,
+     "name": "source_records",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": false,
+     "name": "sources",
+     "type": "Mapping[str, str]"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": false,
+     "name": "reasons",
+     "type": "Mapping[str, str]"
+    }
+   ],
+   "init": "(gas: 'Gas | str', name: 'str', citation: 'str', wavelength_range: 'tuple[float, float]', kind: 'str', value: 'float' = 0.0, relative_uncertainty: 'float' = 0.0, line_energy: 'float' = inf, electron_count: 'int' = 1, source_records: 'tuple[str, ...]' = (), sources: 'Mapping[str, str]' = <factory>, reasons: 'Mapping[str, str]' = <factory>, *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', intervals: 'tuple[tuple[float, float], ...]' = ()) -> 'None'",
+   "kind": "class",
+   "members": {
+    "EVALUATION_VERSION": "attribute: int",
+    "IDENTITY_KIND": "attribute: str",
+    "INPUTS": "attribute: tuple",
+    "electrons": "property",
+    "first_line": "property",
+    "polarizability_uncertainty": "method(self, wavelength: 'ArrayLike | float') -> \"Complex[np.ndarray, '*shape']\"",
+    "refractive_index": "method(self, wavelength: 'ArrayLike | float', state: 'State' = State(pressure=101325.0, temperature=273.15), *, ideal: 'bool' = False, warn: 'bool' = True) -> \"Complex[np.ndarray, '*shape']\"",
+    "refractivity": "method(self, wavelength: 'ArrayLike | float', state: 'State' = State(pressure=101325.0, temperature=273.15), *, ideal: 'bool' = False, warn: 'bool' = True) -> \"Float[np.ndarray, '*shape']\""
+   }
   },
   "SumRuleBandModel": {
    "bases": [
@@ -1005,6 +1155,10 @@
   "band_models": {
    "kind": "function",
    "signature": "() -> 'dict[str, SumRuleBandModel]'"
+  },
+  "single_value_models": {
+   "kind": "function",
+   "signature": "() -> 'dict[str, SingleValueModel]'"
   },
   "tarazkar_cubic_response": {
    "kind": "function",
@@ -1624,6 +1778,10 @@
    "kind": "constant",
    "type": "int"
   },
+  "HIGHER_STAGE_MODEL": {
+   "kind": "constant",
+   "type": "str"
+  },
   "IONISATION_RATES_FILE": {
    "kind": "constant",
    "type": "Path"
@@ -1844,7 +2002,7 @@
   },
   "ionisation_ladder": {
    "kind": "function",
-   "signature": "(gas: 'Gas | str', wavelength: 'float', stages: 'int' = 2, alignment: 'float | str | None' = None, share: 'float | None' = None) -> 'tuple[IonisationRateModel, ...]'"
+   "signature": "(gas: 'Gas | str', wavelength: 'float', stages: 'int' = 2, alignment: 'float | str | None' = None, share: 'float | None' = None, allow_untested: 'bool' = False) -> 'tuple[IonisationRateModel, ...]'"
   },
   "ionisation_rate_coverage": {
    "kind": "function",
@@ -1852,7 +2010,7 @@
   },
   "ionisation_rate_model": {
    "kind": "function",
-   "signature": "(gas: 'Gas | str', wavelength: 'float', model: 'str' = 'default', alignment: 'float | str | None' = None, share: 'float | None' = None) -> 'IonisationRateModel'"
+   "signature": "(gas: 'Gas | str', wavelength: 'float', model: 'str' = 'default', alignment: 'float | str | None' = None, share: 'float | None' = None, initial_term: 'str | None' = None) -> 'IonisationRateModel'"
   },
   "ionisation_rate_models": {
    "kind": "function",
@@ -2459,6 +2617,18 @@
   "p_hole_channels": {
    "kind": "function",
    "signature": "(hole: 'int') -> 'dict[tuple[int, str], float]'"
+  },
+  "p_shell_channels": {
+   "kind": "function",
+   "signature": "(electrons: 'int', term: 'str | None' = None) -> 'dict[tuple[int, str], float]'"
+  },
+  "p_shell_ground_term": {
+   "kind": "function",
+   "signature": "(electrons: 'int') -> 'str'"
+  },
+  "p_shell_terms": {
+   "kind": "function",
+   "signature": "(electrons: 'int') -> 'dict[str, int]'"
   },
   "polarizability_band": {
    "kind": "function",
