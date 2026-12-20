@@ -130,7 +130,8 @@ it is curated, with its register entry
     from the total: Möbus et al., Phys. Rev. A 47, 3888 (1993), also in the library
     and not yet readable;
   - the intended value of Bizau and Wuilleumier's (1995) helium cross-section at 26 eV,
-    printed 7.80 Mb in their Tables 1 and 5 against 6.79 Mb in Samson et al. (TC-1233).
+    printed 7.80 Mb in their Tables 1 and 5 against 6.79 Mb in Samson et al.; their
+    Fig. 11 plots it near 6.8 Mb, but no table prints it (TC-1233).
 - **Raman:**
   - **for Q-branch line mixing:** relaxation-matrix (exponential-gap or
     energy-corrected sudden) parameters of N2, O2 and CO2 fitted to Q-branch spectra up
