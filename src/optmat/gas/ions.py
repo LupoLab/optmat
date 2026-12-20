@@ -1709,9 +1709,12 @@ def ion_models() -> dict[str, Model]:
     Returns
     -------
     dict of str to Model
-        ``exact/He+`` (:class:`HydrogenLikeModel`) and the band models of the ions
+        ``exact/He+`` (:class:`HydrogenLikeModel`), the band models of the ions
         with a static value, ``sum-rule-band/<ion>``
-        (:class:`optmat.gas.ion_optics.SumRuleBandModel`; OEP 11, phase 5).
+        (:class:`optmat.gas.ion_optics.SumRuleBandModel`; OEP 11, phase 5), and the
+        untested models of the argon ions without one, ``series-bracket/Ar+4``,
+        ``single-value/Ar+5`` and ``single-value/Ar+6``
+        (:class:`optmat.gas.ion_optics.SingleValueModel`; OEP 11, phase 6).
 
     Examples
     --------
@@ -1720,10 +1723,13 @@ def ion_models() -> dict[str, Model]:
     """
     # The band models live in their own module, which imports this one (OEP 11,
     # phase 5).
-    from optmat.gas.ion_optics import band_models  # noqa: PLC0415 - a cycle
+    from optmat.gas.ion_optics import (  # noqa: PLC0415 - a cycle
+        band_models,
+        single_value_models,
+    )
 
     model = _helium_ion_model()
-    return {model.name: model, **band_models()}
+    return {model.name: model, **band_models(), **single_value_models()}
 
 
 _ION_DEFAULTS: Final = {
@@ -1737,6 +1743,10 @@ _ION_DEFAULTS: Final = {
 _UNTESTED_ION_MODELS: Final = {
     "Ne+3": "sum-rule-band/Ne+3",
     "Ar+3": "sum-rule-band/Ar+3",
+    # OEP 11, phase 6: the argon ions without a static value (section 4.7, Q12).
+    "Ar+4": "series-bracket/Ar+4",
+    "Ar+5": "single-value/Ar+5",
+    "Ar+6": "single-value/Ar+6",
 }
 """The ions whose only polarizability model is ``untested``: obtained by name (Q13)."""
 
@@ -1759,7 +1769,7 @@ def ion_default(ion: str) -> str:
     UnavailableModelError
         For an ion optmat has no polarizability of yet, and for one whose only model
         is ``untested``, which is never a default and is obtained by name (OEP 11,
-        Q13): Ne+3 and Ar+3.
+        Q13): Ne+3 and Ar+3 to Ar+6.
 
     Examples
     --------
@@ -1776,8 +1786,8 @@ def ion_default(ion: str) -> str:
     if ion not in _ION_DEFAULTS:
         msg = (
             f"no polarizability of {ion}: optmat gives those of He+ and of the ions "
-            "of neon and argon with a published static value; Ne+4, Ne+5 and Ar+4 "
-            "to Ar+6 have none in hand (OEP 11, sections 4.7 and 5.3)"
+            "of neon and argon; Ne+4 and Ne+5 have none in hand "
+            "(OEP 11, sections 4.7 and 5.3)"
         )
         raise UnavailableModelError(msg)
     return _ION_DEFAULTS[ion]

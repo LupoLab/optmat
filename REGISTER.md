@@ -31378,6 +31378,95 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   scattering-factor model is of kind `none`.
 - **Status:** done.
 
+## TC-1155 The single-value models of Ar5+ and Ar6+ (2026-12-20)
+
+- **Where:** `optmat.gas.ion_optics` (`SingleValueModel`, `single_value_models`,
+  `SINGLE_VALUE_IONS`, `SINGLE_VALUE_UNCERTAINTY`), `optmat.gas.ions` (`ion_models`,
+  `ion_default`), `optmat.gas.models.registry` (`single-value/<ion>`),
+  `tests/gas/test_ion_single_values.py`, `docs/ions.md`; OEP 11, sections 4.1 and 4.7,
+  Q5 and Q13.
+- **Claim:** no static polarizability of Ar5+ or Ar6+ is in hand. Each has the registry
+  model `single-value/<ion>`, whose value is Popmintchev et al.'s multiconfiguration
+  $\alpha_{zz}$ at 270 nm (`popmintchev_2015/alpha_zz_270nm_Ar+5`, 2.46 a.u., and
+  `_Ar+6`, 2.21 a.u.; TC-1144), the same at every wavelength from 270 nm (vacuum) to
+  zero frequency, with a relative uncertainty of 20 %: a judgement, the one failure
+  found among the checkable rows of that table (Ar3+, 15 % below its band; TC-1148)
+  rounded up (Q5). Below the first line the polarizability rises with the frequency,
+  so if the value is right the static value lies below it by at most $1 -
+  \omega^2/E_1^2$ (OEP 11, eq. (8)): 0.863 for Ar5+ and 0.894 for Ar6+, with NIST's
+  lowest electric-dipole line from the ground level (`level_<ion>_first_line`, 12.42
+  and 14.12 eV, intercombination lines both; the lines that keep the multiplicity,
+  16.42 and 21.17 eV, would give narrower factors). Both lie within the 20 %, which
+  holds for any first line above 10.27 eV. Shorter wavelengths are outside the range
+  (`ModelRangeWarning`, the value returned); at and beyond the first line the value is
+  NaN. Ar6+ is ¹S, so its $\alpha_{zz}$ is the polarizability; Ar5+ is ²P, so its
+  $\alpha_{zz}$ is one component for an unnamed sublevel, not the sublevel mean
+  (`reasons`). Status `untested` (section 4.1: one calculation, with no independent
+  test of the ion); never a default (Q13): `ion_default` refuses and names the model.
+- **Checked:** the values and the first lines as curated; the factor of eq. (8) from
+  the curated line; the flat value, zero derivative and uncertainty at 2000 to 270 nm
+  and statically; the warning below 270 nm and NaN beyond the first line. No existing
+  model's value or identity moved: the golden records gain the three models of this
+  phase (TC-1156 for Ar4+) and change nowhere else.
+- **Doubt:** the same group later calls these calculations preliminary (tarazkar_2016,
+  p. 7), and the one checkable row of the table that fails does so by 15 %; the 20 %
+  is a judgement, not an interval.
+- **Status:** decided (2026-12-20).
+
+## TC-1156 Ar4+: the bracket between its neighbours, OEP 11 Q12 (2026-12-20)
+
+- **Where:** `optmat.gas.ion_optics` (`SingleValueModel`, `BRACKET_IONS`,
+  `single_value_models`), `optmat.gas.models.registry` (`series-bracket/Ar+4`),
+  `tests/gas/test_ion_single_values.py`, `docs/ions.md`; OEP 11, section 4.7, Q12 and
+  Q13.
+- **Question (Q12):** refuse Ar4+, whose polarizability nobody has published, or give
+  the bracket between the static value of Ar3+ and the value of Ar5+, `untested`? The
+  proposal recommends the bracket, by name only.
+- **Decision:** the bracket, by name only, as recommended. The recommendation agrees
+  with the precedent of phase 5 (an `untested` model is never a default, TC-1146), so
+  nothing more conservative was needed. `series-bracket/Ar+4` is the middle of the
+  bracket between `wang_2021/ccsdt_Ar+3` (3.549 a.u., static) and
+  `popmintchev_2015/alpha_zz_270nm_Ar+5` (2.46 a.u., at 270 nm): 3.0045 a.u. with the
+  half-width, 0.5445 a.u. (18.1 %), as its uncertainty, which Q12 prints as 3.0 ± 0.55.
+  The range is 270 nm to zero frequency, the same value throughout, since one end is a
+  static value and the other a value at 270 nm. First line: NIST's 3s3p³ ³D°₁, 15.08 eV
+  (`level_Ar+4_first_line`); 14 electrons. Status `untested`; `ion_default("Ar+4")`
+  refuses and names the model.
+- **Doubt:** an expectation from the trend of every series in hand (the polarizability
+  falls as the charge rises), not a bound; both ends are themselves untested (Ar3+'s
+  static value has one comparison, which contradicts it, TC-1146; Ar5+'s is one
+  calculation at 270 nm, TC-1155). The section 11 alternative rejected, an
+  interpolation of the 270 nm values, would have used the contradicted row of Ar3+;
+  the bracket does not.
+- **Status:** decided (2026-12-20).
+
+## TC-1157 Ar6+ along the magnesium-like series, and V11 for the ions without a static value (2026-12-20)
+
+- **Where:** `tools/ion_series_extrapolation.py` (reads `wang_2021`'s Table 3 parts
+  through its extraction script; writes nothing); `tests/gas/test_ion_single_values.py`;
+  OEP 11, section 4.7 and V11.
+- **Transcribed (not curated):** Wang et al.'s CCSD(T) static polarizabilities of the
+  magnesium-like ions in Table 3, the row "Ours.": Al+ 24.317, Si2+ 11.7955 (p. 6), P3+
+  6.7703, S4+ 4.2969 a.u. (p. 7). The library marks the part holding P3+ and S4+
+  unresolved; the four cells were compared with the table images and agree. Cl5+ is
+  not in the table. The ions are not materials of optmat, so the values stay in the
+  paper and are read by the script.
+- **Checked (an observation):** extended to Z = 18 with $\alpha^{-1/3}$ and
+  $\alpha^{-1/4}$ against Z, each linearly through the last two members and
+  quadratically through the last three, the static value of Ar6+ comes out 2.043,
+  2.110, 1.973 and 2.141 a.u.: 0.89 to 0.97 of `single-value/Ar+6`'s 2.21 a.u., within
+  its 20 %. With $1/(1 - \omega^2/E_1^2) = 1.118$ at 270 nm (NIST's lowest line) they
+  allow at most 2.21 to 2.39 a.u. at 270 nm; Popmintchev et al.'s 2.21 lies at the
+  lower edge (0.2 % above the lowest of the four). The forms are a choice; no form of
+  the dependence on Z is established for the series, and the spread of the four is the
+  check's resolution. Al-like Ar5+ has no such series in the table (no P2+, S3+, Cl4+).
+- **V11 (phase 6):** for each ion with both a static value and a value at 270 nm the
+  check is TC-1148 (Ar+ and Ar2+ inside their bands, Ar3+ 15.2 % below and
+  contradicted). Ar4+, Ar5+ and Ar6+ have no static value, so the check cannot be made
+  for them; the row of Ar3+ at 270 nm stays a `check`, marked contradicted, and no
+  model rests on it (a test holds this).
+- **Status:** decided (2026-12-20).
+
 ## TC-1158 The stages after the second: an untested rate for Ne+2 to Ne+5 and Ar+2 to Ar+5 (2026-12-20)
 
 - **Where:** `optmat.gas.ions.p_shell_channels`, `p_shell_ground_term`;

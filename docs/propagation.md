@@ -280,6 +280,23 @@ u_ar_ion = argon_ion.polarizability_uncertainty(800e-9).real  # C m^2/V
 gamma_ar_ion = ion_hyperpolarizability("Ar+").gamma3  # a.u., static, untested
 ```
 
+Ar⁴⁺, Ar⁵⁺ and Ar⁶⁺ have no static value. Their models are `untested` and are never a
+default, so a code that propagates through all six stages asks for them by name:
+`single-value/Ar+5` and `single-value/Ar+6`, Popmintchev et al.'s value at 270 nm with
+20 %, and `series-bracket/Ar+4`, the middle of the bracket between its neighbours,
+3.0 ± 0.55 a.u. Each holds from 270 nm to zero frequency ({doc}`ions`):
+
+```python
+from optmat.gas.models.registry import model
+
+higher = {
+    "Ar+4": model("series-bracket/Ar+4"),
+    "Ar+5": model("single-value/Ar+5"),
+    "Ar+6": model("single-value/Ar+6"),
+}
+alpha_higher = {ion: m.polarizability(800e-9) for ion, m in higher.items()}  # C m^2/V
+```
+
 ## Photorecombination amplitudes
 
 A harmonic-generation model that takes the atom's continuum into account multiplies its

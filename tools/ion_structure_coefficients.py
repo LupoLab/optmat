@@ -324,6 +324,15 @@ their last digits move with the platform's arithmetic and the solver's steps; a 
 of the potential or the method moves the values far more."""
 
 
+RESIDUAL_BOUNDS = {"relative_error": STALE_TOLERANCE, "radius_spread": 1e-8}
+"""The residuals of the file, each with the size it must stay below.
+
+A residual is a difference that would be zero in exact arithmetic (hydrogen's
+coefficient against its closed form; the tail's coefficient read at two radii), so its
+digits are rounding and differ from one platform to the next: 1e-9 to 1e-11 here. It is
+compared with its bound, stored and fresh alike, and not with the stored digits."""
+
+
 def stale(stored: dict, fresh: dict) -> list[str]:
     """Return the keys at which the stored file differs from a fresh computation."""
     differing = []
@@ -336,8 +345,8 @@ def stale(stored: dict, fresh: dict) -> list[str]:
             for key, value in record.items():
                 if key not in old:
                     differing.append(f"{section}.{name}.{key}")
-                elif isinstance(value, float) and key == "relative_error":
-                    if abs(old[key]) > STALE_TOLERANCE:
+                elif key in RESIDUAL_BOUNDS:
+                    if max(abs(old[key]), abs(value)) > RESIDUAL_BOUNDS[key]:
                         differing.append(f"{section}.{name}.{key}")
                 elif isinstance(value, float):
                     if not math.isclose(old[key], value, rel_tol=STALE_TOLERANCE):
