@@ -8,26 +8,33 @@ Argon's table E takes its modulus from measurements, the total photoabsorption o
 samson_2002 below the first window (there the 3p partial cross-section) and the 3p
 asymmetry parameter digitised from houlgate_1976's Fig. 1, and its phase from the
 one-electron table in Muller's potential (muller_1999) at the same electron energy.
-Dehmer et al.'s tabulated beta (dehmer_1975) is held out of the table for V10.
+Dehmer et al.'s tabulated beta (dehmer_1975) enters nothing in the table; it is the
+cross-check of the digitised figure and V10's comparison.
 
-Independent checks, recomputed here from the curated datasets without the module's
-interpolation or arithmetic: the range and its limits, the V9 modulus (log-log and
-linear interpolation and the identity of section 4.5 in SI, written out), the V9 phase
-(against the calculated table's own ``phase``), V10 against the held-out beta, V12
-(draws from the datasets' stated uncertainties), the displacement term (a brute-force
-scan with the Coulomb phase from mpmath, the measured minimum formed here from the
-datasets), the refusal of an unapproved raster figure and the refusals (V16). Regression
-checks, which transcribe the module's rule: the floor and the sensitivity of the phase
-uncertainty, and the V8 numbers the manual prints.
+Independent checks (the expectation is formed here from the curated datasets and the
+stored calculation, with the formulas written out): the range and its limits; the V9
+modulus (log-log and linear interpolation and the identity of section 4.5 in SI); the
+V9 phase (assembled from the stored radial dipoles and phase shifts with mpmath's
+Coulomb phases); V10; V12 (draws from the datasets' stated uncertainties); the
+cross-check of the digitised figure; the displacement and consistency terms of the
+phase uncertainty (the stored short-range pieces displaced here, the constructions
+solved here); the parabolic consistency of the measured minimum; the refusals.
+Regression checks, which transcribe the module's rule or pin what it carries: the floor
+and the sensitivity of the phase uncertainty, the gate the table carries, the location
+of the measured minimum's interval, and the V8 numbers the manual prints.
 """
 
+import cmath
+import json
 import math
 from pathlib import Path
+from typing import ClassVar
 
 import mpmath as mp
 import numpy as np
 import pytest
 
+from optmat import _catalogue
 from optmat._catalogue import dataset
 from optmat.constants import AU_ANGULAR_FREQUENCY, AU_ENERGY, E_CHARGE, HBAR, M_E, C
 from optmat.exceptions import DataError, UnavailableModelError
@@ -116,7 +123,27 @@ def test_argon_is_provisional_with_its_inputs_named(argon):
     assert argon.phase_table is not None
     assert argon.phase_table.potential == "muller_1999"
     assert argon.gate_passed
+    # Regression: the table carries the gate of the calculated table it takes its phase
+    # from (both come from the same cached table, so this pins the wiring only).
     assert argon.gate == _muller().gate
+    # The digitised figure enters by its recorded approval, which the table carries.
+    ((figure, approval),) = argon.approved_figures
+    assert figure == "houlgate_1976/fig1_3p"
+    assert "2026-12-20" in approval
+
+
+def test_the_approval_is_part_of_the_identity(argon, monkeypatch, fresh_argon):
+    # A table built under a different recorded approval is a different table.
+    record = argon.identity_record()
+    assert record["fields"]["approved_figures"] == [list(argon.approved_figures[0])]
+    entry: dict = dict(pr._recommended_configuration()["Ar"])  # type: ignore[arg-type]
+    entry["approved_figures"] = {"houlgate_1976/fig1_3p": "another decision"}
+    configuration = {**pr._recommended_configuration(), "Ar": entry}
+    monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
+    other = pr.amplitudes("Ar")
+    assert isinstance(other, pr.MeasuredTable)
+    assert other.approved_figures == (("houlgate_1976/fig1_3p", "another decision"),)
+    assert other.identity.digest != argon.identity.digest
 
 
 def test_the_range_runs_from_the_first_beta_to_the_last_sample_below_the_window(argon):
@@ -179,17 +206,53 @@ def test_v9_the_modulus_returns_the_measurements(argon, ev):
     )
 
 
+def _stored(potential: str = "muller_1999") -> dict:
+    """Return a calculated table's stored record, read here from its file."""
+    path = (
+        Path(pr.__file__).resolve().parents[1]
+        / "data"
+        / "gas"
+        / "models"
+        / "photorecombination"
+        / f"Ar_{potential}.json"
+    )
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _stored_pieces(record: dict, energy: float) -> tuple[float, float, float, float]:
+    """Return R_0, delta_0, R_2, delta_2 interpolated linearly in electron energy."""
+    grid = np.asarray(record["energies"])
+    return tuple(  # type: ignore[return-value]
+        float(np.interp(energy, grid, np.asarray(record[name][wave])))
+        for wave in ("0", "2")
+        for name in ("radial_dipoles", "phase_shifts")
+    )
+
+
+def _coulomb(l: int, energy: float) -> float:  # noqa: E741 - the physicists' l
+    """Return sigma_l = arg Gamma(l + 1 - i/k) for charge 1 (mpmath)."""
+    return float(mp.im(mp.loggamma(l + 1 - 1j / math.sqrt(2 * energy))))
+
+
 @pytest.mark.parametrize("ev", INSIDE)
-def test_v9_the_phase_is_mullers_at_the_same_electron_energy(argon, ev):
-    muller = _muller()
+def test_v9_the_phase_is_the_stored_calculation_assembled(argon, ev):
+    # D is proportional to (R_0 e^{i eta_0} - 2 R_2 e^{i eta_2}) / sqrt(12 pi k), with
+    # eta_l = sigma_l + delta_l, the pieces from the stored record at the same electron
+    # energy and the Coulomb phases from mpmath; the real positive factor drops out of
+    # the argument, which is compared modulo 2 pi.
+    energy = (ev - IP) * EV
+    r0, d0, r2, d2 = _stored_pieces(_stored(), energy)
+    assembled = r0 * complex(
+        mp.exp(1j * (_coulomb(0, energy) + d0))
+    ) - 2 * r2 * complex(mp.exp(1j * (_coulomb(2, energy) + d2)))
     for direction in (1, -1):
-        assert float(argon.phase(_omega(ev), direction)) == pytest.approx(
-            float(muller.phase(_omega(ev), direction)), rel=ROUNDING, abs=ROUNDING
+        phase = float(argon.phase(_omega(ev), direction))
+        assert math.remainder(phase - cmath.phase(assembled), 2 * math.pi) == (
+            pytest.approx(0, abs=ROUNDING)
         )
     d = complex(argon.amplitude(_omega(ev)))
-    expected = float(muller.phase(_omega(ev)))
-    assert math.remainder(np.angle(d) - expected, 2 * math.pi) == pytest.approx(
-        0, abs=ROUNDING
+    assert math.remainder(cmath.phase(d) - cmath.phase(assembled), 2 * math.pi) == (
+        pytest.approx(0, abs=ROUNDING)
     )
 
 
@@ -201,7 +264,13 @@ def test_v10_the_modulus_against_dehmers_held_out_beta(argon):
     # cross-section, differs from the table's by at most the two asymmetry parameters'
     # combined uncertainty, (1/2) hypot(u_H / (1 + beta_H), u_D / (1 + beta_D)); the
     # cross-section is common and drops out. Dehmer's points inside the range: the
-    # unresolved Ne I pair (taken at its middle, 16.76 eV) and 21.22 eV.
+    # unresolved Ne I pair (taken at its middle, 16.76 eV) and 21.22 eV. Its power is
+    # low: it fails only for a difference of beta above about 0.17 at 16.76 eV and 0.13
+    # at 21.22 eV (the present differences are 0.06 and 0.03), the
+    # comparison overlaps the figure's cross-check (test_the_digitised_figure_passes_
+    # its_cross_check), and Dehmer et al.'s points are not wholly held out, for they set
+    # the figure's plotting uncertainty (TC-1191). Reported in TC-1193 (0.35 and 0.26
+    # of the combined uncertainty), not pinned here.
     dehmer = dataset("dehmer_1975/ar_3p")
     ev = (dehmer.abscissa_values() + dehmer.column_values("x_upper")) / 2
     keep = ev <= 26.0
@@ -216,8 +285,6 @@ def test_v10_the_modulus_against_dehmers_held_out_beta(argon):
     combined = 0.5 * np.hypot(u_h / (1 + beta_h), u_d / (1 + beta_d))
     deviation = np.abs(held_out / table - 1)
     assert np.all(deviation <= combined)
-    # Reported (TC-1193): 0.35 and 0.26 of the combined uncertainty.
-    assert deviation / combined == pytest.approx([0.35, 0.26], abs=0.01, rel=0)
 
 
 # -- V12: the stated modulus uncertainty against a Monte Carlo -------------------------
@@ -265,16 +332,117 @@ def test_v12_argon_modulus_uncertainty_against_a_monte_carlo(argon):
         )
 
 
+# -- the cross-check of the digitised figure (TC-1191) ---------------------------------
+
+CHECKS = (
+    "dehmer_1975/ar_3p",
+    "dehmer_1975/niehaus_2p12",
+    "dehmer_1975/niehaus_2p32",
+    "dehmer_1975/carlson_2p12",
+    "dehmer_1975/carlson_2p32",
+)
+"""The tabulated beta of argon the digitised figure is checked against."""
+
+
+def test_the_digitised_figure_passes_its_cross_check():
+    # The criteria of the maintainer's condition, fixed before the check: every |z| <= 2
+    # and the weighted mean offset within two standard errors, z the digitised beta
+    # (linear in photon energy, held at the end point's value outside the figure; the
+    # larger of the two neighbours' uncertainties) less the tabulated one, over both
+    # uncertainties in quadrature, at the middle of an unresolved pair.
+    figure = dataset("houlgate_1976/fig1_3p")
+    x, beta, spread = (
+        figure.abscissa_values(),
+        figure.scaled_values(),
+        figure.standard_uncertainty(),
+    )
+    offsets, uncertainties = [], []
+    for key in CHECKS:
+        table = dataset(key)
+        ev = table.abscissa_values()
+        if "x_upper" in table.columns:
+            ev = (ev + table.column_values("x_upper")) / 2
+        for e, value, u in zip(
+            ev, table.scaled_values(), table.standard_uncertainty(), strict=True
+        ):
+            above = min(max(int(np.searchsorted(x, e)), 1), len(x) - 1)
+            mine = max(spread[above - 1], spread[above])
+            offsets.append(float(np.interp(e, x, beta)) - value)
+            uncertainties.append(math.hypot(mine, u))
+            assert abs(offsets[-1] / uncertainties[-1]) <= 2
+    weights = 1 / np.asarray(uncertainties) ** 2
+    mean = float(np.sum(weights * offsets) / np.sum(weights))
+    assert abs(mean) <= 2 / math.sqrt(float(np.sum(weights)))
+    assert len(offsets) == 14
+    # The configuration names the same check datasets.
+    checks = pr._recommended_configuration()["Ar"]["figure_checks"]  # type: ignore[index]
+    assert tuple(checks["houlgate_1976/fig1_3p"]) == CHECKS
+
+
+def test_a_figure_that_fails_its_cross_check_is_refused(monkeypatch, fresh_argon):
+    # Checked against the 3s beta (near 2 at these energies), the 3p figure fails.
+    entry: dict = dict(pr._recommended_configuration()["Ar"])  # type: ignore[arg-type]
+    entry["figure_checks"] = {"houlgate_1976/fig1_3p": ["mobus_1993/beta_3s"]}
+    configuration = {**pr._recommended_configuration(), "Ar": entry}
+    monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
+    with pytest.raises(DataError, match="fails its cross-check against mobus_1993"):
+        pr.amplitudes("Ar")
+
+
+def test_an_approved_figure_without_a_cross_check_is_refused(monkeypatch, fresh_argon):
+    entry: dict = dict(pr._recommended_configuration()["Ar"])  # type: ignore[arg-type]
+    entry["figure_checks"] = {}
+    configuration = {**pr._recommended_configuration(), "Ar": entry}
+    monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
+    with pytest.raises(DataError, match="figure_checks"):
+        pr.amplitudes("Ar")
+
+
+class _Rows:
+    """A stand-in for a curated dataset: two rows of a quantity."""
+
+    digitised = "raster"
+    columns: ClassVar[dict] = {}
+
+    def __init__(self, x, values, spread):
+        self._x, self._v, self._s = (
+            np.asarray(a, dtype=float) for a in (x, values, spread)
+        )
+
+    def abscissa_values(self):
+        return self._x
+
+    def scaled_values(self):
+        return self._v
+
+    def standard_uncertainty(self):
+        return self._s
+
+
+def test_checks_that_pass_alone_but_not_together_refuse_the_figure(monkeypatch):
+    # Two check sets, one point each at z = -1.5 (within two standard errors alone);
+    # together the mean offset is 1.5 sqrt(2) = 2.1 standard errors.
+    rows = {
+        "fake/figure": _Rows([10.0, 20.0], [0.0, 0.0], [0.3, 0.3]),
+        "fake/a": _Rows([12.0], [0.75], [0.4]),
+        "fake/b": _Rows([18.0], [0.75], [0.4]),
+    }
+    monkeypatch.setattr(_catalogue, "dataset", rows.__getitem__)
+    pr._figure_cross_check("fake/figure", ("fake/a",))
+    pr._figure_cross_check("fake/figure", ("fake/b",))
+    with pytest.raises(DataError, match="together"):
+        pr._figure_cross_check("fake/figure", ("fake/a", "fake/b"))
+
+
 # -- the phase uncertainty of section 4.10 ---------------------------------------------
 
 
-def _measured_bracket() -> tuple[float, float]:
-    """Return the photon energies, eV, either side of the two lowest measured points.
+def _measured_axis() -> tuple[np.ndarray, np.ndarray]:
+    """Return houlgate_1976's photon energies (eV) from 40 to 80 eV and the axis there.
 
-    sigma(1 + beta)/(omega k) at houlgate_1976's points from 40 to 80 eV, with the 3p
-    cross-section samson_2002's total less mobus_1993's 3s (PIFS), both linear in
-    photon energy: the two lowest points are neighbours, and the measured minimum lies
-    between the points either side of them.
+    sigma(1 + beta)/(omega k), with the 3p cross-section samson_2002's total less
+    mobus_1993's 3s (PIFS), both linear in photon energy. The excess left in it
+    (satellites, and double ionisation from 43.39 eV) is positive, so the axis is high.
     """
     houlgate = dataset("houlgate_1976/fig1_3p")
     ev, beta = houlgate.abscissa_values(), houlgate.scaled_values()
@@ -284,38 +452,119 @@ def _measured_bracket() -> tuple[float, float]:
     mobus = dataset("mobus_1993/pifs_3s")
     sigma = np.interp(ev, samson.abscissa_values(), samson.scaled_values())
     sigma = sigma - np.interp(ev, mobus.abscissa_values(), mobus.scaled_values())
-    axis = sigma * (1 + beta) / (ev * np.sqrt(ev - IP))
+    return ev, sigma * (1 + beta) / (ev * np.sqrt(ev - IP))
+
+
+def _measured_bracket() -> tuple[float, float]:
+    """Return the photon energies, eV, either side of the two lowest measured points."""
+    ev, axis = _measured_axis()
     lowest = sorted(np.argsort(axis)[:2])
     assert lowest[1] == lowest[0] + 1
     return float(ev[lowest[0] - 1]), float(ev[lowest[1] + 1])
 
 
-def _bracket_phase(table: pr.PartialWaveTable, energy: np.ndarray) -> np.ndarray:
-    """Return a calculated table's phase less sigma_0 = arg Gamma(1 - i/k) (mpmath)."""
-    omega = (table.threshold_au + energy) * AU_ANGULAR_FREQUENCY
-    coulomb = np.array(
-        [float(mp.im(mp.loggamma(1 - 1j / math.sqrt(2 * e)))) for e in energy]
+def _stored_sum(
+    record: dict, short: np.ndarray, coulomb: float | np.ndarray
+) -> np.ndarray:
+    """Return R_0 e^{i delta_0} - 2 R_2 e^{i(sigma_2 - sigma_0 + delta_2)}.
+
+    The short-range pieces from the stored record at electron energies ``short``,
+    the Coulomb difference at ``coulomb``, written out as arg Gamma(3 - i/k) -
+    arg Gamma(1 - i/k) = -atan(1/k) - atan(1/(2k)) (charge 1).
+    """
+    grid = np.asarray(record["energies"])
+    pieces = {
+        (name, wave): np.interp(short, grid, np.asarray(record[name][wave]))
+        for name in ("radial_dipoles", "phase_shifts")
+        for wave in ("0", "2")
+    }
+    k = np.sqrt(2 * np.asarray(coulomb))
+    difference = -np.arctan(1 / k) - np.arctan(1 / (2 * k))
+    return pieces["radial_dipoles", "0"] * np.exp(
+        1j * pieces["phase_shifts", "0"]
+    ) - 2 * pieces["radial_dipoles", "2"] * np.exp(
+        1j * (difference + pieces["phase_shifts", "2"])
     )
-    return np.asarray(table.phase(omega)) - coulomb
 
 
-def test_the_measured_minimum_and_the_displacement_bound():
+def _stored_minimum(record: dict) -> float:
+    """Return the electron energy, eV, of the stored calculation's minimum on the axis.
+
+    |D|^2 on the axis is proportional to |sum|^2 / k; scanned at 0.0005 eV from 40 to
+    80 eV of photon energy.
+    """
+    ev = np.arange(40.0, 80.0, 0.0005) - IP
+    energy = ev * EV
+    return float(
+        ev[
+            np.argmin(
+                np.abs(_stored_sum(record, energy, energy)) ** 2 / np.sqrt(energy)
+            )
+        ]
+    )
+
+
+def test_the_measured_minimum_lies_where_a_parabola_puts_it():
+    # Regression: the interval's ends, the points either side of the two lowest
+    # (34.28 and 36.55 eV of photoelectron energy).
     below, above = _measured_bracket()
-    # The points at 31.99 and 39.91 eV of photoelectron energy either side of the two
-    # lowest, 34.28 and 36.55 eV (houlgate_1976 reads the minimum as 35 eV).
     assert below - IP == pytest.approx(31.99, abs=0.01, rel=0)
     assert above - IP == pytest.approx(39.91, abs=0.01, rel=0)
-    # The calculated minimum of |D| on the axis, scanned at 0.01 eV in the table's own
-    # amplitude: V14's 35.82 eV within the scan.
-    muller = _muller()
-    ev = np.arange(40.0, 80.0, 0.01)
-    calculated = float(ev[np.argmin(np.abs(muller.amplitude(_omega(ev))))]) - IP
-    assert calculated == pytest.approx(35.82, abs=0.02, rel=0)
+    # Independent consistency: the parabola through the three lowest points has its
+    # vertex inside the interval (at 35.46 eV), and so does the stored calculation's
+    # minimum (35.83 eV).
+    ev, axis = _measured_axis()
+    lowest = int(np.argmin(axis))
+    a, b, _ = np.polyfit(ev[lowest - 1 : lowest + 2], axis[lowest - 1 : lowest + 2], 2)
+    vertex = -b / (2 * a)
+    assert a > 0
+    assert below < vertex < above
+    assert below - IP < _stored_minimum(_stored()) < above - IP
+
+
+def _consistency_expected(x: float, delta: float, beta: float, spread: float) -> float:
+    """Return the larger change of arg(1 - 2x e^{i Delta}) that moves the calculation's
+    beta onto the measured one, over beta +- its uncertainty.
+
+    beta(x, Delta) = (2x^2 - 4x cos Delta)/(1 + 2x^2). Keep Delta: the real roots of
+    2(1 - b) y^2 - 4 cos(Delta) y - b = 0 (numpy.roots), the one nearer x; keep x:
+    cos Delta' = (2x^2 - b(1 + 2x^2))/(4x), Delta' on the side of Delta. 2001 values
+    of b, and the edges where the roots meet: y = cos(Delta)/(1 - b) where the
+    discriminant vanishes, Delta' = 0 or pi where cos Delta' = +-1.
+    """
+    calculated = 1 - 2 * x * cmath.exp(1j * delta)
+    c = math.cos(delta)
+
+    def change(y: float, angle: float) -> float:
+        return abs(cmath.phase((1 - 2 * y * cmath.exp(1j * angle)) / calculated))
+
+    keep_delta, keep_x = [], []
+    for b in np.linspace(beta - spread, beta + spread, 2001):
+        roots = [
+            r.real
+            for r in np.roots([2 * (1 - b), -4 * c, -b])
+            if abs(r.imag) < 1e-9 * max(1, abs(r))
+        ]
+        if roots:
+            keep_delta.append(change(min(roots, key=lambda r: abs(r - x)), delta))
+        cosine = (2 * x * x - b * (1 + 2 * x * x)) / (4 * x)
+        if abs(cosine) <= 1:
+            side = 1 if math.remainder(delta, 2 * math.pi) >= 0 else -1
+            keep_x.append(change(x, side * math.acos(cosine)))
+    for sign in (1, -1):
+        edge = (1 + sign * math.sqrt(1 + 8 * c * c)) / 2
+        if beta - spread < edge < beta + spread:
+            keep_delta.append(change(c / (1 - edge), delta))
+        edge = (2 * x * x + sign * 4 * x) / (1 + 2 * x * x)
+        if beta - spread < edge < beta + spread:
+            keep_x.append(change(x, 0.0 if sign == -1 else math.pi))
+    return max(keep_delta + keep_x)
 
 
 def test_the_phase_uncertainty_follows_section_4_10(argon):
-    muller = _muller()
+    record = _stored()
     tong = pr.amplitudes("Ar", source="calculated", potential="tong_2005")
+    muller = _muller()
     assert isinstance(tong, pr.CalculatedTable)
     energy = argon.phase_energies
     assert energy[0] == argon.energy_range[0]
@@ -327,42 +576,83 @@ def test_the_phase_uncertainty_follows_section_4_10(argon):
     sensitivity = np.abs(
         np.angle(np.exp(1j * (muller.phase(omega) - tong.phase(omega))))
     )
-    # Independent: the displacement term by a brute-force scan of 8001 displacements
-    # within the bound (and the one that reaches the calculated table's first energy
-    # above threshold), the farther edge of the measured bracket from the calculated
-    # minimum, with the Coulomb phase from mpmath.
-    below, above = _measured_bracket()
-    ev = np.arange(40.0, 80.0, 0.001)
-    calculated = float(ev[np.argmin(np.abs(muller.amplitude(_omega(ev))))])
-    bound = max(abs(below - calculated), abs(above - calculated)) * EV
+    # Independent: the displacement term. The stored short-range pieces are displaced
+    # by every Delta from the calculated minimum to the measured interval (Delta = the
+    # measured less the calculated), taken at e - Delta (held at threshold below it),
+    # with the Coulomb difference at e; a scan at 0.0005 eV.
+    below, above = (e - IP for e in _measured_bracket())
+    calculated = _stored_minimum(record)
+    lower, upper = (below - calculated) * EV, (above - calculated) * EV
     displacement = []
     for e in energy:
-        shifts = np.linspace(-bound, bound, 8001)
-        shifted = e - shifts
-        # The lowest energy reached is the calculated table's first above threshold.
-        first = muller.energies[1]
-        if shifted.min() < first:
-            shifted = np.append(shifted[shifted > first], first)
-        difference = _bracket_phase(muller, np.array([e])) - _bracket_phase(
-            muller, shifted
+        step = np.append(np.arange(lower, upper, 0.0005 * EV), upper)
+        shifted = np.clip(e - step, 0, None)
+        ratio = _stored_sum(record, shifted, e) / _stored_sum(record, np.array([e]), e)
+        displacement.append(float(np.max(np.abs(np.angle(ratio)))))
+    # Independent: the consistency of the calculation's beta with the measured one.
+    houlgate = dataset("houlgate_1976/fig1_3p")
+    consistency = []
+    for e in energy:
+        r0, d0, r2, d2 = _stored_pieces(record, e)
+        ev = e / EV + IP
+        consistency.append(
+            _consistency_expected(
+                r2 / r0,
+                _coulomb(2, e) + d2 - _coulomb(0, e) - d0,
+                float(
+                    np.interp(ev, houlgate.abscissa_values(), houlgate.scaled_values())
+                ),
+                float(
+                    np.interp(
+                        ev, houlgate.abscissa_values(), houlgate.standard_uncertainty()
+                    )
+                ),
+            )
         )
-        displacement.append(np.max(np.abs(np.angle(np.exp(1j * difference)))))
-    expected = np.maximum(np.maximum(floor, sensitivity), displacement)
-    # The module takes the largest difference at the calculated grid and the scan's
-    # ends, the scan at 8001 points: they agree to 0.002 rad, the change of the phase
-    # (at most 2 rad/eV near threshold) over half the scan's step of 0.001 eV and the
-    # interpolation of the calculated phase between its grid energies.
+    expected = np.max(
+        [np.full(len(energy), floor), sensitivity, displacement, consistency], axis=0
+    )
+    # The module scans the displacement at 0.001 eV and the stored grid, this test at
+    # 0.0005 eV, and the module samples beta at 201 values, this test at 2001, both with
+    # the reality edges: the largest differences lie at the ends of the windows and at
+    # the edges, which both evaluate, and between samples the phase changes by less
+    # than 0.002 rad (at most 2 rad/eV near threshold over 0.0005 eV; the consistency
+    # change over a step of 2u/200 away from an edge).
     assert argon.phase_uncertainties == pytest.approx(expected, abs=2e-3, rel=0)
-    # The displacement dominates everywhere: from 0.93 rad at the first energy to
-    # 0.28 rad at the last, against a sensitivity of 0.22 to 0.26 rad.
-    assert np.all(np.asarray(displacement) > sensitivity)
-    assert argon.phase_uncertainties[0] == pytest.approx(0.93, abs=0.01, rel=0)
-    assert argon.phase_uncertainties[-1] == pytest.approx(0.28, abs=0.01, rel=0)
+    # The consistency term dominates everywhere: from 1.30 rad at the first energy to
+    # 0.93 rad at the last, against a displacement of 0.36 rad at most and a
+    # sensitivity of 0.22 to 0.26 rad.
+    assert np.all(np.asarray(consistency) > np.maximum(displacement, sensitivity))
+    assert argon.phase_uncertainties[0] == pytest.approx(
+        consistency[0], abs=2e-3, rel=0
+    )
     assert float(argon.phase_uncertainty(_omega(20.5))) == pytest.approx(
         float(np.interp(20.5 * EV - argon.threshold_au, energy, expected)),
         abs=2e-3,
         rel=0,
     )
+
+
+def test_a_construction_without_a_real_solution_gives_nothing():
+    # With Delta = pi/2 the discriminant of the x construction is 8 b (1 - b), negative
+    # for b near 1.5: only the Delta construction moves the calculation onto beta.
+    x, beta, spread = -3.0, 1.5, 0.01
+    term = pr._consistency_at(x, math.pi / 2, beta, spread)
+    assert term == pytest.approx(
+        _consistency_expected(x, math.pi / 2, beta, spread), abs=1e-6, rel=0
+    )
+
+
+def test_no_real_solution_at_all_refuses_the_table():
+    # With x = 0.1 and Delta = pi/2, beta near 1.9 is out of both constructions' reach.
+    with pytest.raises(DataError, match=r"20\.00 eV neither"):
+        pr._consistency(
+            np.array([19.0, 20.0]),
+            np.array([-3.0, 0.1]),
+            np.array([math.pi / 2, math.pi / 2]),
+            np.array([1.5, 1.9]),
+            np.array([0.01, 0.01]),
+        )
 
 
 # -- the inputs the builder refuses ----------------------------------------------------
@@ -374,6 +664,17 @@ def test_a_raster_figure_without_an_approval_is_refused(monkeypatch, fresh_argon
     configuration = {**pr._recommended_configuration(), "Ar": entry}
     monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
     with pytest.raises(DataError, match="approved_figures"):
+        pr.amplitudes("Ar")
+
+
+def test_a_raster_dataset_in_any_input_needs_an_approval(monkeypatch, fresh_argon):
+    # Data rule 8 holds for every dataset the builder reads, not only the asymmetry
+    # parameter: here a raster dataset named as the resonance.
+    entry: dict = dict(pr._recommended_configuration()["Ar"])  # type: ignore[arg-type]
+    entry["resonance"] = "bachau_1990/fig1a_W2_L2"
+    configuration = {**pr._recommended_configuration(), "Ar": entry}
+    monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
+    with pytest.raises(DataError, match="bachau_1990/fig1a_W2_L2: values read from"):
         pr.amplitudes("Ar")
 
 

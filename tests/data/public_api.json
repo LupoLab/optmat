@@ -6586,9 +6586,16 @@
      "kw_only": true,
      "name": "sources",
      "type": "tuple[str, ...]"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "approved_figures",
+     "type": "tuple[tuple[str, str], ...]"
     }
    ],
-   "init": "(*, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', material: 'str', subshell: 'str', electrons: 'int', charge: 'int', threshold_au: 'float', energy_range: 'tuple[float, float]', cross_section_energies: \"Float[np.ndarray, ' n']\", cross_sections: \"Float[np.ndarray, ' n']\", cross_section_uncertainties: \"Float[np.ndarray, ' n']\", phase_energies: \"Float[np.ndarray, ' m']\", phase_uncertainties: \"Float[np.ndarray, ' m']\", bracket_phases: \"Float[np.ndarray, ' m']\" = <factory>, asymmetry_energies: \"Float[np.ndarray, ' b']\" = <factory>, asymmetries: \"Float[np.ndarray, ' b']\" = <factory>, asymmetry_uncertainties: \"Float[np.ndarray, ' b']\" = <factory>, phase_table: 'PartialWaveTable | None' = None, phase_dataset: 'str' = '', gate: 'tuple[ThresholdGate, ...]' = (), amplitude_gaps: 'tuple[tuple[float, float, str], ...]' = (), limits: 'tuple[str, str]' = ('', ''), sources: 'tuple[str, ...]' = ()) -> 'None'",
+   "init": "(*, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', material: 'str', subshell: 'str', electrons: 'int', charge: 'int', threshold_au: 'float', energy_range: 'tuple[float, float]', cross_section_energies: \"Float[np.ndarray, ' n']\", cross_sections: \"Float[np.ndarray, ' n']\", cross_section_uncertainties: \"Float[np.ndarray, ' n']\", phase_energies: \"Float[np.ndarray, ' m']\", phase_uncertainties: \"Float[np.ndarray, ' m']\", bracket_phases: \"Float[np.ndarray, ' m']\" = <factory>, asymmetry_energies: \"Float[np.ndarray, ' b']\" = <factory>, asymmetries: \"Float[np.ndarray, ' b']\" = <factory>, asymmetry_uncertainties: \"Float[np.ndarray, ' b']\" = <factory>, phase_table: 'PartialWaveTable | None' = None, phase_dataset: 'str' = '', gate: 'tuple[ThresholdGate, ...]' = (), amplitude_gaps: 'tuple[tuple[float, float, str], ...]' = (), limits: 'tuple[str, str]' = ('', ''), sources: 'tuple[str, ...]' = (), approved_figures: 'tuple[tuple[str, str], ...]' = ()) -> 'None'",
    "kind": "class",
    "members": {
     "EVALUATION_VERSION": "attribute: int",

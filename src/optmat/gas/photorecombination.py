@@ -51,9 +51,10 @@ Helium and argon have recommended tables (:class:`MeasuredTable`, status
 ``provisional``): the measured modulus on the axis with a phase that passes the gate
 on the threshold phase, helium's a published two-electron calculation and argon's the
 one-electron table in Muller's potential. :func:`amplitudes` refuses the recommended
-table of every other gas, with the reason, and the analytic table of a hydrogen-like ion,
-:func:`hydrogenic`, is the reference. :class:`PartialWaveTable` holds radial dipoles
-and phase shifts on a grid of electron energy, and assembles the amplitude from them.
+table of every other gas, with the reason, and the analytic table of a hydrogen-like
+ion, :func:`hydrogenic`, is the reference. :class:`PartialWaveTable` holds radial
+dipoles and phase shifts on a grid of electron energy, and assembles the amplitude from
+them.
 The one-electron tables of He, Ne and Ar in curated potentials
 (:class:`CalculatedTable`, status ``comparison``) are returned when asked for by
 potential, each with the gate on its threshold phase recorded (:class:`ThresholdGate`).
@@ -2273,6 +2274,9 @@ class MeasuredTable(RecombinationTable):
         Why the table ends below and above.
     sources : tuple of str
         The source records the table rests on.
+    approved_figures : tuple of tuple
+        ``(dataset, approval)`` of each input read from a figure's image, with the
+        recorded decision that admits it (data rule 8); part of the identity.
     """
 
     EVALUATION_VERSION: ClassVar[int] = EVALUATION_VERSION
@@ -2303,6 +2307,7 @@ class MeasuredTable(RecombinationTable):
     )
     limits: tuple[str, str] = field(kw_only=True, default=("", ""))
     sources: tuple[str, ...] = field(kw_only=True, default=())
+    approved_figures: tuple[tuple[str, str], ...] = field(kw_only=True, default=())
 
     def __post_init__(self) -> None:
         """Take ownership, and check that the inputs cover the range.
@@ -2794,8 +2799,10 @@ class MeasuredTable(RecombinationTable):
         -------
         numpy.ndarray
             The largest of the threshold floor, the displacement term and the
-            sensitivity at the nodes, interpolated linearly in electron energy: a
-            bound from the largest of those differences, not a standard deviation.
+            sensitivity at the nodes (for a ``p`` shell also the consistency of the
+            calculation's asymmetry parameter with the measured one), interpolated
+            linearly in electron energy: a bound from the largest of those
+            differences, not a standard deviation.
 
         Raises
         ------
@@ -3047,6 +3054,15 @@ def _published_phase_table(species: Gas, entry: dict) -> MeasuredTable:
     UnavailableModelError
         If the published phase fails the gate on the threshold phase, with the reason.
     """
+    approvals = _admitted(
+        entry,
+        (
+            str(entry["cross_section"]),
+            str(entry["resonance"]),
+            str(entry["phase"]),
+            *(str(name) for name in entry["phase_comparisons"]),
+        ),
+    )
     reference = _calculated_table(species, str(entry["sign"]))
     k, shifts, key = _kept_rows(entry)
     energies = k**2 / 2
@@ -3099,6 +3115,7 @@ def _published_phase_table(species: Gas, entry: dict) -> MeasuredTable:
         phase_dataset=key,
         gate=(gate,),
         limits=limits,
+        approved_figures=approvals,
         sources=tuple(
             dict.fromkeys(
                 str(name).partition("/")[0]
@@ -3119,9 +3136,152 @@ def _published_phase_table(species: Gas, entry: dict) -> MeasuredTable:
 
 # -- a p shell: the measured asymmetry parameter and a calculated phase ---------------
 
+_BETA_SAMPLES: Final = 201
+"""Values of the measured asymmetry parameter across its uncertainty at which the
+consistency term of the phase uncertainty is evaluated (with the reality edges)."""
+_SCAN_STEP_EV: Final = 1e-3
+"""The step, eV, of the scans for a minimum and over a displacement."""
+_CHECK_LIMIT: Final = 2.0
+"""The largest |z| of a figure's cross-check point, and the largest weighted mean offset
+in standard errors (the maintainer's condition, fixed before the check)."""
+
+
+def _admitted(
+    entry: Mapping[str, object], keys: tuple[str, ...]
+) -> tuple[tuple[str, str], ...]:
+    r"""Check data rule 8 on every dataset a builder reads, and return the approvals.
+
+    A dataset read from a figure's image (``digitised = "raster"``) enters a
+    recommended table only if the configuration records its approval
+    (``approved_figures``) and names the tabulated datasets it is cross-checked against
+    (``figure_checks``), and only if it passes that cross-check
+    (:func:`_figure_cross_check`).
+
+    Parameters
+    ----------
+    entry : Mapping
+        The gas's configuration.
+    keys : tuple of str
+        Every dataset the builder reads.
+
+    Returns
+    -------
+    tuple
+        ``(key, approval)`` of each raster dataset admitted, for the table's identity.
+
+    Raises
+    ------
+    DataError
+        If a raster dataset has no recorded approval or no cross-check, or fails it.
+    """
+    from optmat._catalogue import dataset  # noqa: PLC0415 - read when first asked
+
+    approved: Mapping[str, str] = entry.get("approved_figures", {})  # type: ignore[assignment]
+    checks: Mapping[str, list[str]] = entry.get("figure_checks", {})  # type: ignore[assignment]
+    used = []
+    for key in keys:
+        if dataset(key).digitised != "raster":
+            continue
+        if not approved.get(key):
+            msg = (
+                f"{key}: values read from a figure's image enter a recommended table "
+                "only by an approval recorded in its approved_figures (data rule 8)"
+            )
+            raise DataError(msg)
+        _figure_cross_check(key, tuple(checks.get(key, ())))
+        used.append((key, str(approved[key])))
+    return tuple(used)
+
+
+def _figure_cross_check(key: str, checks: tuple[str, ...]) -> None:
+    r"""Cross-check a digitised figure against tabulated datasets, or refuse it.
+
+    At each tabulated point (at the middle of its interval where it has an
+    ``x_upper``), :math:`z` is the digitised value, interpolated linearly in the
+    abscissa (held at the end point's value outside it) less the tabulated one, over
+    the two standard uncertainties in quadrature, the digitised one the larger of its
+    two neighbours'. The figure passes if every :math:`|z| \le 2` and the weighted mean
+    offset, of each check dataset and of all the points together, lies within two of
+    its standard errors.
+
+    Parameters
+    ----------
+    key : str
+        The digitised dataset.
+    checks : tuple of str
+        The tabulated datasets, on the same abscissa.
+
+    Raises
+    ------
+    DataError
+        If no check dataset is named, or the figure fails the check.
+    """
+    from optmat._catalogue import dataset  # noqa: PLC0415 - read when first asked
+
+    if not checks:
+        msg = (
+            f"{key}: an approved figure must name the tabulated datasets it is "
+            "cross-checked against (figure_checks)"
+        )
+        raise DataError(msg)
+    figure = dataset(key)
+    x, values, spread = (
+        figure.abscissa_values(),
+        figure.scaled_values(),
+        figure.standard_uncertainty(),
+    )
+    offsets: list[np.ndarray] = []
+    weights: list[np.ndarray] = []
+    for check in checks:
+        table = dataset(check)
+        at = table.abscissa_values()
+        if "x_upper" in table.columns:
+            at = (at + table.column_values("x_upper")) / 2
+        above = np.clip(np.searchsorted(x, at), 1, len(x) - 1)
+        mine = np.maximum(spread[above - 1], spread[above])
+        offset = np.interp(at, x, values) - table.scaled_values()
+        combined = np.hypot(mine, table.standard_uncertainty())
+        worst = float(np.max(np.abs(offset / combined)))
+        mean, error = _weighted_mean(offset, combined)
+        if worst > _CHECK_LIMIT or abs(mean) > _CHECK_LIMIT * error:
+            msg = (
+                f"{key} fails its cross-check against {check}: the largest |z| is "
+                f"{worst:.2f} and the weighted mean offset {mean:+.3f} +- {error:.3f} "
+                f"(at most {_CHECK_LIMIT:g} and {_CHECK_LIMIT:g} standard errors)"
+            )
+            raise DataError(msg)
+        offsets.append(offset)
+        weights.append(combined)
+    mean, error = _weighted_mean(np.concatenate(offsets), np.concatenate(weights))
+    if abs(mean) > _CHECK_LIMIT * error:
+        msg = (
+            f"{key} fails its cross-check against {', '.join(checks)} together: the "
+            f"weighted mean offset is {mean:+.3f} +- {error:.3f}"
+        )
+        raise DataError(msg)
+
+
+def _weighted_mean(offset: np.ndarray, uncertainty: np.ndarray) -> tuple[float, float]:
+    """Return the inverse-variance weighted mean of offsets and its standard error.
+
+    Parameters
+    ----------
+    offset, uncertainty : numpy.ndarray
+        The offsets and their standard uncertainties.
+
+    Returns
+    -------
+    tuple of float
+        The mean and its standard error.
+    """
+    weight = uncertainty**-2.0
+    return float(np.sum(weight * offset) / np.sum(weight)), float(
+        np.sum(weight) ** -0.5
+    )
+
 
 def _measured_asymmetry(entry: Mapping[str, object]) -> tuple[np.ndarray, ...]:
-    r"""Return the measured asymmetry parameter, admitting a raster figure by approval.
+    r"""Return the measured asymmetry parameter (admitted by :func:`_admitted`).
 
     Parameters
     ----------
@@ -3132,24 +3292,10 @@ def _measured_asymmetry(entry: Mapping[str, object]) -> tuple[np.ndarray, ...]:
     -------
     tuple of numpy.ndarray
         Photon energies (hartree), :math:`\beta` and its standard uncertainty.
-
-    Raises
-    ------
-    DataError
-        If the values were read from a figure's image and the configuration does not
-        record their approval (``approved_figures``, data rule 8).
     """
     from optmat._catalogue import dataset  # noqa: PLC0415 - read when first asked
 
-    key = str(entry["asymmetry"])
-    measured = dataset(key)
-    approved: Mapping[str, str] = entry.get("approved_figures", {})  # type: ignore[assignment]
-    if measured.digitised == "raster" and not approved.get(key):
-        msg = (
-            f"{key}: values read from a figure's image enter a recommended table only "
-            "by an approval recorded in its approved_figures (data rule 8)"
-        )
-        raise DataError(msg)
+    measured = dataset(str(entry["asymmetry"]))
     return (
         measured.abscissa_values() * E_CHARGE / AU_ENERGY,
         measured.scaled_values(),
@@ -3172,7 +3318,7 @@ def _calculated_minimum(table: PartialWaveTable, low: float, high: float) -> flo
     float
         The energy, hartree, on a grid of 0.001 eV in the table's own interpolation.
     """
-    step = 1e-3 * E_CHARGE / AU_ENERGY
+    step = _SCAN_STEP_EV * E_CHARGE / AU_ENERGY
     energy = np.arange(low, high + step / 2, step)
     modulus = np.abs(table.amplitude_au(energy + table.threshold_au))
     return float(energy[np.argmin(modulus)])
@@ -3241,17 +3387,22 @@ def _measured_minimum(
 
 
 def _displacement(
-    table: PartialWaveTable, energy: np.ndarray, bound: float
+    table: PartialWaveTable, energy: np.ndarray, lower: float, upper: float
 ) -> np.ndarray:
     r"""Return the displacement term of OEP 12, section 4.10, at electron energies.
 
-    The largest of :math:`|\varphi(\varepsilon) - \varphi(\varepsilon - \Delta)|`
-    over every displacement :math:`|\Delta| \le` ``bound`` that keeps
-    :math:`\varepsilon - \Delta` above threshold, with :math:`\varphi` the calculated
-    phase less the Coulomb phase of the lowest wave (exact, and not displaced), and a
-    difference taken modulo :math:`2\pi` into :math:`(-\pi, \pi]`. It is evaluated
-    at the table's grid energies in the interval and at its ends, which hold the
-    largest difference of a phase interpolated between them.
+    Section 4.10's term is :math:`|\varphi(\varepsilon) - \varphi(\varepsilon -
+    \Delta\varepsilon_\mathrm{min})|`, with :math:`\Delta\varepsilon_\mathrm{min}` the
+    displacement from the calculated to the measured minimum on the axis, here
+    anywhere from ``lower`` to ``upper`` (the measured minimum is in hand as an
+    interval): the calculated curve moved by it puts its minimum on the measured one.
+    The displacement is the potential's error, so it moves the short-range pieces, the
+    radial dipoles :math:`R_{l'}` and the phase shifts :math:`\delta_{l'}`, which are
+    taken at :math:`\varepsilon - \Delta`; every Coulomb phase :math:`\sigma_{l'}`,
+    which is exact (section 4.10), stays at :math:`\varepsilon`. Below threshold the
+    pieces are held at their values there. The term is the largest :math:`|\arg|` of the
+    ratio of the displaced complex sum to the undisplaced one, over the window's ends,
+    the table's grid energies inside it and a scan at 0.001 eV.
 
     Parameters
     ----------
@@ -3259,23 +3410,154 @@ def _displacement(
         The calculated table of the phase.
     energy : numpy.ndarray
         Electron energies, hartree.
-    bound : float
-        The largest displacement, hartree.
+    lower, upper : float
+        The least and the greatest displacement, hartree, signed: the measured
+        minimum less the calculated one.
 
     Returns
     -------
     numpy.ndarray
         The term, rad.
     """
-    grid = table.energies[table.energies > 0]
-    phase = table._bracket_phase(energy)
+    step = _SCAN_STEP_EV * E_CHARGE / AU_ENERGY
+    grid = table.energies
     term = np.empty(len(energy))
-    for index, (centre, value) in enumerate(zip(energy, phase, strict=True)):
-        low = max(centre - bound, float(grid[0]))
-        high = centre + bound
-        shifted = np.concatenate(([low, high], grid[(grid > low) & (grid < high)]))
-        difference = np.angle(np.exp(1j * (value - table._bracket_phase(shifted))))
-        term[index] = float(np.max(np.abs(difference)))
+    for index, centre in enumerate(energy):
+        low = max(centre - upper, float(grid[0]))
+        high = centre - lower
+        shifted = np.concatenate(
+            (
+                [low, high],
+                grid[(grid > low) & (grid < high)],
+                np.arange(low, high, step),
+            )
+        )
+        displaced = table._bracket(
+            np.full(shifted.shape, centre), table._pieces_au(shifted)
+        )
+        here = np.array([centre])
+        undisplaced = table._bracket(here, table._pieces_au(here))
+        term[index] = float(np.max(np.abs(np.angle(displaced / undisplaced))))
+    return term
+
+
+def _consistency_at(x: float, delta: float, beta: float, spread: float) -> float:
+    r"""Return the consistency term of the relative phase at one energy.
+
+    Section 4.10 bounds the relative part :math:`\arg(1 - 2x e^{i\Delta})` by the
+    calculation's own :math:`\beta = (2x^2 - 4x\cos\Delta)/(1 + 2x^2)` against the
+    measured one. Two constructions move the calculation onto the measurement: keep
+    :math:`\Delta` and solve for :math:`x` (the root nearer the calculated :math:`x`),
+    or keep :math:`x` and solve for :math:`\Delta` (the root nearer the calculated
+    :math:`\Delta`). Each gives a change of the relative phase; each is maximised over
+    the measured :math:`\beta \pm` its uncertainty, at :data:`_BETA_SAMPLES` values and
+    at the reality edges inside that interval, where the construction's two roots meet.
+    A construction with no real solution anywhere in the interval cannot reproduce
+    the measurement and gives nothing: the term is then the other's.
+
+    Parameters
+    ----------
+    x : float
+        The calculated :math:`R_2/R_0`.
+    delta : float
+        The calculated :math:`\Delta = \eta_2 - \eta_0`, rad.
+    beta, spread : float
+        The measured asymmetry parameter and its standard uncertainty.
+
+    Returns
+    -------
+    float
+        The larger of the two constructions' changes, rad; NaN if neither has a real
+        solution anywhere in the interval.
+    """
+    cosine = math.cos(delta)
+    calculated = 1 - 2 * x * np.exp(1j * delta)
+    samples = beta + spread * np.linspace(-1, 1, _BETA_SAMPLES)
+    changes: list[float] = []
+    # Keep Delta: 2(1 - b) y^2 - 4 cos(Delta) y - b = 0; the edges where its
+    # discriminant 16 cos^2 + 8 b (1 - b) vanishes.
+    root = math.sqrt(1 + 8 * cosine**2)
+    edges = [b for b in ((1 - root) / 2, (1 + root) / 2) if abs(b - beta) < spread]
+    values = np.concatenate((samples, edges))
+    discriminant = 16 * cosine**2 + 8 * values * (1 - values)
+    discriminant[_BETA_SAMPLES:] = 0.0
+    real = discriminant >= 0
+    linear = -4 * cosine
+    with np.errstate(divide="ignore", invalid="ignore"):
+        q = (
+            -(linear + np.copysign(np.sqrt(np.where(real, discriminant, 0)), linear))
+            / 2
+        )
+        roots = np.stack((q / (2 * (1 - values)), -values / q))
+    roots = np.where(np.isfinite(roots), roots, np.inf)
+    nearer = roots[np.argmin(np.abs(roots - x), axis=0), np.arange(len(values))]
+    found = real & np.isfinite(nearer)
+    if np.any(found):
+        moved = 1 - 2 * nearer[found] * np.exp(1j * delta)
+        changes.append(float(np.max(np.abs(np.angle(moved / calculated)))))
+    # Keep x: cos(Delta') = (2 x^2 - b (1 + 2 x^2)) / (4 x); the edges where it is -1
+    # or +1.
+    edges = [
+        b
+        for b in ((2 * x**2 + sign * 4 * x) / (1 + 2 * x**2) for sign in (1, -1))
+        if abs(b - beta) < spread
+    ]
+    values = np.concatenate((samples, edges))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        cosines = (2 * x**2 - values * (1 + 2 * x**2)) / (4 * x)
+    cosines[_BETA_SAMPLES:] = np.clip(np.round(cosines[_BETA_SAMPLES:]), -1, 1)
+    found = np.abs(cosines) <= 1
+    if np.any(found):
+        sign = 1.0 if math.remainder(delta, 2 * math.pi) >= 0 else -1.0
+        moved = 1 - 2 * x * np.exp(1j * sign * np.arccos(cosines[found]))
+        changes.append(float(np.max(np.abs(np.angle(moved / calculated)))))
+    return max(changes) if changes else math.nan
+
+
+def _consistency(
+    photon_ev: np.ndarray,
+    x: np.ndarray,
+    delta: np.ndarray,
+    beta: np.ndarray,
+    spread: np.ndarray,
+) -> np.ndarray:
+    r"""Return the consistency term of the relative phase (:func:`_consistency_at`).
+
+    Parameters
+    ----------
+    photon_ev : numpy.ndarray
+        Photon energies, eV, for the message.
+    x, delta : numpy.ndarray
+        The calculated :math:`R_2/R_0` and :math:`\eta_2 - \eta_0` there.
+    beta, spread : numpy.ndarray
+        The measured asymmetry parameter and its standard uncertainty there.
+
+    Returns
+    -------
+    numpy.ndarray
+        The term, rad.
+
+    Raises
+    ------
+    DataError
+        Where neither construction has a real solution: the calculation's :math:`x`
+        and :math:`\Delta` cannot each be moved onto the measured :math:`\beta`, and
+        the term is not defined; the table is refused rather than given a bound.
+    """
+    term = np.array(
+        [
+            _consistency_at(*values)
+            for values in zip(x, delta, beta, spread, strict=True)
+        ]
+    )
+    missing = np.flatnonzero(np.isnan(term))
+    if len(missing):
+        msg = (
+            f"at a photon energy of {photon_ev[missing[0]]:.2f} eV neither R_2/R_0 nor "
+            "eta_2 - eta_0 of the calculation can be moved onto the measured asymmetry "
+            "parameter: the phase uncertainty of OEP 12, section 4.10, is not defined"
+        )
+        raise DataError(msg)
     return term
 
 
@@ -3285,13 +3567,16 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
     The modulus is the measured one: the measured cross-section below the first
     resonance and the measured asymmetry parameter. The phase is the calculated
     table's (``phase_potential``) at the same electron energy (OEP 12, Q12), which must
-    pass the gate on the threshold phase. Its uncertainty is the largest of section
-    4.10's three terms at the calculated table's grid energies: the threshold floor
-    (the larger of the partial waves' distances at the gate), the sensitivity (the
-    largest difference from the other potentials' phases, ``phase_comparisons``), and
-    the displacement term, with the displacement bounded by the farther edge of the
-    interval holding the measured minimum (:func:`_measured_minimum`) from the
-    calculated minimum.
+    pass the gate on the threshold phase. Its uncertainty is, at the calculated
+    table's grid energies, the largest of: the threshold floor (the larger of the
+    partial waves' distances at the gate); the sensitivity (the largest difference
+    from the other potentials' phases, ``phase_comparisons``); the displacement term,
+    over the displacements from the calculated minimum to the interval holding the
+    measured one (:func:`_measured_minimum`, :func:`_displacement`); and the
+    consistency of the calculation's own :math:`\beta` with the measured one
+    (:func:`_consistency`), which section 4.10 names among the bounds on the relative
+    phase and which is added to its three stated terms as the conservative reading.
+    Every dataset read is admitted by :func:`_admitted`.
 
     Parameters
     ----------
@@ -3310,12 +3595,21 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
     Raises
     ------
     DataError
-        If an input is refused (:func:`_measured_asymmetry`, :func:`_measured_minimum`).
+        If an input is refused (:func:`_admitted`, :func:`_measured_minimum`) or the
+        consistency term is not defined (:func:`_consistency`).
     UnavailableModelError
         If the calculated phase fails the gate on the threshold phase.
     """
     from optmat._catalogue import dataset  # noqa: PLC0415 - read when first asked
 
+    keys = (
+        str(entry["cross_section"]),
+        str(entry["resonance"]),
+        str(entry["asymmetry"]),
+        str(entry["upper_threshold"]),
+        *(str(key) for key in entry["minimum_subtract"]),  # type: ignore[attr-defined]
+    )
+    approvals = _admitted(entry, keys)
     potential = str(entry["phase_potential"])
     reference = _calculated_table(species, potential)
     if not reference.gate_passed:
@@ -3364,14 +3658,20 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
     search = tuple(float(e) * to_au - threshold for e in entry["minimum_search"])  # type: ignore[attr-defined]
     calculated = _calculated_minimum(reference, *search)
     below, above = _measured_minimum(entry, omega, beta, threshold)
-    bound = max(abs(below - calculated), abs(above - calculated))
-    displacement = _displacement(reference, energies, bound)
-    keys = (
-        entry["cross_section"],
-        entry["resonance"],
-        entry["asymmetry"],
-        entry["upper_threshold"],
-        *entry["minimum_subtract"],  # type: ignore[misc]
+    displacement = _displacement(
+        reference, energies, below - calculated, above - calculated
+    )
+    pieces = reference._pieces_au(energies)
+    s_wave, d_wave = reference.partial_waves
+    relative = _coulomb_difference(
+        reference.partial_waves, np.sqrt(2 * energies), reference.charge
+    )
+    consistency = _consistency(
+        (threshold + energies) * to_ev,
+        pieces[d_wave][0] / pieces[s_wave][0],
+        relative[d_wave] + pieces[d_wave][1] - pieces[s_wave][1],
+        np.interp(threshold + energies, omega, beta),
+        np.interp(threshold + energies, omega, spread),
     )
     potentials = (potential, *entry["phase_comparisons"])  # type: ignore[misc]
     return MeasuredTable(
@@ -3388,8 +3688,11 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
         asymmetries=beta,
         asymmetry_uncertainties=spread,
         phase_energies=energies,
-        phase_uncertainties=np.maximum(np.maximum(floor, sensitivity), displacement),
+        phase_uncertainties=np.max(
+            np.broadcast_arrays(floor, sensitivity, displacement, consistency), axis=0
+        ),
         phase_table=reference,
+        approved_figures=approvals,
         gate=reference.gate,
         limits=limits,
         sources=tuple(
