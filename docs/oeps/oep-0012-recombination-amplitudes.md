@@ -1959,9 +1959,12 @@ curated from the library's published copy.
     which stacks a page scanned as image strips.
   - `optmat.gas.photorecombination`: `amplitudes("Ar")` returns argon's table E,
     status `provisional`, from 16.70 to 26.00 eV (TC-1193). The builder of a $p$ shell
-    (`_calculated_phase_table`) with the measured $\beta$, the refusal of a raster
-    dataset without a recorded approval, and the displacement term of section 4.10.
-    The configuration gains `[Ar]` and its `approved_figures`. The refusals of neon,
+    (`_calculated_phase_table`) with the measured $\beta$; data rule 8 on every dataset
+    a builder reads, with a raster one admitted only by its recorded approval and after
+    its cross-check, repeated at every build, and the approval in the table's identity
+    (`MeasuredTable.approved_figures`); the displacement term of section 4.10 and the
+    consistency term of the calculation's $\beta$. The configuration gains `[Ar]`, its
+    `approved_figures` and its `figure_checks`. The refusals of neon,
     krypton and xenon now give the reason that holds (TC-1194).
   - Tests: `tests/test_photorecombination_argon.py`; updates to
     `tests/test_photorecombination.py`, `tests/test_photorecombination_refusals.py`,
@@ -1990,26 +1993,66 @@ curated from the library's published copy.
   figure within 0.32 eV and 0.022 of their Table I values, carried as a plotting
   uncertainty. The digitising adds 0.023 to $\beta$ in quadrature and 0.35 eV to the
   abscissa (through the slope), beside half-bars of 0.11 to 0.27 (TC-1191).
-- **The cross-check, made before use** (criteria fixed beforehand: every $|z| \le 2$ and
-  the weighted mean offset within two standard errors). Against Dehmer et al.'s four
+- **The cross-check, made before use and repeated by the builder at every build**
+  (criteria fixed beforehand: every $|z| \le 2$ and the weighted mean offset within two
+  standard errors, for each check dataset and for all together). Against Dehmer et al.'s four
   points: $z$ = +0.34, +0.25, +0.27 and +0.26 (differences +0.062, +0.034, +0.046,
   +0.051), weighted mean offset $+0.046 \pm 0.082$. With Niehaus and Ruf's and Carlson
   and Jonas's argon rows, fourteen comparisons: $|z| \le 0.92$, weighted mean offset
-  $-0.017 \pm 0.043$. Passed. Houlgate et al.'s 1974 figure of the same experiment, read
+  $-0.017 \pm 0.043$. Passed. The fourteen are not independent confirmations: three
+  repeat Niehaus and Ruf's braced $0.26 \pm 0.03$, which differs from Dehmer et al.'s
+  $0.08 \pm 0.05$ at the same lines by 3.1 standard uncertainties, and Dehmer et al.
+  judge Niehaus and Ruf's and Carlson and Jonas's values there "somewhat too high"
+  (p. 1971); the digitised $\beta$ is held at its first point's value for the
+  comparisons at 16.67 eV, 0.03 eV below it; and Dehmer et al.'s points set the
+  figure's plotting uncertainty. Houlgate et al.'s 1974 figure of the same experiment, read
   for this check only, lies 0.07 to 0.14 above from 10 to 25 eV and within 0.86 of the
   1976 uncertainty at each of its 13 points. The one-electron tables' $\beta$, a
   sanity check only, follows neither below 30 eV (V8 below).
-- **Phase uncertainty.** The largest of section 4.10's terms at the calculated grid:
+- **Phase uncertainty.** At the calculated grid, the largest of four terms (TC-1193):
   the floor, 0.0066 rad (the larger wave's gate distance); the sensitivity to Tong and
   Lin's potential, 0.22 to 0.26 rad (their table fails the gate for the $s$ wave but
-  is a second potential); and the displacement term. The measured minimum on the axis,
+  is a second potential); the displacement term; and the consistency of the
+  calculation's $\beta$ with the measured one (Q34). The measured minimum on the axis,
   $\sigma(1+\beta)/(\omega k)$ at Houlgate et al.'s points from 40 to 80 eV with
   samson_2002 less mobus_1993's $3s$, lies between the points at 31.99 and 39.91 eV
-  above threshold (the two lowest, 34.28 and 36.55 eV, agree within 0.2 %); the
-  calculated minimum is at 35.83 eV, so the displacement is bounded by 4.08 eV. The
-  term, the largest change of the calculated phase less the Coulomb phase over that
-  displacement, is 0.93 rad at 16.7 eV, 1.69 rad near 19.7 eV and 0.28 rad at 26 eV,
-  and dominates everywhere (TC-1193).
+  above threshold (the two lowest, 34.28 and 36.55 eV, agree within 0.2 %; a parabola
+  through the three lowest puts it at 35.46 eV); the calculated minimum is at
+  35.83 eV. The displacement from the calculated to the measured minimum, the reading
+  of section 4.10's $\Delta\varepsilon_\mathrm{min}$ that puts the moved minimum on the
+  measured one, runs from $-3.84$ to $+4.08$ eV. It moves the short-range pieces
+  ($R_{l'}$, $\delta_{l'}$); the Coulomb phases, exact, stay at the true energy (Q28).
+  That "3p" cross-section still holds the satellites and, from 43.39 eV, double
+  ionisation: positive on the axis, of unknown size and slope, so the direction of its
+  bias on the minimum is not established. The consistency term: keeping $\Delta$ and
+  solving for $x$, and keeping $x$ and solving for $\Delta$, each at the root nearer
+  the calculation and maximised over $\beta \pm$ its uncertainty (201 values and the
+  reality edges), the larger change of $\arg(1 - 2xe^{i\Delta})$; where one
+  construction has no real solution in the interval ($\Delta$'s, below 17.2 eV) the
+  other gives the term, and where neither has, the table is refused (never met for
+  argon). The terms (rad):
+
+  | Photon energy (eV) | Floor | Sensitivity | Displacement | Consistency | Stated |
+  |---|---|---|---|---|---|
+  | 16.70 | 0.0066 | 0.256 | 0.313 | 1.301 | 1.301 |
+  | 18.0 | 0.0066 | 0.237 | 0.260 | 2.080 | 2.080 |
+  | 19.7 | 0.0066 | 0.235 | 0.360 | 1.397 | 1.397 |
+  | 21.22 | 0.0066 | 0.237 | 0.248 | 1.111 | 1.111 |
+  | 23.0 | 0.0066 | 0.235 | 0.159 | 0.912 | 0.912 |
+  | 26.0 | 0.0066 | 0.218 | 0.079 | 0.932 | 0.932 |
+
+  The consistency term dominates everywhere; the stated uncertainty is 2.25 rad at its
+  largest, near 18.6 eV, and never below 0.91 rad. **The phase is nearly uninformative
+  on this range; the table's value is its measured modulus.** Not in the uncertainty,
+  and below it at every node (at most 0.52 of it): the calculation's threshold is the
+  configuration average, 0.060 eV above the $^2P_{3/2}$ threshold (the short-range
+  pieces at the calculation's own electron energy move the phase by 0.008 rad at
+  16.70 eV), and the $^2P_{1/2}$ channel's electron is 0.1775 eV slower (its phase,
+  Coulomb phase included, differs by 0.67 rad at 16.70 eV, 0.14 at 18.0 and 0.01 at
+  26.0). Section 4.10 asks for neither. An earlier version of this report stated a
+  displacement term of 0.93 rad at 16.7 eV, 1.69 rad near 19.7 eV and 0.28 rad at
+  26 eV "with the Coulomb phase (exact) not displaced": only $\sigma_0$ was held, and
+  $\sigma_2 - \sigma_0$ moved with the short-range pieces. That is corrected.
 - **Q10, settled as recommended:** refusal stays the default. Argon's table has no
   interior gap (the fine-structure interval and the windows lie outside it), so
   `gaps="background"` is not needed and is not implemented.
@@ -2041,9 +2084,12 @@ curated from the library's published copy.
     `approved_figures` (data rule 8 kept for every other use).
   - **The error bars' level is not stated** by Houlgate et al.; the half-bar is used as
     a standard uncertainty.
-  - **The displacement term uses a bracket, not a measured position**, and is applied
-    literally near threshold, where it dominates (Q28).
-  - **V8's $\beta$ comparison is reported and not turned into a phase bound.**
+  - **The displacement term uses a bracket, not a measured position**, and displaces
+    the short-range pieces only (Q28).
+  - **A fourth term of the phase uncertainty**, the consistency of the calculation's
+    $\beta$ with the measured one, which section 4.10 names among the bounds on the
+    relative phase but leaves out of the terms it states; added as the conservative
+    reading (Q34).
   - **The refusal messages of Ne, Kr and Xe changed**; the status_reason strings of the
     calculated tables of Ne and Ar, which say that no measured $\beta$ is curated, are
     left, because they enter phase 2's identities (TC-1194).
@@ -2057,26 +2103,42 @@ curated from the library's published copy.
     uncertainty (above). `test_v8_the_calculated_beta_against_the_measured` checks the
     manual's table.
   - V9: the modulus returns $\sigma(1+\beta)$ of the inputs (log-log and linear
-    interpolation and the identity in SI written out in the test) and the phase is
-    Muller's at the same electron energy, both directions, to $10^{-12}$.
+    interpolation and the identity in SI written out in the test) and the phase is the
+    stored calculation's, assembled in the test as $\arg(R_0 e^{i\eta_0} - 2R_2
+    e^{i\eta_2})$ from the stored pieces with mpmath's Coulomb phases, both directions,
+    to $10^{-12}$ modulo $2\pi$.
   - V10: Dehmer et al.'s $\beta$ held out; input houlgate_1976, test dehmer_1975. At
     16.76 and 21.22 eV the modulus it gives differs from the table's by 0.35 and 0.26
     of the two asymmetry parameters' combined uncertainty (criterion: at most one,
-    fixed before).
+    fixed before). Its power is low: it fails only for a $\beta$ difference above
+    about 0.17 at 16.76 eV and 0.13 at 21.22 eV; it overlaps the cross-check; and
+    Dehmer et al.'s points set the figure's plotting uncertainty, so they are not
+    wholly held out.
   - V12: the stated modulus uncertainty against a Monte Carlo of 40 000 draws at
     Houlgate et al.'s three points inside the range, from the datasets' stated
     uncertainties.
   - V16: below 16.70 eV and above 26 eV with their reasons; `radial_dipole`; a raster
-    input without approval; a failing phase (Tong and Lin's); a minimum at the edge of
-    the search; two lowest points apart; neon, krypton and xenon still refused.
+    input without approval, in the asymmetry parameter or in any other input; an
+    approved figure without its cross-check, or failing it (alone, or only with the
+    check datasets together); a failing phase (Tong and Lin's); a minimum at the edge
+    of the search; two lowest points apart; a consistency term with no real solution;
+    neon, krypton and xenon still refused.
   - V19 for argon: samson_2002's rows inside the windows are never nodes.
   - Not run: V11 (phase 5).
   - Which tests are independent and which are regression checks
-    (`tests/test_photorecombination_argon.py`). Independent, recomputed from the
-    curated datasets: the range and limits, V9 (modulus and phase), V10, V12, the
-    measured minimum and the displacement term (a brute-force scan with the Coulomb
-    phase from mpmath), the refusals. Regression checks, transcribing the module's
-    rule: the floor and the sensitivity, and V8's printed numbers.
+    (`tests/test_photorecombination_argon.py`). Independent, the expectation formed in
+    the test from the curated datasets and the stored calculation: the range and
+    limits; V9 (the modulus, and the phase assembled from the stored pieces); V10;
+    V12; the figure's cross-check; the displacement term (the stored short-range
+    pieces displaced in the test, a scan at 0.0005 eV) and the consistency term (both
+    constructions solved in the test, 2001 values and the edges); the parabolic
+    consistency of the measured minimum; the approval in the identity; the refusals.
+    Regression checks, transcribing the module's rule or pinning what it carries: the
+    floor and the sensitivity, the gate the table carries (`argon.gate ==
+    _muller().gate`, which compares the same cached table's gate and cannot fail
+    unless the wiring changes), the ends of the measured interval, and V8's printed
+    numbers (`test_v8_the_calculated_beta_against_the_measured`, whose second
+    assertion, the table's $\beta$ at 21.22 eV against houlgate_1976's, repeats V9).
 - **Neon** stays without a table: its $\beta$ is curated at three energies, but its one
   potential fails the gate for both waves.
 - **Verified against a primary source:** Dehmer et al.'s Table I (markup only) against
@@ -2091,16 +2153,19 @@ curated from the library's published copy.
   27. **Q27, a raster figure in a recommended table.** Is `approved_figures` in the
       table's configuration, with the dataset kept `use = "check"`, the form the
       maintainer wants for the approval, or should the dataset record it?
-  28. **Q28, the displacement term near threshold.** Applied as section 4.10 writes it,
-      the term is 0.93 to 1.69 rad below 20 eV, driven by the calculated phase's fast
-      rise near threshold, which the gate on the threshold phase constrains to
-      0.007 rad at threshold. Should it apply to the relative part alone, be limited
-      to where the swing lies, or stand as now?
+  28. **Q28, the displacement term near threshold. Settled in this phase.** The term
+      now moves the short-range pieces only and keeps every Coulomb phase at the true
+      energy (section 4.10: the Coulomb phase is exact), with the displacement signed,
+      from the calculated to the measured minimum. It is 0.31 rad at 16.70 eV and
+      0.36 rad at its largest; the first version, which moved $\sigma_2 - \sigma_0$ too,
+      gave 0.93 and 1.69 rad. It no longer dominates (Q34).
   29. **Q29, the interval of the measured minimum.** It is taken between the points on
-      either side of the two lowest (bound 4.08 eV). Between the two lowest themselves
-      the bound would be 1.54 eV: the term would be the same within 1.3 eV of
-      threshold (0.9 to 1.1 rad) and three to five times smaller from 3 eV above it
-      (0.08 to 0.43 rad).
+      either side of the two lowest (from $-3.84$ to $+4.08$ eV). Between the two lowest
+      themselves (from $-1.55$ to $+0.72$ eV) the displacement term would be 0.16,
+      0.11, 0.07, 0.05, 0.03 and 0.02 rad at 16.70, 18.0, 19.7, 21.22, 23.0 and 26.0 eV,
+      against 0.31, 0.26, 0.36, 0.25, 0.16 and 0.08 rad now. Either way the
+      consistency term dominates, so the stated uncertainty does not change; the
+      conservative interval is kept.
   30. **Q30, Houlgate et al.'s abscissa.** The paper does not say from which threshold
       the photoelectron energy counts; the $^2P_{3/2}$ threshold is assumed and half
       the splitting enters the uncertainty.
@@ -2113,9 +2178,12 @@ curated from the library's published copy.
   33. **Q33, argon from 15.94 to 16.70 eV.** Should Dehmer et al.'s or Niehaus and Ruf's
       points take the table to the $^2P_{1/2}$ threshold, at the cost of the held-out
       set?
-  34. **Q34, the one-electron $\beta$ below 30 eV.** The calculated $\beta$ is 0.8 above
-      the measured near threshold. Should that disagreement, through the relation of
-      section 4.10, bound the relative phase as a fourth term?
+  34. **Q34, the one-electron $\beta$ below 30 eV. Settled in this phase:** yes. The
+      calculated $\beta$ lies 2.8 to 5.7 standard uncertainties above the measured one
+      across the range; the consistency term is added to the three terms section 4.10
+      states, as the conservative reading of its list of bounds on the relative phase,
+      and dominates everywhere (0.91 to 2.25 rad). Part I is not changed: whether the
+      section should name the term among those it states is for the maintainer.
 
 ## Part III — History
 
