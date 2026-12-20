@@ -187,6 +187,14 @@ TC-393, TC-325 onwards):
   - the numbers behind Tan, Lemon & French's 2003 VUV constants (figures only);
   - J. H. Wray and J. T. Neu, J. Opt. Soc. Am. 59, 774 (1969): silica to 1100 K.
 - **Franta's model:** the supplement of the 2025 Ta2O5 paper.
+- **Films and filters** (OEP 10, TC-1117, TC-1120, TC-1121):
+  - a second measurement of amorphous alumina's n and k in the extreme ultraviolet,
+    with a stated uncertainty and the film's density;
+  - the density of the oxide grown on aluminium in air, and measurements of its
+    thickness on free-standing filters (the primary work behind Harth et al.'s 2 to 8
+    nm is not in hand);
+  - measured transmittances of aluminium foils of stated thickness, with their oxide,
+    to test the stack against.
 - **Raman gain:** a second absolute measurement of fused silica's Raman gain, bulk or
   in a pure-silica-core fibre (TC-696 rests on Stolen & Ippen's one), and its polarised
   and depolarised spectra, to test Lin & Agrawal's isotropic and anisotropic parts.

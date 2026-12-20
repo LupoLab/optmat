@@ -340,3 +340,21 @@ def test_a_wavelength_the_source_does_not_state_is_nan():
         d for d in datasets("N2") if d.key == "lin_1976/dalpha_hirschfelder_N2"
     ]
     assert np.isnan(dataset.vacuum_wavelength()[0])
+
+
+def test_the_angle_of_a_reflectance_is_in_an_angle_unit(tmp_path):
+    record = tmp_path / "demo_2000.toml"
+    text = (
+        'citation = "demo"\nkind = "theory"\n[[datasets]]\nid = "d"\n'
+        'material = "Au"\nquantity = "reflectance"\nunit = "1"\n'
+        'abscissa_unit = "eV"\ncolumns = {{ angle = "{unit}" }}\n'
+        'points = [["1", "100", "0.5", "", "10"]]\n'
+        '[datasets.parameters]\npolarization = "unpolarized"\n'
+        'angle_from = "grazing"\n'
+    )
+    record.write_text(text.format(unit="nm"), encoding="utf-8")
+    with pytest.raises(DataError, match="angle column"):
+        load_source(record)
+    record.write_text(text.format(unit="mrad"), encoding="utf-8")
+    (dataset,) = load_source(record).datasets
+    np.testing.assert_array_equal(dataset.column_values("angle"), [10.0])

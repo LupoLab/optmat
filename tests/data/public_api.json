@@ -6026,6 +6026,439 @@
    "signature": "() -> 'Mapping[str, SilicaNonlinearBundle]'"
   }
  },
+ "optmat.solid.films": {
+  "Amplitudes": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "stack",
+     "type": "Stack"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wavelength",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "angle",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "polarization",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "reflection",
+     "type": "Complex[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "transmission",
+     "type": "Complex[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "reflectance",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "transmittance",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "absorptance",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "ln_transmittance",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "relative_transmission",
+     "type": "Complex[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "outside",
+     "type": "tuple[Bool[np.ndarray, '*shape'], ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "sensitivities",
+     "type": "Sensitivities"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "uncertainty",
+     "type": "FilmUncertainty"
+    }
+   ],
+   "init": "(stack: 'Stack', wavelength: \"Float[np.ndarray, '*shape']\", angle: \"Float[np.ndarray, '*shape']\", polarization: 'str', reflection: \"Complex[np.ndarray, '*shape']\", transmission: \"Complex[np.ndarray, '*shape']\", reflectance: \"Float[np.ndarray, '*shape']\", transmittance: \"Float[np.ndarray, '*shape']\", absorptance: \"Float[np.ndarray, '*shape']\", ln_transmittance: \"Float[np.ndarray, '*shape']\", relative_transmission: \"Complex[np.ndarray, '*shape']\", outside: \"tuple[Bool[np.ndarray, '*shape'], ...]\", sensitivities: 'Sensitivities', uncertainty: 'FilmUncertainty') -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "Component": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "ln_transmittance",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "reflectance",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "phase",
+     "type": "Float[np.ndarray, '*shape']"
+    }
+   ],
+   "init": "(ln_transmittance: \"Float[np.ndarray, '*shape']\", reflectance: \"Float[np.ndarray, '*shape']\", phase: \"Float[np.ndarray, '*shape']\") -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "EVALUATION_VERSION": {
+   "kind": "constant",
+   "type": "int"
+  },
+  "FILMS_FILE": {
+   "kind": "constant",
+   "type": "Path"
+  },
+  "FilmUncertainty": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "ln_transmittance",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "reflectance",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "phase",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "components",
+     "type": "Mapping[str, Component]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "unquantified",
+     "type": "tuple[str, ...]"
+    }
+   ],
+   "init": "(ln_transmittance: \"Float[np.ndarray, '*shape']\", reflectance: \"Float[np.ndarray, '*shape']\", phase: \"Float[np.ndarray, '*shape']\", components: 'Mapping[str, Component]', unquantified: 'tuple[str, ...]') -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "IndexUncertainty": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "n",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "k",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "kind",
+     "type": "np.ndarray"
+    }
+   ],
+   "init": "(n: \"Float[np.ndarray, '*shape']\", k: \"Float[np.ndarray, '*shape']\", kind: 'np.ndarray') -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "Layer": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "model",
+     "type": "Model"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "thickness",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "thickness_uncertainty",
+     "type": "float | None"
+    }
+   ],
+   "init": "(material: 'str | Model', thickness: 'float', *, model: 'str | Model | None' = None, thickness_uncertainty: 'float | None' = None) -> 'None'",
+   "kind": "class",
+   "members": {
+    "label": "property",
+    "material": "property"
+   }
+  },
+  "Powers": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "reflectance",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "transmittance",
+     "type": "Float[np.ndarray, '*shape']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "absorptance",
+     "type": "Float[np.ndarray, '*shape']"
+    }
+   ],
+   "init": "(reflectance: \"Float[np.ndarray, '*shape']\", transmittance: \"Float[np.ndarray, '*shape']\", absorptance: \"Float[np.ndarray, '*shape']\") -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "Sensitivities": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "inputs",
+     "type": "Mapping[str, Component]"
+    }
+   ],
+   "init": "(inputs: 'Mapping[str, Component]') -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "Stack": {
+   "bases": [
+    "optmat.identity.Identified"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "layers",
+     "type": "Sequence[Layer]"
+    },
+    {
+     "default": "None",
+     "init": true,
+     "kw_only": false,
+     "name": "substrate",
+     "type": "Model | str | None"
+    }
+   ],
+   "init": "(layers: 'Sequence[Layer]', substrate: 'Model | str | None' = None, *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '') -> 'None'",
+   "kind": "class",
+   "members": {
+    "EVALUATION_VERSION": "attribute: int",
+    "IDENTITY_KIND": "attribute: str",
+    "amplitudes": "method(self, wavelength: 'ArrayLike | float', angle: 'ArrayLike | float | None' = None, *, grazing_angle: 'ArrayLike | float | None' = None, polarization: 'str' = 's', warn: 'bool' = True) -> 'Amplitudes'",
+    "exit_model": "property",
+    "unpolarized": "method(self, wavelength: 'ArrayLike | float', angle: 'ArrayLike | float | None' = None, *, grazing_angle: 'ArrayLike | float | None' = None, warn: 'bool' = True) -> 'Powers'"
+   }
+  },
+  "SurfaceLayer": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "material",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "layer_material",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "model",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "metal_atoms_per_formula",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "reported",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "reason",
+     "type": "str"
+    }
+   ],
+   "init": "(material: 'str', layer_material: 'str', model: 'str', metal_atoms_per_formula: 'int', reported: 'tuple[str, ...]', reason: 'str') -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "index_uncertainty": {
+   "kind": "function",
+   "signature": "(model: 'Model', wavelength: 'ArrayLike | float') -> 'IndexUncertainty'"
+  },
+  "metal_after_oxidation": {
+   "kind": "function",
+   "signature": "(thickness: 'float', oxide: 'Sequence[float]', *, oxide_density: 'float', metal_density: 'float', material: 'str' = 'Al') -> 'float'"
+  },
+  "metal_before_oxidation": {
+   "kind": "function",
+   "signature": "(thickness: 'float', oxide: 'Sequence[float]', *, oxide_density: 'float', metal_density: 'float', material: 'str' = 'Al') -> 'float'"
+  },
+  "surface_layer": {
+   "kind": "function",
+   "signature": "(material: 'str') -> 'SurfaceLayer | None'"
+  }
+ },
  "optmat.solid.kerr": {
   "GainOptions": {
    "bases": [
