@@ -1,0 +1,260 @@
+citation = "J. L. Dehmer, W. A. Chupka, J. Berkowitz and W. T. Jivery, \"Wavelength dependence of the photoelectron angular distributions of the rare gases\", Phys. Rev. A 12, 1966 (1975)"
+doi = "10.1103/physreva.12.1966"
+library = "Dehmer_1975_WavelengthDependencePhotoelectron"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Photoelectron angular distributions with a hemispherical analyser rotated in \
+the plane of the light beam (theta from 90 to 225 degrees, 15-20 angles), the light \
+unpolarised resonance radiation of a hollow-cathode discharge lamp (He I 584 A, He II \
+304 A, Ne I 744 and 736 A, Ne II 462 and 256 A) channelled through a capillary into a \
+crossed gas jet; beta from a least-squares fit of Eq. (1), dsigma/dOmega = \
+(sigma_tot/4 pi)[1 - (beta/2) P2(cos theta)], theta from the light beam (pp. 1966-1968). \
+Checked on helium at 304 A, which must give beta = 2: 1.97 +- 0.04, which the authors \
+take as 'indicating the accuracy in' beta at that kinetic energy to be about 0.05 (p. 1968)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the \
+version of record. Read for OEP 12, phase 3: argon's 3p asymmetry parameter at the \
+lamp's lines, the tabulated points against which the digitised beta of Houlgate et al. \
+1976 is checked and held out (TC-1190, TC-1191).
+
+WHAT IS CURATED. Table I (p. 1969): every 'Present' value (He, Ne, Ar; Kr and Xe by \
+level of the ion), and argon's rows of the columns of Niehaus and Ruf and of Carlson and \
+Jonas, which Table I reproduces beside them. The Ne I lines at 744 and \
+736 A (16.67 and 16.85 eV) are not resolved: a value braced over both is one row at \
+16.67 eV with x_upper 16.85 eV. Argon's 'Present' values are of both levels of the ion \
+together at every energy: braces join the 2P1/2 and 2P3/2 rows at 744 to 584 A, and the \
+rows at 462 and 304 A print '2P3/2,1/2'. The group library holds the table only as \
+markup, whose spans are partly wrong (it gives argon's 0.08 to three rows where the \
+image's brace covers four); every value was read against the table's image (TC-1190).
+
+UNCERTAINTY. 'the stated errors represent the standard deviation of the least-squares \
+fit to the data and are therefore a lower limit for the absolute error in the \
+measurements' (p. 1968). The authors' estimate of the accuracy (p. 1968): above about 3 eV \
+of kinetic energy 'our results are generally accurate to' about 0.05-0.10; at lower \
+kinetic energies 'the data are scattered over a range of' about 0.2-0.4, which concerns argon's row at 16.67-16.85 eV (0.73 to \
+1.09 eV kinetic energy). The printed uncertainty is curated as \
+it stands, as one sigma; it is the smaller, so a comparison against it is the stricter.
+
+THE ARGON ROWS OF OTHER AUTHORS. Niehaus and Ruf's and Carlson and Jonas's values are \
+by level, at 16.67, 16.85 and 21.22 eV; Niehaus and Ruf's 0.26 +- 0.03 is braced over \
+the 2P1/2 row at 736 A and the 2P3/2 row at 744 A (both 0.91 eV) and is curated in both. \
+Their own papers are not in the group library. (Dehmer et al.'s remark that the values of \
+Refs. 11 and 10 at the Ne I line 'seem somewhat too high', p. 1971, is about xenon's \
+Fig. 4, not argon.)"""
+
+[[datasets]]
+id = "he_1s"
+material = "He"
+file = "He/dehmer_1975__he_1s.csv"
+table = "tbl_I"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+notes = "Table I, 'Present', He+ 2S1/2 at 462 and 304 A: 1.96 +- 0.14 and 1.97 +- 0.04, against beta = 2 exactly for an s electron; the second is the authors' check of their apparatus (p. 1968)."
+[datasets.uncertainty]
+column = true
+level = "1 sigma"
+[datasets.parameters]
+subshell = "1s"
+ion_level = "He+ 1s 2S1/2"
+polarization = "unpolarised resonance radiation; beta from the angular distribution about the light beam, Eq. (1)"
+
+[[datasets]]
+id = "ne_2p"
+material = "Ne"
+file = "Ne/dehmer_1975__ne_2p.csv"
+table = "tbl_I"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+notes = "Table I, 'Present', Ne+ 2P3/2,1/2 (both levels together) at 462, 304 and 256 A (26.86, 40.81 and 48.37 eV). Neon has no recommended photorecombination table: its one potential fails the gate on the threshold phase (TC-1126, TC-1173)."
+[datasets.uncertainty]
+column = true
+level = "1 sigma"
+[datasets.parameters]
+subshell = "2p"
+ion_level = "Ne+ 2s2 2p5 2P (2P3/2 + 2P1/2, unresolved)"
+polarization = "unpolarised resonance radiation; beta from the angular distribution about the light beam, Eq. (1)"
+
+[[datasets]]
+id = "ar_3p"
+material = "Ar"
+file = "Ar/dehmer_1975__ar_3p.csv"
+table = "tbl_I"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+columns = { x_upper = "eV" }
+notes = "Table I, 'Present', Ar+ 3p5 2P, both levels together: 0.08 +- 0.05 at the unresolved Ne I lines (16.67-16.85 eV), 0.89 +- 0.04 at 21.22 eV, 1.35 +- 0.06 at 26.86 eV and 1.77 +- 0.04 at 40.81 eV. The four tabulated points of argon's 3p beta against which the digitised Fig. 1 of houlgate_1976 is checked, and the held-out set of V10 for argon's recommended table (TC-1191, TC-1193). 26.86 eV lies between the 3s -> np windows (sakamoto_2010/window_Ar), 40.81 eV above the 3s threshold."
+[datasets.uncertainty]
+column = true
+level = "1 sigma"
+[datasets.parameters]
+subshell = "3p"
+ion_level = "Ar+ 3s2 3p5 2P (2P3/2 + 2P1/2, unresolved)"
+polarization = "unpolarised resonance radiation; beta from the angular distribution about the light beam, Eq. (1)"
+
+[[datasets]]
+id = "kr_4p_2p12"
+material = "Kr"
+file = "Kr/dehmer_1975__kr_4p_2p12.csv"
+table = "tbl_I"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+columns = { x_upper = "eV" }
+notes = "Table I, 'Present', Kr+ 2P1/2 at 16.67-16.85 (unresolved), 21.22, 26.86 and 40.81 eV."
+[datasets.uncertainty]
+column = true
+level = "1 sigma"
+[datasets.parameters]
+subshell = "4p"
+ion_level = "Kr+ 4s2 4p5 2P1/2"
+polarization = "unpolarised resonance radiation; beta from the angular distribution about the light beam, Eq. (1)"
+
+[[datasets]]
+id = "kr_4p_2p32"
+material = "Kr"
+file = "Kr/dehmer_1975__kr_4p_2p32.csv"
+table = "tbl_I"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+columns = { x_upper = "eV" }
+notes = "Table I, 'Present', Kr+ 2P3/2 at 16.67-16.85 (unresolved), 21.22, 26.86 and 40.81 eV."
+[datasets.uncertainty]
+column = true
+level = "1 sigma"
+[datasets.parameters]
+subshell = "4p"
+ion_level = "Kr+ 4s2 4p5 2P3/2"
+polarization = "unpolarised resonance radiation; beta from the angular distribution about the light beam, Eq. (1)"
+
+[[datasets]]
+id = "xe_5p_2p12"
+material = "Xe"
+file = "Xe/dehmer_1975__xe_5p_2p12.csv"
+table = "tbl_I"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+columns = { x_upper = "eV" }
+notes = "Table I, 'Present', Xe+ 2P1/2 at 16.67-16.85 (unresolved), 21.22, 26.86 and 40.81 eV."
+[datasets.uncertainty]
+column = true
+level = "1 sigma"
+[datasets.parameters]
+subshell = "5p"
+ion_level = "Xe+ 5s2 5p5 2P1/2"
+polarization = "unpolarised resonance radiation; beta from the angular distribution about the light beam, Eq. (1)"
+
+[[datasets]]
+id = "xe_5p_2p32"
+material = "Xe"
+file = "Xe/dehmer_1975__xe_5p_2p32.csv"
+table = "tbl_I"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+columns = { x_upper = "eV" }
+notes = "Table I, 'Present', Xe+ 2P3/2 at 16.67-16.85 (unresolved), 21.22, 26.86 and 40.81 eV."
+[datasets.uncertainty]
+column = true
+level = "1 sigma"
+[datasets.parameters]
+subshell = "5p"
+ion_level = "Xe+ 5s2 5p5 2P3/2"
+polarization = "unpolarised resonance radiation; beta from the angular distribution about the light beam, Eq. (1)"
+
+[[datasets]]
+id = "niehaus_2p12"
+material = "Ar"
+file = "Ar/dehmer_1975__niehaus_2p12.csv"
+table = "tbl_I"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "reproduced"
+reproduced_from = ["A. Niehaus and M. W. Ruf, Z. Phys. 252, 84 (1972)"]
+notes = "Table I, column 'Niehaus and Ruf (Ref. 11)', Ar+ 2P1/2 at 16.67, 16.85 and 21.22 eV, as Dehmer et al. reproduce it. A comparison value of argon's beta (TC-1191)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "3p"
+ion_level = "Ar+ 3s2 3p5 2P1/2"
+polarization = "resonance radiation (Table I's caption); the original paper is not in hand"
+
+[[datasets]]
+id = "niehaus_2p32"
+material = "Ar"
+file = "Ar/dehmer_1975__niehaus_2p32.csv"
+table = "tbl_I"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "reproduced"
+reproduced_from = ["A. Niehaus and M. W. Ruf, Z. Phys. 252, 84 (1972)"]
+notes = "Table I, column 'Niehaus and Ruf (Ref. 11)', Ar+ 2P3/2 at 16.67, 16.85 and 21.22 eV, as Dehmer et al. reproduce it; the value at 16.67 eV is the 0.26 +- 0.03 braced over this row and the 2P1/2 row at 736 A. A comparison value of argon's beta (TC-1191)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "3p"
+ion_level = "Ar+ 3s2 3p5 2P3/2"
+polarization = "resonance radiation (Table I's caption); the original paper is not in hand"
+
+[[datasets]]
+id = "carlson_2p12"
+material = "Ar"
+file = "Ar/dehmer_1975__carlson_2p12.csv"
+table = "tbl_I"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "reproduced"
+reproduced_from = ["T. A. Carlson and A. E. Jonas, J. Chem. Phys. 55, 4913 (1971)"]
+notes = "Table I, column 'Carlson and Jonas (Ref. 10)', Ar+ 2P1/2 at 16.67 and 21.22 eV, as Dehmer et al. reproduce it ('...' at 16.85 eV). A comparison value of argon's beta (TC-1191)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "3p"
+ion_level = "Ar+ 3s2 3p5 2P1/2"
+polarization = "resonance radiation (Table I's caption); the original paper is not in hand"
+
+[[datasets]]
+id = "carlson_2p32"
+material = "Ar"
+file = "Ar/dehmer_1975__carlson_2p32.csv"
+table = "tbl_I"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "reproduced"
+reproduced_from = ["T. A. Carlson and A. E. Jonas, J. Chem. Phys. 55, 4913 (1971)"]
+notes = "Table I, column 'Carlson and Jonas (Ref. 10)', Ar+ 2P3/2 at 16.85 and 21.22 eV, as Dehmer et al. reproduce it ('...' at 16.67 eV). A comparison value of argon's beta (TC-1191)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "3p"
+ion_level = "Ar+ 3s2 3p5 2P3/2"
+polarization = "resonance radiation (Table I's caption); the original paper is not in hand"
