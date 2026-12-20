@@ -31437,3 +31437,52 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   fitted; the densities are the authors' choice for an ideal mirror (no source given),
   and only beryllium's serves a model (`henke/Be`, TC-1151).
 - **Status:** verified (2026-12-20).
+
+## TC-1211 sinha_2016: a sputtered alumina film, Table I, against the sum and the evaporated film (2026-12-20)
+
+- **Where:** `src/optmat/data/sources/sinha_2016.toml`; `tools/extract/sinha_2016.py`
+  (the group library's Table I, pdf p. 5, no unresolved cells; its structure is marked
+  unchecked because the two-level header, delta and beta each over "Exp." and "Henke",
+  is flattened into one row: the column order was compared with the table's image and
+  every cell agrees with it).
+- **Transcribed:** the measured delta and beta (k) of a 24.0 nm aluminium oxide film,
+  reactively sputtered and measured by angle-dependent reflectance at 21 energies from
+  61.99 to 206.64 eV, 9 of them between 72.51 and 75.14 eV; one to three significant
+  figures as printed. The film density 2.93 g/cm3 from its Cu Kalpha reflectivity (pdf
+  p. 4). No uncertainty is stated for delta, beta or the density. XPS shows two phases,
+  AlOx and Al2O3. The table's Henke columns are not extracted.
+- **Checked (the reading):** the Henke columns are reproduced from the held aluminium
+  and oxygen factors at 2.93 g/cm3 to 0.3 % or better, except 1.0 % (delta) and 2.2 %
+  (beta) at 72.71 eV, inside the files' step at aluminium's L edge (72.6 to 72.8 eV): the
+  density and the columns are read correctly.
+- **Checked (the sum):** the measured film against that sum, away from the 9 edge rows:
+  delta -3.8 % (206.64 eV) to +29.6 % (103.32 eV), k -7.7 % (177.12 eV) to +34.1 %
+  (61.99 eV), above it in 11 and 10 of 12 rows; at the edge delta up to +126.5 %
+  (72.71 eV). The paper reads 5-33 % above and attributes it to the density and the
+  AlOx phase.
+- **Checked (the evaporated film):** against `table/Al2O3_amorphous` (TC-1117), the
+  sputtered film's delta is below 1 - n at every row, by 4.3 % (177.12 eV) to 39.5 %
+  (73.58 eV); k differs by -13.1 % (73.58 eV) to +41.7 % (206.64 eV). Neither source
+  states an uncertainty, and the films differ in preparation, density (the evaporated
+  film's is not printed) and stoichiometry.
+- **Checked (the other filter sources in the library):** of the papers found for the
+  filter materials, those readable in the library print no table of optical constants
+  in the 10-100 eV band: zirconium (Johnson et al., Proc. SPIE 5538, 2004: no table),
+  titanium (Uspenskii et al., J. Opt. Soc. Am. A 21, 2004: no table), silicon (Soufli
+  and Gullikson, Appl. Opt. 36, 1997: one table, of XPS overlayers), tin (Codling et
+  al., J. Opt. Soc. Am. 56, 1966: transmittance, no table), thin films (Hunter and
+  Tousey, J. Phys. France 25, 1964: transmittance, no table); silicon nitride (Saadeh et al.,
+  Appl. Opt. 63, 2024) and molybdenum, nickel and platinum (Ciesielski et al., Appl.
+  Opt. 61, 2022; its spectra are published online, not held) tabulate one wavelength,
+  13.5 nm, only. A beryllium paper (doi
+  10.1107/s1600577519014188) is in the library but not readable (its identity is
+  disputed there); indium (doi 10.1016/0022-3697(69)90371-0) and alumina (doi
+  10.1016/0022-3697(68)90135-2) papers are not in it.
+- **Decision:** the datasets are curated under `Al2O3_amorphous` (the material's name
+  covers evaporated and sputtered films) as `primary`, with no table model: the name
+  `table/Al2O3_amorphous` is the evaporated film's, and a second model for one
+  off-stoichiometric film of reduced density is not built. The second measurement does
+  not qualify `table/Al2O3_amorphous` in any interval, which stays `untested`; it shows
+  that the index of an amorphous alumina layer between 62 and 207 eV depends on the film
+  by tens of per cent. `tests/solid/test_alumina_sputtered.py`.
+- **Status:** done (a measurement of the oxide grown on aluminium in air wanted).

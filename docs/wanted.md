@@ -225,9 +225,11 @@ TC-393, TC-325 onwards):
   - the numbers behind Tan, Lemon & French's 2003 VUV constants (figures only);
   - J. H. Wray and J. T. Neu, J. Opt. Soc. Am. 59, 774 (1969): silica to 1100 K.
 - **Franta's model:** the supplement of the 2025 Ta2O5 paper.
-- **Films and filters** (OEP 10, TC-1117, TC-1120, TC-1121):
-  - a second measurement of amorphous alumina's n and k in the extreme ultraviolet,
-    with a stated uncertainty and the film's density;
+- **Films and filters** (OEP 10, TC-1117, TC-1120, TC-1121, TC-1211):
+  - a measurement of amorphous alumina's n and k in the extreme ultraviolet with a
+    stated uncertainty and the film's density, best of the oxide grown on aluminium in
+    air: the second film held (Sinha et al. 2016, sputtered, 2.93 g/cm³, 62-207 eV)
+    states no uncertainty and differs from the first by tens of per cent (TC-1211);
   - the density of the oxide grown on aluminium in air, and measurements of its
     thickness on free-standing filters (the primary work behind Harth et al.'s 2 to 8
     nm is not in hand);
@@ -236,7 +238,10 @@ TC-393, TC-325 onwards):
 - **Filter materials** (OEP 10, phase 4; TC-1151 to TC-1153): their scattering-factor
   models are qualified nowhere until measured optical constants test them ({doc}`films`):
   - n and k of zirconium, titanium and beryllium films in the extreme ultraviolet and
-    soft x-rays, with a stated uncertainty and the film's density;
+    soft x-rays, with a stated uncertainty and the film's density (the measurements of
+    zirconium, Johnson et al. 2004, 11-16 nm, of titanium, Uspenskii et al. 2004, and
+    of silicon, Soufli & Gullikson 1997, in hand print no table of their constants;
+    TC-1211);
   - n and k of tin and indium below about 30 eV, their pass bands, where no
     scattering-factor index can be used (tabulated values, not only figures);
   - n and k of silicon through and above its L edge, tabulated;

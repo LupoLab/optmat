@@ -621,6 +621,7 @@
 "silva_2012": {"size": 6639, "datasets": [["YAG", "nonlinear_index"], ["YAG", "band_gap"], ["YAG", "electron_collision_time"], ["YAG", "avalanche_coefficient"], ["YAG", "multiphoton_ionization_cross_section"]], "formulas": ["YAG"]},
 "simmons_1978": {"size": 4669, "datasets": [["N2", "molar_refractivity"], ["CO2", "molar_refractivity"], ["N2", "refractivity"], ["CO2", "refractivity"]], "formulas": []},
 "singhal_1998": {"size": 3501, "datasets": [], "formulas": []},
+"sinha_2016": {"size": 3471, "datasets": [["Al2O3_amorphous", "refractive_index_decrement"], ["Al2O3_amorphous", "extinction_coefficient"], ["Al2O3_amorphous", "mass_density"]], "formulas": []},
 "slattery_2003": {"size": 18536, "datasets": [["SiO2", "refractive_index"], ["SiO2_quartz", "refractive_index"], ["BaF2", "refractive_index"], ["CaF2", "refractive_index"], ["SiO2", "absorption_coefficient"], ["SiO2_quartz", "absorption_coefficient"], ["BaF2", "absorption_coefficient"], ["CaF2", "absorption_coefficient"], ["SiO2", "band_gap"], ["SiO2_quartz", "band_gap"], ["BaF2", "band_gap"], ["CaF2", "band_gap"], ["SiO2", "two_photon_absorption_coefficient"], ["SiO2_quartz", "two_photon_absorption_coefficient"], ["BaF2", "two_photon_absorption_coefficient"], ["CaF2", "two_photon_absorption_coefficient"]], "formulas": []},
 "smith_1975": {"size": 4870, "datasets": [["Kr", "refractivity"]], "formulas": []},
 "smith_1976": {"size": 15304, "datasets": [["He", "refractivity"], ["H2", "refractivity"], ["O2", "refractivity"], ["Kr", "refractivity"], ["CO", "refractivity"]], "formulas": []},

@@ -105,7 +105,7 @@ simulations.
 
 ## What is there now
 
-- **767 source records:** 8666 datasets and 201,594 values, 259 errata and 784
+- **768 source records:** 8669 datasets and 201,637 values, 259 errata and 784
   published formulas.
 - **15 gases:** He, Ne, Ar, Kr, Xe, H2, D2, N2, O2, CO, CO2, CH4, SF6, N2O and O3.
   - **A fitted model of the refractive index for every gas:**
@@ -127,7 +127,7 @@ simulations.
     - validated rates of the noble gases, with their accuracy stated;
     - a rate for the molecules, set by all-electron calculations of H2 and N2, with
       the forms of the literature beside it.
-- **Solids:** 97 of the records hold data of glasses, crystals and metals: 2053
+- **Solids:** 98 of the records hold data of glasses, crystals and metals: 2056
   datasets for 173 materials:
   - the linear index and the band gap;
   - n2 and the Raman response;

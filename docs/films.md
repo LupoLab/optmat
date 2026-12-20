@@ -146,6 +146,17 @@ above about 300 eV $1 - n$ is resolved to 0.001 only. Between the Al L and O K e
 is 0.7 to 1.2 times the index of the aluminium and oxygen scattering factors at 3.96
 g/cm³ (the density Henke et al. use for Al2O3).
 
+A second film is held as datasets, not as a model (TC-1211): Sinha et al. (2016),
+Table I, a reactively sputtered film 24 nm thick of density 2.93 g/cm³, not
+stoichiometric, measured by reflectance at 21 energies from 62 to 207 eV, with no
+uncertainty stated (`sinha_2016/delta_Al2O3`, `sinha_2016/k_Al2O3`). Its $\delta$ is
+4 to 40 % below the DESY report's $1 - n$ at every energy, and its k differs from the
+report's by -13 to +42 %. Against the scattering factors at its own density it is
+-4 to +30 % in $\delta$ and -8 to +34 % in k away from the Al L edge. The two films
+differ in preparation, density and composition. So the second measurement tests no
+interval of `table/Al2O3_amorphous`. Between 62 and 207 eV an amorphous alumina layer's
+index depends on the film by tens of per cent.
+
 ## Aluminium's oxide
 
 Aluminium carries amorphous alumina on every face exposed to air, and its thickness
