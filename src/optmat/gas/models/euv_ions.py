@@ -704,27 +704,57 @@ class HydrogenLikeEUVModel(Model):
 
     @property
     def _recoil(self) -> float:
-        """:math:`1 + m_e/M`."""
+        """The reduced mass's factor.
+
+        Returns
+        -------
+        float
+            :math:`1 + m_e/M`.
+        """
         return 1 + 1 / self.mass_ratio
 
     @property
     def _energy_scale(self) -> float:
-        """:math:`s = Z^2/(1 + m_e/M)`, the ion's hartree per hydrogen's."""
+        """The ion's hartree per hydrogen's.
+
+        Returns
+        -------
+        float
+            :math:`s = Z^2/(1 + m_e/M)`.
+        """
         return self.charge**2 / self._recoil
 
     @property
     def _polarizability_scale(self) -> float:
-        """:math:`L^2/s = (1 + m_e/M)^3/Z^4`, the polarizability per hydrogen's."""
+        """The ion's polarizability per hydrogen's.
+
+        Returns
+        -------
+        float
+            :math:`L^2/s = (1 + m_e/M)^3/Z^4`.
+        """
         return self._recoil**3 / self.charge**4
 
     @property
     def _relativity(self) -> float:
-        r""":math:`(Z\alpha_\mathrm{fs})^2`, the relative size of relativity."""
+        r"""The relative size of relativity and the radiative terms.
+
+        Returns
+        -------
+        float
+            :math:`(Z\alpha_\mathrm{fs})^2`.
+        """
         return (self.charge * _FINE_STRUCTURE) ** 2
 
     @property
     def _pair(self) -> float:
-        """:math:`2m_e/(M + m_e)`, the pair's dipole about its centre of mass."""
+        """The excess of the pair's dipole about its centre of mass.
+
+        Returns
+        -------
+        float
+            :math:`2m_e/(M + m_e)`.
+        """
         return 2 / (self.mass_ratio + 1)
 
     # ---- The interface of the noble gases' entries -------------------------------

@@ -347,7 +347,9 @@ ion = model("euv/He+")
 alpha = ion.complex_polarizability(20e-9)  # 62 eV: C m^2/V, Im > 0
 sigma = ion.absorption_cross_section(20e-9)  # m^2
 assert ion.support([29e-9, 22.8e-9, 20e-9]).kind.tolist() == [
-    "lines", "series", "qualified"
+    "lines",
+    "series",
+    "qualified",
 ]
 assert spectral_structure("He+") is ion.structure
 assert ion.absorption_intervals == ion.intervals  # both coverages

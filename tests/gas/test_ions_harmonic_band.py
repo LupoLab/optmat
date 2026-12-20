@@ -425,6 +425,11 @@ def test_the_support_mask_and_warnings():
         assert np.isfinite(entry.polarizability(_wavelength(45.0), warn=False))
     with pytest.warns(ModelAbsorptionWarning):
         entry.polarizability(_wavelength(60.0))
+    # Below the first line it warns of the range only: the ion absorbs nothing there.
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        assert np.isfinite(entry.polarizability(100e-9))
+    assert [w.category for w in caught] == [ModelRangeWarning]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", ModelRangeWarning)
         values = entry.complex_polarizability(_wavelength(energy))
