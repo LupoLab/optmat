@@ -205,24 +205,47 @@ it is curated, with its register entry
     resonance's wing, so the table covers 25.13 to 51.25 eV;
   - a one-electron potential for neon whose $s$- and $d$-wave threshold phases pass the
     gate (Tong and Lin's fails both), and one for argon's $s$ wave other than Muller's;
-  - measured asymmetry parameters of neon's $2p$ and argon's $3p$ shells below their
-    $ns$ thresholds, which the recommended tables need. In the group's library but
-    not yet readable there: Dehmer et al., Phys. Rev. A 12, 1966 (1975) (argon's
-    $3p$ $\beta$ as a table) and Houlgate et al., J. Electron Spectrosc. Relat.
-    Phenom. 9, 205 (1976) (argon's $3p$ $\beta$ and its $3s$ partial cross-section, as
-    figures);
+  - a measured phase or delay of argon's $3p$ photoemission or photorecombination
+    from threshold to 26 eV (an attosecond interferometric or streaking measurement
+    resolved in photon energy, with its reference stated), or a calculation that
+    couples the channels and reproduces the measured $\beta$ there: argon has no
+    recommended complex amplitude (OEP 12, Q13) because the one-electron calculation's
+    $\beta$ and modulus on the axis disagree with the measured ones, so only its
+    measured modulus is served (`modulus("Ar")`);
+  - argon's $3p$ asymmetry parameter as a table above 24.80 eV, through 26 to 85 eV:
+    Holland et al.'s Table 1 (1982) gives argon's measured modulus its $\beta$ by level
+    from 16.53 to 24.80 eV, and from there to 26 eV, and to locate the measured minimum
+    on the axis (40 to 80 eV), it is taken from the scan of Houlgate et al.'s Fig. 1
+    (1976), by the maintainer's approval (kept, OEP 12, Q36); a tabulated set there
+    would replace the raster reading. A measured branching ratio of the $^2P_{3/2}$ and $^2P_{1/2}$
+    levels from threshold to 26 eV, tabulated, would replace the statistical weights
+    with which Holland et al.'s two levels are combined, and the bound on the weights
+    in $\beta$'s uncertainty (at most 0.06). Watson and Stewart's absolute points to
+    20 eV above threshold (W. S. Watson and D. T. Stewart, J. Phys. B 7, L466 (1974),
+    which Houlgate et al. and Holland et al. cite), not in the group library, would be
+    a measurement of argon's $\beta$ near threshold independent of Holland et al.'s
+    normalisation, if they are printed as a table;
+  - argon's $3p$ main-line partial cross-section above its $3s$ threshold, through the
+    Cooper minimum (30 to 60 eV), tabulated; or its satellites (Krause et al., J.
+    Electron Spectrosc. Relat. Phenom. 58, 79 (1992), which Möbus et al. cite) and
+    double ionisation from 43.39 eV (the sum of `nist_asd_2026`'s first two ionisation
+    energies), beside the curated $3s$ cross-section
+    (`mobus_1993`): either would take argon's measured modulus beyond 26 eV to the
+    minimum;
   - for neon's $2p$ shell (TC-1179): a measured $\beta$ from threshold (21.56 eV) to
     30 eV, where Wuilleumier and Krause's (1979) table starts; the provenance of that
     table's $\beta$, which they take "from refs 2,5,8,15" without saying how the four
     were combined or what their reference 15 (Amusia et al., Phys. Lett. 40A, 15
     (1972), not in hand) is; and the measurements it rests on as data: Codling et al.,
     J. Phys. B 9, L83 (1976) and Wuilleumier and Krause, Phys. Rev. A 10, 242 (1974),
-    in the group's library, and Dehmer et al. (1975). A potential whose phase passes
+    in the group's library (Dehmer et al.'s points of 1975 are curated,
+    `dehmer_1975`). A potential whose phase passes
     the gate is wanted all the same (above): with a $\beta$ alone neon gets a modulus
-    and no phase;
-  - argon's $3s$ partial cross-section above its threshold (29.24 eV), to subtract
-    from the total: Möbus et al., Phys. Rev. A 47, 3888 (1993), also in the library
-    and not yet readable;
+    table (`modulus("Ne")`) and no phase;
+  - for krypton's $4p$ and xenon's $5p$ shells: a measured partial cross-section of the
+    valence subshell from threshold, tabulated, below their first autoionising
+    resonances, beside the curated $\beta$ of each level of the ion (`holland_1982`,
+    to 24.80 eV): with it each would get a modulus table;
   - the intended value of Bizau and Wuilleumier's (1995) helium cross-section at 26 eV,
     printed 7.80 Mb in their Tables 1 and 5 against 6.79 Mb in Samson et al.; their
     Fig. 11 plots it near 6.8 Mb, but no table prints it (TC-1169).

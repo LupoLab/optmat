@@ -44,6 +44,28 @@ All notable changes are recorded here, in the style of
   vocabulary](docs/the-data/quantities.md)). The library's misreading of the 300 eV cross-section
   is corrected to the printed 0.21 Mb in the extraction. No recommended table of neon is
   built (its calculated phase fails the gate) and no recommended value moved.
+- Argon's measured photorecombination inputs and its table kept for comparison (OEP 12,
+  phase 3, parts 2 and 3; TC-1180 to TC-1188, TC-1191): argon has no recommended complex
+  amplitude, by the maintainer's decision on OEP 12, Q13, and
+  `optmat.gas.photorecombination.amplitudes("Ar")` refuses with the reasons, pointing to
+  `modulus("Ar")` (its measured modulus alone) and to the table kept for comparison,
+  `amplitudes("Ar", source="calculated_phase")`: a `MeasuredTable`, status `comparison`,
+  returned only by that name, from 16.53 to 26.00 eV, with the modulus on the axis from
+  Samson and Stolte's total cross-section and the 3p asymmetry parameter of Holland et
+  al.'s Table 1, the two levels of the ion combined by their statistical weights,
+  continued from 24.80 to 26 eV by the asymmetry parameter digitised from Houlgate et
+  al.'s Fig. 1 (used where nothing is printed, by the maintainer's recorded approval,
+  after a cross-check against the tabulated values), and the phase of the one-electron
+  table in Muller's potential at the same electron energy. The calculation's own
+  asymmetry parameter and modulus on the axis disagree with the measured ones, so the
+  phase uncertainty is about a radian or more across the range; that is why the table is
+  not recommended. A figure read from an image enters only with its recorded approval and
+  after the builder's cross-check against tabulated values, and the approval is part of
+  the table's identity. New source records `dehmer_1975` (valence beta of He, Ne, Ar, Kr,
+  Xe), `holland_1982` (valence beta of Ar, Kr and Xe by level of the ion, near threshold
+  to 24.80 eV), `houlgate_1976` (argon's 3p beta) and `mobus_1993` (argon's 3s
+  cross-section and beta). Neon's refusal now names its failed gate. No existing
+  recommended value moved; argon had none.
 - Calculated photorecombination tables of He, Ne and Ar (OEP 12, phase 2; TC-1122 to
   TC-1131): `optmat.gas.photorecombination.amplitudes(gas, source="calculated",
   potential=...)` returns the one-electron table of helium, neon or argon in Tong and Lin's
@@ -75,6 +97,18 @@ All notable changes are recorded here, in the style of
   records `mcgreevy_1977`, `bizau_1995` (helium's n = 1 and neon's 2p partial
   cross-sections) and `samson_2002` (argon's total cross-section). See the [manual
   page](docs/photorecombination.md). No existing recommended value moved; helium had none.
+- The measured photorecombination modulus alone (OEP 12, Q13; TC-1188 to TC-1190):
+  `optmat.gas.photorecombination.modulus(gas)` returns a `ModulusTable`, status
+  `provisional`, the modulus on the polarisation axis that measurement fixes, from a
+  measured partial cross-section and, for a p shell, a measured asymmetry parameter,
+  through the identity of OEP 12, section 4.5, with no calculated quantity in it and no
+  phase: `modulus`, `modulus_au`, `modulus_uncertainty`, `cross_section`,
+  `asymmetry_parameter`, `intervals`, `gaps`. Helium's runs from the threshold to 59.00 eV
+  and equals the modulus of its recommended table where both exist; argon's runs from
+  16.53 to 26.00 eV. Neon, krypton and xenon are refused with what each lacks. A code
+  that keeps its own complex amplitude can scale it by a real factor to the measured
+  modulus; the phase is then its own (see the [manual page](docs/photorecombination.md)).
+  No existing recommended value moved; helium's recommended table is unchanged.
 
 ### Changed
 
