@@ -1944,6 +1944,80 @@ curated from the library's published copy.
       the sensitivity, as now (0.016 to 0.023 rad), or only Oppenheimer et al.'s and
       Jacobs's (about 0.003 to 0.008 rad)?
 
+### Phase 3, neon's measured inputs (2026-12-22)
+
+- **Scope:** Phase 3 of section 12, 2026-12-22, implemented by Claude Opus 5.5 (AI) for
+  John Travers, on `data/oep-0012-neon-wuilleumier`. Data only: a printed table of
+  neon's $2p$ channel curated, with no model, no recommended table and no change to
+  the module.
+- **Delivered:**
+  - The source record `wuilleumier_1979` (F. Wuilleumier and M. O. Krause, J. Electron
+    Spectrosc. Relat. Phenom. 15, 15 (1979), doi:10.1016/0368-2048(79)87004-8), its
+    extraction script `tools/extract/wuilleumier_1979.py` and four datasets from its
+    Table 1, 30 to 300 eV, 66 rows each: the averaged total photoabsorption, the $2p$
+    partial cross-section with its printed partition errors, $d\sigma/d\Omega$ at
+    90° for unpolarised radiation, and $\beta$ (TC-1176). All are `use = "check"`.
+  - The quantity `differential_photoionization_cross_section` (TC-1177).
+  - `tests/test_wuilleumier_1979.py`: the table's own check on every row, the
+    300 eV reading, the partition, and the comparisons of TC-1178.
+  - {doc}`../wanted` (what neon still lacks), a changelog fragment, the catalogue
+    index and the front-page counts.
+- **What the table is.** Every column is an evaluated smooth curve on a regular grid.
+  The total is the average of four tabulations, and the $2p$ cross-section its
+  partition with fitted ratios. $\beta$ is taken "from refs 2,5,8,15" and used to
+  calculate $d\sigma/d\Omega$ (p. 17), so $d\sigma/d\Omega$ is not independent of
+  the other two. The stated uncertainty of the cross-sections is 4 to 8 % in total,
+  the parenthesised errors being those of the partition alone. None is stated for
+  $\beta$ (TC-1176).
+- **Verification:**
+  - Every cell (330, and 13 partition errors) compared with the page image at its
+    native 300 dpi. One misreading by the library: $\sigma_{2p}$ at 300 eV is printed
+    "0 21" and read "0 27". The script corrects it; it is not an erratum.
+  - The table's check, $d\sigma/d\Omega(90°) = (\sigma_{2p}/4\pi)(1 + \beta/4)$: the
+    form of section 4.4 averaged over the polarisations perpendicular to the beam (a
+    test confirms the factor). The paper implies it and does not print it. Every row
+    passes within the largest error its printed digits allow, using at most 0.68 of
+    it (48 eV). The library's 300 eV reading would miss by 5.6 times.
+  - Against `bizau_1995` (64 energies, 30 to 280 eV): above it at 62, by 5.3 % on
+    average and 12.7 % at most, within 1.10 combined standard uncertainties; the
+    tolerance of two was fixed beforehand. The two are not independent.
+  - Against `chan_1992_neon` (53 energies, 30 to 250 eV): the total lies above by
+    7.9 % on average and 16.0 % at most (110 eV). Reported only, as Chan et al. state no
+    uncertainty (TC-1178).
+  - Not compared: `samson_2002`'s neon total (its Table 2 is not curated), and any
+    measured neon $\beta$, of which none is curated on `main`.
+  - Run: the focused tests of this change, `-n 0`, and the library lane for this
+    source and `bizau_1995`. Not run: the full gate.
+- **The modulus it gives** (computed for this report with `MeasuredTable` on the
+  curated datasets; no API added). By the identity of section 4.5 with this table's
+  $\sigma_{2p}$ and $\beta$, $|D|$ = 0.267, 0.212, 0.136 and 0.0657 $a_0^{5/2}$ at
+  30, 40, 60 and 100 eV. The relative uncertainty is 4.0 % from $\sigma$ alone (8 %),
+  or 4.1 to 4.4 % if $\beta$ is taken to 0.05. With `bizau_1995`'s $\sigma_{2p}$ in
+  place: 0.267, 0.208, 0.134 and 0.0647 $a_0^{5/2}$, 2.0 to 3.3 % with the same
+  assumption. Tong and Lin's calculated table gives 0.83 to 1.05 times these
+  (TC-1179).
+- **Limitations:** the table starts at 30 eV, 8.4 eV above neon's $^2P_{3/2}$
+  threshold. Its smooth rows pass over the $2s \to np$ resonances at 44.98 to
+  48.83 eV. Its $\beta$ is a compiled curve of unstated provenance and uncertainty.
+  No recommended table of neon is built: its calculated phase fails the gate for both
+  waves (TC-1126), and Q13 is undecided.
+- **Open questions** (numbered after Q26; the integration reconciles them with any
+  other branch's):
+  27. **Q27, the provenance of neon's $\beta$.** The table's $\beta$ comes from refs.
+      2, 5 and 8 (measurements) and ref. 15 (Amusia et al. 1972, not in hand, its
+      nature not stated), combined in a way the paper does not describe. May it be
+      the measured $\beta$ of neon's modulus from 30 eV, and with what uncertainty? Or
+      should the measurements behind it (Codling et al. 1976 and Wuilleumier and
+      Krause 1974, in the group's library, and Dehmer et al. 1975) be curated in its
+      place?
+  28. **Q28, Q13 for neon.** Neon's modulus now exists from measurement from 30 eV,
+      with 4 % from the cross-section and no stated uncertainty for $\beta$; its phase
+      fails the gate. Does that change the answer to Q13?
+- **Handoff:** neon's $\beta$ is in the catalogue as `wuilleumier_1979/ne_2p_beta`,
+  beside `bizau_1995/ne_2p`. A recommended table of neon also needs a phase that passes
+  the gate, a decision on Q27, and either a measured $\beta$ below 30 eV or a lower
+  limit of 30 eV.
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
