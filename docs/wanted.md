@@ -211,6 +211,15 @@ it is curated, with its register entry
     $3p$ $\beta$ as a table) and Houlgate et al., J. Electron Spectrosc. Relat.
     Phenom. 9, 205 (1976) (argon's $3p$ $\beta$ and its $3s$ partial cross-section, as
     figures);
+  - for neon's $2p$ shell (TC-1179): a measured $\beta$ from threshold (21.56 eV) to
+    30 eV, where Wuilleumier and Krause's (1979) table starts; the provenance of that
+    table's $\beta$, which they take "from refs 2,5,8,15" without saying how the four
+    were combined or what their reference 15 (Amusia et al., Phys. Lett. 40A, 15
+    (1972), not in hand) is; and the measurements it rests on as data: Codling et al.,
+    J. Phys. B 9, L83 (1976) and Wuilleumier and Krause, Phys. Rev. A 10, 242 (1974),
+    in the group's library, and Dehmer et al. (1975). A potential whose phase passes
+    the gate is wanted all the same (above): with a $\beta$ alone neon gets a modulus
+    and no phase;
   - argon's $3s$ partial cross-section above its threshold (29.24 eV), to subtract
     from the total: Möbus et al., Phys. Rev. A 47, 3888 (1993), also in the library
     and not yet readable;

@@ -32039,3 +32039,122 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   that the index of an amorphous alumina layer between 62 and 207 eV depends on the film
   by tens of per cent. `tests/solid/test_alumina_sputtered.py`.
 - **Status:** done (a measurement of the oxide grown on aluminium in air wanted).
+
+## TC-1176 wuilleumier_1979: neon's 2p channel, Table 1, read against its image (2026-12-22)
+
+- **Where:** `src/optmat/data/sources/wuilleumier_1979.toml`;
+  `tools/extract/wuilleumier_1979.py`;
+  `src/optmat/data/values/absorption/Ne/wuilleumier_1979__*.csv`;
+  `tests/test_wuilleumier_1979.py`.
+- **Extracted:** F. Wuilleumier and M. O. Krause, J. Electron Spectrosc. Relat. Phenom.
+  15, 15 (1979), Table 1 (p. 20), read in the group library: 66 rows, 30 to 100 eV by
+  2 eV, to 200 eV by 5 eV and to 300 eV by 10 eV, set in two halves side by side. Four
+  datasets: the averaged total photoabsorption `ne_total`, the 2p partial cross-section
+  `ne_2p` (its printed partition errors in the `sigma` column), `ne_2p_differential_90`
+  (dsigma/dOmega at 90 degrees for unpolarised radiation, Mb/sr; TC-1177) and
+  `ne_2p_beta`. The library holds the table only as markup, with no cells and no
+  cell-level marks, and marks it unresolved; the scan prints no decimal points ("8 86"),
+  and every value has one digit before the point, which the script checks before
+  restoring it.
+- **Checked:** every cell of the 66 rows (330 cells, and the 13 partition errors)
+  against the page image at its native 300 dpi; all agree with the library's reading
+  except one. The library reads sigma_2p at 300 eV as "0 27"; the page prints "0 21":
+  the glyph has the vertical stem and flat top bar of the table's other 1s (130 eV
+  "1 96", "0 211", "0 115"), not the slanted stroke of its 7s ("1 27" at 70 eV, "0 70"
+  at 200 eV). The script corrects the misreading (`CORRECTIONS`, refusing if the library
+  changes); it is not an erratum, as the page is right. The table's own check, which the
+  paper implies ('the asymmetry parameter beta_2p ... used to calculate dsigma/dOmega',
+  the dipole form, p. 17) but does not print, is dsigma/dOmega(90) =
+  (sigma_2p/4 pi)(1 + beta/4): the linear-polarisation form averaged over the
+  polarisations perpendicular to the beam. Every row passes it within the largest error
+  its printed digits allow (half a unit of each last digit, propagated linearly); the
+  largest use of that bound is 0.68 of it, at 48 eV. Read as "0 27" the 300 eV row
+  would miss by 5.6 times the bound; read as "0 21" it uses 0.46. The quoted text was
+  read against the images of pp. 15 and 17.
+- **Doubt:** every column is an evaluated smooth curve, not measured points: the total
+  is the average of four tabulations (Henke and Elgin, Watson, Samson's private
+  communication, Marr and West), the partition uses fitted ratios, and beta comes 'from
+  refs 2,5,8,15' combined in a way the paper does not describe (TC-1179). The stated
+  uncertainty is 'the total uncertainty in the cross section values ... from 4 to 8%'
+  (p. 17; 'less than 10%' in the abstract), with the parenthesised errors 'arising from
+  the partition only', printed 'only when a change occurs in the value' (footnote a),
+  at 13 rows from 50 to 230 eV. Whether an unprinted error carries the last printed one
+  forward is not said; none is printed below 50 eV, where sigma_2p equals the total.
+  No uncertainty is stated for beta or the total. The 2s -> np resonances (44.98 to
+  48.83 eV) do not appear in the smooth rows.
+- **Decision:** curated as `kind = "compilation"`, every dataset `use = "check"`.
+  `ne_2p` takes 8 % relative, the upper end of the stated range, level not stated; the
+  partition errors stay in its `sigma` column as printed and are not its uncertainty
+  (`uncertainty.column` is false). The total, the differential cross-section and beta
+  state none. bizau_1995 supersedes this table for sigma_2p (TC-1178).
+- **Status:** verified (2026-12-22), OEP 12 phase 3.
+
+## TC-1177 The quantity differential_photoionization_cross_section (2026-12-22)
+
+- **Where:** `src/optmat/vocabulary.py`; `docs/the-data/quantities.md`.
+- **Claim:** a photoionisation cross section per particle and unit solid angle of one
+  channel at one angle, in `Mb/sr` or `cm2/sr`, against photon energy or wavelength,
+  requiring `parameters.subshell`, `.ion_level` and `.satellites` (as for
+  `partial_photoionization_cross_section`), `.polarization` and `.angle` (its value and
+  the direction it is measured from).
+- **Checked:** the vocabulary table of the quantities page against the module
+  (`tests/test_datasets.py`); `wuilleumier_1979/ne_2p_differential_90` loads with it.
+- **Doubt:** its one dataset is a value the authors calculated from sigma_2p and beta,
+  not a measurement; it is curated as a printed column of the table, and as the column
+  through which the table checks itself (TC-1176). No model reads it.
+- **Decision:** added in the `absorption` family, beside the partial cross-section and
+  beta.
+- **Status:** decided (2026-12-22), OEP 12 phase 3.
+
+## TC-1178 Neon's 2p and total, 1979 against bizau_1995 and chan_1992_neon (2026-12-22)
+
+- **Where:** `tests/test_wuilleumier_1979.py`.
+- **Claim:** at the 64 energies the two tables share (30 to 280 eV),
+  wuilleumier_1979's sigma_2p lies above bizau_1995's at 62 (equal at 270 and 280 eV),
+  by 5.3 % on average and 12.7 % at most (210 eV); with 8 % for the 1979 table and
+  Bizau and Wuilleumier's printed uncertainty, the largest difference is 1.10 combined
+  standard uncertainties, inside the two fixed beforehand. The two are not independent
+  (both partition averaged totals with the same group's ratios), and bizau_1995 is the
+  later redetermination. The 1979 total lies above chan_1992_neon's dipole (e,e) df/dE
+  times 109.761 Mb eV at the 53 shared energies (30 to 250 eV) by 7.9 % on average and
+  16.0 % at most (110 eV): within 1 % at 30 and 32 eV, 2 to 7 % from 34 to 68 eV, 8 to
+  16 % from 70 to 200 eV, and within 3 % at 230 and 250 eV. The paper itself finds Marr
+  and West's tabulation, one of the four averaged, to give a 2p cross section 10 to 15 %
+  higher than the others above 80 eV (p. 16). chan_1992_neon states no uncertainty
+  (TC-1135), so no tolerance is claimed for the second comparison.
+- **Checked:** both comparisons recomputed in the test from the curated datasets.
+- **Doubt:** samson_2002's neon total (its Table 2) is not curated, so it is not
+  compared. No curated neon beta exists to compare with: the measured beta of Dehmer et
+  al. (1975) is curated only on another branch, and Codling et al. (1976) not at all.
+- **Decision:** reported; nothing is changed. For neon's 2p cross-section bizau_1995
+  stays the primary dataset and this table a check.
+- **Status:** decided (2026-12-22), OEP 12 phase 3.
+
+## TC-1179 Neon's measured modulus: what Wuilleumier and Krause's table supports (2026-12-22)
+
+- **Where:** `src/optmat/data/sources/wuilleumier_1979.toml` (`ne_2p_beta`);
+  `docs/wanted.md`; OEP 12, Part II, *neon's measured inputs*.
+- **Claim:** the table gives neon's 2p sigma and beta together from 30 to 300 eV, and
+  with them the modulus on the axis by OEP 12's identity (section 4.5) on that range.
+  It does not reach neon's 2P3/2 threshold (21.56 eV) or the first 8.4 eV above it.
+  Its beta is a curve the authors compiled 'from refs 2,5,8,15'; the paper does not say
+  how the four were combined, and it does not say what its ref. 15 (Amusia, Ivanov,
+  Cherepkov and Chernysheva, Phys. Lett. 40A, 15 (1972), not in hand) is. So it is not
+  established that the beta is a measurement at every energy. It states no uncertainty
+  for beta.
+- **Checked:** the modulus the identity gives was computed with the package's
+  recommended-table code on these datasets, for the phase 3 report only (no API): with
+  this table's sigma_2p, 0.267, 0.212, 0.136 and 0.0657 a0^(5/2) at 30, 40, 60 and
+  100 eV, with relative uncertainties of 4.0 % from sigma alone and 4.1 to 4.4 % with an
+  assumed 0.05 in beta; with bizau_1995's sigma_2p and this beta, 0.267, 0.208, 0.134
+  and 0.0647 a0^(5/2), 2.0 to 3.3 % with the same assumption. Tong and Lin's
+  calculated table gives 0.322, 0.241, 0.142 and 0.0628 a0^(5/2) there (0.83 to 1.05
+  times the measured).
+- **Doubt:** whether this beta may enter neon's modulus, and with what uncertainty, is
+  open. Neon's only calculated phase fails the gate for both waves (TC-1126), so no
+  recommended table is built whatever the answer; whether a modulus without a phase is
+  served is OEP 12's Q13, undecided.
+- **Decision:** `ne_2p_beta` is `use = "check"`; no recommended table of neon, and
+  no module change. The provenance of the beta and a measured beta below 30 eV are on
+  the wanted page.
+- **Status:** open (the provenance of the beta, and Q13).

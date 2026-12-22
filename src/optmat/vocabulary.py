@@ -372,6 +372,18 @@ QUANTITIES: Final = MappingProxyType(
             _ONE,
             required=("subshell", "ion_level", "polarization"),
         ),
+        # OEP 12, neon's measured inputs: a table of the cross-section per unit solid
+        # angle at one angle, beside the partial cross-section and beta it follows from.
+        "differential_photoionization_cross_section": Quantity(
+            "photoionisation cross section per particle and unit solid angle into the "
+            "channel of parameters.subshell, .ion_level and .satellites (as for "
+            "partial_photoionization_cross_section), at the angle of parameters.angle "
+            "(its value and the direction it is measured from), for light polarised as "
+            "parameters.polarization",
+            "absorption",
+            frozenset({"cm2/sr", "Mb/sr"}),
+            required=("subshell", "ion_level", "satellites", "polarization", "angle"),
+        ),
         "excited_state_photoionization_cross_section": Quantity(
             "one-photon photoionisation cross section of an excited level of the atom "
             "or molecule "
