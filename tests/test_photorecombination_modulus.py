@@ -544,18 +544,22 @@ def test_a_modulus_table_may_start_at_the_threshold():
 
 def test_the_gallery_and_the_manual_name_the_modulus():
     root = Path(__file__).resolve().parents[1]
-    page = " ".join((root / "docs" / "photorecombination.md").read_text().split())
+    page = " ".join(
+        (root / "docs" / "photorecombination.md").read_text(encoding="utf-8").split()
+    )
     assert 'pr.modulus("Ar")' in page
     assert 'source="calculated_phase"' in page
     gallery = (
         root / "docs" / "gallery" / "ionisation" / "plot_photorecombination_argon.py"
     )
-    assert 'pr.modulus("Ar")' in gallery.read_text()
+    assert 'pr.modulus("Ar")' in gallery.read_text(encoding="utf-8")
 
 
 def _page() -> str:
     root = Path(__file__).resolve().parents[1]
-    return " ".join((root / "docs" / "photorecombination.md").read_text().split())
+    return " ".join(
+        (root / "docs" / "photorecombination.md").read_text(encoding="utf-8").split()
+    )
 
 
 def test_the_manual_prints_the_modulus_tables_numbers():
