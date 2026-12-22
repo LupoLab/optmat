@@ -14,7 +14,7 @@ beta).
 
 The group library holds the table only as its HTML reading (no cells, structure
 unchecked), read with :func:`_library.archive_html_table`; every cell used was compared
-with the table's image (TC-1176). The reading drops the braces of the image, which join
+with the table's image (TC-1180). The reading drops the braces of the image, which join
 one value to several rows, and gets one of their spans wrong (it gives argon's 0.08 to
 three rows; the image's brace covers all four rows at 744 and 736 A), so each value is
 taken from the row that prints it and its rows are named here from the image:

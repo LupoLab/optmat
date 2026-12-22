@@ -14,7 +14,7 @@ take as 'indicating the accuracy in' beta at that kinetic energy to be about 0.0
 notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the \
 version of record. Read for OEP 12, phase 3: argon's 3p asymmetry parameter at the \
 lamp's lines, the tabulated points against which the digitised beta of Houlgate et al. \
-1976 is checked and held out (TC-1176, TC-1177).
+1976 is checked and held out (TC-1180, TC-1181).
 
 WHAT IS CURATED. Table I (p. 1969): every 'Present' value (He, Ne, Ar; Kr and Xe by \
 level of the ion), and argon's rows of the columns of Niehaus and Ruf and of Carlson and \
@@ -24,7 +24,7 @@ Jonas, which Table I reproduces beside them. The Ne I lines at 744 and \
 together at every energy: braces join the 2P1/2 and 2P3/2 rows at 744 to 584 A, and the \
 rows at 462 and 304 A print '2P3/2,1/2'. The group library holds the table only as \
 markup, whose spans are partly wrong (it gives argon's 0.08 to three rows where the \
-image's brace covers four); every value was read against the table's image (TC-1176).
+image's brace covers four); every value was read against the table's image (TC-1180).
 
 UNCERTAINTY. 'the stated errors represent the standard deviation of the least-squares \
 fit to the data and are therefore a lower limit for the absolute error in the \
@@ -43,7 +43,7 @@ at the Ne I line: their own point agrees with the others in Fig. 4 (argon's 3p b
 2P1/2 values at 744 A) 'reported in Refs. 11 and 10, respectively, seem somewhat too \
 high' (p. 1971). Dehmer et al.'s 0.08 +- 0.05 and Niehaus and Ruf's 0.26 +- 0.03 differ \
 by 3.1 standard uncertainties, so the comparison sets are not independent confirmations \
-of one value (TC-1177)."""
+of one value (TC-1181)."""
 
 [[datasets]]
 id = "he_1s"
@@ -94,7 +94,7 @@ abscissa_unit = "eV"
 wavelength_medium = "vacuum"
 use = "check"
 columns = { x_upper = "eV" }
-notes = "Table I, 'Present', Ar+ 3p5 2P, both levels together: 0.08 +- 0.05 at the unresolved Ne I lines (16.67-16.85 eV), 0.89 +- 0.04 at 21.22 eV, 1.35 +- 0.06 at 26.86 eV and 1.77 +- 0.04 at 40.81 eV. The four tabulated points of argon's 3p beta against which the digitised Fig. 1 of houlgate_1976 is checked, and the held-out set of V10 for argon's recommended table (TC-1177, TC-1179). 26.86 eV lies between the 3s -> np windows (sakamoto_2010/window_Ar), 40.81 eV above the 3s threshold."
+notes = "Table I, 'Present', Ar+ 3p5 2P, both levels together: 0.08 +- 0.05 at the unresolved Ne I lines (16.67-16.85 eV), 0.89 +- 0.04 at 21.22 eV, 1.35 +- 0.06 at 26.86 eV and 1.77 +- 0.04 at 40.81 eV. The four tabulated points of argon's 3p beta against which the digitised Fig. 1 of houlgate_1976 is checked, and the held-out set of V10 for argon's recommended table (TC-1181, TC-1183). 26.86 eV lies between the 3s -> np windows (sakamoto_2010/window_Ar), 40.81 eV above the 3s threshold."
 [datasets.uncertainty]
 column = true
 level = "1 sigma"
@@ -194,7 +194,7 @@ abscissa_unit = "eV"
 wavelength_medium = "vacuum"
 use = "reproduced"
 reproduced_from = ["A. Niehaus and M. W. Ruf, Z. Phys. 252, 84 (1972)"]
-notes = "Table I, column 'Niehaus and Ruf (Ref. 11)', Ar+ 2P1/2 at 16.67, 16.85 and 21.22 eV, as Dehmer et al. reproduce it. A comparison value of argon's beta (TC-1177)."
+notes = "Table I, column 'Niehaus and Ruf (Ref. 11)', Ar+ 2P1/2 at 16.67, 16.85 and 21.22 eV, as Dehmer et al. reproduce it. A comparison value of argon's beta (TC-1181)."
 [datasets.uncertainty]
 column = true
 level = "not stated"
@@ -214,7 +214,7 @@ abscissa_unit = "eV"
 wavelength_medium = "vacuum"
 use = "reproduced"
 reproduced_from = ["A. Niehaus and M. W. Ruf, Z. Phys. 252, 84 (1972)"]
-notes = "Table I, column 'Niehaus and Ruf (Ref. 11)', Ar+ 2P3/2 at 16.67, 16.85 and 21.22 eV, as Dehmer et al. reproduce it; the value at 16.67 eV is the 0.26 +- 0.03 braced over this row and the 2P1/2 row at 736 A. A comparison value of argon's beta (TC-1177)."
+notes = "Table I, column 'Niehaus and Ruf (Ref. 11)', Ar+ 2P3/2 at 16.67, 16.85 and 21.22 eV, as Dehmer et al. reproduce it; the value at 16.67 eV is the 0.26 +- 0.03 braced over this row and the 2P1/2 row at 736 A. A comparison value of argon's beta (TC-1181)."
 [datasets.uncertainty]
 column = true
 level = "not stated"
@@ -234,7 +234,7 @@ abscissa_unit = "eV"
 wavelength_medium = "vacuum"
 use = "reproduced"
 reproduced_from = ["T. A. Carlson and A. E. Jonas, J. Chem. Phys. 55, 4913 (1971)"]
-notes = "Table I, column 'Carlson and Jonas (Ref. 10)', Ar+ 2P1/2 at 16.67 and 21.22 eV, as Dehmer et al. reproduce it ('...' at 16.85 eV). A comparison value of argon's beta (TC-1177)."
+notes = "Table I, column 'Carlson and Jonas (Ref. 10)', Ar+ 2P1/2 at 16.67 and 21.22 eV, as Dehmer et al. reproduce it ('...' at 16.85 eV). A comparison value of argon's beta (TC-1181)."
 [datasets.uncertainty]
 column = true
 level = "not stated"
@@ -254,7 +254,7 @@ abscissa_unit = "eV"
 wavelength_medium = "vacuum"
 use = "reproduced"
 reproduced_from = ["T. A. Carlson and A. E. Jonas, J. Chem. Phys. 55, 4913 (1971)"]
-notes = "Table I, column 'Carlson and Jonas (Ref. 10)', Ar+ 2P3/2 at 16.85 and 21.22 eV, as Dehmer et al. reproduce it ('...' at 16.67 eV). A comparison value of argon's beta (TC-1177)."
+notes = "Table I, column 'Carlson and Jonas (Ref. 10)', Ar+ 2P3/2 at 16.85 and 21.22 eV, as Dehmer et al. reproduce it ('...' at 16.67 eV). A comparison value of argon's beta (TC-1181)."
 [datasets.uncertainty]
 column = true
 level = "not stated"

@@ -16,7 +16,7 @@ unchecked), read with :func:`_library.archive_html_table`. Every cell was compar
 the table's image (2026-12-22): the reading agrees with the image in every row and
 column, blanks included. The image prints a speck above the first '1' of krypton's
 beta_3/2 at 850 A ('0.11±0.11'), five pixels, clear of the digit: a printing mark, not
-a character; the cell reads 0.11 (TC-1181).
+a character; the cell reads 0.11 (TC-1185).
 
 The script checks that every printed energy is h c / lambda of its printed wavelength
 to within the rounding of the energy (half a unit of its last digit) and of the

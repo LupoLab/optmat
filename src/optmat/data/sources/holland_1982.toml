@@ -24,7 +24,7 @@ version of record. Page 1 of the library's copy is flagged as possibly foreign; 
 paper's title, authors and text are on it, and Table 1 is on p. 333. Read for OEP 12, \
 phase 3: argon's 3p asymmetry parameter by level of the ion, the printed table that \
 replaces the digitised figure of houlgate_1976 as the measured beta of argon's \
-recommended photorecombination table where it reaches (TC-1181, TC-1182).
+recommended photorecombination table where it reaches (TC-1185, TC-1186).
 
 WHAT IS CURATED. Table 1 (p. 333), every cell: beta_3/2 and beta_1/2 of argon (16.31 \
 to 24.80 eV; beta_1/2 from 16.53 eV), krypton (14.59 to 24.80 eV; beta_1/2 from 15.50 \
@@ -34,7 +34,7 @@ thresholds, as the paper prints them: argon 15.76 and 15.94 eV (p. 334), krypton
 and 14.67 eV (p. 335), xenon 12.13 and 13.44 eV (p. 336). Each printed energy is h c / \
 lambda of its printed wavelength in vacuum to its rounding (checked by the extraction \
 script). The group library holds the table only as markup; every cell was compared with \
-the table's image (TC-1181).
+the table's image (TC-1185).
 
 UNCERTAINTY. 'The errors quoted in table 1 were derived from four sources: statistics, \
 polarization, angular corrections and data reproducibility' (p. 332): the statistical \
@@ -52,7 +52,7 @@ values averaged over the two levels (p. 332), argon's beta here is not independe
 those values: the paper does not name them, but Dehmer et al. 1975 (dehmer_1975, an \
 author of this paper among theirs) are among the line-source measurements it plots and \
 compares (Fig. 1). A comparison with dehmer_1975 tests the consistency of the \
-normalisation, not an independent measurement (TC-1183).
+normalisation, not an independent measurement (TC-1187).
 
 NEAR THRESHOLD. Points below about 300 to 400 meV of electron energy were measured and \
 not reported, 'due to the uncertainty in the angular correction factor' (p. 334); they \
@@ -74,7 +74,7 @@ abscissa_unit = "eV"
 wavelength_medium = "vacuum"
 use = "primary"
 columns = { wavelength = "angstrom" }
-notes = "Table 1, argon, beta_3/2: 16 rows from 16.31 to 24.80 eV. With ar_3p_2p12, the measured beta of argon's recommended photorecombination table, combined by the ion levels' statistical weights (TC-1182)."
+notes = "Table 1, argon, beta_3/2: 16 rows from 16.31 to 24.80 eV. With ar_3p_2p12, the measured beta of argon's recommended photorecombination table, combined by the ion levels' statistical weights (TC-1186)."
 [datasets.uncertainty]
 column = true
 level = "not stated"
@@ -94,7 +94,7 @@ abscissa_unit = "eV"
 wavelength_medium = "vacuum"
 use = "primary"
 columns = { wavelength = "angstrom" }
-notes = "Table 1, argon, beta_1/2: 15 rows from 16.53 to 24.80 eV (none at 16.31 eV). With ar_3p_2p32, the measured beta of argon's recommended photorecombination table (TC-1182)."
+notes = "Table 1, argon, beta_1/2: 15 rows from 16.53 to 24.80 eV (none at 16.31 eV). With ar_3p_2p32, the measured beta of argon's recommended photorecombination table (TC-1186)."
 [datasets.uncertainty]
 column = true
 level = "not stated"

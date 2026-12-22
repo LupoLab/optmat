@@ -1953,19 +1953,19 @@ curated from the library's published copy.
 - **Delivered:**
   - Source records and extraction scripts: `dehmer_1975` (Table I: the valence $\beta$
     of He, Ne, Ar, Kr and Xe, and the argon rows of Niehaus and Ruf and of Carlson and
-    Jonas that it reproduces; TC-1176), `houlgate_1976` (argon's $3p$ $\beta$ digitised
-    from the scan of Fig. 1; TC-1177) and `mobus_1993` (argon's $3s$ cross-section, PIFS
-    and TOF, and its $3s$ $\beta$; TC-1178). `tools/extract/_figure.py` gains `strips`,
+    Jonas that it reproduces; TC-1180), `houlgate_1976` (argon's $3p$ $\beta$ digitised
+    from the scan of Fig. 1; TC-1181) and `mobus_1993` (argon's $3s$ cross-section, PIFS
+    and TOF, and its $3s$ $\beta$; TC-1182). `tools/extract/_figure.py` gains `strips`,
     which stacks a page scanned as image strips.
   - `optmat.gas.photorecombination`: `amplitudes("Ar")` returns argon's table E,
-    status `provisional`, from 16.70 to 26.00 eV (TC-1179). The builder of a $p$ shell
+    status `provisional`, from 16.70 to 26.00 eV (TC-1183). The builder of a $p$ shell
     (`_calculated_phase_table`) with the measured $\beta$; data rule 8 on every dataset
     a builder reads, with a raster one admitted only by its recorded approval and after
     its cross-check, repeated at every build, and the approval in the table's identity
     (`MeasuredTable.approved_figures`); the displacement term of section 4.10 and the
     consistency term of the calculation's $\beta$. The configuration gains `[Ar]`, its
     `approved_figures` and its `figure_checks`. The refusals of neon,
-    krypton and xenon now give the reason that holds (TC-1180).
+    krypton and xenon now give the reason that holds (TC-1184).
   - Tests: `tests/test_photorecombination_argon.py`; updates to
     `tests/test_photorecombination.py`, `tests/test_photorecombination_refusals.py`,
     `tests/test_photorecombination_measured.py`.
@@ -1992,7 +1992,7 @@ curated from the library's published copy.
   outermost caps; the overlay inspected; Dehmer et al.'s four filled circles in the
   figure within 0.32 eV and 0.022 of their Table I values, carried as a plotting
   uncertainty. The digitising adds 0.023 to $\beta$ in quadrature and 0.35 eV to the
-  abscissa (through the slope), beside half-bars of 0.11 to 0.27 (TC-1177).
+  abscissa (through the slope), beside half-bars of 0.11 to 0.27 (TC-1181).
 - **The cross-check, made before use and repeated by the builder at every build**
   (criteria fixed beforehand: every $|z| \le 2$ and the weighted mean offset within two
   standard errors, for each check dataset and for all together). Against Dehmer et al.'s four
@@ -2009,7 +2009,7 @@ curated from the library's published copy.
   for this check only, lies 0.07 to 0.14 above from 10 to 25 eV and within 0.86 of the
   1976 uncertainty at each of its 13 points. The one-electron tables' $\beta$, a
   sanity check only, follows neither below 30 eV (V8 below).
-- **Phase uncertainty.** At the calculated grid, the largest of four terms (TC-1179):
+- **Phase uncertainty.** At the calculated grid, the largest of four terms (TC-1183):
   the floor, 0.0066 rad (the larger wave's gate distance); the sensitivity to Tong and
   Lin's potential, 0.22 to 0.26 rad (their table fails the gate for the $s$ wave but
   is a second potential); the displacement term; and the consistency of the
@@ -2092,7 +2092,7 @@ curated from the library's published copy.
     reading (Q34).
   - **The refusal messages of Ne, Kr and Xe changed**; the status_reason strings of the
     calculated tables of Ne and Ar, which say that no measured $\beta$ is curated, are
-    left, because they enter phase 2's identities (TC-1180).
+    left, because they enter phase 2's identities (TC-1184).
 - **Section 8:**
   - V7: argon's table carries Muller's gate, passed for both waves.
   - V8 (reported): the calculated tables' $\beta$ at 21.22, 26.86 and 40.81 eV is 1.56,
@@ -2193,14 +2193,14 @@ curated from the library's published copy.
 - **Delivered:**
   - Source record and extraction script `holland_1982`: Table 1 complete, $\beta$ of
     the $^2P_{3/2}$ and $^2P_{1/2}$ levels of Ar, Kr and Xe with their uncertainties, at
-    the printed photon energies, with the printed wavelengths as a column (TC-1181).
+    the printed photon energies, with the printed wavelengths as a column (TC-1185).
   - `optmat.gas.photorecombination`: `_measured_asymmetry` combines the levels' $\beta$
     (section 4.7) and continues it, where configured, with another dataset above the
     combination's last point; the table ends at the lower of the cross-section's last
     sample and $\beta$'s last point; the measured minimum is located with its own
     dataset (`minimum_asymmetry`). The configuration of `[Ar]` gains
     `asymmetry_levels`, `asymmetry_continued` and `minimum_asymmetry` in place of
-    `asymmetry`, and the figure's approval and cross-check are updated (TC-1182).
+    `asymmetry`, and the figure's approval and cross-check are updated (TC-1186).
   - Tests: `tests/test_photorecombination_argon.py` (the combination, one unresolved
     level, the table without the continuation, V10 against two held-out sets, the
     printed table against the other tabulations, the figure's extended cross-check).
@@ -2209,7 +2209,7 @@ curated from the library's published copy.
     {doc}`../wanted`, {doc}`../propagation`, the front-page counts, the pending
     changelog fragment of argon's table (amended, not added: argon's table has not been
     released), the catalogue index.
-- **The two levels (section 4.7, TC-1182).** Holland et al. resolve the levels; section
+- **The two levels (section 4.7, TC-1186).** Holland et al. resolve the levels; section
   4.7 asks for their mean weighted by the levels' partial cross-sections at the same
   photon energy. No measured branching ratio is curated, so the weights are the
   statistical weights $2J+1$: $\beta = (2\beta_{3/2} + \beta_{1/2})/3$, at the 15 rows
@@ -2220,7 +2220,7 @@ curated from the library's published copy.
   weights' effect that needs no branching ratio, since every weighted mean lies between
   the levels. The levels differ by at most 0.09, so that term is at most 0.06; the
   combined uncertainty is 0.079 to 0.13.
-- **Above 24.80 eV (TC-1182).** Nothing is printed between Holland et al.'s last row and
+- **Above 24.80 eV (TC-1186).** Nothing is printed between Holland et al.'s last row and
   the first window. Implemented: Houlgate et al.'s digitised $\beta$ continues the
   table there, through its point at 26.12 eV, because data rule 8 admits a figure where
   nothing is printed and the maintainer's approval covers its use in argon's table. The
@@ -2262,7 +2262,7 @@ curated from the library's published copy.
   1.24 rad at 16.53 eV to 0.94 rad at 26 eV, 2.13 rad at its largest near 18.2 eV, and
   never falls below 0.91 rad. The phase stays nearly uninformative; the modulus is
   better known, 2.9 to 3.6 % from 20 to 26 eV and 5 to 6 % below 17 eV.
-- **The cross-checks (TC-1183)**, $z$ the printed $\beta$ less the other over both
+- **The cross-checks (TC-1187)**, $z$ the printed $\beta$ less the other over both
   uncertainties: against Dehmer et al.'s, +0.04 (16.76 eV) and $-0.43$ (21.22 eV); by
   level against Niehaus and Ruf's, $-1.64$, $-1.49$, $-1.27$ ($^2P_{1/2}$ at 16.67,
   16.85, 21.22 eV) and $-1.74$, **$-2.36$**, $-1.11$ ($^2P_{3/2}$); against Carlson and

@@ -400,8 +400,8 @@ def test_v10_the_modulus_against_a_held_out_beta(argon, held_out, count):
     # al.'s unresolved Ne I pair (at its middle, 16.76 eV) and 21.22 eV; the digitised
     # figure's 16.70, 17.80, 20.07 and 22.95 eV. Neither is wholly independent: the
     # printed table was normalised to line-source values of argon's beta, among them
-    # Dehmer et al.'s (TC-1181), and Dehmer et al.'s points set the figure's plotting
-    # uncertainty (TC-1177). Reported in TC-1182, not pinned here.
+    # Dehmer et al.'s (TC-1185), and Dehmer et al.'s points set the figure's plotting
+    # uncertainty (TC-1181). Reported in TC-1186, not pinned here.
     rows = dataset(held_out)
     ev = rows.abscissa_values()
     if "x_upper" in rows.columns:
@@ -464,7 +464,7 @@ def test_v12_argon_modulus_uncertainty_against_a_monte_carlo(argon):
         )
 
 
-# -- the cross-check of the digitised figure (TC-1177) ---------------------------------
+# -- the cross-check of the digitised figure (TC-1181) ---------------------------------
 
 CHECKS = (
     "dehmer_1975/ar_3p",
@@ -543,10 +543,10 @@ def _z_against_holland(
 
 
 def test_the_printed_table_against_the_other_tabulations():
-    # Reported in TC-1183: the combined beta against Dehmer et al.'s and the figure's;
+    # Reported in TC-1187: the combined beta against Dehmer et al.'s and the figure's;
     # each level against Niehaus and Ruf's and Carlson and Jonas's of the same level.
     # Every |z| <= 2 but one: Niehaus and Ruf's 2P3/2 value at 16.85 eV, 0.31 +- 0.03,
-    # which Dehmer et al. judge too high (TC-1176).
+    # which Dehmer et al. judge too high (TC-1180).
     x, beta, spread = _measured_beta()
     printed = x <= 24.80
     combined = (x[printed], beta[printed], spread[printed])
