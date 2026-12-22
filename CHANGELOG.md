@@ -8,6 +8,140 @@ All notable changes are recorded here, in the style of
 
 ## Unreleased
 
+### Added
+
+- The noble gases' complex index above the first resonance as registry entries `euv/He`, `euv/Ne`, `euv/Ar`, `euv/Kr` and `euv/Xe` ([OEP 10](docs/oeps/oep-0010-harmonic-band-index-and-thin-films.md), phase 1; TC-1106): qualified intervals between `lines`, `series` and `averaged` gaps (`gaps`, TC-1112, TC-1113), `support(wavelength)`, `absorption_cross_section`, an analytic frequency derivative, and `optmat.gas.models.registry.spectral_structure(gas)`, a digested record of every line, threshold, singular point and gap ([the extreme ultraviolet](docs/euv.md)). The entries are `provisional` (their uncertainty is phase 2's) and never a default; no recommended value moved.
+- The uncertainty of the EUV entries' complex polarizability ([OEP 10](docs/oeps/oep-0010-harmonic-band-index-and-thin-films.md), phase 2; TC-1132 to TC-1139): `EUVModel.polarizability_uncertainty(wavelength, correlation_length=None)` returns the standard uncertainty of each part, their correlation, one signed component per ingredient and the known offset of the central value, and `EUVModel.dipole_sum(k)` returns S(k) with its uncertainty ({mod}`optmat.gas.models.euv_uncertainty`). The inputs are curated per gas in `data/gas/euv/<gas>.toml`; the manual states them per qualified interval for three correlation lengths, with the coverage against Liu's complex polarizability of helium, now curated with the new quantity `polarizability_real` (TC-1137), and the ab initio S(-4) and S(-6) ([the extreme ultraviolet](docs/euv.md)). The structure record gains `bound` singular points, the resonances counted only in the uncertainty (helium's second complex), and the line positions' uncertainties; helium's guard stays at 10 meV (TC-1139). The entries stay `provisional`, their values and every default are unchanged, and no recommended value moved. The entries' identity digests change with the new fields.
+- Stack optics of plane films (OEP 10, phase 3): `optmat.solid.films` gives the amplitudes, powers, exact sensitivities and uncertainty of filters, windows and mirrors, s and p at any angle including grazing and a layer's critical angle (TC-1119, TC-1120). Aluminium's oxide must be stated, with no default thickness (TC-1121). New `reflectance` and `transmittance` quantities (TC-1116), Henke et al.'s carbon, aluminium, copper and gold mirror tables as checks (TC-1118), and a table model of amorphous alumina, `table/Al2O3_amorphous`, status untested (TC-1117). See [Films, filters and mirrors](docs/films.md). No recommended value moved.
+- Filter materials (OEP 10, phase 4): scattering-factor models `henke/<material>` for zirconium, silicon, tin, indium, titanium, beryllium, carbon, aluminium and silicon nitride, from ten newly held CXRO files and Henke et al.'s atom masses (TC-1149, TC-1150, TC-1154). A scattering-factor layer requires its `mass_density`; `"bulk"` uses a curated density where one exists (TC-1151). These models are `untested` and qualified nowhere, except `henke/Al` in three intervals from 277 to 1542 eV, where it agrees with `table/Al` (TC-1152). Tin and indium are qualified nowhere in their pass bands. New quantities `atom_mass`, `mass_density` and `permittivity_decrement`, and a table model `table/polyimide` from Wolf et al. (1992), status untested (TC-1153). See [Films, filters and mirrors](docs/films.md). No recommended value moved.
+- Grazing-incidence mirrors and a second alumina film (OEP 10, phase 4): Henke et al.'s (1993) Table III reflectivities of beryllium, silica, nickel, molybdenum and platinum mirrors, `henke_1993/reflectance_<material>`, recomputed from the held scattering factors with the differences stated per band (TC-1174); a gallery page comparing a beryllium mirror from `henke/Be` with the table; Sinha et al.'s (2016) sputtered alumina film, `sinha_2016/delta_Al2O3` and `sinha_2016/k_Al2O3` (62-207 eV) with its density, which differs from `table/Al2O3_amorphous` by tens of per cent and leaves it untested (TC-1175). See [Films, filters and mirrors](docs/films.md). No recommended value moved.
+- The argon ions without a static polarizability (OEP 11, phase 6): `single-value/Ar+5`
+  and `single-value/Ar+6`, Popmintchev et al.'s value at 270 nm with a judged 20 %, and
+  `series-bracket/Ar+4`, the middle of the bracket between the static value of Ar³⁺ and
+  the value of Ar⁵⁺, 3.0 ± 0.55 a.u. (`optmat.gas.ion_optics.SingleValueModel`), each from
+  270 nm to zero frequency, `untested`, never a default and obtained by name (TC-1155,
+  TC-1156); Ar⁶⁺'s value checked along the magnesium-like series of Wang et al.
+  (TC-1157). See [the ions](docs/ions.md). No recommended value moved.
+- He⁺ in the harmonic band as a registry entry (OEP 11, phase 7, first part; TC-1163 to TC-1165): `model("euv/He+")` (`optmat.gas.models.euv_ions`), hydrogen's distribution in closed form scaled with the reduced mass, with the interface of the noble gases' `euv/<gas>` entries (`lines` and `series` gaps, `support`, `spectral_structure("He+")`, `absorption_cross_section`, `polarizability_uncertainty` by component, `dipole_sum`) and OEP 11's two coverages (`absorption_intervals`, `completion`); see [He⁺ in the harmonic band](docs/ions.md). `models("He+")` lists it beside `exact/He+`, which stays the default and unchanged; no recommended value moved. The entries of Ne⁺ and Ar⁺ wait for their data.
+- He⁺ (OEP 11, phase 2): `ionisation_rate_model("He+", wavelength)` is hydrogen's rate model scaled to a charge of two, validated against hydrogen's one-electron calculations with an uncertainty factor of 1.4 (TC-1103); `IonisationRateModel` and `from_parameters` take a `charge`, and an ion's rate holds up to ω/I_p = 0.225 (TC-1102). The new module `optmat.gas.ions` gives He⁺'s exact polarizability below its first line as the registry model `exact/He+` (also `default_model("He+")`), hydrogen's oscillator distribution above it as plain functions, the band of two sum rules (TC-1104) and He⁺'s static cubic response, 10665/8192 a.u. (TC-1105). New page: [Ions of the rare gases](docs/ions.md). No recommended value moved: the neutral models are bit for bit what they were and their identities are unchanged.
+- The optics of the ions of neon and argon (OEP 11, phase 5): `optmat.gas.ion_optics`,
+  with `sum-rule-band/<ion>` registry models of Ne⁺, Ne²⁺, Ne³⁺, Ne⁶⁺, Ar⁺, Ar²⁺ and
+  Ar³⁺, the band of two sum rules from Wang et al.'s static polarizability, the first
+  line and the electrons, with its uncertainty, the recommended model of each but Ne³⁺
+  and Ar³⁺, whose models are `untested` and obtained by name (TC-1143, TC-1146); `ion_hyperpolarizability` for Ne⁺ to Ne⁶⁺ and Ar⁺ to Ar⁶⁺, Tarazkar
+  et al.'s static cubic response with its band, `untested` (TC-1145, TC-1147); and
+  Popmintchev et al.'s values of argon and its ions at 270 nm as checks (TC-1144,
+  TC-1148). See [the ions](docs/ions.md). No recommended value of a neutral gas moved.
+- The ionisation rates of Ne+ and Ar+ ([OEP 11](docs/oeps/oep-0011-rare-gas-ions.md), phase 3; TC-1140, TC-1141, TC-1142): `ionisation_rate_model("Ar+", wavelength, alignment=...)` returns an `AlignedIonisationRateModel`, the mixture of the rates of the ion with its hole along and across the field, each a sum over the sublevel removed (`Channel.m`) and the term of the next ion left, with `alignment_components`, `alignment_range` and the `alignment` and `share` arguments (default `"averaged"`, provisional; Ar+ with Zhang et al.'s static correction, Tong and Lin's kept as the untested model `tong-lin`); the structure coefficients computed in the ions' curated potentials (`tools/ion_structure_coefficients.py`, `computed_structure_coefficient`), which the second stage's record now carries, as it carries He+'s; `ionisation_ladder` for the first two stages of helium, neon and argon; `energy_loss_rate(..., cycle_averaged=True)` for every stage; and the motion of the hole, `hole_alignment`, `hole_motion` and `HoleMotion` in `optmat.gas.ions` ([Ions of the rare gases](docs/ions.md)). No recommended value moved: every neutral's rate is bit for bit what it was.
+- The later stages of neon and argon (OEP 11, phase 4; TC-1158 to TC-1162): `ionisation_rate_model("Ar+2", wavelength, model="tunnelling")`, and likewise for Ne+2 to Ne+5 and Ar+2 to Ar+5, gives an untested rate: the ion in its ground term with statistical sublevels, with channels from the parentage of the p shell (`optmat.gas.ions.p_shell_channels`, `p_shell_terms`, `p_shell_ground_term`) and an uncertainty factor of 5; `initial_term` takes the ion in another term. These ions have no default, and asking for one raises `UnavailableModelError`. `ionisation_ladder` takes `stages` up to six, and `allow_untested=True` for the stages after the second. The new quantity `ionization_yield_profile` and abscissa `position` hold Schultze et al.'s argon yields across a focus (`schultze_2011`), against which the six-stage ladder is compared (V9). No existing model changes and no recommended value moves.
+- The ionisation stages of helium, neon and argon (OEP 11, phase 1): `optmat.gas.ions.charge_states` and `ionisation_stage`, giving each stage's ionisation energy, ionising shell, the levels of the final ion's ground configuration and the structure coefficient where one is chosen, with a status for the spectroscopic data ([Ions of the rare gases](docs/ions.md); TC-1101). New materials `He+2`, `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6` (TC-1100). From NIST ASD 5.12: the ionisation energies of stages three to six of neon and argon, every level of each ion's ground configuration and the upper level of each ion's lowest dipole line (TC-1098). The normalisation of `mironov_2025`'s structure coefficients is settled, and its coefficients of Ar+2 to Ar+6 are extracted (TC-1099). No recommended value moved: no rate of a stage beyond the first is given.
+- Neon's measured 2p asymmetry parameter from Codling et al. (1976), Fig. 1 (OEP 12;
+  TC-1192, TC-1193): the source record `codling_1976`, beta with its error bars at 15
+  photon energies from 22.41 to 102.90 eV, digitised from the scanned figure
+  (`digitised = "raster"`, `use = "check"`). The maintainer approved the figure as neon's
+  measured beta for a modulus table on condition of a cross-check, which it passes against
+  Dehmer et al.'s three points and Wuilleumier and Krause's compiled curve. It is the
+  measured beta of neon's modulus table where nothing is printed. No recommended value
+  moved.
+- Neon's measured photorecombination modulus (OEP 12, Q13, Q39 and Q53; TC-1194 to
+  TC-1196): `optmat.gas.photorecombination.modulus("Ne")`, status `provisional`, from
+  22.41 to 102.90 eV with a gap from 42 to 54 eV over the 2s -> np and doubly excited
+  resonances, from Bizau and Wuilleumier's 2p partial cross-section and the measured
+  asymmetry parameter: Dehmer et al.'s printed points where they exist, Codling et al.'s
+  digitised figure elsewhere. Its uncertainty is 20 % at the first point, where the
+  authors report problems with slow electrons, and 2.3 to 6.5 % from 26.86 eV. The held-out
+  check of OEP 12's V10 is not met by its letter at 40.38 eV (1.17 combined uncertainties
+  against one), which the maintainer accepts; see the
+  [manual page](docs/photorecombination.md). Neon has no complex amplitude: `amplitudes("Ne")`
+  refuses with the decision and names `modulus("Ne")`. The configuration of the measured
+  tables gains interior gaps, a configured lower limit, printed points that take precedence
+  over a figure, and the decision value `"none"`. No recommended value moved; helium's and
+  argon's tables are unchanged.
+- Neon's 2p channel from Wuilleumier and Krause (1979), Table 1 (OEP 12; TC-1176 to
+  TC-1179): the source record `wuilleumier_1979`, with the averaged total
+  photoabsorption, the 2p partial cross-section and its partition errors, the
+  differential cross-section at 90 degrees for unpolarised light and the asymmetry
+  parameter beta, 30 to 300 eV, all `use = "check"`; the new quantity
+  `differential_photoionization_cross_section` ([the
+  vocabulary](docs/the-data/quantities.md)). The library's misreading of the 300 eV cross-section
+  is corrected to the printed 0.21 Mb in the extraction. No recommended table of neon is
+  built (its calculated phase fails the gate) and no recommended value moved.
+- Argon's measured photorecombination inputs and its table kept for comparison (OEP 12,
+  phase 3, parts 2 and 3; TC-1180 to TC-1188, TC-1191): argon has no recommended complex
+  amplitude, by the maintainer's decision on OEP 12, Q13, and
+  `optmat.gas.photorecombination.amplitudes("Ar")` refuses with the reasons, pointing to
+  `modulus("Ar")` (its measured modulus alone) and to the table kept for comparison,
+  `amplitudes("Ar", source="calculated_phase")`: a `MeasuredTable`, status `comparison`,
+  returned only by that name, from 16.53 to 26.00 eV, with the modulus on the axis from
+  Samson and Stolte's total cross-section and the 3p asymmetry parameter of Holland et
+  al.'s Table 1, the two levels of the ion combined by their statistical weights,
+  continued from 24.80 to 26 eV by the asymmetry parameter digitised from Houlgate et
+  al.'s Fig. 1 (used where nothing is printed, by the maintainer's recorded approval,
+  after a cross-check against the tabulated values), and the phase of the one-electron
+  table in Muller's potential at the same electron energy. The calculation's own
+  asymmetry parameter and modulus on the axis disagree with the measured ones, so the
+  phase uncertainty is about a radian or more across the range; that is why the table is
+  not recommended. A figure read from an image enters only with its recorded approval and
+  after the builder's cross-check against tabulated values, and the approval is part of
+  the table's identity. New source records `dehmer_1975` (valence beta of He, Ne, Ar, Kr,
+  Xe), `holland_1982` (valence beta of Ar, Kr and Xe by level of the ion, near threshold
+  to 24.80 eV), `houlgate_1976` (argon's 3p beta) and `mobus_1993` (argon's 3s
+  cross-section and beta). Neon's refusal now names its failed gate. No existing
+  recommended value moved; argon had none.
+- Calculated photorecombination tables of He, Ne and Ar (OEP 12, phase 2; TC-1122 to
+  TC-1131): `optmat.gas.photorecombination.amplitudes(gas, source="calculated",
+  potential=...)` returns the one-electron table of helium, neon or argon in Tong and Lin's
+  potential (`"tong_2005"`) or of argon in Muller's (`"muller_1999"`), status
+  `comparison`, as a `CalculatedTable` that records the gate on each partial wave's
+  threshold phase (`ThresholdGate`). Argon needs the potential named. New source records
+  `muller_1999` and `higuet_2011`, and the ns thresholds and Rydberg levels of the gate in
+  `nist_asd_2026`. `amplitudes(gas)` still refuses every gas: helium's calculated phase
+  fails the gate, and the others have no measured asymmetry parameter. See the [manual
+  page](docs/photorecombination.md). No recommended value moved.
+- Photorecombination amplitudes, conventions and hydrogen (OEP 12, phase 1; TC-1115):
+  `optmat.gas.photorecombination` fixes the normalisation, phase and time-dependence
+  conventions of the amplitude with which a returning electron recombines, and supplies
+  the analytic hydrogen-like table (`hydrogenic(charge)`, exact for H and He⁺), the
+  plane-wave amplitude in the same convention (`plane_wave`) and tables built from radial
+  dipoles and phase shifts (`PartialWaveTable`). `amplitudes(gas)` refuses every gas: none
+  has a table yet. See the [manual page](docs/photorecombination.md). No recommended value
+  moved.
+- Helium's recommended photorecombination table (OEP 12, phase 3; TC-1166 to TC-1173):
+  `optmat.gas.photorecombination.amplitudes("He")` now returns a `MeasuredTable`, status
+  `provisional`, from 25.13 to 51.25 eV: the modulus on the axis from Samson et al.'s
+  measured cross-section, the phase from McGreevy and Stewart's two-electron phase shift
+  of the 1skp 1P channel, which passes the gate on the threshold phase, with
+  `modulus_uncertainty`, `phase_uncertainty` and `calculation`. It refuses below 25.13 eV
+  and above 51.25 eV with the reason, and holds no radial dipoles. Neon, argon, krypton
+  and xenon are still refused. New quantities `partial_photoionization_cross_section`,
+  `photoelectron_asymmetry_parameter` and, in a new family `continuum`,
+  `scattering_phase_shift`, with the abscissa `electron_wavenumber` (`bohr-1`); new source
+  records `mcgreevy_1977`, `bizau_1995` (helium's n = 1 and neon's 2p partial
+  cross-sections) and `samson_2002` (argon's total cross-section). See the [manual
+  page](docs/photorecombination.md). No existing recommended value moved; helium had none.
+- The measured photorecombination modulus alone (OEP 12, Q13; TC-1188 to TC-1190):
+  `optmat.gas.photorecombination.modulus(gas)` returns a `ModulusTable`, status
+  `provisional`, the modulus on the polarisation axis that measurement fixes, from a
+  measured partial cross-section and, for a p shell, a measured asymmetry parameter,
+  through the identity of OEP 12, section 4.5, with no calculated quantity in it and no
+  phase: `modulus`, `modulus_au`, `modulus_uncertainty`, `cross_section`,
+  `asymmetry_parameter`, `intervals`, `gaps`. Helium's runs from the threshold to 59.00 eV
+  and equals the modulus of its recommended table where both exist; argon's runs from
+  16.53 to 26.00 eV; neon's is a fragment of its own. Krypton and xenon are refused with
+  what each lacks. A code
+  that keeps its own complex amplitude can scale it by a real factor to the measured
+  modulus; the phase is then its own (see the [manual page](docs/photorecombination.md)).
+  No existing recommended value moved; helium's recommended table is unchanged.
+
+### Changed
+
+- New sources are curated from the research group's paper library, which supersedes the earlier one (TC-1097): `tools/extract/_library.py` gains `archive_table`, which checks the table's printed label and refuses cells the library marks as unresolved until the script lists them as compared with the page, and `archive_original`. `poe test-library` reads `GROUP_LIBRARY` beside `PAPER_LIBRARY` and skips the scripts of a library that is not configured. No data change.
+- The rates of the untested tunnelling models of Ar²⁺ to Ar⁵⁺ (`ionisation_rate_model("Ar+2", ..., model="tunnelling")` to `"Ar+5"`, and stages 3 to 6 of `ionisation_ladder("Ar", ..., stages=6, allow_untested=True)`) rise by 1.43, 2.00, 2.23 and 2.49 at every field and wavelength: their structure coefficient is now Mironov et al.'s Hartree-Fock value (`mironov_2025`, Table III, twice the printed value in ADK's normalisation) in place of Hartree's formula, with the formula's dependence on each channel's energy kept, by the maintainer's decision (OEP 11, Part II, phase 4 continued; TC-1197). `ionisation_stage("Ar", 3)` to `("Ar", 6)` report that coefficient, and the models' digests and reasons change. The models stay `untested`, with no default and the uncertainty factor 5. `IonisationRateModel.structure` gains `"hartree_scaled"`. Neon's later stages and every other model are unchanged. Against Schultze et al.'s yields (V9) the refitted focus is 1.36×10¹⁶ W/cm² and 14.5 µm, rms 0.047, and Ar⁵⁺/Ar⁶⁺ at the centre 9.73 against 4.07 measured (8.58 before; TC-1198).
+
+### Fixed
+
+- `optmat.gas.euv.euv_model` corrected for helium and neon ([OEP 10](docs/oeps/oep-0010-harmonic-band-index-and-thin-films.md), section 4.4): neon now absorbs from its ionisation energy, 21.5645 eV, not from 21.6 eV (TC-1110); helium's six measured points inside its doubly excited resonances are left out and the resonances' excess strengths added (TC-1107), and its Rydberg series is continued to n = 3000 instead of stopping at n = 60, which removes the artificial rise of the real part towards the threshold ([#62](https://github.com/LupoLab/optmat/issues/62); TC-1108). Helium's absorption moves by -0.8 % and its real part by up to +0.07 a.u. below 59 eV; neon's absorption by about -0.2 %. The quadrature is now segment by segment with the pole term in closed form, and moves the other gases' absorption by up to 0.06 % next to the tabulated energies (TC-1111). No recommended value moved.
+
 ## 0.10.0 (2026-11-17)
 
 BBO gains recommended models of both rays, and the first real-gas density loads
