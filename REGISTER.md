@@ -32159,7 +32159,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the wanted page.
 - **Status:** open (the provenance of the beta, and Q13).
 
-## TC-1200 Argon's later stages take Mironov et al.'s Hartree-Fock coefficients (2026-12-22)
+## TC-1197 Argon's later stages take Mironov et al.'s Hartree-Fock coefficients (2026-12-22)
 
 - **Where:** `src/optmat/gas/ions.py` (`_HARTREE_FOCK`, `_hartree_fock_coefficient`);
   `src/optmat/gas/ionisation_rates.py` (`structure = "hartree_scaled"`,
@@ -32189,7 +32189,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   another term (`initial_term`) has all its channels there. Their |C|^2 over the ground
   channel's: 1.0742 and 1.1202 (this rule), 1 (Mironov et al.'s coefficient held equal,
   C_kappa-l), 0.9255 and 0.8841 (Tong and Lin's C_l held equal, Ne+'s and Ar+'s
-  convention, TC-1202). The static rate of Ar+2 with C_kappa-l equal is 0.9976 and
+  convention, TC-1199). The static rate of Ar+2 with C_kappa-l equal is 0.9976 and
   0.9825 of this rule's at 0.5 and 1 times its barrier-suppression field; with C_l
   equal, 0.9952 and 0.9652. The rule keeps the later stages' channels as phase 4 built
   them (a third convention, used by neon's later stages), and keeps the change one
@@ -32237,7 +32237,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   not in `golden_models.json`, which does not change.
 - **Status:** done (the models stay untested).
 
-## TC-1201 V9 rerun with Mironov et al.'s coefficients (2026-12-22)
+## TC-1198 V9 rerun with Mironov et al.'s coefficients (2026-12-22)
 
 - **Where:** `tools/ladder_yields.py` (unchanged); `tests/gas/test_ion_rates_v9.py`;
   `docs/ions.md`; supersedes TC-1162's numbers, not its method.
@@ -32263,7 +32263,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   still neutral.
 - **Status:** done (an observation; the stages stay untested).
 
-## TC-1202 OEP 11, phase 3's open question 6: one C_l for an ion's channels (2026-12-22)
+## TC-1199 OEP 11, phase 3's open question 6: one C_l for an ion's channels (2026-12-22)
 
 - **Where:** OEP 11, Part II, phase 4 continued; the models of Ne+ and Ar+
   (unchanged).
@@ -32282,5 +32282,5 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **The later stages:** their channels take Hartree's formula at each channel's energy,
   a third convention: for Ar+2's channels to 2D and 2P it gives 1.074 and 1.120 of the
   ground channel's |C|^2, against 1 with C_kappa-l equal and 0.926 and 0.884 with C_l
-  equal (TC-1200). This decision does not change them.
+  equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).

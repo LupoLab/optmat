@@ -42,7 +42,7 @@ printed reading would give 2.605. For Ar (kappa = 1.076) the two readings differ
 The exact values are 'stable to 4-5 significant digits' around the matching point \
 (p. 17); no other accuracy is stated.
 
-READ BY A MODEL (TC-1200). The exact coefficients of Ar+2 to Ar+5 are the structure \
+READ BY A MODEL (TC-1197). The exact coefficients of Ar+2 to Ar+5 are the structure \
 coefficients of the stage records of argon's stages 3 to 6 (optmat.gas.ions, twice the \
 table's) and of the rate models ions."Ar+2" to "Ar+5" (tunnelling, untested) of \
 gas/ionisation_rates.toml, by the maintainer's decision of 2026-12-22 (OEP 11, Part II, \
@@ -53,7 +53,7 @@ with no accuracy stated beyond the stability of the match. The energies of the \
 coefficients: the exact values are corrected to the experimental ionisation energy \
 (Eq. (A2)), whose values Appendix A does not list; the paper takes ground-state \
 energies from the NIST database (p. 8, ref. [92]), and the models take them at NIST's \
-energies. The Hartree and ADK columns imply other energies (TC-1099, TC-1200).
+energies. The Hartree and ADK columns imply other energies (TC-1099, TC-1197).
 
 OTHER CONTENT (notes only). Table I (p. 9): I_p (au), m and g_|m| for three ionisation \
 pathways of Ar8+ -> Ar15+ (not curated charge states), from the argon levels of ref. \
@@ -161,7 +161,7 @@ table = "tbl_bcc8c2bd802b"
 quantity = "tunnelling_structure_coefficient"
 abscissa = "label"
 use = "check"
-notes = "Table III (p. 17), ion charge 2, configuration 3p^4: C_n*l (exact) of the 3p orbital (row l = 1). 'C_n*l^exact is extracted from the numerical solution to the Schrodinger equation for asymptotic electron states' (caption): the finite-difference Hartree-Fock radial function matched to the hydrogen-like tail (Eq. (8)) where P_nl^2 is 0.01 of its maximum, stable to 4-5 significant digits around that point, with the correction A = A_HF (gamma_exp/gamma)^(Z_a/gamma + 1/2) (Eq. (A2)) for the difference between the HF and experimental I_p (pp. 16-17). Read by the rate model of Ar+2 and the stage record of argon's stage 3, doubled (TC-1200)."
+notes = "Table III (p. 17), ion charge 2, configuration 3p^4: C_n*l (exact) of the 3p orbital (row l = 1). 'C_n*l^exact is extracted from the numerical solution to the Schrodinger equation for asymptotic electron states' (caption): the finite-difference Hartree-Fock radial function matched to the hydrogen-like tail (Eq. (8)) where P_nl^2 is 0.01 of its maximum, stable to 4-5 significant digits around that point, with the correction A = A_HF (gamma_exp/gamma)^(Z_a/gamma + 1/2) (Eq. (A2)) for the difference between the HF and experimental I_p (pp. 16-17). Read by the rate model of Ar+2 and the stage record of argon's stage 3, doubled (TC-1197)."
 [datasets.parameters]
 model = "adk"
 orbital = "3p"
@@ -209,7 +209,7 @@ table = "tbl_bcc8c2bd802b"
 quantity = "tunnelling_structure_coefficient"
 abscissa = "label"
 use = "check"
-notes = "Table III (p. 17), ion charge 3, configuration 3p^3: C_n*l (exact) of the 3p orbital (row l = 1). 'C_n*l^exact is extracted from the numerical solution to the Schrodinger equation for asymptotic electron states' (caption): the finite-difference Hartree-Fock radial function matched to the hydrogen-like tail (Eq. (8)) where P_nl^2 is 0.01 of its maximum, stable to 4-5 significant digits around that point, with the correction A = A_HF (gamma_exp/gamma)^(Z_a/gamma + 1/2) (Eq. (A2)) for the difference between the HF and experimental I_p (pp. 16-17). Read by the rate model of Ar+3 and the stage record of argon's stage 4, doubled (TC-1200)."
+notes = "Table III (p. 17), ion charge 3, configuration 3p^3: C_n*l (exact) of the 3p orbital (row l = 1). 'C_n*l^exact is extracted from the numerical solution to the Schrodinger equation for asymptotic electron states' (caption): the finite-difference Hartree-Fock radial function matched to the hydrogen-like tail (Eq. (8)) where P_nl^2 is 0.01 of its maximum, stable to 4-5 significant digits around that point, with the correction A = A_HF (gamma_exp/gamma)^(Z_a/gamma + 1/2) (Eq. (A2)) for the difference between the HF and experimental I_p (pp. 16-17). Read by the rate model of Ar+3 and the stage record of argon's stage 4, doubled (TC-1197)."
 [datasets.parameters]
 model = "adk"
 orbital = "3p"
@@ -257,7 +257,7 @@ table = "tbl_bcc8c2bd802b"
 quantity = "tunnelling_structure_coefficient"
 abscissa = "label"
 use = "check"
-notes = "Table III (p. 17), ion charge 4, configuration 3p^2: C_n*l (exact) of the 3p orbital (row l = 1). 'C_n*l^exact is extracted from the numerical solution to the Schrodinger equation for asymptotic electron states' (caption): the finite-difference Hartree-Fock radial function matched to the hydrogen-like tail (Eq. (8)) where P_nl^2 is 0.01 of its maximum, stable to 4-5 significant digits around that point, with the correction A = A_HF (gamma_exp/gamma)^(Z_a/gamma + 1/2) (Eq. (A2)) for the difference between the HF and experimental I_p (pp. 16-17). Read by the rate model of Ar+4 and the stage record of argon's stage 5, doubled (TC-1200)."
+notes = "Table III (p. 17), ion charge 4, configuration 3p^2: C_n*l (exact) of the 3p orbital (row l = 1). 'C_n*l^exact is extracted from the numerical solution to the Schrodinger equation for asymptotic electron states' (caption): the finite-difference Hartree-Fock radial function matched to the hydrogen-like tail (Eq. (8)) where P_nl^2 is 0.01 of its maximum, stable to 4-5 significant digits around that point, with the correction A = A_HF (gamma_exp/gamma)^(Z_a/gamma + 1/2) (Eq. (A2)) for the difference between the HF and experimental I_p (pp. 16-17). Read by the rate model of Ar+4 and the stage record of argon's stage 5, doubled (TC-1197)."
 [datasets.parameters]
 model = "adk"
 orbital = "3p"
@@ -305,7 +305,7 @@ table = "tbl_bcc8c2bd802b"
 quantity = "tunnelling_structure_coefficient"
 abscissa = "label"
 use = "check"
-notes = "Table III (p. 17), ion charge 5, configuration 3p^1: C_n*l (exact) of the 3p orbital (row l = 1). 'C_n*l^exact is extracted from the numerical solution to the Schrodinger equation for asymptotic electron states' (caption): the finite-difference Hartree-Fock radial function matched to the hydrogen-like tail (Eq. (8)) where P_nl^2 is 0.01 of its maximum, stable to 4-5 significant digits around that point, with the correction A = A_HF (gamma_exp/gamma)^(Z_a/gamma + 1/2) (Eq. (A2)) for the difference between the HF and experimental I_p (pp. 16-17). Read by the rate model of Ar+5 and the stage record of argon's stage 6, doubled (TC-1200)."
+notes = "Table III (p. 17), ion charge 5, configuration 3p^1: C_n*l (exact) of the 3p orbital (row l = 1). 'C_n*l^exact is extracted from the numerical solution to the Schrodinger equation for asymptotic electron states' (caption): the finite-difference Hartree-Fock radial function matched to the hydrogen-like tail (Eq. (8)) where P_nl^2 is 0.01 of its maximum, stable to 4-5 significant digits around that point, with the correction A = A_HF (gamma_exp/gamma)^(Z_a/gamma + 1/2) (Eq. (A2)) for the difference between the HF and experimental I_p (pp. 16-17). Read by the rate model of Ar+5 and the stage record of argon's stage 6, doubled (TC-1197)."
 [datasets.parameters]
 model = "adk"
 orbital = "3p"

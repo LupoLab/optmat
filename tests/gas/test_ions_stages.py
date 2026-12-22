@@ -207,7 +207,7 @@ def test_the_later_stages_of_neon_take_hartrees_formula(stage):
 
 @pytest.mark.parametrize("stage", [3, 4, 5, 6])
 def test_the_later_stages_of_argon_take_mironovs_hartree_fock_coefficient(stage):
-    # The maintainer's decision (OEP 11, Part II, phase 4 continued; TC-1200): the
+    # The maintainer's decision (OEP 11, Part II, phase 4 continued; TC-1197): the
     # coefficient of the 3p orbital of the stage's initial ion from Table III of
     # Mironov et al., read from the curated dataset, twice the printed value in ADK's
     # normalisation (TC-1099). Exact: a doubling.
@@ -249,7 +249,7 @@ def test_hartrees_formula_against_mironovs_hartree_fock_coefficients():
     # TC-1099). The ratio of the coefficients falls from 0.84 (Ar+2) to 0.63 (Ar+5);
     # the rate goes as its square. Bounds at the third digit, the table's.
     ratios = []
-    # Hartree's formula is no longer the stages' coefficient (TC-1200): it is computed
+    # Hartree's formula is no longer the stages' coefficient (TC-1197): it is computed
     # here, at the stage's n*, and compared with the dataset.
     for stage in (3, 4, 5, 6):
         record = ionisation_stage("Ar", stage)

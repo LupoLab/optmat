@@ -193,7 +193,7 @@ it is curated, with its register entry
   - **any calculation or measurement of the rate of Ne²⁺ to Ne⁵⁺ or Ar²⁺ to Ar⁵⁺**,
     whose models are untested (OEP 11, §4.5, Q13; TC-1158): a many-electron or
     one-electron rate of one of them would test the parentage, the structure coefficient
-    (Mironov et al.'s Hartree-Fock value for argon, TC-1200; Hartree's formula for neon)
+    (Mironov et al.'s Hartree-Fock value for argon, TC-1197; Hartree's formula for neon)
     and Tong and Lin's $\alpha = 9$ together; **a Hartree-Fock or other calculated
     structure coefficient of the 2p orbital of Ne²⁺ to Ne⁵⁺**, for which Hartree's
     formula is probably low as it is for argon's ions; and **measured yields of neon's higher

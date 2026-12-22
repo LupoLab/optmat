@@ -69,7 +69,7 @@ coefficient is the one the stage's tunnelling rate would use, with its normalisa
 - **Stages three to six:** for argon, the Hartree-Fock coefficient of the initial ion's
   3p orbital that Mironov et al. tabulate (`mironov_2025`, Table III, the exact
   column), twice the printed value in Ammosov, Delone and Krainov's normalisation
-  (TC-1099), by the maintainer's decision (TC-1200): 1.684, 1.752, 1.544 and 1.378 for
+  (TC-1099), by the maintainer's decision (TC-1197): 1.684, 1.752, 1.544 and 1.378 for
   Ar²⁺ to Ar⁵⁺. Hartree's formula with $l^*=n^*-1$ (Ammosov, Delone and Krainov 1986,
   Eq. 19) at NIST's energy gives 0.84, 0.71, 0.67 and 0.63 of them, and so 0.70 to
   0.40 of the rate. For neon, that formula, in their normalisation: no one-electron
@@ -671,7 +671,7 @@ assert round(shares[0, "2D"] + shares[1, "2D"], 4) == round(4 * 5 / 12, 4)
 
 **The rest of the formula.** The structure coefficient is Hartree's formula with
 $l^* = n^* - 1$ at each channel's energy, since no potential of these ions is curated.
-For argon (TC-1200) that formula is multiplied by one factor per ion, the one that makes
+For argon (TC-1197) that formula is multiplied by one factor per ion, the one that makes
 it Mironov et al.'s Hartree-Fock coefficient at NIST's energy of the stage, 1.194,
 1.414, 1.494 and 1.576 for Ar²⁺ to Ar⁵⁺ (`structure = "hartree_scaled"`); their rates
 are 1.43, 2.00, 2.23 and 2.49 times what the formula alone gives, at every field and
@@ -731,7 +731,7 @@ computed.
 
 **The uncertainty (Q5).** A factor 5 for every later stage, a judgement (TC-1159),
 kept by the maintainer when argon's stages took Mironov et al.'s coefficients
-(TC-1200). Its named parts: $\eta$, 2; the static correction outside its range, 2; the
+(TC-1197). Its named parts: $\eta$, 2; the static correction outside its range, 2; the
 memory of terms, 1.21; and the structure coefficient. For neon, Hartree's formula gives
 0.70, 0.50, 0.45 and 0.40 of Mironov et al.'s Hartree-Fock values in the rate for
 argon's ions Ar²⁺ to Ar⁵⁺, and 2.2 times the value computed in Ne⁺'s potential. In
@@ -781,7 +781,7 @@ What was found:
   (TC-1162), and doubling Ar⁵⁺'s rate alone then gave 4.15. Mironov et al.'s
   coefficients raise the rates of all four stages, by 1.43 to 2.49, and the fit lowers
   the peak intensity: Ar⁵⁺'s rate rises by only 1.11 relative to Ar⁴⁺'s, and the ratio
-  moves away from the measured one (TC-1201). With Ar⁵⁺'s rate doubled again and the
+  moves away from the measured one (TC-1198). With Ar⁵⁺'s rate doubled again and the
   focus refitted, the ratio is 4.85 and the rms 0.041. The coefficients were not chosen
   for this comparison, and nothing is tuned to it.
 

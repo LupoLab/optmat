@@ -132,7 +132,7 @@ def test_the_exact_column_read_with_kappa_to_three_halves_meets_the_handbook(
     [("Ar+2", "0.842"), ("Ar+3", "0.876"), ("Ar+4", "0.772"), ("Ar+5", "0.689")],
 )
 def test_the_coefficients_argons_later_stages_read(ion, printed):
-    # The values the rate models of Ar+2 to Ar+5 now rest on (TC-1200): the dataset
+    # The values the rate models of Ar+2 to Ar+5 now rest on (TC-1197): the dataset
     # holds the exact column of Table III as printed (the strings here were read from
     # the table's image, p. 17, rows of ion charge 2 to 5, configurations 3p4 to 3p1),
     # and it reaches the stage record doubled, in ADK's normalisation (TC-1099).

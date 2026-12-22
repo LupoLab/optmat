@@ -4861,7 +4861,7 @@ def _statistical_structure(
     from that dataset (Mironov et al.'s Hartree-Fock value, in ADK's normalisation) at
     the stage's energy, carried to the other channels with Hartree's dependence on the
     energy, so the model stores its ratio to Hartree's formula there (OEP 11, Part II;
-    TC-1200).
+    TC-1197).
 
     Parameters
     ----------

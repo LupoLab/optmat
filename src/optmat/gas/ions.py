@@ -182,7 +182,7 @@ _HARTREE_FOCK: Final[Mapping[Gas, str]] = {
     # The gases whose stages after the second take a published Hartree-Fock
     # coefficient of the initial ion's outer orbital, dataset ``exact_<ion>`` of the
     # record, in place of Hartree's formula: argon, from Mironov et al.'s Table III
-    # (the maintainer's decision on OEP 11's phase 4, question 2; TC-1200). Their
+    # (the maintainer's decision on OEP 11's phase 4, question 2; TC-1197). Their
     # coefficient is half of ADK's (TC-1099). Neon has none and keeps Hartree's
     # formula.
     Gas.Ar: "mironov_2025",
@@ -763,7 +763,7 @@ def _hartree_fock_coefficient(
         "the asymptote of the numerical orbital, corrected to the experimental "
         "ionisation energy, their Eq. A2), twice the printed value in ADK's "
         "normalisation (TC-1099): the maintainer's choice for argon's stages after "
-        "the second, in place of Hartree's formula (OEP 11, Part II; TC-1200)."
+        "the second, in place of Hartree's formula (OEP 11, Part II; TC-1197)."
     )
     return (
         StructureCoefficient(

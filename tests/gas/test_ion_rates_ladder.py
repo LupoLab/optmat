@@ -206,7 +206,7 @@ def test_a_later_stage_is_untested_and_built_from_its_stage(gas, stage, ion):
     assert model.electrons == 0.5 * electrons  # eta = 1/2 (Q4)
     if gas == "Ne":
         assert (model.structure, model.structure_coefficient) == ("hartree", None)
-    else:  # Mironov et al.'s Hartree-Fock coefficient, Hartree's shape (TC-1200)
+    else:  # Mironov et al.'s Hartree-Fock coefficient, Hartree's shape (TC-1197)
         assert model.structure == "hartree_scaled"
         assert model.structure_coefficient is not None
     assert (model.static_correction, model.static_constants) == ("tong-lin", (9.0,))
@@ -238,7 +238,7 @@ def test_a_later_stage_against_a_direct_sum(ion):
     # out with the public one-electron formulas: N_eff sum_c (c/n) w_|m|(I_c) S(I_c),
     # with Hartree's coefficient at each channel's energy, for argon times the constant
     # that makes it Mironov et al.'s value (read from the dataset) at the stage's
-    # energy (TC-1200). An independent check of the code path. Rounding only (1e-12).
+    # energy (TC-1197). An independent check of the code path. Rounding only (1e-12).
     model = _higher(ion, math.inf)
     gas, _, charge_in = ion.partition("+")
     stage = int(charge_in) + 1
@@ -568,7 +568,7 @@ def test_the_uncertainty_factor_of_the_later_stages():
     # proposed: eta 2, the static correction 2, the coefficient and the memory of terms
     # (V16, 1.21). The rounded values the reasons print, to their digit. Neon (Hartree's
     # formula, reasons unchanged): the coefficient 2.2 for Ne+, up to 2.5 for argon's
-    # ions against Mironov et al. Argon (Mironov et al.'s coefficient, TC-1200): the one
+    # ions against Mironov et al. Argon (Mironov et al.'s coefficient, TC-1197): the one
     # test in hand, their Ar+ against Ammosov et al.'s handbook value, 1.828 against
     # 1.73, in the rate (from the datasets).
     def quadrature(*factors):

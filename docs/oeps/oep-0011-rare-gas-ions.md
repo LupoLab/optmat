@@ -2443,8 +2443,8 @@ that cite them and have no reference here, because none has been read.
   - The dataset's `use` stays `check`: it names a dataset's role in a fit, and the
     constants other rate models read are `check` too (`tong_2002`, `tong_2005`,
     `zhang_2014`). The record's notes say that models read it.
-- **Register entries:** TC-1200 (the decision, the channels, the energies, the
-  numbers), TC-1201 (V9 rerun), TC-1202 (phase 3's question 6). They supersede, for
+- **Register entries:** TC-1197 (the decision, the channels, the energies, the
+  numbers), TC-1198 (V9 rerun), TC-1199 (phase 3's question 6). They supersede, for
   argon only, the coefficient of TC-1158, the factor's composition in TC-1159 and the
   numbers of TC-1162; those entries are not edited.
 - **Verification:**
@@ -2466,7 +2466,7 @@ that cite them and have no reference here, because none has been read.
     0.8 eV below NIST's; it is 0.86 eV above. That report is not edited.
   - The rates: static at 0.3, 1 and 2 times the barrier-suppression field and
     cycle-averaged at 800 nm at the intensities of 0.5 and 1 times it, before and
-    after, in TC-1200. A test writes the static rate of each of the four ions as the
+    after, in TC-1197. A test writes the static rate of each of the four ions as the
     sum over channels with the public one-electron formulas and the coefficient read
     from the dataset (1e-12); another checks the channel rule channel by channel, in
     the ground term and in another initial term.
@@ -2491,7 +2491,7 @@ that cite them and have no reference here, because none has been read.
     raised Ar⁵⁺'s rate alone; the decision raises all four later rates, the fit lowers
     I₀, and Ar⁵⁺'s rate rises by only 1.11 relative to Ar⁴⁺'s. With Ar⁵⁺'s rate
     doubled again, 4.85 (rms 0.041). The perturbation table is in the manual and
-    TC-1201: the profiles still do not tell the rates apart at the factor 5. Nothing
+    TC-1198: the profiles still do not tell the rates apart at the factor 5. Nothing
     was tuned to it.
   - The decision was first taken with phase 4's estimate of about 4.15 before the
     maintainer as support from this measurement. Shown the rerun, he confirmed the
