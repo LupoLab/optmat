@@ -6409,8 +6409,7 @@
   },
   "MeasuredTable": {
    "bases": [
-    "optmat.gas.photorecombination.RecombinationTable",
-    "optmat.gas.photorecombination._MeasuredModulus"
+    "optmat.gas.photorecombination.RecombinationTable"
    ],
    "fields": [
     {
@@ -6612,8 +6611,7 @@
   },
   "ModulusTable": {
    "bases": [
-    "optmat.identity.Identified",
-    "optmat.gas.photorecombination._MeasuredModulus"
+    "optmat.identity.Identified"
    ],
    "fields": [
     {

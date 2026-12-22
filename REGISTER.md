@@ -32612,7 +32612,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 
 ## TC-1189 Helium's measured modulus alone (2026-12-22)
 
-- **Where:** `src/optmat/gas/photorecombination.py` (`ModulusTable`, `_MeasuredModulus`,
+- **Where:** `src/optmat/gas/photorecombination.py` (`ModulusTable`, `_measured_modulus` and its siblings,
   `_modulus_table`); `src/optmat/data/gas/photorecombination_recommended.toml` (`[He]`
   `modulus_status_reason`); `tests/test_photorecombination_modulus.py`.
 - **Claim:** `modulus("He")` returns a `ModulusTable`, `provisional`, from the threshold
@@ -32629,9 +32629,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   25.13 to 51.25 eV (2001 points, to 1e-14). The recommended table is unchanged: digest
   eee7bbb2... before and after, and its amplitude and uncertainties at 50 energies
   bit-identical.
-- **Shared code:** `_MeasuredModulus` holds the one implementation of the measured
-  cross-section, beta, the modulus and its uncertainty, for `MeasuredTable` and
-  `ModulusTable`; a mixin with no field and no evaluation version, so no digest moves.
+- **Shared code:** private module functions (`_table_cross_section`, `_measured_beta`,
+  `_measured_modulus`, `_measured_uncertainty`, `_check_measured`, `_check_nodes`,
+  `_explained`) hold the one implementation of the measured cross-section, beta, the
+  modulus, its uncertainty and the checks on their nodes, called by the methods of
+  `MeasuredTable` and `ModulusTable`. Neither class gains a base or a field, so no
+  digest moves. (A private mixin did this first; it was replaced before merge because
+  the API pages show each class's bases and cannot resolve a private one.)
 - **Decision:** built, `provisional`; raising it is the maintainer's.
 - **Status:** verified (2026-12-22), OEP 12 phase 3.
 
