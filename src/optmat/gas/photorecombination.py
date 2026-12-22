@@ -48,13 +48,15 @@ cross-section of its subshell with the number of electrons it counts
    \qquad g = N_{nl}/(2l+1).
 
 :func:`modulus` returns the measured modulus on the axis alone, with no phase
-(:class:`ModulusTable`, status ``provisional``), for helium and argon: from a measured
-cross-section and, for argon, a measured asymmetry parameter, through that identity.
+(:class:`ModulusTable`, status ``provisional``), for helium, neon and argon: from a
+measured cross-section and, for neon and argon, a measured asymmetry parameter, through
+that identity; neon's has an interior gap over its resonances.
 Helium has a recommended table (:class:`MeasuredTable`, status ``provisional``): the
 same measured modulus with a published two-electron phase that passes the gate on the
 threshold phase. Argon has none, by the maintainer's decision on OEP 12, Q13: its
 measured modulus with the phase of the one-electron table in Muller's potential is
-kept for comparison (status ``comparison``) and returned only by name.
+kept for comparison (status ``comparison``) and returned only by name. Neon has no
+complex amplitude of any kind: its one calculated phase fails the gate.
 :func:`amplitudes` refuses the recommended table of every gas but helium, with the
 reason, and the analytic table of a hydrogen-like ion, :func:`hydrogenic`, is the
 reference. :class:`PartialWaveTable` holds radial
@@ -93,7 +95,7 @@ import re
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, ClassVar, Final, Literal
+from typing import TYPE_CHECKING, ClassVar, Final, Literal, cast
 
 import numpy as np
 from jaxtyping import Complex, Float
@@ -1765,7 +1767,9 @@ def amplitudes(
     measured modulus is :func:`modulus`, and its table of that modulus with the phase
     of the calculated table in Muller's potential (16.53 to 26.00 eV) is kept for
     comparison, status ``comparison``, and returned only by name,
-    ``amplitudes("Ar", source="calculated_phase")``. A calculated table, one-electron
+    ``amplitudes("Ar", source="calculated_phase")``. Neon has no complex amplitude of
+    any kind, by the same decision: its measured modulus is :func:`modulus`, and its
+    one calculated phase fails the gate. A calculated table, one-electron
     and kept for comparison (status ``comparison``), is returned when asked for by
     name: He, Ne and Ar in Tong and Lin's potential (``"tong_2005"``) and Ar in
     Muller's (``"muller_1999"``). The analytic table of a hydrogen-like ion is
@@ -1832,15 +1836,23 @@ def amplitudes(
     if source == "calculated_phase":
         return _calculated_phase(species, potential)
     entry = _measured_entry(species)
-    if entry is not None and _standing(entry)[0] != "comparison":
+    decision = None if entry is None else _decision(entry)
+    if decision == "recommended":
         return _measured_table(species)
-    if entry is not None:
+    if entry is not None and decision == "comparison":
         msg = (
             f"{species.value} has no recommended photorecombination table: "
             f"{entry['decision']}. Its measured modulus on the axis is "
             f'modulus("{species.value}"); the measured modulus with the calculated '
             "phase is kept for comparison as "
             f'amplitudes("{species.value}", source="calculated_phase")'
+        )
+        raise UnavailableModelError(msg)
+    if entry is not None:
+        msg = (
+            f"{species.value} has no recommended photorecombination table: "
+            f"{entry['decision']}. Its measured modulus on the axis is "
+            f'modulus("{species.value}"); {_no_recommended(species)}'
         )
         raise UnavailableModelError(msg)
     msg = (
@@ -1859,8 +1871,11 @@ def modulus(gas: Gas | str) -> "ModulusTable":
     (24.587 eV) to 59.00 eV, from the cross-section of samson_1994; argon's from
     16.53 to 26.00 eV, from the cross-section of samson_2002 and the asymmetry
     parameter of holland_1982, continued from 24.80 eV by that digitised from
-    houlgate_1976. No calculated quantity enters it, and it has no phase. Neon,
-    krypton and xenon are refused with what each lacks.
+    houlgate_1976; neon's from 22.41 to 102.90 eV, from the 2p partial cross-section
+    of bizau_1995 and the asymmetry parameter digitised from codling_1976, refused
+    from 42 to 54 eV over the 2s -> np and doubly excited resonances (a gap). No
+    calculated quantity enters it, and it has no phase. Krypton and xenon are refused
+    with what each lacks.
 
     Parameters
     ----------
@@ -1887,6 +1902,9 @@ def modulus(gas: Gas | str) -> "ModulusTable":
     >>> argon = modulus("Ar")
     >>> argon.identity.status, argon.identity.name, hasattr(argon, "phase")
     ('provisional', 'photorecombination/Ar/3p/modulus', False)
+    >>> neon = modulus("Ne")
+    >>> len(neon.intervals), [gap.quantity for gap in neon.gaps]
+    (2, ['amplitude'])
     """
     species = _rare_gas(gas)
     if _measured_entry(species) is None:
@@ -3666,19 +3684,81 @@ def _entry_cross_section(entry: Mapping[str, object]) -> _MeasuredCrossSection:
     -------
     _MeasuredCrossSection
         The samples of the curated measurement below the first row of the resonance
-        dataset.
+        dataset; where the configuration lists ``gaps``, every sample outside them
+        (and none ends the table at the resonance, which lies inside a gap).
+
+    Raises
+    ------
+    DataError
+        If the configuration lists gaps and a row of the resonance dataset lies
+        outside them.
     """
     from optmat._catalogue import dataset  # noqa: PLC0415 - read when first asked
 
     measured = dataset(str(entry["cross_section"]))
-    resonance = float(dataset(str(entry["resonance"])).abscissa_values()[0])
-    values = measured.scaled_values()
-    return _measured_cross_section(
-        measured.abscissa_values(),
-        values,
-        measured.standard_uncertainty() / values,
-        resonance,
+    rows = dataset(str(entry["resonance"])).abscissa_values()
+    resonance = float(rows[0])
+    energies, values = measured.abscissa_values(), measured.scaled_values()
+    relative = measured.standard_uncertainty() / values
+    gaps = _entry_gaps(entry)
+    if gaps:
+        # The resonances lie inside the gaps and the table continues above them; a
+        # sample inside a gap is never a node (OEP 12, section 5), so the
+        # interpolation never runs across one where a sample lies on its edge.
+        if not np.all(_inside(rows, gaps)):
+            msg = (
+                f"{entry['resonance']}: every resonance must lie inside a gap of the "
+                "table where the configuration lists gaps"
+            )
+            raise DataError(msg)
+        keep = ~_inside(energies, gaps)
+        energies, values, relative = energies[keep], values[keep], relative[keep]
+        resonance = math.inf
+    return _measured_cross_section(energies, values, relative, resonance)
+
+
+def _entry_gaps(entry: Mapping[str, object]) -> tuple[tuple[float, float, str], ...]:
+    """Return the interior gaps a gas's configuration lists, in photon energy.
+
+    Parameters
+    ----------
+    entry : Mapping
+        The gas's configuration; ``gaps`` is a list of tables with ``lower_ev``,
+        ``upper_ev`` and ``reason``.
+
+    Returns
+    -------
+    tuple
+        ``(lower, upper, reason)``, photon energies in eV; empty where none is listed.
+    """
+    listed = cast("list[dict[str, float | str]]", entry.get("gaps", []))
+    return tuple(
+        (float(gap["lower_ev"]), float(gap["upper_ev"]), str(gap["reason"]))
+        for gap in listed
     )
+
+
+def _inside(
+    energies: np.ndarray, gaps: tuple[tuple[float, float, str], ...]
+) -> np.ndarray:
+    """Return which photon energies lie inside a gap (open intervals).
+
+    Parameters
+    ----------
+    energies : numpy.ndarray
+        Photon energies, in the unit of the gaps.
+    gaps : tuple
+        ``(lower, upper, reason)``.
+
+    Returns
+    -------
+    numpy.ndarray
+        True where an energy lies strictly between a gap's ends.
+    """
+    inside = np.zeros(energies.shape, dtype=bool)
+    for lower, upper, _ in gaps:
+        inside |= (energies > lower) & (energies < upper)
+    return inside
 
 
 def _published_gate(
@@ -3808,6 +3888,40 @@ def _measured_entry(species: Gas) -> dict[str, object] | None:
     return entry if isinstance(entry, dict) else None
 
 
+_DECISIONS: Final = ("recommended", "comparison", "none")
+"""The values of a gas's ``amplitude`` in the configuration of the measured tables."""
+
+
+def _decision(entry: Mapping[str, object]) -> str:
+    """Return the maintainer's decision on a gas's complex amplitude (OEP 12, Q13).
+
+    Parameters
+    ----------
+    entry : Mapping
+        The gas's configuration.
+
+    Returns
+    -------
+    str
+        ``"recommended"`` (table E is the recommended table), ``"comparison"`` (table
+        E is kept for comparison and returned only by name) or ``"none"`` (the gas has
+        a modulus table and no table E at all).
+
+    Raises
+    ------
+    DataError
+        If ``amplitude`` is none of the three.
+    """
+    kind = entry.get("amplitude")
+    if kind not in _DECISIONS:
+        msg = (
+            "the configuration of the measured photorecombination tables: amplitude "
+            f"must be 'recommended', 'comparison' or 'none', got {kind!r}"
+        )
+        raise DataError(msg)
+    return str(kind)
+
+
 def _standing(entry: Mapping[str, object]) -> tuple[Status, str]:
     """Return the status of a gas's table E, as the configuration decides it.
 
@@ -3826,19 +3940,17 @@ def _standing(entry: Mapping[str, object]) -> tuple[Status, str]:
     Raises
     ------
     DataError
-        If ``amplitude`` is neither.
+        If ``amplitude`` is ``"none"`` (the gas has no table E) or not a decision.
     """
+    kind = _decision(entry)
+    if kind == "none":
+        msg = (
+            "the configuration of the measured photorecombination tables: a gas with "
+            "amplitude = 'none' has a modulus table and no table E"
+        )
+        raise DataError(msg)
     reason = str(entry["status_reason"])
-    kind = entry.get("amplitude")
-    if kind == "recommended":
-        return "provisional", reason
-    if kind == "comparison":
-        return "comparison", reason
-    msg = (
-        "the configuration of the measured photorecombination tables: amplitude must "
-        f"be 'recommended' or 'comparison', got {kind!r}"
-    )
-    raise DataError(msg)
+    return ("provisional" if kind == "recommended" else "comparison"), reason
 
 
 @functools.cache
@@ -3991,13 +4103,20 @@ def _calculated_phase(species: Gas, potential: str | None) -> MeasuredTable:
         the potential is not the one the table's phase is in.
     """
     entry = _measured_entry(species)
-    if entry is None or _standing(entry)[0] != "comparison":
-        reason = (
-            "its measured modulus is served with its phase in the recommended table, "
-            f'amplitudes("{species.value}")'
-            if entry is not None
-            else _no_modulus(species)
-        )
+    decision = None if entry is None else _decision(entry)
+    if entry is None or decision != "comparison":
+        if entry is None:
+            reason = _no_modulus(species)
+        elif decision == "none":
+            reason = (
+                f"{entry['decision']}; its measured modulus on the axis is "
+                f'modulus("{species.value}")'
+            )
+        else:
+            reason = (
+                "its measured modulus is served with its phase in the recommended "
+                f'table, amplitudes("{species.value}")'
+            )
         msg = (
             f"{species.value} has no measured photorecombination table with a "
             f"calculated phase kept for comparison: {reason}"
@@ -4063,7 +4182,7 @@ def _modulus_table(species: Gas) -> ModulusTable:
     ModulusTable
         For an ``s`` shell, from the threshold (or the cross-section's first sample,
         if above it) to the last sample below the first resonance; for a ``p`` shell,
-        on the range of :func:`_p_shell_inputs`.
+        on the range of :func:`_p_shell_inputs`, with its gaps.
     """
     entry = _measured_entry(species)
     channel = _calculated_configuration().get(species.value)
@@ -4085,9 +4204,10 @@ def _modulus_table(species: Gas) -> ModulusTable:
     if p_shell:
         inputs = _p_shell_inputs(entry, threshold)
         measured, asymmetry = inputs.cross_section, inputs.asymmetry
-        energy_range, limits = inputs.energy_range, inputs.limits
+        energy_range, limits, gaps = inputs.energy_range, inputs.limits, inputs.gaps
     else:
         measured, asymmetry = _entry_cross_section(entry), (np.empty(0),) * 3
+        gaps = ()
         first, last = float(measured.energies[0]), float(measured.energies[-1])
         to_ev = AU_ENERGY / E_CHARGE
         energy_range = (max(0.0, first - threshold), last - threshold)
@@ -4112,6 +4232,7 @@ def _modulus_table(species: Gas) -> ModulusTable:
         asymmetry_energies=asymmetry[0],
         asymmetries=asymmetry[1],
         asymmetry_uncertainties=asymmetry[2],
+        modulus_gaps=gaps,
         limits=limits,
         approved_figures=approvals,
         sources=tuple(
@@ -4392,23 +4513,32 @@ class _PShellInputs:
         The electron energies covered, hartree.
     limits : tuple of str
         Why the range ends below and above.
+    gaps : tuple of tuple
+        ``(lower, upper, reason)``: electron energies, hartree, refused inside the
+        range (the configuration's ``gaps``).
     """
 
     cross_section: _MeasuredCrossSection
     asymmetry: tuple[np.ndarray, ...]
     energy_range: tuple[float, float]
     limits: tuple[str, str]
+    gaps: tuple[tuple[float, float, str], ...] = ()
 
 
 def _p_shell_inputs(entry: Mapping[str, object], threshold: float) -> _PShellInputs:
     """Return a ``p`` shell's measured inputs, and the range where all exist.
 
     The range runs from the highest of the cross-section's first sample, the
-    asymmetry parameter's first point with every level of the ion measured, and the
-    upper fine-structure threshold (OEP 12, section 4.7), to the lower of the
-    cross-section's last sample below the first resonance and the asymmetry
-    parameter's last point. The datasets are not admitted here: the caller checks data
-    rule 8 on every dataset it reads (:func:`_admitted`) first.
+    asymmetry parameter's first point with every level of the ion measured, the
+    upper fine-structure threshold (OEP 12, section 4.7) and the configured lower
+    limit ``start_ev`` (if any; its ``start_reason`` is given where it is the highest
+    or ties), to the lower of the cross-section's last sample below the first
+    resonance (or its last sample, where the configuration lists ``gaps``) and the
+    asymmetry parameter's last point. Inside a configured gap nothing is served, and
+    no point of the asymmetry parameter there is a node (as no sample of the
+    cross-section is, :func:`_entry_cross_section`). The datasets are not admitted
+    here: the caller checks data rule 8 on every dataset it reads (:func:`_admitted`)
+    first.
 
     Parameters
     ----------
@@ -4424,6 +4554,12 @@ def _p_shell_inputs(entry: Mapping[str, object], threshold: float) -> _PShellInp
     """
     measured = _entry_cross_section(entry)
     omega, beta, spread = _measured_asymmetry(entry, float(measured.energies[-1]))
+    to_ev = AU_ENERGY / E_CHARGE
+    gaps = _entry_gaps(entry)
+    if gaps:
+        # A point inside a gap may lie on a resonance: never a node.
+        keep = ~_inside(omega * to_ev, gaps)
+        omega, beta, spread = omega[keep], beta[keep], spread[keep]
     wavenumber = _first_value(str(entry["upper_threshold"]))  # cm-1
     upper = threshold + 100 * wavenumber * 2 * math.pi * HBAR * C / AU_ENERGY
     starts = {
@@ -4436,12 +4572,21 @@ def _p_shell_inputs(entry: Mapping[str, object], threshold: float) -> _PShellInp
         "of every table (OEP 12, section 4.7)": upper,
     }
     start_reason, start = max(starts.items(), key=lambda item: item[1])
-    to_ev = AU_ENERGY / E_CHARGE
+    if "start_ev" in entry:
+        configured = float(cast("float", entry["start_ev"])) / to_ev
+        if configured >= start:
+            start_reason, start = str(entry["start_reason"]), configured
     last = float(measured.energies[-1])
-    ends = {
-        f"the measured cross-section ends at its last sample below the first "
+    sampled = (
+        f"the measured cross-section ends at its last sample, photon energy "
+        f"{last * to_ev:.2f} eV (OEP 12, phase 3)"
+        if gaps
+        else f"the measured cross-section ends at its last sample below the first "
         f"resonance ({entry['resonance']}), photon energy {last * to_ev:.2f} eV: "
-        f"{entry['upper_reason']} (OEP 12, sections 4.7 and 5)": last,
+        f"{entry['upper_reason']} (OEP 12, sections 4.7 and 5)"
+    )
+    ends = {
+        sampled: last,
         "the measured asymmetry parameter ends at its last point, photon energy "
         f"{float(omega[-1]) * to_ev:.2f} eV (OEP 12, phase 3)": float(omega[-1]),
     }
@@ -4453,6 +4598,10 @@ def _p_shell_inputs(entry: Mapping[str, object], threshold: float) -> _PShellInp
         limits=(
             f"{start_reason}, photon energy {start * to_ev:.2f} eV (OEP 12, phase 3)",
             end_reason,
+        ),
+        gaps=tuple(
+            (lower / to_ev - threshold, upper / to_ev - threshold, reason)
+            for lower, upper, reason in gaps
         ),
     )
 
@@ -4844,6 +4993,7 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
         phase_table=reference,
         approved_figures=approvals,
         gate=reference.gate,
+        amplitude_gaps=inputs.gaps,
         limits=inputs.limits,
         sources=tuple(
             dict.fromkeys(
