@@ -47,12 +47,17 @@ cross-section of its subshell with the number of electrons it counts
 .. math:: 16\pi^3 g\,\alpha\,\omega k\,|D|^2 = \sigma\,(1 + \beta),
    \qquad g = N_{nl}/(2l+1).
 
-Helium and argon have recommended tables (:class:`MeasuredTable`, status
-``provisional``): the measured modulus on the axis with a phase that passes the gate
-on the threshold phase, helium's a published two-electron calculation and argon's the
-one-electron table in Muller's potential. :func:`amplitudes` refuses the recommended
-table of every other gas, with the reason, and the analytic table of a hydrogen-like
-ion, :func:`hydrogenic`, is the reference. :class:`PartialWaveTable` holds radial
+:func:`modulus` returns the measured modulus on the axis alone, with no phase
+(:class:`ModulusTable`, status ``provisional``), for helium and argon: from a measured
+cross-section and, for argon, a measured asymmetry parameter, through that identity.
+Helium has a recommended table (:class:`MeasuredTable`, status ``provisional``): the
+same measured modulus with a published two-electron phase that passes the gate on the
+threshold phase. Argon has none, by the maintainer's decision on OEP 12, Q13: its
+measured modulus with the phase of the one-electron table in Muller's potential is
+kept for comparison (status ``comparison``) and returned only by name.
+:func:`amplitudes` refuses the recommended table of every gas but helium, with the
+reason, and the analytic table of a hydrogen-like ion, :func:`hydrogenic`, is the
+reference. :class:`PartialWaveTable` holds radial
 dipoles and phase shifts on a grid of electron energy, and assembles the amplitude from
 them.
 The one-electron tables of He, Ne and Ar in curated potentials
@@ -106,7 +111,7 @@ from optmat.constants import (
 from optmat.exceptions import ArgumentError, DataError, UnavailableModelError
 from optmat.gas import GAS_DATA_DIRECTORY
 from optmat.gas.gases import Gas, as_gas
-from optmat.identity import Identified
+from optmat.identity import Identified, Status
 
 if TYPE_CHECKING:
     from optmat.datasets import Dataset
@@ -119,11 +124,13 @@ __all__ = [
     "Gap",
     "HydrogenicTable",
     "MeasuredTable",
+    "ModulusTable",
     "PartialWaveTable",
     "RecombinationTable",
     "ThresholdGate",
     "amplitudes",
     "hydrogenic",
+    "modulus",
     "plane_wave",
     "plane_wave_au",
 ]
@@ -157,7 +164,7 @@ _MAX_PHASE_STEP: Final = math.pi / 2
 """The largest change of phase between neighbouring grid energies that the grid is
 taken to resolve; a larger one is a gap of the phase (OEP 12, section 4.2)."""
 _RARE_GASES: Final = (Gas.He, Gas.Ne, Gas.Ar, Gas.Kr, Gas.Xe)
-_SOURCES: Final = ("recommended", "calculated")
+_SOURCES: Final = ("recommended", "calculated", "calculated_phase")
 _SUBSHELL: Final = re.compile(r"^([1-9][0-9]*)([spdf])$")
 _ORBITAL_L: Final = {"s": 0, "p": 1, "d": 2, "f": 3}
 _NO_TABLE: Final[dict[Gas, str]] = dict.fromkeys(
@@ -234,6 +241,159 @@ def _integer(value: object, minimum: int) -> bool:
         True for an ``int`` of at least ``minimum``.
     """
     return isinstance(value, int) and not isinstance(value, bool) and value >= minimum
+
+
+def _check_subshell(where: str, subshell: str, electrons: int) -> int:
+    """Check a table's subshell and the number of electrons it counts.
+
+    Parameters
+    ----------
+    where : str
+        The table, for the error.
+    subshell : str
+        The subshell, ``<n><s|p|d|f>``.
+    electrons : int
+        The electrons the table's cross-section counts.
+
+    Returns
+    -------
+    int
+        The subshell's ``l``.
+
+    Raises
+    ------
+    DataError
+        If the subshell is malformed, or the number of electrons is not an integer
+        between 1 and :math:`2(2l+1)`.
+    """
+    orbital = _angular_l(subshell, where)
+    if not _integer(electrons, 1) or electrons > 2 * (2 * orbital + 1):
+        msg = f"{where}: {electrons!r} electrons in a subshell of l = {orbital}"
+        raise DataError(msg)
+    return orbital
+
+
+def _check_threshold(where: str, threshold_au: float) -> None:
+    """Check that a table's threshold is finite and positive.
+
+    Parameters
+    ----------
+    where : str
+        The table, for the error.
+    threshold_au : float
+        The threshold, hartree.
+
+    Raises
+    ------
+    DataError
+        If it is not finite and positive.
+    """
+    if not (math.isfinite(threshold_au) and threshold_au > 0):
+        msg = f"{where}: the threshold must be finite and positive, hartree"
+        raise DataError(msg)
+
+
+def _photon_intervals(
+    threshold_au: float,
+    energy_range: tuple[float, float],
+    gaps: tuple[tuple[float, float, str], ...],
+) -> tuple[tuple[float, float], ...]:
+    """Return a table's qualified intervals of photon frequency.
+
+    Parameters
+    ----------
+    threshold_au : float
+        The threshold, hartree.
+    energy_range : tuple of float
+        The electron energies the table covers, hartree.
+    gaps : tuple
+        ``(lower, upper, reason)``: the electron energies refused inside the range,
+        hartree, disjoint and ascending.
+
+    Returns
+    -------
+    tuple of tuple of float
+        Disjoint ``(low, high)`` intervals, rad/s, ascending.
+    """
+    low, high = energy_range
+    edges = [low]
+    for lower, upper, _ in gaps:
+        edges += [lower, upper]
+    edges.append(high)
+    return tuple(
+        (
+            (threshold_au + edges[i]) * AU_ANGULAR_FREQUENCY,
+            (threshold_au + edges[i + 1]) * AU_ANGULAR_FREQUENCY,
+        )
+        for i in range(0, len(edges), 2)
+    )
+
+
+def _checked_energy(
+    name: str,
+    threshold_au: float,
+    energy_range: tuple[float, float],
+    gaps: tuple[tuple[float, float, str], ...],
+    omega_au: ArrayLike,
+) -> np.ndarray:
+    r"""Return the electron energy of photon energies, checked against a table.
+
+    Parameters
+    ----------
+    name : str
+        The table's name, for the errors.
+    threshold_au : float
+        The threshold, hartree.
+    energy_range : tuple of float
+        The electron energies the table covers, hartree; the highest may be infinite.
+    gaps : tuple
+        ``(lower, upper, reason)``: the electron energies refused inside the range,
+        hartree, open intervals.
+    omega_au : array_like
+        Photon energies, hartree.
+
+    Returns
+    -------
+    numpy.ndarray
+        :math:`\varepsilon = \omega - I_p`, hartree, flattened to one dimension (the
+        caller restores the input's shape).
+
+    Raises
+    ------
+    ArgumentError
+        If a photon energy is not finite, or is at or below the threshold.
+    UnavailableModelError
+        If one lies beyond the table or in a gap.
+    """
+    w = np.asarray(omega_au, dtype=float)
+    if not np.all(np.isfinite(w)):
+        msg = f"{name}: photon frequencies must be finite"
+        raise ArgumentError(msg)
+    energy = w - threshold_au
+    if np.any(energy <= 0):
+        msg = (
+            f"{name}: a photon frequency at or below the threshold "
+            f"({threshold_au * AU_ENERGY:.6g} J), where the electron's wavenumber "
+            "k <= 0; the table applies no margin above it"
+        )
+        raise ArgumentError(msg)
+    low, high = energy_range
+    # An end of the table given back in rad/s may come back a rounding error outside
+    # it; within that slack it is the end itself.
+    slack = _EDGE_SLACK * (threshold_au + (high if math.isfinite(high) else 0))
+    if np.any(energy < low - slack) or np.any(energy > high + slack):
+        intervals = _photon_intervals(threshold_au, energy_range, gaps)
+        msg = (
+            f"{name}: a photon frequency beyond the table's qualified intervals "
+            f"{intervals} rad/s"
+        )
+        raise UnavailableModelError(msg)
+    energy = np.clip(energy, low, high)
+    for lower, upper, reason in gaps:
+        if np.any((energy > lower) & (energy < upper)):
+            msg = f"{name}: a photon frequency in a gap of the table: {reason}"
+            raise UnavailableModelError(msg)
+    return np.atleast_1d(energy).ravel()
 
 
 def _allowed_waves(l: int) -> tuple[int, ...]:  # noqa: E741 - the physicists' l
@@ -335,16 +495,11 @@ class RecombinationTable(Identified):
         """
         super().__post_init__()
         where = f"photorecombination table {self.material} {self.subshell}"
-        l = _angular_l(self.subshell, where)  # noqa: E741 - the physicists' l
-        if not _integer(self.electrons, 1) or self.electrons > 2 * (2 * l + 1):
-            msg = f"{where}: {self.electrons!r} electrons in a subshell of l = {l}"
-            raise DataError(msg)
+        _check_subshell(where, self.subshell, self.electrons)
         if not _integer(self.charge, 0):
             msg = f"{where}: the residual charge must be a non-negative integer"
             raise DataError(msg)
-        if not (math.isfinite(self.threshold_au) and self.threshold_au > 0):
-            msg = f"{where}: the threshold must be finite and positive, hartree"
-            raise DataError(msg)
+        _check_threshold(where, self.threshold_au)
 
     # -- what a subclass supplies --------------------------------------------------
 
@@ -474,17 +629,8 @@ class RecombinationTable(Identified):
             Disjoint ``(low, high)`` intervals, ascending, between which lie the gaps
             of the amplitude. An interval that starts at the threshold excludes it.
         """
-        low, high = self._energy_range_au()
-        edges = [low]
-        for lower, upper, _ in self._amplitude_gaps_au():
-            edges += [lower, upper]
-        edges.append(high)
-        return tuple(
-            (
-                (self.threshold_au + edges[i]) * AU_ANGULAR_FREQUENCY,
-                (self.threshold_au + edges[i + 1]) * AU_ANGULAR_FREQUENCY,
-            )
-            for i in range(0, len(edges), 2)
+        return _photon_intervals(
+            self.threshold_au, self._energy_range_au(), self._amplitude_gaps_au()
         )
 
     @property
@@ -531,35 +677,13 @@ class RecombinationTable(Identified):
         UnavailableModelError
             If one lies beyond the table or in a gap of the amplitude.
         """
-        w = np.asarray(omega_au, dtype=float)
-        name = self.identity.name
-        if not np.all(np.isfinite(w)):
-            msg = f"{name}: photon frequencies must be finite"
-            raise ArgumentError(msg)
-        energy = w - self.threshold_au
-        if np.any(energy <= 0):
-            msg = (
-                f"{name}: a photon frequency at or below the threshold "
-                f"({self.threshold:.6g} J), where the electron's wavenumber k <= 0; "
-                "the table applies no margin above it"
-            )
-            raise ArgumentError(msg)
-        low, high = self._energy_range_au()
-        # An end of the table given back in rad/s may come back a rounding error
-        # outside it; within that slack it is the end itself.
-        slack = _EDGE_SLACK * (self.threshold_au + (high if math.isfinite(high) else 0))
-        if np.any(energy < low - slack) or np.any(energy > high + slack):
-            msg = (
-                f"{name}: a photon frequency beyond the table's qualified intervals "
-                f"{self.intervals} rad/s"
-            )
-            raise UnavailableModelError(msg)
-        energy = np.clip(energy, low, high)
-        for lower, upper, reason in self._amplitude_gaps_au():
-            if np.any((energy > lower) & (energy < upper)):
-                msg = f"{name}: a photon frequency in a gap of the table: {reason}"
-                raise UnavailableModelError(msg)
-        return np.atleast_1d(energy).ravel()
+        return _checked_energy(
+            self.identity.name,
+            self.threshold_au,
+            self._energy_range_au(),
+            self._amplitude_gaps_au(),
+            omega_au,
+        )
 
     @staticmethod
     def _sign(direction: int) -> int:
@@ -1581,78 +1705,27 @@ def plane_wave(
     return np.asarray(plane_wave_au(omega_au, ip_au, direction) * _AMPLITUDE_SI)
 
 
-def amplitudes(
-    gas: Gas | str,
-    source: str = "recommended",
-    potential: str | None = None,
-) -> RecombinationTable:
-    """Return a gas's table of photorecombination amplitudes.
-
-    ``amplitudes("He")`` returns helium's recommended table (:class:`MeasuredTable`,
-    status ``provisional``): the measured cross-section of samson_1994 with the
-    published phase shift of the 1skp 1P channel (mcgreevy_1977), from 25.13 to
-    51.25 eV (OEP 12, phase 3). ``amplitudes("Ar")`` returns argon's: the measured
-    cross-section of samson_2002 and asymmetry parameter of holland_1982 (continued
-    from 24.80 eV by that of houlgate_1976) with the phase of the calculated table in
-    Muller's potential, from 16.53 to 26.00 eV. For
-    every other gas ``amplitudes(gas)`` raises with the reason and names the calculated
-    tables there are. A calculated table, one-electron
-    and kept for comparison (status ``comparison``), is returned when asked for by name:
-    He, Ne and Ar in Tong and Lin's potential (``"tong_2005"``) and Ar in Muller's
-    (``"muller_1999"``). The analytic table of a hydrogen-like ion is
-    :func:`hydrogenic`.
+def _rare_gas(gas: Gas | str) -> Gas:
+    """Return the rare gas a table is asked for, or refuse with the reason.
 
     Parameters
     ----------
     gas : Gas or str
-        The species: one of the rare gases He, Ne, Ar, Kr and Xe.
-    source : str, optional
-        ``"recommended"``, the measured modulus with a calculated phase, or
-        ``"calculated"``, a one-electron table in a named potential. The calculated
-        table is never returned in place of the recommended one.
-    potential : str or None, optional
-        The source record of the potential of a calculated table; it may be omitted
-        where the gas has one potential.
+        The species.
 
     Returns
     -------
-    RecombinationTable
-        The recommended table (:class:`MeasuredTable`), or the calculated table
-        (:class:`CalculatedTable`), with its potential, the measured threshold, the
-        potential's eigenvalue and the gate of each partial wave recorded.
+    Gas
+        One of He, Ne, Ar, Kr and Xe.
 
     Raises
     ------
-    ArgumentError
-        If ``source`` is neither ``"recommended"`` nor ``"calculated"``, a potential is
-        named for the recommended table, or a calculated table is asked for without a
-        potential where the gas has two.
     UnavailableModelError
-        For the recommended table of every gas but helium and argon, or of either if
-        its phase failed the gate; for a calculated table of a gas with
-        none, or in a potential the gas does not have; for a molecule; for an ion (a
-        hydrogen-like one is :func:`hydrogenic`).
+        For a hydrogen-like ion (whose table is :func:`hydrogenic`), another ion or a
+        molecule.
     OptmatError
         If ``gas`` names no species at all.
-
-    Examples
-    --------
-    >>> table = amplitudes("Ar", source="calculated", potential="muller_1999")
-    >>> table.identity.status, table.partial_waves, table.gate_passed
-    ('comparison', (0, 2), True)
-    >>> helium = amplitudes("He")
-    >>> helium.identity.status, helium.identity.name
-    ('provisional', 'photorecombination/He/1s/recommended')
     """
-    if source not in _SOURCES:
-        msg = f"source must be one of {_SOURCES}, got {source!r}"
-        raise ArgumentError(msg)
-    if source == "recommended" and potential is not None:
-        msg = (
-            "a potential selects a calculated table; the recommended table has none "
-            "(pass source='calculated')"
-        )
-        raise ArgumentError(msg)
     name = str(gas)
     if name in {"H", "He+"}:
         charge = 1 if name == "H" else 2
@@ -1674,16 +1747,155 @@ def amplitudes(
             "on the nuclear geometry, and the module holds the rare gases only"
         )
         raise UnavailableModelError(msg)
+    return species
+
+
+def amplitudes(
+    gas: Gas | str,
+    source: str = "recommended",
+    potential: str | None = None,
+) -> RecombinationTable:
+    """Return a gas's table of photorecombination amplitudes.
+
+    ``amplitudes("He")`` returns helium's recommended table (:class:`MeasuredTable`,
+    status ``provisional``): the measured cross-section of samson_1994 with the
+    published phase shift of the 1skp 1P channel (mcgreevy_1977), from 25.13 to
+    51.25 eV (OEP 12, phase 3). Every other gas is refused with the reason. Argon has
+    no recommended complex amplitude, by the maintainer's decision on OEP 12, Q13: its
+    measured modulus is :func:`modulus`, and its table of that modulus with the phase
+    of the calculated table in Muller's potential (16.53 to 26.00 eV) is kept for
+    comparison, status ``comparison``, and returned only by name,
+    ``amplitudes("Ar", source="calculated_phase")``. A calculated table, one-electron
+    and kept for comparison (status ``comparison``), is returned when asked for by
+    name: He, Ne and Ar in Tong and Lin's potential (``"tong_2005"``) and Ar in
+    Muller's (``"muller_1999"``). The analytic table of a hydrogen-like ion is
+    :func:`hydrogenic`. No table asked for by name is ever returned in place of a
+    recommended one.
+
+    Parameters
+    ----------
+    gas : Gas or str
+        The species: one of the rare gases He, Ne, Ar, Kr and Xe.
+    source : str, optional
+        ``"recommended"``, the measured modulus with a phase, where the maintainer has
+        made one recommended; ``"calculated"``, a one-electron table in a named
+        potential; or ``"calculated_phase"``, the measured modulus with a calculated
+        table's phase where that table is kept for comparison (argon).
+    potential : str or None, optional
+        The source record of the potential of a calculated table, or of the phase of a
+        ``"calculated_phase"`` table; it may be omitted where the gas has one.
+
+    Returns
+    -------
+    RecombinationTable
+        The recommended table or the ``"calculated_phase"`` table
+        (:class:`MeasuredTable`), or the calculated table (:class:`CalculatedTable`),
+        with its potential, the measured threshold, the potential's eigenvalue and the
+        gate of each partial wave recorded.
+
+    Raises
+    ------
+    ArgumentError
+        If ``source`` is not one of the three, a potential is named for the
+        recommended table, or a calculated table is asked for without a potential
+        where the gas has two.
+    UnavailableModelError
+        For the recommended table of every gas but helium, or of helium if its phase
+        failed the gate; for a calculated table of a gas with none, or in a potential
+        the gas does not have; for a ``"calculated_phase"`` table of a gas with none,
+        or in another potential; for a molecule; for an ion (a hydrogen-like one is
+        :func:`hydrogenic`).
+    OptmatError
+        If ``gas`` names no species at all.
+
+    Examples
+    --------
+    >>> table = amplitudes("Ar", source="calculated", potential="muller_1999")
+    >>> table.identity.status, table.partial_waves, table.gate_passed
+    ('comparison', (0, 2), True)
+    >>> helium = amplitudes("He")
+    >>> helium.identity.status, helium.identity.name
+    ('provisional', 'photorecombination/He/1s/recommended')
+    """
+    if source not in _SOURCES:
+        msg = f"source must be one of {_SOURCES}, got {source!r}"
+        raise ArgumentError(msg)
+    if source == "recommended" and potential is not None:
+        msg = (
+            "a potential selects a calculated table; the recommended table has none "
+            "(pass source='calculated')"
+        )
+        raise ArgumentError(msg)
+    species = _rare_gas(gas)
     if source == "calculated":
         return _calculated(species, potential)
-    if species.value in _recommended_configuration():
-        return _recommended_table(species)
+    if source == "calculated_phase":
+        return _calculated_phase(species, potential)
+    entry = _measured_entry(species)
+    if entry is not None and _standing(entry)[0] != "comparison":
+        return _measured_table(species)
+    if entry is not None:
+        msg = (
+            f"{species.value} has no recommended photorecombination table: "
+            f"{entry['decision']}. Its measured modulus on the axis is "
+            f'modulus("{species.value}"); the measured modulus with the calculated '
+            "phase is kept for comparison as "
+            f'amplitudes("{species.value}", source="calculated_phase")'
+        )
+        raise UnavailableModelError(msg)
     msg = (
         f"{species.value} has no recommended photorecombination table: "
         f"{_no_recommended(species)}. The module holds the analytic hydrogen-like "
         "table, hydrogenic(charge)"
     )
     raise UnavailableModelError(msg)
+
+
+def modulus(gas: Gas | str) -> "ModulusTable":
+    """Return a gas's measured modulus of the photorecombination amplitude.
+
+    The modulus on the axis from measurement alone (:class:`ModulusTable`, status
+    ``provisional``; OEP 12, section 4.5, and Q13): helium's from the threshold
+    (24.587 eV) to 59.00 eV, from the cross-section of samson_1994; argon's from
+    16.53 to 26.00 eV, from the cross-section of samson_2002 and the asymmetry
+    parameter of holland_1982, continued from 24.80 eV by that digitised from
+    houlgate_1976. No calculated quantity enters it, and it has no phase. Neon,
+    krypton and xenon are refused with what each lacks.
+
+    Parameters
+    ----------
+    gas : Gas or str
+        The species: one of the rare gases He, Ne, Ar, Kr and Xe.
+
+    Returns
+    -------
+    ModulusTable
+        The table.
+
+    Raises
+    ------
+    UnavailableModelError
+        For a rare gas without the measurements, a molecule, or an ion (a
+        hydrogen-like one is :func:`hydrogenic`, whose amplitude is exact).
+    DataError
+        If a measured input is refused (data rule 8, :func:`_admitted`).
+    OptmatError
+        If ``gas`` names no species at all.
+
+    Examples
+    --------
+    >>> argon = modulus("Ar")
+    >>> argon.identity.status, argon.identity.name, hasattr(argon, "phase")
+    ('provisional', 'photorecombination/Ar/3p/modulus', False)
+    """
+    species = _rare_gas(gas)
+    if _measured_entry(species) is None:
+        msg = (
+            f"{species.value} has no measured photorecombination modulus: "
+            f"{_no_modulus(species)}"
+        )
+        raise UnavailableModelError(msg)
+    return _modulus_table(species)
 
 
 # == OEP 12, phase 2: the calculated tables and the gate on the threshold phase ========
@@ -1878,6 +2090,40 @@ def _solver_description(record: Mapping[str, object]) -> str:
     )
 
 
+def _first_value(key: str) -> float:
+    """Return the first value of a curated dataset, in its quantity's SI unit.
+
+    Parameters
+    ----------
+    key : str
+        The dataset, ``<source>/<id>``.
+
+    Returns
+    -------
+    float
+        Its first scaled value.
+    """
+    from optmat._catalogue import dataset  # noqa: PLC0415 - read when first asked
+
+    return float(dataset(key).scaled_values()[0])
+
+
+def _threshold_au(key: str) -> float:
+    """Return a measured ionisation energy, curated in eV, in hartree.
+
+    Parameters
+    ----------
+    key : str
+        The dataset of the threshold, such as ``"nist_asd_2026/ie_Ar_I"``.
+
+    Returns
+    -------
+    float
+        The threshold, hartree.
+    """
+    return _first_value(key) * E_CHARGE / AU_ENERGY
+
+
 @functools.cache
 def _calculated_table(species: Gas, potential: str) -> CalculatedTable:
     """Return a stored calculated table.
@@ -1899,8 +2145,6 @@ def _calculated_table(species: Gas, potential: str) -> CalculatedTable:
     DataError
         If the record is missing or holds another table or format.
     """
-    from optmat._catalogue import dataset  # noqa: PLC0415 - read when first asked
-
     path = _CALCULATED_DIRECTORY / f"{species.value}_{potential}.json"
     if not path.is_file():
         msg = (
@@ -1916,8 +2160,7 @@ def _calculated_table(species: Gas, potential: str) -> CalculatedTable:
         msg = f"{path.name} holds another table or format"
         raise DataError(msg)
     entry: dict = _calculated_configuration()[species.value]  # type: ignore[assignment]
-    threshold = dataset(record["threshold"])
-    threshold_au = float(threshold.scaled_values()[0]) * E_CHARGE / AU_ENERGY
+    threshold_au = _threshold_au(record["threshold"])
     return CalculatedTable(
         material=species.value,
         subshell=record["subshell"],
@@ -2216,9 +2459,267 @@ def _measured_cross_section(
     )
 
 
+class _MeasuredModulus:
+    r"""The measured modulus on the axis and what it rests on (OEP 12, 4.5 and 4.10).
+
+    The one implementation of the measured cross-section, the measured asymmetry
+    parameter, the modulus that the identity of section 4.5 gives from them and its
+    relative uncertainty, shared by :class:`MeasuredTable` and :class:`ModulusTable`.
+    A class that uses it declares the attributes below as fields; it adds no field and
+    no evaluation version of its own.
+    """
+
+    subshell: str
+    electrons: int
+    threshold_au: float
+    energy_range: tuple[float, float]
+    limits: tuple[str, str]
+    cross_section_energies: Float[np.ndarray, " n"]
+    cross_sections: Float[np.ndarray, " n"]
+    cross_section_uncertainties: Float[np.ndarray, " n"]
+    asymmetry_energies: Float[np.ndarray, " b"]
+    asymmetries: Float[np.ndarray, " b"]
+    asymmetry_uncertainties: Float[np.ndarray, " b"]
+
+    def _shell(self) -> tuple[int, float]:
+        """Return the subshell's ``l`` and the occupancy of its sublevel ``m = 0``.
+
+        Returns
+        -------
+        tuple
+            :math:`l`, and :math:`g = N_{nl}/(2l+1)` (OEP 12, 4.5).
+        """
+        orbital = _angular_l(self.subshell, type(self).__name__)
+        return orbital, self.electrons / (2 * orbital + 1)
+
+    def _check_measured(
+        self,
+        where: str,
+        gaps: tuple[tuple[float, float, str], ...],
+        *,
+        from_threshold: bool,
+    ) -> tuple[float, float]:
+        """Check the range, the measured inputs' nodes and the gaps.
+
+        Parameters
+        ----------
+        where : str
+            The table, for the message.
+        gaps : tuple
+            ``(lower, upper, reason)``: electron energies, hartree, refused inside
+            the range.
+        from_threshold : bool
+            Whether the range may start at the threshold (excluded) rather than above.
+
+        Returns
+        -------
+        tuple of float
+            The range's ends, electron energies, hartree.
+
+        Raises
+        ------
+        DataError
+            If the range is empty, infinite or starts below the threshold (or at it,
+            unless ``from_threshold``); a set of nodes does not cover it, is not
+            increasing or has a non-finite value; a cross-section is not positive; a
+            ``p`` shell has no asymmetry parameter or an ``s`` shell has one; or the
+            gaps are not disjoint, ascending and inside the range.
+        """
+        low, high = (float(e) for e in self.energy_range)
+        if not ((low >= 0 if from_threshold else low > 0) and low < high < math.inf):
+            msg = f"{where}: the range must be finite electron energies above threshold"
+            raise DataError(msg)
+        omega = (self.threshold_au + low, self.threshold_au + high)
+        self._check_nodes(
+            where,
+            "cross-section",
+            self.cross_section_energies,
+            (self.cross_sections, self.cross_section_uncertainties),
+            omega,
+        )
+        if np.any(self.cross_sections <= 0):
+            msg = f"{where}: the cross-section must be positive at every node"
+            raise DataError(msg)
+        p_shell = self._shell()[0] > 0
+        if p_shell != (len(self.asymmetry_energies) > 0):
+            msg = (
+                f"{where}: a p shell needs a measured asymmetry parameter, and only it"
+            )
+            raise DataError(msg)
+        if p_shell:
+            self._check_nodes(
+                where,
+                "asymmetry parameter",
+                self.asymmetry_energies,
+                (self.asymmetries, self.asymmetry_uncertainties),
+                omega,
+            )
+        edges = [low]
+        for lower, upper, _ in gaps:
+            edges += [float(lower), float(upper)]
+        edges.append(high)
+        if any(a >= b for a, b in itertools.pairwise(edges)):
+            msg = f"{where}: its gaps must be disjoint, ascending and inside the range"
+            raise DataError(msg)
+        return low, high
+
+    @staticmethod
+    def _check_nodes(
+        where: str,
+        name: str,
+        grid: np.ndarray,
+        columns: tuple[np.ndarray, ...],
+        span: tuple[float, float],
+    ) -> None:
+        """Check one set of nodes: increasing, finite, and covering a span.
+
+        Parameters
+        ----------
+        where : str
+            The table, for the message.
+        name : str
+            What the nodes hold.
+        grid : numpy.ndarray
+            The nodes' abscissae.
+        columns : tuple of numpy.ndarray
+            The values at the nodes.
+        span : tuple of float
+            The interval the nodes must cover, on the same axis.
+
+        Raises
+        ------
+        DataError
+            If they are fewer than two, not increasing, not finite, of the wrong
+            shape, or do not cover the span.
+        """
+        if (
+            grid.ndim != 1
+            or len(grid) < 2
+            or not np.all(np.isfinite(grid))
+            or np.any(np.diff(grid) <= 0)
+            or any(c.shape != grid.shape or not np.all(np.isfinite(c)) for c in columns)
+            or grid[0] > span[0]
+            or grid[-1] < span[1]
+        ):
+            msg = (
+                f"{where}: the nodes of the {name} must be at least two finite, "
+                "increasing abscissae covering the range, with a finite value at each"
+            )
+            raise DataError(msg)
+
+    def _explained(
+        self, error: UnavailableModelError, omega_au: ArrayLike
+    ) -> UnavailableModelError:
+        """Return a refusal with the reasons the table ends where it does.
+
+        Parameters
+        ----------
+        error : UnavailableModelError
+            The refusal of photon energies beyond the range or in a gap.
+        omega_au : array_like
+            The photon energies, hartree.
+
+        Returns
+        -------
+        UnavailableModelError
+            The refusal with the reason of each end that the energies pass
+            (:attr:`limits`), or ``error`` itself if they pass none.
+        """
+        energy = np.asarray(omega_au, dtype=float) - self.threshold_au
+        low, high = (float(e) for e in self.energy_range)
+        below, above = self.limits
+        reasons = [below] * bool(below and np.any(energy < low))
+        reasons += [above] * bool(above and np.any(energy > high))
+        if not reasons:
+            return error
+        return UnavailableModelError(f"{error}: {'; '.join(reasons)}")
+
+    def _cross_section_au(self, omega: np.ndarray) -> np.ndarray:
+        r"""Return the measured cross-section, interpolated in log-log.
+
+        Parameters
+        ----------
+        omega : numpy.ndarray
+            Photon energies, hartree, within the range.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`\sigma`, :math:`a_0^2`.
+        """
+        grid = np.log(self.cross_section_energies)
+        return np.exp(np.interp(np.log(omega), grid, np.log(self.cross_sections)))
+
+    def _beta(self, omega: np.ndarray) -> np.ndarray:
+        r"""Return the measured asymmetry parameter, or 2 for an ``s`` shell.
+
+        Parameters
+        ----------
+        omega : numpy.ndarray
+            Photon energies, hartree, within the range.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`\beta`, interpolated linearly in photon energy.
+        """
+        if self._shell()[0] == 0:
+            return np.full(omega.shape, 2.0)
+        return np.interp(omega, self.asymmetry_energies, self.asymmetries)
+
+    def _modulus_au(self, energy: np.ndarray) -> np.ndarray:
+        r"""Return the measured modulus on the axis at checked electron energies.
+
+        Parameters
+        ----------
+        energy : numpy.ndarray
+            Electron energies, hartree, within the range.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`|D_\mathrm{rec}|`, :math:`a_0^{5/2}` (OEP 12, 4.5).
+        """
+        omega = energy + self.threshold_au
+        k = np.sqrt(2 * energy)
+        weight = self._cross_section_au(omega) * (1 + self._beta(omega))
+        occupancy = self._shell()[1]
+        return np.sqrt(weight / (16 * math.pi**3 * occupancy * ALPHA * omega * k))
+
+    def _relative_uncertainty(self, photon: np.ndarray) -> np.ndarray:
+        r"""Return the relative uncertainty of the modulus at checked photon energies.
+
+        Parameters
+        ----------
+        photon : numpy.ndarray
+            Photon energies, hartree, within the range.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`\tfrac12[(\delta\sigma/\sigma)^2 + (\delta\beta/(1+\beta))^2]^{1/2}`
+            (OEP 12, 4.10), the stated uncertainties interpolated linearly in photon
+            energy.
+        """
+        relative = np.interp(
+            photon, self.cross_section_energies, self.cross_section_uncertainties
+        )
+        if self._shell()[0] == 0:
+            return relative / 2
+        spread = np.interp(
+            photon, self.asymmetry_energies, self.asymmetry_uncertainties
+        )
+        beta = self._beta(photon)
+        return np.hypot(relative, spread / (1 + beta)) / 2
+
+
 @dataclass(frozen=True, eq=False)
-class MeasuredTable(RecombinationTable):
-    r"""A recommended table: the measured modulus on the axis with a phase (table E).
+class MeasuredTable(RecombinationTable, _MeasuredModulus):
+    r"""The measured modulus on the axis with a phase (table E).
+
+    Helium's recommended table, and argon's table kept for comparison
+    (``amplitudes("Ar", source="calculated_phase")``, OEP 12, Q13); the measured
+    modulus alone is :class:`ModulusTable`.
 
     The modulus is the measured one through the identity of OEP 12, section 4.5,
 
@@ -2238,7 +2739,8 @@ class MeasuredTable(RecombinationTable):
     :meth:`~RecombinationTable.cross_section` and :meth:`asymmetry_parameter` return
     the measurements the modulus rests on.
 
-    Built by :func:`amplitudes`; the status is ``provisional`` (OEP 12, section 7).
+    Built by :func:`amplitudes`: helium's has the status ``provisional`` (OEP 12,
+    section 7); argon's, ``comparison``, is returned only by name.
 
     Attributes
     ----------
@@ -2327,35 +2829,10 @@ class MeasuredTable(RecombinationTable):
         """
         super().__post_init__()
         where = f"recommended photorecombination table {self.material} {self.subshell}"
-        low, high = (float(e) for e in self.energy_range)
-        if not (0 < low < high < math.inf):
-            msg = f"{where}: the range must be finite electron energies above threshold"
-            raise DataError(msg)
-        omega = (self.threshold_au + low, self.threshold_au + high)
-        self._check_nodes(
-            where,
-            "cross-section",
-            self.cross_section_energies,
-            (self.cross_sections, self.cross_section_uncertainties),
-            omega,
+        low, high = self._check_measured(
+            where, self.amplitude_gaps, from_threshold=False
         )
-        if np.any(self.cross_sections <= 0):
-            msg = f"{where}: the cross-section must be positive at every node"
-            raise DataError(msg)
         p_shell = self.angular_momentum > 0
-        if p_shell != (len(self.asymmetry_energies) > 0):
-            msg = (
-                f"{where}: a p shell needs a measured asymmetry parameter, and only it"
-            )
-            raise DataError(msg)
-        if p_shell:
-            self._check_nodes(
-                where,
-                "asymmetry parameter",
-                self.asymmetry_energies,
-                (self.asymmetries, self.asymmetry_uncertainties),
-                omega,
-            )
         if (self.phase_table is None) == (len(self.bracket_phases) == 0):
             msg = f"{where}: the phase comes from a calculated table or from its nodes"
             raise DataError(msg)
@@ -2371,57 +2848,6 @@ class MeasuredTable(RecombinationTable):
             if low < table_low or high > table_high:
                 msg = f"{where}: the calculated table does not cover the range"
                 raise DataError(msg)
-        edges = [low]
-        for lower, upper, _ in self.amplitude_gaps:
-            edges += [float(lower), float(upper)]
-        edges.append(high)
-        if any(a >= b for a, b in itertools.pairwise(edges)):
-            msg = f"{where}: its gaps must be disjoint, ascending and inside the range"
-            raise DataError(msg)
-
-    @staticmethod
-    def _check_nodes(
-        where: str,
-        name: str,
-        grid: np.ndarray,
-        columns: tuple[np.ndarray, ...],
-        span: tuple[float, float],
-    ) -> None:
-        """Check one set of nodes: increasing, finite, and covering a span.
-
-        Parameters
-        ----------
-        where : str
-            The table, for the message.
-        name : str
-            What the nodes hold.
-        grid : numpy.ndarray
-            The nodes' abscissae.
-        columns : tuple of numpy.ndarray
-            The values at the nodes.
-        span : tuple of float
-            The interval the nodes must cover, on the same axis.
-
-        Raises
-        ------
-        DataError
-            If they are fewer than two, not increasing, not finite, of the wrong
-            shape, or do not cover the span.
-        """
-        if (
-            grid.ndim != 1
-            or len(grid) < 2
-            or not np.all(np.isfinite(grid))
-            or np.any(np.diff(grid) <= 0)
-            or any(c.shape != grid.shape or not np.all(np.isfinite(c)) for c in columns)
-            or grid[0] > span[0]
-            or grid[-1] < span[1]
-        ):
-            msg = (
-                f"{where}: the nodes of the {name} must be at least two finite, "
-                "increasing abscissae covering the range, with a finite value at each"
-            )
-            raise DataError(msg)
 
     # -- what the base class asks for ------------------------------------------------
 
@@ -2529,15 +2955,7 @@ class MeasuredTable(RecombinationTable):
         try:
             return super()._electron_energy(omega_au)
         except UnavailableModelError as error:
-            energy = np.asarray(omega_au, dtype=float) - self.threshold_au
-            low, high = self._energy_range_au()
-            below, above = self.limits
-            reasons = [below] * bool(below and np.any(energy < low))
-            reasons += [above] * bool(above and np.any(energy > high))
-            if not reasons:
-                raise
-            msg = f"{error}: {'; '.join(reasons)}"
-            raise UnavailableModelError(msg) from None
+            raise self._explained(error, omega_au) from None
 
     def _phase_checked(self, energy: np.ndarray) -> np.ndarray:
         """Return the bracket phase, refusing an energy in a gap of the phase.
@@ -2566,57 +2984,6 @@ class MeasuredTable(RecombinationTable):
         return self._bracket_phase(energy)
 
     # -- the modulus, the phase and the measurements -----------------------------------
-
-    def _cross_section_au(self, omega: np.ndarray) -> np.ndarray:
-        r"""Return the measured cross-section, interpolated in log-log.
-
-        Parameters
-        ----------
-        omega : numpy.ndarray
-            Photon energies, hartree, within the range.
-
-        Returns
-        -------
-        numpy.ndarray
-            :math:`\sigma`, :math:`a_0^2`.
-        """
-        grid = np.log(self.cross_section_energies)
-        return np.exp(np.interp(np.log(omega), grid, np.log(self.cross_sections)))
-
-    def _beta(self, omega: np.ndarray) -> np.ndarray:
-        r"""Return the measured asymmetry parameter, or 2 for an ``s`` shell.
-
-        Parameters
-        ----------
-        omega : numpy.ndarray
-            Photon energies, hartree, within the range.
-
-        Returns
-        -------
-        numpy.ndarray
-            :math:`\beta`, interpolated linearly in photon energy.
-        """
-        if self.angular_momentum == 0:
-            return np.full(omega.shape, 2.0)
-        return np.interp(omega, self.asymmetry_energies, self.asymmetries)
-
-    def _modulus_au(self, energy: np.ndarray) -> np.ndarray:
-        r"""Return the measured modulus on the axis at checked electron energies.
-
-        Parameters
-        ----------
-        energy : numpy.ndarray
-            Electron energies, hartree, within the range.
-
-        Returns
-        -------
-        numpy.ndarray
-            :math:`|D_\mathrm{rec}|`, :math:`a_0^{5/2}` (OEP 12, 4.5).
-        """
-        omega = energy + self.threshold_au
-        k = np.sqrt(2 * energy)
-        weight = self._cross_section_au(omega) * (1 + self._beta(omega))
-        return np.sqrt(weight / (16 * math.pi**3 * self.occupancy * ALPHA * omega * k))
 
     def amplitude_au(
         self, omega_au: ArrayLike, direction: int = 1
@@ -2780,16 +3147,7 @@ class MeasuredTable(RecombinationTable):
         """
         w = np.asarray(omega, dtype=float) / AU_ANGULAR_FREQUENCY
         photon = self._electron_energy(w) + self.threshold_au
-        relative = np.interp(
-            photon, self.cross_section_energies, self.cross_section_uncertainties
-        )
-        if self.angular_momentum == 0:
-            return (relative / 2).reshape(w.shape)
-        spread = np.interp(
-            photon, self.asymmetry_energies, self.asymmetry_uncertainties
-        )
-        beta = self._beta(photon)
-        return (np.hypot(relative, spread / (1 + beta)) / 2).reshape(w.shape)
+        return self._relative_uncertainty(photon).reshape(w.shape)
 
     def phase_uncertainty(self, omega: ArrayLike) -> Float[np.ndarray, "*shape"]:
         """Return the uncertainty of the phase, rad (OEP 12, 4.10).
@@ -2852,14 +3210,435 @@ class MeasuredTable(RecombinationTable):
         Returns
         -------
         tuple
-            ``("photorecombination/<material>/<subshell>/recommended", material,
-            sources)``.
+            ``("photorecombination/<material>/<subshell>/<label>", material,
+            sources)``, the label ``recommended`` or ``calculated_phase``.
         """
         return (
-            f"photorecombination/{self.material}/{self.subshell}/recommended",
+            f"photorecombination/{self.material}/{self.subshell}/{self._label()}",
             self.material,
             tuple(self.sources),
         )
+
+    def _label(self) -> str:
+        """Return the last part of the table's name: what asks for it.
+
+        Returns
+        -------
+        str
+            ``"calculated_phase"`` for a table kept for comparison (its source
+            keyword in :func:`amplitudes`), else ``"recommended"``.
+        """
+        return "calculated_phase" if self.status == "comparison" else "recommended"
+
+
+# -- the measured modulus alone (OEP 12, Q13) ---------------------------------------
+
+
+@dataclass(frozen=True, eq=False)
+class ModulusTable(Identified, _MeasuredModulus):
+    r"""The measured modulus on the axis, with no phase (OEP 12, Q13).
+
+    The modulus of the amplitude of one electron of the sublevel :math:`m = 0` for
+    return along the polarisation axis, from the identity of OEP 12, section 4.5,
+
+    .. math:: |D_\mathrm{rec}| = \left[\frac{\sigma(1 + \beta)}
+       {16\pi^3 g\,\alpha\,\omega k}\right]^{1/2},
+
+    with the measured partial cross-section :math:`\sigma` (interpolated linearly in
+    the logarithms of cross-section and photon energy) and, for a :math:`p` shell, the
+    measured asymmetry parameter :math:`\beta` (linearly in photon energy); for an
+    :math:`s` shell :math:`\beta = 2`. No calculated quantity enters it, and it holds
+    no phase: it has no ``amplitude``, ``amplitude_au``, ``phase`` or
+    ``phase_uncertainty``. A consumer that needs a complex amplitude multiplies its
+    own by a real factor formed from it; a phase attached to it is the consumer's own,
+    not optmat's (manual page *Photorecombination amplitudes*). The modulus, the
+    cross-section, :math:`\beta` and the modulus uncertainty are computed by the code
+    that :class:`MeasuredTable` uses, from the same inputs.
+
+    Built by :func:`modulus`; the status is ``provisional``.
+
+    Attributes
+    ----------
+    material : str
+        The gas.
+    subshell : str
+        The subshell, such as ``"3p"``.
+    electrons : int
+        :math:`N_{nl}`, the electrons :meth:`cross_section` counts.
+    threshold_au : float
+        The measured threshold the table is referred to, hartree.
+    energy_range : tuple of float
+        The electron energies the table covers, hartree; the lower end may be the
+        threshold itself, which is excluded.
+    cross_section_energies, cross_sections, cross_section_uncertainties : numpy.ndarray
+        The measured cross-section's nodes as in :class:`MeasuredTable`.
+    asymmetry_energies, asymmetries, asymmetry_uncertainties : numpy.ndarray
+        The measured asymmetry parameter's nodes as in :class:`MeasuredTable`; empty
+        for an :math:`s` shell.
+    modulus_gaps : tuple of tuple
+        ``(lower, upper, reason)``: electron energies, hartree, refused inside the
+        range.
+    limits : tuple of str
+        Why the table ends below and above.
+    sources : tuple of str
+        The source records the table rests on.
+    approved_figures : tuple of tuple
+        ``(dataset, approval)`` of each input read from a figure's image, with the
+        recorded decision that admits it (data rule 8); part of the identity.
+    """
+
+    IDENTITY_KIND: ClassVar[str] = "photorecombination_modulus"
+    EVALUATION_VERSION: ClassVar[int] = EVALUATION_VERSION
+
+    material: str = field(kw_only=True)
+    subshell: str = field(kw_only=True)
+    electrons: int = field(kw_only=True)
+    threshold_au: float = field(kw_only=True)
+    energy_range: tuple[float, float] = field(kw_only=True)
+    cross_section_energies: Float[np.ndarray, " n"] = field(kw_only=True)
+    cross_sections: Float[np.ndarray, " n"] = field(kw_only=True)
+    cross_section_uncertainties: Float[np.ndarray, " n"] = field(kw_only=True)
+    asymmetry_energies: Float[np.ndarray, " b"] = field(
+        kw_only=True, default_factory=lambda: np.empty(0)
+    )
+    asymmetries: Float[np.ndarray, " b"] = field(
+        kw_only=True, default_factory=lambda: np.empty(0)
+    )
+    asymmetry_uncertainties: Float[np.ndarray, " b"] = field(
+        kw_only=True, default_factory=lambda: np.empty(0)
+    )
+    modulus_gaps: tuple[tuple[float, float, str], ...] = field(kw_only=True, default=())
+    limits: tuple[str, str] = field(kw_only=True, default=("", ""))
+    sources: tuple[str, ...] = field(kw_only=True, default=())
+    approved_figures: tuple[tuple[str, str], ...] = field(kw_only=True, default=())
+
+    def __post_init__(self) -> None:
+        """Take ownership, and check the subshell, the range and the inputs.
+
+        Raises
+        ------
+        DataError
+            If the subshell is malformed or the number of electrons does not fit it;
+            the threshold is not finite and positive; the range is empty, infinite or
+            starts below the threshold; a set of nodes does not cover it, is not
+            increasing or has a non-finite value; a cross-section is not positive; a
+            ``p`` shell has no asymmetry parameter or an ``s`` shell has one; or the
+            gaps do not lie inside the range.
+        """
+        super().__post_init__()
+        where = f"photorecombination modulus {self.material} {self.subshell}"
+        _check_subshell(where, self.subshell, self.electrons)
+        _check_threshold(where, self.threshold_au)
+        self._check_measured(where, self.modulus_gaps, from_threshold=True)
+
+    # -- what the table is ---------------------------------------------------------
+
+    @property
+    def angular_momentum(self) -> int:
+        """The bound orbital's angular momentum :math:`l`.
+
+        Returns
+        -------
+        int
+            0 for ``s``, 1 for ``p``.
+        """
+        return self._shell()[0]
+
+    @property
+    def occupancy(self) -> float:
+        """The occupancy :math:`g = N_{nl}/(2l+1)` of the sublevel :math:`m = 0`.
+
+        Returns
+        -------
+        float
+            2 for the closed subshells of the rare gases (OEP 12, 4.5).
+        """
+        return self._shell()[1]
+
+    @property
+    def threshold(self) -> float:
+        r"""The threshold the table is referred to, J.
+
+        Returns
+        -------
+        float
+            The measured ionisation energy of the channel; the electron's energy is
+            :math:`\hbar\omega` less it.
+        """
+        return self.threshold_au * AU_ENERGY
+
+    @property
+    def intervals(self) -> tuple[tuple[float, float], ...]:
+        """The qualified intervals of photon frequency, rad/s.
+
+        Returns
+        -------
+        tuple of tuple of float
+            Disjoint ``(low, high)`` intervals, ascending, between which lie the gaps.
+            An interval that starts at the threshold excludes it.
+        """
+        return _photon_intervals(self.threshold_au, self.energy_range, self._gaps_au())
+
+    @property
+    def gaps(self) -> tuple[Gap, ...]:
+        """The intervals refused inside the range, each with its reason.
+
+        Returns
+        -------
+        tuple of Gap
+            In rad/s, each with ``quantity="amplitude"``: everything the table gives
+            is refused there.
+        """
+        start = self.threshold_au
+        return tuple(
+            Gap(
+                (start + lower) * AU_ANGULAR_FREQUENCY,
+                (start + upper) * AU_ANGULAR_FREQUENCY,
+                reason,
+                "amplitude",
+            )
+            for lower, upper, reason in self._gaps_au()
+        )
+
+    def _gaps_au(self) -> tuple[tuple[float, float, str], ...]:
+        """Return the gaps, electron energy, hartree.
+
+        Returns
+        -------
+        tuple
+            ``(lower, upper, reason)``.
+        """
+        return tuple((float(a), float(b), str(r)) for a, b, r in self.modulus_gaps)
+
+    def _electron_energy(self, omega_au: ArrayLike) -> np.ndarray:
+        """Return the electron energy of photon energies, checked, with the reasons.
+
+        Parameters
+        ----------
+        omega_au : array_like
+            Photon energies, hartree.
+
+        Returns
+        -------
+        numpy.ndarray
+            Electron energies, hartree, flattened.
+
+        Raises
+        ------
+        ArgumentError
+            If a photon energy is not finite, or is at or below the threshold.
+        UnavailableModelError
+            If one lies beyond the table, with the reason it ends there, or in a gap.
+        """
+        range_au = (float(self.energy_range[0]), float(self.energy_range[1]))
+        try:
+            return _checked_energy(
+                self.identity.name,
+                self.threshold_au,
+                range_au,
+                self._gaps_au(),
+                omega_au,
+            )
+        except UnavailableModelError as error:
+            raise self._explained(error, omega_au) from None
+
+    # -- the modulus and the measurements it rests on ------------------------------
+
+    def modulus_au(self, omega_au: ArrayLike) -> Float[np.ndarray, "*shape"]:
+        r"""Return the measured modulus on the axis, atomic units.
+
+        Parameters
+        ----------
+        omega_au : array_like
+            Photon energy, hartree, above the threshold.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`|D_\mathrm{rec}|` of one electron of the sublevel :math:`m = 0`,
+            :math:`a_0^{5/2}`, with the shape of ``omega_au``.
+
+        Raises
+        ------
+        ArgumentError
+            If a photon energy is not finite or is at or below the threshold.
+        UnavailableModelError
+            If a photon energy lies beyond the table or in a gap.
+        """
+        w = np.asarray(omega_au, dtype=float)
+        return self._modulus_au(self._electron_energy(w)).reshape(w.shape)
+
+    def modulus(self, omega: ArrayLike) -> Float[np.ndarray, "*shape"]:
+        r"""Return the measured modulus on the axis, SI.
+
+        Parameters
+        ----------
+        omega : array_like
+            Photon angular frequency, rad/s, above the threshold.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`|D_\mathrm{rec}|` of one electron of the sublevel :math:`m = 0`,
+            m\ :sup:`5/2` (states normalised per unit wavevector in rad/m), with the
+            shape of ``omega``.
+
+        Raises
+        ------
+        ArgumentError
+            If a frequency is not finite or is at or below the threshold.
+        UnavailableModelError
+            If a frequency lies beyond the table or in a gap.
+        """
+        omega_au = np.asarray(omega, dtype=float) / AU_ANGULAR_FREQUENCY
+        return np.asarray(self.modulus_au(omega_au) * _AMPLITUDE_SI)
+
+    def modulus_uncertainty(self, omega: ArrayLike) -> Float[np.ndarray, "*shape"]:
+        r"""Return the relative uncertainty of the modulus (OEP 12, 4.10).
+
+        Parameters
+        ----------
+        omega : array_like
+            Photon angular frequency, rad/s, above the threshold.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`\tfrac12[(\delta\sigma/\sigma)^2 + (\delta\beta/(1+\beta))^2]^{1/2}`,
+            with the measurements' stated uncertainties (each taken as a standard
+            uncertainty where its source gives no confidence level), interpolated
+            linearly in photon energy.
+
+        Raises
+        ------
+        ArgumentError
+            If a frequency is not finite or is at or below the threshold.
+        UnavailableModelError
+            If a frequency lies beyond the table or in a gap.
+        """
+        w = np.asarray(omega, dtype=float) / AU_ANGULAR_FREQUENCY
+        photon = self._electron_energy(w) + self.threshold_au
+        return self._relative_uncertainty(photon).reshape(w.shape)
+
+    def cross_section_au(self, omega_au: ArrayLike) -> Float[np.ndarray, "*shape"]:
+        r"""Return the measured partial cross-section, atomic units.
+
+        Parameters
+        ----------
+        omega_au : array_like
+            Photon energy, hartree, above the threshold.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`\sigma`, :math:`a_0^2`, counting :attr:`electrons` electrons: the
+            measurement the modulus rests on.
+
+        Raises
+        ------
+        ArgumentError
+            If a photon energy is not finite or is at or below the threshold.
+        UnavailableModelError
+            If a photon energy lies beyond the table or in a gap.
+        """
+        w = np.asarray(omega_au, dtype=float)
+        energy = self._electron_energy(w)
+        return self._cross_section_au(energy + self.threshold_au).reshape(w.shape)
+
+    def cross_section(self, omega: ArrayLike) -> Float[np.ndarray, "*shape"]:
+        r"""Return the measured partial cross-section, SI.
+
+        Parameters
+        ----------
+        omega : array_like
+            Photon angular frequency, rad/s, above the threshold.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`\sigma`, m\ :sup:`2`, counting :attr:`electrons` electrons.
+
+        Raises
+        ------
+        ArgumentError
+            If a frequency is not finite or is at or below the threshold.
+        UnavailableModelError
+            If a frequency lies beyond the table or in a gap.
+        """
+        omega_au = np.asarray(omega, dtype=float) / AU_ANGULAR_FREQUENCY
+        return np.asarray(self.cross_section_au(omega_au) * BOHR_RADIUS**2)
+
+    def asymmetry_parameter(self, omega: ArrayLike) -> Float[np.ndarray, "*shape"]:
+        r"""Return the measured asymmetry parameter, or 2 for an ``s`` shell.
+
+        Parameters
+        ----------
+        omega : array_like
+            Photon angular frequency, rad/s, above the threshold.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`\beta`, interpolated linearly in photon energy.
+
+        Raises
+        ------
+        ArgumentError
+            If a frequency is not finite or is at or below the threshold.
+        UnavailableModelError
+            If a frequency lies beyond the table or in a gap.
+        """
+        w = np.asarray(omega, dtype=float) / AU_ANGULAR_FREQUENCY
+        energy = self._electron_energy(w)
+        return self._beta(energy + self.threshold_au).reshape(w.shape)
+
+    def wavevector(self, omega: ArrayLike) -> Float[np.ndarray, "*shape"]:
+        r"""Return the electron's wavenumber at photon frequencies.
+
+        Parameters
+        ----------
+        omega : array_like
+            Photon angular frequency, rad/s, above the threshold.
+
+        Returns
+        -------
+        numpy.ndarray
+            :math:`k = \sqrt{2 m_e (\hbar\omega - I_p)}/\hbar`, rad/m.
+
+        Raises
+        ------
+        ArgumentError
+            If a frequency is not finite or is at or below the threshold.
+        UnavailableModelError
+            If a frequency lies beyond the table or in a gap.
+        """
+        w = np.asarray(omega, dtype=float) / AU_ANGULAR_FREQUENCY
+        return (np.sqrt(2 * self._electron_energy(w)) / BOHR_RADIUS).reshape(w.shape)
+
+    def _identity_label(self) -> tuple[str, str, tuple[str, ...]]:
+        """Return the table's name, material and sources.
+
+        Returns
+        -------
+        tuple
+            ``("photorecombination/<material>/<subshell>/modulus", material,
+            sources)``.
+        """
+        return (
+            f"photorecombination/{self.material}/{self.subshell}/modulus",
+            self.material,
+            tuple(self.sources),
+        )
+
+    def _identity_extras(self) -> Mapping[str, object]:
+        """Return the conventions, which the record carries beside the fields.
+
+        Returns
+        -------
+        Mapping
+            ``{"conventions": CONVENTIONS}``.
+        """
+        return {"conventions": CONVENTIONS}
 
 
 @functools.cache
@@ -3012,21 +3791,72 @@ def _sensitivity(
     return spread
 
 
-@functools.cache
-def _recommended_table(species: Gas) -> MeasuredTable:
-    """Return a gas's recommended table, as its configuration describes it.
+def _measured_entry(species: Gas) -> dict[str, object] | None:
+    """Return a gas's entry in the configuration of the measured tables, if any.
 
     Parameters
     ----------
     species : Gas
-        A gas with an entry in the configuration of the recommended tables.
+        A rare gas.
+
+    Returns
+    -------
+    dict or None
+        The entry, or None where the gas has none.
+    """
+    entry = _recommended_configuration().get(species.value)
+    return entry if isinstance(entry, dict) else None
+
+
+def _standing(entry: Mapping[str, object]) -> tuple[Status, str]:
+    """Return the status of a gas's table E, as the configuration decides it.
+
+    Parameters
+    ----------
+    entry : Mapping
+        The gas's configuration.
+
+    Returns
+    -------
+    tuple
+        ``("provisional", reason)`` where ``amplitude = "recommended"``, or
+        ``("comparison", reason)`` where ``amplitude = "comparison"`` (the table is
+        then returned only by name); the reason is the entry's ``status_reason``.
+
+    Raises
+    ------
+    DataError
+        If ``amplitude`` is neither.
+    """
+    reason = str(entry["status_reason"])
+    kind = entry.get("amplitude")
+    if kind == "recommended":
+        return "provisional", reason
+    if kind == "comparison":
+        return "comparison", reason
+    msg = (
+        "the configuration of the measured photorecombination tables: amplitude must "
+        f"be 'recommended' or 'comparison', got {kind!r}"
+    )
+    raise DataError(msg)
+
+
+@functools.cache
+def _measured_table(species: Gas) -> MeasuredTable:
+    """Return a gas's table E, as its configuration describes it.
+
+    Parameters
+    ----------
+    species : Gas
+        A gas with an entry in the configuration of the measured tables.
 
     Returns
     -------
     MeasuredTable
         Table E: with a published phase (an ``s`` shell, :func:`_published_phase_table`)
         or with a calculated table's phase (a ``p`` shell,
-        :func:`_calculated_phase_table`).
+        :func:`_calculated_phase_table`); recommended or kept for comparison as the
+        entry's ``amplitude`` says (:func:`_standing`).
     """
     entry: dict = _recommended_configuration()[species.value]  # type: ignore[assignment]
     if "phase_potential" in entry:
@@ -3058,6 +3888,7 @@ def _published_phase_table(species: Gas, entry: dict) -> MeasuredTable:
     UnavailableModelError
         If the published phase fails the gate on the threshold phase, with the reason.
     """
+    status, reason = _standing(entry)
     approvals = _admitted(
         entry,
         (
@@ -3133,8 +3964,163 @@ def _published_phase_table(species: Gas, entry: dict) -> MeasuredTable:
                 )
             )
         ),
+        status=status,
+        status_reason=reason,
+    )
+
+
+def _calculated_phase(species: Gas, potential: str | None) -> MeasuredTable:
+    """Return a gas's measured modulus with a calculated phase, kept for comparison.
+
+    Parameters
+    ----------
+    species : Gas
+        A rare gas.
+    potential : str or None
+        The potential of the phase; None for the gas's own.
+
+    Returns
+    -------
+    MeasuredTable
+        The table, status ``comparison``.
+
+    Raises
+    ------
+    UnavailableModelError
+        If the gas has no such table (its own recommended table, or none at all), or
+        the potential is not the one the table's phase is in.
+    """
+    entry = _measured_entry(species)
+    if entry is None or _standing(entry)[0] != "comparison":
+        reason = (
+            "its measured modulus is served with its phase in the recommended table, "
+            f'amplitudes("{species.value}")'
+            if entry is not None
+            else _no_modulus(species)
+        )
+        msg = (
+            f"{species.value} has no measured photorecombination table with a "
+            f"calculated phase kept for comparison: {reason}"
+        )
+        raise UnavailableModelError(msg)
+    own = str(entry["phase_potential"])
+    if potential is not None and potential != own:
+        msg = (
+            f"{species.value}: the measured modulus is kept for comparison with the "
+            f"phase in the potential {own!r} only, not {potential!r}; the one-electron "
+            f'tables are amplitudes("{species.value}", source="calculated", '
+            "potential=...)"
+        )
+        raise UnavailableModelError(msg)
+    return _measured_table(species)
+
+
+def _no_modulus(species: Gas) -> str:
+    """Return why a rare gas has no measured modulus, from the configuration.
+
+    Parameters
+    ----------
+    species : Gas
+        A rare gas without an entry in the configuration of the measured tables.
+
+    Returns
+    -------
+    str
+        The reason, as the configuration's ``[no_modulus]`` gives it.
+
+    Raises
+    ------
+    DataError
+        If the configuration gives none.
+    """
+    reasons = _recommended_configuration().get("no_modulus", {})
+    reason = reasons.get(species.value) if isinstance(reasons, dict) else None
+    if not reason:
+        msg = (
+            "the configuration of the measured photorecombination tables gives no "
+            f"reason why {species.value} has no measured modulus ([no_modulus])"
+        )
+        raise DataError(msg)
+    return str(reason)
+
+
+@functools.cache
+def _modulus_table(species: Gas) -> ModulusTable:
+    """Return a gas's modulus table, from its measured inputs alone.
+
+    Reads the curated datasets of the measured cross-section, the first resonance
+    and, for a ``p`` shell, the measured asymmetry parameter and the ion's upper
+    fine-structure level, each admitted under data rule 8 (:func:`_admitted`), and
+    the measured threshold; no calculated table, phase or minimum is read.
+
+    Parameters
+    ----------
+    species : Gas
+        A gas with an entry in the configuration of the measured tables.
+
+    Returns
+    -------
+    ModulusTable
+        For an ``s`` shell, from the threshold (or the cross-section's first sample,
+        if above it) to the last sample below the first resonance; for a ``p`` shell,
+        on the range of :func:`_p_shell_inputs`.
+    """
+    entry = _measured_entry(species)
+    channel = _calculated_configuration().get(species.value)
+    electrons = channel.get("electrons") if isinstance(channel, dict) else None
+    if entry is None or not isinstance(channel, dict) or not isinstance(electrons, int):
+        msg = (
+            f"{species.value}: the measured and the calculated configuration must both "
+            "describe the channel, with its number of electrons"
+        )
+        raise DataError(msg)
+    subshell = str(channel["subshell"])
+    threshold = _threshold_au(str(channel["threshold"]))
+    where = f"photorecombination modulus {species.value} {subshell}"
+    p_shell = _check_subshell(where, subshell, electrons) > 0
+    keys = (str(entry["cross_section"]), str(entry["resonance"]))
+    if p_shell:
+        keys = (*keys, *_asymmetry_inputs(entry), str(entry["upper_threshold"]))
+    approvals = _admitted(entry, tuple(dict.fromkeys(keys)))
+    if p_shell:
+        inputs = _p_shell_inputs(entry, threshold)
+        measured, asymmetry = inputs.cross_section, inputs.asymmetry
+        energy_range, limits = inputs.energy_range, inputs.limits
+    else:
+        measured, asymmetry = _entry_cross_section(entry), (np.empty(0),) * 3
+        first, last = float(measured.energies[0]), float(measured.energies[-1])
+        to_ev = AU_ENERGY / E_CHARGE
+        energy_range = (max(0.0, first - threshold), last - threshold)
+        limits = (
+            "the measured cross-section starts at its first sample, photon energy "
+            f"{first * to_ev:.2f} eV"
+            if first > threshold
+            else "",
+            "the measured cross-section ends at its last sample below the first "
+            f"resonance ({entry['resonance']}), photon energy {last * to_ev:.2f} eV: "
+            f"{_NO_SAMPLE}",
+        )
+    return ModulusTable(
+        material=species.value,
+        subshell=subshell,
+        electrons=electrons,
+        threshold_au=threshold,
+        energy_range=energy_range,
+        cross_section_energies=measured.energies,
+        cross_sections=measured.values,
+        cross_section_uncertainties=measured.relative,
+        asymmetry_energies=asymmetry[0],
+        asymmetries=asymmetry[1],
+        asymmetry_uncertainties=asymmetry[2],
+        limits=limits,
+        approved_figures=approvals,
+        sources=tuple(
+            dict.fromkeys(
+                key.partition("/")[0] for key in (*keys, str(channel["threshold"]))
+            )
+        ),
         status="provisional",
-        status_reason=str(entry["status_reason"]),
+        status_reason=str(entry["modulus_status_reason"]),
     )
 
 
@@ -3284,8 +4270,28 @@ def _weighted_mean(offset: np.ndarray, uncertainty: np.ndarray) -> tuple[float, 
     )
 
 
+def _asymmetry_inputs(entry: Mapping[str, object]) -> tuple[str, ...]:
+    """Return the datasets of the measured asymmetry parameter the modulus rests on.
+
+    Parameters
+    ----------
+    entry : Mapping
+        The gas's configuration.
+
+    Returns
+    -------
+    tuple of str
+        The levels' datasets and the continuation (if any).
+    """
+    levels: Mapping[str, float] = entry["asymmetry_levels"]  # type: ignore[assignment]
+    continued = (
+        (str(entry["asymmetry_continued"]),) if "asymmetry_continued" in entry else ()
+    )
+    return (*levels, *continued)
+
+
 def _asymmetry_keys(entry: Mapping[str, object]) -> tuple[str, ...]:
-    """Return every dataset of the measured asymmetry parameter a table reads.
+    """Return every dataset of the measured asymmetry parameter a table E reads.
 
     Parameters
     ----------
@@ -3296,13 +4302,9 @@ def _asymmetry_keys(entry: Mapping[str, object]) -> tuple[str, ...]:
     -------
     tuple of str
         The levels' datasets, the continuation (if any) and the dataset of the
-        measured minimum.
+        measured minimum, which only the phase uncertainty uses.
     """
-    levels: Mapping[str, float] = entry["asymmetry_levels"]  # type: ignore[assignment]
-    continued = (
-        (str(entry["asymmetry_continued"]),) if "asymmetry_continued" in entry else ()
-    )
-    return (*levels, *continued, str(entry["minimum_asymmetry"]))
+    return (*_asymmetry_inputs(entry), str(entry["minimum_asymmetry"]))
 
 
 def _measured_asymmetry(
@@ -3373,6 +4375,86 @@ def _measured_asymmetry(
         beta = np.concatenate((beta, continued.scaled_values()[keep]))
         spread = np.concatenate((spread, continued.standard_uncertainty()[keep]))
     return ev * E_CHARGE / AU_ENERGY, beta, spread
+
+
+@dataclass(frozen=True)
+class _PShellInputs:
+    r"""The measured inputs of a ``p`` shell's modulus and the range they cover.
+
+    Attributes
+    ----------
+    cross_section : _MeasuredCrossSection
+        The measured cross-section below the first resonance.
+    asymmetry : tuple of numpy.ndarray
+        Photon energies (hartree), the measured :math:`\beta` and its standard
+        uncertainty (:func:`_measured_asymmetry`).
+    energy_range : tuple of float
+        The electron energies covered, hartree.
+    limits : tuple of str
+        Why the range ends below and above.
+    """
+
+    cross_section: _MeasuredCrossSection
+    asymmetry: tuple[np.ndarray, ...]
+    energy_range: tuple[float, float]
+    limits: tuple[str, str]
+
+
+def _p_shell_inputs(entry: Mapping[str, object], threshold: float) -> _PShellInputs:
+    """Return a ``p`` shell's measured inputs, and the range where all exist.
+
+    The range runs from the highest of the cross-section's first sample, the
+    asymmetry parameter's first point with every level of the ion measured, and the
+    upper fine-structure threshold (OEP 12, section 4.7), to the lower of the
+    cross-section's last sample below the first resonance and the asymmetry
+    parameter's last point. The datasets are not admitted here: the caller checks data
+    rule 8 on every dataset it reads (:func:`_admitted`) first.
+
+    Parameters
+    ----------
+    entry : Mapping
+        The gas's configuration.
+    threshold : float
+        The measured threshold, hartree.
+
+    Returns
+    -------
+    _PShellInputs
+        The inputs, the range and the reasons it ends.
+    """
+    measured = _entry_cross_section(entry)
+    omega, beta, spread = _measured_asymmetry(entry, float(measured.energies[-1]))
+    wavenumber = _first_value(str(entry["upper_threshold"]))  # cm-1
+    upper = threshold + 100 * wavenumber * 2 * math.pi * HBAR * C / AU_ENERGY
+    starts = {
+        "the measured cross-section starts at its first sample": float(
+            measured.energies[0]
+        ),
+        "the measured asymmetry parameter starts at its first point with every level "
+        "of the ion measured": float(omega[0]),
+        "between the two fine-structure thresholds the amplitude is resonant, a gap "
+        "of every table (OEP 12, section 4.7)": upper,
+    }
+    start_reason, start = max(starts.items(), key=lambda item: item[1])
+    to_ev = AU_ENERGY / E_CHARGE
+    last = float(measured.energies[-1])
+    ends = {
+        f"the measured cross-section ends at its last sample below the first "
+        f"resonance ({entry['resonance']}), photon energy {last * to_ev:.2f} eV: "
+        f"{entry['upper_reason']} (OEP 12, sections 4.7 and 5)": last,
+        "the measured asymmetry parameter ends at its last point, photon energy "
+        f"{float(omega[-1]) * to_ev:.2f} eV (OEP 12, phase 3)": float(omega[-1]),
+    }
+    end_reason, end = min(ends.items(), key=lambda item: item[1])
+    return _PShellInputs(
+        cross_section=measured,
+        asymmetry=(omega, beta, spread),
+        energy_range=(start - threshold, end - threshold),
+        limits=(
+            f"{start_reason}, photon energy {start * to_ev:.2f} eV (OEP 12, phase 3)",
+            end_reason,
+        ),
+    )
 
 
 def _calculated_minimum(table: PartialWaveTable, low: float, high: float) -> float:
@@ -3676,6 +4758,7 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
     """
     from optmat._catalogue import dataset  # noqa: PLC0415 - read when first asked
 
+    status, reason = _standing(entry)
     # Each dataset once: one may be read twice (a continuation and the minimum).
     keys = tuple(
         dict.fromkeys(
@@ -3700,37 +4783,10 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
         raise UnavailableModelError(msg)
     threshold = reference.threshold_au
     to_au = E_CHARGE / AU_ENERGY
-    measured = _entry_cross_section(entry)
-    omega, beta, spread = _measured_asymmetry(entry, float(measured.energies[-1]))
-    level = dataset(str(entry["upper_threshold"]))
-    wavenumber = float(level.scaled_values()[0])  # cm-1
-    upper = threshold + 100 * wavenumber * 2 * math.pi * HBAR * C / AU_ENERGY
-    starts = {
-        "the measured cross-section starts at its first sample": float(
-            measured.energies[0]
-        ),
-        "the measured asymmetry parameter starts at its first point with every level "
-        "of the ion measured": float(omega[0]),
-        "between the two fine-structure thresholds the amplitude is resonant, a gap "
-        "of every table (OEP 12, section 4.7)": upper,
-    }
-    start_reason, start = max(starts.items(), key=lambda item: item[1])
     to_ev = AU_ENERGY / E_CHARGE
-    last = float(measured.energies[-1])
-    ends = {
-        f"the measured cross-section ends at its last sample below the first "
-        f"resonance ({entry['resonance']}), photon energy {last * to_ev:.2f} eV: "
-        f"{entry['upper_reason']} (OEP 12, sections 4.7 and 5)": last,
-        "the measured asymmetry parameter ends at its last point, photon energy "
-        f"{float(omega[-1]) * to_ev:.2f} eV (OEP 12, phase 3)": float(omega[-1]),
-    }
-    end_reason, end = min(ends.items(), key=lambda item: item[1])
-    low = start - threshold
-    high = end - threshold
-    limits = (
-        f"{start_reason}, photon energy {start * to_ev:.2f} eV (OEP 12, phase 3)",
-        end_reason,
-    )
+    inputs = _p_shell_inputs(entry, threshold)
+    measured, (omega, beta, spread) = inputs.cross_section, inputs.asymmetry
+    low, high = inputs.energy_range
     grid = reference.energies
     energies = np.concatenate(([low], grid[(grid > low) & (grid < high)], [high]))
     phase = reference._bracket_phase(energies)
@@ -3788,7 +4844,7 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
         phase_table=reference,
         approved_figures=approvals,
         gate=reference.gate,
-        limits=limits,
+        limits=inputs.limits,
         sources=tuple(
             dict.fromkeys(
                 [str(name).partition("/")[0] for name in keys]
@@ -3796,6 +4852,6 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
                 + [reference.sources[-1]]
             )
         ),
-        status="provisional",
-        status_reason=str(entry["status_reason"]),
+        status=status,
+        status_reason=reason,
     )

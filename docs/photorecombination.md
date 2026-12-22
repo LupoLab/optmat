@@ -9,12 +9,15 @@ fixes the normalisation and the phase conventions of that amplitude, assembles i
 radial dipoles and phase shifts, and supplies the analytic table of a hydrogen-like
 ion as the reference.
 
-**Helium and argon have recommended tables**, status `provisional`: helium's from
-25.13 to 51.25 eV, the measured modulus with a published two-electron phase
-([below](#the-recommended-table-of-helium)), and argon's from 16.53 to 26.00 eV, the
-measured modulus with the phase of a one-electron calculation
-([below](#the-recommended-table-of-argon)). `amplitudes(gas)` refuses neon, krypton
-and xenon, with the reason, and refuses molecules and ions. What else exists
+**Helium has a recommended table**, status `provisional`: from 25.13 to 51.25 eV, the
+measured modulus with a published two-electron phase
+([below](#the-recommended-table-of-helium)). **The measured modulus alone**, with no
+phase, is `modulus(gas)` for helium, from its threshold to 59.00 eV, and for argon,
+from 16.53 to 26.00 eV ([below](#the-measured-modulus-alone)). For argon that is the
+answer: argon has no recommended complex amplitude, by the maintainer's decision
+([below](#argon-the-measured-modulus-and-a-table-kept-for-comparison)), and
+`amplitudes("Ar")` refuses with the reason. `amplitudes(gas)` refuses neon, krypton
+and xenon too, with the reason, and refuses molecules and ions. What else exists
 is the hydrogen-like atom, exact for hydrogen and for He⁺, the plane-wave amplitude in
 the same convention, the machinery that builds a table from radial dipoles and phase
 shifts, and the one-electron tables of He, Ne and Ar in curated potentials, which are
@@ -340,6 +343,83 @@ neither is recommended. Helium's cross-section in Tong and Lin's potential is 12
 above Samson et al.'s measurement at 25 eV and 21 % below it at 59 eV. The phase
 sensitivity to the potential is available for argon alone.
 
+## The measured modulus alone
+
+`modulus(gas)` returns the modulus on the axis that measurement fixes, with nothing
+calculated in it: the identity of OEP 12, section 4.5,
+$|D_\mathrm{rec}| = [\sigma(1+\beta)/(16\pi^3 g\,\alpha\,\omega k)]^{1/2}$, with a
+measured partial cross-section $\sigma$ and, for a $p$ shell, a measured asymmetry
+parameter $\beta$ ($\beta = 2$ for an $s$ shell). Its class is `ModulusTable`, its
+status `provisional`. It has the conventions of every table here (one electron of the
+sublevel $m = 0$, return along the axis, SI at the interface), and it serves the
+modulus (`modulus`, `modulus_au`), its relative uncertainty (`modulus_uncertainty`,
+section 4.10), and the measurements it rests on (`cross_section`,
+`asymmetry_parameter`), with `threshold`, `intervals`, `gaps`, `identity` and
+`approved_figures`. It has no `amplitude`, `amplitude_au`, `phase` or
+`phase_uncertainty`: measurement fixes the modulus on the axis and not the phase
+(section 4.5). Its refusals are those of every table: at or below the threshold,
+`ArgumentError`; beyond its range or in a gap, `UnavailableModelError`, with the
+reason the range ends there.
+
+- **Helium**: Samson et al.'s cross-section (`samson_1994`), from the threshold
+  (24.587 eV; the measurement's first sample lies just below it) to its last sample below the
+  first $2snp$ resonance, 59.00 eV. Inside 25.13 to 51.25 eV it is the modulus of the
+  recommended table, to rounding; below and above, where the published phase is not
+  used, the modulus is still measured. Its uncertainty is half Samson et al.'s stated
+  relative uncertainty: 0.50 % to 48 eV and 0.75 % from 49 eV.
+- **Argon**: the same measured inputs as argon's table below, Samson and Stolte's
+  cross-section (`samson_2002`) and Holland et al.'s $\beta$ (`holland_1982`, both
+  levels by their statistical weights), continued from 24.80 eV by Houlgate et al.'s
+  digitised $\beta$ (`houlgate_1976`, under the maintainer's approval), from 16.53 to
+  26.00 eV. It is the modulus of the table kept for comparison, to rounding. Building
+  it reads no calculated table and does not locate the measured minimum.
+- **Neon, krypton and xenon** are refused, each with what it lacks: for neon, the use
+  of the compiled $\beta$ from 30 eV (`wuilleumier_1979`) as a measurement is
+  undecided (OEP 12, Q38), and below 30 eV a measured $\beta$ is curated at 26.86 eV
+  only; for krypton and xenon, $\beta$ by level is curated to 24.80 eV but no measured
+  partial cross-section of the valence subshell is.
+
+| Photon energy (eV) | Argon's modulus (m$^{5/2}$) | Relative uncertainty | Measured $\beta$ |
+|---|---|---|---|
+| 16.54 | 2.143e-26 | 6.0 % | 0.02 |
+| 18.00 | 1.904e-26 | 3.5 % | 0.38 |
+| 21.22 | 1.653e-26 | 2.9 % | 0.84 |
+| 23.00 | 1.565e-26 | 3.2 % | 1.10 |
+| 25.99 | 1.385e-26 | 3.6 % | 1.37 |
+
+**Using it with a phase of one's own.** A consumer that needs a complex amplitude,
+such as a model of high-harmonic generation, keeps its own amplitude $D_\mathrm{own}$
+(the plane wave, or its own calculation) and multiplies it by the real factor
+$|D_\mathrm{rec}|/|D_\mathrm{own}|$ at each photon energy: the product has the measured
+modulus and the consumer's phase. The factor changes no delay, since it is real; the
+attosecond delay of the product is the consumer's own model's.
+
+```{warning}
+A phase attached to the measured modulus is the consumer's, not optmat's. It is not
+qualified by any test here, it does not come with an uncertainty, and the product is
+not a table of this module: report it as the measured modulus with the phase of the
+model it came from. Do not take the phase of a calculated table
+(`amplitudes(gas, source="calculated")`) and present the product as a recommended
+amplitude; for argon the calculation's phase fails the tests that measurement can
+apply (below).
+```
+
+```python
+argon = pr.modulus("Ar")
+assert isinstance(argon, pr.ModulusTable) and argon.identity.status == "provisional"
+omega = np.array([17.0, 21.22, 25.0]) * E_CHARGE / HBAR  # photon energies, rad/s
+modulus = argon.modulus(omega)  # m^(5/2): measured, one electron, m = 0, on the axis
+relative = argon.modulus_uncertainty(omega)  # relative, from the stated uncertainties
+assert not hasattr(argon, "phase") and not hasattr(argon, "amplitude")
+own = pr.plane_wave(omega, argon.threshold)  # the consumer's own amplitude
+scaled = own * (modulus / np.abs(own))  # the measured modulus, the consumer's phase
+assert np.allclose(np.angle(scaled), np.angle(own))
+try:
+    pr.modulus("Kr")
+except UnavailableModelError as refusal:
+    assert "no measured partial cross-section" in str(refusal)
+```
+
 ## The recommended table of helium
 
 Table E of OEP 12: the modulus on the axis is the measured one, through the identity
@@ -406,13 +486,36 @@ except UnavailableModelError as refusal:
     assert "2s2p 1P resonance" in str(refusal)
 ```
 
-## The recommended table of argon
+## Argon: the measured modulus, and a table kept for comparison
 
-Table E for a $p$ shell: the modulus on the axis is the measured one, through the
-identity with the measured $\beta$, and the phase is that of the one-electron table in
-Muller's potential at the same electron energy (OEP 12, Q11 and Q12). What is measured:
-the cross-section and $\beta$, so the modulus. What is calculated: the phase, all of
-it. Its class is `MeasuredTable`, its status `provisional`.
+Argon has no recommended complex amplitude: `amplitudes("Ar")` refuses, and what is
+recommended is the measured modulus, `modulus("Ar")` ([above](#the-measured-modulus-alone)).
+The table below, table E for a $p$ shell, is the same measured modulus with the phase
+of the one-electron table in Muller's potential at the same electron energy (OEP 12,
+Q11 and Q12). It meets the conditions of OEP 12, section 7 (its phase passes the gate
+on the threshold phase), but the maintainer decided on 2026-12-22 (OEP 12, Q13) that
+it is kept for comparison and not recommended: its class is `MeasuredTable`, its
+status `comparison`, and it is returned only by name,
+`amplitudes("Ar", source="calculated_phase")`; nothing falls back to it. The reasons:
+
+- the calculation whose phase it carries fails both tests that measurement can apply
+  on 16.53 to 26 eV. Its $\beta$ lies 0.45 to 0.85 above the measured one, 2.9 to 9.8
+  standard uncertainties (V8, below). And the ratio of the measured modulus on the
+  axis to Muller's is 0.47 at 16.54 eV, 0.94 at 21.22 eV and 1.60 at 25.99 eV (Tong
+  and Lin's: 0.48, 1.03 and 2.01), where a calculation whose amplitude is the atom's
+  would give 1 within the modulus uncertainty of 3 to 6 %;
+- so the phase's stated uncertainty is 0.92 to 2.12 rad across the range, against
+  helium's 0.016 to 0.023 rad;
+- OEP 12, section 11, already declines to recommend helium's measured modulus with a
+  phase known to be wrong by 0.14 rad at threshold.
+
+In fairness, not all of the phase is uncertain. Of its change of 4.29 rad from 16.53
+to 26 eV, the $s$ wave's Coulomb phase $\sigma_0$, which is exact, gives 2.87 rad, two
+thirds; the rest passes through the short-range shift $\delta_0$ and the relative
+phase $\arg(1 - 2xe^{i\Delta})$, which carry the calculation's error.
+
+What is measured in the table: the cross-section and $\beta$, so the modulus. What is
+calculated: the phase, all of it.
 
 - **Cross-section.** Samson and Stolte's total photoabsorption (`samson_2002`), which
   below the $3s \to np$ windows and the $3s$ threshold is the $3p$ partial
@@ -500,8 +603,8 @@ it. Its class is `MeasuredTable`, its status `provisional`.
   dominates everywhere: the phase uncertainty runs from 1.24 rad at 16.53 eV to 0.94 rad
   at 26 eV, and never falls below 0.91 rad. It is a bound, not a standard deviation.
   **The phase is therefore nearly uninformative on this range; the table's value is its
-  measured modulus**, with a phase that has the calculation's form and an uncertainty of
-  about a radian or more. Not in the uncertainty, and smaller than it everywhere: the
+  measured modulus**, which `modulus("Ar")` serves alone, with a phase that has the
+  calculation's form and an uncertainty of about a radian or more. Not in the uncertainty, and smaller than it everywhere: the
   calculation's own threshold is the configuration average of the two levels, 0.06 eV
   above the $^2P_{3/2}$ threshold the table counts from (taking the short-range pieces
   at the calculation's own electron energy changes the phase by 0.008 rad at 16.7 eV),
@@ -532,13 +635,19 @@ it. Its class is `MeasuredTable`, its status `provisional`.
   coupling between channels matters (OEP 12, section 4.7): the relative phase of their
   $s$ and $d$ waves is not the atom's there. The table carries the measured modulus
   and the calculation's phase, and the phase uncertainty counts that disagreement
-  through the consistency term above.
+  through the consistency term above; it is the first reason the table is not
+  recommended.
 
 ```python
-argon = pr.amplitudes("Ar")
-assert isinstance(argon, MeasuredTable) and argon.identity.status == "provisional"
+try:
+    pr.amplitudes("Ar")  # no recommended complex amplitude: the decision on Q13
+except UnavailableModelError as refusal:
+    assert 'modulus("Ar")' in str(refusal)
+argon = pr.amplitudes("Ar", source="calculated_phase")  # by name only
+assert isinstance(argon, MeasuredTable) and argon.identity.status == "comparison"
 omega = np.array([17.0, 21.22, 25.0]) * E_CHARGE / HBAR  # photon energies, rad/s
 d = argon.amplitude(omega)  # m^(5/2): measured modulus, Muller's phase
+assert np.allclose(np.abs(d), pr.modulus("Ar").modulus(omega), rtol=1e-14, atol=0)
 beta = argon.asymmetry_parameter(omega)  # Holland et al.'s, both levels
 radians = argon.phase_uncertainty(omega)  # rad, about 1 or more: beta's consistency
 assert argon.calculation.potential == "muller_1999"  # where the phase comes from
@@ -549,8 +658,10 @@ except UnavailableModelError as refusal:
 ```
 
 Neon's $2p$ partial cross-section of Bizau and Wuilleumier and its $\beta$ at three
-photon energies (`dehmer_1975`) are curated, but neon has no recommended table: no
-calculated phase of neon passes the gate. Krypton's and xenon's $\beta$ are curated
+photon energies (`dehmer_1975`) and from 30 eV (`wuilleumier_1979`, a compiled curve)
+are curated, but neon has no recommended table: no calculated phase of neon passes
+the gate. It has no modulus table either while the use of the compiled $\beta$ is
+undecided (OEP 12, Q38). Krypton's and xenon's $\beta$ are curated
 per level of the ion, at four photon energies (`dehmer_1975`) and from near threshold
 to 24.80 eV (`holland_1982`), with no calculated table.
 
@@ -561,10 +672,14 @@ to 24.80 eV (`holland_1982`), with no calculated table.
 | A frequency at or below the threshold | `ArgumentError` | $k \le 0$; the table applies no margin above it |
 | A frequency beyond the table, or in a gap of its amplitude | `UnavailableModelError` | not qualified there; the gap states its reason |
 | The phase where the amplitude passes through or near zero | `UnavailableModelError` | not defined, or not resolved by the grid |
+| `amplitudes("Ar")` | `UnavailableModelError` | no recommended complex amplitude, by the maintainer's decision on OEP 12, Q13; the message gives the reasons and names `modulus("Ar")` and `amplitudes("Ar", source="calculated_phase")` |
 | `amplitudes(gas)` for Ne, Kr, Xe | `UnavailableModelError` | no recommended table: neon's calculated phase fails the gate, krypton and xenon have no calculated table; the message names the calculated tables there are |
+| `modulus(gas)` for Ne, Kr, Xe | `UnavailableModelError` | the measurements the modulus needs are not curated or not decided; the message says which |
+| `amplitudes(gas, source="calculated_phase")` for He, Ne, Kr, Xe, or in a potential other than `muller_1999` | `UnavailableModelError` | only argon's measured modulus is kept for comparison with a calculated phase; helium's is in its recommended table |
 | Helium's recommended table below 25.13 eV or above 51.25 eV | `UnavailableModelError` | the published phase starts at $k = 0.2$ and is used to $k = 1.4$; the message says which |
-| Argon's recommended table below 16.53 eV or above 26.00 eV | `UnavailableModelError` | the measured $\beta$ of both levels starts at 16.53 eV; the measured cross-section is the $3p$ partial one only below the first window; the message says which |
-| `radial_dipole` or `phase_shift` of a recommended table | `UnavailableModelError` | it holds the modulus on the axis and a phase, not a pair of radial dipoles |
+| Argon's modulus, or its table kept for comparison, below 16.53 eV or above 26.00 eV | `UnavailableModelError` | the measured $\beta$ of both levels starts at 16.53 eV; the measured cross-section is the $3p$ partial one only below the first window; the message says which |
+| Helium's modulus above 59.00 eV | `UnavailableModelError` | no sample of the measured cross-section between 59 eV and the first $2snp$ resonance |
+| `radial_dipole` or `phase_shift` of a `MeasuredTable` | `UnavailableModelError` | it holds the modulus on the axis and a phase, not a pair of radial dipoles |
 | `amplitudes(gas, source="calculated")` for Kr, Xe, or in a potential the gas does not have | `UnavailableModelError` | the one-electron tables are built for He, Ne and Ar; the message lists the gas's potentials |
 | `amplitudes("Ar", source="calculated")` with no potential | `ArgumentError` | argon has two potentials and none is a default |
 | A molecule | `UnavailableModelError` | its amplitude depends on orientation and nuclear geometry |

@@ -2,9 +2,13 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Argon's recommended photorecombination table (OEP 12, phase 3, part 2).
+"""Argon's measured photorecombination tables (OEP 12, phase 3, parts 2 and 3).
 
-Argon's table E takes its modulus from measurements, the total photoabsorption of
+Argon has no recommended complex amplitude (the maintainer's decision on Q13): its
+measured modulus is ``modulus("Ar")``, and its table E, the same modulus with the phase
+of the calculated table in Muller's potential, is kept for comparison and returned only
+as ``amplitudes("Ar", source="calculated_phase")``. Both take the modulus from
+measurements, the total photoabsorption of
 samson_2002 below the first window (there the 3p partial cross-section) and the 3p
 asymmetry parameter of holland_1982's Table 1 (the two levels of the ion combined by
 their statistical weights), continued above its last row (24.80 eV) by the beta
@@ -17,7 +21,8 @@ comparison, and it is a cross-check of the figure.
 Independent checks (the expectation is formed here from the curated datasets and the
 stored calculation, with the formulas written out): the range and its limits; the
 combination of the two levels' beta and its uncertainty; the V9
-modulus (log-log and linear interpolation and the identity of section 4.5 in SI); the
+modulus of both tables (log-log and linear interpolation and the identity of section
+4.5 in SI); the
 V9 phase (assembled from the stored radial dipoles and phase shifts with mpmath's
 Coulomb phases); V10; V12 (draws from the stated uncertainties); the cross-checks of
 the digitised figure and of the printed table; the displacement and consistency terms
@@ -65,17 +70,33 @@ def _omega(ev):
 
 @pytest.fixture
 def argon() -> pr.MeasuredTable:
-    table = pr.amplitudes("Ar")
+    """Return argon's table E, kept for comparison: the measured modulus and a phase."""
+    table = pr.amplitudes("Ar", source="calculated_phase")
     assert isinstance(table, pr.MeasuredTable)
     return table
 
 
 @pytest.fixture
+def argon_modulus() -> pr.ModulusTable:
+    """Return argon's measured modulus alone."""
+    return pr.modulus("Ar")
+
+
+@pytest.fixture
 def fresh_argon():
-    """Clear the cached recommended table before and after a test that patches it."""
-    pr._recommended_table.cache_clear()
+    """Clear the cached measured tables before and after a test that patches them."""
+    pr._measured_table.cache_clear()
+    pr._modulus_table.cache_clear()
     yield
-    pr._recommended_table.cache_clear()
+    pr._measured_table.cache_clear()
+    pr._modulus_table.cache_clear()
+
+
+def _named() -> pr.MeasuredTable:
+    """Return argon's table E as it is built now (the configuration may be patched)."""
+    table = pr.amplitudes("Ar", source="calculated_phase")
+    assert isinstance(table, pr.MeasuredTable)
+    return table
 
 
 def _muller() -> pr.CalculatedTable:
@@ -166,9 +187,11 @@ def _modulus_si(ev: np.ndarray, sigma_mb: np.ndarray, beta: np.ndarray) -> np.nd
 # -- the table and its range -----------------------------------------------------------
 
 
-def test_argon_is_provisional_with_its_inputs_named(argon):
-    assert argon.identity.name == "photorecombination/Ar/3p/recommended"
-    assert argon.identity.status == "provisional"
+def test_argon_is_kept_for_comparison_with_its_inputs_named(argon):
+    assert argon.identity.name == "photorecombination/Ar/3p/calculated_phase"
+    assert argon.identity.status == "comparison"
+    assert "kept for comparison and not recommended" in argon.identity.status_reason
+    assert "2026-12-22" in argon.identity.status_reason
     for record in (
         "samson_2002",
         "holland_1982",
@@ -192,21 +215,27 @@ def test_argon_is_provisional_with_its_inputs_named(argon):
     assert "2026-12-20" in approval
 
 
-def test_the_approval_is_part_of_the_identity(argon, monkeypatch, fresh_argon):
+def test_the_approval_is_part_of_the_identity(
+    argon, argon_modulus, monkeypatch, fresh_argon
+):
     # A table built under a different recorded approval is a different table.
-    record = argon.identity_record()
-    assert record["fields"]["approved_figures"] == [list(argon.approved_figures[0])]
+    for table in (argon, argon_modulus):
+        record = table.identity_record()
+        assert record["fields"]["approved_figures"] == [list(table.approved_figures[0])]
     entry: dict = dict(pr._recommended_configuration()["Ar"])  # type: ignore[arg-type]
     entry["approved_figures"] = {"houlgate_1976/fig1_3p": "another decision"}
     configuration = {**pr._recommended_configuration(), "Ar": entry}
     monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
-    other = pr.amplitudes("Ar")
-    assert isinstance(other, pr.MeasuredTable)
-    assert other.approved_figures == (("houlgate_1976/fig1_3p", "another decision"),)
-    assert other.identity.digest != argon.identity.digest
+    for before, other in ((argon, _named()), (argon_modulus, pr.modulus("Ar"))):
+        assert other.approved_figures == (
+            ("houlgate_1976/fig1_3p", "another decision"),
+        )
+        assert other.identity.digest != before.identity.digest
 
 
-def test_the_range_runs_from_the_first_beta_to_the_last_sample_below_the_window(argon):
+def test_the_range_runs_from_the_first_beta_to_the_last_sample_below_the_window(
+    argon, argon_modulus
+):
     # The first row of holland_1982 at which both levels are printed (16.31 eV has the
     # 2P3/2 level only).
     three = dataset("holland_1982/ar_3p_2p32").abscissa_values()
@@ -222,60 +251,77 @@ def test_the_range_runs_from_the_first_beta_to_the_last_sample_below_the_window(
     upper = IP + 100 * level * 2 * math.pi * HBAR * C / E_CHARGE
     assert upper < first
     assert samson[0] < first
-    low, high = (float(e) / EV + IP for e in argon.energy_range)
-    assert low == pytest.approx(first, rel=ROUNDING, abs=0)
-    assert high == pytest.approx(last, rel=ROUNDING, abs=0)
     assert last == 26.0
     assert window > last
-    # V19 for argon: samson_2002's rows inside the windows (26.65 eV upward) are never
-    # nodes of the cross-section, which ends at its 26 eV sample.
     assert np.any(samson > window)
-    nodes = argon.cross_section_energies / EV
-    assert nodes[-1] == pytest.approx(last, rel=ROUNDING, abs=0)
-    assert np.all(nodes < window)
-    below, above = argon.limits
-    assert (
-        "the measured asymmetry parameter starts at its first point with every level"
-        in below
-    )
-    assert "16.53 eV" in below
-    assert "sakamoto_2010/window_Ar" in above
-    assert "26.00 eV" in above
+    # The modulus table covers the same range, with the same reasons, and is referred
+    # to the same threshold.
+    assert argon_modulus.threshold_au == argon.threshold_au
+    assert argon_modulus.intervals == argon.intervals
+    for table in (argon, argon_modulus):
+        low, high = (float(e) / EV + IP for e in table.energy_range)
+        assert low == pytest.approx(first, rel=ROUNDING, abs=0)
+        assert high == pytest.approx(last, rel=ROUNDING, abs=0)
+        # V19 for argon: samson_2002's rows inside the windows (26.65 eV upward) are
+        # never nodes of the cross-section, which ends at its 26 eV sample.
+        nodes = table.cross_section_energies / EV
+        assert nodes[-1] == pytest.approx(last, rel=ROUNDING, abs=0)
+        assert np.all(nodes < window)
+        below, above = table.limits
+        assert (
+            "the measured asymmetry parameter starts at its first point with every "
+            "level" in below
+        )
+        assert "16.53 eV" in below
+        assert "sakamoto_2010/window_Ar" in above
+        assert "26.00 eV" in above
 
 
 @pytest.mark.parametrize("ev", [16.0, 16.52, 26.01, 27.0, 40.81])
-def test_v16_argon_is_refused_beyond_its_range_with_the_reason(argon, ev):
-    with pytest.raises(UnavailableModelError) as refused:
-        argon.amplitude(_omega(ev))
-    reason = str(refused.value)
-    if ev < 20:
-        assert "the measured asymmetry parameter starts at its first point" in reason
-    else:
-        assert "the measured cross-section ends at its last sample" in reason
+def test_v16_argon_is_refused_beyond_its_range_with_the_reason(
+    argon, argon_modulus, ev
+):
+    for call in (argon.amplitude, argon_modulus.modulus):
+        with pytest.raises(UnavailableModelError) as refused:
+            call(_omega(ev))
+        reason = str(refused.value)
+        if ev < 20:
+            assert (
+                "the measured asymmetry parameter starts at its first point" in reason
+            )
+        else:
+            assert "the measured cross-section ends at its last sample" in reason
 
 
 def test_without_the_continuation_the_table_ends_at_the_printed_beta(
     monkeypatch, fresh_argon
 ):
     # The alternative to continuing beta with the digitised figure from 24.80 to
-    # 26 eV: the table ends at holland_1982's last row, with that reason, and is the
-    # same below it.
+    # 26 eV (OEP 12, Q36, decided to keep it), one line of the configuration: both
+    # tables end at holland_1982's last row, with that reason, and are the same below
+    # it.
     entry: dict = dict(pr._recommended_configuration()["Ar"])  # type: ignore[arg-type]
     del entry["asymmetry_continued"]
     configuration = {**pr._recommended_configuration(), "Ar": entry}
     monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
-    ended = pr.amplitudes("Ar")
-    assert isinstance(ended, pr.MeasuredTable)
-    low, high = (float(e) / EV + IP for e in ended.energy_range)
-    assert (low, high) == pytest.approx((16.53, 24.80), rel=ROUNDING, abs=0)
-    assert "the measured asymmetry parameter ends at its last point" in ended.limits[1]
-    assert "24.80 eV" in ended.limits[1]
-    with pytest.raises(UnavailableModelError, match="ends at its last point"):
-        ended.amplitude(_omega(25.0))
+    ended = _named()
+    alone = pr.modulus("Ar")
     x, beta, _ = _measured_beta()
-    assert ended.asymmetries == pytest.approx(beta[x <= 24.80], rel=ROUNDING, abs=0)
-    # The figure still locates the measured minimum, so it stays approved.
+    for table, call in ((ended, ended.amplitude), (alone, alone.modulus)):
+        low, high = (float(e) / EV + IP for e in table.energy_range)
+        assert (low, high) == pytest.approx((16.53, 24.80), rel=ROUNDING, abs=0)
+        assert (
+            "the measured asymmetry parameter ends at its last point" in table.limits[1]
+        )
+        assert "24.80 eV" in table.limits[1]
+        with pytest.raises(UnavailableModelError, match="ends at its last point"):
+            call(_omega(25.0))
+        assert table.asymmetries == pytest.approx(beta[x <= 24.80], rel=ROUNDING, abs=0)
+    # The figure still locates the measured minimum of table E, so it stays approved
+    # there; the modulus alone no longer reads it.
     assert [key for key, _ in ended.approved_figures] == ["houlgate_1976/fig1_3p"]
+    assert alone.approved_figures == ()
+    assert "houlgate_1976" not in alone.identity.sources
 
 
 def test_v16_argon_holds_no_radial_dipoles(argon):
@@ -286,16 +332,17 @@ def test_v16_argon_holds_no_radial_dipoles(argon):
 # -- V9: the table against its inputs --------------------------------------------------
 
 
-def test_the_two_levels_combine_by_their_statistical_weights(argon):
+def test_the_two_levels_combine_by_their_statistical_weights(argon, argon_modulus):
     # Section 4.7: beta is the mean of the levels' beta weighted by their partial
     # cross-sections; none is curated, so the statistical weights 2J + 1, with the
     # uncertainty of the rule written out in _measured_beta.
     x, beta, spread = _measured_beta()
-    assert argon.asymmetry_energies / EV == pytest.approx(x, rel=ROUNDING, abs=0)
-    assert argon.asymmetries == pytest.approx(beta, rel=ROUNDING, abs=ROUNDING)
-    assert argon.asymmetry_uncertainties == pytest.approx(
-        spread, rel=ROUNDING, abs=ROUNDING
-    )
+    for table in (argon, argon_modulus):
+        assert table.asymmetry_energies / EV == pytest.approx(x, rel=ROUNDING, abs=0)
+        assert table.asymmetries == pytest.approx(beta, rel=ROUNDING, abs=ROUNDING)
+        assert table.asymmetry_uncertainties == pytest.approx(
+            spread, rel=ROUNDING, abs=ROUNDING
+        )
     # 15 rows of holland_1982 and one point of the figure, 26.12 eV.
     assert len(x) == 16
     assert x[-2:] == pytest.approx([24.80, 26.121], rel=ROUNDING, abs=0)
@@ -320,19 +367,27 @@ def test_one_unresolved_level_is_its_dataset():
     assert beta == pytest.approx(dehmer.scaled_values(), rel=ROUNDING, abs=0)
     assert spread == pytest.approx(dehmer.standard_uncertainty(), rel=ROUNDING, abs=0)
     assert pr._asymmetry_keys(entry) == ("dehmer_1975/ar_3p", "houlgate_1976/fig1_3p")
+    assert pr._asymmetry_inputs(entry) == ("dehmer_1975/ar_3p",)
 
 
 @pytest.mark.parametrize("ev", INSIDE)
-def test_v9_the_modulus_returns_the_measurements(argon, ev):
+def test_v9_the_modulus_returns_the_measurements(argon, argon_modulus, ev):
     sigma = _samson_log_log(np.array([ev]))
     beta = _beta(np.array([ev]))
     expected = _modulus_si(np.array([ev]), sigma, beta)
     assert np.abs(argon.amplitude(_omega([ev]))) == pytest.approx(
         expected, rel=ROUNDING, abs=0
     )
-    assert argon.asymmetry_parameter(_omega([ev])) == pytest.approx(
-        beta, rel=ROUNDING, abs=ROUNDING
+    assert argon_modulus.modulus(_omega([ev])) == pytest.approx(
+        expected, rel=ROUNDING, abs=0
     )
+    for table in (argon, argon_modulus):
+        assert table.asymmetry_parameter(_omega([ev])) == pytest.approx(
+            beta, rel=ROUNDING, abs=ROUNDING
+        )
+        assert table.cross_section(_omega([ev])) == pytest.approx(
+            sigma * 1e-22, rel=ROUNDING, abs=0
+        )
 
 
 def _stored(potential: str = "muller_1999") -> dict:
@@ -391,7 +446,7 @@ def test_v9_the_phase_is_the_stored_calculation_assembled(argon, ev):
 @pytest.mark.parametrize(
     ("held_out", "count"), [("dehmer_1975/ar_3p", 2), ("houlgate_1976/fig1_3p", 4)]
 )
-def test_v10_the_modulus_against_a_held_out_beta(argon, held_out, count):
+def test_v10_the_modulus_against_a_held_out_beta(argon, argon_modulus, held_out, count):
     # Fixed before the comparison: the modulus the held-out beta gives, with the same
     # cross-section, differs from the table's by at most the two asymmetry parameters'
     # combined uncertainty, (1/2) hypot(u_T / (1 + beta_T), u_H / (1 + beta_H)); the
@@ -416,10 +471,13 @@ def test_v10_the_modulus_against_a_held_out_beta(argon, held_out, count):
     x, beta, spread = _measured_beta()
     beta_t, u_t = np.interp(ev, x, beta), np.interp(ev, x, spread)
     held = _modulus_si(ev, _samson_log_log(ev), beta_h)
-    table = np.abs(argon.amplitude(_omega(ev)))
     combined = 0.5 * np.hypot(u_t / (1 + beta_t), u_h / (1 + beta_h))
-    deviation = np.abs(held / table - 1)
-    assert np.all(deviation <= combined)
+    for table in (
+        np.abs(argon.amplitude(_omega(ev))),
+        argon_modulus.modulus(_omega(ev)),
+    ):
+        deviation = np.abs(held / table - 1)
+        assert np.all(deviation <= combined)
 
 
 # -- V12: the stated modulus uncertainty against a Monte Carlo -------------------------
@@ -437,7 +495,7 @@ def _sampling_tolerance(spread: float) -> float:
     return 4 / math.sqrt(2 * SAMPLES) + spread**2
 
 
-def test_v12_argon_modulus_uncertainty_against_a_monte_carlo(argon):
+def test_v12_argon_modulus_uncertainty_against_a_monte_carlo(argon, argon_modulus):
     # At the nodes of beta inside the range (holland_1982's rows; the figure's point
     # at 26.12 eV lies beyond it), where beta and its uncertainty are those of the
     # combination written out in _measured_beta: beta drawn from that uncertainty, the
@@ -457,11 +515,12 @@ def test_v12_argon_modulus_uncertainty_against_a_monte_carlo(argon):
         draws_beta = beta + u_beta * rng.standard_normal(SAMPLES)
         modulus = np.sqrt(draws_sigma * (1 + draws_beta))
         spread = math.hypot(u_sigma, u_beta / (1 + beta))
-        assert np.std(modulus) / np.mean(modulus) == pytest.approx(
-            float(argon.modulus_uncertainty(_omega(x))),
-            rel=_sampling_tolerance(spread),
-            abs=0,
-        )
+        for table in (argon, argon_modulus):
+            assert np.std(modulus) / np.mean(modulus) == pytest.approx(
+                float(table.modulus_uncertainty(_omega(x))),
+                rel=_sampling_tolerance(spread),
+                abs=0,
+            )
 
 
 # -- the cross-check of the digitised figure (TC-1181) ---------------------------------
@@ -582,7 +641,9 @@ def test_a_figure_that_fails_its_cross_check_is_refused(monkeypatch, fresh_argon
     configuration = {**pr._recommended_configuration(), "Ar": entry}
     monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
     with pytest.raises(DataError, match="fails its cross-check against mobus_1993"):
-        pr.amplitudes("Ar")
+        _named()
+    with pytest.raises(DataError, match="fails its cross-check against mobus_1993"):
+        pr.modulus("Ar")
 
 
 def test_an_approved_figure_without_a_cross_check_is_refused(monkeypatch, fresh_argon):
@@ -591,7 +652,9 @@ def test_an_approved_figure_without_a_cross_check_is_refused(monkeypatch, fresh_
     configuration = {**pr._recommended_configuration(), "Ar": entry}
     monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
     with pytest.raises(DataError, match="figure_checks"):
-        pr.amplitudes("Ar")
+        _named()
+    with pytest.raises(DataError, match="figure_checks"):
+        pr.modulus("Ar")
 
 
 class _Rows:
@@ -855,7 +918,9 @@ def test_a_raster_figure_without_an_approval_is_refused(monkeypatch, fresh_argon
     configuration = {**pr._recommended_configuration(), "Ar": entry}
     monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
     with pytest.raises(DataError, match="approved_figures"):
-        pr.amplitudes("Ar")
+        _named()
+    with pytest.raises(DataError, match="approved_figures"):
+        pr.modulus("Ar")
 
 
 def test_a_raster_dataset_in_any_input_needs_an_approval(monkeypatch, fresh_argon):
@@ -866,7 +931,9 @@ def test_a_raster_dataset_in_any_input_needs_an_approval(monkeypatch, fresh_argo
     configuration = {**pr._recommended_configuration(), "Ar": entry}
     monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
     with pytest.raises(DataError, match="bachau_1990/fig1a_W2_L2: values read from"):
-        pr.amplitudes("Ar")
+        _named()
+    with pytest.raises(DataError, match="bachau_1990/fig1a_W2_L2: values read from"):
+        pr.modulus("Ar")
 
 
 def test_a_failing_phase_gives_no_table(monkeypatch, fresh_argon):
@@ -874,7 +941,9 @@ def test_a_failing_phase_gives_no_table(monkeypatch, fresh_argon):
     configuration = {**pr._recommended_configuration(), "Ar": entry}
     monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
     with pytest.raises(UnavailableModelError, match="tong_2005 fails the gate"):
-        pr.amplitudes("Ar")
+        _named()
+    # The modulus alone takes no phase, so the gate does not concern it.
+    assert pr.modulus("Ar").modulus(_omega(20.0)) > 0
 
 
 def test_a_minimum_at_the_edge_of_the_search_is_refused(monkeypatch, fresh_argon):
@@ -883,7 +952,9 @@ def test_a_minimum_at_the_edge_of_the_search_is_refused(monkeypatch, fresh_argon
     configuration = {**pr._recommended_configuration(), "Ar": entry}
     monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
     with pytest.raises(DataError, match="two lowest points must be neighbours"):
-        pr.amplitudes("Ar")
+        _named()
+    # The modulus alone does not locate the measured minimum.
+    assert pr.modulus("Ar").modulus(_omega(20.0)) > 0
 
 
 def test_two_lowest_points_apart_are_refused():

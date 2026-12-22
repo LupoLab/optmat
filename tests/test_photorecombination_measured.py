@@ -65,9 +65,9 @@ def helium() -> pr.MeasuredTable:
 @pytest.fixture
 def fresh_helium():
     """Clear the cached recommended table before and after a test that patches it."""
-    pr._recommended_table.cache_clear()
+    pr._measured_table.cache_clear()
     yield
-    pr._recommended_table.cache_clear()
+    pr._measured_table.cache_clear()
 
 
 def _calculated_helium() -> pr.CalculatedTable:
