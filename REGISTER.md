@@ -32932,3 +32932,129 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   `status_reason` (phase 2, which says no measured beta is curated) is stale and is
   left as it is, as OEP 12, Q32 asks the maintainer whether to change it.
 - **Status:** decided (2026-12-22).
+
+## TC-1197 Argon's later stages take Mironov et al.'s Hartree-Fock coefficients (2026-12-22)
+
+- **Where:** `src/optmat/gas/ions.py` (`_HARTREE_FOCK`, `_hartree_fock_coefficient`);
+  `src/optmat/gas/ionisation_rates.py` (`structure = "hartree_scaled"`,
+  `_statistical_structure`); `src/optmat/data/gas/ionisation_rates.toml`
+  (`ions."Ar+2"` to `"Ar+5"`); `src/optmat/data/sources/mironov_2025.toml` (notes);
+  `tests/gas/test_ion_rates_ladder.py`, `tests/gas/test_ions_stages.py`,
+  `tests/test_mironov_2025.py`; `docs/ions.md`; OEP 11, Part II, phase 4 continued.
+- **Decision:** the maintainer's, on phase 4's open question 2 (Q5): the tunnelling
+  models of Ar+2 to Ar+5 take the exact column of Mironov et al.'s Table III (p. 17),
+  the coefficient of the 3p orbital of the ion being ionised, 0.842, 0.876, 0.772 and
+  0.689, doubled to ADK's normalisation (TC-1099): 1.684, 1.752, 1.544 and 1.378. They
+  replace Hartree's formula with l* = n* - 1, which gives 0.84, 0.71, 0.67 and 0.63 of
+  them at NIST's energies. The models stay `untested`, with no default; the
+  uncertainty factor stays 5 (phase 4's open question 6, the maintainer's decision).
+  Neon's later stages keep Hartree's formula: no Hartree-Fock value of their 2p
+  orbitals is in hand; they are probably low in the same way, which the manual says.
+  This deviates from Part I's section 4.5 (Hartree, since no potential of these ions is
+  curated); Part I is not edited. TC-1158 and TC-1159 stand for neon; for argon their
+  coefficient (Hartree's formula) and the factor's composition are superseded here.
+- **The channels:** Mironov et al. give one coefficient per ion, the asymptote of the
+  ground state's Hartree-Fock orbital. The model multiplies Hartree's formula, at each
+  channel's energy, by the one factor that makes it Mironov et al.'s value at NIST's
+  energy of the stage: 1.19393, 1.41441, 1.49411 and 1.57639. So |C|^2 of every channel
+  rises by the same factor, the rate by 1.425469, 2.000550, 2.232360 and 2.485018 at
+  every field and wavelength, and V16's ratios do not move. Only Ar+2 has channels at
+  other energies (to 2D and 2P of Ar3+, 2.615 and 4.321 eV above 4S), and an ion in
+  another term (`initial_term`) has all its channels there. Their |C|^2 over the ground
+  channel's: 1.0742 and 1.1202 (this rule), 1 (Mironov et al.'s coefficient held equal,
+  C_kappa-l), 0.9255 and 0.8841 (Tong and Lin's C_l held equal, Ne+'s and Ar+'s
+  convention, TC-1199). The static rate of Ar+2 with C_kappa-l equal is 0.9976 and
+  0.9825 of this rule's at 0.5 and 1 times its barrier-suppression field; with C_l
+  equal, 0.9952 and 0.9652. The rule keeps the later stages' channels as phase 4 built
+  them (a third convention, used by neon's later stages), and keeps the change one
+  factor per ion.
+- **The energies:** the exact values are corrected by their authors to the
+  experimental ionisation energy (Eq. (A2)), whose values Appendix A does not list;
+  the paper takes ground-state energies from the NIST database (p. 8). They are taken
+  at NIST's energy, without carrying. The Hartree and ADK columns of the same table
+  imply other energies, by inverting Hartree's formula on the ADK column (within
+  0.05 eV from the printed digits): Ar+ 28.49 eV (NIST 27.63, +0.86 eV), Ar+2 42.62
+  (40.735, +1.88), Ar+3 59.15 (59.580, -0.43), Ar+4 74.27 (74.84, -0.58), Ar+5 90.33
+  (91.29, -0.97); perhaps Hartree-Fock orbital energies, which the paper does not say.
+  Had the exact values gone with those energies, carrying them to NIST's would change
+  the rates by 0.99 to 1.06 with C_l held, 0.95 to 1.02 with Hartree's shape. Phase 1's
+  report and TC-1099's discussion put Ar+'s column energy about 0.8 eV below NIST's;
+  it is 0.86 eV above (the test comment of TC-1099, "near 28.4 eV", has the sign
+  right). That merged text is not edited.
+- **Before and after (s^-1):** static, at 0.3, 1 and 2 times the barrier-suppression
+  field; Ar+2 (0.18675 a.u.) 3.0726e-05, 2.9441e12, 1.4190e15 before, 4.3799e-05,
+  4.1968e12, 2.0228e15 after; Ar+3 (0.29963) 1.1114e-06, 3.8654e12, 1.7558e15;
+  2.2234e-06, 7.7329e12, 3.5125e15; Ar+4 (0.37821) 3.5318e-09, 1.4616e12, 1.2327e15;
+  7.8841e-09, 3.2627e12, 2.7519e15; Ar+5 (0.46898) 2.0547e-11, 4.6409e11, 6.5732e14;
+  5.1059e-11, 1.1533e12, 1.6334e15. Cycle-averaged at 800 nm, at the intensities of
+  0.5 and 1 times that field: Ar+2 (3.060e14, 1.224e15 W/cm2) 7.8343e5, 8.2000e11
+  before, 1.1168e6, 1.1689e12 after; Ar+3 (7.877e14, 3.151e15) 1.0623e5, 9.1391e11;
+  2.1251e5, 1.8283e12; Ar+4 (1.255e15, 5.020e15) 4.6263e3, 3.2167e11; 1.0327e4,
+  7.1809e11; Ar+5 (1.930e15, 7.718e15) 228.89, 9.6134e10; 568.80, 2.3889e11. Phase 4's
+  1.4 to 2.5 holds.
+- **The factor 5:** for argon its parts are eta 2, the static correction 2, the memory
+  of terms 1.21 (V16) and the coefficient. Mironov et al. state no accuracy beyond the
+  stability of the match to 4 or 5 significant digits; the one test in hand is their
+  Ar+ coefficient, 1.828 in ADK's normalisation, against Ammosov et al.'s handbook
+  1.73 +- 0.15 (0.65 sigma), a factor 1.12 in the rate; it agrees with optmat's 1.825
+  computed in Tong and Lin's potential. In quadrature 2.7, at the extremes together
+  5.4 (2 x 2 x 1.12 x 1.21). The one-sided parts are now alpha = 9 and eta.
+- **Data rules:** `use` stays `check`: it names a dataset's role in a fit (docs/data.md),
+  and the constants other rate models read are `check` too (tong_2002 C_l, tong_2005
+  alpha, zhang_2014 Table XI). The record's notes say that models read the four
+  datasets. The stage record reads the dataset and refuses one that is not the exact
+  column in Mironov et al.'s normalisation; the rate model checks that its
+  configuration names the stage record's dataset.
+- **Digests:** of the fourteen argon identities compared (each ion static and at
+  800 nm, and Ar+2 to Ar+4 at 800 nm in their two other initial terms) all change;
+  neon's fourteen of the same set do not, nor their static rates; the ion models are
+  not in `golden_models.json`, which does not change.
+- **Status:** done (the models stay untested).
+
+## TC-1198 V9 rerun with Mironov et al.'s coefficients (2026-12-22)
+
+- **Where:** `tools/ladder_yields.py` (unchanged); `tests/gas/test_ion_rates_v9.py`;
+  `docs/ions.md`; supersedes TC-1162's numbers, not its method.
+- **Outcome:** I0 = 1.36e16 W/cm2, FWHM 14.5 um, rms of the shares 0.047 (0.045
+  before). At the authors' fitted focus, rms 0.162 (0.173). Shares at the centre, data
+  against model: Ar1+ 0.021, 0.000; Ar2+ 0.031, 0.000; Ar3+ 0.039, 0.002; Ar4+ 0.176,
+  0.257; Ar5+ 0.589, 0.672; Ar6+ 0.145, 0.069. Outer maxima of Ar1+ to Ar4+: 17.0,
+  13.0, 9.0 and 2.0 um against 15.5, 12.5, 10.0 and 5.0. Ar5+/Ar6+ at the centre: 9.73
+  against 4.07, a factor 2.4; 8.58 before. The comparison is worse, not better.
+  Phase 4 predicted about 4.15 for Ar+5's rate doubled alone; the decision raises all
+  four later rates (by 1.43 to 2.49), the fit lowers I0, and Ar+5's rate rises only
+  1.11 times relative to Ar+4's. With Ar+5's rate doubled again: 4.85, rms 0.041.
+  Nothing was tuned to this comparison.
+- **Sensitivity (`--perturb`):** one stage times 5: I0 0.91 to 1.52e16 W/cm2, FWHM
+  13.0 to 17.0 um, rms 0.044 to 0.063, Ar5+/Ar6+ 2.74 to 194; times 0.2: 1.21 to
+  1.70e16, 14.0 to 16.5, 0.047 to 0.069, 2.56 to 106; stages 3 to 6 times 5: 9.65e15,
+  15.5, 0.061, 24.3; times 0.2: 2.02e16, 14.0, 0.044, 5.31; stage 6 times 5: 1.28e16,
+  15.5, 0.044, 2.74. The largest single-stage move of the rms is 0.022, the outer
+  maxima move by up to 2 um. The profiles still do not tell the rates apart at the
+  factor 5.
+- **Doubt:** at the fitted peak the third stage reaches twice its barrier-suppression
+  field with 10 % of the atoms still Ar2+ (23 % before), and the first with 3.3 %
+  still neutral.
+- **Status:** done (an observation; the stages stay untested).
+
+## TC-1199 OEP 11, phase 3's open question 6: one C_l for an ion's channels (2026-12-22)
+
+- **Where:** OEP 11, Part II, phase 4 continued; the models of Ne+ and Ar+
+  (unchanged).
+- **Decision:** the maintainer's: the channels of Ne+ and Ar+ keep one C_l (Tong and
+  Lin's normalisation) for every channel, as implemented and as the neutrals' two
+  fine-structure channels do; equal C_kappa-l is not adopted. Reasons: it is the
+  convention of the neutral models, so the ladder's first and second stages agree;
+  neither convention is exact (each channel's orbital decays with its own exponent but
+  shares the inner part, so the right matching lies between the two); the spread is
+  small beside what is untested in these models (the alignment and the frequency
+  dependence); and the models' reasons state it.
+- **Checked:** recomputed from the models' channel energies: with C_kappa-l equal the
+  1D and 1S channels would be 8.72 % and 20.31 % faster for Ar+, 7.71 % and 16.06 %
+  for Ne+ (|C_kappa-l|^2 of 0.9198 and 0.8312 of 3P's with C_l equal; 0.9284 and
+  0.8616), as phase 3's report prints (8.7, 20.3, 7.7 and 16.1 %).
+- **The later stages:** their channels take Hartree's formula at each channel's energy,
+  a third convention: for Ar+2's channels to 2D and 2P it gives 1.074 and 1.120 of the
+  ground channel's |C|^2, against 1 with C_kappa-l equal and 0.926 and 0.884 with C_l
+  equal (TC-1197). This decision does not change them.
+- **Status:** done (no change of code, configuration or numbers).

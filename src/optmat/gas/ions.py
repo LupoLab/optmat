@@ -178,6 +178,16 @@ _ELEMENTS: Final[Mapping[Gas, tuple[int, tuple[int, int]]]] = {
     Gas.Ar: (6, (3, 1)),
 }
 
+_HARTREE_FOCK: Final[Mapping[Gas, str]] = {
+    # The gases whose stages after the second take a published Hartree-Fock
+    # coefficient of the initial ion's outer orbital, dataset ``exact_<ion>`` of the
+    # record, in place of Hartree's formula: argon, from Mironov et al.'s Table III
+    # (the maintainer's decision on OEP 11's phase 4, question 2; TC-1197). Their
+    # coefficient is half of ADK's (TC-1099). Neon has none and keeps Hartree's
+    # formula.
+    Gas.Ar: "mironov_2025",
+}
+
 _CM1: Final = 2 * math.pi * HBAR * C * 100
 """One cm^-1 as an energy, J (h c times 100 cm/m)."""
 
@@ -685,6 +695,10 @@ def _coefficient(
             "al.'s handbook value (OEP 11 §4.3, V18)."
         )
         return _computed_coefficient(_ion(species, 1), kappa, n_star), reason
+    if species in _HARTREE_FOCK:
+        return _hartree_fock_coefficient(
+            _HARTREE_FOCK[species], _ion(species, stage - 1)
+        )
     squared = hartree_coefficient_squared(n_star, n_star - 1)
     reason = (
         "Hartree's formula with l* = n* - 1 (Ammosov, Delone & Krainov 1986, Eq. 19): "
@@ -700,6 +714,69 @@ def _coefficient(
             status="untested",
             status_reason=(
                 "A formula: no calculation of this ion's orbital in hand tests it."
+            ),
+        ),
+        reason,
+    )
+
+
+def _hartree_fock_coefficient(
+    source: str, ion: str
+) -> tuple[StructureCoefficient, str]:
+    """Return a published Hartree-Fock coefficient of an ion's outer orbital.
+
+    Parameters
+    ----------
+    source : str
+        The record, ``mironov_2025``.
+    ion : str
+        The initial ion of the stage, ``"Ar+2"`` to ``"Ar+5"``.
+
+    Returns
+    -------
+    tuple of (StructureCoefficient, str)
+        The coefficient in ADK's normalisation, twice the printed value, and the
+        reason.
+
+    Raises
+    ------
+    UnavailableModelError
+        If the record has no Hartree-Fock coefficient of the ion's orbital in the
+        normalisation of TC-1099.
+    """
+    key = f"{source}/exact_{ion}"
+    dataset = _dataset(key)
+    parameters = dataset.parameters
+    if (
+        dataset.quantity != "tunnelling_structure_coefficient"
+        or dataset.material != ion
+        or parameters.get("approximation") != "exact"
+        or not str(parameters.get("normalisation", "")).startswith(
+            "Mironov et al. 2025"
+        )
+    ):
+        msg = f"{key} is not Mironov et al.'s Hartree-Fock coefficient of {ion}"
+        raise UnavailableModelError(msg)
+    value = 2 * float(dataset.scaled_values()[0])  # half of ADK's (TC-1099)
+    reason = (
+        "Mironov et al.'s Hartree-Fock coefficient of the outer orbital (Table III, "
+        "the asymptote of the numerical orbital, corrected to the experimental "
+        "ionisation energy, their Eq. A2), twice the printed value in ADK's "
+        "normalisation (TC-1099): the maintainer's choice for argon's stages after "
+        "the second, in place of Hartree's formula (OEP 11, Part II; TC-1197)."
+    )
+    return (
+        StructureCoefficient(
+            value=value,
+            normalisation="adk",
+            kappa_l_squared=value**2,
+            formula="Mironov et al. 2025, Table III, Hartree-Fock, twice the table's",
+            source=key,
+            status="untested",
+            status_reason=(
+                "One published Hartree-Fock calculation, stable to 4 or 5 digits in "
+                "its matching radius by its authors' check and with no other accuracy "
+                "stated; no other calculation of this ion's orbital is in hand."
             ),
         ),
         reason,

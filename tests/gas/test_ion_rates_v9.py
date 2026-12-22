@@ -34,7 +34,7 @@ def _tool():
 T = _tool()
 PEAKS = np.geomspace(1e15, 3e16, 61)  # the fit's grid (tools/ladder_yields.py, fit)
 WIDTHS = np.arange(8.0, 30.01, 0.5)
-BEST = (int(np.argmin(np.abs(PEAKS - 1.61e16))), int(np.argmin(np.abs(WIDTHS - 14.0))))
+BEST = (int(np.argmin(np.abs(PEAKS - 1.36e16))), int(np.argmin(np.abs(WIDTHS - 14.5))))
 
 
 @pytest.fixture(scope="module")
@@ -80,26 +80,29 @@ def test_the_rate_equations_conserve_the_atoms(computed):
 
 
 def test_v9_the_fitted_focus(computed):
-    # The manual's numbers at the fitted grid point (1.61e16 W/cm2, 14.0 um), to the
-    # printed rounding (half a unit of the last digit printed).
+    # A regression pin of the tool's output, not an independent check: the manual's
+    # numbers at the fitted grid point (1.36e16 W/cm2, 14.5 um, with Mironov et al.'s
+    # coefficients for stages 3 to 6), to the printed rounding (half a unit of the last
+    # digit printed). With Hartree's formula they were 1.61e16 W/cm2, 14.0 um, rms
+    # 0.045 and Ar5+/Ar6+ 8.58 (TC-1162); the measured ratio is 4.07.
     _, _, state, positions, data, _ = computed
     peak, width = PEAKS[BEST[0]], WIDTHS[BEST[1]]
-    assert f"{peak:.3g}" == "1.61e+16"
+    assert f"{peak:.3g}" == "1.36e+16"
     model = T.focal_yields(state, peak, width, positions)
-    assert T.misfit(model, data) == pytest.approx(0.045, rel=0, abs=0.0005)
+    assert T.misfit(model, data) == pytest.approx(0.047, rel=0, abs=0.0005)
     centre = int(np.argmin(np.abs(positions)))
     shares = T.shares(model)[:, centre]
     np.testing.assert_allclose(
-        shares, [0.000, 0.000, 0.003, 0.267, 0.653, 0.076], rtol=0, atol=0.0005
+        shares, [0.000, 0.000, 0.002, 0.257, 0.672, 0.069], rtol=0, atol=0.0005
     )
-    assert model[4, centre] / model[5, centre] == pytest.approx(8.58, rel=0, abs=0.005)
+    assert model[4, centre] / model[5, centre] == pytest.approx(9.73, rel=0, abs=0.005)
     adk = T.focal_yields(state, 7.4e15, 15.0, positions)
-    assert T.misfit(adk, data) == pytest.approx(0.173, rel=0, abs=0.0005)
+    assert T.misfit(adk, data) == pytest.approx(0.162, rel=0, abs=0.0005)
 
 
 def test_v9_the_fit_is_the_best_of_its_neighbours(computed):
-    # The grid's best point is no worse than the eight around it: a check of the fit
-    # without its 2745 evaluations.
+    # An independent check of the pin above: the grid's best point is no worse than
+    # the eight around it, a check of the fit without its 2745 evaluations.
     _, _, state, positions, data, _ = computed
     i, j = BEST
 
@@ -114,16 +117,17 @@ def test_v9_the_fit_is_the_best_of_its_neighbours(computed):
 
 
 def test_v9_where_the_rates_are_held(computed):
-    # At the fitted peak the third stage reaches twice its barrier-suppression field
-    # with 23 % of the atoms still Ar2+, and the first with 3.9 % still neutral: at the
-    # centre of the focus those rates are held (the manual says so). Two digits.
+    # A regression pin: at the fitted peak the third stage reaches twice its
+    # barrier-suppression field with 10 % of the atoms still Ar2+, and the first with
+    # 3.3 % still neutral: at the centre of the focus those rates are held (the manual
+    # says so). Two digits.
     models, rates, _, _, _, fwhm = computed
     held = T.held_shares(models, rates, fwhm, PEAKS[BEST[0]])
     assert [f"{h:.1e}" for h in held] == [
-        "3.9e-02",
-        "4.7e-17",
-        "2.3e-01",
-        "1.8e-02",
+        "3.3e-02",
+        "2.4e-19",
+        "1.0e-01",
+        "1.3e-05",
         "0.0e+00",
         "0.0e+00",
     ]
@@ -141,27 +145,29 @@ def _refit(rates, fwhm, factors, positions, data):
 
 
 def test_v9_the_last_stage_with_its_rate_doubled(computed):
-    # Ar5+ to Ar6+ at the centre: 4.07 measured, 8.58 in the model. With Ar+5's rate
-    # doubled and the focus refitted: 4.15 at 1.61e16 W/cm2 and 14.5 um, and the
-    # shares fit better (rms 0.040). Printed rounding.
+    # Ar5+ to Ar6+ at the centre: 4.07 measured (the curated data, an independent
+    # value), 9.73 in the model. A regression pin of the tool: with Ar+5's rate doubled
+    # again and the focus refitted, 4.85 at 1.36e16 W/cm2 and 14.5 um, and the shares
+    # fit better (rms 0.041). Printed rounding.
     _, rates, _, positions, data, fwhm = computed
     centre = int(np.argmin(np.abs(positions)))
     assert data[4, centre] / data[5, centre] == pytest.approx(4.07, rel=0, abs=0.005)
     peak, width, rms, ratio = _refit(rates, fwhm, {6: 2.0}, positions, data)
-    assert (f"{peak:.3g}", width) == ("1.61e+16", 14.5)
-    assert rms == pytest.approx(0.040, rel=0, abs=0.0005)
-    assert ratio == pytest.approx(4.15, rel=0, abs=0.005)
+    assert (f"{peak:.3g}", width) == ("1.36e+16", 14.5)
+    assert rms == pytest.approx(0.041, rel=0, abs=0.0005)
+    assert ratio == pytest.approx(4.85, rel=0, abs=0.005)
 
 
 def test_v9_does_not_tell_the_later_rates_apart_at_the_factor(computed):
-    # The profiles do not discriminate at the factor 5 (docs/ions.md, V9): with the
-    # rates of stages 3 to 6 all divided by 5 and the focus refitted, the shares fit as
-    # well as the shipped ladder's (rms 0.044 against 0.045), at 2.68e16 W/cm2.
+    # A regression pin of the tool: the profiles do not discriminate at the factor 5
+    # (docs/ions.md, V9): with the rates of stages 3 to 6 all divided by 5 and the
+    # focus refitted, the shares fit better than the shipped ladder's (rms 0.044
+    # against 0.047), at 2.02e16 W/cm2.
     _, rates, _, positions, data, fwhm = computed
     peak, _, rms, _ = _refit(
         rates, fwhm, {3: 0.2, 4: 0.2, 5: 0.2, 6: 0.2}, positions, data
     )
-    assert f"{peak:.3g}" == "2.68e+16"
+    assert f"{peak:.3g}" == "2.02e+16"
     assert rms == pytest.approx(0.044, rel=0, abs=0.0005)
     shipped = T.misfit(
         T.focal_yields(computed[2], PEAKS[BEST[0]], WIDTHS[BEST[1]], positions), data

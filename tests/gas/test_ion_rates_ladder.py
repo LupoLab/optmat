@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from optmat import _catalogue
 from optmat.constants import AU_ANGULAR_FREQUENCY, AU_ENERGY, AU_FIELD, HBAR, C
 from optmat.exceptions import (
     ArgumentError,
@@ -203,7 +204,11 @@ def test_a_later_stage_is_untested_and_built_from_its_stage(gas, stage, ion):
     electrons = 7 - stage
     assert (model.gas, model.charge, model.status) == (ion, stage, "untested")
     assert model.electrons == 0.5 * electrons  # eta = 1/2 (Q4)
-    assert (model.structure, model.structure_coefficient) == ("hartree", None)
+    if gas == "Ne":
+        assert (model.structure, model.structure_coefficient) == ("hartree", None)
+    else:  # Mironov et al.'s Hartree-Fock coefficient, Hartree's shape (TC-1197)
+        assert model.structure == "hartree_scaled"
+        assert model.structure_coefficient is not None
     assert (model.static_correction, model.static_constants) == ("tong-lin", (9.0,))
     assert (model.coulomb, model.uncertainty_factor) == ("frequency", 5.0)
     assert sum(c.weight for c in model.channels) == pytest.approx(1.0, abs=1e-12)
@@ -222,11 +227,18 @@ def test_a_later_stage_is_untested_and_built_from_its_stage(gas, stage, ion):
     assert model.identity.status == "untested"
 
 
-@pytest.mark.parametrize("ion", ["Ar+2", "Ar+5", "Ne+3"])
+def _mironov_adk(ion: str) -> float:
+    """Mironov et al.'s Table III coefficient of an ion, doubled (ADK's, TC-1099)."""
+    return 2 * float(_catalogue.dataset(f"mironov_2025/exact_{ion}").scaled_values()[0])
+
+
+@pytest.mark.parametrize("ion", [ion for _, _, ion in HIGHER])
 def test_a_later_stage_against_a_direct_sum(ion):
     # The static rate of the statistical ion against the sum over its channels written
     # out with the public one-electron formulas: N_eff sum_c (c/n) w_|m|(I_c) S(I_c),
-    # with Hartree's coefficient at each channel's energy. Rounding only (1e-12).
+    # with Hartree's coefficient at each channel's energy, for argon times the constant
+    # that makes it Mironov et al.'s value (read from the dataset) at the stage's
+    # energy (TC-1197). An independent check of the code path. Rounding only (1e-12).
     model = _higher(ion, math.inf)
     gas, _, charge_in = ion.partition("+")
     stage = int(charge_in) + 1
@@ -239,15 +251,123 @@ def test_a_later_stage_against_a_direct_sum(ion):
     # Below twice the barrier-suppression field, where the correction holds.
     fields = np.array([0.3, 0.8, 1.6]) * model.barrier_suppression_field / AU_FIELD
     total = np.zeros_like(fields)
+    scale = 1.0
+    if gas == "Ar":
+        ground = stage / math.sqrt(2 * record.ionization_energy / AU_ENERGY)
+        scale = _mironov_adk(ion) ** 2 / hartree_coefficient_squared(ground, ground - 1)
     for (m, term), coefficient in p_shell_channels(electrons).items():
         energy = (record.ionization_energy + levels[term]) / AU_ENERGY
         n_star = stage / math.sqrt(2 * energy)
-        squared = hartree_coefficient_squared(n_star, n_star - 1)
+        squared = scale * hartree_coefficient_squared(n_star, n_star - 1)
         w = tunnelling_rate_au(fields, energy, squared, 1, m, float(stage))
         s = tong_lin_factor(fields, energy, 9.0, float(stage))
         total += 0.5 * coefficient * w * s
     got = model.instantaneous_rate(fields * AU_FIELD) / AU_ANGULAR_FREQUENCY
     np.testing.assert_allclose(got, total, rtol=1e-12, atol=0)
+
+
+@pytest.mark.parametrize("ion", ["Ar+2", "Ar+3", "Ar+4", "Ar+5"])
+def test_the_channel_rule_of_argons_later_stages(ion):
+    # One coefficient per ion (Mironov et al.), carried to the channels with Hartree's
+    # dependence on the energy: every channel's static rate over the one-electron rate
+    # with Hartree's coefficient at its own energy is the same constant, and that
+    # constant times Hartree's formula at the stage's NIST energy is Mironov et al.'s
+    # value in ADK's normalisation. Ar+2's channels to 2D and 2P are the ones at other
+    # energies; for an ion in 1D or 2D (initial_term) every channel is. Rounding only.
+    gas, _, charge_in = ion.partition("+")
+    stage = int(charge_in) + 1
+    record = ionisation_stage(gas, stage)
+    ground = record.n_star
+    expected = _mironov_adk(ion) ** 2 / hartree_coefficient_squared(ground, ground - 1)
+    initial = {"Ar+2": "1D", "Ar+3": "2D", "Ar+4": "1D", "Ar+5": None}[ion]
+    for term in (None, initial):
+        model = _higher(ion, math.inf, initial_term=term)
+        field = np.array([0.8 * model.barrier_suppression_field])
+        rates = model.channel_rates(field)
+        for channel, rate in zip(model.channels, rates, strict=True):
+            energy = channel.ionization_energy_au
+            n_star = stage / math.sqrt(2 * energy)
+            bare = tunnelling_rate_au(
+                field / AU_FIELD,
+                energy,
+                hartree_coefficient_squared(n_star, n_star - 1),
+                1,
+                channel.m,
+                float(stage),
+            ) * tong_lin_factor(field / AU_FIELD, energy, 9.0, float(stage))
+            per = model.electrons * channel.weight * bare
+            got = rate / AU_ANGULAR_FREQUENCY / per
+            np.testing.assert_allclose(got, expected, rtol=1e-12, atol=0)
+    assert model.structure_coefficient == pytest.approx(
+        math.sqrt(expected), rel=1e-15, abs=0.0
+    )
+
+
+# Neon's static rates on main at 0.3, 1 and 2 times each ion's barrier-suppression
+# field (s^-1), a regression pin: 1e-12 is rounding in the sum over channels.
+NEON_STATIC_RATES = {
+    "Ne+2": (0.31186161930677075, 17179372335554.451, 3125331063671510.5),
+    "Ne+3": (0.06922947504428038, 29897536627015.14, 4245980133549928.5),
+    "Ne+4": (0.0014930087520838011, 14880623866230.97, 3169669724305172.0),
+    "Ne+5": (4.457620857969178e-05, 5943789340185.233, 1770414524186180.0),
+}
+
+
+@pytest.mark.parametrize("ion", list(NEON_STATIC_RATES))
+def test_neons_later_stages_are_unchanged(ion):
+    # The maintainer's decision moved argon only: neon's models keep Hartree's formula
+    # and their rates (OEP 11, Part II, phase 4 continued). No digest is pinned: the
+    # channels' weights are computed in floating point and differ in the last digit
+    # between platforms, and so do the digests of the later stages (issue 85).
+    for wavelength in (800e-9, math.inf):
+        model = _higher(ion, wavelength)
+        assert model.structure == "hartree"
+        assert model.structure_coefficient is None
+        assert not any("mironov_2025" in source for source in model.identity.sources)
+    model = _higher(ion, math.inf)
+    fields = np.array([0.3, 1.0, 2.0]) * model.barrier_suppression_field
+    np.testing.assert_allclose(
+        model.instantaneous_rate(fields), NEON_STATIC_RATES[ion], rtol=1e-12, atol=0
+    )
+
+
+@pytest.mark.parametrize("ion", ["Ar+2", "Ar+3", "Ar+4", "Ar+5"])
+def test_argons_later_stages_name_the_calculation(ion):
+    # The identity of each model says where its coefficient comes from; its value and
+    # the rates are tested above against the printed table.
+    for wavelength in (800e-9, math.inf):
+        model = _higher(ion, wavelength)
+        assert model.structure == "hartree_scaled"
+        assert "mironov_2025" in model.identity.sources
+
+
+@pytest.mark.parametrize(
+    ("ion", "stage", "ratio"),
+    [
+        ("Ar+2", 3, "1.194"),
+        ("Ar+3", 4, "1.414"),
+        ("Ar+4", 5, "1.494"),
+        ("Ar+5", 6, "1.576"),
+    ],
+)
+def test_argons_reasons_print_the_coefficient_the_model_uses(ion, stage, ratio):
+    # The reasons quote the printed coefficient, its double, NIST's energy and the
+    # ratio to Hartree's formula there: each recomputed from the data, to the digits
+    # printed.
+    model = _higher(ion)
+    text = model.reasons["structure_coefficient"]
+    factor = model.structure_coefficient
+    assert factor is not None
+    printed = _catalogue.dataset(f"mironov_2025/exact_{ion}").values[0]
+    record = ionisation_stage("Ar", stage)
+    assert f"{factor:.3f}" == ratio
+    assert f"Table III, {printed};" in text
+    assert f"{_mironov_adk(ion):.3f} in ADK's normalisation" in text
+    assert f"{record.ionization_energy_ev:.4f} eV" in text
+    assert f"{ratio} times Hartree's formula" in text
+    assert f"({factor**2:.2f} in the rate" in text
+    # The citation names the factor and the dataset it comes from.
+    assert f"times a factor {factor:.6g}: mironov_2025/exact_{ion}" in model.citation
 
 
 def test_an_untested_model_is_never_a_default():
@@ -445,18 +565,29 @@ def test_v16_stays_inside_a_factor_1_25():
 
 def test_the_uncertainty_factor_of_the_later_stages():
     # Q5: the factors named in the reasons, in quadrature, inside the factor 5 kept as
-    # proposed: eta 2, the static correction 2, the coefficient (2.2 for Ne+, the
-    # largest shortfall of Hartree's formula against Mironov et al.'s Hartree-Fock
-    # coefficients of argon's ions, 1/0.40 = 2.5, test_ions_stages) and the memory of
-    # terms (V16, 1.21). The rounded values the reasons print, to their digit.
+    # proposed: eta 2, the static correction 2, the coefficient and the memory of terms
+    # (V16, 1.21). The rounded values the reasons print, to their digit. Neon (Hartree's
+    # formula, reasons unchanged): the coefficient 2.2 for Ne+, up to 2.5 for argon's
+    # ions against Mironov et al. Argon (Mironov et al.'s coefficient, TC-1197): the one
+    # test in hand, their Ar+ against Ammosov et al.'s handbook value, 1.828 against
+    # 1.73, in the rate (from the datasets).
     def quadrature(*factors):
         return math.exp(math.sqrt(sum(math.log(f) ** 2 for f in factors)))
 
     assert round(quadrature(2, 2, 2.2), 1) == 3.5  # the proposal's base, Q5
     assert round(quadrature(2, 2, 2.5, 1.21), 1) == 3.9
     assert round(2 * 2 * 2.5 * 1.21) == 12
-    for ion in ("Ar+2", "Ne+5"):
+    handbook = float(_catalogue.dataset("ammosov_1986/handbook_Ar+").scaled_values()[0])
+    share = (_mironov_adk("Ar+") / handbook) ** 2
+    assert (
+        f"{_mironov_adk('Ar+'):.3f}, {handbook:.2f}, {share:.2f}" == "1.828, 1.73, 1.12"
+    )
+    assert round(quadrature(2, 2, 1.12, 1.21), 1) == 2.7
+    assert round(2 * 2 * 1.12 * 1.21, 1) == 5.4
+    for ion in ("Ar+2", "Ar+5", "Ne+5"):
         assert _higher(ion).uncertainty_factor == 5.0
+    assert "factor 1.12 in the rate" in _higher("Ar+2").reasons["uncertainty_factor"]
+    assert "up to 2.5 for argon" in _higher("Ne+2").reasons["uncertainty_factor"]
 
 
 def test_the_manual_prints_the_v16_table():
@@ -486,6 +617,13 @@ def test_the_manual_prints_the_v16_table():
         ),
         # An option the class does not have.
         ({"coulomb": "static-field"}, "coulomb = 'static-field' is not one of"),
+        # A structure the later stages do not take.
+        ({"structure": "tong_2002"}, "structure = 'tong_2002' is not one of the later"),
+        # A coefficient that is not the stage record's (another ion's).
+        (
+            {"structure_coefficient": "mironov_2025/exact_Ar+3"},
+            "is not the structure coefficient of the stage's record",
+        ),
     ],
 )
 def test_a_later_stages_entry_is_checked(changes, match):

@@ -27,7 +27,8 @@ gives the rate of an ion's next electron where optmat has one: He⁺'s, hydrogen
 scaled to a charge of two, and those of Ne⁺ and Ar⁺, the mixture of the two
 orientations of the ion's hole with an `alignment` argument ({doc}`ions`); the later
 ions of neon and argon, Ne²⁺ to Ne⁵⁺ and Ar²⁺ to Ar⁵⁺, have an untested model,
-`tunnelling`, obtained by name. `ionisation_ladder(gas, wavelength)` returns the first
+`tunnelling`, obtained by name (argon's with Mironov et al.'s Hartree-Fock structure
+coefficients, neon's with Hartree's formula). `ionisation_ladder(gas, wavelength)` returns the first
 two stages together, and up to six with `stages` and `allow_untested=True`. An ion's
 rate holds up to $\omega/I_p = 0.225$, a neutral's from 350 nm.
 

@@ -9,6 +9,7 @@ import math
 
 import pytest
 
+from optmat import _catalogue
 from optmat.constants import E_CHARGE, HBAR, C
 from optmat.datasets import DATA_DIRECTORY, sources
 from optmat.exceptions import UnavailableModelError
@@ -192,9 +193,9 @@ def test_the_second_stage_has_its_rate_models_coefficient(gas):
     assert coefficient.status == expected
 
 
-@pytest.mark.parametrize(("gas", "stage"), [(g, q) for g, q in ALL if q >= 3])
-def test_the_later_stages_take_hartrees_formula(gas, stage):
-    record = ionisation_stage(gas, stage)
+@pytest.mark.parametrize("stage", [3, 4, 5, 6])
+def test_the_later_stages_of_neon_take_hartrees_formula(stage):
+    record = ionisation_stage("Ne", stage)
     coefficient = record.structure_coefficient
     assert coefficient is not None
     n_star = record.n_star
@@ -204,6 +205,43 @@ def test_the_later_stages_take_hartrees_formula(gas, stage):
     assert (coefficient.normalisation, coefficient.status) == ("adk", "untested")
 
 
+@pytest.mark.parametrize("stage", [3, 4, 5, 6])
+def test_the_later_stages_of_argon_take_mironovs_hartree_fock_coefficient(stage):
+    # The maintainer's decision (OEP 11, Part II, phase 4 continued; TC-1197): the
+    # coefficient of the 3p orbital of the stage's initial ion from Table III of
+    # Mironov et al., read from the curated dataset, twice the printed value in ADK's
+    # normalisation (TC-1099). Exact: a doubling.
+    record = ionisation_stage("Ar", stage)
+    coefficient = record.structure_coefficient
+    assert coefficient is not None
+    key = f"mironov_2025/exact_{record.initial}"
+    (dataset,) = [d for d in sources()["mironov_2025"].datasets if d.key == key]
+    value = 2 * float(dataset.scaled_values()[0])
+    assert coefficient.value == value
+    assert coefficient.kappa_l_squared == value**2
+    assert (coefficient.normalisation, coefficient.status) == ("adk", "untested")
+    assert coefficient.source == record.sources["structure_coefficient"] == key
+    assert "Mironov et al." in record.reasons["structure_coefficient"]
+
+
+def test_a_coefficient_that_is_not_mironovs_hartree_fock_value_is_refused(
+    monkeypatch,
+):
+    # The stage record takes the dataset only if it is the Hartree-Fock ("exact")
+    # coefficient of the ion in the normalisation TC-1099 settled; here the Hartree
+    # column is put in its place, so that the check is seen to act.
+    real = _catalogue.dataset
+
+    def swapped(key: str):
+        return real("mironov_2025/hartree_Ar+2" if key.startswith("mironov") else key)
+
+    monkeypatch.setattr(ions, "_dataset", swapped)
+    with pytest.raises(
+        UnavailableModelError, match=r"not Mironov et al\.'s Hartree-Fock"
+    ):
+        ionisation_stage("Ar", 3)
+
+
 def test_hartrees_formula_against_mironovs_hartree_fock_coefficients():
     # An observation for the later stages' uncertainty (OEP 11 §4.5, Q5): Hartree's
     # formula with l* = n* - 1 at NIST's energy against Mironov et al.'s Hartree-Fock
@@ -211,6 +249,8 @@ def test_hartrees_formula_against_mironovs_hartree_fock_coefficients():
     # TC-1099). The ratio of the coefficients falls from 0.84 (Ar+2) to 0.63 (Ar+5);
     # the rate goes as its square. Bounds at the third digit, the table's.
     ratios = []
+    # Hartree's formula is no longer the stages' coefficient (TC-1197): it is computed
+    # here, at the stage's n*, and compared with the dataset.
     for stage in (3, 4, 5, 6):
         record = ionisation_stage("Ar", stage)
         (exact,) = [
@@ -218,9 +258,9 @@ def test_hartrees_formula_against_mironovs_hartree_fock_coefficients():
             for d in sources()["mironov_2025"].datasets
             if d.id == f"exact_{record.initial}"
         ]
-        coefficient = record.structure_coefficient
-        assert coefficient is not None
-        ratios.append(coefficient.value / (2 * float(exact.scaled_values()[0])))
+        n_star = record.n_star
+        hartree = math.sqrt(hartree_coefficient_squared(n_star, n_star - 1))
+        ratios.append(hartree / (2 * float(exact.scaled_values()[0])))
     assert [round(r, 2) for r in ratios] == [0.84, 0.71, 0.67, 0.63]
 
 

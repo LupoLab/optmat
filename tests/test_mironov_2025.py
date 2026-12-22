@@ -18,6 +18,7 @@ from scipy.optimize import brentq
 from optmat.constants import AU_ENERGY, E_CHARGE
 from optmat.datasets import sources
 from optmat.gas.ionisation import hartree_coefficient_squared
+from optmat.gas.ions import ionisation_stage
 
 
 def _value(source: str, dataset_id: str) -> float:
@@ -124,3 +125,27 @@ def test_the_exact_column_read_with_kappa_to_three_halves_meets_the_handbook(
         # printed one far outside it (2.605).
         assert abs(three_halves - handbook) < error
         assert abs(printed - handbook) > 5 * error
+
+
+@pytest.mark.parametrize(
+    ("ion", "printed"),
+    [("Ar+2", "0.842"), ("Ar+3", "0.876"), ("Ar+4", "0.772"), ("Ar+5", "0.689")],
+)
+def test_the_coefficients_argons_later_stages_read(ion, printed):
+    # The values the rate models of Ar+2 to Ar+5 now rest on (TC-1197): the dataset
+    # holds the exact column of Table III as printed (the strings here were read from
+    # the table's image, p. 17, rows of ion charge 2 to 5, configurations 3p4 to 3p1),
+    # and it reaches the stage record doubled, in ADK's normalisation (TC-1099).
+    # Exact: a string and a doubling.
+    (dataset,) = [
+        d for d in sources()["mironov_2025"].datasets if d.id == f"exact_{ion}"
+    ]
+    assert dataset.values[0] == printed
+    assert float(dataset.scaled_values()[0]) == float(printed)
+    assert dataset.parameters["approximation"] == "exact"
+    assert dataset.parameters["orbital"] == "3p"
+    stage = ionisation_stage("Ar", int(ion[-1]) + 1)
+    assert stage.initial == ion
+    coefficient = stage.structure_coefficient
+    assert coefficient is not None
+    assert coefficient.value == 2 * float(printed)

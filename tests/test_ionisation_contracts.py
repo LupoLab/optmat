@@ -175,6 +175,12 @@ def test_rate_parameters_reject_nonpositive_wavelength_and_incompatible_structur
         model.at_wavelength(0.0)
     with pytest.raises(ValueError, match="structure_coefficient goes with"):
         dataclasses.replace(model, structure="hartree")
+    with pytest.raises(ValueError, match="structure_coefficient goes with"):
+        dataclasses.replace(
+            model, structure="hartree_scaled", structure_coefficient=None
+        )
+    scaled = dataclasses.replace(model, structure="hartree_scaled")
+    assert "times a factor" in scaled.citation
     assert model.wavelength_range[0] > 0
     assert model.wavelength_range[1] == math.inf
 
