@@ -3676,7 +3676,7 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
     """
     from optmat._catalogue import dataset  # noqa: PLC0415 - read when first asked
 
-    # Each dataset once: one may serve two roles (a continuation and the minimum).
+    # Each dataset once: one may be read twice (a continuation and the minimum).
     keys = tuple(
         dict.fromkeys(
             (
