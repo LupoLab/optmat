@@ -179,6 +179,21 @@ def argon_points() -> list[tuple[float, float, float]]:
     return points
 
 
+def neon_points() -> list[tuple[float, float]]:
+    """Return neon's 'Present' points as the figure of Codling et al. 1976 plots them.
+
+    Each as (kinetic energy, beta): the kinetic energy Table I prints for the row, one
+    per line (462, 304 and 256 A).
+    """
+    rows = _rows()
+    cells = PRESENT_CELLS["Ne/dehmer_1975__ne_2p.csv"]
+    values = _column(rows, cells)  # checks each row's ion, state and wavelength
+    return [
+        (float(number(rows[where[0]][4])), float(point.value))
+        for where, point in zip(cells, values, strict=True)
+    ]
+
+
 def extract() -> dict[str, list[Point]]:
     """Return the 'Present' values of every gas and argon's comparison values."""
     rows = _rows()
