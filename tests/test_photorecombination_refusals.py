@@ -91,13 +91,28 @@ def test_v16_helium_without_its_recommended_table_names_the_comparison(
     assert omitted.potential == "tong_2005"
 
 
-@pytest.mark.parametrize("gas", ["Ne", "Ar"])
-def test_v16_neon_and_argon_name_their_comparison_tables(gas):
-    with pytest.raises(UnavailableModelError, match="no measured asymmetry") as refused:
-        pr.amplitudes(gas)
-    for potential in pr._potentials(Gas(gas)):
-        call = f'amplitudes("{gas}", source="calculated", potential="{potential}")'
+def test_v16_neon_names_its_comparison_table():
+    # Neon's valence beta is curated (dehmer_1975/ne_2p), but no calculated phase
+    # passes the gate; argon's refusal is tested in
+    # tests/test_photorecombination_modulus.py.
+    with pytest.raises(UnavailableModelError, match="no calculated phase passes") as (
+        refused
+    ):
+        pr.amplitudes("Ne")
+    for potential in pr._potentials(Gas.Ne):
+        call = f'amplitudes("Ne", source="calculated", potential="{potential}")'
         assert call in str(refused.value)
+
+
+def test_v16_argon_unconfigured_reads_the_verdict(monkeypatch):
+    # Without its configured table, argon's refusal says that a calculated phase
+    # passes the gate and that none is configured, and does not claim a failure.
+    monkeypatch.setattr(pr, "_recommended_configuration", dict)
+    with pytest.raises(UnavailableModelError) as refused:
+        pr.amplitudes("Ar")
+    reason = str(refused.value)
+    assert "no recommended table is configured for it" in reason
+    assert "the potential muller_1999 passes the gate" in reason
 
 
 def test_v16_argon_without_a_potential_lists_the_two():
@@ -210,9 +225,7 @@ def test_a_missing_record_is_still_an_unavailable_model(helium_with_a_second_pot
 
 
 def test_a_failing_wave_of_a_p_shell_is_named():
-    with pytest.raises(UnavailableModelError) as refused:
-        pr.amplitudes("Ar")
-    reason = str(refused.value)
+    reason = pr._no_recommended(Gas.Ar)
     assert (
         "the potential tong_2005 fails the gate on the threshold phase for the s wave"
     ) in reason

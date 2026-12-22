@@ -1,13 +1,25 @@
-# The recommended photorecombination tables of the rare gases (OEP 12, phase 3).
+# The measured photorecombination tables of the rare gases (OEP 12, phase 3).
 #
-# Table E of OEP 12: the measured modulus on the axis, from a measured partial
-# cross-section (and, for a p shell, a measured asymmetry parameter) through the
-# identity of section 4.5, with a phase that passes the gate on the threshold phase (V7).
-# Status "provisional", never higher. optmat.gas.photorecombination builds each table
-# from the curated datasets named here when it is first asked for; nothing is generated
-# or stored.
+# Each gas with an entry has two tables, built from the curated datasets named here when
+# first asked for; nothing is generated or stored:
+#   - its modulus table, optmat.gas.photorecombination.modulus(gas): the measured modulus
+#     on the axis alone, from a measured partial cross-section (and, for a p shell, a
+#     measured asymmetry parameter) through the identity of section 4.5; no calculated
+#     quantity enters it and it has no phase; status "provisional";
+#   - its table E: the same modulus with a phase that passes the gate on the threshold
+#     phase (V7). Whether that table is recommended is the maintainer's decision, held
+#     here as `amplitude` (OEP 12, Q13, decided 2026-12-22):
+#       "recommended"  amplitudes(gas) returns it, status "provisional";
+#       "comparison"   amplitudes(gas) refuses with `decision`, and the table is
+#                      returned only by name, amplitudes(gas, source="calculated_phase"),
+#                      status "comparison", never in place of a recommended table.
 #
 # Per gas:
+#   amplitude           "recommended" or "comparison", as above;
+#   decision            for "comparison": the maintainer's decision and its reasons, which
+#                       the refusal of amplitudes(gas) gives;
+#   status_reason       the reason for table E's status;
+#   modulus_status_reason  the reason the modulus table is provisional;
 #   cross_section       the measured cross-section of the valence subshell, as a dataset
 #                       key; below the first resonance and its ns threshold it is the
 #                       partial cross-section (OEP 12, section 5);
@@ -22,10 +34,57 @@
 #                       (phase_last_reason); the table starts at the phase's first row
 #                       and is not extended to threshold;
 #   sign                the calculated table whose radial dipole gives the sign of R_l'
-#                       (the published phase shift does not carry it);
-#   status_reason       the reason the table is provisional.
+#                       (the published phase shift does not carry it).
+# An s shell's modulus table reads cross_section and resonance only, and runs from the
+# first sample of the cross-section (or the threshold, if that sample lies at or below
+# it) to its last sample below the resonance.
+#
+# A p shell takes its phase from a calculated table (OEP 12, Q11) and has, instead of
+# phase, phase_comparisons, phase_last and sign:
+#   asymmetry_levels    the measured asymmetry parameter of the valence subshell, one
+#                       dataset per level of the ion with its statistical weight
+#                       2J+1 (one dataset of weight 1 where the levels are not
+#                       resolved): the table's beta is their weighted mean where
+#                       every level is measured (section 4.7);
+#   asymmetry_continued a dataset that continues beta above the mean's last point, up
+#                       to its first point at or above the cross-section's last
+#                       sample (where nothing is printed there); without it the table
+#                       ends at the mean's last point;
+#   minimum_asymmetry   the measured asymmetry parameter with which the measured
+#                       minimum of the modulus on the axis is located (minimum_search);
+#   approved_figures    datasets read from a figure's image (data rule 8) that may
+#                       enter the table, each with the decision that allows it; the
+#                       builder refuses a raster dataset not listed here;
+#   figure_checks       for each approved figure, the tabulated datasets it is
+#                       cross-checked against before every build: every |z| <= 2 and
+#                       each weighted mean offset within two standard errors, or the
+#                       builder refuses it (the approval's condition);
+#   phase_potential     the potential of the calculated table whose phase is used, at
+#                       the same electron energy (Q12); it must pass the gate (V7);
+#   phase_comparisons   the other potentials, whose largest difference from that
+#                       phase is the sensitivity (section 4.10);
+#   upper_threshold     the ion's upper fine-structure level: the table starts at or
+#                       above it (section 4.7);
+#   upper_reason        why the table ends at the last sample below the resonance
+#                       (when that, and not beta, ends it);
+#   minimum_search      photon energies (eV) between which the measured and the
+#                       calculated minimum of the modulus on the axis are sought, for
+#                       the displacement term of section 4.10;
+#   minimum_subtract    curated cross-sections of other channels taken from the
+#                       measured cross-section there to form the subshell's.
+# A p shell's modulus table reads cross_section, resonance, asymmetry_levels,
+# asymmetry_continued and upper_threshold, and covers the same range as its table E; it
+# does not locate the measured minimum (minimum_asymmetry, minimum_search and
+# minimum_subtract serve the phase uncertainty of table E only). Removing
+# asymmetry_continued ends both of argon's tables at holland_1982's last row (OEP 12,
+# Q36, decided 2026-12-22: the continuation is kept).
+# Every dataset a table reads is checked against data rule 8: a raster one needs its
+# approved_figures entry and its figure_checks.
+#
+# [no_modulus]: for each rare gas without an entry, why it has no modulus table.
 
 [He]
+amplitude = "recommended"
 cross_section = "samson_1994/measured"
 resonance = "sakamoto_2010/excess_He"
 phase = "mcgreevy_1977/delta"
@@ -38,3 +97,43 @@ phase_last = 1.4
 phase_last_reason = "its next row lies on the wing of the 2s2p 1P resonance, which interpolation from this row would not follow"
 sign = "tong_2005"
 status_reason = "the measured cross-section of samson_1994 with the published two-electron phase shift of the 1skp 1P channel (mcgreevy_1977), which passes the gate on the threshold phase; no measured phase or delay has been compared with it (OEP 12, sections 4.10 and 7)"
+modulus_status_reason = "the measured modulus on the axis alone, from the cross-section of samson_1994 with beta = 2 through the identity of OEP 12, section 4.5, from the threshold to the last sample below the first 2snp resonance; no calculated quantity enters it; the cross-section's uncertainty is stated with no confidence level and is used as a standard uncertainty; provisional until the maintainer sets the status of the modulus tables (OEP 12, Q13)"
+
+[Ar]
+amplitude = "comparison"
+decision = "argon has no recommended complex amplitude, by the maintainer's decision of 2026-12-22 (OEP 12, Q13): the one-electron calculation whose phase such a table would carry fails both tests that measurement can apply on the table's range, its asymmetry parameter lying several standard uncertainties above the measured one and its modulus on the axis departing from the measured one by tens of per cent, so the phase's stated uncertainty is about a radian or more, against hundredths of a radian for helium's published phase; section 11 of OEP 12 already declines to recommend a measured modulus with a phase that a test shows to be wrong"
+cross_section = "samson_2002/ar_total"
+resonance = "sakamoto_2010/window_Ar"
+minimum_asymmetry = "houlgate_1976/fig1_3p"
+asymmetry_continued = "houlgate_1976/fig1_3p"
+phase_potential = "muller_1999"
+phase_comparisons = ["tong_2005"]
+upper_threshold = "nist_asd_2026/level_Ar+_2P12"
+upper_reason = "above it lie the 3s -> np windows and, above the 3s threshold, the 3s, satellite and double-ionisation channels, which the curated data do not yet separate from the 3p partial cross-section"
+minimum_search = [40.0, 80.0]
+minimum_subtract = ["mobus_1993/pifs_3s"]
+status_reason = "kept for comparison and not recommended, by the maintainer's decision of 2026-12-22 (OEP 12, Q13): the measured modulus of modulus('Ar') with the phase of the one-electron table in Muller's potential (muller_1999), which passes the gate on the threshold phase, but whose own asymmetry parameter and modulus on the axis disagree with the measured ones, so its phase uncertainty is about a radian or more across the range and the phase is nearly uninformative there; no measured phase or delay has been compared with it (OEP 12, sections 4.10 and 7)"
+modulus_status_reason = "the measured modulus on the axis alone, from the cross-section of samson_2002 and the asymmetry parameter of holland_1982 (both levels of the ion, by their statistical weights), continued from 24.80 eV by that digitised from houlgate_1976 under the maintainer's approval, through the identity of OEP 12, section 4.5; no calculated quantity enters it; the levels' weights are statistical, not measured, and the uncertainties' levels are not stated; provisional until the maintainer sets the status of the modulus tables (OEP 12, Q13)"
+
+[Ar.asymmetry_levels]
+"holland_1982/ar_3p_2p32" = 4
+"holland_1982/ar_3p_2p12" = 2
+
+[Ar.approved_figures]
+"houlgate_1976/fig1_3p" = "the maintainer's decision of 2026-12-20: the figure may be digitised and used for argon's recommended table, on condition that it is cross-checked against the few tabulated points there are from other sources and looks reasonable; cross-checked against dehmer_1975 and holland_1982 before use; an input only where nothing is printed: beta above holland_1982's last row (24.80 eV) and the measured minimum on the axis (40 to 80 eV)"
+
+[Ar.figure_checks]
+"houlgate_1976/fig1_3p" = [
+  "dehmer_1975/ar_3p",
+  "dehmer_1975/niehaus_2p12",
+  "dehmer_1975/niehaus_2p32",
+  "dehmer_1975/carlson_2p12",
+  "dehmer_1975/carlson_2p32",
+  "holland_1982/ar_3p_2p32",
+  "holland_1982/ar_3p_2p12",
+]
+
+[no_modulus]
+Ne = "its 2p partial cross-section is curated from threshold (bizau_1995) and an asymmetry parameter from 30 eV (wuilleumier_1979), but that asymmetry parameter is a compiled curve of unstated provenance and uncertainty, whose use as a measurement is undecided (OEP 12, Q38), and below 30 eV a measured one is curated at 26.86 eV only (dehmer_1975)"
+Kr = "the asymmetry parameter of each level of the ion is curated from near threshold to 24.80 eV (holland_1982), but no measured partial cross-section of its 4p subshell is curated, and its autoionising resonances have not been assessed (OEP 12, phase 4)"
+Xe = "the asymmetry parameter of each level of the ion is curated from near threshold to 24.80 eV (holland_1982), but no measured partial cross-section of its 5p subshell is curated, and its autoionising resonances have not been assessed (OEP 12, phase 4)"

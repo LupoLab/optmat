@@ -19,6 +19,7 @@ group-library original passed as a path.
 """
 
 import ctypes
+import itertools
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -110,6 +111,36 @@ def image(directory: str | Path, page: int, index: int = 0) -> np.ndarray:
     if bitmap.ndim == 3:  # BGR(A): the mean of the colour channels
         bitmap = bitmap[..., :3].mean(axis=2)
     return np.asarray(bitmap, dtype=float)
+
+
+def strips(directory: str | Path, page: int) -> np.ndarray:
+    """Return a page (1-based) scanned as a column of image strips, as one image.
+
+    A scanned page may be embedded as many images, each a horizontal strip of the
+    page. They are stacked from the top of the page down at their native pixels, as
+    grey levels 0-255, after checking that they have one width and abut: each strip's
+    top edge is the bottom edge of the one above it, to within a hundredth of a point.
+    """
+    document = pdfium.PdfDocument(str(pdf(directory)))
+    found = []
+    for obj in document[page - 1].get_objects(max_depth=15):
+        if isinstance(obj, pdfium.PdfImage):
+            _, bottom, _, top = obj.get_bounds()
+            bitmap = obj.get_bitmap(render=False).to_numpy()
+            if bitmap.ndim == 3:  # BGR(A): the mean of the colour channels
+                bitmap = bitmap[..., :3].mean(axis=2)
+            found.append((top, bottom, np.asarray(bitmap, dtype=float)))
+    found.sort(key=lambda strip: -strip[0])
+    if len({strip[2].shape[1] for strip in found}) != 1:
+        msg = f"page {page}: the strips differ in width"
+        raise ValueError(msg)
+    for (_, below, _), (above, _, _) in itertools.pairwise(found):
+        if abs(below - above) > 0.01:  # pt
+            msg = (
+                f"page {page}: the strips do not abut ({below:.3f} against {above:.3f})"
+            )
+            raise ValueError(msg)
+    return np.vstack([strip[2] for strip in found])
 
 
 @dataclass(frozen=True)

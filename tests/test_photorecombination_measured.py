@@ -10,8 +10,8 @@ mcgreevy_1977. These tests check the gate on that phase at threshold (V7), the t
 against its inputs (V9, V4), the modulus against a second measurement (V10), the stated
 modulus uncertainty against a Monte Carlo (V12), the refusals (V16) and helium's
 measured cross-section at the end of its interval (V19). The machinery of a ``p`` shell,
-whose phase is a calculated table's, is checked on synthetic inputs: no measured
-asymmetry parameter of a ``p`` shell is curated yet.
+whose phase is a calculated table's, is checked here on synthetic inputs; argon's
+table, which uses it, is tested in tests/test_photorecombination_argon.py.
 
 Independent checks, recomputed here from the curated datasets without the module's
 interpolation or arithmetic: the V9 phase (the Coulomb phase with mpmath), the V9
@@ -65,9 +65,9 @@ def helium() -> pr.MeasuredTable:
 @pytest.fixture
 def fresh_helium():
     """Clear the cached recommended table before and after a test that patches it."""
-    pr._recommended_table.cache_clear()
+    pr._measured_table.cache_clear()
     yield
-    pr._recommended_table.cache_clear()
+    pr._measured_table.cache_clear()
 
 
 def _calculated_helium() -> pr.CalculatedTable:
