@@ -27,7 +27,17 @@
 #
 # A p shell takes its phase from a calculated table (OEP 12, Q11) and has, instead of
 # phase, phase_comparisons, phase_last and sign:
-#   asymmetry           the measured asymmetry parameter of the valence subshell;
+#   asymmetry_levels    the measured asymmetry parameter of the valence subshell, one
+#                       dataset per level of the ion with its statistical weight
+#                       2J+1 (one dataset of weight 1 where the levels are not
+#                       resolved): the table's beta is their weighted mean where
+#                       every level is measured (section 4.7);
+#   asymmetry_continued a dataset that continues beta above the mean's last point, up
+#                       to its first point at or above the cross-section's last
+#                       sample (where nothing is printed there); without it the table
+#                       ends at the mean's last point;
+#   minimum_asymmetry   the measured asymmetry parameter with which the measured
+#                       minimum of the modulus on the axis is located (minimum_search);
 #   approved_figures    datasets read from a figure's image (data rule 8) that may
 #                       enter the table, each with the decision that allows it; the
 #                       builder refuses a raster dataset not listed here;
@@ -41,7 +51,8 @@
 #                       phase is the sensitivity (section 4.10);
 #   upper_threshold     the ion's upper fine-structure level: the table starts at or
 #                       above it (section 4.7);
-#   upper_reason        why the table ends at the last sample below the resonance;
+#   upper_reason        why the table ends at the last sample below the resonance
+#                       (when that, and not beta, ends it);
 #   minimum_search      photon energies (eV) between which the measured and the
 #                       calculated minimum of the modulus on the axis are sought, for
 #                       the displacement term of section 4.10;
@@ -67,17 +78,22 @@ status_reason = "the measured cross-section of samson_1994 with the published tw
 [Ar]
 cross_section = "samson_2002/ar_total"
 resonance = "sakamoto_2010/window_Ar"
-asymmetry = "houlgate_1976/fig1_3p"
+minimum_asymmetry = "houlgate_1976/fig1_3p"
+asymmetry_continued = "houlgate_1976/fig1_3p"
 phase_potential = "muller_1999"
 phase_comparisons = ["tong_2005"]
 upper_threshold = "nist_asd_2026/level_Ar+_2P12"
 upper_reason = "above it lie the 3s -> np windows and, above the 3s threshold, the 3s, satellite and double-ionisation channels, which the curated data do not yet separate from the 3p partial cross-section"
 minimum_search = [40.0, 80.0]
 minimum_subtract = ["mobus_1993/pifs_3s"]
-status_reason = "the measured cross-section of samson_2002 and the asymmetry parameter digitised from houlgate_1976 give the modulus; the phase is that of the one-electron table in Muller's potential (muller_1999), which passes the gate on the threshold phase, but its own asymmetry parameter disagrees with the measured one, so its phase uncertainty is about a radian or more across the range and the phase is nearly uninformative there; no measured phase or delay has been compared with it (OEP 12, sections 4.10 and 7)"
+status_reason = "the measured cross-section of samson_2002 and the asymmetry parameter of holland_1982 (both levels of the ion, by their statistical weights), continued from 24.80 eV by that digitised from houlgate_1976, give the modulus; the phase is that of the one-electron table in Muller's potential (muller_1999), which passes the gate on the threshold phase, but its own asymmetry parameter disagrees with the measured one, so its phase uncertainty is about a radian or more across the range and the phase is nearly uninformative there; no measured phase or delay has been compared with it (OEP 12, sections 4.10 and 7)"
+
+[Ar.asymmetry_levels]
+"holland_1982/ar_3p_2p32" = 4
+"holland_1982/ar_3p_2p12" = 2
 
 [Ar.approved_figures]
-"houlgate_1976/fig1_3p" = "the maintainer's decision of 2026-12-20: the figure may be digitised and used for argon's recommended table, on condition that it is cross-checked against the few tabulated points there are from other sources and looks reasonable; cross-checked against dehmer_1975 before use"
+"houlgate_1976/fig1_3p" = "the maintainer's decision of 2026-12-20: the figure may be digitised and used for argon's recommended table, on condition that it is cross-checked against the few tabulated points there are from other sources and looks reasonable; cross-checked against dehmer_1975 and holland_1982 before use; an input only where nothing is printed: beta above holland_1982's last row (24.80 eV) and the measured minimum on the axis (40 to 80 eV)"
 
 [Ar.figure_checks]
 "houlgate_1976/fig1_3p" = [
@@ -86,4 +102,6 @@ status_reason = "the measured cross-section of samson_2002 and the asymmetry par
   "dehmer_1975/niehaus_2p32",
   "dehmer_1975/carlson_2p12",
   "dehmer_1975/carlson_2p32",
+  "holland_1982/ar_3p_2p32",
+  "holland_1982/ar_3p_2p12",
 ]

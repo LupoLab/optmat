@@ -1592,8 +1592,9 @@ def amplitudes(
     status ``provisional``): the measured cross-section of samson_1994 with the
     published phase shift of the 1skp 1P channel (mcgreevy_1977), from 25.13 to
     51.25 eV (OEP 12, phase 3). ``amplitudes("Ar")`` returns argon's: the measured
-    cross-section of samson_2002 and asymmetry parameter of houlgate_1976 with the
-    phase of the calculated table in Muller's potential, from 16.70 to 26.00 eV. For
+    cross-section of samson_2002 and asymmetry parameter of holland_1982 (continued
+    from 24.80 eV by that of houlgate_1976) with the phase of the calculated table in
+    Muller's potential, from 16.53 to 26.00 eV. For
     every other gas ``amplitudes(gas)`` raises with the reason and names the calculated
     tables there are. A calculated table, one-electron
     and kept for comparison (status ``comparison``), is returned when asked for by name:
@@ -3283,8 +3284,8 @@ def _weighted_mean(offset: np.ndarray, uncertainty: np.ndarray) -> tuple[float, 
     )
 
 
-def _measured_asymmetry(entry: Mapping[str, object]) -> tuple[np.ndarray, ...]:
-    r"""Return the measured asymmetry parameter (admitted by :func:`_admitted`).
+def _asymmetry_keys(entry: Mapping[str, object]) -> tuple[str, ...]:
+    """Return every dataset of the measured asymmetry parameter a table reads.
 
     Parameters
     ----------
@@ -3293,17 +3294,85 @@ def _measured_asymmetry(entry: Mapping[str, object]) -> tuple[np.ndarray, ...]:
 
     Returns
     -------
+    tuple of str
+        The levels' datasets, the continuation (if any) and the dataset of the
+        measured minimum.
+    """
+    levels: Mapping[str, float] = entry["asymmetry_levels"]  # type: ignore[assignment]
+    continued = (
+        (str(entry["asymmetry_continued"]),) if "asymmetry_continued" in entry else ()
+    )
+    return (*levels, *continued, str(entry["minimum_asymmetry"]))
+
+
+def _measured_asymmetry(
+    entry: Mapping[str, object], until: float
+) -> tuple[np.ndarray, ...]:
+    r"""Return the measured asymmetry parameter (admitted by :func:`_admitted`).
+
+    OEP 12, section 4.7, refers the table to the lower fine-structure threshold and
+    takes for :math:`\beta` the mean of the ion levels' asymmetry parameters weighted
+    by their partial cross-sections at the same photon energy. No measured branching
+    ratio is curated, so the weights are the levels' statistical weights
+    (``asymmetry_levels``, :math:`2J+1`), and the mean is formed at the photon energies
+    where every level is measured. Its uncertainty combines, in quadrature: the levels'
+    uncertainties added linearly with the same weights (the levels share the
+    normalisation, the polarisation and nearly the same angular correction, so they
+    are taken as fully correlated, the larger of the possibilities); and the largest
+    distance of a level's :math:`\beta` from the mean, which bounds how far the mean
+    moves for any weights, since every weighted mean lies between the levels' values.
+    One dataset of weight 1 (levels not resolved) is returned as it stands.
+
+    Above the mean's last point, a dataset ``asymmetry_continued`` (if named)
+    continues :math:`\beta` with its own points, up to its first at or above
+    ``until``.
+
+    Parameters
+    ----------
+    entry : Mapping
+        The gas's configuration.
+    until : float
+        The photon energy, hartree, up to which a continuation is taken.
+
+    Returns
+    -------
     tuple of numpy.ndarray
         Photon energies (hartree), :math:`\beta` and its standard uncertainty.
     """
     from optmat._catalogue import dataset  # noqa: PLC0415 - read when first asked
 
-    measured = dataset(str(entry["asymmetry"]))
-    return (
-        measured.abscissa_values() * E_CHARGE / AU_ENERGY,
-        measured.scaled_values(),
-        measured.standard_uncertainty(),
+    levels: Mapping[str, float] = entry["asymmetry_levels"]  # type: ignore[assignment]
+    measured = [dataset(str(key)) for key in levels]
+    weights = np.array([float(weight) for weight in levels.values()])
+    weights = weights / np.sum(weights)
+    common = measured[0].abscissa_values()
+    for other in measured[1:]:
+        common = np.intersect1d(common, other.abscissa_values())
+    rows = [np.isin(level.abscissa_values(), common) for level in measured]
+    values = np.array(
+        [level.scaled_values()[row] for level, row in zip(measured, rows, strict=True)]
     )
+    spreads = np.array(
+        [
+            level.standard_uncertainty()[row]
+            for level, row in zip(measured, rows, strict=True)
+        ]
+    )
+    beta = weights @ values
+    spread = np.hypot(weights @ spreads, np.max(np.abs(values - beta), axis=0))
+    ev = common
+    if "asymmetry_continued" in entry:
+        continued = dataset(str(entry["asymmetry_continued"]))
+        x = continued.abscissa_values()
+        above = np.flatnonzero(x > ev[-1])
+        # Its points above the mean's last, up to and including the first at or above
+        # ``until`` (all of them if none is).
+        reach = int(np.searchsorted(x[above], until * AU_ENERGY / E_CHARGE)) + 1
+        keep = above[:reach]
+        ev = np.concatenate((ev, x[keep]))
+        beta = np.concatenate((beta, continued.scaled_values()[keep]))
+        spread = np.concatenate((spread, continued.standard_uncertainty()[keep]))
+    return ev * E_CHARGE / AU_ENERGY, beta, spread
 
 
 def _calculated_minimum(table: PartialWaveTable, low: float, high: float) -> float:
@@ -3568,14 +3637,16 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
     r"""Return the recommended table of a ``p`` shell, with a calculated phase.
 
     The modulus is the measured one: the measured cross-section below the first
-    resonance and the measured asymmetry parameter. The phase is the calculated
+    resonance and the measured asymmetry parameter (:func:`_measured_asymmetry`). The
+    phase is the calculated
     table's (``phase_potential``) at the same electron energy (OEP 12, Q12), which must
     pass the gate on the threshold phase. Its uncertainty is, at the calculated
     table's grid energies, the largest of: the threshold floor (the larger of the
     partial waves' distances at the gate); the sensitivity (the largest difference
     from the other potentials' phases, ``phase_comparisons``); the displacement term,
     over the displacements from the calculated minimum to the interval holding the
-    measured one (:func:`_measured_minimum`, :func:`_displacement`); and the
+    measured one, located with ``minimum_asymmetry`` (:func:`_measured_minimum`,
+    :func:`_displacement`); and the
     consistency of the calculation's own :math:`\beta` with the measured one
     (:func:`_consistency`), which section 4.10 names among the bounds on the relative
     phase and which is added to its three stated terms as the conservative reading.
@@ -3592,8 +3663,8 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
     -------
     MeasuredTable
         Table E, from the highest of the measurements' first points and the upper
-        fine-structure threshold to the last sample of the cross-section below the
-        first resonance.
+        fine-structure threshold to the lower of the cross-section's last sample
+        below the first resonance and the asymmetry parameter's last point.
 
     Raises
     ------
@@ -3605,12 +3676,17 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
     """
     from optmat._catalogue import dataset  # noqa: PLC0415 - read when first asked
 
-    keys = (
-        str(entry["cross_section"]),
-        str(entry["resonance"]),
-        str(entry["asymmetry"]),
-        str(entry["upper_threshold"]),
-        *(str(key) for key in entry["minimum_subtract"]),  # type: ignore[attr-defined]
+    # Each dataset once: one may serve two roles (a continuation and the minimum).
+    keys = tuple(
+        dict.fromkeys(
+            (
+                str(entry["cross_section"]),
+                str(entry["resonance"]),
+                *_asymmetry_keys(entry),
+                str(entry["upper_threshold"]),
+                *(str(key) for key in entry["minimum_subtract"]),  # type: ignore[attr-defined]
+            )
+        )
     )
     approvals = _admitted(entry, keys)
     potential = str(entry["phase_potential"])
@@ -3625,7 +3701,7 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
     threshold = reference.threshold_au
     to_au = E_CHARGE / AU_ENERGY
     measured = _entry_cross_section(entry)
-    omega, beta, spread = _measured_asymmetry(entry)
+    omega, beta, spread = _measured_asymmetry(entry, float(measured.energies[-1]))
     level = dataset(str(entry["upper_threshold"]))
     wavenumber = float(level.scaled_values()[0])  # cm-1
     upper = threshold + 100 * wavenumber * 2 * math.pi * HBAR * C / AU_ENERGY
@@ -3633,20 +3709,27 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
         "the measured cross-section starts at its first sample": float(
             measured.energies[0]
         ),
-        "the measured asymmetry parameter starts at its first point": float(omega[0]),
+        "the measured asymmetry parameter starts at its first point with every level "
+        "of the ion measured": float(omega[0]),
         "between the two fine-structure thresholds the amplitude is resonant, a gap "
         "of every table (OEP 12, section 4.7)": upper,
     }
     start_reason, start = max(starts.items(), key=lambda item: item[1])
-    low = start - threshold
-    high = float(measured.energies[-1]) - threshold
     to_ev = AU_ENERGY / E_CHARGE
+    last = float(measured.energies[-1])
+    ends = {
+        f"the measured cross-section ends at its last sample below the first "
+        f"resonance ({entry['resonance']}), photon energy {last * to_ev:.2f} eV: "
+        f"{entry['upper_reason']} (OEP 12, sections 4.7 and 5)": last,
+        "the measured asymmetry parameter ends at its last point, photon energy "
+        f"{float(omega[-1]) * to_ev:.2f} eV (OEP 12, phase 3)": float(omega[-1]),
+    }
+    end_reason, end = min(ends.items(), key=lambda item: item[1])
+    low = start - threshold
+    high = end - threshold
     limits = (
         f"{start_reason}, photon energy {start * to_ev:.2f} eV (OEP 12, phase 3)",
-        f"the measured cross-section ends at its last sample below the first "
-        f"resonance ({entry['resonance']}), photon energy "
-        f"{float(measured.energies[-1]) * to_ev:.2f} eV: {entry['upper_reason']} "
-        "(OEP 12, sections 4.7 and 5)",
+        end_reason,
     )
     grid = reference.energies
     energies = np.concatenate(([low], grid[(grid > low) & (grid < high)], [high]))
@@ -3660,7 +3743,15 @@ def _calculated_phase_table(species: Gas, entry: Mapping[str, object]) -> Measur
         )
     search = tuple(float(e) * to_au - threshold for e in entry["minimum_search"])  # type: ignore[attr-defined]
     calculated = _calculated_minimum(reference, *search)
-    below, above = _measured_minimum(entry, omega, beta, threshold)
+    # The measured minimum lies far above the table (OEP 12, section 4.6), where the
+    # asymmetry parameter is a different dataset's (minimum_asymmetry).
+    minimum = dataset(str(entry["minimum_asymmetry"]))
+    below, above = _measured_minimum(
+        entry,
+        minimum.abscissa_values() * to_au,
+        minimum.scaled_values(),
+        threshold,
+    )
     displacement = _displacement(
         reference, energies, below - calculated, above - calculated
     )

@@ -6,19 +6,24 @@
 
 Argon's table E takes its modulus from measurements, the total photoabsorption of
 samson_2002 below the first window (there the 3p partial cross-section) and the 3p
-asymmetry parameter digitised from houlgate_1976's Fig. 1, and its phase from the
-one-electron table in Muller's potential (muller_1999) at the same electron energy.
-Dehmer et al.'s tabulated beta (dehmer_1975) enters nothing in the table; it is the
-cross-check of the digitised figure and V10's comparison.
+asymmetry parameter of holland_1982's Table 1 (the two levels of the ion combined by
+their statistical weights), continued above its last row (24.80 eV) by the beta
+digitised from houlgate_1976's Fig. 1, and its phase from the one-electron table in
+Muller's potential (muller_1999) at the same electron energy. The digitised figure also
+locates the measured minimum on the axis. Dehmer et al.'s tabulated beta (dehmer_1975)
+enters nothing in the table; with the figure inside holland_1982's range, it is V10's
+comparison, and it is a cross-check of the figure.
 
 Independent checks (the expectation is formed here from the curated datasets and the
-stored calculation, with the formulas written out): the range and its limits; the V9
+stored calculation, with the formulas written out): the range and its limits; the
+combination of the two levels' beta and its uncertainty; the V9
 modulus (log-log and linear interpolation and the identity of section 4.5 in SI); the
 V9 phase (assembled from the stored radial dipoles and phase shifts with mpmath's
-Coulomb phases); V10; V12 (draws from the datasets' stated uncertainties); the
-cross-check of the digitised figure; the displacement and consistency terms of the
-phase uncertainty (the stored short-range pieces displaced here, the constructions
-solved here); the parabolic consistency of the measured minimum; the refusals.
+Coulomb phases); V10; V12 (draws from the stated uncertainties); the cross-checks of
+the digitised figure and of the printed table; the displacement and consistency terms
+of the phase uncertainty (the stored short-range pieces displaced here, the
+constructions solved here); the parabolic consistency of the measured minimum; the
+refusals.
 Regression checks, which transcribe the module's rule or pin what it carries: the floor
 and the sensitivity of the phase uncertainty, the gate the table carries, the location
 of the measured minimum's interval, and the V8 numbers the manual prints.
@@ -89,10 +94,59 @@ def _samson_log_log(ev: np.ndarray) -> np.ndarray:
     )
 
 
-def _houlgate(ev: np.ndarray) -> np.ndarray:
-    """Return houlgate_1976's beta, interpolated linearly between its points."""
-    rows = dataset("houlgate_1976/fig1_3p")
-    return np.interp(ev, rows.abscissa_values(), rows.scaled_values())
+def _measured_beta() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Return the nodes of argon's measured beta: photon energy (eV), beta, uncertainty.
+
+    Written out from section 4.7 with the levels' statistical weights (2J + 1 = 4 and
+    2): at each row of holland_1982 where both levels are printed, beta = (2 beta_3/2 +
+    beta_1/2) / 3, its uncertainty hypot((2 u_3/2 + u_1/2) / 3, the larger distance
+    of a level's beta from the mean). Then houlgate_1976's points above the last row,
+    up to its first at or above 26 eV, the last sample of the cross-section.
+    """
+    three, one = (dataset(f"holland_1982/ar_3p_{level}") for level in ("2p32", "2p12"))
+    upper = dict(
+        zip(
+            three.abscissa_values(),
+            zip(three.scaled_values(), three.standard_uncertainty(), strict=True),
+            strict=True,
+        )
+    )
+    ev, beta, spread = [], [], []
+    for x, b_half, u_half in zip(
+        one.abscissa_values(),
+        one.scaled_values(),
+        one.standard_uncertainty(),
+        strict=True,
+    ):
+        b_three, u_three = upper[x]
+        mean = (2 * b_three + b_half) / 3
+        ev.append(x)
+        beta.append(mean)
+        spread.append(
+            math.hypot(
+                (2 * u_three + u_half) / 3, max(abs(b_three - mean), abs(b_half - mean))
+            )
+        )
+    figure = dataset("houlgate_1976/fig1_3p")
+    for x, b, u in zip(
+        figure.abscissa_values(),
+        figure.scaled_values(),
+        figure.standard_uncertainty(),
+        strict=True,
+    ):
+        if x > ev[-1]:
+            ev.append(x)
+            beta.append(b)
+            spread.append(u)
+            if x >= 26.0:
+                break
+    return np.array(ev), np.array(beta), np.array(spread)
+
+
+def _beta(ev: np.ndarray) -> np.ndarray:
+    """Return argon's measured beta, linear in photon energy between its nodes."""
+    x, beta, _ = _measured_beta()
+    return np.interp(ev, x, beta)
 
 
 def _modulus_si(ev: np.ndarray, sigma_mb: np.ndarray, beta: np.ndarray) -> np.ndarray:
@@ -115,7 +169,13 @@ def _modulus_si(ev: np.ndarray, sigma_mb: np.ndarray, beta: np.ndarray) -> np.nd
 def test_argon_is_provisional_with_its_inputs_named(argon):
     assert argon.identity.name == "photorecombination/Ar/3p/recommended"
     assert argon.identity.status == "provisional"
-    for record in ("samson_2002", "houlgate_1976", "muller_1999", "tong_2005"):
+    for record in (
+        "samson_2002",
+        "holland_1982",
+        "houlgate_1976",
+        "muller_1999",
+        "tong_2005",
+    ):
         assert record in argon.identity.sources
     # Dehmer et al. are held out for V10 and enter nothing.
     assert "dehmer_1975" not in argon.identity.sources
@@ -147,17 +207,23 @@ def test_the_approval_is_part_of_the_identity(argon, monkeypatch, fresh_argon):
 
 
 def test_the_range_runs_from_the_first_beta_to_the_last_sample_below_the_window(argon):
-    houlgate = dataset("houlgate_1976/fig1_3p").abscissa_values()
+    # The first row of holland_1982 at which both levels are printed (16.31 eV has the
+    # 2P3/2 level only).
+    three = dataset("holland_1982/ar_3p_2p32").abscissa_values()
+    one = dataset("holland_1982/ar_3p_2p12").abscissa_values()
+    first = float(np.intersect1d(three, one)[0])
+    assert first == 16.53
+    assert three[0] < first
     samson = dataset("samson_2002/ar_total").abscissa_values()
     window = float(dataset("sakamoto_2010/window_Ar").abscissa_values()[0])
     last = float(samson[samson < window][-1])
     # The upper fine-structure threshold: 2P1/2, its level in cm-1 as eV (h c).
     level = float(dataset("nist_asd_2026/level_Ar+_2P12").scaled_values()[0])
     upper = IP + 100 * level * 2 * math.pi * HBAR * C / E_CHARGE
-    assert upper < houlgate[0]
-    assert samson[0] < houlgate[0]
+    assert upper < first
+    assert samson[0] < first
     low, high = (float(e) / EV + IP for e in argon.energy_range)
-    assert low == pytest.approx(float(houlgate[0]), rel=ROUNDING, abs=0)
+    assert low == pytest.approx(first, rel=ROUNDING, abs=0)
     assert high == pytest.approx(last, rel=ROUNDING, abs=0)
     assert last == 26.0
     assert window > last
@@ -168,13 +234,16 @@ def test_the_range_runs_from_the_first_beta_to_the_last_sample_below_the_window(
     assert nodes[-1] == pytest.approx(last, rel=ROUNDING, abs=0)
     assert np.all(nodes < window)
     below, above = argon.limits
-    assert "the measured asymmetry parameter starts at its first point" in below
-    assert f"{houlgate[0]:.2f} eV" in below
+    assert (
+        "the measured asymmetry parameter starts at its first point with every level"
+        in below
+    )
+    assert "16.53 eV" in below
     assert "sakamoto_2010/window_Ar" in above
     assert "26.00 eV" in above
 
 
-@pytest.mark.parametrize("ev", [16.0, 16.69, 26.01, 27.0, 40.81])
+@pytest.mark.parametrize("ev", [16.0, 16.52, 26.01, 27.0, 40.81])
 def test_v16_argon_is_refused_beyond_its_range_with_the_reason(argon, ev):
     with pytest.raises(UnavailableModelError) as refused:
         argon.amplitude(_omega(ev))
@@ -185,6 +254,30 @@ def test_v16_argon_is_refused_beyond_its_range_with_the_reason(argon, ev):
         assert "the measured cross-section ends at its last sample" in reason
 
 
+def test_without_the_continuation_the_table_ends_at_the_printed_beta(
+    monkeypatch, fresh_argon
+):
+    # The alternative to continuing beta with the digitised figure from 24.80 to
+    # 26 eV: the table ends at holland_1982's last row, with that reason, and is the
+    # same below it.
+    entry: dict = dict(pr._recommended_configuration()["Ar"])  # type: ignore[arg-type]
+    del entry["asymmetry_continued"]
+    configuration = {**pr._recommended_configuration(), "Ar": entry}
+    monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
+    ended = pr.amplitudes("Ar")
+    assert isinstance(ended, pr.MeasuredTable)
+    low, high = (float(e) / EV + IP for e in ended.energy_range)
+    assert (low, high) == pytest.approx((16.53, 24.80), rel=ROUNDING, abs=0)
+    assert "the measured asymmetry parameter ends at its last point" in ended.limits[1]
+    assert "24.80 eV" in ended.limits[1]
+    with pytest.raises(UnavailableModelError, match="ends at its last point"):
+        ended.amplitude(_omega(25.0))
+    x, beta, _ = _measured_beta()
+    assert ended.asymmetries == pytest.approx(beta[x <= 24.80], rel=ROUNDING, abs=0)
+    # The figure still locates the measured minimum, so it stays approved.
+    assert [key for key, _ in ended.approved_figures] == ["houlgate_1976/fig1_3p"]
+
+
 def test_v16_argon_holds_no_radial_dipoles(argon):
     with pytest.raises(UnavailableModelError, match="pair of radial dipoles"):
         argon.radial_dipole(0, _omega(20.0))
@@ -193,10 +286,46 @@ def test_v16_argon_holds_no_radial_dipoles(argon):
 # -- V9: the table against its inputs --------------------------------------------------
 
 
+def test_the_two_levels_combine_by_their_statistical_weights(argon):
+    # Section 4.7: beta is the mean of the levels' beta weighted by their partial
+    # cross-sections; none is curated, so the statistical weights 2J + 1, with the
+    # uncertainty of the rule written out in _measured_beta.
+    x, beta, spread = _measured_beta()
+    assert argon.asymmetry_energies / EV == pytest.approx(x, rel=ROUNDING, abs=0)
+    assert argon.asymmetries == pytest.approx(beta, rel=ROUNDING, abs=ROUNDING)
+    assert argon.asymmetry_uncertainties == pytest.approx(
+        spread, rel=ROUNDING, abs=ROUNDING
+    )
+    # 15 rows of holland_1982 and one point of the figure, 26.12 eV.
+    assert len(x) == 16
+    assert x[-2:] == pytest.approx([24.80, 26.121], rel=ROUNDING, abs=0)
+    # At 21.23 eV, (2 x 0.86 + 0.81) / 3 = 0.8433 and hypot((2 x 0.07 + 0.11) / 3,
+    # 0.0333) = 0.0898, from the printed cells.
+    at = int(np.flatnonzero(x == 21.23)[0])
+    assert argon.asymmetries[at] == pytest.approx(2.53 / 3, rel=ROUNDING, abs=0)
+    assert argon.asymmetry_uncertainties[at] == pytest.approx(
+        math.hypot(0.25 / 3, 0.1 / 3), rel=ROUNDING, abs=0
+    )
+
+
+def test_one_unresolved_level_is_its_dataset():
+    # Weight 1, the levels not resolved: the dataset's own values and uncertainties.
+    entry = {
+        "asymmetry_levels": {"dehmer_1975/ar_3p": 1},
+        "minimum_asymmetry": "houlgate_1976/fig1_3p",
+    }
+    omega, beta, spread = pr._measured_asymmetry(entry, 30.0 * EV)
+    dehmer = dataset("dehmer_1975/ar_3p")
+    assert omega / EV == pytest.approx(dehmer.abscissa_values(), rel=ROUNDING, abs=0)
+    assert beta == pytest.approx(dehmer.scaled_values(), rel=ROUNDING, abs=0)
+    assert spread == pytest.approx(dehmer.standard_uncertainty(), rel=ROUNDING, abs=0)
+    assert pr._asymmetry_keys(entry) == ("dehmer_1975/ar_3p", "houlgate_1976/fig1_3p")
+
+
 @pytest.mark.parametrize("ev", INSIDE)
 def test_v9_the_modulus_returns_the_measurements(argon, ev):
     sigma = _samson_log_log(np.array([ev]))
-    beta = _houlgate(np.array([ev]))
+    beta = _beta(np.array([ev]))
     expected = _modulus_si(np.array([ev]), sigma, beta)
     assert np.abs(argon.amplitude(_omega([ev]))) == pytest.approx(
         expected, rel=ROUNDING, abs=0
@@ -259,31 +388,37 @@ def test_v9_the_phase_is_the_stored_calculation_assembled(argon, ev):
 # -- V10: the modulus against the held-out beta ----------------------------------------
 
 
-def test_v10_the_modulus_against_dehmers_held_out_beta(argon):
+@pytest.mark.parametrize(
+    ("held_out", "count"), [("dehmer_1975/ar_3p", 2), ("houlgate_1976/fig1_3p", 4)]
+)
+def test_v10_the_modulus_against_a_held_out_beta(argon, held_out, count):
     # Fixed before the comparison: the modulus the held-out beta gives, with the same
     # cross-section, differs from the table's by at most the two asymmetry parameters'
-    # combined uncertainty, (1/2) hypot(u_H / (1 + beta_H), u_D / (1 + beta_D)); the
-    # cross-section is common and drops out. Dehmer's points inside the range: the
-    # unresolved Ne I pair (taken at its middle, 16.76 eV) and 21.22 eV. Its power is
-    # low: it fails only for a difference of beta above about 0.17 at 16.76 eV and 0.13
-    # at 21.22 eV (the present differences are 0.06 and 0.03), the
-    # comparison overlaps the figure's cross-check (test_the_digitised_figure_passes_
-    # its_cross_check), and Dehmer et al.'s points are not wholly held out, for they set
-    # the figure's plotting uncertainty (TC-1177). Reported in TC-1179 (0.35 and 0.26
-    # of the combined uncertainty), not pinned here.
-    dehmer = dataset("dehmer_1975/ar_3p")
-    ev = (dehmer.abscissa_values() + dehmer.column_values("x_upper")) / 2
-    keep = ev <= 26.0
-    ev, beta_d = ev[keep], dehmer.scaled_values()[keep]
-    u_d = dehmer.standard_uncertainty()[keep]
-    assert ev == pytest.approx([16.76, 21.22], rel=ROUNDING, abs=0)
-    houlgate = dataset("houlgate_1976/fig1_3p")
-    beta_h = _houlgate(ev)
-    u_h = np.interp(ev, houlgate.abscissa_values(), houlgate.standard_uncertainty())
-    held_out = _modulus_si(ev, _samson_log_log(ev), beta_d)
+    # combined uncertainty, (1/2) hypot(u_T / (1 + beta_T), u_H / (1 + beta_H)); the
+    # cross-section is common and drops out. The held-out points inside holland_1982's
+    # rows (16.53 to 24.80 eV), where the table's beta is the printed one: Dehmer et
+    # al.'s unresolved Ne I pair (at its middle, 16.76 eV) and 21.22 eV; the digitised
+    # figure's 16.70, 17.80, 20.07 and 22.95 eV. Neither is wholly independent: the
+    # printed table was normalised to line-source values of argon's beta, among them
+    # Dehmer et al.'s (TC-1181), and Dehmer et al.'s points set the figure's plotting
+    # uncertainty (TC-1177). Reported in TC-1182, not pinned here.
+    rows = dataset(held_out)
+    ev = rows.abscissa_values()
+    if "x_upper" in rows.columns:
+        ev = (ev + rows.column_values("x_upper")) / 2
+    keep = (ev >= 16.53) & (ev <= 24.80)
+    ev, beta_h, u_h = (
+        ev[keep],
+        rows.scaled_values()[keep],
+        rows.standard_uncertainty()[keep],
+    )
+    assert len(ev) == count
+    x, beta, spread = _measured_beta()
+    beta_t, u_t = np.interp(ev, x, beta), np.interp(ev, x, spread)
+    held = _modulus_si(ev, _samson_log_log(ev), beta_h)
     table = np.abs(argon.amplitude(_omega(ev)))
-    combined = 0.5 * np.hypot(u_h / (1 + beta_h), u_d / (1 + beta_d))
-    deviation = np.abs(held_out / table - 1)
+    combined = 0.5 * np.hypot(u_t / (1 + beta_t), u_h / (1 + beta_h))
+    deviation = np.abs(held / table - 1)
     assert np.all(deviation <= combined)
 
 
@@ -303,24 +438,21 @@ def _sampling_tolerance(spread: float) -> float:
 
 
 def test_v12_argon_modulus_uncertainty_against_a_monte_carlo(argon):
-    # At houlgate_1976's points inside the range, where beta and its uncertainty are
-    # the dataset's own: beta drawn from its stated uncertainty, the cross-section from
-    # samson_2002's (3 %, the same at every row, so its interpolation is exact).
+    # At the nodes of beta inside the range (holland_1982's rows; the figure's point
+    # at 26.12 eV lies beyond it), where beta and its uncertainty are those of the
+    # combination written out in _measured_beta: beta drawn from that uncertainty, the
+    # cross-section from samson_2002's (3 %, the same at every row, so its
+    # interpolation is exact). The draws test the propagation through the identity
+    # (section 4.10), not the combination's own rule.
     rng = np.random.default_rng(20261222)
-    houlgate = dataset("houlgate_1976/fig1_3p")
     samson = dataset("samson_2002/ar_total")
     relative = samson.standard_uncertainty() / samson.scaled_values()
     assert np.ptp(relative) < 1e-15  # one relative uncertainty, to rounding
     u_sigma = float(relative[0])
-    ev = houlgate.abscissa_values()
-    inside = (ev > 16.71) & (ev < 26.0)
-    assert inside.sum() == 3
-    for x, beta, u_beta in zip(
-        ev[inside],
-        houlgate.scaled_values()[inside],
-        houlgate.standard_uncertainty()[inside],
-        strict=True,
-    ):
+    ev, betas, spreads = _measured_beta()
+    inside = ev <= 26.0
+    assert inside.sum() == 15
+    for x, beta, u_beta in zip(ev[inside], betas[inside], spreads[inside], strict=True):
         draws_sigma = 1 + u_sigma * rng.standard_normal(SAMPLES)
         draws_beta = beta + u_beta * rng.standard_normal(SAMPLES)
         modulus = np.sqrt(draws_sigma * (1 + draws_beta))
@@ -340,6 +472,8 @@ CHECKS = (
     "dehmer_1975/niehaus_2p32",
     "dehmer_1975/carlson_2p12",
     "dehmer_1975/carlson_2p32",
+    "holland_1982/ar_3p_2p32",
+    "holland_1982/ar_3p_2p12",
 )
 """The tabulated beta of argon the digitised figure is checked against."""
 
@@ -373,10 +507,72 @@ def test_the_digitised_figure_passes_its_cross_check():
     weights = 1 / np.asarray(uncertainties) ** 2
     mean = float(np.sum(weights * offsets) / np.sum(weights))
     assert abs(mean) <= 2 / math.sqrt(float(np.sum(weights)))
-    assert len(offsets) == 14
+    # Dehmer et al.'s 4 points, the 10 reproduced, holland_1982's 16 and 15 (its rows
+    # below the figure's first point, 16.31 and 16.53 eV, against that point's value).
+    assert len(offsets) == 45
     # The configuration names the same check datasets.
     checks = pr._recommended_configuration()["Ar"]["figure_checks"]  # type: ignore[index]
     assert tuple(checks["houlgate_1976/fig1_3p"]) == CHECKS
+
+
+def _z_against_holland(
+    series: tuple[np.ndarray, np.ndarray, np.ndarray], key: str
+) -> list[tuple[float, float]]:
+    """Return (photon energy, z) of a tabulated dataset against a holland_1982 series.
+
+    z is the series, linear in photon energy with the larger of its two neighbours'
+    uncertainties, less the tabulated value, over both uncertainties in quadrature;
+    at the middle of an unresolved pair; only inside the series.
+    """
+    x, beta, spread = series
+    table = dataset(key)
+    ev = table.abscissa_values()
+    if "x_upper" in table.columns:
+        ev = (ev + table.column_values("x_upper")) / 2
+    found = []
+    for e, value, u in zip(
+        ev, table.scaled_values(), table.standard_uncertainty(), strict=True
+    ):
+        if x[0] <= e <= x[-1]:
+            above = min(max(int(np.searchsorted(x, e)), 1), len(x) - 1)
+            mine = max(spread[above - 1], spread[above])
+            found.append(
+                (float(e), (float(np.interp(e, x, beta)) - value) / math.hypot(mine, u))
+            )
+    return found
+
+
+def test_the_printed_table_against_the_other_tabulations():
+    # Reported in TC-1183: the combined beta against Dehmer et al.'s and the figure's;
+    # each level against Niehaus and Ruf's and Carlson and Jonas's of the same level.
+    # Every |z| <= 2 but one: Niehaus and Ruf's 2P3/2 value at 16.85 eV, 0.31 +- 0.03,
+    # which Dehmer et al. judge too high (TC-1176).
+    x, beta, spread = _measured_beta()
+    printed = x <= 24.80
+    combined = (x[printed], beta[printed], spread[printed])
+    found = {
+        key: _z_against_holland(combined, key)
+        for key in ("dehmer_1975/ar_3p", "houlgate_1976/fig1_3p")
+    }
+    for level in ("2p12", "2p32"):
+        rows = dataset(f"holland_1982/ar_3p_{level}")
+        series = (
+            rows.abscissa_values(),
+            rows.scaled_values(),
+            rows.standard_uncertainty(),
+        )
+        for author in ("niehaus", "carlson"):
+            key = f"dehmer_1975/{author}_{level}"
+            found[key] = _z_against_holland(series, key)
+    assert sum(len(z) for z in found.values()) == 16
+    outside = [
+        (key, e, z) for key, pairs in found.items() for e, z in pairs if abs(z) > 2
+    ]
+    ((key, e, z),) = outside
+    assert key == "dehmer_1975/niehaus_2p32"
+    assert e == 16.85
+    # Regression: the value reported, to the printed digits.
+    assert z == pytest.approx(-2.36, abs=0.005, rel=0)
 
 
 def test_a_figure_that_fails_its_cross_check_is_refused(monkeypatch, fresh_argon):
@@ -589,8 +785,9 @@ def test_the_phase_uncertainty_follows_section_4_10(argon):
         shifted = np.clip(e - step, 0, None)
         ratio = _stored_sum(record, shifted, e) / _stored_sum(record, np.array([e]), e)
         displacement.append(float(np.max(np.abs(np.angle(ratio)))))
-    # Independent: the consistency of the calculation's beta with the measured one.
-    houlgate = dataset("houlgate_1976/fig1_3p")
+    # Independent: the consistency of the calculation's beta with the measured one,
+    # with the measured beta and its uncertainty written out in _measured_beta.
+    nodes, betas, spreads = _measured_beta()
     consistency = []
     for e in energy:
         r0, d0, r2, d2 = _stored_pieces(record, e)
@@ -599,14 +796,8 @@ def test_the_phase_uncertainty_follows_section_4_10(argon):
             _consistency_expected(
                 r2 / r0,
                 _coulomb(2, e) + d2 - _coulomb(0, e) - d0,
-                float(
-                    np.interp(ev, houlgate.abscissa_values(), houlgate.scaled_values())
-                ),
-                float(
-                    np.interp(
-                        ev, houlgate.abscissa_values(), houlgate.standard_uncertainty()
-                    )
-                ),
+                float(np.interp(ev, nodes, betas)),
+                float(np.interp(ev, nodes, spreads)),
             )
         )
     expected = np.max(
@@ -619,8 +810,8 @@ def test_the_phase_uncertainty_follows_section_4_10(argon):
     # than 0.002 rad (at most 2 rad/eV near threshold over 0.0005 eV; the consistency
     # change over a step of 2u/200 away from an edge).
     assert argon.phase_uncertainties == pytest.approx(expected, abs=2e-3, rel=0)
-    # The consistency term dominates everywhere: from 1.30 rad at the first energy to
-    # 0.93 rad at the last, against a displacement of 0.36 rad at most and a
+    # The consistency term dominates everywhere: from 1.24 rad at the first energy to
+    # 0.94 rad at the last, against a displacement of 0.36 rad at most and a
     # sensitivity of 0.22 to 0.26 rad.
     assert np.all(np.asarray(consistency) > np.maximum(displacement, sensitivity))
     assert argon.phase_uncertainties[0] == pytest.approx(
@@ -724,7 +915,7 @@ def test_v8_the_calculated_beta_against_the_measured(argon):
             beta = float(table.asymmetry_parameter(_omega(ev)))
             assert f"| {ev:.2f} | {name} | {beta:.2f} |" in page
     assert argon.asymmetry_parameter(_omega(21.22)) == pytest.approx(
-        float(_houlgate(np.array([21.22]))[0]), rel=ROUNDING, abs=ROUNDING
+        float(_beta(np.array([21.22]))[0]), rel=ROUNDING, abs=ROUNDING
     )
 
 
@@ -737,7 +928,7 @@ def test_the_manual_prints_the_tables_numbers(argon):
     to_ev = HBAR / E_CHARGE
     assert f"argon's from {low * to_ev:.2f} to {high * to_ev:.2f} eV" in page
     first, last = argon.phase_uncertainties[0], argon.phase_uncertainties[-1]
-    assert f"from {first:.2f} rad at 16.7 eV to {last:.2f} rad at 26 eV" in page
+    assert f"from {first:.2f} rad at 16.53 eV to {last:.2f} rad at 26 eV" in page
 
 
 def test_the_calculated_tables_cover_argons_range(argon):
