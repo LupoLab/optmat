@@ -2411,10 +2411,10 @@ curated from the library's published copy.
     `intervals`, `gaps`, `limits`, `approved_figures` and `identity`. It has no
     `amplitude`, `amplitude_au`, `phase` or `phase_uncertainty` and is not a
     `RecombinationTable`. Its refusals are those of section 6.
-  - One implementation of the measured quantities, the private mixin
-    `_MeasuredModulus` (the cross-section, $\beta$, the modulus and its uncertainty, and
-    the checks on their nodes), used by `MeasuredTable` and `ModulusTable`. It declares
-    no field and no evaluation version, so no digest moves.
+  - One implementation of the measured quantities, in private module functions (the
+    cross-section, $\beta$, the modulus and its uncertainty, and the checks on their
+    nodes), called by the methods of `MeasuredTable` and `ModulusTable`. Neither class
+    gains a base or a field, so no digest moves.
   - `amplitudes("Ar")` refuses (`UnavailableModelError`) with the decision and points
     to `modulus("Ar")` and to `amplitudes("Ar", source="calculated_phase")`, which
     returns argon's table E unchanged, status `comparison` (TC-1188, TC-1191).
