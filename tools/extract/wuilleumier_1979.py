@@ -104,14 +104,15 @@ def extract() -> dict[str, list[Point]]:
     for cells in _rows():
         energy, printed = cells[0], " | ".join(cells)
         for name, cell in zip(COLUMNS[1:], cells[1:], strict=True):
+            page = cell
             correction = CORRECTIONS.get((energy, name))
             if correction is not None:
                 if cell != correction[0]:
                     msg = f"{energy} eV {name}: the library now reads {cell!r}"
                     raise ValueError(msg)
-                cell = correction[1]
+                page = correction[1]
                 used.add((energy, name))
-            value, sigma = _value(cell, error=name == "sigma_2p")
+            value, sigma = _value(page, error=name == "sigma_2p")
             points[name].append(Point(energy, energy, value, sigma, printed))
     if used != set(CORRECTIONS):
         msg = f"corrections for absent cells: {sorted(set(CORRECTIONS) - used)}"

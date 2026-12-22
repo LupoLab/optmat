@@ -46,9 +46,7 @@ def _rounding_bound(sigma: np.ndarray, beta: np.ndarray) -> np.ndarray:
     uncertainty, so a row that exceeds it has a wrong digit.
     """
     return (
-        0.0005
-        + 0.005 * (1 + beta / 4) / (4 * math.pi)
-        + 0.005 * sigma / (16 * math.pi)
+        0.0005 + 0.005 * (1 + beta / 4) / (4 * math.pi) + 0.005 * sigma / (16 * math.pi)
     )
 
 
@@ -94,7 +92,9 @@ def test_the_2p_cross_section_is_the_total_below_the_2s_channel():
     np.testing.assert_array_equal(partial[low], total[low])
     assert np.all(partial[~low] < total[~low])
     errors = dataset("wuilleumier_1979/ne_2p")
-    printed = {row for row, sigma in zip(errors.rows, errors.sigmas, strict=True) if sigma}
+    printed = {
+        row for row, sigma in zip(errors.rows, errors.sigmas, strict=True) if sigma
+    }
     assert printed == {
         "50", "52", "54", "56", "66", "88", "100", "110", "120", "125", "165",
         "195", "230",
