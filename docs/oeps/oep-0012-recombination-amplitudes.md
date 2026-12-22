@@ -2396,6 +2396,163 @@ curated from the library's published copy.
   the gate, a decision on Q38, and either a measured $\beta$ below 30 eV or a lower
   limit of 30 eV.
 
+### Phase 3, neon's asymmetry parameter from Codling et al.'s figure (2026-12-22)
+
+- **Scope:** Phase 3 of section 12, 2026-12-22, implemented by Claude Opus 5.5 (AI) for
+  John Travers, on `data/oep-0012-neon-codling`. Data only: neon's measured $\beta$
+  curated from a figure, with no model, no table, no configuration and no change to the
+  module. Part I is not changed.
+- **Q38, settled by the maintainer (2026-12-22):** Fig. 1 of Codling et al. [22] may be
+  digitised and used as neon's measured $\beta$ for a modulus table, on the same
+  condition as argon's figure: it is cross-checked against the tabulated points there
+  are and looks reasonable. Wuilleumier and Krause's compiled curve stays a check and is
+  not the measured $\beta$. The approval covers this figure for neon's table only
+  (TC-1188).
+- **Delivered:**
+  - The source record `codling_1976`, its extraction script
+    `tools/extract/codling_1976.py`, and the dataset `codling_1976/fig1_2p`: the 15
+    open circles with their error bars, $\beta$ of the $2p$ electrons (both levels
+    together) at photon energies from 22.41 to 102.90 eV, `digitised = "raster"`,
+    `use = "check"` (TC-1188). Fig. 2 (the $2s$ cross-section) is not digitised.
+  - `tools/extract/dehmer_1975.py` gains `neon_points`, the kinetic energies and
+    $\beta$ that Dehmer et al.'s Table I prints for neon, for the figure's calibration
+    check; its data files do not change.
+  - `tests/test_codling_1976.py`: the cross-check with its criteria, the abscissa, the
+    reality bounds and smoothness, the comparison with Tong and Lin's $\beta$
+    (reported), and, in the library lane, the plotting check; the extraction is
+    reproduced by `tests/test_extraction.py`.
+  - {doc}`../wanted`, the front-page counts, the catalogue index, a changelog fragment,
+    register entries TC-1188 and TC-1189 (provisional numbers).
+- **How the figure was read** (argon's method, TC-1181): the page's one image at
+  300 pixels per inch; the energy axis from its ten ticks below the bottom line, 0 to
+  90 eV (the worst 3.7 pixels, 0.28 eV, off the fitted scale: the drawing is
+  irregular), $\beta$ from its four ticks (the worst 2.1 pixels, 0.010); each circle at
+  its hole's centroid; each bar to its outermost caps, 26 of 30 ends read (the upper
+  ends below 3 eV lie in the curves, and one lower end on a filled circle, so the other
+  half stands for both). The overlay was inspected: every centre in its hole, every
+  cap mark on its cap.
+- **The points** (photon energy in eV, $\beta$, uncertainty): 22.405, $-0.560$, 0.179;
+  23.386, $-0.435$, 0.151; 24.384, $-0.270$, 0.154; 26.363, 0.036, 0.134; 28.346,
+  0.225, 0.111; 32.370, 0.636, 0.206; 36.392, 0.867, 0.223; 40.379, 1.007, 0.160;
+  44.697, 0.968, 0.167; 54.832, 1.094, 0.151; 61.771, 1.273, 0.167; 64.696, 1.281,
+  0.202; 74.931, 1.052, 0.203; 84.721, 1.215, 0.248; 102.895, 1.324, 0.151.
+- **The plotting check.** Dehmer et al.'s three filled circles lie +0.27, $-0.50$ and
+  +0.71 eV from the kinetic energies their Table I prints and +0.007, +0.005 and +0.017
+  from its $\beta$; Wuilleumier and Krause's 1974 triangle lies +0.13 eV from the
+  87.3 eV the text prints. The differences have both signs (the drawing, not an offset).
+  The largest, 0.71 eV and 0.017, are the plotting uncertainty. With half the
+  fine-structure splitting (0.048 eV) and the digitising (0.29 eV), the abscissa
+  carries 0.76 eV, through the local slope; the digitising and plotting of $\beta$ add
+  0.020. Each uncertainty is the half-bar (0.079 to 0.247, read as one standard
+  uncertainty: the level is not stated) with these in quadrature, 0.111 to 0.248.
+- **The abscissa.** The paper does not state the threshold its photoelectron energy
+  counts from. The $^2P_{3/2}$ threshold (`ie_Ne_I`) is assumed, as for argon (Q30);
+  the text's 87.3 eV for a 108.9 eV photon implies 21.6 eV, either threshold to its
+  digits, and the 0.097 eV between them costs 0.048 eV in the abscissa, small beside
+  the drawing's 0.7 eV.
+- **The cross-check** (argon's criteria, fixed beforehand: every $|z| \le 2$ and the
+  weighted mean offset within two standard errors, for each check dataset and for all
+  together; TC-1188):
+  - against `dehmer_1975/ne_2p` (independent, a line source): $z$ = $-0.26$, +1.11 and
+    +0.08 at 26.86, 40.81 and 48.37 eV (differences $-0.037$, +0.193, +0.014), weighted
+    mean offset $+0.044 \pm 0.094$. Passed;
+  - against `wuilleumier_1979/ne_2p_beta` at its 36 rows from 30 to 100 eV, in units of
+    the figure's own uncertainty (the curve states none): $|z| \le 1.07$, weighted mean
+    offset $-0.004 \pm 0.034$. Passed. Not independent: Codling et al. is one of its
+    sources;
+  - all 39 together: $|z| \le 1.11$, $+0.002 \pm 0.032$. Passed;
+  - reasonable: every $\beta$ inside $-1$ to 2; each interior point within 0.75 of its
+    combined uncertainty from the line through its neighbours;
+  - reported only: Tong and Lin's one-electron $\beta$ lies 0.24 to 0.39 above the
+    figure below 29 eV (1.8 to 2.4 of its uncertainty) and within 0.32 of it above.
+- **What the modulus would be** (section 4.5, $g = 2$, `bizau_1995/ne_2p` log-log
+  between its samples and this $\beta$ linear in photon energy with the larger of its
+  neighbours' uncertainties; relative uncertainty by section 4.10; for this report only,
+  TC-1189):
+
+  | Photon energy (eV) | $\sigma_{2p}$ (Mb) | $\beta$ | $\lvert D\rvert$ ($a_0^{5/2}$) | $\delta\lvert D\rvert/\lvert D\rvert$ |
+  |---|---|---|---|---|
+  | 22.41 | 6.82 | $-0.560 \pm 0.179$ | 0.269 | 20.4 % |
+  | 24.0 | 7.70 | $-0.333 \pm 0.154$ | 0.260 | 11.7 % |
+  | 26.86 | 8.37 | $0.083 \pm 0.134$ | 0.270 | 6.4 % |
+  | 30.0 | 8.80 | $0.394 \pm 0.206$ | 0.264 | 7.6 % |
+  | 40.0 | 8.40 | $0.994 \pm 0.223$ | 0.220 | 5.9 % |
+  | 44.70 | 8.03 | $0.968 \pm 0.167$ | 0.191 | 4.6 % |
+  | 60.0 | 6.20 | $1.227 \pm 0.167$ | 0.136 | 4.4 % |
+  | 80.0 | 4.40 | $1.136 \pm 0.248$ | 0.087 | 6.2 % |
+  | 100.0 | 3.20 | $1.307 \pm 0.248$ | 0.064 | 6.2 % |
+  | 102.90 | 3.02 | $1.324 \pm 0.248$ | 0.061 | 6.3 % |
+
+  $\beta$'s share dominates everywhere (the cross-section's is 1.7 to 3.5 %); near
+  threshold $1 + \beta$ is 0.44. Against the moduli of the neon report (0.267, 0.212,
+  0.136 and 0.0657 at 30, 40, 60 and 100 eV): $-1.1$, +3.6, $-0.3$ and $-2.3$ %,
+  inside the uncertainties.
+- **The range a table could cover:** 22.41 eV (the figure's first point, 0.75 eV above
+  the $^2P_{1/2}$ threshold) to 102.90 eV (its last; `bizau_1995` runs to 280 eV). The
+  $2s \to np$ resonances, 44.98 to 48.83 eV, are a gap, with the $2s$ threshold
+  (48.48 eV) inside it; `bizau_1995`'s rows at 46 and 48 eV lie in it. `bizau_1995`'s
+  $2p$ cross-section is partial, so it stays the $2p$ channel above the $2s$ threshold.
+  With argon's builder (refusal at a gap, no interior gap; Q10) the table would end at
+  44 eV, `bizau_1995`'s last sample below the resonances.
+- **Sparseness:** the points are 1 to 18 eV apart; the largest intervals are 84.72 to
+  102.90 eV (18.2 eV), 64.70 to 74.93 eV (10.2 eV) and 44.70 to 54.83 eV (10.1 eV,
+  across the resonances). Linear interpolation departs from the compiled curve's shape
+  by at most 0.017 in $\beta$ (near 50 eV), and by 0.005 in the largest interval, against
+  uncertainties of 0.15 to 0.25 there. Below 30 eV, where $\beta$ rises fastest, the
+  points are 1 to 4 eV apart and no curve measures the cost.
+- **Deviations:** none from Part I. The error bars' level is not stated and is read as
+  one standard uncertainty, as for argon; the threshold is assumed (above).
+- **Verification run:** the extraction script; the library lane for `codling`,
+  `dehmer`, `wuilleumier` and `bizau` (the extractions reproduce the committed files,
+  and the plotting check); `tests/test_codling_1976.py`, `tests/test_register.py`,
+  `tests/test_proposals.py`, `tests/test_counts.py`, `tests/test_catalogue_index.py`,
+  `tests/test_tolerances.py`, each serially; lint, format, types, docstrings, spelling,
+  REUSE and the changelog check. Not run: the full gate, coverage and the docs build.
+- **Verified against the primary source:** the figure against the page image (the
+  overlay); the plotting against Dehmer et al.'s printed points and the 87.3 eV of the
+  text; every quotation in the record with the library's quote check. Not verified: the
+  meaning of the error bars and the threshold of the abscissa (not stated); the
+  triangle's $\beta$, 1.344 as read, against Wuilleumier and Krause's 1974 paper (in
+  the library, not curated, not compared).
+- **Open questions:**
+  50. **Q50, the abscissa's plotting uncertainty.** The drawing places Dehmer et al.'s
+      points up to 0.71 eV off their printed energies, which sets the abscissa's
+      uncertainty (0.76 eV) and, through the slope, adds up to 0.12 to $\beta$ below
+      8 eV. Should a table below 30 eV carry it as is, or should the figure's energies
+      be corrected against the printed points (an erratum-like correction from three
+      points, both signs)?
+  51. **Q51, the first point.** The circle at 0.84 eV above threshold ($\beta =
+      -0.56 \pm 0.18$) gives a modulus uncertainty of 20 %, where the authors report
+      problems with slow electrons. Should a table start there, or at the second point
+      (23.39 eV, 12 %), or where the uncertainty falls below a stated limit?
+  52. **Q52, `figure_checks` and a check without uncertainty.** The builder's
+      cross-check needs a standard uncertainty on every check dataset;
+      `wuilleumier_1979/ne_2p_beta` has none. Should neon's `figure_checks` name
+      `dehmer_1975/ne_2p` alone (three points), or should the builder learn to check
+      against a curve in the figure's own uncertainty, as this report does?
+- **Handoff, for the builder of neon's modulus table:**
+  - $\beta$: `codling_1976/fig1_2p`, one unresolved level, so in argon's form
+    `asymmetry_levels = {"codling_1976/fig1_2p" = 1}`; the cross-section
+    `bizau_1995/ne_2p`; the resonance `sakamoto_2010/resonance_2s_Ne`; the threshold
+    `nist_asd_2026/ie_Ne_I`.
+  - The range: 22.41 to 102.90 eV with the gap 44.98 to 48.83 eV; with refusal at a
+    gap, 22.41 to 44 eV.
+  - In argon's configuration form:
+
+    ```toml
+    [Ne.approved_figures]
+    "codling_1976/fig1_2p" = "the maintainer's decision of 2026-12-22: the figure may be digitised and used as neon's measured beta for a modulus table, on the same condition as argon's figure, that it is cross-checked against the tabulated points there are and looks reasonable; cross-checked against dehmer_1975/ne_2p and wuilleumier_1979/ne_2p_beta before use (TC-1188); wuilleumier_1979's compiled curve stays a check"
+
+    [Ne.figure_checks]
+    "codling_1976/fig1_2p" = ["dehmer_1975/ne_2p"]
+    ```
+
+    `wuilleumier_1979/ne_2p_beta` is left out of `figure_checks` because it states no
+    uncertainty (Q52).
+  - Neon has no Cooper minimum in this range, so `minimum_asymmetry` and the
+    displacement term have nothing to locate; the phase still fails the gate
+    (TC-1126), which a modulus-only table (Q13, Q39) would not need.
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
@@ -2485,6 +2642,12 @@ curated from the library's published copy.
   `feature/oep-0012-argon-table`. Fable 5.2 (AI) compared the curated argon cells with
   the table, recomputed the combined asymmetry parameter and its uncertainty at every
   row, and integrated it; its report is in Part II. Q13 is not decided.
+- 2026-12-22: Q38 settled by the maintainer: Codling et al.'s Fig. 1 may be digitised
+  and used as neon's measured asymmetry parameter for a modulus table, on argon's
+  condition. The figure curated (`codling_1976`, 15 points from 22.41 to 102.90 eV,
+  digitised from the scan, `use = "check"`) and cross-checked against Dehmer et al.'s
+  points and Wuilleumier and Krause's compiled curve, which it passes, by Opus 5.5 (AI)
+  on `data/oep-0012-neon-codling`; no table built. Its report is in Part II.
 
 ### Review of 2026-12-18: findings and responses
 

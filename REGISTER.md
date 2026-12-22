@@ -32542,3 +32542,120 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** the comparisons with Dehmer et al. test the consistency of holland_1982's
   normalisation more than an independent measurement (TC-1185).
 - **Status:** verified (2026-12-22), OEP 12 phase 3.
+
+## TC-1188 Codling et al. 1976 Fig. 1: neon's 2p beta digitised from a scan, the maintainer's approval and the cross-check (2026-12-22)
+
+- **Where:** `src/optmat/data/sources/codling_1976.toml`; `tools/extract/codling_1976.py`;
+  `tools/extract/dehmer_1975.py` (`neon_points`, the kinetic energies Table I prints for
+  neon, read for the calibration check); `tests/test_codling_1976.py`.
+- **The maintainer's decision (2026-12-22, on OEP 12's Q38), in these terms:** Fig. 1 of
+  Codling et al. may be digitised and used as neon's measured beta for a modulus table,
+  on the same condition as argon's figure (TC-1181): it is cross-checked against the
+  tabulated points there are and looks reasonable. Wuilleumier and Krause's compiled
+  curve (`wuilleumier_1979/ne_2p_beta`, TC-1176) stays a check and is not the measured
+  beta. The approval covers this figure for neon's table only. Data rule 8 (TC-699) is
+  not weakened: the dataset is `digitised = "raster"`, `use = "check"`, and a table that
+  uses it must name it in its `approved_figures`.
+- **Transcribed:** the 15 open circles ('Present data') with their error bars, 0.84 to
+  81.3 eV of photoelectron energy, from the scanned page (one one-bit image at 300 pixels
+  per inch). The paper prints no table. Axes from the ticks: ten on the energy axis, 0 to
+  90 eV (13.09 pixels per eV; the worst, 90 eV at the right frame line, 3.7 pixels or
+  0.28 eV from the fitted scale; the eight ticks above the top line within 2.0 pixels of
+  the bottom line's scale), four on the beta axis (214.3 pixels per unit; the worst 2.1
+  pixels, 0.010). Each circle at the centroid of its hole, seeded by inspection; each
+  bar's ends at its outermost caps. 26 of the 30 ends were read; the upper ends of the
+  three circles below 3 eV run into the curves near their minimum, and the lower end of
+  the circle at 18.81 eV ends on Dehmer et al.'s filled circle: for those the other
+  half-bar stands for both (where both are read the halves agree within 0.022). Fig. 2
+  (the 2s partial cross-section) is not digitised: `bizau_1995` tabulates it.
+- **Checked against the page:** an overlay of the centres and caps on the image was
+  inspected: every centre in its hole, every cap mark on its cap; the three upper caps
+  not read are visible inside the curves and, by eye, as far from their circles as the
+  lower caps.
+- **Checked against printed numbers (the plotting check):** the figure's filled circles
+  are Dehmer et al.'s three neon points, and its triangle is Wuilleumier and Krause's
+  1974 point at the photoelectron energy the text prints, 87.3 eV (p. L85). The curves
+  run through every filled marker, so each is located as what survives an erosion of the
+  ink by a disc of radius 4 pixels. Read so, the filled circles lie +0.27, -0.50 and
+  +0.71 eV from the kinetic energies Table I prints (5.25, 19.20 and 26.76 eV) and
+  +0.007, +0.005 and +0.017 from its beta; the triangle +0.13 eV from 87.3 eV (its beta,
+  1.344 as read, is not printed in this paper and was not compared). The energy
+  differences have both signs: the drawing is irregular by up to 0.7 eV, not offset.
+  The largest, 0.71 eV and 0.017, are carried as the plotting uncertainty; placed at
+  photon energies above `ie_Ne_I`, the filled circles lie within the abscissa's stated
+  uncertainty of `dehmer_1975/ne_2p`'s 26.86, 40.81 and 48.37 eV (+0.23, -0.55,
+  +0.66 eV).
+- **The abscissa:** the paper does not say from which threshold it counts the electron's
+  energy. Photon energy = the energy read + `nist_asd_2026/ie_Ne_I` (the 2P3/2 threshold,
+  OEP 12 section 4.7); the text's 87.3 eV for a 108.9 eV photon implies 21.6 eV, either
+  threshold to its digits; half the 0.097 eV splitting enters the uncertainty.
+- **Uncertainty:** the paper says the error bars come largely from fluctuations of the
+  polarisation ('were responsible for a major part of the error bars quoted here',
+  p. L84), not what they represent: the level is not stated, and the half-bar (0.079 to
+  0.247) is read as one standard uncertainty. With it, in quadrature: the abscissa's
+  share through the local slope (half the splitting, 0.048 eV; the digitising, 0.29 eV;
+  the plotting, 0.71 eV; 0.76 eV together) and the digitising and plotting of beta
+  (0.020): 0.111 to 0.248 in all.
+- **The cross-check, before use.** Criteria fixed beforehand, argon's (TC-1181): every
+  |z| <= 2 and the weighted mean offset within two of its standard errors, for each check
+  dataset and for all together; z is the digitised beta, linear in photon energy with the
+  larger of its two neighbours' uncertainties, less the tabulated one, over the two
+  uncertainties in quadrature.
+  - Against Dehmer et al. (`dehmer_1975/ne_2p`, an independent experiment with a line
+    source; photon energy, difference, z): 26.86 eV, -0.037, -0.26; 40.81 eV, +0.193,
+    +1.11; 48.37 eV, +0.014, +0.08; weighted mean offset +0.044 +- 0.094 (0.47 standard
+    errors). Passed. Dehmer et al.'s points also set the figure's plotting uncertainty,
+    so they are not wholly independent of it.
+  - Against Wuilleumier and Krause's compiled curve (`wuilleumier_1979/ne_2p_beta`) at
+    its 36 rows from 30 to 100 eV, in units of the figure's own uncertainty, since the
+    curve states none: |z| at most 1.07 (74 eV, the figure 0.217 below), weighted mean
+    offset -0.004 +- 0.034 (-0.12 standard errors). Passed. It is not independent:
+    Codling et al. is one of the curve's sources.
+  - All 39 together: |z| at most 1.11, weighted mean offset +0.002 +- 0.032. Passed.
+  - Reasonable: every beta lies inside -1 to 2 (-0.560 to 1.324); each interior point
+    lies within 0.75 of its combined uncertainty from the line through its neighbours
+    (the largest at 74.93 eV, the dip the eye sees).
+  - Reported only: Tong and Lin's one-electron beta (`tong_2005`) lies 0.24 to 0.39
+    above the figure below 29 eV (1.8 to 2.4 of the figure's uncertainty) and within
+    0.32 (1.6) of it above.
+- **Doubt:** a raster reading of a scan; the error bars' meaning and the abscissa's
+  threshold are not stated; the drawing's irregularity (0.7 eV) dominates the
+  abscissa's uncertainty; the first circle, 0.84 eV above threshold, is where the
+  authors report experimental problems with slow electrons (p. L85).
+- **Decision:** passed; approved for neon's modulus table under the recorded decision.
+  No table is built here.
+- **Status:** verified (2026-12-22), OEP 12 phase 3.
+
+## TC-1189 Neon's 2p modulus from bizau_1995 and the digitised beta: what a table would cover (2026-12-22)
+
+- **Where:** OEP 12, Part II, *Phase 3, neon's asymmetry parameter from Codling et
+  al.'s figure*; computed for the report from the curated datasets (no API, no table,
+  no configuration).
+- **The modulus:** section 4.5 with g = 2, `bizau_1995/ne_2p` (log-log between its
+  samples) and `codling_1976/fig1_2p` (linear in photon energy, the larger of the two
+  neighbours' uncertainties), referred to `ie_Ne_I`. |D| in a0^(5/2), with its relative
+  uncertainty by section 4.10: 22.41 eV (the first point), 0.269, 20.4 %; 24 eV, 0.260,
+  11.7 %; 26.86 eV, 0.270, 6.4 %; 30 eV, 0.264, 7.6 %; 40 eV, 0.220, 5.9 %; 44.70 eV,
+  0.191, 4.6 %; 60 eV, 0.136, 4.4 %; 80 eV, 0.087, 6.2 %; 100 eV, 0.064, 6.2 %; 102.90 eV
+  (the last point), 0.061, 6.3 %. beta's share dominates everywhere (the cross-section's
+  is 1.7 to 3.5 %); near threshold 1 + beta is 0.44, so the 0.18 of the first point is
+  20 % of the modulus. Against the moduli of TC-1179 from wuilleumier_1979's sigma and
+  beta (0.267, 0.212, 0.136, 0.0657 at 30, 40, 60, 100 eV): -1.1 %, +3.6 %, -0.3 % and
+  -2.3 %, inside the uncertainties.
+- **The range a table could cover:** 22.41 eV (the figure's first point, above the
+  2P1/2 threshold at 21.66 eV) to 102.90 eV (its last; bizau_1995 runs to 280 eV), with
+  the 2s -> np resonances (44.98 to 48.83 eV, `sakamoto_2010/resonance_2s_Ne`) as a gap:
+  bizau_1995's rows at 46 and 48 eV lie in them, and the paper warns about them. The 2s
+  threshold (48.48 eV) lies inside the gap; bizau_1995's 2p cross-section is partial (the
+  2s and satellite channels are its other columns), so it stays the 2p channel above it.
+  With refusal at a gap and no interior gap (argon's builder, Q10), the table would end
+  at 44 eV, bizau_1995's last sample below the resonances.
+- **Sparseness:** the points are 1 to 18 eV apart; the largest intervals are 84.72 to
+  102.90 eV (18.2 eV), 64.70 to 74.93 eV (10.2 eV) and 44.70 to 54.83 eV (10.1 eV, across
+  the resonances). Linear interpolation in photon energy departs from the compiled
+  curve's shape by at most 0.017 in beta (near 50 eV) and 0.005 in the largest
+  interval: far below the figure's uncertainty (0.15 to 0.25 there). Below 30 eV, where
+  beta rises fastest, the points are 1 to 4 eV apart, and no compiled curve exists to
+  measure the cost.
+- **Status:** open (2026-12-22): a table needs a phase that passes the gate
+  (TC-1126) and the builder's neon configuration; OEP 12, Q13 and Q39.

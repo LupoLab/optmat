@@ -224,16 +224,19 @@ it is curated, with its register entry
     double ionisation from 43.39 eV (the sum of `nist_asd_2026`'s first two ionisation
     energies), beside the curated $3s$ cross-section
     (`mobus_1993`): either would take argon's table beyond 26 eV to the minimum;
-  - for neon's $2p$ shell (TC-1179): a measured $\beta$ from threshold (21.56 eV) to
-    30 eV, where Wuilleumier and Krause's (1979) table starts; the provenance of that
-    table's $\beta$, which they take "from refs 2,5,8,15" without saying how the four
+  - for neon's $2p$ shell (TC-1179, TC-1188, TC-1189): $\beta$ as a table. Neon's
+    measured $\beta$ is now read from the scan of Codling et al.'s Fig. 1 (1976,
+    `codling_1976`), by the maintainer's approval, at 15 points from 22.41 to
+    102.90 eV, the first 0.84 eV above threshold and with gaps of up to 18 eV between
+    points; a tabulated measurement would replace the raster reading. Dehmer et al.'s
+    three points (1975, `dehmer_1975`) are the only printed measured values below
+    100 eV in hand. Also wanted: the provenance of Wuilleumier and Krause's (1979)
+    compiled $\beta$, which they take "from refs 2,5,8,15" without saying how the four
     were combined or what their reference 15 (Amusia et al., Phys. Lett. 40A, 15
-    (1972), not in hand) is; and the measurements it rests on as data: Codling et al.,
-    J. Phys. B 9, L83 (1976) and Wuilleumier and Krause, Phys. Rev. A 10, 242 (1974),
-    in the group's library (Dehmer et al.'s points of 1975 are curated,
-    `dehmer_1975`). A potential whose phase passes
-    the gate is wanted all the same (above): with a $\beta$ alone neon gets a modulus
-    and no phase;
+    (1972), not in hand) is; and Wuilleumier and Krause's own measurement (Phys. Rev.
+    A 10, 242 (1974), in the group's library) as data, whose point at 108.9 eV
+    Codling et al. plot. A potential whose phase passes the gate is wanted all the
+    same (above): with a $\beta$ alone neon gets a modulus and no phase;
   - the intended value of Bizau and Wuilleumier's (1995) helium cross-section at 26 eV,
     printed 7.80 Mb in their Tables 1 and 5 against 6.79 Mb in Samson et al.; their
     Fig. 11 plots it near 6.8 Mb, but no table prints it (TC-1169).
