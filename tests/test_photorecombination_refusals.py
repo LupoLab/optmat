@@ -93,8 +93,8 @@ def test_v16_helium_without_its_recommended_table_names_the_comparison(
 
 def test_v16_neon_names_its_comparison_table():
     # Neon's valence beta is curated (dehmer_1975/ne_2p), but no calculated phase
-    # passes the gate; argon's recommended table is tested in
-    # tests/test_photorecombination_argon.py.
+    # passes the gate; argon's refusal is tested in
+    # tests/test_photorecombination_modulus.py.
     with pytest.raises(UnavailableModelError, match="no calculated phase passes") as (
         refused
     ):

@@ -403,8 +403,9 @@ def test_v5_the_closed_form_p_shell_beta_of_section_4_4():
 
 @pytest.mark.parametrize("gas", ["Ne", "Kr", "Xe"])
 def test_v16_every_rare_gas_but_helium_and_argon_is_refused_with_its_reason(gas):
-    # Helium's and argon's recommended tables (phase 3) are tested in
-    # tests/test_photorecombination_measured.py and test_photorecombination_argon.py.
+    # Helium's recommended table (phase 3) is tested in
+    # tests/test_photorecombination_measured.py; argon's refusal, by the maintainer's
+    # decision on Q13, in tests/test_photorecombination_modulus.py.
     with pytest.raises(UnavailableModelError, match="no recommended") as refused:
         pr.amplitudes(gas)
     reason = str(refused.value)
