@@ -12,12 +12,13 @@ ion as the reference.
 **Helium has a recommended table**, status `provisional`: from 25.13 to 51.25 eV, the
 measured modulus with a published two-electron phase
 ([below](#the-recommended-table-of-helium)). **The measured modulus alone**, with no
-phase, is `modulus(gas)` for helium, from its threshold to 59.00 eV, and for argon,
-from 16.53 to 26.00 eV ([below](#the-measured-modulus-alone)). For argon that is the
-answer: argon has no recommended complex amplitude, by the maintainer's decision
+phase, is `modulus(gas)` for helium, from its threshold to 59.00 eV, for neon, from
+22.41 to 102.90 eV with a gap from 42 to 54 eV, and for argon, from 16.53 to 26.00 eV
+([below](#the-measured-modulus-alone)). For neon and argon that is the answer: neither
+has a recommended complex amplitude, by the maintainer's decisions
 ([below](#argon-the-measured-modulus-and-a-table-kept-for-comparison)), and
-`amplitudes("Ar")` refuses with the reason. `amplitudes(gas)` refuses neon, krypton
-and xenon too, with the reason, and refuses molecules and ions. What else exists
+`amplitudes("Ne")` and `amplitudes("Ar")` refuse with the reason. `amplitudes(gas)`
+refuses krypton and xenon too, with the reason, and refuses molecules and ions. What else exists
 is the hydrogen-like atom, exact for hydrogen and for He⁺, the plane-wave amplitude in
 the same convention, the machinery that builds a table from radial dipoles and phase
 shifts, and the one-electron tables of He, Ne and Ar in curated potentials, which are
@@ -373,11 +374,11 @@ reason the range ends there.
   digitised $\beta$ (`houlgate_1976`, under the maintainer's approval), from 16.53 to
   26.00 eV. It is the modulus of the table kept for comparison, to rounding. Building
   it reads no calculated table and does not locate the measured minimum.
-- **Neon, krypton and xenon** are refused, each with what it lacks: for neon, the use
-  of the compiled $\beta$ from 30 eV (`wuilleumier_1979`) as a measurement is
-  undecided (OEP 12, Q38), and below 30 eV a measured $\beta$ is curated at 26.86 eV
-  only; for krypton and xenon, $\beta$ by level is curated to 24.80 eV but no measured
-  partial cross-section of the valence subshell is.
+- **Neon**: [below](#neon-the-measured-modulus-alone), from 22.41 to 102.90 eV with
+  a gap from 42 to 54 eV.
+- **Krypton and xenon** are refused, each with what it lacks: $\beta$ by level is
+  curated to 24.80 eV, but no measured partial cross-section of the valence subshell
+  is.
 
 | Photon energy (eV) | Argon's modulus (m$^{5/2}$) | Relative uncertainty | Measured $\beta$ |
 |---|---|---|---|
@@ -657,13 +658,98 @@ except UnavailableModelError as refusal:
     assert "3s threshold" in str(refusal)
 ```
 
-Neon's $2p$ partial cross-section of Bizau and Wuilleumier and its $\beta$ at three
-photon energies (`dehmer_1975`) and from 30 eV (`wuilleumier_1979`, a compiled curve)
-are curated, but neon has no recommended table: no calculated phase of neon passes
-the gate. It has no modulus table either while the use of the compiled $\beta$ is
-undecided (OEP 12, Q38). Krypton's and xenon's $\beta$ are curated
-per level of the ion, at four photon energies (`dehmer_1975`) and from near threshold
-to 24.80 eV (`holland_1982`), with no calculated table.
+Krypton's and xenon's $\beta$ are curated per level of the ion, at four photon
+energies (`dehmer_1975`) and from near threshold to 24.80 eV (`holland_1982`), with no
+calculated table.
+
+## Neon: the measured modulus alone
+
+Neon has a modulus table, `modulus("Ne")`, and **no complex amplitude of any kind**,
+by the maintainer's decision (OEP 12, Q13 and Q39): its one calculated phase, the
+one-electron table in Tong and Lin's potential, fails the gate on the threshold phase
+for both partial waves, and no published phase is curated. `amplitudes("Ne")` refuses
+with that reason and names `modulus("Ne")` and the one-electron table kept for
+comparison; `amplitudes("Ne", source="calculated_phase")` refuses too, since there is
+no table of a measured modulus with a calculated phase to keep.
+
+- **The cross-section** is Bizau and Wuilleumier's $2p$ partial cross-section
+  (`bizau_1995`): the $2p$ main line, leaving Ne⁺ $2s^2 2p^5$ in either fine-structure
+  level, from a partition of a recommended total with photoelectron ratios; the $2s$
+  channel, the $2p^4 nl$ satellites and double ionisation are columns of their own, so
+  above the $2s$ threshold (48.48 eV) it is still the $2p$ channel. It is interpolated
+  in log-log between its rows, with its printed uncertainty (level not stated).
+- **The asymmetry parameter** of the $2p$ electrons (both levels, not resolved) is
+  Dehmer et al.'s printed value (`dehmer_1975`) where one exists, and elsewhere the
+  value digitised from Codling et al.'s Fig. 1 (`codling_1976`), which the maintainer
+  approved on argon's condition and which the builder cross-checks against Dehmer et
+  al.'s points at every build. Printed points take precedence over the figure (data
+  rule 8): a digitised point within the figure's abscissa uncertainty, 0.76 eV, of a
+  printed one gives way to it, so Dehmer et al.'s 26.86 and 40.81 eV replace the
+  figure's 26.36 and 40.38 eV. Their third point, 48.37 eV, lies in the gap. Between
+  the points $\beta$ and its uncertainty are linear in photon energy.
+- **The range** runs from the figure's first point, 22.41 eV, a configured lower limit,
+  to its last, 102.90 eV. Near threshold $\beta$ is least certain: the authors report
+  experimental problems with low-energy electrons, the upper ends of the error bars of
+  the first three points could not be read and the lower halves stand for them, and
+  the modulus uncertainty is 20 % at its first point and 13 % at the second (the
+  measured $1 + \beta$ is 0.44 there). Starting at the fourth point, 26.36 eV, is one
+  line of the configuration and changes nothing above it.
+- **The gap, 42 to 54 eV**, is refused with its reason. It holds the $2s \to np$
+  resonances (44.98 to 48.83 eV, `sakamoto_2010`) and the $2s$ threshold, the lowest
+  structure Chan et al. report (43.735 eV), and the doubly excited resonances below
+  53 eV that {doc}`euv` refuses with them, each widened by more than the figure's
+  0.76 eV and rounded out to Bizau and Wuilleumier's rows, who warn that their values
+  between 44 and 49 eV must be taken with great caution. The measured inputs are
+  smooth and do not follow the resonances, so neither a sample of the cross-section
+  nor a point of $\beta$ inside the gap is used. Whether structure continues from
+  53 eV to the Ne²⁺ threshold (62.53 eV) is not assessed.
+
+| Photon energy (eV) | Neon's modulus (m$^{5/2}$) | Relative uncertainty | Measured $\beta$ |
+|---|---|---|---|
+| 22.41 | 5.473e-27 | 20.4 % | -0.56 |
+| 24.00 | 5.305e-27 | 11.6 % | -0.33 |
+| 26.86 | 5.583e-27 | 2.9 % | 0.12 |
+| 30.00 | 5.378e-27 | 5.6 % | 0.39 |
+| 35.00 | 5.004e-27 | 6.3 % | 0.79 |
+| 40.81 | 4.166e-27 | 2.3 % | 0.81 |
+| 54.00 | 3.072e-27 | 4.1 % | 1.08 |
+| 60.00 | 2.762e-27 | 4.0 % | 1.23 |
+| 80.00 | 1.777e-27 | 5.8 % | 1.14 |
+| 102.89 | 1.247e-27 | 4.6 % | 1.32 |
+
+$\beta$'s share dominates the uncertainty except at Dehmer et al.'s points, whose
+uncertainty is 0.05 against the figure's 0.11 to 0.25.
+
+**What is checked.** Held out, the two digitised points that the printed ones replaced
+move the modulus by 0.04 (26.36 eV) and **1.17** (40.38 eV) of the two asymmetry
+parameters' combined uncertainty. OEP 12's V10 asks for at most one, so **V10 is not
+met by its letter at 40.38 eV**: there the figure and Dehmer et al.'s printed point
+differ by 1.1 standard uncertainties in $\beta$, which the figure's own cross-check
+(at most two) accepts. No uncertainty is widened to absorb it, and the table is
+`provisional`. Linear interpolation between the points departs from the shape of
+Wuilleumier and Krause's compiled curve (`wuilleumier_1979`, from 30 eV) by at most
+0.084 of the stated $\beta$ uncertainty on the table (at 42 eV), so it is not added to
+the uncertainty; inside the gap it would reach 0.32, one reason the gap is as wide as
+it is; below 32.37 eV no curve measures it. That compiled curve in place of the
+table's $\beta$ changes the modulus by -4.8 to +5.4 %, at most 0.99 of the stated
+uncertainty; it is not independent of Codling et al. The one-electron modulus in Tong
+and Lin's potential, a comparison only, is 1.12 to 1.63 times the measured one from
+22.41 to 42 eV and 0.98 to 1.09 times it from 54 to 102.90 eV.
+
+```python
+neon = pr.modulus("Ne")
+omega = np.array([26.86, 40.81, 60.0]) * E_CHARGE / HBAR  # rad/s
+modulus = neon.modulus(omega)  # m^(5/2), measured, no phase
+(gap,) = neon.gaps  # 42 to 54 eV, refused with its reason
+try:
+    neon.modulus(45.0 * E_CHARGE / HBAR)
+except UnavailableModelError as refusal:
+    assert "in a gap of the table" in str(refusal)
+try:
+    pr.amplitudes("Ne")
+except UnavailableModelError as refusal:
+    assert 'modulus("Ne")' in str(refusal)
+```
 
 ## What is refused, and why
 
@@ -673,9 +759,11 @@ to 24.80 eV (`holland_1982`), with no calculated table.
 | A frequency beyond the table, or in a gap of its amplitude | `UnavailableModelError` | not qualified there; the gap states its reason |
 | The phase where the amplitude passes through or near zero | `UnavailableModelError` | not defined, or not resolved by the grid |
 | `amplitudes("Ar")` | `UnavailableModelError` | no recommended complex amplitude, by the maintainer's decision on OEP 12, Q13; the message gives the reasons and names `modulus("Ar")` and `amplitudes("Ar", source="calculated_phase")` |
-| `amplitudes(gas)` for Ne, Kr, Xe | `UnavailableModelError` | no recommended table: neon's calculated phase fails the gate, krypton and xenon have no calculated table; the message names the calculated tables there are |
-| `modulus(gas)` for Ne, Kr, Xe | `UnavailableModelError` | the measurements the modulus needs are not curated or not decided; the message says which |
-| `amplitudes(gas, source="calculated_phase")` for He, Ne, Kr, Xe, or in a potential other than `muller_1999` | `UnavailableModelError` | only argon's measured modulus is kept for comparison with a calculated phase; helium's is in its recommended table |
+| `amplitudes("Ne")` | `UnavailableModelError` | no complex amplitude of any kind, by the maintainer's decision: its one calculated phase fails the gate; the message names `modulus("Ne")` and the one-electron table kept for comparison |
+| `amplitudes(gas)` for Kr, Xe | `UnavailableModelError` | no recommended table: krypton and xenon have no calculated table |
+| `modulus(gas)` for Kr, Xe | `UnavailableModelError` | no measured partial cross-section of the valence subshell is curated; the message says so |
+| Neon's modulus below 22.41 eV, above 102.90 eV, or from 42 to 54 eV | `UnavailableModelError` | the configured lower limit at the figure's first point, the figure's last point, and the gap over the $2s \to np$ and doubly excited resonances; the message says which |
+| `amplitudes(gas, source="calculated_phase")` for He, Ne, Kr, Xe, or in a potential other than `muller_1999` | `UnavailableModelError` | only argon's measured modulus is kept for comparison with a calculated phase; helium's is in its recommended table, and neon has no complex amplitude |
 | Helium's recommended table below 25.13 eV or above 51.25 eV | `UnavailableModelError` | the published phase starts at $k = 0.2$ and is used to $k = 1.4$; the message says which |
 | Argon's modulus, or its table kept for comparison, below 16.53 eV or above 26.00 eV | `UnavailableModelError` | the measured $\beta$ of both levels starts at 16.53 eV; the measured cross-section is the $3p$ partial one only below the first window; the message says which |
 | Helium's modulus above 59.00 eV | `UnavailableModelError` | no sample of the measured cross-section between 59 eV and the first $2snp$ resonance |

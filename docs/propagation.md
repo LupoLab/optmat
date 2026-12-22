@@ -24,7 +24,7 @@ signatures (`tests/data/public_api.json`). What a propagation code needs:
 | Ionisation | `optmat.gas.ionisation_rates.ionisation_rate_model(gas, wavelength)`, and the molecules' `molecular_rate_model`; for He, Ne and Ar the stages, `ionisation_ladder(gas, wavelength, alignment=..., stages=..., allow_untested=...)` (beyond the second, untested), with each orientation of the hole of Ne+ and Ar+ in `alignment_components` and the hole's motion in `optmat.gas.ions.hole_motion` ({doc}`ions`) |
 | The ionisation stages of He, Ne and Ar | `optmat.gas.ions.charge_states(gas)`, `optmat.gas.ions.ionisation_stage(gas, stage)`: `ionization_energy`, `terms`, `orbital`, `structure_coefficient`, `status` ({doc}`ions`) |
 | Two-photon ionisation of a noble gas | `optmat.gas.two_photon.two_photon_ionisation_model(gas, polarization)`: `cross_section`, `available`, `region`, `rate`, `loss_coefficient`, `pair_cross_section`; NaN where unavailable, never an error on a grid ({doc}`two_photon`) |
-| Photorecombination amplitudes | `optmat.gas.photorecombination`: `hydrogenic(charge)` (H, He⁺), `plane_wave`, and `amplitudes(gas)`, which returns helium's recommended table (25.13 to 51.25 eV, `provisional`: measured modulus, published phase, with `modulus_uncertainty` and `phase_uncertainty`) and refuses every other gas, argon included; `modulus(gas)`, the measured modulus alone with no phase, for helium (threshold to 59.00 eV) and argon (16.53 to 26.00 eV), `provisional`: `modulus`, `modulus_uncertainty`, `cross_section`, `asymmetry_parameter`. For comparison only: the one-electron tables of He, Ne and Ar, `amplitudes(gas, source="calculated", potential=...)`, and argon's measured modulus with Muller's phase, `amplitudes("Ar", source="calculated_phase")`. A table's `amplitude(omega, direction)`, `phase`, `cross_section`, `asymmetry_parameter`, `electrons`, `threshold`, `partial_waves`, `intervals`, `gaps` ({doc}`photorecombination`) |
+| Photorecombination amplitudes | `optmat.gas.photorecombination`: `hydrogenic(charge)` (H, He⁺), `plane_wave`, and `amplitudes(gas)`, which returns helium's recommended table (25.13 to 51.25 eV, `provisional`: measured modulus, published phase, with `modulus_uncertainty` and `phase_uncertainty`) and refuses every other gas, argon included; `modulus(gas)`, the measured modulus alone with no phase, for helium (threshold to 59.00 eV), neon (22.41 to 102.90 eV, refused from 42 to 54 eV) and argon (16.53 to 26.00 eV), `provisional`: `modulus`, `modulus_uncertainty`, `cross_section`, `asymmetry_parameter`. For comparison only: the one-electron tables of He, Ne and Ar, `amplitudes(gas, source="calculated", potential=...)`, and argon's measured modulus with Muller's phase, `amplitudes("Ar", source="calculated_phase")`. A table's `amplitude(omega, direction)`, `phase`, `cross_section`, `asymmetry_parameter`, `electrons`, `threshold`, `partial_waves`, `intervals`, `gaps` ({doc}`photorecombination`) |
 | Transport | `optmat.gas.transport.transport_model(gas)`: `viscosity`, `heat_capacity`, `molar_mass` |
 | Fused silica | `optmat.solid.bundle.silica_bundle()`, and the solids' `optmat.solid.models.registry` |
 | A filter, window or mirror | `optmat.solid.films.Stack(layers, substrate)`: `amplitudes(wavelength, angle)` gives `relative_transmission` (multiplies a spectral amplitude), `transmittance`, `reflectance`, `sensitivities` and `uncertainty`; `unpolarized` ({doc}`films`) |
@@ -307,10 +307,11 @@ electron returning along the polarisation axis; it multiplies the component
 $e^{-i\omega t}$ of the dipole, so the delay the atom adds is $+d\arg D/d\omega$, and a
 code whose spectrum uses $e^{-i\omega t}$ in its forward transform takes its complex
 conjugate. Helium has a recommended table (25.13 to 51.25 eV), status `provisional`;
-`amplitudes(gas)` refuses every other gas with the reason. Argon has no recommended
-complex amplitude (OEP 12, Q13): `modulus("Ar")` gives its measured modulus on the
-axis (16.53 to 26.00 eV), and `modulus("He")` helium's (threshold to 59.00 eV), with no
-phase. A code that keeps its own amplitude, the plane wave or its own calculation, can
+`amplitudes(gas)` refuses every other gas with the reason. Neither neon nor argon has
+a recommended complex amplitude (OEP 12, Q13): `modulus("Ar")` gives argon's measured
+modulus on the axis (16.53 to 26.00 eV), `modulus("Ne")` neon's (22.41 to 102.90 eV,
+with a gap from 42 to 54 eV over its resonances), and `modulus("He")` helium's
+(threshold to 59.00 eV), with no phase. A code that keeps its own amplitude, the plane wave or its own calculation, can
 multiply it by the real factor $|D_\mathrm{rec}|/|D_\mathrm{own}|$: the modulus becomes
 the measured one and the phase, and so the delay, stay the code's own, which optmat
 does not qualify. The one-electron tables of He, Ne and Ar in curated potentials, and
