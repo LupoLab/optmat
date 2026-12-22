@@ -6586,9 +6586,16 @@
      "kw_only": true,
      "name": "sources",
      "type": "tuple[str, ...]"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "approved_figures",
+     "type": "tuple[tuple[str, str], ...]"
     }
    ],
-   "init": "(*, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', material: 'str', subshell: 'str', electrons: 'int', charge: 'int', threshold_au: 'float', energy_range: 'tuple[float, float]', cross_section_energies: \"Float[np.ndarray, ' n']\", cross_sections: \"Float[np.ndarray, ' n']\", cross_section_uncertainties: \"Float[np.ndarray, ' n']\", phase_energies: \"Float[np.ndarray, ' m']\", phase_uncertainties: \"Float[np.ndarray, ' m']\", bracket_phases: \"Float[np.ndarray, ' m']\" = <factory>, asymmetry_energies: \"Float[np.ndarray, ' b']\" = <factory>, asymmetries: \"Float[np.ndarray, ' b']\" = <factory>, asymmetry_uncertainties: \"Float[np.ndarray, ' b']\" = <factory>, phase_table: 'PartialWaveTable | None' = None, phase_dataset: 'str' = '', gate: 'tuple[ThresholdGate, ...]' = (), amplitude_gaps: 'tuple[tuple[float, float, str], ...]' = (), limits: 'tuple[str, str]' = ('', ''), sources: 'tuple[str, ...]' = ()) -> 'None'",
+   "init": "(*, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', material: 'str', subshell: 'str', electrons: 'int', charge: 'int', threshold_au: 'float', energy_range: 'tuple[float, float]', cross_section_energies: \"Float[np.ndarray, ' n']\", cross_sections: \"Float[np.ndarray, ' n']\", cross_section_uncertainties: \"Float[np.ndarray, ' n']\", phase_energies: \"Float[np.ndarray, ' m']\", phase_uncertainties: \"Float[np.ndarray, ' m']\", bracket_phases: \"Float[np.ndarray, ' m']\" = <factory>, asymmetry_energies: \"Float[np.ndarray, ' b']\" = <factory>, asymmetries: \"Float[np.ndarray, ' b']\" = <factory>, asymmetry_uncertainties: \"Float[np.ndarray, ' b']\" = <factory>, phase_table: 'PartialWaveTable | None' = None, phase_dataset: 'str' = '', gate: 'tuple[ThresholdGate, ...]' = (), amplitude_gaps: 'tuple[tuple[float, float, str], ...]' = (), limits: 'tuple[str, str]' = ('', ''), sources: 'tuple[str, ...]' = (), approved_figures: 'tuple[tuple[str, str], ...]' = ()) -> 'None'",
    "kind": "class",
    "members": {
     "EVALUATION_VERSION": "attribute: int",
@@ -6600,6 +6607,164 @@
     "modulus_uncertainty": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
     "phase": "method(self, omega: 'ArrayLike', direction: 'int' = 1) -> \"Float[np.ndarray, '*shape']\"",
     "phase_uncertainty": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\""
+   }
+  },
+  "ModulusTable": {
+   "bases": [
+    "optmat.identity.Identified"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "material",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "subshell",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "electrons",
+     "type": "int"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "threshold_au",
+     "type": "float"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "energy_range",
+     "type": "tuple[float, float]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "cross_section_energies",
+     "type": "Float[np.ndarray, ' n']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "cross_sections",
+     "type": "Float[np.ndarray, ' n']"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": true,
+     "name": "cross_section_uncertainties",
+     "type": "Float[np.ndarray, ' n']"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": true,
+     "name": "asymmetry_energies",
+     "type": "Float[np.ndarray, ' b']"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": true,
+     "name": "asymmetries",
+     "type": "Float[np.ndarray, ' b']"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": true,
+     "name": "asymmetry_uncertainties",
+     "type": "Float[np.ndarray, ' b']"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modulus_gaps",
+     "type": "tuple[tuple[float, float, str], ...]"
+    },
+    {
+     "default": "('', '')",
+     "init": true,
+     "kw_only": true,
+     "name": "limits",
+     "type": "tuple[str, str]"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "sources",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "approved_figures",
+     "type": "tuple[tuple[str, str], ...]"
+    }
+   ],
+   "init": "(*, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', material: 'str', subshell: 'str', electrons: 'int', threshold_au: 'float', energy_range: 'tuple[float, float]', cross_section_energies: \"Float[np.ndarray, ' n']\", cross_sections: \"Float[np.ndarray, ' n']\", cross_section_uncertainties: \"Float[np.ndarray, ' n']\", asymmetry_energies: \"Float[np.ndarray, ' b']\" = <factory>, asymmetries: \"Float[np.ndarray, ' b']\" = <factory>, asymmetry_uncertainties: \"Float[np.ndarray, ' b']\" = <factory>, modulus_gaps: 'tuple[tuple[float, float, str], ...]' = (), limits: 'tuple[str, str]' = ('', ''), sources: 'tuple[str, ...]' = (), approved_figures: 'tuple[tuple[str, str], ...]' = ()) -> 'None'",
+   "kind": "class",
+   "members": {
+    "EVALUATION_VERSION": "attribute: int",
+    "IDENTITY_KIND": "attribute: str",
+    "angular_momentum": "property",
+    "asymmetry_parameter": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "cross_section": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "cross_section_au": "method(self, omega_au: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "gaps": "property",
+    "intervals": "property",
+    "modulus": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "modulus_au": "method(self, omega_au: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "modulus_uncertainty": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\"",
+    "occupancy": "property",
+    "threshold": "property",
+    "wavevector": "method(self, omega: 'ArrayLike') -> \"Float[np.ndarray, '*shape']\""
    }
   },
   "PartialWaveTable": {
@@ -6900,6 +7065,10 @@
   "hydrogenic": {
    "kind": "function",
    "signature": "(charge: 'int' = 1) -> 'HydrogenicTable'"
+  },
+  "modulus": {
+   "kind": "function",
+   "signature": "(gas: 'Gas | str') -> 'ModulusTable'"
   },
   "plane_wave": {
    "kind": "function",

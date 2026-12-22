@@ -32159,6 +32159,780 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the wanted page.
 - **Status:** open (the provenance of the beta, and Q13).
 
+## TC-1180 Dehmer et al. 1975: rare-gas valence asymmetry parameters, from a table held as markup (2026-12-20)
+
+- **Where:** `src/optmat/data/sources/dehmer_1975.toml`; `tools/extract/dehmer_1975.py`.
+- **Extracted:** J. L. Dehmer, W. A. Chupka, J. Berkowitz and W. T. Jivery, Phys. Rev. A
+  12, 1966 (1975), Table I (p. 1969): every 'Present' beta (He 1s; Ne 2p; Ar 3p, both
+  levels of the ion together; Kr 4p and Xe 5p by level), and the argon rows of Niehaus
+  and Ruf's and Carlson and Jonas's columns, which the table reproduces
+  (`use = "reproduced"`). The group library holds the table only as its HTML reading
+  (`archive_html_table`, `image_checked = True`).
+- **Checked:** every used cell against the image of Table I. The markup's spans are
+  partly wrong: it gives argon's 0.08 +- 0.05 to three rows where the image's brace
+  covers all four rows at 744 and 736 A, and it drops cells under spans, which shifts
+  the cell indices of the other authors' columns; the script's indices were set from
+  the dumped rows and its labels are checked against each row's ion and state. Argon's
+  'Present' values: 0.08 +- 0.05 at the unresolved Ne I lines (16.67-16.85 eV), 0.89 +-
+  0.04 at 21.22 eV, 1.35 +- 0.06 at 26.86 eV, 1.77 +- 0.04 at 40.81 eV. The record's
+  quotations were checked against the paper's text. Dehmer et al.'s remark that the
+  values of 0.25 and 0.2 'reported in Refs. 11 and 10, respectively, seem somewhat too
+  high' (p. 1971) is about argon: Fig. 4 is argon's 3p beta (p. 1970), and the values
+  are Niehaus and Ruf's and Carlson and Jonas's 2P1/2 values at 744 A; the record says
+  so (an earlier reading of this entry attached it to xenon, wrongly).
+- **Doubt:** the reading of a markup-only table is checked by eye, not by the library's
+  independent readings. The printed errors are standard deviations of the fits and, in
+  the authors' words, a lower limit of the absolute error; the record takes them as
+  printed (the stricter comparison).
+- **Decision:** curated with `use = "check"`: the held-out set of V10 for argon and the
+  tabulated points of the cross-check of `houlgate_1976` (TC-1181). Neon's three values
+  do not give neon a table: no calculated phase of neon passes the gate (TC-1126).
+- **Status:** verified (2026-12-20), OEP 12 phase 3.
+
+## TC-1181 Houlgate et al. 1976 Fig. 1: argon's 3p beta digitised from a scan, the maintainer's approval and the cross-check (2026-12-20)
+
+- **Where:** `src/optmat/data/sources/houlgate_1976.toml`; `tools/extract/houlgate_1976.py`;
+  `tools/extract/_figure.py` (`strips`); `src/optmat/data/gas/photorecombination_recommended.toml`
+  (`[Ar.approved_figures]`).
+- **The maintainer's decision (2026-12-20), in these terms:** the figure may be digitised
+  and used for argon's recommended table, on condition that it is cross-checked against
+  the few tabulated points there are from other sources and looks reasonable. Data rule
+  8 (TC-699) is not weakened: the dataset is `digitised = "raster"`, `use = "check"`;
+  the recommended table's configuration lists it in `approved_figures` with the
+  decision, and the builder refuses a raster dataset not listed there
+  (`test_a_raster_figure_without_an_approval_is_refused`).
+- **Extracted:** the 25 open circles with their error bars, 0.94 to 69.6 eV of
+  photoelectron energy, from the scanned page (24 one-bit strips stacked at 300 pixels
+  per inch). Axes from the ticks: nine on the energy axis (the worst 2.2 pixels, 0.12
+  eV, from the fitted scale) and four on the beta axis (the worst 1.6 pixels, 0.006).
+  Each circle at the centroid of its hole, seeded by inspection; each bar's ends at
+  its outermost caps, all 50 read. The overlay of the points and caps on the image was
+  inspected: every centre in its hole, every cap mark on its cap.
+- **Checked against printed numbers:** the figure's filled circles are Dehmer et al.'s
+  four points; read the same way, they lie within 0.32 eV and 0.022 of beta of their
+  Table I values. Those differences are carried as the plotting uncertainty.
+- **Uncertainty:** the half-bar (level not stated; read as a standard uncertainty, the
+  two halves agreeing within 0.03), with, in quadrature, the abscissa's share through
+  the local slope (half the 2P3/2-2P1/2 splitting, 0.089 eV, because the paper does not
+  say from which threshold it counts; the digitising, 0.13 eV; the plotting, 0.32 eV;
+  0.35 eV together) and the digitising and plotting of beta (0.023): 0.12 to 0.28 in
+  all, against half-bars of 0.11 to 0.27.
+- **The cross-check, before use.** Criteria fixed beforehand: every |z| <= 2 and the
+  weighted mean offset within two of its standard errors; z is the digitised beta,
+  interpolated linearly in photon energy with the larger of its neighbours'
+  uncertainties, less the tabulated one, over the two uncertainties in quadrature.
+  Against Dehmer et al. (photon energy, tabulated, digitised, z): 16.76 eV (the middle
+  of the unresolved pair), 0.08 +- 0.05, 0.142 +- 0.174, +0.34; 21.22 eV, 0.89 +- 0.04,
+  0.924 +- 0.126, +0.25; 26.86 eV, 1.35 +- 0.06, 1.396 +- 0.159, +0.27; 40.81 eV, 1.77
+  +- 0.04, 1.821 +- 0.192, +0.26; weighted mean offset +0.046 +- 0.082 (0.55 standard
+  errors). Against Niehaus and Ruf (by level): 2P1/2 at 16.67, 16.85, 21.22 eV z -0.67,
+  -0.59, -0.21; 2P3/2 at the same, -0.72, -0.88, -0.21. Against Carlson and Jonas:
+  2P1/2 16.67 eV -0.25, 21.22 eV +0.54; 2P3/2 16.85 eV -0.92, 21.22 eV +0.54. All
+  fourteen: |z| at most 0.92, weighted mean offset -0.017 +- 0.043. Passed. At 16.67
+  eV, 0.03 eV below the figure's first point, the digitised beta is held at that
+  point's value (an earlier reading of this entry gave -0.67, -0.75 and -0.27 for
+  those three, from a different treatment below the first point). The fourteen are not fourteen independent confirmations: three
+  of them repeat Niehaus and Ruf's braced 0.26 +- 0.03, which differs from Dehmer et
+  al.'s 0.08 +- 0.05 at the same lines by 3.1 standard uncertainties, and Dehmer et al.
+  judge Niehaus and Ruf's and Carlson and Jonas's values there 'somewhat too high'
+  (TC-1180); the figure lies between them. Dehmer et al.'s points are not wholly
+  independent of the figure either: the figure's plotting uncertainty is set from its
+  filled circles, which are their points. The builder repeats this check, with the
+  criteria above applied to each check dataset and to all together, before every build
+  (`figure_checks`; `test_the_digitised_figure_passes_its_cross_check` reproduces it
+  from the curated datasets). The same
+  group's earlier Fig. 2 (Houlgate et al. 1974, in the group library), read the same
+  way for this check only and not curated, lies above the 1976 points by 0.07 to 0.14
+  from 10 to 25 eV and agrees within 0.09 below 8 eV and within 0.01 from 31 to 34 eV, with -0.22
+  at 28.6 eV: within 0.86 of the 1976 uncertainty at each of its 13 points; the 1976
+  paper is the later reduction of the same experiment. As a sanity check only, the
+  one-electron tables' beta does not follow either measurement below 30 eV (TC-1183,
+  V8).
+- **Doubt:** a raster reading of a scan; the error bars' meaning is not stated; the
+  abscissa's reference threshold is not stated. The 1974 comparison is not reproducible
+  from the tree (a reading made for this entry).
+- **Decision:** passed; used for argon's table under the recorded approval. Its use for
+  beta from 24.80 to 26 eV is kept by the maintainer's decision of 2026-12-22 (OEP 12,
+  Q36; TC-1188): it agrees with the printed table where they overlap (TC-1187), and it
+  now enters argon's measured modulus, `modulus("Ar")`, and the table kept for
+  comparison, not a recommended complex amplitude. The approval's recorded text (of
+  2026-12-20, "argon's recommended table") is left as the maintainer gave it.
+- **Status:** verified (2026-12-20), OEP 12 phase 3; its role in argon's table narrowed
+  by TC-1186 (an input only above 24.80 eV and for the measured minimum) and its
+  cross-check extended by TC-1187; Q36 settled by TC-1188.
+
+## TC-1182 Möbus et al. 1993: argon's 3s partial cross-section and beta (2026-12-20)
+
+- **Where:** `src/optmat/data/sources/mobus_1993.toml`; `tools/extract/mobus_1993.py`.
+- **Extracted:** B. Möbus et al., Phys. Rev. A 47, 3888 (1993): Table I (PIFS, 113 rows,
+  28.40 to 100 eV, two column pairs), Table II (TOF, 14 rows, 36.20 to 77.00 eV) and
+  Table III (3s beta, 9 rows), each value with its printed uncertainty in the last
+  digits.
+- **Checked:** the library marks no cell unresolved and agrees on the structure; every
+  cell was compared with the tables' images. The library flags page 1 as possibly
+  foreign; the tables are on pages 3-5.
+- **Doubt:** PIFS's 18 % total error and, above 35 eV, up to 5 % of uncorrected cascades
+  (upper limits in the authors' words); the PIFS rows from about 30.8 to 37 eV carry
+  doubly excited resonances.
+- **Decision:** curated with `use = "check"`. Not in argon's table, which ends below the
+  windows (TC-1183); used only to subtract the 3s channel from the total where the
+  measured minimum on the axis is located (40 to 80 eV), for the displacement term.
+- **Status:** verified (2026-12-20), OEP 12 phase 3.
+
+## TC-1183 Argon's recommended table: range, phase uncertainty, Q10 and Q12 (2026-12-20)
+
+- **Where:** `src/optmat/gas/photorecombination.py` (`_calculated_phase_table`,
+  `_admitted`, `_figure_cross_check`, `_measured_minimum`, `_calculated_minimum`,
+  `_displacement`, `_consistency`); `src/optmat/data/gas/photorecombination_recommended.toml`
+  (`[Ar]`); `tests/test_photorecombination_argon.py`; `docs/photorecombination.md`.
+- **Claim:** `amplitudes("Ar")` returns table E, `provisional`, from 16.70 to 26.00 eV.
+  (Corrected 2026-12-22, TC-1188: `amplitudes("Ar")` now refuses; the table is returned
+  only as `amplitudes("Ar", source="calculated_phase")`, status `comparison`, and its
+  measured modulus alone as `modulus("Ar")`.)
+  Measured: the cross-section (samson_2002, below the first window) and beta
+  (houlgate_1976), so the modulus. Calculated: the phase, Muller's at the same electron
+  energy, which passes the gate (0.0012 and 0.0066 rad against 0.073 and 0.29 rad).
+  The phase is nearly uninformative on this range (below); the table's value is its
+  measured modulus.
+- **Range:** below, Houlgate et al.'s first point (16.70 eV; above the 2P1/2 threshold,
+  15.94 eV, and samson_2002's first sample); above, samson_2002's last sample below the
+  first window (26 eV). Not extended above the 3s threshold: the 3s channel is curated
+  (TC-1182) but the satellites, double ionisation and the doubly excited resonances
+  are not, so the 3p partial cross-section cannot be formed; a tabulated 3p main-line
+  cross-section through 30-60 eV, or those channels curated, would extend it to the
+  Cooper minimum.
+- **Inputs (data rule 8):** every dataset the builder reads (cross-section, resonance,
+  asymmetry, upper threshold, the subtracted channels) is checked; a raster one needs
+  its recorded approval and passes the figure's cross-check before every build
+  (TC-1181). The approval (figure and decision) is a field of the table and part of its
+  identity: a table built under another approval has another digest.
+- **Phase uncertainty:** at the calculated grid, the largest of four terms.
+  (1) The floor, 0.0066 rad (the larger wave's gate distance). (2) The sensitivity,
+  Tong and Lin's phase, 0.22 to 0.26 rad. (3) The displacement term: the measured
+  minimum of sigma(1 + beta)/(omega k), formed at Houlgate et al.'s points from 40 to
+  80 eV with samson_2002 less mobus_1993's 3s, lies between the points at 31.99 and
+  39.91 eV above threshold (the two lowest, 34.28 and 36.55 eV, are equal within 0.2 %;
+  a parabola through the three lowest puts it at 35.46 eV); the calculated minimum is
+  at 35.83 eV. Section 4.10's displacement, read as from the calculated to the measured
+  minimum (the reading that puts the moved minimum on the measured one), runs from
+  -3.84 to +4.08 eV. It moves the short-range pieces (R_l', delta_l') only; every
+  Coulomb phase, exact (section 4.10), stays at the true energy. Below threshold the
+  pieces are held at their threshold values. 0.31 rad at 16.70 eV, 0.26 at 18.0, 0.36
+  at 19.7, 0.25 at 21.22, 0.16 at 23.0, 0.08 at 26.0. (4) The consistency of the
+  calculation's own beta with the measured one, which section 4.10 names among the
+  bounds on the relative phase but leaves out of the terms it states; added as the
+  conservative reading (OEP 12, Q34). The calculation's beta lies 2.8 to 5.7 standard
+  uncertainties above the measured one. Keeping Delta and solving for x, and keeping x
+  and solving for Delta, each at the root nearer the calculation and maximised over
+  beta +- its uncertainty (201 values and the reality edges): the larger change of
+  arg(1 - 2x e^{i Delta}). Where one construction has no real solution in the interval
+  (Delta's, below 17.2 eV) the other alone gives the term; where neither has, the table
+  is refused (never met for argon). 1.30 rad at 16.70 eV, 2.08 at 18.0, 1.40 at 19.7,
+  1.11 at 21.22, 0.91 at 23.0, 0.93 at 26.0; 2.25 at its largest, near 18.6 eV. It
+  dominates everywhere; the stated uncertainty never falls below 0.91 rad.
+- **Correction (before merge):** this entry first stated a displacement term of 0.93
+  rad at 16.7 eV, 1.69 near 19.7 eV and 0.28 at 26 eV "with the Coulomb phase (exact)
+  not displaced". That was wrong: only sigma_0 was held, and the Coulomb difference
+  sigma_2 - sigma_0 was displaced with the short-range pieces, which inflated the term
+  near threshold; it also had no consistency term. Both are corrected above.
+- **Not in the uncertainty (limitations):** the calculation's threshold is the
+  configuration average of the ion's two levels, 0.060 eV above the 2P3/2 threshold the
+  table counts from; taking the short-range pieces at the calculation's own electron
+  energy changes the phase by 0.008 rad at 16.70 eV and less above. The electron of the
+  2P1/2 channel is 0.1775 eV slower; its phase, Coulomb phase included, differs by 0.67
+  rad at 16.70 eV, 0.41 at 17.0, 0.14 at 18.0, 0.03 at 21.22 and 0.01 at 26.0. Section
+  4.10 does not ask for either; both lie below the stated uncertainty at every node (at
+  most 0.52 of it).
+- **Modulus uncertainty:** 7.7 % at 16.8 eV (beta 0.15 +- 0.17), 3.1 % (22.95 eV) to
+  4.0 % (20.0 eV) from 20 to 26 eV.
+- **Q12:** the phase is taken at the same electron energy, not shifted; the measured
+  minimum is in hand only as an interval, and the displacement enters the uncertainty,
+  as recommended.
+- **Q10:** refusal stays the default. Argon's table has no gap inside its range (the
+  fine-structure interval and the windows lie outside it), so the flagged background
+  of section 6 is not needed and is not implemented.
+- **V10:** with Dehmer et al.'s held-out beta at 16.76 and 21.22 eV the modulus changes
+  by 0.35 and 0.26 of the two asymmetry parameters' combined uncertainty (criterion:
+  at most one, fixed before). Input: houlgate_1976; test: dehmer_1975. Its power is
+  low (it fails only for a beta difference above about 0.17 at 16.76 eV and 0.13 at
+  21.22 eV), it overlaps the figure's cross-check, and Dehmer et al.'s points set the
+  figure's plotting uncertainty, so they are not wholly held out.
+- **V8 (reported):** the calculated tables' beta at 21.22, 26.86 and 40.81 eV is 1.56,
+  1.85, 0.96 (Muller) and 1.67, 1.91, -0.27 (Tong and Lin) against Dehmer et al.'s
+  0.89, 1.35, 1.77; at 16.76 eV 0.90 and 0.99 against 0.08. The calculated
+  cross-section is 2.2 and 2.0 times samson_2002's at 17 eV and 0.33 and 0.20 times it
+  at 26 eV. The one-electron relative phase is not the atom's below 30 eV.
+- **Doubt:** the bias of the measured minimum from the satellites and the double
+  ionisation left in the "3p" cross-section (from 43.39 eV): positive on the axis, of
+  unknown size and slope, so of unestablished direction on the minimum. The raster beta
+  (TC-1181).
+- **Decision:** built, `provisional`; kept for comparison, status `comparison`, from
+  2026-12-22 (TC-1188).
+- **Status:** decided (2026-12-20), OEP 12 phase 3; its beta, range and the numbers
+  that depend on beta superseded by TC-1186; its status and how it is asked for
+  superseded by TC-1188.
+
+## TC-1184 Stale reasons after the curation of measured beta (2026-12-20)
+
+- **Where:** `src/optmat/gas/photorecombination.py` (`_NO_TABLE`, `_no_recommended`);
+  `src/optmat/data/gas/photorecombination.toml` (the status_reason of the calculated
+  tables of Ne and Ar).
+- **Claim:** with `dehmer_1975` curated, "no measured asymmetry parameter ... is
+  curated" is no longer true for Ne, Kr and Xe, nor for Ar.
+- **Checked:** the refusals now say what holds: neon, no calculated phase passes the
+  gate; krypton and xenon, no calculated table is built. These are messages, not
+  identities. The status_reason strings of the calculated tables of Ne and Ar still
+  say that no measured beta is curated; they enter the phase 2 tables' identities,
+  which must not move in this phase, so they are left.
+- **Decision:** the messages changed; the status_reason strings are a question for the
+  maintainer (phase report).
+- **Status:** open (2026-12-20), OEP 12 phase 3.
+
+## TC-1185 Holland et al. 1982: the valence beta of Ar, Kr and Xe by level of the ion, from a table held as markup (2026-12-22)
+
+- **Where:** `src/optmat/data/sources/holland_1982.toml`; `tools/extract/holland_1982.py`.
+- **Extracted:** D. M. P. Holland, A. C. Parr, D. L. Ederer, J. L. Dehmer and J. B.
+  West, Nucl. Instrum. Methods 195, 331 (1982), Table 1 (p. 333), every cell: beta_3/2
+  and beta_1/2 of argon (16 and 15 rows, 16.31 to 24.80 eV; beta_1/2 from 16.53 eV),
+  krypton (17 and 15 rows, 14.59 to 24.80 eV; beta_1/2 from 15.50 eV) and xenon (16 and
+  13 rows, 13.05 to 24.80 eV; beta_1/2 from 14.17 eV), each with its printed
+  uncertainty, at the photon energy as printed, with the printed wavelength (A) as a
+  column. The group library holds the table only as its HTML reading
+  (`archive_html_table`, `image_checked = True`).
+- **Checked:** every cell of the reading against the table's image: they agree in every
+  row and column, blanks included. Each printed energy is h c / lambda of its printed
+  wavelength in vacuum within the rounding of both (the script checks it). Eq. (1),
+  I(theta) = k[1 + (beta/4)(3 P cos 2theta + 1)] with theta from the major polarisation
+  axis, was read on its image: for P = 1 it is 1 + beta P2(cos theta), so beta is the
+  usual asymmetry parameter, the same as Dehmer et al.'s. The thresholds the levels
+  refer to, as printed: argon 15.76 and 15.94 eV, krypton 14.00 and 14.67 eV, xenon
+  12.13 and 13.44 eV. The record's quotations were checked against the paper's text.
+- **Oddities:** the image prints a speck of five pixels above the first '1' of
+  krypton's beta_3/2 at 850 A, '0.11±0.11', clear of the digit: a printing mark, read
+  0.11, no erratum. Argon's 2P3/2 value at 24.80 eV (1.16) lies below the 23.62 eV one
+  (1.18), within the uncertainties; nothing is corrected. Krypton's 24.80 eV row lies
+  near the 4s4p6 5p resonances at 24.92 and 24.99 eV, which the authors give as a
+  possible reason for its departure from the calculation they compare with (p. 335).
+  The authors report a 'serious discrepancy' between their krypton values and Dehmer et
+  al.'s at the Ne I lines (p. 335).
+- **Uncertainty:** from statistics, polarisation, angular corrections and
+  reproducibility (p. 332); the level and the way they were combined are not stated;
+  used as a standard uncertainty. The two levels' errors share the normalisation, the
+  polarisation and nearly the same angular correction, so they are correlated to an
+  extent the paper does not give.
+- **Doubt:** the relative beta were normalised to 'Recent values for the argon
+  asymmetry parameter averaged for the' two levels, measured with line sources (p. 332),
+  so argon's values are not an absolute measurement independent of those; the paper
+  does not name them, but Dehmer et al. 1975 (dehmer_1975), whose first author is an
+  author here, are among the line-source data it compares. Points below about 0.3 to
+  0.4 eV of electron energy were measured and not reported (p. 334). The reading of a
+  markup-only table is checked by eye, not by the library's independent readings.
+- **Decision:** curated with `use = "primary"` (original measurements). Argon's two
+  levels are the measured beta of argon's measured photorecombination modulus and of its
+  table kept for comparison (TC-1186, TC-1188, TC-1190); krypton's and xenon's are
+  curated only (OEP 12, phase 4).
+- **Status:** verified (2026-12-22), OEP 12 phase 3.
+
+## TC-1186 Argon's recommended table: Holland et al.'s beta, the two levels combined, and the figure where nothing is printed (2026-12-22)
+
+- **Where:** `src/optmat/gas/photorecombination.py` (`_measured_asymmetry`,
+  `_asymmetry_keys`, `_calculated_phase_table`);
+  `src/optmat/data/gas/photorecombination_recommended.toml` (`[Ar]`:
+  `asymmetry_levels`, `asymmetry_continued`, `minimum_asymmetry`, the approval's text,
+  `figure_checks`); `tests/test_photorecombination_argon.py`; `docs/photorecombination.md`.
+- **Claim:** argon's table E (recommended when this entry was written; kept for
+  comparison from 2026-12-22, TC-1188, and its modulus alone served by `modulus("Ar")`,
+  TC-1190) takes its beta from holland_1982's Table 1
+  (TC-1185), a printed table, in place of the raster figure of houlgate_1976 (TC-1181)
+  wherever the table reaches (data rule 8: a table before a figure). It supersedes the
+  beta of TC-1183; the rest of that entry stands except where the numbers below replace
+  its own.
+- **The two levels (section 4.7):** the table is referred to the 2P3/2 threshold and its
+  beta is the mean of the levels' beta weighted by their partial cross-sections at the
+  same photon energy. No measured branching ratio is curated, so the weights are the
+  levels' statistical weights 2J + 1, 4 and 2: beta = (2 beta_3/2 + beta_1/2)/3, at the
+  15 rows where both levels are printed (16.53 to 24.80 eV; the 16.31 eV row has the
+  2P3/2 level only). Its uncertainty: in quadrature, (2 u_3/2 + u_1/2)/3 (the levels
+  taken as fully correlated, which for positive weights is the larger case) and the
+  largest distance of a level's beta from the mean (any weights give a mean between the
+  levels' values, so this bounds the weights' effect without a branching ratio); the
+  levels differ by at most 0.09 (20.66 eV), so the second term is at most 0.06; the
+  combined uncertainty is 0.079 to 0.13 at the rows. One unresolved dataset of weight 1
+  passes unchanged.
+- **Range:** from 16.53 eV (holland_1982's first row with both levels; before, 16.70
+  eV, houlgate_1976's first point) to 26.00 eV (unchanged). The 2P1/2 channel's electron
+  is 0.1775 eV slower; its phase differs from the 2P3/2 channel's by 0.99 rad at 16.53
+  eV (0.67 at 16.70), 0.80 of the stated phase uncertainty there, so still below it
+  (OEP 12, phase 3 report, Q35).
+- **Above 24.80 eV:** nothing is printed below the first window (dehmer_1975's next
+  point, 26.86 eV, lies between the windows). Two options: (a) end the table at 24.80
+  eV; (b) continue beta with houlgate_1976's points above 24.80 eV up to its first at or
+  above the cross-section's last sample (one point, 26.12 eV), under the recorded
+  approval. Data rule 8 admits a figure where nothing is printed, and the approval
+  covers its use in argon's table; (b) is implemented, and the maintainer decided on
+  2026-12-22 to keep it (OEP 12, Q36; TC-1188). With (a) the table is identical
+  from 16.53 to 24.80 eV and refuses 24.80 to 26 eV with the reason 'the measured
+  asymmetry parameter ends at its last point'; (b) adds 24.80 to 26 eV with beta 1.170
+  +- 0.132 to 1.376 +- 0.156 (at 26.0 eV), modulus uncertainty 3.4 to 3.6 % and phase
+  uncertainty 1.10 to 0.94 rad. `test_without_the_continuation_the_table_ends_at_the_
+  printed_beta` builds (a).
+- **The figure's role:** inside holland_1982's rows it is a check only. It remains an
+  input in two places, where nothing is printed: beta from 24.80 to 26 eV, and the
+  measured minimum on the axis (40 to 80 eV), which locates the displacement term
+  (`minimum_asymmetry`); so `approved_figures` still names it, its text now says where
+  it is an input, and its cross-check now includes holland_1982's two levels (TC-1187).
+- **Before and after** (photon energy eV: beta +- u, modulus uncertainty, phase
+  uncertainty; floor 0.0066 rad throughout; before is houlgate_1976's beta):
+  16.53: refused before; 0.017 +- 0.119, 6.06 %, 1.237 rad (sensitivity 0.261,
+  displacement 0.331, consistency 1.237).
+  16.71: 0.134 +- 0.174, 7.81 %, 1.304 -> 0.071 +- 0.103, 5.03 %, 1.304 (sensitivity
+  0.255, displacement 0.312, consistency 1.304 -> 1.304).
+  18.0: 0.337 +- 0.158, 6.09 %, 2.081 -> 0.383 +- 0.088, 3.51 %, 2.081 (0.237, 0.260,
+  consistency 2.081 -> 2.081).
+  19.7: 0.664 +- 0.132, 4.23 %, 1.397 -> 0.658 +- 0.085, 2.97 %, 1.315 (0.235, 0.360,
+  consistency 1.397 -> 1.315).
+  21.22: 0.924 +- 0.123, 3.54 %, 1.111 -> 0.842 +- 0.090, 2.87 %, 1.180 (0.237, 0.248,
+  consistency 1.111 -> 1.180).
+  23.0: 1.211 +- 0.120, 3.09 %, 0.911 -> 1.096 +- 0.120, 3.23 %, 1.045 (0.235, 0.159,
+  consistency 0.911 -> 1.045).
+  24.8: 1.318 +- 0.142, 3.42 %, 0.957 -> 1.170 +- 0.132, 3.38 %, 1.099 (0.227, 0.105,
+  consistency 0.957 -> 1.099).
+  26.0: 1.390 +- 0.157, 3.62 %, 0.932 -> 1.376 +- 0.156, 3.62 %, 0.944 (0.218, 0.079,
+  consistency 0.932 -> 0.944).
+  The terms are evaluated at these energies; the stated uncertainty is interpolated
+  between the calculated grid's nodes. The floor, the sensitivity and the displacement
+  do not change (the minimum is located with the same figure). The consistency term
+  does change, by -0.08 to +0.14 rad, though the measured beta agrees with the figure's:
+  it depends on beta's value and on its uncertainty, which is smaller now, and the
+  calculation's beta now lies 2.9 to 9.8 standard uncertainties above the measured one
+  (2.8 to 5.7 before); the term is unchanged at 16.71 and 18.0 eV, where it is the
+  change at a reality edge of one construction (the beta at which its two roots meet:
+  -0.03 at 16.71 eV, 0.34 at 18.0 eV) that lies inside beta +- u both before and
+  after. No Delta reaches the
+  measured beta below 17.6 eV (17.2 before), where the term steps from 0.92 to 1.97 rad.
+  It still dominates everywhere: the stated phase uncertainty runs from 1.24 rad at
+  16.53 eV to 0.94 rad at 26 eV, 2.13 rad at its largest near 18.2 eV, never below 0.91
+  rad.
+- **V10:** held out, the modulus with Dehmer et al.'s beta at 16.76 and 21.22 eV differs
+  from the table's by 0.04 and 0.49 of the combined uncertainty, and with the figure's
+  at 16.70, 17.80, 20.07 and 22.95 eV by 0.33, 0.21, 0.22 and 0.70 (criterion: at most
+  one, fixed before). Neither is wholly independent: holland_1982 was normalised to
+  line-source values including Dehmer et al.'s (TC-1185), and Dehmer et al.'s points set
+  the figure's plotting uncertainty (TC-1181).
+- **Identity:** the table's digest moves (its beta, range, sources and approval text);
+  no golden record holds it.
+- **Decision:** built, `provisional`; kept for comparison, status `comparison`, from
+  2026-12-22 (TC-1188); `amplitudes("Ar")` refuses.
+- **Status:** decided (2026-12-22), OEP 12 phase 3; the table's status superseded by
+  TC-1188.
+
+## TC-1187 Argon's beta: Holland et al.'s table against the other tabulations and the figure (2026-12-22)
+
+- **Where:** `tests/test_photorecombination_argon.py`
+  (`test_the_printed_table_against_the_other_tabulations`,
+  `test_the_digitised_figure_passes_its_cross_check`).
+- **Method:** z is holland_1982's beta (the combination of TC-1186, or one level),
+  linear in photon energy with the larger of its two neighbours' uncertainties, less the
+  other value, over both uncertainties in quadrature; at the middle of an unresolved
+  pair; only inside holland_1982's rows.
+- **Against Dehmer et al.'s Table I** (both levels together): 16.76 eV, 0.085 +- 0.099
+  against 0.08 +- 0.05, z +0.04; 21.22 eV, 0.842 +- 0.105 against 0.89 +- 0.04, z
+  -0.43.
+- **By level, against Niehaus and Ruf's and Carlson and Jonas's values reproduced by
+  Dehmer et al.:** 2P1/2: Niehaus and Ruf 16.67 eV z -1.64, 16.85 eV -1.49, 21.22 eV
+  -1.27; Carlson and Jonas 16.67 eV -0.75, 21.22 eV -0.35. 2P3/2: Niehaus and Ruf 16.67
+  eV -1.74, **16.85 eV -2.36** (0.109 +- 0.080 against 0.31 +- 0.03), 21.22 eV -1.11;
+  Carlson and Jonas 16.85 eV -1.35, 21.22 eV +0.09. Holland et al. lie below both sets
+  at every point but one, as Dehmer et al. lie below Niehaus and Ruf's and Carlson and
+  Jonas's near 16.7 eV and judge them 'somewhat too high' (TC-1180).
+- **Against the digitised figure (houlgate_1976):** at its points inside the rows,
+  combined: 16.70 eV z -0.31, 17.80 eV +0.20, 20.07 eV -0.21, 22.95 eV -0.68; by level
+  every |z| <= 0.94.
+- **The figure's cross-check, now with holland_1982's two levels** (the builder's, the
+  figure interpolated at the tabulated points): against beta_3/2, 16 points, the largest
+  |z| 1.47 (16.31 eV, below the figure's first point, where the figure is held at that
+  point's value), weighted mean offset +0.046 +- 0.045; against beta_1/2, 15 points,
+  largest |z| 0.88, +0.074 +- 0.049; all 45 checks together, largest |z| 1.47, weighted
+  mean offset +0.031 +- 0.026. Passed (criteria of TC-1181).
+- **Every |z| above 2:** one, Niehaus and Ruf's 2P3/2 value at 16.85 eV, z -2.36.
+- **Doubt:** the comparisons with Dehmer et al. test the consistency of holland_1982's
+  normalisation more than an independent measurement (TC-1185).
+- **Status:** verified (2026-12-22), OEP 12 phase 3.
+
+## TC-1188 OEP 12, Q13 decided: argon's measured modulus alone, no recommended complex amplitude (2026-12-22)
+
+- **Where:** `src/optmat/gas/photorecombination.py` (`amplitudes`, `modulus`,
+  `_standing`, `_calculated_phase`, `_no_modulus`);
+  `src/optmat/data/gas/photorecombination_recommended.toml` (`amplitude`, `decision`,
+  `modulus_status_reason`, `[no_modulus]`); `tests/test_photorecombination_modulus.py`;
+  `docs/photorecombination.md`.
+- **The maintainer's decision (John Travers, 2026-12-22), on OEP 12's Q13:** a lookup of
+  the measured modulus alone is added, for any gas with the measurements, with no
+  calculated quantity in it and no `amplitude`, `phase` or `phase_uncertainty`
+  (TC-1189, TC-1190); `amplitudes("Ar")` refuses, so argon has no recommended complex
+  amplitude; argon's table E (TC-1183, TC-1186) is kept, returned only by name, status
+  `comparison` (TC-1191), never a default. Q36 is decided the same day: the digitised
+  figure stays argon's beta from 24.80 to 26 eV (TC-1181, TC-1186), as implemented,
+  because it agrees with the printed table where they overlap (TC-1187) and now enters
+  only a modulus.
+- **The reasons accepted, recomputed on this branch** (16.53 to 26.00 eV, grids of 4001
+  points; `test_the_manual_prints_the_reasons_of_the_decision` recomputes each):
+  Muller's beta lies 0.45 to 0.85 above the measured one, 2.9 to 9.8 standard
+  uncertainties; the measured modulus on the axis is 0.47, 0.94 and 1.60 times Muller's
+  at 16.54, 21.22 and 25.99 eV, and 0.48, 1.03 and 2.01 times Tong and Lin's; the stated
+  phase uncertainty of table E is 0.92 to 2.12 rad, against helium's 0.016 to 0.023
+  rad; section 11 already declines helium's measured modulus with a phase wrong by 0.14
+  rad at threshold. In fairness: of the phase's change of 4.29 rad over the range, the
+  s wave's Coulomb phase, exact, gives 2.87 rad (two thirds); the rest passes through
+  the short-range shift delta_0 (-0.24 rad) and the relative phase arg(1 - 2x
+  e^{i Delta}) (+1.66 rad), which carry the calculation's error.
+- **Where the decision lives:** the configuration, not the code. Each gas's `amplitude`
+  is `"recommended"` (He: `amplitudes(gas)` returns table E, `provisional`) or
+  `"comparison"` (Ar: `amplitudes(gas)` refuses with `decision`, the decision in words,
+  and the table is `amplitudes(gas, source="calculated_phase")`, `comparison`); any
+  other value is a `DataError`. `[no_modulus]` gives Kr's and Xe's reasons (and gave
+  Ne's until neon's modulus table, TC-1194; neon's `amplitude` is `"none"`, TC-1196).
+  `test_the_decision_is_the_configurations` sets argon's to `"recommended"` and gets the
+  table back by default. No number is in a message: the decision's text says "several
+  standard uncertainties", "tens of per cent", "about a radian or more" and "hundredths
+  of a radian", each of which `test_the_reasons_of_the_decision_hold` recomputes.
+- **The refusal:** "Ar has no recommended photorecombination table: argon has no
+  recommended complex amplitude, by the maintainer's decision of 2026-12-22 (OEP 12,
+  Q13): ... Its measured modulus on the axis is modulus("Ar"); the measured modulus with
+  the calculated phase is kept for comparison as amplitudes("Ar",
+  source="calculated_phase")".
+- **No general rule:** no threshold on the phase uncertainty and no gate on beta decides
+  which gas gets a complex table; the decision is argon's alone (OEP 12, Q40).
+- **Deviations from OEP 12, Part I (frozen):** the interface gains `modulus` and
+  `ModulusTable` (section 6 names neither); argon's table E meets section 7's
+  conditions and is still not recommended. Recorded in the phase 3, part 3 report.
+- **Settles:** TC-1179's open part on Q13 (a modulus without a phase is served where
+  the measurements are curated; neon's followed Q38's decision, TC-1194).
+- **Decision:** implemented as decided.
+- **Status:** decided (2026-12-22), OEP 12 phase 3.
+
+## TC-1189 Helium's measured modulus alone (2026-12-22)
+
+- **Where:** `src/optmat/gas/photorecombination.py` (`ModulusTable`, `_measured_modulus` and its siblings,
+  `_modulus_table`); `src/optmat/data/gas/photorecombination_recommended.toml` (`[He]`
+  `modulus_status_reason`); `tests/test_photorecombination_modulus.py`.
+- **Claim:** `modulus("He")` returns a `ModulusTable`, `provisional`, from the threshold
+  (24.587 eV, excluded; samson_1994's first sample, 24.587 eV, lies just below
+  `nist_asd_2026`'s 24.58739 eV) to samson_1994's last sample below sakamoto_2010's first
+  2snp resonance, 59.00 eV, with beta = 2: |D| = [3 sigma/(16 pi^3 g alpha omega k)]^(1/2),
+  g = 2. Its sources: samson_1994, sakamoto_2010, nist_asd_2026; no calculated table.
+- **Numbers:** modulus 4.061e-26, 6.892e-27, 2.742e-27, 2.222e-27 and 1.670e-27
+  m^(5/2) at 24.6, 30, 45, 50 and 58.9 eV; relative uncertainty half samson_1994's
+  stated one, 0.50 % to 48 eV and 0.75 % from 49 eV.
+- **Checked:** the identity written out in SI against samson_1994 interpolated in the
+  test (six energies, to 1e-12); the cross-section, beta, wavevector and the atomic-unit
+  forms; equal to |amplitude| and to `modulus_uncertainty` of the recommended table on
+  25.13 to 51.25 eV (2001 points, to 1e-14). The recommended table is unchanged: digest
+  eee7bbb2... before and after, and its amplitude and uncertainties at 50 energies
+  bit-identical.
+- **Shared code:** private module functions (`_table_cross_section`, `_measured_beta`,
+  `_measured_modulus`, `_measured_uncertainty`, `_check_measured`, `_check_nodes`,
+  `_explained`) hold the one implementation of the measured cross-section, beta, the
+  modulus, its uncertainty and the checks on their nodes, called by the methods of
+  `MeasuredTable` and `ModulusTable`. Neither class gains a base or a field, so no
+  digest moves. (A private mixin did this first; it was replaced before merge because
+  the API pages show each class's bases and cannot resolve a private one.)
+- **Decision:** built, `provisional`; raising it is the maintainer's.
+- **Status:** verified (2026-12-22), OEP 12 phase 3.
+
+## TC-1190 Argon's measured modulus alone (2026-12-22)
+
+- **Where:** `src/optmat/gas/photorecombination.py` (`ModulusTable`, `_modulus_table`,
+  `_p_shell_inputs`, `_asymmetry_inputs`); `src/optmat/data/gas/photorecombination_recommended.toml`
+  (`[Ar]` `modulus_status_reason`); `tests/test_photorecombination_modulus.py`,
+  `tests/test_photorecombination_argon.py`.
+- **Claim:** `modulus("Ar")` returns a `ModulusTable`, `provisional`, from 16.53 to
+  26.00 eV, on the inputs of TC-1186: samson_2002's total below the first window,
+  holland_1982's two levels by their statistical weights, continued from 24.80 eV by
+  houlgate_1976's digitised beta under the recorded approval (data rule 8 and the
+  figure's cross-check before every build). It reads no calculated table and does not
+  locate the measured minimum: its sources are samson_2002, sakamoto_2010, holland_1982,
+  houlgate_1976 and nist_asd_2026.
+- **Numbers** (photon energy eV: modulus m^(5/2), relative uncertainty, measured
+  beta): 16.54: 2.1427e-26, 6.00 %, 0.020; 18.0: 1.9043e-26, 3.51 %, 0.383; 21.22:
+  1.6535e-26, 2.87 %, 0.842; 23.0: 1.5650e-26, 3.23 %, 1.096; 25.99: 1.3853e-26, 3.62 %,
+  1.374.
+- **Checked:** equal to |amplitude|, `modulus_uncertainty`, `cross_section` and
+  `asymmetry_parameter` of the table kept for comparison on the whole range (2001
+  points, to 1e-14; the largest difference found 4.4e-16 relative); every argon test of
+  the modulus (V9, V10, V12, the range and its limits, the refusals of inputs, the
+  alternative without the continuation) now runs on both tables. Built with
+  `_calculated_table`, `_measured_table`, `_displacement`, `_consistency`,
+  `_calculated_minimum` and `_measured_minimum` replaced by functions that fail, it
+  gives the same modulus. With `asymmetry_continued` removed (Q36's alternative, one
+  line of the configuration) it ends at 24.80 eV and no longer reads the figure.
+- **Decision:** built, `provisional`; this is what is recommended for argon.
+- **Status:** verified (2026-12-22), OEP 12 phase 3.
+
+## TC-1191 Argon's table E kept for comparison, returned only by name (2026-12-22)
+
+- **Where:** `src/optmat/gas/photorecombination.py` (`amplitudes`, `_calculated_phase`,
+  `MeasuredTable._label`); `src/optmat/data/gas/photorecombination_recommended.toml`
+  (`[Ar]` `amplitude`, `status_reason`); `tests/test_photorecombination_argon.py`.
+- **Claim:** `amplitudes("Ar", source="calculated_phase")` returns argon's table E of
+  TC-1186 unchanged in every number: status `comparison`, name
+  `photorecombination/Ar/3p/calculated_phase`, digest ab97fb5a... as before (status,
+  status reason and name are not in the digest). `potential` may be omitted or
+  `"muller_1999"`; another potential, and the keyword for He, Ne, Kr and Xe, refuse with
+  the reason. Nothing falls back to it.
+- **Checked:** the argon tests moved onto it unweakened (`argon` is now this table; the
+  tests of the phase, its uncertainty, the gate, V8 and the manual's numbers are
+  unchanged); the refusals of the keyword per gas and per potential
+  (`test_the_named_keyword_refuses_every_other_gas`,
+  `test_the_named_table_is_the_comparison_and_takes_its_own_potential`).
+- **Decision:** kept for comparison, by the maintainer's decision (TC-1188).
+- **Status:** decided (2026-12-22), OEP 12 phase 3.
+
+## TC-1192 Codling et al. 1976 Fig. 1: neon's 2p beta digitised from a scan, the maintainer's approval and the cross-check (2026-12-22)
+
+- **Where:** `src/optmat/data/sources/codling_1976.toml`; `tools/extract/codling_1976.py`;
+  `tools/extract/dehmer_1975.py` (`neon_points`, the kinetic energies Table I prints for
+  neon, read for the calibration check); `tests/test_codling_1976.py`.
+- **The maintainer's decision (2026-12-22, on OEP 12's Q38), in these terms:** Fig. 1 of
+  Codling et al. may be digitised and used as neon's measured beta for a modulus table,
+  on the same condition as argon's figure (TC-1181): it is cross-checked against the
+  tabulated points there are and looks reasonable. Wuilleumier and Krause's compiled
+  curve (`wuilleumier_1979/ne_2p_beta`, TC-1176) stays a check and is not the measured
+  beta. The approval covers this figure for neon's table only. Data rule 8 (TC-699) is
+  not weakened: the dataset is `digitised = "raster"`, `use = "check"`, and a table that
+  uses it must name it in its `approved_figures`.
+- **Transcribed:** the 15 open circles ('Present data') with their error bars, 0.84 to
+  81.3 eV of photoelectron energy, from the scanned page (one one-bit image at 300 pixels
+  per inch). The paper prints no table. Axes from the ticks: ten on the energy axis, 0 to
+  90 eV (13.09 pixels per eV; the worst, 90 eV at the right frame line, 3.7 pixels or
+  0.28 eV from the fitted scale; the eight ticks above the top line within 2.0 pixels of
+  the bottom line's scale), four on the beta axis (214.3 pixels per unit; the worst 2.1
+  pixels, 0.010). Each circle at the centroid of its hole, seeded by inspection; each
+  bar's ends at its outermost caps. 26 of the 30 ends were read; the upper ends of the
+  three circles below 3 eV run into the curves near their minimum, and the lower end of
+  the circle at 18.81 eV ends on Dehmer et al.'s filled circle: for those the other
+  half-bar stands for both (where both are read the halves agree within 0.022). Fig. 2
+  (the 2s partial cross-section) is not digitised: `bizau_1995` tabulates it.
+- **Checked against the page:** an overlay of the centres and caps on the image was
+  inspected: every centre in its hole, every cap mark on its cap; the three upper caps
+  not read are visible inside the curves and, by eye, as far from their circles as the
+  lower caps.
+- **Checked against printed numbers (the plotting check):** the figure's filled circles
+  are Dehmer et al.'s three neon points, and its triangle is Wuilleumier and Krause's
+  1974 point at the photoelectron energy the text prints, 87.3 eV (p. L85). The curves
+  run through every filled marker, so each is located as what survives an erosion of the
+  ink by a disc of radius 4 pixels. Read so, the filled circles lie +0.27, -0.50 and
+  +0.71 eV from the kinetic energies Table I prints (5.25, 19.20 and 26.76 eV) and
+  +0.007, +0.005 and +0.017 from its beta; the triangle +0.13 eV from 87.3 eV (its beta,
+  1.344 as read, is not printed in this paper and was not compared). The energy
+  differences have both signs: the drawing is irregular by up to 0.7 eV, not offset.
+  The largest, 0.71 eV and 0.017, are carried as the plotting uncertainty; placed at
+  photon energies above `ie_Ne_I`, the filled circles lie within the abscissa's stated
+  uncertainty of `dehmer_1975/ne_2p`'s 26.86, 40.81 and 48.37 eV (+0.23, -0.55,
+  +0.66 eV).
+- **The abscissa:** the paper does not say from which threshold it counts the electron's
+  energy. Photon energy = the energy read + `nist_asd_2026/ie_Ne_I` (the 2P3/2 threshold,
+  OEP 12 section 4.7); the text's 87.3 eV for a 108.9 eV photon implies 21.6 eV, either
+  threshold to its digits; half the 0.097 eV splitting enters the uncertainty.
+- **Uncertainty:** the paper says the error bars come largely from fluctuations of the
+  polarisation ('were responsible for a major part of the error bars quoted here',
+  p. L84), not what they represent: the level is not stated, and the half-bar (0.079 to
+  0.247) is read as one standard uncertainty. With it, in quadrature: the abscissa's
+  share through the local slope (half the splitting, 0.048 eV; the digitising, 0.29 eV;
+  the plotting, 0.71 eV; 0.76 eV together) and the digitising and plotting of beta
+  (0.020): 0.111 to 0.248 in all.
+- **The cross-check, before use.** Criteria fixed beforehand, argon's (TC-1181): every
+  |z| <= 2 and the weighted mean offset within two of its standard errors, for each check
+  dataset and for all together; z is the digitised beta, linear in photon energy with the
+  larger of its two neighbours' uncertainties, less the tabulated one, over the two
+  uncertainties in quadrature.
+  - Against Dehmer et al. (`dehmer_1975/ne_2p`, an independent experiment with a line
+    source; photon energy, difference, z): 26.86 eV, -0.037, -0.26; 40.81 eV, +0.193,
+    +1.11; 48.37 eV, +0.014, +0.08; weighted mean offset +0.044 +- 0.094 (0.47 standard
+    errors). Passed. Dehmer et al.'s points also set the figure's plotting uncertainty,
+    so they are not wholly independent of it.
+  - Against Wuilleumier and Krause's compiled curve (`wuilleumier_1979/ne_2p_beta`) at
+    its 36 rows from 30 to 100 eV, in units of the figure's own uncertainty, since the
+    curve states none: |z| at most 1.07 (74 eV, the figure 0.217 below), weighted mean
+    offset -0.004 +- 0.034 (-0.12 standard errors). Passed. It is not independent:
+    Codling et al. is one of the curve's sources.
+  - All 39 together: |z| at most 1.11, weighted mean offset +0.002 +- 0.032. Passed.
+  - Reasonable: every beta lies inside -1 to 2 (-0.560 to 1.324); each interior point
+    lies within 0.75 of its combined uncertainty from the line through its neighbours
+    (the largest at 74.93 eV, the dip the eye sees).
+  - Reported only: Tong and Lin's one-electron beta (`tong_2005`) lies 0.24 to 0.39
+    above the figure below 29 eV (1.8 to 2.4 of the figure's uncertainty) and within
+    0.32 (1.6) of it above.
+- **Doubt:** a raster reading of a scan; the error bars' meaning and the abscissa's
+  threshold are not stated; the drawing's irregularity (0.7 eV) dominates the
+  abscissa's uncertainty; the first circle, 0.84 eV above threshold, is where the
+  authors report experimental problems with slow electrons (p. L85).
+- **Decision:** passed; approved for neon's modulus table under the recorded decision.
+  No table is built here.
+- **Status:** verified (2026-12-22), OEP 12 phase 3.
+
+## TC-1193 Neon's 2p modulus from bizau_1995 and the digitised beta: what a table would cover (2026-12-22)
+
+- **Where:** OEP 12, Part II, *Phase 3, neon's asymmetry parameter from Codling et
+  al.'s figure*; computed for the report from the curated datasets (no API, no table,
+  no configuration).
+- **The modulus:** section 4.5 with g = 2, `bizau_1995/ne_2p` (log-log between its
+  samples) and `codling_1976/fig1_2p` (linear in photon energy, the larger of the two
+  neighbours' uncertainties), referred to `ie_Ne_I`. |D| in a0^(5/2), with its relative
+  uncertainty by section 4.10: 22.41 eV (the first point), 0.269, 20.4 %; 24 eV, 0.260,
+  11.7 %; 26.86 eV, 0.270, 6.4 %; 30 eV, 0.264, 7.6 %; 40 eV, 0.220, 5.9 %; 44.70 eV,
+  0.191, 4.6 %; 60 eV, 0.136, 4.4 %; 80 eV, 0.087, 6.2 %; 100 eV, 0.064, 6.2 %; 102.90 eV
+  (the last point), 0.061, 6.3 %. beta's share dominates everywhere (the cross-section's
+  is 1.7 to 3.5 %); near threshold 1 + beta is 0.44, so the 0.18 of the first point is
+  20 % of the modulus. Against the moduli of TC-1179 from wuilleumier_1979's sigma and
+  beta (0.267, 0.212, 0.136, 0.0657 at 30, 40, 60, 100 eV): -1.1 %, +3.6 %, -0.3 % and
+  -2.3 %, inside the uncertainties.
+- **The range a table could cover:** 22.41 eV (the figure's first point, above the
+  2P1/2 threshold at 21.66 eV) to 102.90 eV (its last; bizau_1995 runs to 280 eV), with
+  the 2s -> np resonances (44.98 to 48.83 eV, `sakamoto_2010/resonance_2s_Ne`) as a gap:
+  bizau_1995's rows at 46 and 48 eV lie in them, and the paper warns about them. The 2s
+  threshold (48.48 eV) lies inside the gap; bizau_1995's 2p cross-section is partial (the
+  2s and satellite channels are its other columns), so it stays the 2p channel above it.
+  With refusal at a gap and no interior gap (argon's builder, Q10), the table would end
+  at 44 eV, bizau_1995's last sample below the resonances.
+- **Sparseness:** the points are 1 to 18 eV apart; the largest intervals are 84.72 to
+  102.90 eV (18.2 eV), 64.70 to 74.93 eV (10.2 eV) and 44.70 to 54.83 eV (10.1 eV, across
+  the resonances). Linear interpolation in photon energy departs from the compiled
+  curve's shape by at most 0.017 in beta (near 50 eV) and 0.005 in the largest
+  interval: far below the figure's uncertainty (0.15 to 0.25 there). Below 30 eV, where
+  beta rises fastest, the points are 1 to 4 eV apart, and no compiled curve exists to
+  measure the cost.
+- **Corrected (2026-12-22):** a modulus table needs no phase (Q13); neon's is built in
+  TC-1194, with Dehmer et al.'s printed points in place of the figure's near them
+  (TC-1195) and a gap from 42 to 54 eV, wider than the resonances above, so the
+  numbers here (the figure alone) are superseded there.
+- **Status:** corrected (2026-12-22), by TC-1194.
+
+## TC-1194 Neon's measured modulus alone: inputs, range, gap and numbers (2026-12-22)
+
+- **Where:** `src/optmat/data/gas/photorecombination_recommended.toml` (`[Ne]`);
+  `src/optmat/gas/photorecombination.py` (`_entry_cross_section`, `_entry_gaps`,
+  `_inside`, `_with_printed`, `_p_shell_inputs`); `tests/test_photorecombination_neon.py`;
+  `docs/photorecombination.md`, *Neon: the measured modulus alone*.
+- **What it is:** `modulus("Ne")`, status `provisional`: the identity of OEP 12, section
+  4.5 (g = 2), with `bizau_1995/ne_2p` (log-log between its rows, its printed
+  uncertainty, level not stated) and the measured beta of the 2p electrons, both levels
+  of the ion unresolved (weight 1): Dehmer et al.'s printed points where they exist
+  (TC-1195) and Codling et al.'s digitised figure elsewhere (TC-1192, admitted by its
+  recorded approval and its cross-check against `dehmer_1975/ne_2p`, repeated at every
+  build; `wuilleumier_1979`'s compiled curve stays a check, as it states no
+  uncertainty). beta and its uncertainty are linear in photon energy between the nodes.
+  No calculated quantity enters it; building it reads no calculated table (tested).
+  bizau_1995's 2p cross-section is the main line, leaving Ne+ 2s2 2p5: the record's
+  `satellites = "excluded"`, with the 2s channel (from 50 eV), the 2p4 nl satellites
+  (from 56 eV) and double ionisation as columns of their own, from a partition of a
+  recommended total with photoelectron ratios; so it stays the 2p channel above the 2s
+  threshold.
+- **Range (a default of the orchestrator, OEP 12, Q51):** 22.405 eV, the figure's first
+  point, set as `start_ev` (one line; its reason says that the authors report
+  experimental problems with low-energy electrons and that the upper ends of the first
+  three error bars could not be read), to 102.895 eV, the figure's last. The modulus
+  uncertainty is 20.4 % at the first point and 13.5 % at the second (23.39 eV), where
+  1 + beta is 0.44 and 0.57. Starting at the fourth point (26.363 eV) changes nothing
+  above it: the points below stay nodes.
+- **The gap, 42.0 to 54.0 eV (a default of the orchestrator, OEP 12, Q54):** refused
+  with its reason. It holds the 2s -> np resonances (44.979 to 48.832 eV,
+  `sakamoto_2010/resonance_2s_Ne`) and the 2s threshold (48.48 eV); the lowest structure
+  that chan_1992_neon's record lists (peak X, 43.735 eV) and the 2p^-2 3s3p state at
+  44.999 eV; and the doubly excited resonances below 53 eV that `optmat.gas.euv`
+  refuses over 42.5 to 54.0 eV (TC-1113). Margins: 1.735 eV below 43.735 eV and 1.0 eV
+  above 53 eV, each more than the figure's abscissa uncertainty (0.76 eV), rounded out
+  to bizau_1995's rows, so no interpolation of the cross-section runs across the gap.
+  Bizau and Wuilleumier warn that their values between 44 and 49 eV "must be
+  considered with great caution"; their new data were taken with monochromator
+  resolutions of 0.5 to 1.2 %, about 0.2 to 0.5 eV at 45 eV (both checked with the
+  library's quote check). No
+  sample of the cross-section (44 to 52 eV) and no point of beta inside the gap is a
+  node (OEP 12, Q55, a default): the figure's 44.70 eV lies within 0.76 eV of the
+  44.999 eV state, and Dehmer et al.'s 48.37 eV inside the series. The builder checks
+  that every resonance row lies inside a gap. Not assessed: whether structure
+  continues from 53 eV to the Ne2+ threshold (62.53 eV, the sum of `ie_Ne_I` and
+  `ie_Ne_II`), as TC-1113 already asks.
+- **Interpolation (a default of the orchestrator):** linear, as argon's. Against the
+  shape of the compiled curve (the curve's departure from its own chord between
+  neighbouring nodes, over the table's stated beta uncertainty), on every interval
+  inside the curve's span: at most 0.084 on the table (at 42 eV), below the tenth at
+  which it would be added, so it is not; inside the gap up to 0.32 (near 44 eV). With a
+  gap over 44.98 to 48.83 eV only, the served range would have exceeded a tenth (0.110
+  at 50 eV with the figure's points alone): one reason for the gap's width. Below
+  32.37 eV no curve measures it.
+- **Numbers** (photon energy eV: |D| in m^(5/2), relative uncertainty, beta): 22.41:
+  5.473e-27, 20.4 %, -0.56; 24.00: 5.305e-27, 11.6 %, -0.33; 26.86: 5.583e-27, 2.9 %,
+  0.12; 30.00: 5.378e-27, 5.6 %, 0.39; 35.00: 5.004e-27, 6.3 %, 0.79; 40.81:
+  4.166e-27, 2.3 %, 0.81; 54.00: 3.072e-27, 4.1 %, 1.08; 60.00: 2.762e-27, 4.0 %,
+  1.23; 80.00: 1.777e-27, 5.8 %, 1.14; 102.89: 1.247e-27, 4.6 %, 1.32 (tested against
+  the manual). The compiled curve in place of the table's beta moves the modulus by
+  -4.8 to +5.4 %, at most 0.99 of the stated uncertainty. Tong and Lin's one-electron
+  modulus, a comparison only, is 1.12 to 1.63 times the measured one from 22.41 to
+  42 eV and 0.98 to 1.09 times it from 54 to 102.90 eV.
+- **Identities:** helium's recommended table, helium's and argon's modulus tables,
+  argon's table E, the calculated tables and the hydrogen-like tables keep their
+  digests and their values at 4001 points per interval, bit for bit.
+- **Doubt:** the error bars' level (Codling et al.) and the cross-section's (Bizau and
+  Wuilleumier) are not stated and are read as standard uncertainties; the figure's
+  abscissa assumes the 2P3/2 threshold (TC-1192).
+- **Decision:** built as above; the range's lower limit, the gap and the nodes inside
+  it are defaults the maintainer may change.
+- **Status:** provisional (2026-12-22).
+
+## TC-1195 Neon's beta: printed points take precedence over the figure, and V10 not met at 40.38 eV (2026-12-22)
+
+- **Where:** `[Ne]` (`asymmetry_printed`, `printed_within_ev`, `printed_within_reason`);
+  `_with_printed`; `test_the_nodes_put_printed_points_first_and_none_in_the_gap`,
+  `test_v10_the_replaced_figure_points_against_the_table`.
+- **The maintainer's decision (John Travers, 2026-12-22), on OEP 12, Q53:** printed
+  points take precedence over the digitised figure, as for argon (data rule 8).
+  Every point of `dehmer_1975/ne_2p` is a node; a figure point within 0.76 eV of one
+  (the figure's stated abscissa uncertainty, TC-1192, a configuration value with that
+  source) gives way to it. So Dehmer et al.'s 26.86 eV (0.12 +- 0.05) and 40.81 eV
+  (0.81 +- 0.05) replace the figure's 26.363 eV (0.036 +- 0.134) and 40.379 eV
+  (1.007 +- 0.160); their 48.37 eV lies in the gap and is not a node. The figure's
+  cross-check against Dehmer et al.'s points (every |z| <= 2; TC-1192) is still the
+  condition of its approval and is repeated at every build. The modulus uncertainty is
+  2.9 % at 26.86 eV and 2.3 % at 40.81 eV.
+- **Finding, V10 (criterion at most one combined uncertainty, fixed before):** held
+  out, the two replaced figure points move the modulus by 0.04 (26.36 eV) and 1.17
+  (40.38 eV) of the two asymmetry parameters' combined uncertainty, (1/2) hypot(u_T /
+  (1 + beta_T), u_H / (1 + beta_H)). **V10 is not met by its letter at 40.38 eV.** There
+  the figure and Dehmer et al.'s printed point differ by 1.1 standard uncertainties in
+  beta (the figure's points interpolated to 40.81 eV against the printed one). Taken
+  the other way (the figure as the table, Dehmer et al. held out) the ratios were 0.27
+  and 1.21. The maintainer accepts it: no uncertainty is widened to absorb it, and the
+  table is `provisional`. The test asserts the ratio at each point, that the one at
+  40.38 eV exceeds one and that both lie below two, so that a change of data forces
+  this statement to be revisited.
+- **Open:** whether V10's limit should be two at OEP 12's next revision (OEP 12, Q56).
+- **Status:** decided (2026-12-22).
+
+## TC-1196 Neon has no complex amplitude: the decision value "none" (2026-12-22)
+
+- **Where:** `_decision`, `_standing`, `amplitudes`, `_calculated_phase`; `[Ne]`
+  (`amplitude = "none"`, `decision`); `[no_modulus]` (Kr and Xe only);
+  `tests/test_photorecombination_neon.py`, `tests/test_photorecombination_modulus.py`.
+- **The maintainer's decision (2026-12-22, OEP 12, Q13 and Q39):** neon gets a modulus
+  table and no complex amplitude of any kind: its one calculated phase, Tong and Lin's,
+  fails the gate on the threshold phase for both partial waves (TC-1126), and no
+  published phase is curated. The configuration's `amplitude` gains the value
+  `"none"`: a gas with a modulus table and no table E. `_standing` refuses to build a
+  table E for it (`DataError`); any value other than the three is a `DataError`.
+- **The refusals:** `amplitudes("Ne")`: "Ne has no recommended photorecombination
+  table: <decision>. Its measured modulus on the axis is modulus("Ne"); no calculated
+  phase passes the gate; the phase calculated in the potential tong_2005 fails the gate
+  on the threshold phase for the s wave, by 0.121 rad against 0.0762 rad and the d wave,
+  by 0.194 rad against 0.0689 rad (OEP 12, V7); the one-electron table is available for
+  comparison as amplitudes("Ne", source="calculated", potential="tong_2005")".
+  `amplitudes("Ne", source="calculated_phase")`: "Ne has no measured
+  photorecombination table with a calculated phase kept for comparison: <decision>;
+  its measured modulus on the axis is modulus("Ne")". The calculated table's own
+  `status_reason` (phase 2, which says no measured beta is curated) is stale and is
+  left as it is, as OEP 12, Q32 asks the maintainer whether to change it.
+- **Status:** decided (2026-12-22).
+
 ## TC-1197 Argon's later stages take Mironov et al.'s Hartree-Fock coefficients (2026-12-22)
 
 - **Where:** `src/optmat/gas/ions.py` (`_HARTREE_FOCK`, `_hartree_fock_coefficient`);
