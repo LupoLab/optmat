@@ -51,10 +51,10 @@ not described.
 | Ne | 6 | Ne+5 → Ne+6 | 157.9340 | 0.005 | 2p | 1.761 | 1.384 (adk, untested) | validated |
 | Ar | 1 | Ar → Ar+ | 15.7596 | 5e-07 | 3p | 0.929 | 2.440 (tong_2002, validated) | validated |
 | Ar | 2 | Ar+ → Ar+2 | 27.6297 | 0.00012 | 3p | 1.403 | 3.582 (tong_2002, provisional) | validated |
-| Ar | 3 | Ar+2 → Ar+3 | 40.7350 | 0.012 | 3p | 1.734 | 1.410 (adk, untested) | provisional |
-| Ar | 4 | Ar+3 → Ar+4 | 59.5800 | 0.18 | 3p | 1.911 | 1.239 (adk, untested) | provisional |
-| Ar | 5 | Ar+4 → Ar+5 | 74.8400 | 0.17 | 3p | 2.132 | 1.033 (adk, untested) | provisional |
-| Ar | 6 | Ar+5 → Ar+6 | 91.2900 | 0.01 | 3p | 2.316 | 0.874 (adk, untested) | validated |
+| Ar | 3 | Ar+2 → Ar+3 | 40.7350 | 0.012 | 3p | 1.734 | 1.684 (adk, untested) | provisional |
+| Ar | 4 | Ar+3 → Ar+4 | 59.5800 | 0.18 | 3p | 1.911 | 1.752 (adk, untested) | provisional |
+| Ar | 5 | Ar+4 → Ar+5 | 74.8400 | 0.17 | 3p | 2.132 | 1.544 (adk, untested) | provisional |
+| Ar | 6 | Ar+5 → Ar+6 | 91.2900 | 0.01 | 3p | 2.316 | 1.378 (adk, untested) | validated |
 <!-- ion-stages:end -->
 
 The uncertainty is NIST's, at a confidence level NIST does not state. The structure
@@ -66,12 +66,15 @@ coefficient is the one the stage's tunnelling rate would use, with its normalisa
 - **Stage two:** the coefficient of the ion's rate model: for He⁺ the scaled hydrogen
   orbital, $C_l = 2Z^{3/2}$ (below); for Ne⁺ and Ar⁺ the one computed in the ion's
   curated potential, `provisional` (below, TC-1140).
-- **Stages three to six:** Hartree's formula with $l^*=n^*-1$ (Ammosov, Delone and
-  Krainov 1986, Eq. 19), in their normalisation, at NIST's energy: no one-electron
-  potential of these ions is curated, and nothing tests it (`untested`). For argon's
-  ions the formula gives 0.84, 0.71, 0.67 and 0.63 of the Hartree-Fock coefficients of
-  Ar²⁺ to Ar⁵⁺ that Mironov et al. tabulate (`mironov_2025`, whose normalisation is
-  settled in TC-1099), and so 0.70 to 0.40 of the rate.
+- **Stages three to six:** for argon, the Hartree-Fock coefficient of the initial ion's
+  3p orbital that Mironov et al. tabulate (`mironov_2025`, Table III, the exact
+  column), twice the printed value in Ammosov, Delone and Krainov's normalisation
+  (TC-1099), by the maintainer's decision (TC-1197): 1.684, 1.752, 1.544 and 1.378 for
+  Ar²⁺ to Ar⁵⁺. Hartree's formula with $l^*=n^*-1$ (Ammosov, Delone and Krainov 1986,
+  Eq. 19) at NIST's energy gives 0.84, 0.71, 0.67 and 0.63 of them, and so 0.70 to
+  0.40 of the rate. For neon, that formula, in their normalisation: no one-electron
+  potential of these ions is curated, and no Hartree-Fock value is in hand. Nothing
+  tests either (`untested`).
 
 `StructureCoefficient.kappa_l_squared` gives $|C_{\kappa l}|^2$ of the manual's rate in
 either normalisation.
@@ -667,8 +670,18 @@ assert round(shares[0, "2D"] + shares[1, "2D"], 4) == round(4 * 5 / 12, 4)
 ```
 
 **The rest of the formula.** The structure coefficient is Hartree's formula with
-$l^* = n^* - 1$ at each channel's energy, since no potential of these ions is curated;
-Tong and Lin's static correction takes $\alpha = 9$, their suggestion for an electron of
+$l^* = n^* - 1$ at each channel's energy, since no potential of these ions is curated.
+For argon (TC-1197) that formula is multiplied by one factor per ion, the one that makes
+it Mironov et al.'s Hartree-Fock coefficient at NIST's energy of the stage, 1.194,
+1.414, 1.494 and 1.576 for Ar²⁺ to Ar⁵⁺ (`structure = "hartree_scaled"`); their rates
+are 1.43, 2.00, 2.23 and 2.49 times what the formula alone gives, at every field and
+wavelength. Mironov et al. give one coefficient per ion, for the ground state's
+energy. Only Ar²⁺ has channels at other energies (to ²D and ²P of Ar³⁺, 2.6 and 4.3 eV
+above ⁴S), and an ion in another term (`initial_term`). Those channels keep the
+formula's dependence on the energy, as neon's do: holding the coefficient
+$C_{\kappa l}$ equal over Ar²⁺'s channels would lower its rate by 1.8 %, and holding
+Tong and Lin's $C_l$ equal, the convention of Ne⁺, Ar⁺ and the neutrals, by 3.5 %, at
+its barrier-suppression field, and by less below it. Tong and Lin's static correction takes $\alpha = 9$, their suggestion for an electron of
 a higher partial wave, outside the binding energies they examined (0.15 to 1.5 a.u.;
 these ions bind by 1.5 to 5.8 a.u.); $N_\text{eff} = n/2$ for $n$ p electrons; the
 frequency factor is the neutrals', carried over. The removal of an s electron is left
@@ -716,19 +729,25 @@ terms wins. The largest departure is a factor 1.21. It is computed for the third
 only; the later stages' ions have longer histories of terms, whose cost is not
 computed.
 
-**The uncertainty (Q5).** A factor 5 for every later stage, a judgement (TC-1159). Its
-named parts: $\eta$, 2; the static correction outside its range, 2; the structure
-coefficient, for which Hartree's formula gives 0.70, 0.50, 0.45 and 0.40 of Mironov et
-al.'s Hartree-Fock values in the rate for Ar²⁺ to Ar⁵⁺, and 2.2 times the value
-computed in Ne⁺'s potential; and the memory of terms, 1.21. In quadrature they make
-3.9; at their extremes together, 12. A sum in quadrature assumes independent errors of
-either sign, and these are neither. The factor is not symmetric about the model: its
-named parts point the same way, so the model is more likely low than high. Hartree's
-coefficient is low for every ion of argon. $\alpha = 9$ is set by analogy with a
-constant that gives about half of the static rate of Ar⁺. And $\eta = 1/2$ is low if
-$\eta = 1$ is right. The rate is not corrected for any of them. Whether to adopt Mironov
-et al.'s coefficients, to state an asymmetric factor or to widen it is left to the
-maintainer (OEP 11, Part II, phase 4).
+**The uncertainty (Q5).** A factor 5 for every later stage, a judgement (TC-1159),
+kept by the maintainer when argon's stages took Mironov et al.'s coefficients
+(TC-1197). Its named parts: $\eta$, 2; the static correction outside its range, 2; the
+memory of terms, 1.21; and the structure coefficient. For neon, Hartree's formula gives
+0.70, 0.50, 0.45 and 0.40 of Mironov et al.'s Hartree-Fock values in the rate for
+argon's ions Ar²⁺ to Ar⁵⁺, and 2.2 times the value computed in Ne⁺'s potential. In
+quadrature the four make 3.9; at their extremes together, 12. Neon's later stages are
+probably low in the same way as argon's were, by the analogy of the two shells, but
+no Hartree-Fock value of neon's ions is in hand, so their models are unchanged. For
+argon, Mironov et al. state no accuracy of their coefficients beyond their stability
+to 4 or 5 digits in the matching radius; the one test in hand is their coefficient of
+Ar⁺, 1.828 against Ammosov et al.'s handbook value 1.73 ± 0.15, a factor 1.12 in the
+rate, and nothing tests it for the later ions. In quadrature argon's parts make 2.7; at
+their extremes together, 5.4. A sum in quadrature assumes independent errors of either
+sign, and these are not. The factor is not symmetric about the model: $\alpha = 9$ is
+set by analogy with a constant that gives about half of the static rate of Ar⁺, and
+$\eta = 1/2$ is low if $\eta = 1$ is right, so the model is more likely low than high
+(for neon, Hartree's coefficient points the same way). The rate is not corrected for
+any of them.
 
 **Against measured yields (V9; TC-1161, TC-1162).** Schultze et al. (2011) scanned a
 detection volume, 13 µm long and 10 µm across, through the focus of 780 nm, 48 fs
@@ -741,25 +760,30 @@ states at every position: ratios between stages only.
 
 | | Data | optmat's ladder |
 |---|---|---|
-| Fitted focus | — | 1.61×10¹⁶ W/cm², 14.0 µm FWHM |
-| rms difference of the shares | — | 0.045 |
-| The ladder at the authors' fitted focus, 7.4×10¹⁵ W/cm², 15 µm (not their ADK model's misfit) | — | rms 0.173 |
-| Outer maximum of Ar⁺, Ar²⁺, Ar³⁺, Ar⁴⁺ (µm; mean of the two sides) | 15.5, 12.5, 10.0, 5.0 | 16.5, 13.0, 9.0, 2.0 |
-| Shares of Ar⁴⁺, Ar⁵⁺, Ar⁶⁺ at the centre | 0.18, 0.59, 0.15 | 0.27, 0.65, 0.08 |
-| Ar⁵⁺/Ar⁶⁺ at the centre | 4.07 | 8.58 |
+| Fitted focus | — | 1.36×10¹⁶ W/cm², 14.5 µm FWHM |
+| rms difference of the shares | — | 0.047 |
+| The ladder at the authors' fitted focus, 7.4×10¹⁵ W/cm², 15 µm (not their ADK model's misfit) | — | rms 0.162 |
+| Outer maximum of Ar⁺, Ar²⁺, Ar³⁺, Ar⁴⁺ (µm; mean of the two sides) | 15.5, 12.5, 10.0, 5.0 | 17.0, 13.0, 9.0, 2.0 |
+| Shares of Ar⁴⁺, Ar⁵⁺, Ar⁶⁺ at the centre | 0.18, 0.59, 0.15 | 0.26, 0.67, 0.07 |
+| Ar⁵⁺/Ar⁶⁺ at the centre | 4.07 | 9.73 |
 
 What was found:
 
-- The outer maxima of Ar⁺ to Ar³⁺ are within 1 µm of the measured ones. That is no
-  closer than the data's own asymmetry: Ar⁺'s maximum is at −14 µm on one side and
-  +17 µm on the other, averaged to 15.5 µm.
-- Ar⁴⁺'s maximum is at 2.0 µm against 5.0 µm, and its share at the centre is 0.27
+- The outer maxima of Ar²⁺ and Ar³⁺ are within 1 µm of the measured ones, and Ar⁺'s
+  within 1.5 µm. That is no closer than the data's own asymmetry: Ar⁺'s maximum is at
+  −14 µm on one side and +17 µm on the other, averaged to 15.5 µm.
+- Ar⁴⁺'s maximum is at 2.0 µm against 5.0 µm, and its share at the centre is 0.26
   against 0.18. Its measured 5.0 µm is not robust either: the left side is a plateau,
   0.2571 at −5 µm against 0.2549 at −7 µm.
-- The last stage gives about half the measured Ar⁶⁺ at the centre: Ar⁵⁺/Ar⁶⁺ is 8.58
-  against 4.07, a factor 2.1. That is a miss. It has the sign and the size of the known
-  low Hartree coefficient of Ar⁵⁺, 0.40 of Mironov et al.'s in the rate. With Ar⁵⁺'s
-  rate doubled and the focus refitted, the ratio is 4.15 and the rms 0.040.
+- The last stage gives less than half the measured Ar⁶⁺ at the centre: Ar⁵⁺/Ar⁶⁺ is
+  9.73 against 4.07, a factor 2.4. That is a miss. With Hartree's formula for stages 3
+  to 6 the ratio was 8.58 at a fitted 1.61×10¹⁶ W/cm² and 14.0 µm, with rms 0.045
+  (TC-1162), and doubling Ar⁵⁺'s rate alone then gave 4.15. Mironov et al.'s
+  coefficients raise the rates of all four stages, by 1.43 to 2.49, and the fit lowers
+  the peak intensity: Ar⁵⁺'s rate rises by only 1.11 relative to Ar⁴⁺'s, and the ratio
+  moves away from the measured one (TC-1198). With Ar⁵⁺'s rate doubled again and the
+  focus refitted, the ratio is 4.85 and the rms 0.041. The coefficients were not chosen
+  for this comparison, and nothing is tuned to it.
 
 **The profiles do not tell the rates apart at the factor 5.** The same fit with one or
 more stages' rates scaled (`tools/ladder_yields.py --perturb`, refitting the peak
@@ -767,17 +791,17 @@ intensity and the width each time):
 
 | Change of the rates | I₀ (W/cm²) | FWHM (µm) | rms of the shares | Ar⁵⁺/Ar⁶⁺ at the centre |
 |---|---|---|---|---|
-| none (the ladder as shipped) | 1.61×10¹⁶ | 14.0 | 0.045 | 8.58 |
-| one stage × 5, each of the six in turn | 1.08 to 1.80×10¹⁶ | 13.0 to 16.0 | 0.046 to 0.060 | 3.35 to 122 |
-| one stage × 0.2, each in turn | 1.44 to 2.14×10¹⁶ | 13.5 to 15.5 | 0.047 to 0.066 | 2.06 to 86.8 |
-| stages 3 to 6 × 5 | 1.21×10¹⁶ | 14.5 | 0.058 | 10.6 |
-| stages 3 to 6 × 0.2 | 2.68×10¹⁶ | 13.5 | 0.044 | 4.53 |
-| stage 6 × 5 | 1.44×10¹⁶ | 15.0 | 0.046 | 3.35 |
-| stage 6 × 2 | 1.61×10¹⁶ | 14.5 | 0.040 | 4.15 |
+| none (the ladder as shipped) | 1.36×10¹⁶ | 14.5 | 0.047 | 9.73 |
+| one stage × 5, each of the six in turn | 0.91 to 1.52×10¹⁶ | 13.0 to 17.0 | 0.044 to 0.063 | 2.74 to 194 |
+| one stage × 0.2, each in turn | 1.21 to 1.70×10¹⁶ | 14.0 to 16.5 | 0.047 to 0.069 | 2.56 to 106 |
+| stages 3 to 6 × 5 | 9.65×10¹⁵ | 15.5 | 0.061 | 24.3 |
+| stages 3 to 6 × 0.2 | 2.02×10¹⁶ | 14.0 | 0.044 | 5.31 |
+| stage 6 × 5 | 1.28×10¹⁶ | 15.5 | 0.044 | 2.74 |
+| stage 6 × 2 | 1.36×10¹⁶ | 14.5 | 0.041 | 4.85 |
 
-Every single-stage change by the factor moves the rms by at most 0.021, and dividing all
-the later rates by 5 fits as well as the ladder. The outer maxima move by up to 3 µm,
-about the data's own asymmetry. For a Gaussian focus a charge state's shell lies where
+Every single-stage change by the factor moves the rms by at most 0.022, and dividing all
+the later rates by 5, or multiplying the last stage's by 5, fits better than the
+ladder. The outer maxima move by up to 2 µm, about the data's own asymmetry. For a Gaussian focus a charge state's shell lies where
 the local peak reaches its saturation intensity,
 $r_q^2 = (w^2/4\ln 2)\,\ln(I_0/I_{\mathrm{sat},q})$. Fitting $I_0$ and $w$ therefore
 absorbs a common scale of the rates and a common stretch of their spacing in
@@ -785,7 +809,7 @@ $\ln I$, and leaves only the curvature of the spacing and the shares at the cent
 The one sensitive number, Ar⁵⁺/Ar⁶⁺ at the centre, is the one that disagrees.
 
 Two more things limit the test. At the fitted peak the third stage passes twice its
-barrier-suppression field with 23 % of the atoms still Ar²⁺, so at the centre of the
+barrier-suppression field with 10 % of the atoms still Ar²⁺, so at the centre of the
 focus that rate is held. And the model leaves no Ar⁺ to Ar³⁺ at the centre, where 2 to
 4 % of the ions are measured; Schultze et al. found the same with ADK. Neon has no
 measured yields in optmat. Augst et al.'s appearance intensities at 1053 nm are not

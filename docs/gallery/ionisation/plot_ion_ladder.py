@@ -16,10 +16,11 @@ and provisional), and 5 for Ar²⁺ to Ar⁵⁺, whose rates are untested (OEP 1
 in their ground terms with statistical sublevels.
 
 Each stage needs a few times the intensity of the one before. The later stages are
-the formula alone. Schultze et al.'s yields across a focus, with the peak intensity and
-the width fitted, do not tell their rates apart at the factor 5. The one sensitive
-number, Ar⁵⁺/Ar⁶⁺ at the centre, has the model's last stage low by a factor 2 (V9; see
-*Ions of the rare gases* in the manual).
+the formula alone, with Mironov et al.'s Hartree-Fock structure coefficients.
+Schultze et al.'s yields across a focus, with the peak intensity and the width fitted,
+do not tell their rates apart at the factor 5. The one sensitive number, Ar⁵⁺/Ar⁶⁺ at
+the centre, has the model's last stage low by a factor 2.4 (V9; see *Ions of the rare
+gases* in the manual).
 """
 
 # %%

@@ -1,0 +1,118 @@
+citation = "K. Codling, R. G. Houlgate, J. B. West and P. R. Woodruff, \"Angular distribution and photoionization measurements on the 2p and 2s electrons in neon\", J. Phys. B: At. Mol. Phys. 9, L83-L86 (1976)"
+doi = "10.1088/0022-3700/9/5/004"
+library = "Codling_1976_AngularDistributionPhotoionization"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Photoelectron angular distributions with synchrotron radiation (NINA, \
+Daresbury), a normal-incidence and a grazing-incidence monochromator, and a 127 degree \
+electron analyser of about four degrees acceptance rotated about the beam (pp. L83-L84); \
+beta from the angular distribution at each photon energy, Eq. (1), with plane-polarised \
+light. The polarisation, 'of the order of 82%' (normal incidence) and 'about 93%' \
+(grazing incidence), was 'determined by calibration with helium' (p. L84). The 2P3/2 and \
+2P1/2 levels of the ion are not resolved."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the \
+version of record, a scan (one one-bit image per page). Read for OEP 12, phase 3: neon's \
+2p asymmetry parameter from threshold to 81 eV above it, the measured beta of neon's \
+modulus (TC-1192, TC-1193).
+
+WHAT IS CURATED. Fig. 1 (p. L84, PDF page 3), the open circles ('Present data') with \
+their error bars: 15 points from 0.84 to 81.3 eV of photoelectron energy. The paper \
+prints no table; the figure is the only form of the values (data rule 8, TC-699). Fig. \
+2 (neon's 2s partial cross-section) is not digitised: bizau_1995 tabulates that \
+cross-section from 50 eV.
+
+THE MAINTAINER'S DECISION (2026-12-22, TC-1192). Fig. 1 is a raster image, so data rule \
+8 keeps it out of a fit (use = "check"). The maintainer decided, on the same condition \
+as argon's figure (houlgate_1976): the figure may be digitised and used as neon's \
+measured beta for a modulus table, on condition that it is cross-checked against the \
+tabulated points there are and looks reasonable. The approval covers this figure for \
+neon's table only. Wuilleumier and Krause's compiled curve (wuilleumier_1979/ne_2p_beta) \
+stays a check and is not the measured beta. A table that uses the figure names it in \
+its approved_figures, which is how the builder admits it.
+
+HOW IT WAS READ (2026-12-22) by tools/extract/codling_1976.py, whose docstring gives \
+the method: the page's one image at its native 300 pixels per inch (2945 x 2076); the \
+photoelectron-energy axis from its ten ticks below the bottom line, 0 to 90 eV (13.09 \
+pixels per eV; the worst tick, 90 eV at the right frame line, 3.7 pixels from the \
+fitted scale, 0.28 eV; the eight ticks above the top line lie within 2.0 pixels of the \
+bottom line's scale); beta from its four ticks, -1 to 2 (214.3 pixels per unit of beta; \
+the worst tick 2.1 pixels off); each open circle seeded by inspection and placed at the \
+centroid of its hole; each bar's ends at the mean row of its outermost cap. 26 of the \
+30 bar ends were read. Not read: the upper ends of the first three circles (0.84, 1.82 \
+and 2.82 eV), whose bars run into the curves near their minimum, and the lower end of \
+the circle at 18.81 eV, which ends on Dehmer et al.'s filled circle; for those the \
+other half-bar stands for both (where both are read the halves agree within 0.022). \
+An overlay of the points read and the caps found on the image was inspected: every \
+cross lies in its circle's hole and every cap mark on its cap; the three upper caps \
+not read are visible inside the curves and, by eye, as far from their circles as the \
+lower caps.
+
+THE CALIBRATION CHECK. The figure also plots Dehmer et al.'s three points (filled \
+circles), whose kinetic energies (5.25, 19.20, 26.76 eV) and beta their Table I prints \
+(dehmer_1975/ne_2p), and Wuilleumier and Krause's 1974 point (a filled triangle), whose \
+energy the text prints: 'The point at 87·3 eV is taken from the work of Wuilleumier \
+and Krause (1974) using a Be K x-ray emission line at 108·9 eV' (p. L85). The curves \
+run through every filled marker, so each is located as what survives an erosion of the \
+ink by a disc of radius 4 pixels. Read so, the filled circles lie +0.27, -0.50 and \
++0.71 eV and +0.007, +0.005 and +0.017 of beta from the printed points, and the \
+triangle +0.13 eV from 87.3 eV (its beta, 1.344 as read, is not printed in this \
+paper). The largest, 0.71 eV and 0.017, are taken as the figure's plotting uncertainty. \
+The energy differences have both signs, so they are the drawing's irregularity, not an \
+offset of the axis.
+
+UNCERTAINTY. The paper says what the error bars come from: 'fluctuations in these \
+absolute values due to movement of the synchrotron radiation beam on the gratings \
+(causing a variable perpendicular component of polarization) were responsible for a \
+major part of the error bars quoted here' (p. L84). It does not say what they \
+represent: the level is not stated, and the half-bar is read as one standard \
+uncertainty. Near threshold 'experimental problems were encountered with low-energy \
+electrons' (p. L85). The sigma column is the half-bar (0.079 to 0.247), combined in \
+quadrature with: the abscissa's uncertainty carried through the local slope of the \
+points (half the 2P3/2-2P1/2 splitting, 0.048 eV, because the paper does not say from \
+which threshold it counts the electron's energy; the digitising, 0.29 eV; the \
+plotting, 0.71 eV; 0.76 eV together); the digitising of beta (one pixel and the \
+drawing's departure from a linear scale, 0.011) and its plotting uncertainty (0.017). \
+This raster digitising adds 0.020 in quadrature to every point.
+
+THE ABSCISSA. Photon energy = the photoelectron energy read + neon's first ionisation \
+energy (nist_asd_2026/ie_Ne_I, the 2P3/2 threshold to which an LS table is referred, \
+OEP 12 section 4.7). The paper does not state the threshold. The text's 87.3 eV for a \
+photon of 108.9 eV implies 21.6 eV, which is either threshold to the printed digits; \
+the 0.097 eV between them enters the uncertainty as above.
+
+THE CROSS-CHECK (TC-1192), made before use, with argon's criteria fixed beforehand \
+(every |z| <= 2, and the weighted mean offset within two of its standard errors, for \
+each check dataset and for all together; z = the figure's beta, linear in photon \
+energy, less the other, over the two uncertainties in quadrature, the figure's the \
+larger of its two neighbours'). Against Dehmer et al.'s three points \
+(dehmer_1975/ne_2p, an independent experiment with a line source): differences \
+-0.037, +0.193 and +0.014 at 26.86, 40.81 and 48.37 eV (z -0.26, +1.11, +0.08), \
+weighted mean offset +0.044 +- 0.094. Against Wuilleumier and Krause's compiled curve \
+(wuilleumier_1979/ne_2p_beta) at its 36 rows from 30 to 100 eV, in units of the \
+figure's own uncertainty (the curve states none): |z| at most 1.07, weighted mean \
+offset -0.004 +- 0.034. That curve is not independent: Codling et al. is one of its \
+sources. All 39 together: |z| at most 1.11, mean offset +0.002 +- 0.032. Passed. \
+Reasonable: every beta lies inside -1 to 2; each interior point lies within 0.75 of \
+its combined uncertainty from the line through its two neighbours. Tong and Lin's \
+one-electron beta, reported only, lies 0.24 to 0.39 above the figure below 29 eV \
+(1.8 to 2.4 of its uncertainty) and within 0.32 (1.6) of it above."""
+
+[[datasets]]
+id = "fig1_2p"
+material = "Ne"
+file = "Ne/codling_1976__fig1_2p.csv"
+table = "fig_1"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+digitised = "raster"
+notes = "Fig. 1, 'Present data': neon's 2p beta, both levels of the ion together, at 15 photon energies from 22.41 to 102.90 eV (photoelectron energy + nist_asd_2026/ie_Ne_I), digitised from the scanned figure. Approved by the maintainer as neon's measured beta for a modulus table (TC-1192); cross-checked against dehmer_1975/ne_2p and wuilleumier_1979/ne_2p_beta before use."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "2p"
+ion_level = "Ne+ 2s2 2p5 2P (2P3/2 + 2P1/2, unresolved)"
+polarization = "plane-polarised synchrotron radiation, about 82 % or 93 % by monochromator, calibrated on helium; beta from Eq. (1)"
