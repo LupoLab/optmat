@@ -32590,7 +32590,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   is `"recommended"` (He: `amplitudes(gas)` returns table E, `provisional`) or
   `"comparison"` (Ar: `amplitudes(gas)` refuses with `decision`, the decision in words,
   and the table is `amplitudes(gas, source="calculated_phase")`, `comparison`); any
-  other value is a `DataError`. `[no_modulus]` gives Ne's, Kr's and Xe's reasons.
+  other value is a `DataError`. `[no_modulus]` gives Kr's and Xe's reasons (and gave
+  Ne's until neon's modulus table, TC-1194; neon's `amplitude` is `"none"`, TC-1196).
   `test_the_decision_is_the_configurations` sets argon's to `"recommended"` and gets the
   table back by default. No number is in a message: the decision's text says "several
   standard uncertainties", "tens of per cent", "about a radian or more" and "hundredths
@@ -32606,7 +32607,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   `ModulusTable` (section 6 names neither); argon's table E meets section 7's
   conditions and is still not recommended. Recorded in the phase 3, part 3 report.
 - **Settles:** TC-1179's open part on Q13 (a modulus without a phase is served where
-  the measurements are curated; neon's still waits on Q38).
+  the measurements are curated; neon's followed Q38's decision, TC-1194).
 - **Decision:** implemented as decided.
 - **Status:** decided (2026-12-22), OEP 12 phase 3.
 
@@ -32801,5 +32802,133 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   interval: far below the figure's uncertainty (0.15 to 0.25 there). Below 30 eV, where
   beta rises fastest, the points are 1 to 4 eV apart, and no compiled curve exists to
   measure the cost.
-- **Status:** open (2026-12-22): a table needs a phase that passes the gate
-  (TC-1126) and the builder's neon configuration; OEP 12, Q13 and Q39.
+- **Corrected (2026-12-22):** a modulus table needs no phase (Q13); neon's is built in
+  TC-1194, with Dehmer et al.'s printed points in place of the figure's near them
+  (TC-1195) and a gap from 42 to 54 eV, wider than the resonances above, so the
+  numbers here (the figure alone) are superseded there.
+- **Status:** corrected (2026-12-22), by TC-1194.
+
+## TC-1194 Neon's measured modulus alone: inputs, range, gap and numbers (2026-12-22)
+
+- **Where:** `src/optmat/data/gas/photorecombination_recommended.toml` (`[Ne]`);
+  `src/optmat/gas/photorecombination.py` (`_entry_cross_section`, `_entry_gaps`,
+  `_inside`, `_with_printed`, `_p_shell_inputs`); `tests/test_photorecombination_neon.py`;
+  `docs/photorecombination.md`, *Neon: the measured modulus alone*.
+- **What it is:** `modulus("Ne")`, status `provisional`: the identity of OEP 12, section
+  4.5 (g = 2), with `bizau_1995/ne_2p` (log-log between its rows, its printed
+  uncertainty, level not stated) and the measured beta of the 2p electrons, both levels
+  of the ion unresolved (weight 1): Dehmer et al.'s printed points where they exist
+  (TC-1195) and Codling et al.'s digitised figure elsewhere (TC-1192, admitted by its
+  recorded approval and its cross-check against `dehmer_1975/ne_2p`, repeated at every
+  build; `wuilleumier_1979`'s compiled curve stays a check, as it states no
+  uncertainty). beta and its uncertainty are linear in photon energy between the nodes.
+  No calculated quantity enters it; building it reads no calculated table (tested).
+  bizau_1995's 2p cross-section is the main line, leaving Ne+ 2s2 2p5: the record's
+  `satellites = "excluded"`, with the 2s channel (from 50 eV), the 2p4 nl satellites
+  (from 56 eV) and double ionisation as columns of their own, from a partition of a
+  recommended total with photoelectron ratios; so it stays the 2p channel above the 2s
+  threshold.
+- **Range (a default of the orchestrator, OEP 12, Q51):** 22.405 eV, the figure's first
+  point, set as `start_ev` (one line; its reason says that the authors report
+  experimental problems with low-energy electrons and that the upper ends of the first
+  three error bars could not be read), to 102.895 eV, the figure's last. The modulus
+  uncertainty is 20.4 % at the first point and 13.5 % at the second (23.39 eV), where
+  1 + beta is 0.44 and 0.57. Starting at the fourth point (26.363 eV) changes nothing
+  above it: the points below stay nodes.
+- **The gap, 42.0 to 54.0 eV (a default of the orchestrator, OEP 12, Q54):** refused
+  with its reason. It holds the 2s -> np resonances (44.979 to 48.832 eV,
+  `sakamoto_2010/resonance_2s_Ne`) and the 2s threshold (48.48 eV); the lowest structure
+  that chan_1992_neon's record lists (peak X, 43.735 eV) and the 2p^-2 3s3p state at
+  44.999 eV; and the doubly excited resonances below 53 eV that `optmat.gas.euv`
+  refuses over 42.5 to 54.0 eV (TC-1113). Margins: 1.735 eV below 43.735 eV and 1.0 eV
+  above 53 eV, each more than the figure's abscissa uncertainty (0.76 eV), rounded out
+  to bizau_1995's rows, so no interpolation of the cross-section runs across the gap.
+  Bizau and Wuilleumier warn that their values between 44 and 49 eV "must be
+  considered with great caution"; their new data were taken with monochromator
+  resolutions of 0.5 to 1.2 %, about 0.2 to 0.5 eV at 45 eV (both checked with the
+  library's quote check). No
+  sample of the cross-section (44 to 52 eV) and no point of beta inside the gap is a
+  node (OEP 12, Q55, a default): the figure's 44.70 eV lies within 0.76 eV of the
+  44.999 eV state, and Dehmer et al.'s 48.37 eV inside the series. The builder checks
+  that every resonance row lies inside a gap. Not assessed: whether structure
+  continues from 53 eV to the Ne2+ threshold (62.53 eV, the sum of `ie_Ne_I` and
+  `ie_Ne_II`), as TC-1113 already asks.
+- **Interpolation (a default of the orchestrator):** linear, as argon's. Against the
+  shape of the compiled curve (the curve's departure from its own chord between
+  neighbouring nodes, over the table's stated beta uncertainty), on every interval
+  inside the curve's span: at most 0.084 on the table (at 42 eV), below the tenth at
+  which it would be added, so it is not; inside the gap up to 0.32 (near 44 eV). With a
+  gap over 44.98 to 48.83 eV only, the served range would have exceeded a tenth (0.110
+  at 50 eV with the figure's points alone): one reason for the gap's width. Below
+  32.37 eV no curve measures it.
+- **Numbers** (photon energy eV: |D| in m^(5/2), relative uncertainty, beta): 22.41:
+  5.473e-27, 20.4 %, -0.56; 24.00: 5.305e-27, 11.6 %, -0.33; 26.86: 5.583e-27, 2.9 %,
+  0.12; 30.00: 5.378e-27, 5.6 %, 0.39; 35.00: 5.004e-27, 6.3 %, 0.79; 40.81:
+  4.166e-27, 2.3 %, 0.81; 54.00: 3.072e-27, 4.1 %, 1.08; 60.00: 2.762e-27, 4.0 %,
+  1.23; 80.00: 1.777e-27, 5.8 %, 1.14; 102.89: 1.247e-27, 4.6 %, 1.32 (tested against
+  the manual). The compiled curve in place of the table's beta moves the modulus by
+  -4.8 to +5.4 %, at most 0.99 of the stated uncertainty. Tong and Lin's one-electron
+  modulus, a comparison only, is 1.12 to 1.63 times the measured one from 22.41 to
+  42 eV and 0.98 to 1.09 times it from 54 to 102.90 eV.
+- **Identities:** helium's recommended table, helium's and argon's modulus tables,
+  argon's table E, the calculated tables and the hydrogen-like tables keep their
+  digests and their values at 4001 points per interval, bit for bit.
+- **Doubt:** the error bars' level (Codling et al.) and the cross-section's (Bizau and
+  Wuilleumier) are not stated and are read as standard uncertainties; the figure's
+  abscissa assumes the 2P3/2 threshold (TC-1192).
+- **Decision:** built as above; the range's lower limit, the gap and the nodes inside
+  it are defaults the maintainer may change.
+- **Status:** provisional (2026-12-22).
+
+## TC-1195 Neon's beta: printed points take precedence over the figure, and V10 not met at 40.38 eV (2026-12-22)
+
+- **Where:** `[Ne]` (`asymmetry_printed`, `printed_within_ev`, `printed_within_reason`);
+  `_with_printed`; `test_the_nodes_put_printed_points_first_and_none_in_the_gap`,
+  `test_v10_the_replaced_figure_points_against_the_table`.
+- **The maintainer's decision (John Travers, 2026-12-22), on OEP 12, Q53:** printed
+  points take precedence over the digitised figure, as for argon (data rule 8).
+  Every point of `dehmer_1975/ne_2p` is a node; a figure point within 0.76 eV of one
+  (the figure's stated abscissa uncertainty, TC-1192, a configuration value with that
+  source) gives way to it. So Dehmer et al.'s 26.86 eV (0.12 +- 0.05) and 40.81 eV
+  (0.81 +- 0.05) replace the figure's 26.363 eV (0.036 +- 0.134) and 40.379 eV
+  (1.007 +- 0.160); their 48.37 eV lies in the gap and is not a node. The figure's
+  cross-check against Dehmer et al.'s points (every |z| <= 2; TC-1192) is still the
+  condition of its approval and is repeated at every build. The modulus uncertainty is
+  2.9 % at 26.86 eV and 2.3 % at 40.81 eV.
+- **Finding, V10 (criterion at most one combined uncertainty, fixed before):** held
+  out, the two replaced figure points move the modulus by 0.04 (26.36 eV) and 1.17
+  (40.38 eV) of the two asymmetry parameters' combined uncertainty, (1/2) hypot(u_T /
+  (1 + beta_T), u_H / (1 + beta_H)). **V10 is not met by its letter at 40.38 eV.** There
+  the figure and Dehmer et al.'s printed point differ by 1.1 standard uncertainties in
+  beta (the figure's points interpolated to 40.81 eV against the printed one). Taken
+  the other way (the figure as the table, Dehmer et al. held out) the ratios were 0.27
+  and 1.21. The maintainer accepts it: no uncertainty is widened to absorb it, and the
+  table is `provisional`. The test asserts the ratio at each point, that the one at
+  40.38 eV exceeds one and that both lie below two, so that a change of data forces
+  this statement to be revisited.
+- **Open:** whether V10's limit should be two at OEP 12's next revision (OEP 12, Q56).
+- **Status:** decided (2026-12-22).
+
+## TC-1196 Neon has no complex amplitude: the decision value "none" (2026-12-22)
+
+- **Where:** `_decision`, `_standing`, `amplitudes`, `_calculated_phase`; `[Ne]`
+  (`amplitude = "none"`, `decision`); `[no_modulus]` (Kr and Xe only);
+  `tests/test_photorecombination_neon.py`, `tests/test_photorecombination_modulus.py`.
+- **The maintainer's decision (2026-12-22, OEP 12, Q13 and Q39):** neon gets a modulus
+  table and no complex amplitude of any kind: its one calculated phase, Tong and Lin's,
+  fails the gate on the threshold phase for both partial waves (TC-1126), and no
+  published phase is curated. The configuration's `amplitude` gains the value
+  `"none"`: a gas with a modulus table and no table E. `_standing` refuses to build a
+  table E for it (`DataError`); any value other than the three is a `DataError`.
+- **The refusals:** `amplitudes("Ne")`: "Ne has no recommended photorecombination
+  table: <decision>. Its measured modulus on the axis is modulus("Ne"); no calculated
+  phase passes the gate; the phase calculated in the potential tong_2005 fails the gate
+  on the threshold phase for the s wave, by 0.121 rad against 0.0762 rad and the d wave,
+  by 0.194 rad against 0.0689 rad (OEP 12, V7); the one-electron table is available for
+  comparison as amplitudes("Ne", source="calculated", potential="tong_2005")".
+  `amplitudes("Ne", source="calculated_phase")`: "Ne has no measured
+  photorecombination table with a calculated phase kept for comparison: <decision>;
+  its measured modulus on the axis is modulus("Ne")". The calculated table's own
+  `status_reason` (phase 2, which says no measured beta is curated) is stale and is
+  left as it is, as OEP 12, Q32 asks the maintainer whether to change it.
+- **Status:** decided (2026-12-22).

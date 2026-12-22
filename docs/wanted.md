@@ -232,20 +232,23 @@ it is curated, with its register entry
     energies), beside the curated $3s$ cross-section
     (`mobus_1993`): either would take argon's measured modulus beyond 26 eV to the
     minimum;
-  - for neon's $2p$ shell (TC-1179, TC-1192, TC-1193): $\beta$ as a table. Neon's
-    measured $\beta$ is now read from the scan of Codling et al.'s Fig. 1 (1976,
-    `codling_1976`), by the maintainer's approval, at 15 points from 22.41 to
-    102.90 eV, the first 0.84 eV above threshold and with gaps of up to 18 eV between
-    points; a tabulated measurement would replace the raster reading. Dehmer et al.'s
-    three points (1975, `dehmer_1975`) are the only printed measured values below
-    100 eV in hand. Also wanted: the provenance of Wuilleumier and Krause's (1979)
+  - for neon's $2p$ shell (TC-1179, TC-1192 to TC-1196): $\beta$ as a table. Neon's
+    measured modulus (`modulus("Ne")`) takes its $\beta$ from the scan of Codling et
+    al.'s Fig. 1 (1976, `codling_1976`), by the maintainer's approval, at 13 points from
+    22.41 to 102.90 eV, the first 0.84 eV above threshold and with gaps of up to 18 eV
+    between points, and from Dehmer et al.'s two printed points outside its gap (1975,
+    `dehmer_1975`, the only printed measured values below 100 eV in hand), which take
+    precedence; a tabulated measurement would replace the raster reading, above all
+    below 26 eV, where the modulus uncertainty reaches 20 %, and near 40 eV, where the
+    figure and Dehmer et al. differ by 1.1 standard uncertainties. Spectra of neon's
+    $2p$ channel from 53 eV to the Ne$^{2+}$ threshold would say whether the table's gap
+    (42 to 54 eV) should reach further. Also wanted: the provenance of Wuilleumier and Krause's (1979)
     compiled $\beta$, which they take "from refs 2,5,8,15" without saying how the four
     were combined or what their reference 15 (Amusia et al., Phys. Lett. 40A, 15
     (1972), not in hand) is; and Wuilleumier and Krause's own measurement (Phys. Rev.
     A 10, 242 (1974), in the group's library) as data, whose point at 108.9 eV
     Codling et al. plot. A potential whose phase passes the gate is wanted all the
-    same (above): with a $\beta$ alone neon gets a modulus
-    table (`modulus("Ne")`) and no phase;
+    same (above): neon has a modulus table and no phase;
   - for krypton's $4p$ and xenon's $5p$ shells: a measured partial cross-section of the
     valence subshell from threshold, tabulated, below their first autoionising
     resonances, beside the curated $\beta$ of each level of the ion (`holland_1982`,
