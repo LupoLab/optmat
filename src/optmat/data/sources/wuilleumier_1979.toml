@@ -1,0 +1,110 @@
+citation = "F. Wuilleumier and M. O. Krause, \"Redetermination of partial and differential photoionization cross sections of L-subshells of neon\", J. Electron Spectrosc. Relat. Phenom. 15, 15 (1979)"
+doi = "10.1016/0368-2048(79)87004-8"
+library = "Wuilleumier_1979_RedeterminationPartialDifferential"
+identity = "VALIDATED"
+kind = "compilation"
+technique = """Partition of an averaged total photoabsorption cross section of neon into \
+its subshell components, 30 to 300 eV (pp. 15-17). The total is the average of four \
+tabulations, Henke and Elgin, Watson, Samson (a private communication) and Marr and \
+West (the paper's refs. 14, 9, 10, 11): 'Since there is no obvious reason to choose \
+one tabulation of sigma_tot over another, we averaged the data' (p. 17). It is \
+partitioned with least-squares fits to the measured 2s/2p cross-section ratio \
+(Fig. 1) and to the relative probability of double ionisation (Fig. 2), and with the \
+authors' earlier shake-up probabilities (p. 16). The asymmetry parameter beta_2p is \
+taken 'from refs 2,5,8,15' and 'used to calculate' the differential cross section at \
+90 degrees (p. 17): refs. 2, 5 and 8 are measurements (Wuilleumier and Krause 1974, \
+Codling et al. 1976, Dehmer et al. 1975); the paper does not say what ref. 15 (Amusia, \
+Ivanov, Cherepkov and Chernysheva, Phys. Lett. 40A, 15 (1972)) is, nor how the four \
+were combined. The table is for unpolarised radiation; the differential cross section \
+follows from the dipole form of the angular distribution, which the paper calls valid \
+at these energies (p. 17)."""
+notes = """Table 1 (p. 20) lists, every 2 eV from 30 to 100 eV, every 5 eV to 200 eV \
+and every 10 eV to 300 eV (66 rows, set in two halves side by side), the averaged \
+total sigma_tot (Mb), the 2p partial cross section sigma_2p (Mb), dsigma/dOmega at 90 \
+degrees (Mb/sr) and beta. Every column is a smooth evaluated curve on a regular grid, \
+not measured points: the total is an average of tabulations, the partition uses \
+fitted ratios, and beta varies by 0.01 steps. The 2s -> np resonances of neon (44.98 \
+to 48.83 eV) do not appear: the rows at 46 and 48 eV are smooth.
+
+Uncertainty (p. 17): 'We estimate the total uncertainty in the cross section values \
+to range from 4 to 8%, note, however, that the uncertainties quoted in Table I refer \
+to those arising from the partition only'; the abstract (p. 15) states that the \
+uncertainties of the tabulated 2p values 'are less than 10%'. The partition error is \
+printed in parentheses in units of the last digit, 'only when a change occurs in the \
+value' (footnote a), at 13 rows from 50 to 230 eV; none is printed below 50 eV, where \
+sigma_2p equals sigma_tot (below the 2s threshold at 48.48 eV nothing is partitioned). \
+No uncertainty is stated for beta or for the averaged total.
+
+The scan prints no decimal point: '8 86' is 8.86, and every value has one digit \
+before it. The library holds the table only as markup, with no cell-level marks; \
+every cell of the 66 rows was compared with the table's image (TC-1176). The library \
+reads sigma_2p at 300 eV as '0 27'; the page prints '0 21' (the glyph has the vertical \
+stem and top bar of the table's other 1s, not the slanted stroke of its 7s), and the \
+row's own dsigma/dOmega and beta give 0.214 Mb. The script corrects the misreading; \
+the page is not in error. Every row then satisfies dsigma/dOmega(90) = \
+(sigma_2p / 4 pi)(1 + beta/4) within the rounding of its printed digits (TC-1176). \
+Superseded for sigma_2p by the same group's later redetermination, bizau_1995."""
+
+[[datasets]]
+id = "ne_total"
+material = "Ne"
+file = "Ne/wuilleumier_1979__ne_total.csv"
+table = "tbl_1"
+quantity = "absorption_cross_section"
+unit = "Mb"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+notes = "Table 1, sigma_tot, 30-300 eV (66 rows): the average of four tabulations of the total photoabsorption (Henke and Elgin, Watson, Samson, Marr and West; p. 17), not a measurement of the paper's own. The paper states no uncertainty for the average; it notes that 'the most recent tabulations claim an accuracy of 2 to 3%' and that above 80 eV Marr and West's values give a 2p cross section 10 to 15 % above the others (p. 16)."
+
+[[datasets]]
+id = "ne_2p"
+material = "Ne"
+file = "Ne/wuilleumier_1979__ne_2p.csv"
+table = "tbl_1"
+quantity = "partial_photoionization_cross_section"
+unit = "Mb"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+notes = "Table 1, sigma_2p, 30-300 eV (66 rows): the 2p cross section leaving Ne+ 2s2 2p5 2P, both fine-structure levels together, from the partition of the averaged total. The sigma column holds the printed partition error (Mb), at the 13 rows that print one; it is a part of the stated total uncertainty and is not used as the dataset's uncertainty. Uncertainty: 8 % relative, the upper end of the stated 'total uncertainty in the cross section values ... from 4 to 8%' (p. 17), level not stated. The 300 eV row is the page's 0 21; the library misreads it (TC-1176). Superseded by bizau_1995 (ne_2p), with which it is compared (TC-1178)."
+[datasets.uncertainty]
+relative = 0.08
+level = "not stated"
+[datasets.parameters]
+subshell = "2p"
+ion_level = "Ne+ 2s2 2p5 2P (2P3/2 + 2P1/2)"
+satellites = "excluded"
+
+[[datasets]]
+id = "ne_2p_differential_90"
+material = "Ne"
+file = "Ne/wuilleumier_1979__ne_2p_differential_90.csv"
+table = "tbl_1"
+quantity = "differential_photoionization_cross_section"
+unit = "Mb/sr"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+notes = "Table 1, dsigma/dOmega at 90 degrees for unpolarised radiation, 30-300 eV (66 rows): calculated by the authors from sigma_2p and beta (p. 17), so not independent of them; every row satisfies (sigma_2p / 4 pi)(1 + beta/4) within the rounding of the printed digits (TC-1176). No uncertainty is stated for it."
+[datasets.parameters]
+subshell = "2p"
+ion_level = "Ne+ 2s2 2p5 2P (2P3/2 + 2P1/2)"
+satellites = "excluded"
+polarization = "unpolarized"
+angle = "90 degrees from the photon beam"
+
+[[datasets]]
+id = "ne_2p_beta"
+material = "Ne"
+file = "Ne/wuilleumier_1979__ne_2p_beta.csv"
+table = "tbl_1"
+quantity = "photoelectron_asymmetry_parameter"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+notes = "Table 1, beta of the 2p electrons, 30-300 eV (66 rows): a smooth curve the authors took 'from refs 2,5,8,15' (p. 17), three measurements and a fourth paper whose nature the paper does not state, combined in a way it does not describe; not a measurement of the paper's own. No uncertainty is stated. It is the only beta of neon's 2p shell curated over a range, and is kept as a check until its provenance is settled (TC-1179)."
+[datasets.parameters]
+subshell = "2p"
+ion_level = "Ne+ 2s2 2p5 2P (2P3/2 + 2P1/2)"
+polarization = "beta of the dipole angular distribution, compiled by the authors from refs. 2, 5, 8 and 15 of the paper; the table is for unpolarised radiation and uses beta through dsigma/dOmega(90) = (sigma/4 pi)(1 + beta/4)"
