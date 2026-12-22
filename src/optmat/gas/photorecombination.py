@@ -4416,13 +4416,55 @@ def _asymmetry_inputs(entry: Mapping[str, object]) -> tuple[str, ...]:
     Returns
     -------
     tuple of str
-        The levels' datasets and the continuation (if any).
+        The levels' datasets, the continuation (if any) and the printed points that
+        take precedence (``asymmetry_printed``, if any).
     """
     levels: Mapping[str, float] = entry["asymmetry_levels"]  # type: ignore[assignment]
     continued = (
         (str(entry["asymmetry_continued"]),) if "asymmetry_continued" in entry else ()
     )
-    return (*levels, *continued)
+    printed = (str(entry["asymmetry_printed"]),) if "asymmetry_printed" in entry else ()
+    return (*levels, *continued, *printed)
+
+
+def _with_printed(
+    entry: Mapping[str, object],
+    omega: np.ndarray,
+    beta: np.ndarray,
+    spread: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    r"""Put a printed asymmetry parameter in place of a digitised one where it exists.
+
+    Printed points take precedence over a figure (data rule 8): every point of the
+    dataset ``asymmetry_printed`` is a node, and every point of the measured
+    :math:`\beta` within ``printed_within_ev`` of one of them (the figure's stated
+    abscissa uncertainty, ``printed_within_reason``) is dropped in its favour.
+
+    Parameters
+    ----------
+    entry : Mapping
+        The gas's configuration.
+    omega, beta, spread : numpy.ndarray
+        Photon energies (hartree), :math:`\beta` and its standard uncertainty.
+
+    Returns
+    -------
+    tuple of numpy.ndarray
+        The same, with the printed points in place, increasing in photon energy.
+    """
+    from optmat._catalogue import dataset  # noqa: PLC0415 - read when first asked
+
+    printed = dataset(str(entry["asymmetry_printed"]))
+    to_au = E_CHARGE / AU_ENERGY
+    at = printed.abscissa_values() * to_au
+    within = float(cast("float", entry["printed_within_ev"])) * to_au
+    near = np.any(np.abs(omega[:, None] - at[None, :]) <= within, axis=1)
+    order = np.argsort(np.concatenate((omega[~near], at)), kind="stable")
+    return (
+        np.concatenate((omega[~near], at))[order],
+        np.concatenate((beta[~near], printed.scaled_values()))[order],
+        np.concatenate((spread[~near], printed.standard_uncertainty()))[order],
+    )
 
 
 def _asymmetry_keys(entry: Mapping[str, object]) -> tuple[str, ...]:
@@ -4550,7 +4592,9 @@ def _p_shell_inputs(entry: Mapping[str, object], threshold: float) -> _PShellInp
     resonance (or its last sample, where the configuration lists ``gaps``) and the
     asymmetry parameter's last point. Inside a configured gap nothing is served, and
     no point of the asymmetry parameter there is a node (as no sample of the
-    cross-section is, :func:`_entry_cross_section`). The datasets are not admitted
+    cross-section is, :func:`_entry_cross_section`). Where ``asymmetry_printed`` is
+    configured, its printed points replace the digitised ones near them
+    (:func:`_with_printed`) before the gaps are applied. The datasets are not admitted
     here: the caller checks data rule 8 on every dataset it reads (:func:`_admitted`)
     first.
 
@@ -4568,6 +4612,8 @@ def _p_shell_inputs(entry: Mapping[str, object], threshold: float) -> _PShellInp
     """
     measured = _entry_cross_section(entry)
     omega, beta, spread = _measured_asymmetry(entry, float(measured.energies[-1]))
+    if "asymmetry_printed" in entry:
+        omega, beta, spread = _with_printed(entry, omega, beta, spread)
     to_ev = AU_ENERGY / E_CHARGE
     gaps = _entry_gaps(entry)
     if gaps:

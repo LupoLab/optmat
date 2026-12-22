@@ -5,8 +5,9 @@
 """The measured modulus alone, and argon's refused amplitude (OEP 12, Q13).
 
 The maintainer's decision on Q13 (2026-12-22): ``modulus(gas)`` serves the measured
-modulus on the axis with no phase, for helium and argon; ``amplitudes("Ar")`` refuses,
-and argon's measured modulus with the calculated phase is returned only by name,
+modulus on the axis with no phase, for helium, neon and argon (neon's in
+tests/test_photorecombination_neon.py); ``amplitudes("Ar")`` refuses, and argon's
+measured modulus with the calculated phase is returned only by name,
 ``amplitudes("Ar", source="calculated_phase")``, status ``comparison``.
 
 Independent checks, recomputed here from the curated datasets: helium's modulus from
@@ -284,7 +285,7 @@ def test_the_named_table_is_the_comparison_and_takes_its_own_potential():
     ("gas", "match"),
     [
         ("He", r'served with its phase in the recommended table, amplitudes\("He"\)'),
-        ("Ne", "OEP 12, Q38"),
+        ("Ne", r'no complex amplitude of any kind.*modulus\("Ne"\)'),
         ("Kr", "4p subshell"),
         ("Xe", "5p subshell"),
     ],
@@ -331,7 +332,6 @@ def test_the_reasons_of_the_decision_hold(fresh_tables):
 @pytest.mark.parametrize(
     ("gas", "match"),
     [
-        ("Ne", r"bizau_1995.*wuilleumier_1979.*OEP 12, Q38.*dehmer_1975"),
         ("Kr", r"holland_1982.*no measured partial cross-section of its 4p"),
         ("Xe", r"holland_1982.*no measured partial cross-section of its 5p"),
     ],
@@ -387,7 +387,9 @@ def test_an_unknown_decision_is_a_data_error(monkeypatch, fresh_tables):
     entry["amplitude"] = "maybe"
     configuration = {**pr._recommended_configuration(), "Ar": entry}
     monkeypatch.setattr(pr, "_recommended_configuration", lambda: configuration)
-    with pytest.raises(DataError, match="'recommended' or 'comparison', got 'maybe'"):
+    with pytest.raises(
+        DataError, match="'recommended', 'comparison' or 'none', got 'maybe'"
+    ):
         pr.amplitudes("Ar")
 
 
