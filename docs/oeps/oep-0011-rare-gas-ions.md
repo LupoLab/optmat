@@ -2470,10 +2470,14 @@ that cite them and have no reference here, because none has been read.
     sum over channels with the public one-electron formulas and the coefficient read
     from the dataset (1e-12); another checks the channel rule channel by channel, in
     the ground term and in another initial term.
-  - Neon: its eight models' digests (static and at 800 nm) and static rates at three
-    fields are pinned to main's and unchanged; so are its initial-term variants,
-    compared before and after outside the tests. The four argon models' digests at
-    800 nm are pinned at their new values and checked to differ from main's. The ion
+  - Neon: its models' static rates at three fields are pinned to main's and
+    unchanged, and a test checks that each still takes Hartree's formula and cites no
+    other source. On one machine its eight digests (static and at 800 nm) and those
+    of its initial-term variants were compared before and after and are identical.
+    No digest is pinned in a test: the full gate on a second platform showed that the
+    digests of the later stages that leave more than one term differ between
+    platforms, on main as here, because the channels' weights are computed in
+    floating point and differ in the last digit (issue 85). The ion
     models are not in `golden_models.json`. `Structure` gains the value
     `hartree_scaled`; the public surface's snapshot, which does not record the values
     of a `Literal`, does not change.
@@ -2498,7 +2502,7 @@ that cite them and have no reference here, because none has been read.
     channel sum and the channel rule against the public one-electron formulas, the
     quadrature of the factor's parts from the datasets, the measured ratio 4.07, and
     the grid's best point against its neighbours. Regression pins: the V9 numbers and
-    held shares, the doubled-rate and stages 3 to 6 rows, and the digests.
+    held shares, the doubled-rate and stages 3 to 6 rows, and neon's static rates.
   - Run: the touched test files one at a time with `-n 0`
     (`tests/gas/test_ion_rates_ladder.py`, `tests/gas/test_ions_stages.py`,
     `tests/gas/test_ion_rates_v9.py`, `tests/test_mironov_2025.py`,

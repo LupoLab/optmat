@@ -303,45 +303,6 @@ def test_the_channel_rule_of_argons_later_stages(ion):
     )
 
 
-# The digests of the later stages' models at 800 nm and in a static field, as on main
-# before argon took Mironov et al.'s coefficients (TC-1200). Regression pins: neon's
-# must not move; argon's must have moved, and are pinned at their new values.
-NEON_DIGESTS = {
-    "Ne+2": (
-        "bb8b973f53c0f6136f04c1eeb319b0d5a17d476b44ae643d8f7d5c5a10f5e210",
-        "5ffc888e128765cf04182c442fdfbadd5279ab21c4f283b22d5e398e563bfbed",
-    ),
-    "Ne+3": (
-        "320d6026cd8d13b4e4d0fd15d70e1f99f3bfb72a1793067adc6a998b287a965e",
-        "eef8138ef0525789288141414edcc272749aa296a6956e4c8037c50501727eec",
-    ),
-    "Ne+4": (
-        "73922d134175852d6d3d6919a004ab22aa1b51184704d561813a45deebdecc8d",
-        "b3e534c6ef14eac18cbd92c3da3cb3da36c18f46378511947613fa2f8d0fe327",
-    ),
-    "Ne+5": (
-        "989352a15f6b9ec96e58de1a75bd2aa007cbaaafeeb092cc4e4a6336ff72dd65",
-        "6662f137267adcbc6aac470f72d3b2d70b923cfbf14ab0f2f2f2f62b72381c44",
-    ),
-}
-ARGON_DIGESTS_800NM = {  # (on main with Hartree's formula, now)
-    "Ar+2": (
-        "f35c9ed4f1df61d8ab7e5fc83eaa2dfd8c26bf45338a6c2a2d50a7f4bc6fe946",
-        "9dc2d5c173498fc75a927305b3b84f9b24842d610e75180b8327f4562660524e",
-    ),
-    "Ar+3": (
-        "b357939c5717ebd10aafac40417cc8dfcc37a5213541c5589602ce329a6ab971",
-        "a73182c7447c343fce627c0119d696de2e835ab995defbd477f8769b8e00cb7a",
-    ),
-    "Ar+4": (
-        "d9971aa19bf76eb544266c50989c0c487cbf2ee7ff568b3ef3004a26067f9b3f",
-        "ea87534aa8d88766d07d8c9fc22d119191fdc8ddd42991d6cb03ad92e8d5f5dd",
-    ),
-    "Ar+5": (
-        "03c4d207fcbae15ed79036d7daf106de0c46ef53df0add375f458b2384940527",
-        "738e2d2814e248c89e72bc259b1f3503938422443efc0f273126bc8807cc53a8",
-    ),
-}
 # Neon's static rates on main at 0.3, 1 and 2 times each ion's barrier-suppression
 # field (s^-1), a regression pin: 1e-12 is rounding in the sum over channels.
 NEON_STATIC_RATES = {
@@ -352,27 +313,32 @@ NEON_STATIC_RATES = {
 }
 
 
-@pytest.mark.parametrize("ion", list(NEON_DIGESTS))
+@pytest.mark.parametrize("ion", list(NEON_STATIC_RATES))
 def test_neons_later_stages_are_unchanged(ion):
-    # The maintainer's decision moved argon only: neon's models keep Hartree's formula,
-    # their reasons and their digests (OEP 11, Part II, phase 4 continued).
-    at_800, static = NEON_DIGESTS[ion]
-    assert _higher(ion).identity.digest == at_800
+    # The maintainer's decision moved argon only: neon's models keep Hartree's formula
+    # and their rates (OEP 11, Part II, phase 4 continued). No digest is pinned: the
+    # channels' weights are computed in floating point and differ in the last digit
+    # between platforms, and so do the digests of the later stages (issue 85).
+    for wavelength in (800e-9, math.inf):
+        model = _higher(ion, wavelength)
+        assert model.structure == "hartree"
+        assert model.structure_coefficient is None
+        assert not any("mironov_2025" in source for source in model.identity.sources)
     model = _higher(ion, math.inf)
-    assert model.identity.digest == static
     fields = np.array([0.3, 1.0, 2.0]) * model.barrier_suppression_field
     np.testing.assert_allclose(
         model.instantaneous_rate(fields), NEON_STATIC_RATES[ion], rtol=1e-12, atol=0
     )
 
 
-@pytest.mark.parametrize("ion", list(ARGON_DIGESTS_800NM))
-def test_argons_later_stages_have_new_digests(ion):
-    before, now = ARGON_DIGESTS_800NM[ion]
-    digest = _higher(ion).identity.digest
-    assert digest != before
-    assert digest == now
-    assert "mironov_2025" in _higher(ion).identity.sources
+@pytest.mark.parametrize("ion", ["Ar+2", "Ar+3", "Ar+4", "Ar+5"])
+def test_argons_later_stages_name_the_calculation(ion):
+    # The identity of each model says where its coefficient comes from; its value and
+    # the rates are tested above against the printed table.
+    for wavelength in (800e-9, math.inf):
+        model = _higher(ion, wavelength)
+        assert model.structure == "hartree_scaled"
+        assert "mironov_2025" in model.identity.sources
 
 
 @pytest.mark.parametrize(
