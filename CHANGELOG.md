@@ -35,6 +35,28 @@ All notable changes are recorded here, in the style of
 - The ionisation rates of Ne+ and Ar+ ([OEP 11](docs/oeps/oep-0011-rare-gas-ions.md), phase 3; TC-1140, TC-1141, TC-1142): `ionisation_rate_model("Ar+", wavelength, alignment=...)` returns an `AlignedIonisationRateModel`, the mixture of the rates of the ion with its hole along and across the field, each a sum over the sublevel removed (`Channel.m`) and the term of the next ion left, with `alignment_components`, `alignment_range` and the `alignment` and `share` arguments (default `"averaged"`, provisional; Ar+ with Zhang et al.'s static correction, Tong and Lin's kept as the untested model `tong-lin`); the structure coefficients computed in the ions' curated potentials (`tools/ion_structure_coefficients.py`, `computed_structure_coefficient`), which the second stage's record now carries, as it carries He+'s; `ionisation_ladder` for the first two stages of helium, neon and argon; `energy_loss_rate(..., cycle_averaged=True)` for every stage; and the motion of the hole, `hole_alignment`, `hole_motion` and `HoleMotion` in `optmat.gas.ions` ([Ions of the rare gases](docs/ions.md)). No recommended value moved: every neutral's rate is bit for bit what it was.
 - The later stages of neon and argon (OEP 11, phase 4; TC-1158 to TC-1162): `ionisation_rate_model("Ar+2", wavelength, model="tunnelling")`, and likewise for Ne+2 to Ne+5 and Ar+2 to Ar+5, gives an untested rate: the ion in its ground term with statistical sublevels, with channels from the parentage of the p shell (`optmat.gas.ions.p_shell_channels`, `p_shell_terms`, `p_shell_ground_term`) and an uncertainty factor of 5; `initial_term` takes the ion in another term. These ions have no default, and asking for one raises `UnavailableModelError`. `ionisation_ladder` takes `stages` up to six, and `allow_untested=True` for the stages after the second. The new quantity `ionization_yield_profile` and abscissa `position` hold Schultze et al.'s argon yields across a focus (`schultze_2011`), against which the six-stage ladder is compared (V9). No existing model changes and no recommended value moves.
 - The ionisation stages of helium, neon and argon (OEP 11, phase 1): `optmat.gas.ions.charge_states` and `ionisation_stage`, giving each stage's ionisation energy, ionising shell, the levels of the final ion's ground configuration and the structure coefficient where one is chosen, with a status for the spectroscopic data ([Ions of the rare gases](docs/ions.md); TC-1101). New materials `He+2`, `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6` (TC-1100). From NIST ASD 5.12: the ionisation energies of stages three to six of neon and argon, every level of each ion's ground configuration and the upper level of each ion's lowest dipole line (TC-1098). The normalisation of `mironov_2025`'s structure coefficients is settled, and its coefficients of Ar+2 to Ar+6 are extracted (TC-1099). No recommended value moved: no rate of a stage beyond the first is given.
+- Neon's measured 2p asymmetry parameter from Codling et al. (1976), Fig. 1 (OEP 12;
+  TC-1192, TC-1193): the source record `codling_1976`, beta with its error bars at 15
+  photon energies from 22.41 to 102.90 eV, digitised from the scanned figure
+  (`digitised = "raster"`, `use = "check"`). The maintainer approved the figure as neon's
+  measured beta for a modulus table on condition of a cross-check, which it passes against
+  Dehmer et al.'s three points and Wuilleumier and Krause's compiled curve. It is the
+  measured beta of neon's modulus table where nothing is printed. No recommended value
+  moved.
+- Neon's measured photorecombination modulus (OEP 12, Q13, Q39 and Q53; TC-1194 to
+  TC-1196): `optmat.gas.photorecombination.modulus("Ne")`, status `provisional`, from
+  22.41 to 102.90 eV with a gap from 42 to 54 eV over the 2s -> np and doubly excited
+  resonances, from Bizau and Wuilleumier's 2p partial cross-section and the measured
+  asymmetry parameter: Dehmer et al.'s printed points where they exist, Codling et al.'s
+  digitised figure elsewhere. Its uncertainty is 20 % at the first point, where the
+  authors report problems with slow electrons, and 2.3 to 6.5 % from 26.86 eV. The held-out
+  check of OEP 12's V10 is not met by its letter at 40.38 eV (1.17 combined uncertainties
+  against one), which the maintainer accepts; see the
+  [manual page](docs/photorecombination.md). Neon has no complex amplitude: `amplitudes("Ne")`
+  refuses with the decision and names `modulus("Ne")`. The configuration of the measured
+  tables gains interior gaps, a configured lower limit, printed points that take precedence
+  over a figure, and the decision value `"none"`. No recommended value moved; helium's and
+  argon's tables are unchanged.
 - Neon's 2p channel from Wuilleumier and Krause (1979), Table 1 (OEP 12; TC-1176 to
   TC-1179): the source record `wuilleumier_1979`, with the averaged total
   photoabsorption, the 2p partial cross-section and its partition errors, the
@@ -105,7 +127,8 @@ All notable changes are recorded here, in the style of
   phase: `modulus`, `modulus_au`, `modulus_uncertainty`, `cross_section`,
   `asymmetry_parameter`, `intervals`, `gaps`. Helium's runs from the threshold to 59.00 eV
   and equals the modulus of its recommended table where both exist; argon's runs from
-  16.53 to 26.00 eV. Neon, krypton and xenon are refused with what each lacks. A code
+  16.53 to 26.00 eV; neon's is a fragment of its own. Krypton and xenon are refused with
+  what each lacks. A code
   that keeps its own complex amplitude can scale it by a real factor to the measured
   modulus; the phase is then its own (see the [manual page](docs/photorecombination.md)).
   No existing recommended value moved; helium's recommended table is unchanged.

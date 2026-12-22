@@ -131,6 +131,7 @@
 "ciddor_1996": {"size": 2678, "datasets": [], "formulas": ["dry air"]},
 "ciddor_2002": {"size": 4204, "datasets": [], "formulas": ["CO2"]},
 "clergent_1999": {"size": 11296, "datasets": [["Ar", "refractivity"], ["N2", "refractivity"], ["CO2", "refractivity"]], "formulas": ["Ar", "N2", "CO2"]},
+"codling_1976": {"size": 8278, "datasets": [["Ne", "photoelectron_asymmetry_parameter"]], "formulas": []},
 "copeland_1976": {"size": 4763, "datasets": [["Ar", "molar_refractivity"], ["Ar", "refractivity_virial_coefficient"]], "formulas": []},
 "cotter_1979": {"size": 2904, "datasets": [], "formulas": []},
 "couairon_2005": {"size": 24955, "datasets": [["SiO2", "nonlinear_index"], ["SiO2", "critical_power"], ["SiO2", "electron_collision_time"], ["SiO2", "electron_trapping_time"], ["SiO2", "band_gap"], ["SiO2", "effective_mass"], ["SiO2", "atom_density"], ["SiO2", "refractive_index"], ["SiO2", "group_delay_dispersion"], ["SiO2", "raman_fraction"], ["SiO2", "raman_response_time"], ["SiO2", "multiphoton_ionization_cross_section"], ["SiO2", "ionization_rate"], ["SiO2", "damage_threshold_energy"]], "formulas": ["SiO2"]},

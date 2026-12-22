@@ -12,12 +12,15 @@
 #       "recommended"  amplitudes(gas) returns it, status "provisional";
 #       "comparison"   amplitudes(gas) refuses with `decision`, and the table is
 #                      returned only by name, amplitudes(gas, source="calculated_phase"),
-#                      status "comparison", never in place of a recommended table.
+#                      status "comparison", never in place of a recommended table;
+#       "none"         the gas has a modulus table and no table E: amplitudes(gas) and
+#                      amplitudes(gas, source="calculated_phase") refuse with
+#                      `decision` and name modulus(gas) (neon, Q13 and Q39).
 #
 # Per gas:
-#   amplitude           "recommended" or "comparison", as above;
-#   decision            for "comparison": the maintainer's decision and its reasons, which
-#                       the refusal of amplitudes(gas) gives;
+#   amplitude           "recommended", "comparison" or "none", as above;
+#   decision            for "comparison" and "none": the maintainer's decision and its
+#                       reasons, which the refusal of amplitudes(gas) gives;
 #   status_reason       the reason for table E's status;
 #   modulus_status_reason  the reason the modulus table is provisional;
 #   cross_section       the measured cross-section of the valence subshell, as a dataset
@@ -71,7 +74,19 @@
 #                       calculated minimum of the modulus on the axis are sought, for
 #                       the displacement term of section 4.10;
 #   minimum_subtract    curated cross-sections of other channels taken from the
-#                       measured cross-section there to form the subshell's.
+#                       measured cross-section there to form the subshell's;
+#   gaps                interior gaps ([[<gas>.gaps]]: lower_ev, upper_ev, reason),
+#                       open intervals of photon energy that the table refuses with the
+#                       reason; no sample of the cross-section and no point of beta
+#                       inside one is a node, and every row of `resonance` must lie
+#                       inside one. With gaps, the table ends at the cross-section's or
+#                       beta's last sample, not below the resonance;
+#   start_ev            a lower limit (eV, with start_reason) above the first photon
+#                       energy the measurements allow; below that energy it is ignored;
+#   asymmetry_printed   a printed beta of weight 1 that takes precedence over the
+#                       levels' datasets (data rule 8): each of its points is a node,
+#                       and a point of the others within printed_within_ev of one gives
+#                       way to it (printed_within_reason says why).
 # A p shell's modulus table reads cross_section, resonance, asymmetry_levels,
 # asymmetry_continued and upper_threshold, and covers the same range as its table E; it
 # does not locate the measured minimum (minimum_asymmetry, minimum_search and
@@ -133,7 +148,34 @@ modulus_status_reason = "the measured modulus on the axis alone, from the cross-
   "holland_1982/ar_3p_2p12",
 ]
 
+[Ne]
+amplitude = "none"
+decision = "neon has no complex amplitude of any kind, by the maintainer's decision of 2026-12-22 (OEP 12, Q13 and Q39): its only calculated phase, that of the one-electron table in Tong and Lin's potential, fails the gate on the threshold phase for both partial waves (OEP 12, V7), and no published phase is curated"
+cross_section = "bizau_1995/ne_2p"
+resonance = "sakamoto_2010/resonance_2s_Ne"
+upper_threshold = "nist_asd_2026/level_Ne+_2P12"
+start_ev = 22.405
+start_reason = "the configured lower limit, the first point of the digitised asymmetry parameter (codling_1976), where the authors report experimental problems with low-energy electrons and the upper ends of the first three error bars could not be read (OEP 12, Q51)"
+modulus_status_reason = "the measured modulus on the axis alone, from the 2p partial cross-section of bizau_1995 and the asymmetry parameter (both levels of the ion, unresolved) printed by dehmer_1975 where it exists and digitised from codling_1976 elsewhere, under the maintainer's approval, through the identity of OEP 12, section 4.5; no calculated quantity enters it; refused from 42 to 54 eV over the 2s -> np and doubly excited resonances; near threshold the asymmetry parameter is least certain: the authors report experimental problems with low-energy electrons, the upper ends of the error bars of the first three points could not be read and the lower halves stand for them, and the modulus uncertainty is 20 % at the first point (22.41 eV) and 13 % at the second; the uncertainties' levels are not stated; the digitised point at 40.38 eV, held out, moves the modulus by 1.17 of the combined uncertainty, beyond the one that OEP 12's V10 asks for; provisional until the maintainer sets the status of the modulus tables (OEP 12, Q13)"
+
+asymmetry_printed = "dehmer_1975/ne_2p"
+printed_within_ev = 0.76
+printed_within_reason = "the abscissa uncertainty of the digitised figure (codling_1976, TC-1192): a digitised point that near a printed one may be the same measurement's energy, and the printed point takes precedence (data rule 8; the maintainer's decision of 2026-12-22 on OEP 12, Q53)"
+
+[Ne.asymmetry_levels]
+"codling_1976/fig1_2p" = 1
+
+[[Ne.gaps]]
+lower_ev = 42.0
+upper_ev = 54.0
+reason = "the 2s -> np resonances (sakamoto_2010, 44.98 to 48.83 eV) and the 2s threshold (48.48 eV), with the structure that chan_1992_neon reports from 43.735 eV and the doubly excited resonances below 53 eV that optmat.gas.euv refuses with them (TC-1113), each widened by more than the 0.76 eV uncertainty of the digitised asymmetry parameter's abscissa and rounded out to the rows of bizau_1995 (42 and 54 eV), whose authors warn that its values between 44 and 49 eV 'must be considered with great caution'; the measured cross-section and asymmetry parameter are smooth and do not follow the resonances (OEP 12, section 4.7)"
+
+[Ne.approved_figures]
+"codling_1976/fig1_2p" = "the maintainer's decision of 2026-12-22: the figure may be digitised and used as neon's measured beta for a modulus table, on the same condition as argon's figure, that it is cross-checked against the tabulated points there are and looks reasonable; cross-checked against dehmer_1975/ne_2p and wuilleumier_1979/ne_2p_beta before use (TC-1192); wuilleumier_1979's compiled curve stays a check"
+
+[Ne.figure_checks]
+"codling_1976/fig1_2p" = ["dehmer_1975/ne_2p"]
+
 [no_modulus]
-Ne = "its 2p partial cross-section is curated from threshold (bizau_1995) and an asymmetry parameter from 30 eV (wuilleumier_1979), but that asymmetry parameter is a compiled curve of unstated provenance and uncertainty, whose use as a measurement is undecided (OEP 12, Q38), and below 30 eV a measured one is curated at 26.86 eV only (dehmer_1975)"
 Kr = "the asymmetry parameter of each level of the ion is curated from near threshold to 24.80 eV (holland_1982), but no measured partial cross-section of its 4p subshell is curated, and its autoionising resonances have not been assessed (OEP 12, phase 4)"
 Xe = "the asymmetry parameter of each level of the ion is curated from near threshold to 24.80 eV (holland_1982), but no measured partial cross-section of its 5p subshell is curated, and its autoionising resonances have not been assessed (OEP 12, phase 4)"
