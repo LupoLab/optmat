@@ -2054,6 +2054,16 @@ it lies outside twice the uncertainty in two places.
 5. Helium's coverage fails at two of Liu's sixteen points. Should Liu's own accuracy be
    established from the paper (its basis convergence) before helium's reason is
    revisited?
+
+**Decided since (2026-12-22, John Travers).** Open question 3, in the part that concerns
+Chan et al.'s printed line uncertainties: they are kept as implemented, with the shared
+normalisation counted in addition to them. The papers state the line uncertainties as
+those of the absolute oscillator strengths (about 5 % for resolved lines, up to 10 % for
+unresolved ones) and give no breakdown, so they do not settle whether the normalisation
+is inside; if it is, the lines' share of the uncertainty of `euv/Ar`, `euv/Kr` and
+`euv/Xe` is overstated, which is the conservative direction, and the entries are
+`provisional` in any case. No value and no uncertainty changes. The pseudo-line's share
+of the discrete total's uncertainty stays open.
 6. The status is per entry, while the validators cover only some intervals. Should a
    status per interval be considered?
 
@@ -2541,3 +2551,6 @@ no source module changed.
   Fresnel formulas; its report is in Part II. No other filter material has tabulated
   constants in the harmonic band in the group's library, so their models stay
   `untested`.
+- 2026-12-22: Phase 2's open question 3 decided in part by John Travers: Chan et al.'s
+  printed line uncertainties are kept as implemented, with the shared normalisation
+  counted in addition; nothing changes. Recorded in the phase 2 report in Part II.
