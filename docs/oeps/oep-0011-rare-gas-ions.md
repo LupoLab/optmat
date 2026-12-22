@@ -2489,6 +2489,11 @@ that cite them and have no reference here, because none has been read.
     doubled again, 4.85 (rms 0.041). The perturbation table is in the manual and
     TC-1201: the profiles still do not tell the rates apart at the factor 5. Nothing
     was tuned to it.
+  - The decision was first taken with phase 4's estimate of about 4.15 before the
+    maintainer as support from this measurement. Shown the rerun, he confirmed the
+    decision the same day on the other ground alone: a published Hartree-Fock
+    calculation replaces a closed formula that lies below it for every argon ion. The
+    measurement neither supports nor refutes the change.
   - Tests independent of the code's own output: the printed coefficients, the
     channel sum and the channel rule against the public one-electron formulas, the
     quadrature of the factor's parts from the datasets, the measured ratio 4.07, and
@@ -3020,4 +3025,5 @@ that cite them and have no reference here, because none has been read.
   section 4.5, and the factor stays 5; phase 3's open question 6 decided: the channels
   of Ne⁺ and Ar⁺ keep one $C_l$. Implemented by Opus 5.5 (AI) on
   `feature/oep-0011-mironov-coefficients`; its report, "Phase 4, continued", is in
-  Part II.
+  Part II. The decision on the coefficients was confirmed after the V9 rerun, which
+  does not support it (Ar⁵⁺/Ar⁶⁺ at the centre 9.73, from 8.58, against 4.07).
