@@ -32543,7 +32543,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   normalisation more than an independent measurement (TC-1185).
 - **Status:** verified (2026-12-22), OEP 12 phase 3.
 
-## TC-1188 Codling et al. 1976 Fig. 1: neon's 2p beta digitised from a scan, the maintainer's approval and the cross-check (2026-12-22)
+## TC-1192 Codling et al. 1976 Fig. 1: neon's 2p beta digitised from a scan, the maintainer's approval and the cross-check (2026-12-22)
 
 - **Where:** `src/optmat/data/sources/codling_1976.toml`; `tools/extract/codling_1976.py`;
   `tools/extract/dehmer_1975.py` (`neon_points`, the kinetic energies Table I prints for
@@ -32626,7 +32626,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   No table is built here.
 - **Status:** verified (2026-12-22), OEP 12 phase 3.
 
-## TC-1189 Neon's 2p modulus from bizau_1995 and the digitised beta: what a table would cover (2026-12-22)
+## TC-1193 Neon's 2p modulus from bizau_1995 and the digitised beta: what a table would cover (2026-12-22)
 
 - **Where:** OEP 12, Part II, *Phase 3, neon's asymmetry parameter from Codling et
   al.'s figure*; computed for the report from the curated datasets (no API, no table,

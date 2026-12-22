@@ -8,7 +8,7 @@ The paper prints no table: beta of neon's 2p photoelectrons, from threshold to 8
 above it, is given in Fig. 1 alone (p. L84, PDF page 3, library figure ``fig_1``), with
 error bars (data rule 8, TC-699). The maintainer allowed it to be digitised and used in
 neon's recommended photorecombination table, on condition that it is cross-checked
-against the tabulated points there are and looks reasonable (TC-1188).
+against the tabulated points there are and looks reasonable (TC-1192).
 
 The page is one embedded one-bit image, 2076 pixels wide, 300 pixels per inch, read by
 :func:`_figure.image` at its native pixels. No vector drawing exists. Taken: the open

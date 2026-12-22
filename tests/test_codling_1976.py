@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Codling et al. (1976) Fig. 1: neon's 2p beta digitised from the scan (TC-1188).
+"""Codling et al. (1976) Fig. 1: neon's 2p beta digitised from the scan (TC-1192).
 
 The maintainer approved the figure as neon's measured beta for a modulus table on
 condition that it is cross-checked against the tabulated points there are and looks
@@ -118,7 +118,7 @@ def test_the_photon_energy_is_the_electron_energy_above_the_2p32_threshold():
 
 
 def test_the_figure_passes_its_cross_check_against_dehmer_et_al():
-    # Three points of an independent experiment with a line source (TC-1188).
+    # Three points of an independent experiment with a line source (TC-1192).
     offsets, uncertainties = _comparison(DEHMER, own_uncertainty=False)
     assert len(offsets) == 3
     worst, mean = _passes(offsets, uncertainties)
@@ -130,7 +130,7 @@ def test_the_figure_passes_its_cross_check_against_dehmer_et_al():
 def test_the_figure_against_the_compiled_curve_in_its_own_uncertainty():
     # Wuilleumier and Krause's curve states no uncertainty, so z is in units of the
     # figure's alone; from 30 eV, its first row, to the figure's last point. It is not
-    # independent: Codling et al. is one of its sources (TC-1188).
+    # independent: Codling et al. is one of its sources (TC-1192).
     offsets, uncertainties = _comparison(COMPILED, own_uncertainty=True, low=30.0)
     assert len(offsets) == 36
     worst, mean = _passes(offsets, uncertainties)
@@ -167,7 +167,7 @@ def test_the_figure_looks_reasonable():
 
 
 def test_tong_and_lin_beta_against_the_figure_is_reported():
-    # Reported only (TC-1188): the one-electron beta of Tong and Lin's potential lies
+    # Reported only (TC-1192): the one-electron beta of Tong and Lin's potential lies
     # above the figure near threshold and close to it above 29 eV.
     x, beta, spread = _figure()
     table = pr.amplitudes("Ne", source="calculated", potential="tong_2005")
@@ -203,7 +203,7 @@ def test_the_plotted_points_of_other_measurements_check_the_calibration():
     reading = script.read()
     worst_x, worst_y, differences = script.plotting(reading)
     # Dehmer et al.'s three filled circles against their printed kinetic energies and
-    # beta, and the triangle against the 87.3 eV the text prints (TC-1188); the
+    # beta, and the triangle against the 87.3 eV the text prints (TC-1192); the
     # largest differences are the figure's plotting uncertainty, to the digits the
     # register prints.
     assert len(differences) == 4

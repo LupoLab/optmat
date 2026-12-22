@@ -224,7 +224,7 @@ it is curated, with its register entry
     double ionisation from 43.39 eV (the sum of `nist_asd_2026`'s first two ionisation
     energies), beside the curated $3s$ cross-section
     (`mobus_1993`): either would take argon's table beyond 26 eV to the minimum;
-  - for neon's $2p$ shell (TC-1179, TC-1188, TC-1189): $\beta$ as a table. Neon's
+  - for neon's $2p$ shell (TC-1179, TC-1192, TC-1193): $\beta$ as a table. Neon's
     measured $\beta$ is now read from the scan of Codling et al.'s Fig. 1 (1976,
     `codling_1976`), by the maintainer's approval, at 15 points from 22.41 to
     102.90 eV, the first 0.84 eV above threshold and with gaps of up to 18 eV between

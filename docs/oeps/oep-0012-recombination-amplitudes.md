@@ -2407,13 +2407,13 @@ curated from the library's published copy.
   condition as argon's figure: it is cross-checked against the tabulated points there
   are and looks reasonable. Wuilleumier and Krause's compiled curve stays a check and is
   not the measured $\beta$. The approval covers this figure for neon's table only
-  (TC-1188).
+  (TC-1192).
 - **Delivered:**
   - The source record `codling_1976`, its extraction script
     `tools/extract/codling_1976.py`, and the dataset `codling_1976/fig1_2p`: the 15
     open circles with their error bars, $\beta$ of the $2p$ electrons (both levels
     together) at photon energies from 22.41 to 102.90 eV, `digitised = "raster"`,
-    `use = "check"` (TC-1188). Fig. 2 (the $2s$ cross-section) is not digitised.
+    `use = "check"` (TC-1192). Fig. 2 (the $2s$ cross-section) is not digitised.
   - `tools/extract/dehmer_1975.py` gains `neon_points`, the kinetic energies and
     $\beta$ that Dehmer et al.'s Table I prints for neon, for the figure's calibration
     check; its data files do not change.
@@ -2422,7 +2422,7 @@ curated from the library's published copy.
     (reported), and, in the library lane, the plotting check; the extraction is
     reproduced by `tests/test_extraction.py`.
   - {doc}`../wanted`, the front-page counts, the catalogue index, a changelog fragment,
-    register entries TC-1188 and TC-1189 (provisional numbers).
+    register entries TC-1192 and TC-1193 (provisional numbers).
 - **How the figure was read** (argon's method, TC-1181): the page's one image at
   300 pixels per inch; the energy axis from its ten ticks below the bottom line, 0 to
   90 eV (the worst 3.7 pixels, 0.28 eV, off the fitted scale: the drawing is
@@ -2452,7 +2452,7 @@ curated from the library's published copy.
   the drawing's 0.7 eV.
 - **The cross-check** (argon's criteria, fixed beforehand: every $|z| \le 2$ and the
   weighted mean offset within two standard errors, for each check dataset and for all
-  together; TC-1188):
+  together; TC-1192):
   - against `dehmer_1975/ne_2p` (independent, a line source): $z$ = $-0.26$, +1.11 and
     +0.08 at 26.86, 40.81 and 48.37 eV (differences $-0.037$, +0.193, +0.014), weighted
     mean offset $+0.044 \pm 0.094$. Passed;
@@ -2468,7 +2468,7 @@ curated from the library's published copy.
 - **What the modulus would be** (section 4.5, $g = 2$, `bizau_1995/ne_2p` log-log
   between its samples and this $\beta$ linear in photon energy with the larger of its
   neighbours' uncertainties; relative uncertainty by section 4.10; for this report only,
-  TC-1189):
+  TC-1193):
 
   | Photon energy (eV) | $\sigma_{2p}$ (Mb) | $\beta$ | $\lvert D\rvert$ ($a_0^{5/2}$) | $\delta\lvert D\rvert/\lvert D\rvert$ |
   |---|---|---|---|---|
@@ -2541,7 +2541,7 @@ curated from the library's published copy.
 
     ```toml
     [Ne.approved_figures]
-    "codling_1976/fig1_2p" = "the maintainer's decision of 2026-12-22: the figure may be digitised and used as neon's measured beta for a modulus table, on the same condition as argon's figure, that it is cross-checked against the tabulated points there are and looks reasonable; cross-checked against dehmer_1975/ne_2p and wuilleumier_1979/ne_2p_beta before use (TC-1188); wuilleumier_1979's compiled curve stays a check"
+    "codling_1976/fig1_2p" = "the maintainer's decision of 2026-12-22: the figure may be digitised and used as neon's measured beta for a modulus table, on the same condition as argon's figure, that it is cross-checked against the tabulated points there are and looks reasonable; cross-checked against dehmer_1975/ne_2p and wuilleumier_1979/ne_2p_beta before use (TC-1192); wuilleumier_1979's compiled curve stays a check"
 
     [Ne.figure_checks]
     "codling_1976/fig1_2p" = ["dehmer_1975/ne_2p"]
