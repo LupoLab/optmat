@@ -16,17 +16,19 @@ The phase swings by about 2 rad across it. The plane-wave amplitude of a hydroge
 1s orbital with argon's threshold (dotted) has neither the minimum nor the swing: its
 phase is :math:`\\pi/2` at every energy (convention C7).
 
-Argon's recommended table (solid, with its stated uncertainty shaded) runs from 16.53
-to 26.00 eV: the modulus is the measured one, from Samson and Stolte's cross-section
-and Holland et al.'s asymmetry parameter of the two levels of the ion (continued from
-24.80 eV by that digitised from Houlgate et al.), and the phase is Muller's at the same
-electron energy. Its band, about a radian or more wide, is dominated by the
-disagreement of the calculation's own asymmetry parameter with the measured one (OEP
-12, section 4.10): the phase is nearly uninformative there, and the table's value is
-its measured modulus. The measured modulus
-lies below both calculations near threshold (half of them at 16.8 eV) and above them
-from 21 to 21.6 eV (1.6 and 2.0 times them at 26 eV): the one-electron tables omit the
-coupling between channels there.
+Argon's measured modulus (solid, with its stated uncertainty shaded) runs from 16.53
+to 26.00 eV (``modulus("Ar")``): from Samson and Stolte's cross-section and Holland et
+al.'s asymmetry parameter of the two levels of the ion (continued from 24.80 eV by that
+digitised from Houlgate et al.), with no calculated quantity in it. It is what is
+recommended for argon: argon has no recommended complex amplitude (OEP 12, Q13). The
+measured modulus lies below both calculations near threshold (half of them at 16.8 eV)
+and above them from 21 to 21.6 eV (1.6 and 2.0 times them at 26 eV): the one-electron
+tables omit the coupling between channels there. In the lower panel, the phase of the
+table kept for comparison (``amplitudes("Ar", source="calculated_phase")``), Muller's at
+the same electron energy, is drawn with its stated uncertainty, about a radian or more,
+dominated by the disagreement of the calculation's own asymmetry parameter with the
+measured one (OEP 12, section 4.10): the phase is nearly uninformative there, and it is
+not recommended.
 """
 
 # %%
@@ -46,18 +48,19 @@ for potential, style in (("tong_2005", "-"), ("muller_1999", "--")):
     bottom.plot(photon, table.phase(omega), style, label=potential)
 argon = pr.amplitudes("Ar", source="calculated", potential="muller_1999")
 plane = pr.plane_wave(omega, argon.threshold) / BOHR_RADIUS**2.5
-recommended = pr.amplitudes("Ar")
-inside = np.linspace(16.53, 26.0, 200)  # eV, the recommended table's range
+measured = pr.modulus("Ar")
+inside = np.linspace(16.53, 26.0, 200)  # eV, the measured modulus's range
 w = inside * E_CHARGE / HBAR
-modulus = np.abs(recommended.amplitude(w)) / BOHR_RADIUS**2.5
-spread = recommended.modulus_uncertainty(w)
-top.semilogy(inside, modulus, "-", color="k", label="recommended (measured modulus)")
+modulus = measured.modulus(w) / BOHR_RADIUS**2.5
+spread = measured.modulus_uncertainty(w)
+top.semilogy(inside, modulus, "-", color="k", label="measured modulus")
 top.fill_between(
     inside, modulus * (1 - spread), modulus * (1 + spread), color="k", alpha=0.2
 )
-phase = recommended.phase(w)
-radians = recommended.phase_uncertainty(w)
-bottom.plot(inside, phase, "-", color="k", label="recommended")
+comparison = pr.amplitudes("Ar", source="calculated_phase")  # not recommended
+phase = comparison.phase(w)
+radians = comparison.phase_uncertainty(w)
+bottom.plot(inside, phase, "-", color="k", label="muller_1999 with its uncertainty")
 bottom.fill_between(inside, phase - radians, phase + radians, color="k", alpha=0.2)
 top.semilogy(photon, np.abs(plane), ":", color="0.4", label="plane wave, 1s")
 bottom.plot(photon, np.angle(plane), ":", color="0.4", label="plane wave, 1s")
