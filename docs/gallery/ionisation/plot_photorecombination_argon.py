@@ -16,15 +16,16 @@ The phase swings by about 2 rad across it. The plane-wave amplitude of a hydroge
 1s orbital with argon's threshold (dotted) has neither the minimum nor the swing: its
 phase is :math:`\\pi/2` at every energy (convention C7).
 
-Argon's recommended table (solid, with its stated uncertainty shaded) runs from 16.70
+Argon's recommended table (solid, with its stated uncertainty shaded) runs from 16.53
 to 26.00 eV: the modulus is the measured one, from Samson and Stolte's cross-section
-and the asymmetry parameter digitised from Houlgate et al., and the phase is Muller's
-at the same electron energy. Its band, about a radian or more wide, is dominated by the
+and Holland et al.'s asymmetry parameter of the two levels of the ion (continued from
+24.80 eV by that digitised from Houlgate et al.), and the phase is Muller's at the same
+electron energy. Its band, about a radian or more wide, is dominated by the
 disagreement of the calculation's own asymmetry parameter with the measured one (OEP
 12, section 4.10): the phase is nearly uninformative there, and the table's value is
 its measured modulus. The measured modulus
 lies below both calculations near threshold (half of them at 16.8 eV) and above them
-from about 21.5 eV (1.6 and 2.0 times them at 26 eV): the one-electron tables omit the
+from 21 to 21.6 eV (1.6 and 2.0 times them at 26 eV): the one-electron tables omit the
 coupling between channels there.
 """
 
@@ -46,7 +47,7 @@ for potential, style in (("tong_2005", "-"), ("muller_1999", "--")):
 argon = pr.amplitudes("Ar", source="calculated", potential="muller_1999")
 plane = pr.plane_wave(omega, argon.threshold) / BOHR_RADIUS**2.5
 recommended = pr.amplitudes("Ar")
-inside = np.linspace(16.701, 26.0, 200)  # eV, the recommended table's range
+inside = np.linspace(16.53, 26.0, 200)  # eV, the recommended table's range
 w = inside * E_CHARGE / HBAR
 modulus = np.abs(recommended.amplitude(w)) / BOHR_RADIUS**2.5
 spread = recommended.modulus_uncertainty(w)

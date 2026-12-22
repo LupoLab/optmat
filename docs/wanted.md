@@ -205,15 +205,19 @@ it is curated, with its register entry
     resonance's wing, so the table covers 25.13 to 51.25 eV;
   - a one-electron potential for neon whose $s$- and $d$-wave threshold phases pass the
     gate (Tong and Lin's fails both), and one for argon's $s$ wave other than Muller's;
-  - argon's $3p$ asymmetry parameter as a table through 17 to 85 eV: argon's
-    recommended table takes it from the scan of Houlgate et al.'s Fig. 1 (1976), by
-    the maintainer's approval, and only four energies are tabulated (Dehmer et al.,
-    1975); a tabulated set would replace the raster reading and start the table at
-    the $^2P_{1/2}$ threshold rather than at 16.70 eV. Watson and Stewart's absolute
-    points to 20 eV above threshold (W. S. Watson and D. T. Stewart, J. Phys. B 7,
-    L466 (1974), which Houlgate et al. cite and Dehmer et al. plot), not in the group
-    library, would be a second cross-check of the digitised figure near threshold,
-    where Dehmer et al. and Niehaus and Ruf disagree, if they are printed as a table;
+  - argon's $3p$ asymmetry parameter as a table above 24.80 eV, through 26 to 85 eV:
+    Holland et al.'s Table 1 (1982) gives argon's table its $\beta$ by level from
+    16.53 to 24.80 eV, and from there to 26 eV, and to locate the measured minimum on
+    the axis (40 to 80 eV), argon's table takes it from the scan of Houlgate et al.'s
+    Fig. 1 (1976), by the maintainer's approval; a tabulated set there would replace
+    the raster reading. A measured branching ratio of the $^2P_{3/2}$ and $^2P_{1/2}$
+    levels from threshold to 26 eV, tabulated, would replace the statistical weights
+    with which Holland et al.'s two levels are combined, and the bound on the weights
+    in $\beta$'s uncertainty (at most 0.06). Watson and Stewart's absolute points to
+    20 eV above threshold (W. S. Watson and D. T. Stewart, J. Phys. B 7, L466 (1974),
+    which Houlgate et al. and Holland et al. cite), not in the group library, would be
+    a measurement of argon's $\beta$ near threshold independent of Holland et al.'s
+    normalisation, if they are printed as a table;
   - argon's $3p$ main-line partial cross-section above its $3s$ threshold, through the
     Cooper minimum (30 to 60 eV), tabulated; or its satellites (Krause et al., J.
     Electron Spectrosc. Relat. Phenom. 58, 79 (1992), which Möbus et al. cite) and

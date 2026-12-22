@@ -2185,6 +2185,143 @@ curated from the library's published copy.
       and dominates everywhere (0.91 to 2.25 rad). Part I is not changed: whether the
       section should name the term among those it states is for the maintainer.
 
+### Phase 3, part 2, continued — Holland et al.'s printed table as argon's asymmetry parameter (2026-12-22)
+
+- **Scope:** Phase 3 of section 12, part 2, continued, 2026-12-22, implemented by Claude
+  Opus 5.5 (AI) for John Travers, on `feature/oep-0012-argon-table`. Started when the
+  group library showed Holland et al. 1982 as published. Part I is not changed.
+- **Delivered:**
+  - Source record and extraction script `holland_1982`: Table 1 complete, $\beta$ of
+    the $^2P_{3/2}$ and $^2P_{1/2}$ levels of Ar, Kr and Xe with their uncertainties, at
+    the printed photon energies, with the printed wavelengths as a column (TC-1181).
+  - `optmat.gas.photorecombination`: `_measured_asymmetry` combines the levels' $\beta$
+    (section 4.7) and continues it, where configured, with another dataset above the
+    combination's last point; the table ends at the lower of the cross-section's last
+    sample and $\beta$'s last point; the measured minimum is located with its own
+    dataset (`minimum_asymmetry`). The configuration of `[Ar]` gains
+    `asymmetry_levels`, `asymmetry_continued` and `minimum_asymmetry` in place of
+    `asymmetry`, and the figure's approval and cross-check are updated (TC-1182).
+  - Tests: `tests/test_photorecombination_argon.py` (the combination, one unresolved
+    level, the table without the continuation, V10 against two held-out sets, the
+    printed table against the other tabulations, the figure's extended cross-check).
+  - Documentation: the section *The recommended table of argon* of
+    {doc}`../photorecombination`, the gallery figure's text and range,
+    {doc}`../wanted`, {doc}`../propagation`, the front-page counts, the pending
+    changelog fragment of argon's table (amended, not added: argon's table has not been
+    released), the catalogue index.
+- **The two levels (section 4.7, TC-1182).** Holland et al. resolve the levels; section
+  4.7 asks for their mean weighted by the levels' partial cross-sections at the same
+  photon energy. No measured branching ratio is curated, so the weights are the
+  statistical weights $2J+1$: $\beta = (2\beta_{3/2} + \beta_{1/2})/3$, at the 15 rows
+  where both levels are printed. Its uncertainty is, in quadrature, the levels'
+  uncertainties added linearly with those weights (fully correlated: they share the
+  normalisation, the polarisation and nearly the same angular correction; the larger
+  case) and the largest distance of a level's $\beta$ from the mean, a bound on the
+  weights' effect that needs no branching ratio, since every weighted mean lies between
+  the levels. The levels differ by at most 0.09, so that term is at most 0.06; the
+  combined uncertainty is 0.079 to 0.13.
+- **Above 24.80 eV (TC-1182).** Nothing is printed between Holland et al.'s last row and
+  the first window. Implemented: Houlgate et al.'s digitised $\beta$ continues the
+  table there, through its point at 26.12 eV, because data rule 8 admits a figure where
+  nothing is printed and the maintainer's approval covers its use in argon's table. The
+  alternative, ending the table at 24.80 eV, gives the same table from 16.53 to 24.80 eV
+  and refuses 24.80 to 26 eV; the continuation adds that interval with $\beta$ from
+  $1.170 \pm 0.132$ to $1.376 \pm 0.156$, a modulus uncertainty of 3.4 to 3.6 % and a
+  phase uncertainty of 1.10 to 0.94 rad. Inside Holland et al.'s rows the figure is a
+  check. It is still an input in two places, and `approved_figures` names it for them
+  only: $\beta$ from 24.80 to 26 eV, and the measured minimum on the axis (40 to 80 eV),
+  which places the displacement term.
+- **Range.** 16.53 to 26.00 eV (16.70 to 26.00 eV before): the builder's rule, the
+  highest of the measurements' first points and the $^2P_{1/2}$ threshold, now meets
+  Holland et al.'s first row with both levels. Their 16.31 eV row has the $^2P_{3/2}$
+  level only and is not used.
+- **Before and after** (photon energy in eV; before is the digitised $\beta$; the phase
+  terms in rad, the floor 0.0066 rad throughout; the terms are evaluated at these
+  energies):
+
+  | eV | $\beta$ before | $\beta$ after | Modulus before | after | Sensitivity | Displacement | Consistency before | after | Phase before | after |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | 16.53 | refused | 0.017 ± 0.119 | refused | 6.06 % | 0.261 | 0.331 | refused | 1.237 | refused | 1.237 |
+  | 16.71 | 0.134 ± 0.174 | 0.071 ± 0.103 | 7.81 % | 5.03 % | 0.255 | 0.312 | 1.304 | 1.304 | 1.304 | 1.304 |
+  | 18.0 | 0.337 ± 0.158 | 0.383 ± 0.088 | 6.09 % | 3.51 % | 0.237 | 0.260 | 2.081 | 2.081 | 2.081 | 2.081 |
+  | 19.7 | 0.664 ± 0.132 | 0.658 ± 0.085 | 4.23 % | 2.97 % | 0.235 | 0.360 | 1.397 | 1.315 | 1.397 | 1.315 |
+  | 21.22 | 0.924 ± 0.123 | 0.842 ± 0.090 | 3.54 % | 2.87 % | 0.237 | 0.248 | 1.111 | 1.180 | 1.111 | 1.180 |
+  | 23.0 | 1.211 ± 0.120 | 1.096 ± 0.120 | 3.09 % | 3.23 % | 0.235 | 0.159 | 0.911 | 1.045 | 0.911 | 1.045 |
+  | 24.8 | 1.318 ± 0.142 | 1.170 ± 0.132 | 3.42 % | 3.38 % | 0.227 | 0.105 | 0.957 | 1.099 | 0.957 | 1.099 |
+  | 26.0 | 1.390 ± 0.157 | 1.376 ± 0.156 | 3.62 % | 3.62 % | 0.218 | 0.079 | 0.932 | 0.944 | 0.932 | 0.944 |
+
+  The floor, the sensitivity and the displacement do not change. **The consistency
+  term does change**, by $-0.08$ to $+0.14$ rad, although the printed $\beta$ confirms
+  the figure's (below): the term depends on $\beta$'s value and on its uncertainty,
+  which is smaller now, and the calculation's $\beta$ now lies 2.9 to 9.8 standard
+  uncertainties above the measured one (2.8 to 5.7 before). At 16.71 and 18.0 eV it is
+  unchanged: there it is the change at a reality edge of one construction ($\beta =
+  -0.03$ and $0.34$) that lies inside $\beta \pm u$ both before and after. No $\Delta$
+  reaches the measured $\beta$ below 17.6 eV (17.2 eV before), where the term steps from
+  0.92 to 1.97 rad. It still dominates everywhere; the stated phase uncertainty runs from
+  1.24 rad at 16.53 eV to 0.94 rad at 26 eV, 2.13 rad at its largest near 18.2 eV, and
+  never falls below 0.91 rad. The phase stays nearly uninformative; the modulus is
+  better known, 2.9 to 3.6 % from 20 to 26 eV and 5 to 6 % below 17 eV.
+- **The cross-checks (TC-1183)**, $z$ the printed $\beta$ less the other over both
+  uncertainties: against Dehmer et al.'s, +0.04 (16.76 eV) and $-0.43$ (21.22 eV); by
+  level against Niehaus and Ruf's, $-1.64$, $-1.49$, $-1.27$ ($^2P_{1/2}$ at 16.67,
+  16.85, 21.22 eV) and $-1.74$, **$-2.36$**, $-1.11$ ($^2P_{3/2}$); against Carlson and
+  Jonas's, $-0.75$, $-0.35$ ($^2P_{1/2}$ at 16.67, 21.22 eV) and $-1.35$, +0.09
+  ($^2P_{3/2}$ at 16.85, 21.22 eV); against the digitised figure, $-0.31$, +0.20,
+  $-0.21$, $-0.68$ (16.70, 17.80, 20.07, 22.95 eV). The one $|z|$ above 2 is Niehaus and
+  Ruf's $^2P_{3/2}$ value at 16.85 eV, $0.31 \pm 0.03$ against $0.109 \pm 0.080$; Dehmer
+  et al. judge those values too high. The figure's own cross-check, which the builder
+  repeats, now includes Holland et al.'s levels: 45 comparisons, the largest $|z|$ 1.47
+  (at 16.31 eV, below the figure's first point), weighted mean offset $+0.031 \pm
+  0.026$; passed.
+- **V10** with Holland et al.'s $\beta$ in the table: Dehmer et al.'s held-out $\beta$
+  moves the modulus by 0.04 and 0.49 of the combined uncertainty (16.76, 21.22 eV), the
+  figure's by 0.33, 0.21, 0.22 and 0.70 (16.70, 17.80, 20.07, 22.95 eV); criterion at
+  most one. Neither set is wholly independent of the table's $\beta$: Holland et al.
+  normalised their relative $\beta$ to line-source values of argon's $\beta$ averaged
+  over the levels (they do not name them; Dehmer et al., whose first author is theirs,
+  are among the line-source data they plot), and Dehmer et al.'s points set the
+  figure's plotting uncertainty.
+- **Identities.** Argon's recommended table's digest moves ($\beta$, range, sources,
+  the approval's text); no golden record holds it. The calculated tables, helium's
+  recommended table and the public surface do not change; `public_api.json` and the
+  golden records were not regenerated. The catalogue index gains `holland_1982`.
+- **Deviations from the proposal:**
+  - **The levels' weights are statistical, not the measured partial cross-sections**
+    that section 4.7 names: no branching ratio is curated; the bound on the weights is
+    in the uncertainty.
+  - **A raster figure still enters $\beta$ from 24.80 to 26 eV** by the maintainer's
+    approval, where nothing is printed (Q36).
+  - **Holland et al.'s uncertainties are used as standard uncertainties**; their level
+    is not stated.
+- **Verified against the primary source:** Holland et al.'s Table 1, every cell, against
+  its image; the printed energies against the printed wavelengths; Eq. (1) on its image;
+  the thresholds and every quotation in the record with the library's quote check. Not
+  verified: the line-source values to which Holland et al. normalised (not named);
+  Niehaus and Ruf's and Carlson and Jonas's values in their own papers (as before);
+  Watson and Stewart's near-threshold points (not in the library).
+- **Open questions:**
+  35. **Q35, the $^2P_{1/2}$ channel near threshold.** The table's phase is the
+      $^2P_{3/2}$ channel's; the $^2P_{1/2}$ channel carries a third of the modulus
+      squared and its electron is 0.1775 eV slower, so its phase differs by 0.99 rad at
+      16.53 eV (0.80 of the stated phase uncertainty), 0.67 rad at 16.70 eV, 0.14 rad at
+      18 eV and 0.01 rad at 26 eV, not in the uncertainty (section 4.10 does not ask for
+      it). Should the table start where that difference falls below some fraction of the
+      stated uncertainty, or should the difference enter the uncertainty below about
+      18 eV? Q33 (15.94 to 16.53 eV) is now the narrower interval below Holland et al.'s
+      first row with both levels.
+  36. **Q36, the figure from 24.80 to 26 eV.** Continue with the approved figure (as
+      implemented), or end the table where the printed $\beta$ ends (numbers above)?
+  37. **Q37, a normalised table as primary.** Holland et al.'s argon $\beta$ is
+      normalised to line-source values, so V10 against Dehmer et al. tests that
+      normalisation; is the digitised figure, an independent experiment, the better
+      held-out set, with Dehmer et al.'s kept as a cross-check?
+- **Handoff:** krypton's and xenon's $\beta$ are curated by level from near threshold to
+  24.80 eV (`holland_1982`), beside Dehmer et al.'s four points per level; phase 4 can
+  combine them with `asymmetry_levels`, but needs a calculated phase for each gas and,
+  for krypton, attention to the $4s4p^6\,5p$ resonances near 24.9 eV and to the
+  discrepancy Holland et al. report with Dehmer et al. at the Ne I lines.
+
 ## Part III — History
 
 - 2026-12-18: Drafted.

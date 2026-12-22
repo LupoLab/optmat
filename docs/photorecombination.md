@@ -11,7 +11,7 @@ ion as the reference.
 
 **Helium and argon have recommended tables**, status `provisional`: helium's from
 25.13 to 51.25 eV, the measured modulus with a published two-electron phase
-([below](#the-recommended-table-of-helium)), and argon's from 16.70 to 26.00 eV, the
+([below](#the-recommended-table-of-helium)), and argon's from 16.53 to 26.00 eV, the
 measured modulus with the phase of a one-electron calculation
 ([below](#the-recommended-table-of-argon)). `amplitudes(gas)` refuses neon, krypton
 and xenon, with the reason, and refuses molecules and ions. What else exists
@@ -420,28 +420,46 @@ it. Its class is `MeasuredTable`, its status `provisional`.
   samples. The samples at or above the first window (26.614 eV, the first row of
   `sakamoto_2010`'s windows) are never nodes; the cross-section ends at its 26 eV
   sample. Its stated 3 % is a standard uncertainty.
-- **Asymmetry parameter.** Houlgate et al.'s $\beta$ of both levels together
-  (`houlgate_1976`), digitised from the scan of their Fig. 1: the paper prints no table.
-  A figure's image is a check under the data rules, never fitted; the maintainer decided
-  that this one may be used for argon's table on condition that it is cross-checked
-  against the tabulated points there are and looks reasonable, and the table's
-  configuration records that decision (`approved_figures`); the builder refuses a raster
+- **Asymmetry parameter.** Holland et al.'s Table 1 (`holland_1982`), which prints
+  $\beta$ for each level of the ion, $^2P_{3/2}$ and $^2P_{1/2}$, from 16.31 to
+  24.80 eV, with uncertainties from statistics, the polarisation, the angular
+  corrections and the reproducibility (level not stated; used as standard
+  uncertainties). The table is referred to the $^2P_{3/2}$ threshold, and its $\beta$
+  is the mean of the two levels' weighted by their partial cross-sections at the same
+  photon energy (OEP 12, section 4.7). No measured branching ratio is curated, so the
+  weights are the levels' statistical weights, $2J + 1$, 4 and 2: $\beta = (2\beta_{3/2}
+  + \beta_{1/2})/3$ at the 15 rows where both levels are printed. Its uncertainty
+  combines in quadrature the levels' uncertainties added with the same weights (the
+  levels share the normalisation, the polarisation and nearly the same angular
+  correction, so they are taken as fully correlated, the larger case) and the larger
+  distance of a level's $\beta$ from the mean, which bounds how far any other weights
+  would move it: 0.079 to 0.13 at the rows, of which the weights contribute at most
+  0.06 (at 20.66 eV). The levels differ by at most 0.09. Holland et al. normalised their
+  relative $\beta$ to line-source values of argon's $\beta$ averaged over the levels, so
+  their table is not independent of those (among them Dehmer et al.'s). Above its last
+  row, 24.80 eV, nothing is printed below the first window: Houlgate et al.'s $\beta$
+  of both levels together (`houlgate_1976`), digitised from the scan of their Fig. 1,
+  continues it, through their point at 26.12 eV. A figure's image is a check under the
+  data rules, never fitted; the maintainer decided that this one may be used for argon's
+  table on condition that it is cross-checked against the tabulated points there are and
+  looks reasonable, and the table's configuration records that decision
+  (`approved_figures`), now for the two places where nothing is printed: $\beta$ above
+  24.80 eV and the measured minimum on the axis (below). The builder refuses a raster
   dataset without it. The cross-check, which the builder repeats before every build
   (`figure_checks`), compares the digitised points with Dehmer et al.'s Table I
   (`dehmer_1975`, which also reproduces Niehaus and Ruf's and Carlson and Jonas's argon
-  rows): every difference is within 0.92 of the combined uncertainty, and the weighted
-  mean offset from Dehmer et al.'s four points is $+0.046 \pm 0.082$. The fourteen
-  points are not fourteen independent confirmations: near 16.7 eV Dehmer et al.'s
-  $0.08 \pm 0.05$ and Niehaus and Ruf's $0.26 \pm 0.03$ differ by 3.1 standard
-  uncertainties, Dehmer et al. judge the other two sets' values there somewhat too high,
-  and the digitised $\beta$ is held at its first point's value for the comparisons at
-  16.67 eV, 0.03 eV below it. $\beta$ is interpolated linearly in photon energy; its
-  uncertainty is the half-length of the printed error bar with the digitising and the
-  abscissa's share, 0.12 to 0.17 inside the range. The photon energy is the
-  photoelectron energy plus the $^2P_{3/2}$ threshold.
-- **Range.** From Houlgate et al.'s first point, 16.70 eV (0.94 eV above threshold,
-  above the $^2P_{1/2}$ threshold at 15.94 eV), to the last sample of the
-  cross-section below the first window, 26.00 eV: argon's from 16.70 to 26.00 eV.
+  rows) and with both levels of Holland et al.'s table: 45 comparisons, every one within
+  1.47 of the combined uncertainty, and the weighted mean offset $+0.031 \pm 0.026$
+  (from Holland et al.'s levels, $+0.046 \pm 0.045$ and $+0.074 \pm 0.049$). Near
+  16.7 eV Dehmer et al.'s $0.08 \pm 0.05$ and Niehaus and Ruf's $0.26 \pm 0.03$ differ
+  by 3.1 standard uncertainties, and Holland et al.'s levels agree with Dehmer et al.'s:
+  against Holland et al.'s level of the same name, Niehaus and Ruf's $^2P_{3/2}$ value
+  at 16.85 eV lies 2.36 combined standard uncertainties above, and every other tabulated
+  point within 1.74. $\beta$ is interpolated linearly in photon energy.
+- **Range.** From Holland et al.'s first row with both levels, 16.53 eV (0.77 eV above
+  threshold, above the $^2P_{1/2}$ threshold at 15.94 eV; the row at 16.31 eV has the
+  $^2P_{3/2}$ level only), to the last sample of the cross-section below the first
+  window, 26.00 eV: argon's from 16.53 to 26.00 eV.
   Above it lie the windows and, above the $3s$ threshold at 29.24 eV, the $3s$,
   satellite and double-ionisation channels. Möbus et al.'s $3s$ cross-section and
   $\beta$ are curated (`mobus_1993`); the satellites, double ionisation and the
@@ -462,7 +480,7 @@ it. Its class is `MeasuredTable`, its status `provisional`.
   above threshold, and the calculated one is at 35.83 eV, so the displacement from the
   calculated to the measured minimum is between $-3.84$ and $+4.08$ eV. It moves the
   short-range pieces ($R_{l'}$, $\delta_{l'}$); the Coulomb phases, which are exact,
-  stay at the true energy. The term is 0.31 rad at 16.7 eV, 0.36 rad at its largest,
+  stay at the true energy. The term is 0.33 rad at 16.53 eV, 0.36 rad at its largest,
   near 19.9 eV, and 0.08 rad at 26 eV. That "3p" cross-section still holds the
   satellites and, from 43.39 eV, double ionisation, which are not curated: the excess is
   positive, so the measured axis is biased high; where the excess's share of the axis
@@ -472,14 +490,14 @@ it. Its class is `MeasuredTable`, its status `provisional`.
   calculation's own $\beta = (2x^2 - 4x\cos\Delta)/(1 + 2x^2)$, with $x = R_2/R_0$ and
   $\Delta = \eta_2 - \eta_0$, with the measured one, which section 4.10 names among the
   bounds on the relative phase $\arg(1 - 2xe^{i\Delta})$ and which the table adds to the
-  three terms it states, as the conservative reading: the calculation's $\beta$ lies 2.8
-  to 5.7 standard uncertainties above the measured one across the range. Keeping
+  three terms it states, as the conservative reading: the calculation's $\beta$ lies 2.9
+  to 9.8 standard uncertainties above the measured one across the range. Keeping
   $\Delta$ and solving for $x$, or keeping $x$ and solving for $\Delta$ (each at the
   root nearer the calculation, over the measured $\beta$ plus or minus its uncertainty),
-  moves the relative phase by up to 1.30 rad at 16.7 eV (only $x$ can be moved there: no
-  $\Delta$ reaches the measured $\beta$ below 17.2 eV), 2.08 rad at 18 eV, 2.25 rad at
-  its largest near 18.6 eV, 1.11 rad at 21.2 eV and 0.93 rad at 26 eV. This term
-  dominates everywhere: the phase uncertainty runs from 1.30 rad at 16.7 eV to 0.93 rad
+  moves the relative phase by up to 1.24 rad at 16.53 eV (only $x$ can be moved there: no
+  $\Delta$ reaches the measured $\beta$ below 17.6 eV), 2.08 rad at 18 eV, 2.13 rad at
+  its largest near 18.2 eV, 1.18 rad at 21.2 eV and 0.94 rad at 26 eV. This term
+  dominates everywhere: the phase uncertainty runs from 1.24 rad at 16.53 eV to 0.94 rad
   at 26 eV, and never falls below 0.91 rad. It is a bound, not a standard deviation.
   **The phase is therefore nearly uninformative on this range; the table's value is its
   measured modulus**, with a phase that has the calculation's form and an uncertainty of
@@ -487,15 +505,17 @@ it. Its class is `MeasuredTable`, its status `provisional`.
   calculation's own threshold is the configuration average of the two levels, 0.06 eV
   above the $^2P_{3/2}$ threshold the table counts from (taking the short-range pieces
   at the calculation's own electron energy changes the phase by 0.008 rad at 16.7 eV),
-  and the electron of the $^2P_{1/2}$ channel is 0.1775 eV slower (its phase, Coulomb
-  phase included, differs by 0.67 rad at 16.7 eV, 0.14 rad at 18 eV and 0.01 rad at
-  26 eV).
-- **Modulus uncertainty** (`modulus_uncertainty`): 7.7 % at 16.8 eV, where
-  $\beta = 0.15 \pm 0.17$, and 3.1 to 4.0 % from 20 to 26 eV (the least at 22.95 eV, the
-  most at 20 eV).
-- **A held-out $\beta$** (V10): with Dehmer et al.'s $\beta$ at the unresolved Ne I
-  lines (16.76 eV) and at 21.22 eV in place of Houlgate et al.'s, the modulus changes
-  by 0.35 and 0.26 of the two measurements' combined uncertainty.
+  and the electron of the $^2P_{1/2}$ channel, a third of the modulus squared, is
+  0.1775 eV slower (its phase, Coulomb phase included, differs by 0.99 rad at 16.53 eV,
+  0.67 rad at 16.7 eV, 0.14 rad at 18 eV and 0.01 rad at 26 eV).
+- **Modulus uncertainty** (`modulus_uncertainty`): 6.1 % at 16.53 eV, where
+  $\beta = 0.02 \pm 0.12$, 3.5 % at 18 eV, and 2.9 to 3.6 % from 20 to 26 eV (the least
+  at 21.23 eV, the most at 26 eV).
+- **A held-out $\beta$** (V10): in place of Holland et al.'s, Dehmer et al.'s $\beta$ at
+  the unresolved Ne I lines (16.76 eV) and at 21.22 eV changes the modulus by 0.04 and
+  0.49 of the two measurements' combined uncertainty, and the digitised $\beta$ at
+  16.70, 17.80, 20.07 and 22.95 eV by 0.33, 0.21, 0.22 and 0.70 of it. Neither is wholly
+  independent of the table's $\beta$ (Holland et al.'s normalisation, above).
 - **The calculated tables' own $\beta$** (V8), against the measured, at Dehmer et al.'s
   photon energies (eV):
 
@@ -519,7 +539,7 @@ argon = pr.amplitudes("Ar")
 assert isinstance(argon, MeasuredTable) and argon.identity.status == "provisional"
 omega = np.array([17.0, 21.22, 25.0]) * E_CHARGE / HBAR  # photon energies, rad/s
 d = argon.amplitude(omega)  # m^(5/2): measured modulus, Muller's phase
-beta = argon.asymmetry_parameter(omega)  # Houlgate et al.'s, digitised
+beta = argon.asymmetry_parameter(omega)  # Holland et al.'s, both levels
 radians = argon.phase_uncertainty(omega)  # rad, about 1 or more: beta's consistency
 assert argon.calculation.potential == "muller_1999"  # where the phase comes from
 try:
@@ -531,7 +551,8 @@ except UnavailableModelError as refusal:
 Neon's $2p$ partial cross-section of Bizau and Wuilleumier and its $\beta$ at three
 photon energies (`dehmer_1975`) are curated, but neon has no recommended table: no
 calculated phase of neon passes the gate. Krypton's and xenon's $\beta$ are curated
-at four photon energies per level of the ion, with no calculated table.
+per level of the ion, at four photon energies (`dehmer_1975`) and from near threshold
+to 24.80 eV (`holland_1982`), with no calculated table.
 
 ## What is refused, and why
 
@@ -542,7 +563,7 @@ at four photon energies per level of the ion, with no calculated table.
 | The phase where the amplitude passes through or near zero | `UnavailableModelError` | not defined, or not resolved by the grid |
 | `amplitudes(gas)` for Ne, Kr, Xe | `UnavailableModelError` | no recommended table: neon's calculated phase fails the gate, krypton and xenon have no calculated table; the message names the calculated tables there are |
 | Helium's recommended table below 25.13 eV or above 51.25 eV | `UnavailableModelError` | the published phase starts at $k = 0.2$ and is used to $k = 1.4$; the message says which |
-| Argon's recommended table below 16.70 eV or above 26.00 eV | `UnavailableModelError` | the measured $\beta$ starts at 16.70 eV; the measured cross-section is the $3p$ partial one only below the first window; the message says which |
+| Argon's recommended table below 16.53 eV or above 26.00 eV | `UnavailableModelError` | the measured $\beta$ of both levels starts at 16.53 eV; the measured cross-section is the $3p$ partial one only below the first window; the message says which |
 | `radial_dipole` or `phase_shift` of a recommended table | `UnavailableModelError` | it holds the modulus on the axis and a phase, not a pair of radial dipoles |
 | `amplitudes(gas, source="calculated")` for Kr, Xe, or in a potential the gas does not have | `UnavailableModelError` | the one-electron tables are built for He, Ne and Ar; the message lists the gas's potentials |
 | `amplitudes("Ar", source="calculated")` with no potential | `ArgumentError` | argon has two potentials and none is a default |
