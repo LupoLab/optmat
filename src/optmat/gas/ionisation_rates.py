@@ -132,6 +132,7 @@ from optmat.gas.ionisation import (
     ionisation_parameters,
 )
 from optmat.gas.ions import (
+    IonisationStage,
     charge_states,
     ionisation_stage,
     p_shell_channels,
@@ -201,8 +202,15 @@ quadrature; TC-662, TC-828).
 ChannelSum = Literal["integral", "sum"]
 """How the sum over the above-threshold channels is taken (:func:`channel_factor`)."""
 
-Structure = Literal["tong_2002", "hartree"]
-"""Where the asymptotic coefficient of the orbital comes from."""
+Structure = Literal["tong_2002", "hartree", "hartree_scaled"]
+"""Where the asymptotic coefficient of the orbital comes from.
+
+``tong_2002``: a coefficient :math:`C_l` in Tong et al.'s normalisation, the same at
+every channel. ``hartree``: Ammosov et al.'s eq. (19) with :math:`l^* = n^* - 1` at each
+channel's energy. ``hartree_scaled``: the same formula times a constant factor on the
+coefficient, so that its dependence on the channel's energy is Hartree's and its value
+at one energy is another source's (OEP 11, the later stages of argon).
+"""
 
 _SERIES_LIMIT: Final = 1e-2
 """Keldysh parameter below which the functions of gamma come from their series.
@@ -1717,8 +1725,12 @@ class IonisationRateModel(Identified):
     structure : str
         ``tong_2002``: the coefficient :math:`C_l` of Tong et al. (2002), Table II.
         ``hartree``: Ammosov et al.'s (1986) eq. (19) with :math:`l^* = n^* - 1`.
+        ``hartree_scaled``: that formula times the square of
+        :attr:`structure_coefficient` at every channel.
     structure_coefficient : float or None
-        :math:`C_l` in Tong et al.'s normalisation; None for ``hartree``.
+        :math:`C_l` in Tong et al.'s normalisation for ``tong_2002``; for
+        ``hartree_scaled``, the ratio of :math:`|C_{\kappa l}|` to Hartree's formula,
+        the same at every channel; None for ``hartree``.
     electrons : float
         :math:`N_\text{eff}`, the rate of the atom over that of one electron.
     coulomb : str
@@ -1887,8 +1899,11 @@ class IonisationRateModel(Identified):
                 f"Tong and Lin's alpha must be positive, not {self.static_constants[0]}"
             )
             raise ValueError(msg)
-        if (self.structure == "tong_2002") != (self.structure_coefficient is not None):
-            msg = "structure_coefficient goes with structure = 'tong_2002' only"
+        if (self.structure == "hartree") != (self.structure_coefficient is None):
+            msg = (
+                "structure_coefficient goes with structure = 'tong_2002' or "
+                "'hartree_scaled' only, and either needs one"
+            )
             raise ValueError(msg)
         if isinstance(self.charge, bool) or not (
             isinstance(self.charge, int) and self.charge >= 1
@@ -2021,8 +2036,13 @@ class IonisationRateModel(Identified):
         structure = {
             "tong_2002": "C_l of Tong et al., Phys. Rev. A 66, 033402 (2002)",
             "hartree": "C of Ammosov et al., Sov. Phys. JETP 64, 1191 (1986), eq. (19)",
+            "hartree_scaled": "C of Ammosov et al., Sov. Phys. JETP 64, 1191 (1986), "
+            "eq. (19), times a factor",
         }[self.structure]
         computed = self.sources.get("structure_coefficient", "tong_2002/")
+        if self.structure == "hartree_scaled":
+            # The factor and where it comes from (argon's later stages, OEP 11).
+            structure += f" {self.structure_coefficient:.6g}: {computed}"
         if self.structure == "tong_2002" and "tong_2002/" not in computed:
             # A coefficient in Tong et al.'s form from elsewhere (He+'s, OEP 11).
             structure = (
@@ -2070,7 +2090,8 @@ class IonisationRateModel(Identified):
         Perelomov et al.'s :math:`C_{\kappa l}` multiplies :math:`\kappa^{3/2}
         (\kappa r)^{n^*-1} e^{-\kappa r}`, so :math:`|C_{\kappa l}|^2 = C_l^2 /
         \kappa^{2n^* + 1}`, :math:`n^* = Z/\kappa`. The same :math:`C_l` is used for
-        both levels of the ion.
+        both levels of the ion. Hartree's formula is evaluated at each channel's
+        energy; ``hartree_scaled`` multiplies it by the square of the stored ratio.
 
         Parameters
         ----------
@@ -2086,6 +2107,10 @@ class IonisationRateModel(Identified):
         n_star = self.charge / kappa
         if self.structure_coefficient is None:
             return hartree_coefficient_squared(n_star, n_star - 1)
+        if self.structure == "hartree_scaled":
+            # Hartree's dependence on the channel's energy, times a constant factor.
+            scale = self.structure_coefficient**2
+            return scale * hartree_coefficient_squared(n_star, n_star - 1)
         return self.structure_coefficient**2 / kappa ** (2 * n_star + 1)
 
     def _log_static_correction(
@@ -2875,9 +2900,11 @@ class IonisationRateModel(Identified):
         electrons : float
             The effective number of electrons.
         structure : str, optional
-            ``hartree`` (the default) or ``tong_2002``, with ``structure_coefficient``.
+            ``hartree`` (the default), or ``tong_2002`` or ``hartree_scaled`` with
+            ``structure_coefficient``.
         structure_coefficient : float or None, optional
-            Tong et al.'s C_l.
+            Tong et al.'s C_l for ``tong_2002``; for ``hartree_scaled``, the ratio of
+            the coefficient to Hartree's formula at every channel.
         coulomb : str, optional
             The Coulomb factor, ``static`` by default.
         static_correction : str, optional
@@ -4817,6 +4844,74 @@ def _p_electrons(configuration: str, where: str) -> int:
     return int(count or 1)
 
 
+_HARTREE_SOURCE: Final = (
+    "optmat.gas.ionisation.hartree_coefficient_squared, l* = n* - 1"
+)
+"""The source of Hartree's coefficient, as the later stages' models name it."""
+
+
+def _statistical_structure(
+    entry: Mapping[str, Any], stage: IonisationStage, where: str
+) -> tuple[Structure, float | None, str]:
+    r"""Return a later stage's choice of structure coefficient.
+
+    ``structure = "hartree"`` (neon): Hartree's formula with :math:`l^* = n^* - 1` at
+    each channel's energy. ``structure = "hartree_scaled"`` (argon) with
+    ``structure_coefficient``, a dataset key: the coefficient the stage record takes
+    from that dataset (Mironov et al.'s Hartree-Fock value, in ADK's normalisation) at
+    the stage's energy, carried to the other channels with Hartree's dependence on the
+    energy, so the model stores its ratio to Hartree's formula there (OEP 11, Part II;
+    TC-1200).
+
+    Parameters
+    ----------
+    entry : mapping
+        The model's table.
+    stage : IonisationStage
+        The stage that ionises the ion.
+    where : str
+        The entry, for messages.
+
+    Returns
+    -------
+    tuple of (str, float or None, str)
+        The structure, the ratio (None for ``hartree``) and the source.
+
+    Raises
+    ------
+    DataError
+        If the structure is neither, or the dataset is not the stage record's.
+    """
+    structure = entry.get("structure")
+    if structure == "hartree":
+        return "hartree", None, _HARTREE_SOURCE
+    if structure != "hartree_scaled":
+        msg = (
+            f"{where}: structure = {structure!r} is not one of the later stages' "
+            "('hartree', 'hartree_scaled')"
+        )
+        raise DataError(msg)
+    key = str(entry.get("structure_coefficient"))
+    coefficient = stage.structure_coefficient
+    if (
+        key != stage.sources["structure_coefficient"]
+        or coefficient is None
+        or coefficient.normalisation != "adk"
+    ):
+        msg = f"{where}: {key} is not the structure coefficient of the stage's record"
+        raise DataError(msg)
+    n_star = stage.n_star
+    ratio = coefficient.value / math.sqrt(
+        hartree_coefficient_squared(n_star, n_star - 1)
+    )
+    source = (
+        f"{key} (x 2, ADK's normalisation, at {stage.ionization_energy_ev:.4f} eV), "
+        "with the dependence on each channel's energy of "
+        f"{_HARTREE_SOURCE}"
+    )
+    return "hartree_scaled", ratio, source
+
+
 def _build_statistical_ion(
     ion: str,
     name: str,
@@ -4907,6 +5002,9 @@ def _build_statistical_ion(
                 m=m,
             )
         )
+    structure, coefficient, coefficient_source = _statistical_structure(
+        entry, stage, where
+    )
     eta = float(entry["eta"])
     reasons = _text(entry, "reasons")
     reasons["initial_term"] = (
@@ -4928,7 +5026,8 @@ def _build_statistical_ion(
             channels=tuple(channels),
             ionization_energy=min(c.ionization_energy for c in channels),
             orbital_l=1,
-            structure="hartree",
+            structure=structure,
+            structure_coefficient=coefficient,
             electrons=electrons * eta,
             coulomb=_option(entry, "coulomb", _COULOMB_FACTORS, where),
             static_correction="tong-lin",
@@ -4939,9 +5038,7 @@ def _build_statistical_ion(
             sources={
                 "ionization_energy": energy_key,
                 "static_correction": f"{where}, tong_2005 (p. 2596)",
-                "structure_coefficient": (
-                    "optmat.gas.ionisation.hartree_coefficient_squared, l* = n* - 1"
-                ),
+                "structure_coefficient": coefficient_source,
                 "electrons": where,
                 "channel_weights": (
                     "the parentage of the p shell, computed from Slater determinants "
