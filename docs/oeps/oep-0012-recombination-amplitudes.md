@@ -15,7 +15,7 @@
 | **Requires** | — |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0012-conventions`; phase 2 on `feature/oep-0012-solver`; phase 3 on `feature/oep-0012-measured` |
+| **Implementation** | Opus 5.5 (AI), reviewed and integrated by Fable 5.2 (AI), for John Travers. Phase 1 on `feature/oep-0012-conventions`; phase 2 on `feature/oep-0012-solver`; phase 3 on `feature/oep-0012-measured` and `data/oep-0012-neon-wuilleumier` |
 | **Manual pages** | {doc}`../photorecombination`; {doc}`../propagation` (*Photorecombination amplitudes*) |
 
 ## Part I — Proposal
@@ -2001,21 +2001,21 @@ curated from the library's published copy.
   48.83 eV. Its $\beta$ is a compiled curve of unstated provenance and uncertainty.
   No recommended table of neon is built: its calculated phase fails the gate for both
   waves (TC-1126), and Q13 is undecided.
-- **Open questions** (numbered after Q26; the integration reconciles them with any
-  other branch's):
-  27. **Q27, the provenance of neon's $\beta$.** The table's $\beta$ comes from refs.
+- **Open questions** (Q27 to Q37 are those of argon's recommended table,
+  [#83](https://github.com/LupoLab/optmat/pull/83)):
+  38. **Q38, the provenance of neon's $\beta$.** The table's $\beta$ comes from refs.
       2, 5 and 8 (measurements) and ref. 15 (Amusia et al. 1972, not in hand, its
       nature not stated), combined in a way the paper does not describe. May it be
       the measured $\beta$ of neon's modulus from 30 eV, and with what uncertainty? Or
       should the measurements behind it (Codling et al. 1976 and Wuilleumier and
       Krause 1974, in the group's library, and Dehmer et al. 1975) be curated in its
       place?
-  28. **Q28, Q13 for neon.** Neon's modulus now exists from measurement from 30 eV,
+  39. **Q39, Q13 for neon.** Neon's modulus now exists from measurement from 30 eV,
       with 4 % from the cross-section and no stated uncertainty for $\beta$; its phase
       fails the gate. Does that change the answer to Q13?
 - **Handoff:** neon's $\beta$ is in the catalogue as `wuilleumier_1979/ne_2p_beta`,
   beside `bizau_1995/ne_2p`. A recommended table of neon also needs a phase that passes
-  the gate, a decision on Q27, and either a measured $\beta$ below 30 eV or a lower
+  the gate, a decision on Q38, and either a measured $\beta$ below 30 eV or a lower
   limit of 30 eV.
 
 ## Part III — History
@@ -2080,6 +2080,12 @@ curated from the library's published copy.
   and found the paper's own equations fix the sign of its phase, and integrated by Fable
   5.2 (AI); its report is in Part II. Argon's table waits for the measured asymmetry
   parameter.
+- 2026-12-22: Neon's measured inputs (Wuilleumier and Krause's 1979 table of the $2p$
+  partial cross-section and $\beta$ from 30 to 300 eV, a compilation, curated as a
+  check; no model and no recommended table) curated by Opus 5.5 (AI) on
+  `data/oep-0012-neon-wuilleumier`. Fable 5.2 (AI) read the 300 eV cell on the page
+  image, recomputed the table's own check on every row and the comparison with
+  `bizau_1995`, and integrated it; its report is in Part II.
 
 ### Review of 2026-12-18: findings and responses
 
