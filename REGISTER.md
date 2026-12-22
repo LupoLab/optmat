@@ -32251,10 +32251,15 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** a raster reading of a scan; the error bars' meaning is not stated; the
   abscissa's reference threshold is not stated. The 1974 comparison is not reproducible
   from the tree (a reading made for this entry).
-- **Decision:** passed; used for argon's table under the recorded approval.
+- **Decision:** passed; used for argon's table under the recorded approval. Its use for
+  beta from 24.80 to 26 eV is kept by the maintainer's decision of 2026-12-22 (OEP 12,
+  Q36; TC-1188): it agrees with the printed table where they overlap (TC-1187), and it
+  now enters argon's measured modulus, `modulus("Ar")`, and the table kept for
+  comparison, not a recommended complex amplitude. The approval's recorded text (of
+  2026-12-20, "argon's recommended table") is left as the maintainer gave it.
 - **Status:** verified (2026-12-20), OEP 12 phase 3; its role in argon's table narrowed
   by TC-1186 (an input only above 24.80 eV and for the measured minimum) and its
-  cross-check extended by TC-1187.
+  cross-check extended by TC-1187; Q36 settled by TC-1188.
 
 ## TC-1182 Möbus et al. 1993: argon's 3s partial cross-section and beta (2026-12-20)
 
@@ -32281,6 +32286,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   `_displacement`, `_consistency`); `src/optmat/data/gas/photorecombination_recommended.toml`
   (`[Ar]`); `tests/test_photorecombination_argon.py`; `docs/photorecombination.md`.
 - **Claim:** `amplitudes("Ar")` returns table E, `provisional`, from 16.70 to 26.00 eV.
+  (Corrected 2026-12-22, TC-1188: `amplitudes("Ar")` now refuses; the table is returned
+  only as `amplitudes("Ar", source="calculated_phase")`, status `comparison`, and its
+  measured modulus alone as `modulus("Ar")`.)
   Measured: the cross-section (samson_2002, below the first window) and beta
   (houlgate_1976), so the modulus. Calculated: the phase, Muller's at the same electron
   energy, which passes the gate (0.0012 and 0.0066 rad against 0.073 and 0.29 rad).
@@ -32358,9 +32366,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   ionisation left in the "3p" cross-section (from 43.39 eV): positive on the axis, of
   unknown size and slope, so of unestablished direction on the minimum. The raster beta
   (TC-1181).
-- **Decision:** built, `provisional`.
+- **Decision:** built, `provisional`; kept for comparison, status `comparison`, from
+  2026-12-22 (TC-1188).
 - **Status:** decided (2026-12-20), OEP 12 phase 3; its beta, range and the numbers
-  that depend on beta superseded by TC-1186.
+  that depend on beta superseded by TC-1186; its status and how it is asked for
+  superseded by TC-1188.
 
 ## TC-1184 Stale reasons after the curation of measured beta (2026-12-20)
 
@@ -32418,8 +32428,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   0.4 eV of electron energy were measured and not reported (p. 334). The reading of a
   markup-only table is checked by eye, not by the library's independent readings.
 - **Decision:** curated with `use = "primary"` (original measurements). Argon's two
-  levels are the measured beta of argon's recommended photorecombination table
-  (TC-1186); krypton's and xenon's are curated only (OEP 12, phase 4).
+  levels are the measured beta of argon's measured photorecombination modulus and of its
+  table kept for comparison (TC-1186, TC-1188, TC-1190); krypton's and xenon's are
+  curated only (OEP 12, phase 4).
 - **Status:** verified (2026-12-22), OEP 12 phase 3.
 
 ## TC-1186 Argon's recommended table: Holland et al.'s beta, the two levels combined, and the figure where nothing is printed (2026-12-22)
@@ -32429,7 +32440,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   `src/optmat/data/gas/photorecombination_recommended.toml` (`[Ar]`:
   `asymmetry_levels`, `asymmetry_continued`, `minimum_asymmetry`, the approval's text,
   `figure_checks`); `tests/test_photorecombination_argon.py`; `docs/photorecombination.md`.
-- **Claim:** argon's recommended table takes its beta from holland_1982's Table 1
+- **Claim:** argon's table E (recommended when this entry was written; kept for
+  comparison from 2026-12-22, TC-1188, and its modulus alone served by `modulus("Ar")`,
+  TC-1190) takes its beta from holland_1982's Table 1
   (TC-1185), a printed table, in place of the raster figure of houlgate_1976 (TC-1181)
   wherever the table reaches (data rule 8: a table before a figure). It supersedes the
   beta of TC-1183; the rest of that entry stands except where the numbers below replace
@@ -32456,7 +32469,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   eV; (b) continue beta with houlgate_1976's points above 24.80 eV up to its first at or
   above the cross-section's last sample (one point, 26.12 eV), under the recorded
   approval. Data rule 8 admits a figure where nothing is printed, and the approval
-  covers its use in argon's table; (b) is implemented. With (a) the table is identical
+  covers its use in argon's table; (b) is implemented, and the maintainer decided on
+  2026-12-22 to keep it (OEP 12, Q36; TC-1188). With (a) the table is identical
   from 16.53 to 24.80 eV and refuses 24.80 to 26 eV with the reason 'the measured
   asymmetry parameter ends at its last point'; (b) adds 24.80 to 26 eV with beta 1.170
   +- 0.132 to 1.376 +- 0.156 (at 26.0 eV), modulus uncertainty 3.4 to 3.6 % and phase
@@ -32507,8 +32521,10 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the figure's plotting uncertainty (TC-1181).
 - **Identity:** the table's digest moves (its beta, range, sources and approval text);
   no golden record holds it.
-- **Decision:** built, `provisional`.
-- **Status:** decided (2026-12-22), OEP 12 phase 3.
+- **Decision:** built, `provisional`; kept for comparison, status `comparison`, from
+  2026-12-22 (TC-1188); `amplitudes("Ar")` refuses.
+- **Status:** decided (2026-12-22), OEP 12 phase 3; the table's status superseded by
+  TC-1188.
 
 ## TC-1187 Argon's beta: Holland et al.'s table against the other tabulations and the figure (2026-12-22)
 
@@ -32542,3 +32558,127 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** the comparisons with Dehmer et al. test the consistency of holland_1982's
   normalisation more than an independent measurement (TC-1185).
 - **Status:** verified (2026-12-22), OEP 12 phase 3.
+
+## TC-1188 OEP 12, Q13 decided: argon's measured modulus alone, no recommended complex amplitude (2026-12-22)
+
+- **Where:** `src/optmat/gas/photorecombination.py` (`amplitudes`, `modulus`,
+  `_standing`, `_calculated_phase`, `_no_modulus`);
+  `src/optmat/data/gas/photorecombination_recommended.toml` (`amplitude`, `decision`,
+  `modulus_status_reason`, `[no_modulus]`); `tests/test_photorecombination_modulus.py`;
+  `docs/photorecombination.md`.
+- **The maintainer's decision (John Travers, 2026-12-22), on OEP 12's Q13:** a lookup of
+  the measured modulus alone is added, for any gas with the measurements, with no
+  calculated quantity in it and no `amplitude`, `phase` or `phase_uncertainty`
+  (TC-1189, TC-1190); `amplitudes("Ar")` refuses, so argon has no recommended complex
+  amplitude; argon's table E (TC-1183, TC-1186) is kept, returned only by name, status
+  `comparison` (TC-1191), never a default. Q36 is decided the same day: the digitised
+  figure stays argon's beta from 24.80 to 26 eV (TC-1181, TC-1186), as implemented,
+  because it agrees with the printed table where they overlap (TC-1187) and now enters
+  only a modulus.
+- **The reasons accepted, recomputed on this branch** (16.53 to 26.00 eV, grids of 4001
+  points; `test_the_manual_prints_the_reasons_of_the_decision` recomputes each):
+  Muller's beta lies 0.45 to 0.85 above the measured one, 2.9 to 9.8 standard
+  uncertainties; the measured modulus on the axis is 0.47, 0.94 and 1.60 times Muller's
+  at 16.54, 21.22 and 25.99 eV, and 0.48, 1.03 and 2.01 times Tong and Lin's; the stated
+  phase uncertainty of table E is 0.92 to 2.12 rad, against helium's 0.016 to 0.023
+  rad; section 11 already declines helium's measured modulus with a phase wrong by 0.14
+  rad at threshold. In fairness: of the phase's change of 4.29 rad over the range, the
+  s wave's Coulomb phase, exact, gives 2.87 rad (two thirds); the rest passes through
+  the short-range shift delta_0 (-0.24 rad) and the relative phase arg(1 - 2x
+  e^{i Delta}) (+1.66 rad), which carry the calculation's error.
+- **Where the decision lives:** the configuration, not the code. Each gas's `amplitude`
+  is `"recommended"` (He: `amplitudes(gas)` returns table E, `provisional`) or
+  `"comparison"` (Ar: `amplitudes(gas)` refuses with `decision`, the decision in words,
+  and the table is `amplitudes(gas, source="calculated_phase")`, `comparison`); any
+  other value is a `DataError`. `[no_modulus]` gives Ne's, Kr's and Xe's reasons.
+  `test_the_decision_is_the_configurations` sets argon's to `"recommended"` and gets the
+  table back by default. No number is in a message: the decision's text says "several
+  standard uncertainties", "tens of per cent", "about a radian or more" and "hundredths
+  of a radian", each of which `test_the_reasons_of_the_decision_hold` recomputes.
+- **The refusal:** "Ar has no recommended photorecombination table: argon has no
+  recommended complex amplitude, by the maintainer's decision of 2026-12-22 (OEP 12,
+  Q13): ... Its measured modulus on the axis is modulus("Ar"); the measured modulus with
+  the calculated phase is kept for comparison as amplitudes("Ar",
+  source="calculated_phase")".
+- **No general rule:** no threshold on the phase uncertainty and no gate on beta decides
+  which gas gets a complex table; the decision is argon's alone (OEP 12, Q40).
+- **Deviations from OEP 12, Part I (frozen):** the interface gains `modulus` and
+  `ModulusTable` (section 6 names neither); argon's table E meets section 7's
+  conditions and is still not recommended. Recorded in the phase 3, part 3 report.
+- **Settles:** TC-1179's open part on Q13 (a modulus without a phase is served where
+  the measurements are curated; neon's still waits on Q38).
+- **Decision:** implemented as decided.
+- **Status:** decided (2026-12-22), OEP 12 phase 3.
+
+## TC-1189 Helium's measured modulus alone (2026-12-22)
+
+- **Where:** `src/optmat/gas/photorecombination.py` (`ModulusTable`, `_MeasuredModulus`,
+  `_modulus_table`); `src/optmat/data/gas/photorecombination_recommended.toml` (`[He]`
+  `modulus_status_reason`); `tests/test_photorecombination_modulus.py`.
+- **Claim:** `modulus("He")` returns a `ModulusTable`, `provisional`, from the threshold
+  (24.587 eV, excluded; samson_1994's first sample, 24.587 eV, lies just below
+  `nist_asd_2026`'s 24.58739 eV) to samson_1994's last sample below sakamoto_2010's first
+  2snp resonance, 59.00 eV, with beta = 2: |D| = [3 sigma/(16 pi^3 g alpha omega k)]^(1/2),
+  g = 2. Its sources: samson_1994, sakamoto_2010, nist_asd_2026; no calculated table.
+- **Numbers:** modulus 4.061e-26, 6.892e-27, 2.742e-27, 2.222e-27 and 1.670e-27
+  m^(5/2) at 24.6, 30, 45, 50 and 58.9 eV; relative uncertainty half samson_1994's
+  stated one, 0.50 % to 48 eV and 0.75 % from 49 eV.
+- **Checked:** the identity written out in SI against samson_1994 interpolated in the
+  test (six energies, to 1e-12); the cross-section, beta, wavevector and the atomic-unit
+  forms; equal to |amplitude| and to `modulus_uncertainty` of the recommended table on
+  25.13 to 51.25 eV (2001 points, to 1e-14). The recommended table is unchanged: digest
+  eee7bbb2... before and after, and its amplitude and uncertainties at 50 energies
+  bit-identical.
+- **Shared code:** `_MeasuredModulus` holds the one implementation of the measured
+  cross-section, beta, the modulus and its uncertainty, for `MeasuredTable` and
+  `ModulusTable`; a mixin with no field and no evaluation version, so no digest moves.
+- **Decision:** built, `provisional`; raising it is the maintainer's.
+- **Status:** verified (2026-12-22), OEP 12 phase 3.
+
+## TC-1190 Argon's measured modulus alone (2026-12-22)
+
+- **Where:** `src/optmat/gas/photorecombination.py` (`ModulusTable`, `_modulus_table`,
+  `_p_shell_inputs`, `_asymmetry_inputs`); `src/optmat/data/gas/photorecombination_recommended.toml`
+  (`[Ar]` `modulus_status_reason`); `tests/test_photorecombination_modulus.py`,
+  `tests/test_photorecombination_argon.py`.
+- **Claim:** `modulus("Ar")` returns a `ModulusTable`, `provisional`, from 16.53 to
+  26.00 eV, on the inputs of TC-1186: samson_2002's total below the first window,
+  holland_1982's two levels by their statistical weights, continued from 24.80 eV by
+  houlgate_1976's digitised beta under the recorded approval (data rule 8 and the
+  figure's cross-check before every build). It reads no calculated table and does not
+  locate the measured minimum: its sources are samson_2002, sakamoto_2010, holland_1982,
+  houlgate_1976 and nist_asd_2026.
+- **Numbers** (photon energy eV: modulus m^(5/2), relative uncertainty, measured
+  beta): 16.54: 2.1427e-26, 6.00 %, 0.020; 18.0: 1.9043e-26, 3.51 %, 0.383; 21.22:
+  1.6535e-26, 2.87 %, 0.842; 23.0: 1.5650e-26, 3.23 %, 1.096; 25.99: 1.3853e-26, 3.62 %,
+  1.374.
+- **Checked:** equal to |amplitude|, `modulus_uncertainty`, `cross_section` and
+  `asymmetry_parameter` of the table kept for comparison on the whole range (2001
+  points, to 1e-14; the largest difference found 4.4e-16 relative); every argon test of
+  the modulus (V9, V10, V12, the range and its limits, the refusals of inputs, the
+  alternative without the continuation) now runs on both tables. Built with
+  `_calculated_table`, `_measured_table`, `_displacement`, `_consistency`,
+  `_calculated_minimum` and `_measured_minimum` replaced by functions that fail, it
+  gives the same modulus. With `asymmetry_continued` removed (Q36's alternative, one
+  line of the configuration) it ends at 24.80 eV and no longer reads the figure.
+- **Decision:** built, `provisional`; this is what is recommended for argon.
+- **Status:** verified (2026-12-22), OEP 12 phase 3.
+
+## TC-1191 Argon's table E kept for comparison, returned only by name (2026-12-22)
+
+- **Where:** `src/optmat/gas/photorecombination.py` (`amplitudes`, `_calculated_phase`,
+  `MeasuredTable._label`); `src/optmat/data/gas/photorecombination_recommended.toml`
+  (`[Ar]` `amplitude`, `status_reason`); `tests/test_photorecombination_argon.py`.
+- **Claim:** `amplitudes("Ar", source="calculated_phase")` returns argon's table E of
+  TC-1186 unchanged in every number: status `comparison`, name
+  `photorecombination/Ar/3p/calculated_phase`, digest ab97fb5a... as before (status,
+  status reason and name are not in the digest). `potential` may be omitted or
+  `"muller_1999"`; another potential, and the keyword for He, Ne, Kr and Xe, refuse with
+  the reason. Nothing falls back to it.
+- **Checked:** the argon tests moved onto it unweakened (`argon` is now this table; the
+  tests of the phase, its uncertainty, the gate, V8 and the manual's numbers are
+  unchanged); the refusals of the keyword per gas and per potential
+  (`test_the_named_keyword_refuses_every_other_gas`,
+  `test_the_named_table_is_the_comparison_and_takes_its_own_potential`).
+- **Decision:** kept for comparison, by the maintainer's decision (TC-1188).
+- **Status:** decided (2026-12-22), OEP 12 phase 3.

@@ -2396,6 +2396,153 @@ curated from the library's published copy.
   the gate, a decision on Q38, and either a measured $\beta$ below 30 eV or a lower
   limit of 30 eV.
 
+### Phase 3, part 3 — Q13 decided: the modulus-only table (2026-12-22)
+
+- **Scope:** Q13, decided by the maintainer on 2026-12-22, implemented by Claude Opus
+  5.5 (AI) for John Travers, on `feature/oep-0012-argon-table`. Code, configuration,
+  tests and documentation; no new data. Part I is not changed; its deviations are
+  listed below. Q36 was decided the same day and is recorded here too.
+- **Delivered:**
+  - `optmat.gas.photorecombination.modulus(gas)` and the class `ModulusTable`: the
+    measured modulus on the axis alone, for helium (threshold to 59.00 eV) and argon
+    (16.53 to 26.00 eV), status `provisional` (TC-1189, TC-1190). It serves `modulus`,
+    `modulus_au`, `modulus_uncertainty`, `cross_section`, `cross_section_au`,
+    `asymmetry_parameter`, `wavevector`, `subshell`, `electrons`, `threshold`,
+    `intervals`, `gaps`, `limits`, `approved_figures` and `identity`. It has no
+    `amplitude`, `amplitude_au`, `phase` or `phase_uncertainty` and is not a
+    `RecombinationTable`. Its refusals are those of section 6.
+  - One implementation of the measured quantities, the private mixin
+    `_MeasuredModulus` (the cross-section, $\beta$, the modulus and its uncertainty, and
+    the checks on their nodes), used by `MeasuredTable` and `ModulusTable`. It declares
+    no field and no evaluation version, so no digest moves.
+  - `amplitudes("Ar")` refuses (`UnavailableModelError`) with the decision and points
+    to `modulus("Ar")` and to `amplitudes("Ar", source="calculated_phase")`, which
+    returns argon's table E unchanged, status `comparison` (TC-1188, TC-1191).
+  - The decision is held in the configuration
+    (`data/gas/photorecombination_recommended.toml`): per gas `amplitude =
+    "recommended"` or `"comparison"`, argon's `decision` in words, each gas's
+    `modulus_status_reason`, and `[no_modulus]`, the reasons for Ne, Kr and Xe.
+  - Tests: `tests/test_photorecombination_modulus.py` (new), and
+    `tests/test_photorecombination_argon.py` moved onto the named table and the modulus
+    table, each test of the modulus now run on both.
+  - Documentation: {doc}`../photorecombination` (a section *The measured modulus
+    alone*, with the real factor a consumer applies and a warning against presenting a
+    phase of its own as optmat's; argon's section rewritten), {doc}`../propagation`,
+    {doc}`../wanted`, the gallery figure and its text, argon's changelog fragment
+    amended and a fragment for the lookup. Register TC-1188 to TC-1191; TC-1181,
+    TC-1183, TC-1185 and TC-1186 corrected in place where they said that
+    `amplitudes("Ar")` returns the table.
+- **The decision (TC-1188).** A modulus-only lookup is added for any gas with the
+  measurements. `amplitudes("Ar")` refuses, so argon has no recommended complex
+  amplitude. Argon's existing table is kept, returned only by name, status
+  `comparison`; it is never a default and nothing falls back to it. The reasons
+  accepted, recomputed on this branch over 16.53 to 26.00 eV:
+  - Muller's calculation fails both tests that measurement can apply there. Its
+    $\beta$ lies 0.45 to 0.85 above the measured one, 2.9 to 9.8 standard
+    uncertainties. The measured modulus on the axis is 0.47, 0.94 and 1.60 times
+    Muller's at 16.54, 21.22 and 25.99 eV, and 0.48, 1.03 and 2.01 times Tong and
+    Lin's.
+  - Table E's stated phase uncertainty is 0.92 to 2.12 rad, against helium's 0.016
+    to 0.023 rad.
+  - Section 11 already declines helium's measured modulus with a phase wrong by
+    0.14 rad.
+  - In fairness: the phase changes by 4.29 rad over the range. The $s$ wave's Coulomb
+    phase, which is exact, gives 2.87 rad of that (two thirds). The short-range shift
+    $\delta_0$ gives $-0.24$ rad and the relative phase $\arg(1 - 2xe^{i\Delta})$
+    $+1.66$ rad, and those two carry the calculation's error.
+- **Q36, decided (2026-12-22).** The approved digitised figure (`houlgate_1976`,
+  Fig. 1) stays argon's $\beta$ from 24.80 to 26 eV, as implemented. It agrees with
+  the printed table where they overlap (TC-1187), and it now enters only a modulus.
+  Removing `asymmetry_continued` from the configuration, one line, ends both of
+  argon's tables at 24.80 eV.
+- **Numbers before and after.**
+  - Unchanged, bit for bit:
+    - helium's recommended table (digest `eee7bbb2…`, and its amplitude and
+      uncertainties at 50 energies);
+    - argon's table E, now named (digest `ab97fb5a…`, since status, status reason and
+      name are not in the digest);
+    - the calculated and hydrogen-like tables.
+  - New: helium's modulus at 24.6, 30, 45, 50 and 58.9 eV is 4.061e-26, 6.892e-27,
+    2.742e-27, 2.222e-27 and 1.670e-27 m$^{5/2}$. Its relative uncertainty is 0.50 %
+    to 48 eV and 0.75 % from 49 eV.
+  - New: argon's modulus at 16.54, 18.0, 21.22, 23.0 and 25.99 eV is 2.143e-26,
+    1.904e-26, 1.653e-26, 1.565e-26 and 1.385e-26 m$^{5/2}$, with relative
+    uncertainties of 6.0, 3.5, 2.9, 3.2 and 3.6 %.
+  - Both modulus tables equal the complex tables' moduli to within 4.4e-16 relative,
+    on 2001 points each: helium's on 25.13 to 51.25 eV, argon's on its whole range.
+- **Deviations from Part I:**
+  - Section 6 names neither `modulus` nor `ModulusTable`.
+  - Section 7's conditions for a recommended table (a measured modulus, and a phase
+    that passes the gate) are met by argon's table E, and it is still not recommended,
+    by the maintainer's decision.
+  - `amplitudes` gains `source="calculated_phase"`. As for `source="calculated"`, its
+    `potential` may be omitted; it must be the table's own, `muller_1999`.
+  - The modulus table of an $s$ shell may start at the threshold, which is excluded;
+    table E starts where its phase does.
+- **No general rule.** No threshold on the phase uncertainty and no gate on $\beta$
+  decides which gas gets a complex table: the decision is argon's alone (Q40).
+- **Now moot for the default** (they concern only the table kept for comparison):
+  - Q35, the $^2P_{1/2}$ channel's phase near threshold;
+  - the estimator behind the consistency term (Q34's conservative reading);
+  - the displacement term and the location of the measured minimum (Q28, Q29).
+- **Remain open:**
+  - Q33, argon below 16.53 eV. It now concerns the modulus too.
+  - Q37, Holland et al.'s normalisation and the held-out set.
+  - Q38, neon's compiled $\beta$.
+  - Q22 and Q23 keep only their phase part: helium's modulus is now served from the
+    threshold to 59 eV.
+  - Q36 is settled, above.
+- **Verified:**
+  - The section 4.5 identity for helium, written out in SI against `samson_1994`
+    interpolated in the test.
+  - The modulus tables against the complex tables' moduli and uncertainties.
+  - That `modulus("Ar")` builds, with the same numbers, when the calculated table, the
+    displacement, the consistency term and both minima are replaced by functions that
+    fail.
+  - Every refusal and its message: each gas, the named keyword per gas and per
+    potential, molecules and ions.
+  - That the decision follows the configuration: set argon's `amplitude` to
+    `"recommended"` and its table is returned by default.
+  - The numbers of the reasons and of the manual, recomputed in tests.
+  - The digests of every table before and after.
+  - Run: `poe lint`, `fmt`, `types`, `docstrings`, `spell`, `reuse` and
+    `changelog-check`; the touched test files one at a time with `-n 0`; the register,
+    proposal, count, public-API, tolerance and snippet tests.
+  - Not run: the full gate, coverage and the documentation build. Coverage of the new
+    branches is believed complete and was not measured.
+- **Open questions:**
+  40. **Q40, a general criterion.** Should a rule decide when a measured modulus is
+      served with a calculated phase as a recommended table? For example, a ceiling on
+      the stated phase uncertainty, or a gate on the calculation's $\beta$ against the
+      measured one, beside section 7's gate on the threshold phase. Argon's case was
+      decided alone. Without a rule, krypton's, xenon's and neon's will be decided one
+      by one.
+  41. **Q41, the status of the modulus tables.** They contain no calculated quantity,
+      and the identity of section 4.5 is exact for the axis. Their uncertainty is that
+      of the measurements, with the levels not stated, the level weights statistical
+      for argon, and a digitised figure above 24.80 eV. May they rise above
+      `provisional`, and on what test (a second measurement, V10, for each)?
+  42. **Q42, the name of the comparison keyword.** `source="calculated_phase"` names
+      what the table carries. Is it the name the maintainer wants, and should it be
+      reserved for other gases' tables kept for comparison?
+- **Handoff (Q39).** What each refused gas would need for `modulus(gas)`; none is built
+  here:
+  - **Neon:** a decision on Q38. If the compiled $\beta$ of `wuilleumier_1979` may be
+    used, an entry `[Ne]` with `cross_section = "bizau_1995/ne_2p"` (from threshold) or
+    the `wuilleumier_1979` cross-section, `asymmetry_levels` with that $\beta$ (weight
+    1, unresolved), `resonance = "sakamoto_2010/resonance_2s_Ne"` (the $2s \to np$
+    series), `upper_threshold = "nist_asd_2026/level_Ne+_2P12"` and `amplitude = "comparison"` or a new
+    value for a gas without table E. The table would start at 30 eV, unless a measured
+    $\beta$ below 30 eV is curated.
+  - **Krypton and xenon:** a measured partial cross-section of the $4p$ and $5p$
+    subshells from threshold, tabulated, below their first autoionising resonances,
+    which must themselves be assessed (krypton's $4s4p^6\,5p$ near 24.9 eV).
+    `holland_1982`'s $\beta$ by level would serve with `asymmetry_levels` as argon's
+    does.
+  - The configuration has no value of `amplitude` for a gas with a modulus table and
+    no table E at all. Adding neon, krypton or xenon needs one, or the key made
+    optional, with a test.
+
 ## Part III — History
 
 - 2026-12-18: Drafted.
@@ -2485,6 +2632,12 @@ curated from the library's published copy.
   `feature/oep-0012-argon-table`. Fable 5.2 (AI) compared the curated argon cells with
   the table, recomputed the combined asymmetry parameter and its uncertainty at every
   row, and integrated it; its report is in Part II. Q13 is not decided.
+- 2026-12-22: Q13 and Q36 decided by the maintainer. Phase 3, part 3 adds the measured
+  modulus alone, `modulus(gas)`, for helium and argon. `amplitudes("Ar")` refuses: argon
+  has no recommended complex amplitude, and its table E is kept for comparison as
+  `amplitudes("Ar", source="calculated_phase")`. The digitised figure stays argon's
+  $\beta$ from 24.80 to 26 eV. Implemented by Opus 5.5 (AI) on
+  `feature/oep-0012-argon-table`; its report is in Part II.
 
 ### Review of 2026-12-18: findings and responses
 
