@@ -33058,3 +33058,42 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   ground channel's |C|^2, against 1 with C_kappa-l equal and 0.926 and 0.884 with C_l
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
+
+## TC-1207 okhrimchuk_2009 (Okhrimchuk et al., Laser Phys. 19, 1415 (2009)) (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/okhrimchuk_2009.toml`;
+  `tools/extract/okhrimchuk_2009.py` (Table 2, pdf p. 3); 15 files of YAG, SiO2 and BK7
+  in `values/third_order/` and `values/damage/`;
+  `tests/solid/test_yag_absorption_and_gap.py`.
+- **Transcribed:** at 800 nm, 115 fs, NA 0.55, inside the material: YAG's five-photon
+  absorption coefficient 3.1e-51 cm^7/W^4 (primary); the alternative orders of fused
+  silica (K = 5, 6) and BK7 (3, 4, 5), checks; the energy at which the index changes
+  permanently, without and with a cylindrical lens, of YAG, YAG:Nd3+, YAG:Cr4+, silica and
+  BK7 (primary), and the threshold intensities of all but YAG:Cr4+ (checks). From the text
+  (p. 7): the numerical fit's beta_5 = 3e-51 cm^7/W^4 (check) and collision time 1 fs
+  (primary). No uncertainties are stated. 17 datasets, two formulas.
+- **Checked (the table):** the library holds it as markup only, each column of the body run
+  together. The script divides the columns as the image shows and requires the pieces to
+  give the library's text back. Every value used agrees with the image. The two values of
+  p. 7 are the same in the library's readings of that page.
+- **Checked (the definition):** Eq. (1a) gives dI/dz = -beta_K I^K, and every unit is
+  cm^(2K-3)/W^(K-1): an absorption coefficient, not an ionisation rate. The
+  small-absorption limit of Eq. (2) is rederived with I the local intensity.
+- **Finding (which energy):** Eq. (2) with the printed beta_5, w0 = 0.6 um, 115 fs and n =
+  1.82 gives a transmittance of 0.702 at 40 nJ, where the fitted curve of Fig. 2(c) ends
+  near 0.755 (by eye); with the energy left after the entrance reflection it gives 0.748.
+  The coefficient seems to refer to the energy inside the crystal. The paper does not say;
+  the other reading is a factor 1.42.
+- **Finding (BK7):** the printed beta_3 and beta_4 absorb more than their curves in Fig.
+  2(e), by eye; beta_5 agrees with its curve.
+- **Finding (the threshold intensities):** 0.54 to 0.57 of the Gaussian peak at the
+  threshold energy. Their definition is not stated.
+- **Decision:** the orders that fit silica and BK7 equally well are readings of one
+  measurement, so none is `primary`. A doped crystal is recorded under `YAG` with
+  `parameters.dopant`. The permanent index change is a damage threshold with its criterion
+  stated, as for schaffer_2001.
+- **Doubt:** the fit neglects self-focusing and plasma; beta_5 goes as the sixth power of
+  a waist that is estimated, not measured (10 % is a factor 1.8), and the pulse length at
+  the focus is not measured. The collision time comes from a fit the authors call 'poor at
+  low energies'. Order of magnitude only.
+- **Status:** open (the energy scale; the treatment of doped crystals).
