@@ -33058,3 +33058,28 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   ground channel's |C|^2, against 1 with C_kappa-l equal and 0.926 and 0.884 with C_l
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
+
+## TC-1200 xu_2007 (Xu et al., Opt. Commun. 274, 163 (2007)) (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/xu_2007.toml`; `tools/extract/xu_2007.py` (the
+  unnumbered table of pdf p. 4); `tests/solid/test_avalanche_and_gaps.py`.
+- **Transcribed:** YAG's single-shot surface ablation threshold at eight pulse lengths,
+  77 to 832 fs, 800 nm; the two ends of quartz's range from the text (3.7 J/cm2 at 70 fs,
+  15.2 at 912 fs); the fitted avalanche coefficients 0.7 (YAG), 1.4 (quartz) and 6.0
+  cm2/J (fused silica). Assumed, as checks: gaps 6.5 eV (YAG) and 9 eV (SiO2), 150 fs in
+  SiO2.
+- **Checked (the table):** its four unresolved cells are the row headings; the image
+  reads tau, F_th, gamma and N_e, and every number agrees with it. gamma/sqrt(tau/F_th)
+  is 0.340 in all eight columns, within gamma's rounding.
+- **The table has no label in the group library.** `archive_table` takes `label=None` for
+  this: it matches only a table recorded without a label, and the script compares the
+  row headings instead.
+- **Findings:** the paper has no fitted multiphoton coefficient, the photoionisation
+  being Keldysh's rate. YAG's 0.7 cm2/J describes pulses above about 200 fs: the fit runs
+  below the 77- and 145-fs points, where the paper holds photoionisation sufficient. The
+  fused-silica 6.0 is fitted to Jia et al.'s thresholds (2003), not to the paper's.
+- **Doubt:** not stated are peak or average fluence, incident or internal, the pulse
+  length's definition, the level of the +-15 %, and for YAG the mass, N_0 and tau_life
+  of the fit. gamma and N_e are calculated and not curated; N_0 (2.67e22 and 2.2e22
+  cm^-3) is not, for what it counts is not stated.
+- **Status:** open.

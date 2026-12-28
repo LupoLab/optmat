@@ -752,6 +752,7 @@
 "wu_2006": {"size": 6309, "datasets": [["N2", "kinetic_energy_release"], ["O2", "kinetic_energy_release"]], "formulas": []},
 "wuilleumier_1979": {"size": 7002, "datasets": [["Ne", "absorption_cross_section"], ["Ne", "partial_photoionization_cross_section"], ["Ne", "differential_photoionization_cross_section"], ["Ne", "photoelectron_asymmetry_parameter"]], "formulas": []},
 "xenakis_1996": {"size": 5380, "datasets": [], "formulas": []},
+"xu_2007": {"size": 9145, "datasets": [["YAG", "damage_threshold_fluence"], ["SiO2_quartz", "damage_threshold_fluence"], ["YAG", "avalanche_coefficient"], ["SiO2_quartz", "avalanche_coefficient"], ["SiO2", "avalanche_coefficient"], ["YAG", "band_gap"], ["SiO2", "band_gap"], ["SiO2", "electron_trapping_time"]], "formulas": ["YAG"]},
 "yang_2018": {"size": 1168, "datasets": [], "formulas": []},
 "yang_2025": {"size": 12958, "datasets": [["Ne", "molar_refractivity"], ["Ar", "molar_refractivity"], ["N2", "molar_refractivity"], ["He", "molar_refractivity"]], "formulas": ["Ne", "Ar", "N2", "He"]},
 "yoshino_1985": {"size": 14045, "datasets": [["Xe", "level_energy"], ["Xe", "ionization_energy"]], "formulas": []},

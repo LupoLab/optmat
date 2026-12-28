@@ -94,7 +94,7 @@ def archive_table(
     directory: str,
     table_id: str,
     *,
-    label: str,
+    label: str | None,
     checked: Collection[tuple[int, int]] = (),
     structure_checked: bool = False,
 ) -> list[list[str]]:
@@ -103,7 +103,8 @@ def archive_table(
     ``label`` is the table's label as the paper prints it ("Table 2"). The archive's
     ids are positional, so the label is compared with the archive's own and a
     mismatch raises: a script then never reads another table after the paper has
-    been processed again.
+    been processed again. ``None`` is for a table the library recorded without a label
+    (and matches no other); its script checks the table's headings instead.
 
     The library marks the cells on which its independent readings of the page
     disagree, and a table whose row and column structure it could not confirm.
