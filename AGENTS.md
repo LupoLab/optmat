@@ -53,7 +53,7 @@ concerns physics or the reading of a paper rather than style, ask rather than gu
 | Preview provisional register renumbering against main | `uv run poe register-sync` |
 | Check the pending release notes, or print the changelog they would make | `uv run poe changelog-check`, `uv run poe changelog-preview` |
 | Rewrite the catalogue index after adding or editing a source record | `uv run python tools/catalogue_index.py` |
-| Re-run the extraction against the paper library | `PAPER_LIBRARY=<path> uv run poe test-library` |
+| Re-run the extraction against the paper library | `PAPER_LIBRARY=<path> GROUP_LIBRARY=<path> uv run poe test-library` |
 | Re-run every stored fit and compare | `uv run poe test-fits` |
 | Build the wheel and sdist and install them offline (the release test) | `uv run poe test-release` |
 | Fit one gas | `uv run python tools/fit/run.py <gas>` (then `tools/fit/robustness.py <gas>`) |
@@ -64,8 +64,11 @@ concerns physics or the reading of a paper rather than style, ask rather than gu
 | Build docs (runs the gallery) | `uv run poe docs` |
 
 Environment variables used by the tools only (the package itself needs none):
-- `PAPER_LIBRARY`: the curators' paper library, whose extracted tables the extraction
-  scripts read.
+- `PAPER_LIBRARY`: the curators' earlier paper library, whose extracted tables the
+  extraction scripts of the sources curated from it read.
+- `GROUP_LIBRARY`: the research group's paper library, which supersedes it: new sources
+  are curated from it (`archive_table` in `tools/extract/_library.py`). A script reads
+  one or the other, and is skipped when its library is not configured.
 - `HITRAN_API_KEY` or `HITRAN_API_KEY_FILE`: a HITRAN API key, for
   `tools/hitran/band_strengths.py`. The key is never printed or committed.
 - `RAJ_2018_PROGRAM`: Raj et al.'s published program, for regenerating that source's
@@ -109,7 +112,8 @@ Tests must therefore not depend on their order or share writable files; write to
 `tmp_path`. A plain `pytest` stays serial for focused work.
 
 Also, before merging:
-- **A change to extracted data:** `uv run poe test-library` (needs `PAPER_LIBRARY`).
+- **A change to extracted data:** `uv run poe test-library` (needs `PAPER_LIBRARY` or
+  `GROUP_LIBRARY`, whichever the changed source's script reads).
 - **A change to packaging, the data files' layout or the public surface:** `uv run poe
   test-release`.
 - **A change to a fit, the fitting code or the data a fit uses:**

@@ -181,3 +181,33 @@ and $-24$ ppm of the group-velocity dispersion. `fit/He` adds it, like $\chi_0$,
 refractive data and to its model and not to its electric data or moments (TC-705). For the
 other gases it is not known; the same relative size would be about $10^{-5}$ of their
 dispersion, below their uncertainties, and it is neglected.
+
+## Continuum states, phases and time dependence
+
+The photorecombination amplitudes ({doc}`photorecombination`, OEP 12) fix the
+conventions of the electron continuum for the package; any later quantity built on
+continuum states follows them.
+
+**Normalisation.** Radial continuum functions are real, positive as $r \to 0$ and
+normalised per unit energy; their asymptote is
+$\sqrt{2/\pi k}\,\sin(kr + (Z/k)\ln 2kr - l\pi/2 + \sigma_l + \delta_l)$ in atomic units.
+Scattering states are normalised per unit wavevector, to
+$\delta^3(\mathbf k - \mathbf k')$, so an amplitude between a bound state and a
+continuum state has units of m$^{5/2}$ in SI ($a_0^{5/2}$ per atomic unit), and an
+energy-normalised radial dipole has units of m J$^{-1/2}$ ($a_0 E_h^{-1/2}$). Bound
+radial functions are real, normalised and positive at large $r$, with Condon–Shortley
+spherical harmonics.
+
+**Phases.** The Coulomb phase is $\sigma_l = \arg\Gamma(l + 1 - iZ/k)$, taken on the
+branch continuous in $k$ that vanishes far above threshold; the short-range phase shift
+$\delta_l$ is continuous in energy; the amplitude of a recombination is that with the
+outgoing-wave scattering state $\psi^{(+)}$, and its phase is the argument of the whole
+complex amplitude. Matrix elements are in the length form. Where a paper prints the
+photoionisation amplitude, or the conjugate form with an incoming wave, the relations
+of {doc}`photorecombination` convert it before it is compared.
+
+**Time dependence.** A complex response function multiplies the component
+$e^{-i\omega t}$ of a real signal, as the complex polarizability and the Raman
+response do: the spectrum is $\tilde f(\omega) = \int f(t)\, e^{+i\omega t}\, dt$ and
+a delay is $+d\arg/d\omega$. With the opposite transform the factor at positive
+frequency is the complex conjugate.

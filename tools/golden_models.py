@@ -47,9 +47,13 @@ from optmat.gas.two_photon_bound import two_photon_bound_levels
 from optmat.solid.bundle import silica_bundles
 from optmat.solid.kerr import kerr_models
 from optmat.solid.models.registry import _all_models as solid_models
+from optmat.solid.models.scattering import ScatteringFactorModel
 from optmat.solid.raman_response import silica_raman_responses
 
 ROOT = Path(__file__).resolve().parents[1]
+SCATTERING_DENSITY = 1000.0
+"""kg/m^3: where a scattering-factor model has no curated density, it is recorded at
+this one (OEP 10, Q9)."""
 OUTPUT = ROOT / "tests" / "data" / "golden_models.json"
 RAMAN_OUTPUT = ROOT / "tests" / "data" / "golden_raman_identities.json"
 POINTS = 5
@@ -97,6 +101,15 @@ def _encode(values: Any) -> list[Any]:
     if np.iscomplexobj(array):
         return np.stack([array.real, array.imag], axis=-1).tolist()
     return array.astype(float).tolist()
+
+
+def _at_a_density[M](solid: M) -> M:
+    """Return a solid model, at ``SCATTERING_DENSITY`` if it lacks a density."""
+    if isinstance(solid, ScatteringFactorModel) and not math.isfinite(
+        solid.mass_density
+    ):
+        return solid.with_parameters(mass_density=SCATTERING_DENSITY)
+    return solid
 
 
 def _grid(low: float, high: float) -> list[float]:
@@ -246,7 +259,8 @@ def _cases() -> Iterator[tuple[str, object, str, dict[str, Any], Callable[[], An
             {"wavelength": list(KERR_WAVELENGTHS)},
             lambda bundle=bundle: bundle.n2_electronic(np.asarray(KERR_WAVELENGTHS)),
         )
-    for name, solid in sorted(solid_models().items()):
+    for name, registered in sorted(solid_models().items()):
+        solid = _at_a_density(registered)
         grid = _grid(*solid.wavelength_range)
         for quantity in ("permittivity", "dpermittivity_domega"):
             yield (

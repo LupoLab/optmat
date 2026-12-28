@@ -1,0 +1,12 @@
+# The complex index of amorphous alumina (OEP 10; TC-1117): one source, the DESY report
+# of Hagemann, Gudat and Kunz (1974), Table 9, for the native oxide of an aluminium foil
+# or mirror. It is no material's recommended model, and nothing tests it.
+material = "Al2O3_amorphous"
+status = "untested"
+status_reason = "One source (Hagemann et al.'s DESY report SR-74/7, Table 9, evaporated films), which states no uncertainty and prints no density; a composite of other authors' reflectance to 20 eV, the report's own transmission to 150 eV, Fomichev and Parobets's transmission to 500 eV and a superposition of aluminium and oxygen data above; no independent measurement of amorphous alumina is held to test it. An oxide grown in air on a foil is assumed to have the optical constants of the evaporated film (TC-1117)."
+
+[[segments]]
+real = "hagemann_1974/n_Al2O3"
+imaginary = "hagemann_1974/k_Al2O3"
+range_nm = [0.77, 207.0]
+reason = "Hagemann, Gudat & Kunz's DESY report SR-74/7, Table 9, 6 eV-1.6 keV: n and k of evaporated amorphous Al2O3 from the Kramers-Kronig analysis of a composite absorption spectrum (5.5-20 eV other authors' reflectance at several angles, 20-150 eV the report's transmission, 150-500 eV Fomichev and Parobets's transmission, above 500 eV aluminium and oxygen superposed, 'probably overestimating the oscillator strength' near the O K edge). The only curated optical constants of amorphous alumina above 10.8 eV."

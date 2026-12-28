@@ -14,7 +14,7 @@ A **source** is one paper, compilation, theory table or database. Its record,
 |---|---|
 | `citation` | The citation as it should be printed. |
 | `doi` | The DOI, or omitted. |
-| `library` | The key of the paper in the curators' private paper library, from which the extraction scripts read its tables (`$PAPER_LIBRARY/<library>/tables/`); omitted if the work is not in the library. Nothing but the extraction needs it. |
+| `library` | The key of the paper in the curators' private paper library, from which the extraction scripts read its tables: `$PAPER_LIBRARY/<library>/tables/` for a source curated from the earlier library, the archive `$GROUP_LIBRARY/<library>.zip` for one curated from the group's library (*Data files*, below). Omitted if the work is not in the library. Nothing but the extraction needs it. |
 | `identity` | How firmly the library copy's bibliographic identity was established (`VALIDATED`, `VALIDATED_WITH_WARNINGS`, `UNVERIFIED`). |
 | `kind` | `measurement`, `theory`, `compilation`, `fit` or `database`. |
 | `technique` | How the values were obtained: instrument, method, source of light, conditions. |
@@ -39,7 +39,7 @@ A **dataset** is a set of values of one quantity for one material from one sourc
 | `quantity` | What the values are (see {doc}`/the-data/quantities`). |
 | `unit` | The unit after `scale`: `"1"` for dimensionless (the default), or a unit named by the quantity. |
 | `scale` | Printed values times `scale` are in `unit`: `1e-6` for a column of `(n - 1) x 10^6`. |
-| `abscissa` | What the `x` column is (the abscissae in {doc}`/the-data/quantities`): `wavelength` (the default), `order`, `temperature`, `pressure`, `density`, `intensity`, `duration` (a pulse length), `field` (an electric field), `label` or `none`. |
+| `abscissa` | What the `x` column is (the abscissae in {doc}`/the-data/quantities`): `wavelength` (the default), `order`, `temperature`, `pressure`, `density`, `intensity`, `duration` (a pulse length), `field` (an electric field), `position` (a distance across a focus), `electron_wavenumber` (a free electron's wavenumber in the ion's field, 0 at threshold; OEP 12), `label` or `none`. |
 | `abscissa_unit` | The unit of the `x` column. For a wavelength: `m`, `nm`, `um`, `angstrom`, a wavenumber `cm-1` or `um-1`, or a photon energy `eV`, `hartree` or `rydberg` (R∞hc; a source in reduced-mass units says so in `parameters`). The cell `inf` (or an energy of 0) is the static limit, and `not stated` a wavelength the source does not give. Omitted for a `label` or `none`. |
 | `wavelength_medium` | `vacuum` (the default) or `standard_air` (15 °C, 101 325 Pa; converted with Edlén 1966), for wavelengths and wavenumbers (a wavenumber in air is the inverse of the air wavelength). |
 | `columns` | Extra per-row columns and their units, `{ x_upper = "eV" }`: `x_upper` is the upper edge of an interval, in the abscissa's unit; any other column is a per-row condition (a temperature, a probe wavelength) with its own unit. A quantity may require some. |
@@ -84,9 +84,15 @@ loader refuses them there (TC-318).
 
 ## Data files
 
-The curators' paper library is prepared with
-[paperextract](https://github.com/jtravs/paperextract), which keeps structured tables,
-equations and figures linked to their source pages. Source-specific extraction scripts
+The curators' paper library keeps structured tables, equations and figures linked to
+their source pages. It has had two forms (TC-1097). The sources curated up to release
+0.10.0 were extracted from a library prepared with
+[paperextract](https://github.com/jtravs/paperextract). That library is superseded by
+the research group's own paper library, from which new sources are curated: it reads
+each page independently more than once, and marks the table cells on which the readings
+disagree. An extraction script that reads a table with marked cells states that each
+was compared with the table's image, and is refused otherwise. Source-specific
+extraction scripts
 and checks against the original tables and published numerical results establish the
 values used here; {doc}`about` describes the extraction and verification process.
 

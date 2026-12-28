@@ -21,7 +21,8 @@ range with its reason (TC-544)::
 
 The model takes the wavelengths the two datasets of a segment share (an x-ray table may
 print n only to some energy and 1 - n above it, as ``refractive_index_decrement``,
-while its k runs on). In the extreme
+while its k runs on; a soft x-ray table may print 1 - Re epsilon, as
+``permittivity_decrement``, paired with ``permittivity_imaginary``). In the extreme
 ultraviolet and x-ray range a segment may instead be Henke et al.'s atomic scattering
 factors (``henke = "<element>"``, CXRO's file in ``data/external/henke/``) with a
 curated ``atom_density`` dataset: n + ik = 1 - r_e lambda^2 N (f1 - i f2) / (2 pi)
@@ -61,6 +62,7 @@ from optmat import _catalogue
 from optmat.constants import CLASSICAL_ELECTRON_RADIUS, E_CHARGE, HBAR, C
 from optmat.datasets import DATA_DIRECTORY, Dataset
 from optmat.exceptions import DataError, StateError
+from optmat.identity import parse_status
 from optmat.materials import as_material
 from optmat.solid import SOLID_DATA_DIRECTORY
 from optmat.solid.models._defaults import curated
@@ -85,6 +87,7 @@ _PAIRS = {
     "refractive_index": "extinction_coefficient",
     "refractive_index_decrement": "extinction_coefficient",
     "permittivity_real": "permittivity_imaginary",
+    "permittivity_decrement": "permittivity_imaginary",
 }
 """The quantity of a segment's real dataset, and the one its imaginary dataset needs."""
 
@@ -501,6 +504,8 @@ def _segment_points(
     wavelength, first, second = _shared(real, imaginary, where)
     if real.quantity == "permittivity_real":
         index = complex_index(np.asarray(first + 1j * second))
+    elif real.quantity == "permittivity_decrement":
+        index = complex_index(np.asarray(1 - first + 1j * second))
     elif real.quantity == "refractive_index_decrement":
         index = np.asarray(1 - first + 1j * second)
     else:
@@ -633,6 +638,14 @@ def load_table(path: Path) -> TabulatedModel:
         raise DataError(msg)
     cited = dict.fromkeys(source for s in segments for source in s.cited)
     citation = "; ".join(_catalogue.source(source).citation for source in cited)
+    # A table that is no material's recommended model may declare its own standing (a
+    # film's table with no independent validator is ``untested``, OEP 10); otherwise
+    # the registry makes it ``comparison``.
+    status, reason = (
+        parse_status(config, where, default="comparison")
+        if "status" in config
+        else ("user", "")
+    )
     return TabulatedModel(
         material=material,
         name=f"table/{material}",
@@ -642,6 +655,8 @@ def load_table(path: Path) -> TabulatedModel:
         segments=tuple(segments),
         knots=knots,
         index=index,
+        status=status,
+        status_reason=reason,
     )
 
 

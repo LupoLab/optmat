@@ -172,7 +172,8 @@ the workflow:
    what you checked and against what, what is doubtful. Cite it as `TC-n` where the
    change is made.
 
-The extraction scripts read a private library of the papers (`$PAPER_LIBRARY`). If you
+The extraction scripts read a private library of the papers (`$GROUP_LIBRARY` for a new
+source; `$PAPER_LIBRARY`, the earlier library, for the sources curated from it). If you
 do not have the paper in that form, say so in the pull request: one of the maintainers
 re-runs the extraction from the published table.
 

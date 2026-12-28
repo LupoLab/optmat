@@ -1,0 +1,75 @@
+# The structure coefficients of Ne+ and Ar+ computed in their curated potentials
+# (OEP 11, section 4.3 and V18; the register entry that introduced this file).
+#
+# WRITTEN BY tools/ion_structure_coefficients.py: do not edit; re-run the script. A
+# test recomputes every value and compares.
+#
+# For each ion, the valence p orbital of Tong and Lin's potential (`potential`, the
+# curated dataset of tong_2005 Table 1) is integrated outwards from the origin and
+# inwards from 70 bohr on the Coulomb function; the energy is where the logarithmic
+# derivatives meet (at `match_radius_bohr`). `coefficient_tong` is Tong, Zhao and
+# Lin's C_l (the radial function tends to C_l r^(n*-1) exp(-kappa r), kappa and n* =
+# Z_c/kappa from the orbital's own energy), the normalisation of the rate model's
+# `structure_coefficient`; `coefficient_adk` is |C_kappa l| = C_l / kappa^(n*+1/2),
+# Ammosov, Delone and Krainov's. `radius_spread` is the largest relative difference
+# of the coefficient read off the solution at 35 and 50 bohr from the one at 70.
+#
+# [checks.*]: the neutral atoms in the potentials of the same table (beside Tong et
+# al.'s printed C_l, tong_2002: Ne 2.10, Ar 2.44) and hydrogen's 2p, whose coefficient
+# must be 2/sqrt(3) (`relative_error`).
+
+[ions."Ne+"]
+potential = "tong_2005/potential_Ne+"
+orbital = "2p"
+l = 1
+energy_hartree = -1.5052083115172643
+kappa = 1.7350552218977149
+n_star = 1.1527010637808415
+coefficient_tong = 3.2128676475587956
+coefficient_adk = 1.2923480357273478
+radius_spread = 1.2016836414829868e-09
+match_radius_bohr = 1.1011408523475392
+energy_ev = -40.95880474535742
+
+[ions."Ar+"]
+potential = "tong_2005/potential_Ar+"
+orbital = "3p"
+l = 1
+energy_hartree = -1.0160815115518893
+kappa = 1.4255395550821375
+n_star = 1.4029775553192299
+coefficient_tong = 3.581618565244094
+coefficient_adk = 1.8241486798247768
+radius_spread = 1.2552037187418819e-10
+match_radius_bohr = 1.9814213570226173
+energy_ev = -27.648986468238835
+
+[checks."Ne"]
+potential = "tong_2005/potential_Ne"
+orbital = "2p"
+l = 1
+energy_hartree = -0.7933176407698211
+kappa = 1.259617117039794
+n_star = 0.7938920378837689
+coefficient_tong = 1.7730466071604543
+coefficient_adk = 1.3152923232466205
+radius_spread = 1.924971293476574e-11
+match_radius_bohr = 1.1111326855447592
+energy_ev = -21.58727273873814
+
+[checks."Ar"]
+potential = "tong_2005/potential_Ar"
+orbital = "3p"
+l = 1
+energy_hartree = -0.5796893344736359
+kappa = 1.0767444770916041
+n_star = 0.9287254509083727
+coefficient_tong = 2.2659901396001882
+coefficient_adk = 2.0388151464284223
+radius_spread = 8.376755289418725e-09
+match_radius_bohr = 2.018391139852331
+energy_ev = -15.774150383037872
+
+[checks."H"]
+orbital = "2p"
+relative_error = -3.197442310920451e-14

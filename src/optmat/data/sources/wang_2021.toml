@@ -524,3 +524,184 @@ notes = "Table 3 (p. 7), Ar+, Expt., footnote qqq (Ref. [131]): 7.2(3), 'The unc
 column = true
 level = "not stated"
 
+[[datasets]]
+id = "hf_Ne+2"
+material = "Ne+2"
+file = "Ne+2/wang_2021__hf_Ne+2.csv"
+table = "tbl_eede931cbc2d"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "check"
+notes = "Table 3 (p. 6), row HF: the paper's finite-field Hartree-Fock polarizability of the free ion (aug-PC-4), without electron correlation."
+
+[[datasets]]
+id = "ccsdt_Ne+2"
+material = "Ne+2"
+file = "Ne+2/wang_2021__ccsdt_Ne+2.csv"
+table = "tbl_eede931cbc2d"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "check"
+notes = "Table 3 (p. 6), row 'Ours.': CCSD(T)/aug-PC-4, all electrons correlated (p. 2); for a P state the mean over the three sublevels (Eq. 3). ECC (CCSD(T) - HF) = 0.0068. The static value of the ion's band model (OEP 11, section 4.7)."
+
+[[datasets]]
+id = "hf_Ne+3"
+material = "Ne+3"
+file = "Ne+3/wang_2021__hf_Ne+3.csv"
+table = "tbl_eede931cbc2d"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "check"
+notes = "Table 3 (p. 6), row HF: the paper's finite-field Hartree-Fock polarizability of the free ion (aug-PC-4), without electron correlation."
+
+[[datasets]]
+id = "ccsdt_Ne+3"
+material = "Ne+3"
+file = "Ne+3/wang_2021__ccsdt_Ne+3.csv"
+table = "tbl_eede931cbc2d"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "check"
+notes = "Table 3 (p. 6), row 'Ours.': CCSD(T)/aug-PC-4, all electrons correlated (p. 2); for a P state the mean over the three sublevels (Eq. 3). ECC (CCSD(T) - HF) = -0.03119. The static value of the ion's band model (OEP 11, section 4.7)."
+
+[[datasets]]
+id = "hf_Ne+6"
+material = "Ne+6"
+file = "Ne+6/wang_2021__hf_Ne+6.csv"
+table = "tbl_eede931cbc2d"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "check"
+notes = "Table 3 (p. 6), row HF: the paper's finite-field Hartree-Fock polarizability of the free ion (aug-PC-4), without electron correlation."
+
+[[datasets]]
+id = "ccsdt_Ne+6"
+material = "Ne+6"
+file = "Ne+6/wang_2021__ccsdt_Ne+6.csv"
+table = "tbl_eede931cbc2d"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "check"
+notes = "Table 3 (p. 6), row 'Ours.': CCSD(T)/aug-PC-4, all electrons correlated (p. 2); for a P state the mean over the three sublevels (Eq. 3). ECC (CCSD(T) - HF) = -0.0751. The static value of the ion's band model (OEP 11, section 4.7)."
+
+[[datasets]]
+id = "hf_Ar+2"
+material = "Ar+2"
+file = "Ar+2/wang_2021__hf_Ar+2.csv"
+table = "tbl_0bf0dd86ab78"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "check"
+notes = "Table 3 (p. 7), row HF: the paper's finite-field Hartree-Fock polarizability of the free ion (aug-PC-4), without electron correlation."
+
+[[datasets]]
+id = "ccsdt_Ar+2"
+material = "Ar+2"
+file = "Ar+2/wang_2021__ccsdt_Ar+2.csv"
+table = "tbl_0bf0dd86ab78"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "check"
+notes = "Table 3 (p. 7), row 'Ours.': CCSD(T)/aug-PC-4, all electrons correlated (p. 2); for a P state the mean over the three sublevels (Eq. 3). ECC (CCSD(T) - HF) = -0.059. The static value of the ion's band model (OEP 11, section 4.7)."
+
+[[datasets]]
+id = "hf_Ar+3"
+material = "Ar+3"
+file = "Ar+3/wang_2021__hf_Ar+3.csv"
+table = "tbl_0bf0dd86ab78"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "check"
+notes = "Table 3 (p. 7), row HF: the paper's finite-field Hartree-Fock polarizability of the free ion (aug-PC-4), without electron correlation."
+
+[[datasets]]
+id = "ccsdt_Ar+3"
+material = "Ar+3"
+file = "Ar+3/wang_2021__ccsdt_Ar+3.csv"
+table = "tbl_0bf0dd86ab78"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "check"
+notes = "Table 3 (p. 7), row 'Ours.': CCSD(T)/aug-PC-4, all electrons correlated (p. 2); for a P state the mean over the three sublevels (Eq. 3). ECC (CCSD(T) - HF) = -0.164. The static value of the ion's band model (OEP 11, section 4.7)."
+
+[[datasets]]
+id = "calc_medved_2000_Ne+2"
+material = "Ne+2"
+file = "Ne+2/wang_2021__calc_medved_2000_Ne+2.csv"
+table = "tbl_eede931cbc2d"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "reproduced"
+reproduced_from = ["M. Medved, P. W. Fowler and J. M. Hutson, Mol. Phys. 98, 453 (2000)"]
+notes = "Table 3 (p. 6), Ne2+, Calc., footnote dd (Ref. [96])."
+
+[[datasets]]
+id = "chf_markiewicz_1981_Ne+6"
+material = "Ne+6"
+file = "Ne+6/wang_2021__chf_markiewicz_1981_Ne+6.csv"
+table = "tbl_eede931cbc2d"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "reproduced"
+reproduced_from = ["E. Markiewicz, R. P. McEachran and A. D. Stauffer, J. Phys. B 14, 949 (1981)"]
+notes = "Table 3 (p. 6), Ne6+, CHF (coupled Hartree-Fock), footnote w (Ref. [46]); equal to the paper's own HF value, 0.5251."
+
+[[datasets]]
+id = "uhf_drake_1968_Ne+6"
+material = "Ne+6"
+file = "Ne+6/wang_2021__uhf_drake_1968_Ne+6.csv"
+table = "tbl_eede931cbc2d"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "reproduced"
+reproduced_from = ["G. W. F. Drake and M. Cohen, J. Chem. Phys. 48, 1168 (1968)"]
+notes = "Table 3 (p. 6), Ne6+, row 'UHF^y': the footnote y (Ref. [104]) is on the row's label and the value 0.471 is printed bare (image checked)."
+
+[[datasets]]
+id = "chf_stewart_1975_Ar+2"
+material = "Ar+2"
+file = "Ar+2/wang_2021__chf_stewart_1975_Ar+2.csv"
+table = "tbl_0bf0dd86ab78"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "reproduced"
+reproduced_from = ["R. F. Stewart, Mol. Phys. 30, 1283 (1975)"]
+notes = "Table 3 (p. 7), Ar2+, CHF (coupled Hartree-Fock), footnote rrr (Ref. [45])."
+
+[[datasets]]
+id = "calc_medved_2000_Ar+2"
+material = "Ar+2"
+file = "Ar+2/wang_2021__calc_medved_2000_Ar+2.csv"
+table = "tbl_0bf0dd86ab78"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "reproduced"
+reproduced_from = ["M. Medved, P. W. Fowler and J. M. Hutson, Mol. Phys. 98, 453 (2000)"]
+notes = "Table 3 (p. 7), Ar2+, Calc., footnote jjj (Ref. [96]; the cells file reads 'ijj', the image 'jjj')."
+
+[[datasets]]
+id = "chf_stewart_1975_Ar+3"
+material = "Ar+3"
+file = "Ar+3/wang_2021__chf_stewart_1975_Ar+3.csv"
+table = "tbl_0bf0dd86ab78"
+quantity = "polarizability"
+unit = "au"
+abscissa_unit = "angstrom"
+use = "reproduced"
+reproduced_from = ["R. F. Stewart, Mol. Phys. 30, 1283 (1975)"]
+notes = "Table 3 (p. 7), Ar3+, CHF (coupled Hartree-Fock), footnote rrr (Ref. [45])."

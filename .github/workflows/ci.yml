@@ -74,6 +74,6 @@ jobs:
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
       - run: uv venv --python 3.12
       - run: uv pip install --resolution lowest-direct -e ".[gas]"
-      - run: uv pip install pytest pytest-xdist pytest-randomly hypothesis beartype matplotlib sphinx
+      - run: uv pip install pytest pytest-xdist pytest-randomly hypothesis beartype matplotlib sphinx mpmath
       - run: uv pip list
       - run: .venv/bin/python -m pytest -n auto --dist loadfile

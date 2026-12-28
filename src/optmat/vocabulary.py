@@ -48,6 +48,7 @@ FAMILIES: Final = (
     "composition",
     "transport",
     "thermodynamic",
+    "continuum",
 )
 """The families of quantities, each a directory of ``data/values/``."""
 
@@ -65,6 +66,9 @@ ABSCISSAE: Final = MappingProxyType(
         "intensity": frozenset({"W/m2", "W/cm2"}),
         "field": frozenset({"V/m", "V/cm", "au"}),
         "duration": frozenset({"s", "ns", "ps", "fs"}),
+        # OEP 11, phase 4: the position of a detection volume across a focus.
+        "position": frozenset({"m", "mm", "um"}),
+        "electron_wavenumber": frozenset({"bohr-1"}),
         "label": frozenset({""}),
         "none": frozenset({""}),
     }
@@ -74,8 +78,13 @@ ABSCISSAE: Final = MappingProxyType(
 ``wavelength`` is a wavelength, a vacuum (or air) wavenumber or a photon energy; the
 cell ``inf`` is the static limit and ``not stated`` a wavelength the source does not
 give. ``order`` is the order of a moment. ``duration`` is a pulse duration (a
-laser-damage threshold against pulse length). ``field`` is the amplitude of a static
-(or peak) electric field; ``au`` is the atomic unit of field, E_h / (e a_0). A
+laser-damage threshold against pulse length). ``position`` is a distance along a
+stated axis from a stated origin (an ion yield against where in the focus it was
+collected). ``field`` is the amplitude of a static
+(or peak) electric field; ``au`` is the atomic unit of field, E_h / (e a_0).
+``electron_wavenumber`` is the wavenumber k of a free electron in the field of an ion
+(``bohr-1``, the atomic unit 1/a_0): 0 is the threshold, and the electron's energy is
+k^2/2 hartree (OEP 12). A
 ``label`` abscissa is not a number: its cells name the rows (a transition, a state).
 ``none`` has empty cells: the value stands alone (an ionisation energy), described by
 its parameters.
@@ -307,6 +316,14 @@ QUANTITIES: Final = MappingProxyType(
             "refractive",
             _ONE,
         ),
+        # OEP 10, phase 4: soft x-ray tables of a film's permittivity print 1 - Re eps.
+        "permittivity_decrement": Quantity(
+            "1 - epsilon_1, the decrement of the real part of a solid's relative "
+            "permittivity below 1, as soft x-ray tables print it (parameters as for "
+            "refractive_index)",
+            "refractive",
+            _ONE,
+        ),
         "refractive_index_deviation": Quantity(
             "a solid's measured n minus the value of the formula parameters.reference "
             "(a formula id, source/formula) at the same wavelength",
@@ -331,6 +348,41 @@ QUANTITIES: Final = MappingProxyType(
             "threshold",
             "absorption",
             frozenset({"cm2", "Mb"}),
+        ),
+        # OEP 12, phase 3: the measured quantities that fix the photorecombination
+        # amplitude's modulus on the axis (section 4.5).
+        "partial_photoionization_cross_section": Quantity(
+            "photoionisation cross section per particle into one channel: the "
+            "subshell parameters.subshell ionised, leaving the ion in "
+            "parameters.ion_level (a level, a term summed over its levels, or the "
+            "source's label), against the photon's energy or wavelength; "
+            "parameters.satellites says whether the satellites (the ion left excited "
+            "by shake-up) are counted in it (excluded, included, or none open)",
+            "absorption",
+            frozenset({"cm2", "Mb"}),
+            required=("subshell", "ion_level", "satellites"),
+        ),
+        "photoelectron_asymmetry_parameter": Quantity(
+            "beta of the photoelectron angular distribution "
+            "dsigma/dOmega = (sigma/4 pi)[1 + beta P2(cos theta)] for linearly "
+            "polarised light, theta from the polarisation, of the channel of "
+            "parameters.subshell and .ion_level; parameters.polarization: how the "
+            "light was polarised and how beta was obtained from it",
+            "absorption",
+            _ONE,
+            required=("subshell", "ion_level", "polarization"),
+        ),
+        # OEP 12, neon's measured inputs: a table of the cross-section per unit solid
+        # angle at one angle, beside the partial cross-section and beta it follows from.
+        "differential_photoionization_cross_section": Quantity(
+            "photoionisation cross section per particle and unit solid angle into the "
+            "channel of parameters.subshell, .ion_level and .satellites (as for "
+            "partial_photoionization_cross_section), at the angle of parameters.angle "
+            "(its value and the direction it is measured from), for light polarised as "
+            "parameters.polarization",
+            "absorption",
+            frozenset({"cm2/sr", "Mb/sr"}),
+            required=("subshell", "ion_level", "satellites", "polarization", "angle"),
         ),
         "excited_state_photoionization_cross_section": Quantity(
             "one-photon photoionisation cross section of an excited level of the atom "
@@ -413,6 +465,12 @@ QUANTITIES: Final = MappingProxyType(
         ),
         "polarizability_imaginary": Quantity(
             "imaginary part of the polarizability above threshold",
+            "absorption",
+            _POLARIZABILITY_UNITS,
+        ),
+        "polarizability_real": Quantity(
+            "real part of the complex polarizability above threshold, beside "
+            "polarizability_imaginary; it may be negative, unlike polarizability",
             "absorption",
             _POLARIZABILITY_UNITS,
         ),
@@ -549,6 +607,31 @@ QUANTITIES: Final = MappingProxyType(
             "absorption",
             _ONE,
             required=("thickness_mm",),
+        ),
+        # The powers of a surface or a stack of films (OEP 10, TC-385): the angle of
+        # each row is in the column "angle" (rad, mrad or deg), from the surface or
+        # from the normal as parameters.angle_from says.
+        "reflectance": Quantity(
+            "the specular power reflectance R of a surface or a stack of films, a "
+            "fraction (parameters.polarization: s, p or unpolarized; .angle_from: "
+            "grazing, the angle from the surface, or normal, the angle of incidence, "
+            "the angle of each row in the column angle; .roughness_nm where the source "
+            "states one; the substrate, the layers and the density in notes)",
+            "absorption",
+            _ONE,
+            required=("polarization", "angle_from"),
+            columns=("angle",),
+        ),
+        "transmittance": Quantity(
+            "the power transmittance T of a film or a stack of films, the transmitted "
+            "over the incident power with the reflections at its faces included "
+            "(parameters.thickness_nm: the film's thickness, its layers in notes; "
+            ".mounting: free-standing or what the film is mounted on; "
+            ".polarization, .angle_from and the column angle as for reflectance)",
+            "absorption",
+            _ONE,
+            required=("thickness_nm", "mounting", "polarization", "angle_from"),
+            columns=("angle",),
         ),
         "absorption_coefficient": Quantity(
             "attenuation coefficient of the intensity per length in a solid "
@@ -939,6 +1022,17 @@ QUANTITIES: Final = MappingProxyType(
             abscissae=frozenset({"intensity"}),
             required=("wavelength_nm", "pulse_fs", "polarization", "read_at"),
         ),
+        # OEP 11, phase 4: yields resolved in space across a focus (V9).
+        "ionization_yield_profile": Quantity(
+            "ion yield of one charge state against the position of a small detection "
+            "volume scanned across the laser focus, at a fixed pulse energy "
+            "(parameters.wavelength_nm, .pulse_fs, .polarization, .ion: the charge "
+            "state counted, .position: the axis and origin of the abscissa; "
+            ".pulse_envelope and the detection volume where stated; unit as printed)",
+            "ionisation",
+            abscissae=frozenset({"position"}),
+            required=("wavelength_nm", "pulse_fs", "polarization", "ion", "position"),
+        ),
         "ionization_yield_spectrum": Quantity(
             "ion yield or probability against the photon energy or wavelength at a "
             "fixed peak intensity (parameters.intensity_w_cm2, .pulse_cycles: the "
@@ -1089,6 +1183,24 @@ QUANTITIES: Final = MappingProxyType(
             abscissae=frozenset({"none"}),
             required=("mixture",),
         ),
+        # The inputs of a scattering-factor index (OEP 10, phase 4): the number density
+        # of each element follows from a mass density, a composition and the mass of
+        # each atom.
+        "atom_mass": Quantity(
+            "the mass of one atom of the dataset's material (an element), as a source "
+            "prints it",
+            "composition",
+            frozenset({"g", "kg"}),
+            abscissae=frozenset({"none"}),
+        ),
+        "mass_density": Quantity(
+            "the mass density of a solid (parameters.form: bulk or film where the "
+            "source says; how the source obtained it, measured, assumed or fitted, in "
+            "notes)",
+            "thermodynamic",
+            frozenset({"kg/m3", "g/cm3"}),
+            abscissae=frozenset({"none"}),
+        ),
         # The dilute gases' transport and ideal-gas properties (OEP 1, section 4.3).
         "dilute_viscosity": Quantity(
             "the shear viscosity of the gas in the limit of zero density, a function "
@@ -1155,6 +1267,21 @@ QUANTITIES: Final = MappingProxyType(
             frozenset({"mol/m3", "mol/cm3", "mol/L", "kg/m3", "g/cm3"}),
             abscissae=frozenset({"pressure"}),
             required=("partner", "mole_fraction", "temperature_k"),
+        ),
+        # The continuum of an atom (OEP 12, section 5): published calculations of the
+        # states an electron reaches above threshold.
+        "scattering_phase_shift": Quantity(
+            "the short-range phase shift delta of partial wave parameters.partial_wave "
+            "of an electron in the field of the residual ion of charge "
+            "parameters.residual_charge, beyond the phase of the reference "
+            "parameters.reference (coulomb: the asymptote sin(kr + (Z/k) ln 2kr - "
+            "l pi/2 + sigma_l + delta) with sigma_l = arg Gamma(l + 1 - iZ/k)), as the "
+            "source tabulates it; parameters.channel names the channel (the ion's "
+            "state and the total symmetry) where more than one electron is treated",
+            "continuum",
+            frozenset({"rad"}),
+            abscissae=frozenset({"electron_wavenumber"}),
+            required=("partial_wave", "residual_charge", "reference"),
         ),
     }
 )

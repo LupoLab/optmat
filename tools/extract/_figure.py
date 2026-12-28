@@ -14,10 +14,12 @@ image is read from its pixels at their native resolution (:func:`image`); the sa
 :class:`Axis` maps a pixel to a value, calibrated from pixel positions written in the
 extraction script.
 
-The PDF is the library's original (``<directory>/original/source_01/*.pdf``).
+The PDF is the library's original (``<directory>/original/source_01/*.pdf``), or a
+group-library original passed as a path.
 """
 
 import ctypes
+import itertools
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -29,8 +31,14 @@ from _library import LIBRARY
 from pypdfium2 import raw
 
 
-def pdf(directory: str) -> Path:
-    """Return the one PDF of a library entry's original source."""
+def pdf(directory: str | Path) -> Path:
+    """Return the one PDF of a library entry's original source.
+
+    A path is returned as it is: a group-library original
+    (:func:`_library.archive_original`) is read the same way.
+    """
+    if isinstance(directory, Path):
+        return directory
     found = sorted((LIBRARY / directory / "original" / "source_01").glob("*.pdf"))
     if len(found) != 1:
         msg = f"{directory}: expected one original PDF, found {len(found)}"
@@ -72,7 +80,7 @@ def _vertices(obj: pdfium.PdfObject) -> np.ndarray:
 
 
 def paths(
-    directory: str, page: int, region: tuple[float, float, float, float]
+    directory: str | Path, page: int, region: tuple[float, float, float, float]
 ) -> list[Drawn]:
     """Return the vector paths of a page (1-based) that touch a region (l, b, r, t, pt).
 
@@ -91,7 +99,7 @@ def paths(
     return found
 
 
-def image(directory: str, page: int, index: int = 0) -> np.ndarray:
+def image(directory: str | Path, page: int, index: int = 0) -> np.ndarray:
     """Return a page's (1-based) embedded image as grey levels 0-255, native size."""
     document = pdfium.PdfDocument(str(pdf(directory)))
     images = [
@@ -103,6 +111,36 @@ def image(directory: str, page: int, index: int = 0) -> np.ndarray:
     if bitmap.ndim == 3:  # BGR(A): the mean of the colour channels
         bitmap = bitmap[..., :3].mean(axis=2)
     return np.asarray(bitmap, dtype=float)
+
+
+def strips(directory: str | Path, page: int) -> np.ndarray:
+    """Return a page (1-based) scanned as a column of image strips, as one image.
+
+    A scanned page may be embedded as many images, each a horizontal strip of the
+    page. They are stacked from the top of the page down at their native pixels, as
+    grey levels 0-255, after checking that they have one width and abut: each strip's
+    top edge is the bottom edge of the one above it, to within a hundredth of a point.
+    """
+    document = pdfium.PdfDocument(str(pdf(directory)))
+    found = []
+    for obj in document[page - 1].get_objects(max_depth=15):
+        if isinstance(obj, pdfium.PdfImage):
+            _, bottom, _, top = obj.get_bounds()
+            bitmap = obj.get_bitmap(render=False).to_numpy()
+            if bitmap.ndim == 3:  # BGR(A): the mean of the colour channels
+                bitmap = bitmap[..., :3].mean(axis=2)
+            found.append((top, bottom, np.asarray(bitmap, dtype=float)))
+    found.sort(key=lambda strip: -strip[0])
+    if len({strip[2].shape[1] for strip in found}) != 1:
+        msg = f"page {page}: the strips differ in width"
+        raise ValueError(msg)
+    for (_, below, _), (above, _, _) in itertools.pairwise(found):
+        if abs(below - above) > 0.01:  # pt
+            msg = (
+                f"page {page}: the strips do not abut ({below:.3f} against {above:.3f})"
+            )
+            raise ValueError(msg)
+    return np.vstack([strip[2] for strip in found])
 
 
 @dataclass(frozen=True)
@@ -203,7 +241,7 @@ def _colour(obj: pdfium.PdfObject, stroke: bool) -> tuple[int, int, int] | None:
 
 
 def painted(
-    directory: str, page: int, region: tuple[float, float, float, float]
+    directory: str | Path, page: int, region: tuple[float, float, float, float]
 ) -> list[Painted]:
     """Return the paths of a page (1-based) touching a region (l, b, r, t, pt), painted.
 
@@ -241,7 +279,7 @@ def painted(
 
 
 def texts(
-    directory: str, page: int, region: tuple[float, float, float, float]
+    directory: str | Path, page: int, region: tuple[float, float, float, float]
 ) -> list[tuple[str, float, float]]:
     """Return the text objects of a page (1-based) inside a region (l, b, r, t, pt).
 

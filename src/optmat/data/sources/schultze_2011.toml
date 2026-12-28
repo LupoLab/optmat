@@ -1,0 +1,229 @@
+citation = "M. Schultze, B. Bergues, H. Schröder, F. Krausz and K. L. Kompa, \"Spatially resolved measurement of ionization yields in the focus of an intense laser pulse\", New J. Phys. 13, 033001 (2011)"
+doi = "10.1088/1367-2630/13/3/033001"
+library = "Schultze_2011_SpatiallyResolvedMeasurement"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Argon ion yields resolved in space across the focus of 780 nm, 48 fs \
+(FWHM in intensity), 1.5 mJ linearly polarised pulses at 1 kHz, focused by an \
+achromatic doublet of 15 cm focal length into argon at 3e-7 mbar (background 2e-8 \
+mbar), with a reflectron time-of-flight spectrometer (p. 4). An aperture of 10 um \
+diameter in the extractor confines the detection volume to a cylinder whose axis, x, \
+is the direction of extraction, perpendicular to the beam; the reflector, used as an \
+energy filter, confines it to 13 um along x. The focus is moved along x to scan the \
+volume across it (pp. 4-5). All charge states are recorded in one spectrum, 'with \
+practically the same detection efficiency' (p. 4), integrated over 1000 shots."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the \
+version of record, 10 pages: pdf page 1 is the publisher's cover sheet and the article's \
+pages 1-9 are pdf pages 2-10. Pages cited here are pdf pages. Read for OEP 11, phase 4 (V9): the \
+ladder of argon's rates against measured yields of Ar+ to Ar6+, as ratios between \
+stages. tools/extract/schultze_2011.py reads Figure 2 from its vector drawing.
+
+WHAT IS CURATED. Figure 2 (pdf p. 6), its circles: the yields of Ar1+ to Ar6+ against \
+the position x of the detection volume from the beam axis, -20 to 20 um in 1 um steps, \
+in arbitrary units. The six panels share one scale (their axes are drawn alike, and \
+the method gives the charge states' relative amounts in one spectrum, p. 4), so the \
+ratios between charge states at one x are meaningful; the absolute yield is not. The \
+seventh panel, half the sum over charge states, is not curated: it follows from the \
+others. The solid lines, the authors' ADK calculation, are not curated.
+
+THE AUTHORS' CALCULATION (p. 6), not data: ADK rates, a Gaussian intensity profile in x \
+and y, a sine-squared envelope of the field, the detection volume's finite size taken \
+into account; their best agreement is for a peak intensity of 7.4e15 W/cm2 and a focal \
+width of 15 um FWHM in intensity. The intensity is therefore not measured: it is ADK's \
+fit. 'The remaining discrepancies reveal that the focal geometry is far more complex \
+than is assumed in the calculation' (p. 6): the measured profiles are asymmetric between \
+the two sides of the focus. 'A striking feature of the experimental data is the \
+presence of' Ar1+ 'in the center of the focus' (p. 6), with Ar1+ to Ar5+ as '1 to 35' \
+(p. 7), which ADK does not give. The paper does not say which measurement the 1 to 35 \
+is taken from: the curated profile gives 0.0223 to 0.6312, 1 to 28, at x = 0, and 1 to \
+24 summed over -2 to 2 um. Figure 1(b), the time-of-flight spectrum of the most intense \
+part of the focus (not curated), may be its source. The discrepancy is not resolved.
+
+DIGITISING. Every circle is a closed path of four cubic curves (13 vertices) inside one \
+path per series, blue for Ar1+ to Ar5+ and green for Ar6+ (whose arrow in the bottom \
+left panel points to the lower of its two series). A marker's position is the centre \
+of its bounding box; each axis is calibrated from its own tick marks (five on x, four \
+on y), all read from the drawing: the -20 tick of x is drawn within the panel frame's \
+own path, the others as paths of their own. The ticks of each axis lie on one linear \
+scale within 0.03 pt. One y unit of 0.1 is 9.7 pt, so the \
+reading is good to 0.001 of the yield; the scatter of the points, a few hundredths, is \
+the measurement's. The Ar3+ series has 40 circles: none is drawn at x = -20 um. The \
+markers are 0.95 to 1.03 um apart.
+
+OVERLAY (2026-12-20). The page rendered at 6x, with a cross drawn at each curated \
+point mapped back from its values through its panel's calibration: every circle of the \
+five curated panels carries a cross at its centre, and none falls elsewhere; a value \
+mapped back lies within 0.016 pt of its drawn marker. Against the group library's \
+image of the figure, by eye: Ar1+'s right maximum 0.245 at 17 um, Ar4+'s 0.33 at 5 um, \
+Ar5+'s 0.63 at the centre and Ar6+'s 0.185 at -2 um (green) are where the figure has \
+them. The circles are the measurement; the lines, the authors' ADK, are not read.
+
+ASYMMETRY. The measured profiles differ between the two sides: Ar1+'s maximum is at \
+-14 um (0.1496, equal at -13 um) and at 17 um (0.2450); Ar2+'s at -12 and 13 um. Ar4+'s \
+left side is a plateau: 0.2571 at -5 um against 0.2549 at -7 um.
+
+ODDITIES. The caption calls x 'the distance of the detection volume from the beam \
+axis'; the text says x = 0 is the centre of the focus (p. 5). Ar6+ is drawn in the same \
+panel as Ar5+."""
+
+[[datasets]]
+id = "fig2_Ar1+"
+material = "Ar"
+file = "Ar/schultze_2011__fig2_Ar1+.csv"
+table = "fig_2"
+digitised = "vector"
+quantity = "ionization_yield_profile"
+unit = "arb. units"
+abscissa = "position"
+abscissa_unit = "um"
+use = "check"
+notes = "Figure 2 (pdf p. 6), top left panel, blue circles: the yield of Ar1+ against the position x of the detection volume, arbitrary units on the scale the six charge states share (the record's notes). 0.001: the digitising; the measurement's own uncertainty is not stated."
+[datasets.uncertainty]
+absolute = 0.001
+level = "not stated"
+[datasets.parameters]
+wavelength_nm = 780
+pulse_fs = 48
+pulse_fs_definition = "FWHM in intensity (p. 4)"
+polarization = "linear"
+ion = "Ar1+"
+position = "x, the direction of ion extraction, perpendicular to the beam; x = 0 is the centre of the focus (p. 5)"
+pulse_energy_mj = 1.5
+detection_volume = "a cylinder 10 um in diameter and 13 um long along x (p. 4)"
+pressure_mbar = 3e-7
+intensity = "not measured; 7.4e15 W/cm2 at the centre is the authors' ADK fit (p. 6)"
+
+[[datasets]]
+id = "fig2_Ar2+"
+material = "Ar"
+file = "Ar/schultze_2011__fig2_Ar2+.csv"
+table = "fig_2"
+digitised = "vector"
+quantity = "ionization_yield_profile"
+unit = "arb. units"
+abscissa = "position"
+abscissa_unit = "um"
+use = "check"
+notes = "Figure 2 (pdf p. 6), top right panel, blue circles: the yield of Ar2+ against the position x of the detection volume, arbitrary units on the scale the six charge states share (the record's notes). 0.001: the digitising; the measurement's own uncertainty is not stated."
+[datasets.uncertainty]
+absolute = 0.001
+level = "not stated"
+[datasets.parameters]
+wavelength_nm = 780
+pulse_fs = 48
+pulse_fs_definition = "FWHM in intensity (p. 4)"
+polarization = "linear"
+ion = "Ar2+"
+position = "x, the direction of ion extraction, perpendicular to the beam; x = 0 is the centre of the focus (p. 5)"
+pulse_energy_mj = 1.5
+detection_volume = "a cylinder 10 um in diameter and 13 um long along x (p. 4)"
+pressure_mbar = 3e-7
+intensity = "not measured; 7.4e15 W/cm2 at the centre is the authors' ADK fit (p. 6)"
+
+[[datasets]]
+id = "fig2_Ar3+"
+material = "Ar"
+file = "Ar/schultze_2011__fig2_Ar3+.csv"
+table = "fig_2"
+digitised = "vector"
+quantity = "ionization_yield_profile"
+unit = "arb. units"
+abscissa = "position"
+abscissa_unit = "um"
+use = "check"
+notes = "Figure 2 (pdf p. 6), middle left panel, blue circles: the yield of Ar3+ against the position x of the detection volume, arbitrary units on the scale the six charge states share (the record's notes). 0.001: the digitising; the measurement's own uncertainty is not stated."
+[datasets.uncertainty]
+absolute = 0.001
+level = "not stated"
+[datasets.parameters]
+wavelength_nm = 780
+pulse_fs = 48
+pulse_fs_definition = "FWHM in intensity (p. 4)"
+polarization = "linear"
+ion = "Ar3+"
+position = "x, the direction of ion extraction, perpendicular to the beam; x = 0 is the centre of the focus (p. 5)"
+pulse_energy_mj = 1.5
+detection_volume = "a cylinder 10 um in diameter and 13 um long along x (p. 4)"
+pressure_mbar = 3e-7
+intensity = "not measured; 7.4e15 W/cm2 at the centre is the authors' ADK fit (p. 6)"
+
+[[datasets]]
+id = "fig2_Ar4+"
+material = "Ar"
+file = "Ar/schultze_2011__fig2_Ar4+.csv"
+table = "fig_2"
+digitised = "vector"
+quantity = "ionization_yield_profile"
+unit = "arb. units"
+abscissa = "position"
+abscissa_unit = "um"
+use = "check"
+notes = "Figure 2 (pdf p. 6), middle right panel, blue circles: the yield of Ar4+ against the position x of the detection volume, arbitrary units on the scale the six charge states share (the record's notes). 0.001: the digitising; the measurement's own uncertainty is not stated."
+[datasets.uncertainty]
+absolute = 0.001
+level = "not stated"
+[datasets.parameters]
+wavelength_nm = 780
+pulse_fs = 48
+pulse_fs_definition = "FWHM in intensity (p. 4)"
+polarization = "linear"
+ion = "Ar4+"
+position = "x, the direction of ion extraction, perpendicular to the beam; x = 0 is the centre of the focus (p. 5)"
+pulse_energy_mj = 1.5
+detection_volume = "a cylinder 10 um in diameter and 13 um long along x (p. 4)"
+pressure_mbar = 3e-7
+intensity = "not measured; 7.4e15 W/cm2 at the centre is the authors' ADK fit (p. 6)"
+
+[[datasets]]
+id = "fig2_Ar5+"
+material = "Ar"
+file = "Ar/schultze_2011__fig2_Ar5+.csv"
+table = "fig_2"
+digitised = "vector"
+quantity = "ionization_yield_profile"
+unit = "arb. units"
+abscissa = "position"
+abscissa_unit = "um"
+use = "check"
+notes = "Figure 2 (pdf p. 6), bottom left panel, blue circles: the yield of Ar5+ against the position x of the detection volume, arbitrary units on the scale the six charge states share (the record's notes). 0.001: the digitising; the measurement's own uncertainty is not stated."
+[datasets.uncertainty]
+absolute = 0.001
+level = "not stated"
+[datasets.parameters]
+wavelength_nm = 780
+pulse_fs = 48
+pulse_fs_definition = "FWHM in intensity (p. 4)"
+polarization = "linear"
+ion = "Ar5+"
+position = "x, the direction of ion extraction, perpendicular to the beam; x = 0 is the centre of the focus (p. 5)"
+pulse_energy_mj = 1.5
+detection_volume = "a cylinder 10 um in diameter and 13 um long along x (p. 4)"
+pressure_mbar = 3e-7
+intensity = "not measured; 7.4e15 W/cm2 at the centre is the authors' ADK fit (p. 6)"
+
+[[datasets]]
+id = "fig2_Ar6+"
+material = "Ar"
+file = "Ar/schultze_2011__fig2_Ar6+.csv"
+table = "fig_2"
+digitised = "vector"
+quantity = "ionization_yield_profile"
+unit = "arb. units"
+abscissa = "position"
+abscissa_unit = "um"
+use = "check"
+notes = "Figure 2 (pdf p. 6), bottom left panel, green circles: the yield of Ar6+ against the position x of the detection volume, arbitrary units on the scale the six charge states share (the record's notes). 0.001: the digitising; the measurement's own uncertainty is not stated."
+[datasets.uncertainty]
+absolute = 0.001
+level = "not stated"
+[datasets.parameters]
+wavelength_nm = 780
+pulse_fs = 48
+pulse_fs_definition = "FWHM in intensity (p. 4)"
+polarization = "linear"
+ion = "Ar6+"
+position = "x, the direction of ion extraction, perpendicular to the beam; x = 0 is the centre of the focus (p. 5)"
+pulse_energy_mj = 1.5
+detection_volume = "a cylinder 10 um in diameter and 13 um long along x (p. 4)"
+pressure_mbar = 3e-7
+intensity = "not measured; 7.4e15 W/cm2 at the centre is the authors' ADK fit (p. 6)"

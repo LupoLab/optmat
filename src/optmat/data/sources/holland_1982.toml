@@ -1,0 +1,184 @@
+citation = "D. M. P. Holland, A. C. Parr, D. L. Ederer, J. L. Dehmer and J. B. West, \"The angular distribution parameters of argon, krypton and xenon for use in calibration of electron spectrometers\", Nucl. Instrum. Methods 195, 331-337 (1982)"
+doi = "10.1016/0029-554x(82)90793-5"
+library = "Holland_1982_AngularDistributionParameters"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Photoelectron angular distributions with synchrotron radiation (SURF II, \
+National Bureau of Standards): a 2 m normal-incidence monochromator (0.4 A, about 7 meV \
+at 15 eV) and a 50 mm hemispherical analyser rotated in the plane perpendicular to the \
+beam (acceptance +-2 degrees; combined resolution about 120 mV), spectra of both \
+fine-structure levels at 0, 45 and 90 degrees to the major polarisation axis (p. 332). \
+The light is elliptically polarised; Eq. (1), I(theta) = k[1 + (beta/4)(3 P cos 2theta \
++ 1)], with theta from the major polarisation axis (the plane of the ring) and P = \
+(I_par - I_perp)/(I_par + I_perp) measured at each photon energy with a three-mirror \
+analyser: for P = 1 it is 1 + beta P2(cos theta), the usual beta. Krypton's and \
+xenon's two levels are resolved; argon's 'were easily deconvoluted by a computer \
+program using the known spin-orbit splitting' (p. 332). The relative beta were \
+normalised, not measured absolutely: the analyser could not be calibrated with helium, \
+and the angular correction factors were set from 'Recent values for the argon \
+asymmetry parameter averaged for the' two levels 'measured at a few photon energies \
+with the use of laboratory line sources', with a smooth variation of beta assumed \
+between the 3p thresholds and the 3s3p6 4p resonance at 26.62 eV (p. 332)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the \
+version of record. Page 1 of the library's copy is flagged as possibly foreign; the \
+paper's title, authors and text are on it, and Table 1 is on p. 333. Read for OEP 12, \
+phase 3: argon's 3p asymmetry parameter by level of the ion, the printed table that \
+replaces the digitised figure of houlgate_1976 as the measured beta of argon's \
+recommended photorecombination table where it reaches (TC-1185, TC-1186).
+
+WHAT IS CURATED. Table 1 (p. 333), every cell: beta_3/2 and beta_1/2 of argon (16.31 \
+to 24.80 eV; beta_1/2 from 16.53 eV), krypton (14.59 to 24.80 eV; beta_1/2 from 15.50 \
+eV) and xenon (13.05 to 24.80 eV; beta_1/2 from 14.17 eV), each at the photon energy \
+as printed, with the printed wavelength (A) in its own column. The two levels' \
+thresholds, as the paper prints them: argon 15.76 and 15.94 eV (p. 334), krypton 14.00 \
+and 14.67 eV (p. 335), xenon 12.13 and 13.44 eV (p. 336). Each printed energy is h c / \
+lambda of its printed wavelength in vacuum to its rounding (checked by the extraction \
+script). The group library holds the table only as markup; every cell was compared with \
+the table's image (TC-1185).
+
+UNCERTAINTY. 'The errors quoted in table 1 were derived from four sources: statistics, \
+polarization, angular corrections and data reproducibility' (p. 332): the statistical \
+error significant only at high photon energies and near threshold (low count rates); \
+the polarisation's error important only for small nonzero beta; the angular correction \
+factor, never more than about 4 %; each level's beta found from two of the three angles \
+and checked against the third, the difference, 'typically 3-4% and never exceeded 7%', \
+a guide to systematic errors (pp. 332-333). The level is not stated; the uncertainty \
+is used as a standard uncertainty. How the four were combined is not stated, nor how \
+far the two levels' errors are correlated (they share the normalisation, the \
+polarisation and nearly the same angular correction).
+
+THE NORMALISATION. Because the relative beta were normalised to argon's line-source \
+values averaged over the two levels (p. 332), argon's beta here is not independent of \
+those values: the paper does not name them, but Dehmer et al. 1975 (dehmer_1975, an \
+author of this paper among theirs) are among the line-source measurements it plots and \
+compares (Fig. 1). A comparison with dehmer_1975 tests the consistency of the \
+normalisation, not an independent measurement (TC-1187).
+
+NEAR THRESHOLD. Points below about 300 to 400 meV of electron energy were measured and \
+not reported, 'due to the uncertainty in the angular correction factor' (p. 334); they \
+'indicated a sharp fall' of beta for both levels (p. 334). Argon's first rows, 16.31 eV \
+(beta_3/2 only; 0.37 eV above the 2P1/2 threshold) and 16.53 eV, are the first reported.
+
+KRYPTON AND XENON. Curated only (OEP 12, phase 4). The authors note that krypton's 24.80 \
+eV row lies near the 4s4p6 5p resonances at 24.92 and 24.99 eV, which may explain its \
+departure from the calculation they compare with (p. 335)."""
+
+[[datasets]]
+id = "ar_3p_2p32"
+material = "Ar"
+file = "Ar/holland_1982__ar_3p_2p32.csv"
+table = "tbl_1"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "primary"
+columns = { wavelength = "angstrom" }
+notes = "Table 1, argon, beta_3/2: 16 rows from 16.31 to 24.80 eV. With ar_3p_2p12, the measured beta of argon's recommended photorecombination table, combined by the ion levels' statistical weights (TC-1186)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "3p"
+ion_level = "Ar+ 3s2 3p5 2P3/2"
+polarization = "elliptically polarised synchrotron radiation, P measured at each photon energy; beta from Eq. (1)"
+
+[[datasets]]
+id = "ar_3p_2p12"
+material = "Ar"
+file = "Ar/holland_1982__ar_3p_2p12.csv"
+table = "tbl_1"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "primary"
+columns = { wavelength = "angstrom" }
+notes = "Table 1, argon, beta_1/2: 15 rows from 16.53 to 24.80 eV (none at 16.31 eV). With ar_3p_2p32, the measured beta of argon's recommended photorecombination table (TC-1186)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "3p"
+ion_level = "Ar+ 3s2 3p5 2P1/2"
+polarization = "elliptically polarised synchrotron radiation, P measured at each photon energy; beta from Eq. (1)"
+
+[[datasets]]
+id = "kr_4p_2p32"
+material = "Kr"
+file = "Kr/holland_1982__kr_4p_2p32.csv"
+table = "tbl_1"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "primary"
+columns = { wavelength = "angstrom" }
+notes = "Table 1, krypton, beta_3/2: 17 rows from 14.59 to 24.80 eV. The 24.80 eV row lies near the 4s4p6 5p resonances (p. 335). Curated only; krypton has no photorecombination table (OEP 12, phase 4)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "4p"
+ion_level = "Kr+ 4s2 4p5 2P3/2"
+polarization = "elliptically polarised synchrotron radiation, P measured at each photon energy; beta from Eq. (1)"
+
+[[datasets]]
+id = "kr_4p_2p12"
+material = "Kr"
+file = "Kr/holland_1982__kr_4p_2p12.csv"
+table = "tbl_1"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "primary"
+columns = { wavelength = "angstrom" }
+notes = "Table 1, krypton, beta_1/2: 15 rows from 15.50 to 24.80 eV. Curated only (OEP 12, phase 4)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "4p"
+ion_level = "Kr+ 4s2 4p5 2P1/2"
+polarization = "elliptically polarised synchrotron radiation, P measured at each photon energy; beta from Eq. (1)"
+
+[[datasets]]
+id = "xe_5p_2p32"
+material = "Xe"
+file = "Xe/holland_1982__xe_5p_2p32.csv"
+table = "tbl_1"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "primary"
+columns = { wavelength = "angstrom" }
+notes = "Table 1, xenon, beta_3/2: 16 rows from 13.05 to 24.80 eV. Curated only; xenon has no photorecombination table (OEP 12, phase 4)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "5p"
+ion_level = "Xe+ 5s2 5p5 2P3/2"
+polarization = "elliptically polarised synchrotron radiation, P measured at each photon energy; beta from Eq. (1)"
+
+[[datasets]]
+id = "xe_5p_2p12"
+material = "Xe"
+file = "Xe/holland_1982__xe_5p_2p12.csv"
+table = "tbl_1"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "primary"
+columns = { wavelength = "angstrom" }
+notes = "Table 1, xenon, beta_1/2: 13 rows from 14.17 to 24.80 eV. Curated only (OEP 12, phase 4)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "5p"
+ion_level = "Xe+ 5s2 5p5 2P1/2"
+polarization = "elliptically polarised synchrotron radiation, P measured at each photon energy; beta from Eq. (1)"

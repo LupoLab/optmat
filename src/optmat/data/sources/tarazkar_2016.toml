@@ -5,7 +5,7 @@ identity = "VALIDATED"
 kind = "theory"
 technique = "MCSCF (active spaces optimised at 800 nm) cubic response (DALTON) with t-aug-cc-pV5Z for He, Ne, Ar, Kr and their ions up to 6+ (CCSD for the closed-shell neutrals and 6+ ions as a benchmark); DFWM gamma dispersion from about 100 nm above the two-photon resonance to the static limit (Figs. 8-11)."
 notes = """Pages: article 012514, pdf pages 1-11. The subject is multiply charged ions \
-(not curated; notes only): n2 falls on ionisation (He+ 0.107 against He 3.543 x 10^-9 \
+(curated since 2026-12-19, below): n2 falls on ionisation (He+ 0.107 against He 3.543 x 10^-9 \
 cm^2/TW static) and turns negative for Ne3+ to Ne5+, Ar5+, Ar6+, Kr5+, Kr6+ (Table II).
 
 CONVENTION (Eq. 2, pdf page 2): the same Taylor expansion of the induced dipole as \
@@ -27,7 +27,18 @@ recorded. Text (pdf page 8): 'the n2 at 800 nm for He is calculated to be 3.64 x
 cm^2/TW and for Kr the n2 increases to 2.46 x 10^-7 cm^2/TW [27]' (tarazkar_2014's \
 calculations): datasets n2_800nm_He, n2_800nm_Kr (reproduced from tarazkar_2014, whose \
 paper states only the gamma^(4) and n4 values; the n2 here are this paper's \
-statement)."""
+statement).
+
+ADDED 2026-12-19 (OEP 11, phase 5; TC-1145). The ions of helium, neon and argon are \
+now materials (TC-440, TC-1100), and Table II's rows for He+, Ne+ to Ne+6 and Ar+ to \
+Ar+6 are datasets, both columns: n2_static_<ion> and n2_lambda_min_<ion>, the second \
+with its wavelength 'not stated'. The ions of krypton are not written (OEP 11, Q9). \
+The values are for the symmetries of Figs. 9 and 10 (captions, pp. 9-10), the ground \
+terms: 2P_u for the +1 and +5 ions, 3P_g for +2 and +4, 4S_u for +3, 1S_g for +6. For a \
+P term the mean (gamma_xxxx + 2 gamma_zzzz)/3 over |M_L| = 0 and 1 (Eq. 4, p. 3). \
+lambda_min is 'about 100 nm above the two-photon absorption resonance' (Table II \
+caption, p. 9) and is not printed; the curves of Figs. 8-11, from which Table II was \
+computed, and the supplement's tables are not curated (OEP 11, Q10)."""
 
 [[datasets]]
 id = "n2_static_He"
@@ -127,6 +138,448 @@ state = { pressure_pa = 101325, temperature_k = 293.9 }
 density = "ideal"
 use = "check"
 notes = "pdf page 8: 'for Kr the n2 increases to 2.46 x 10^-7 cm^2/TW' at 800 nm (citing Ref. 27). 2.46e-7 cm^2/TW = 2.46e-19 cm^2/W. Inferred state as n2_static_Kr."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_static_He+"
+material = "He+"
+file = "He+/tarazkar_2016__n2_static_He+.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda -> infinity) (10^-9 cm^2/TW)': the static-limit n2 of the ion from the MCSCF DFWM gamma via Eq. (5), n2 = 8.28e-23 cm^2/W x gamma_DFWM (a.u.); for a P term the mean over the sublevels (gamma_xxxx + 2 gamma_zzzz)/3 (p. 3). THE STATE IS INFERRED, as for the neutrals (see the source notes); optmat reads gamma back with the paper's factor (OEP 11, section 4.8)."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_lambda_min_He+"
+material = "He+"
+file = "He+/tarazkar_2016__n2_lambda_min_He+.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda_min) (10^-9 cm^2/TW)': n2 at the shortest wavelength the paper explores for the ion, 'about 100 nm above the two-photon absorption resonance' (Table II caption, p. 9), which it does not state: the wavelength cell is 'not stated'. Read back as gamma with Eq. (5), it is the upper end of the band of the ion's cubic response (OEP 11, section 4.8). Inferred state as n2_static_He+."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_static_Ne+"
+material = "Ne+"
+file = "Ne+/tarazkar_2016__n2_static_Ne+.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda -> infinity) (10^-9 cm^2/TW)': the static-limit n2 of the ion from the MCSCF DFWM gamma via Eq. (5), n2 = 8.28e-23 cm^2/W x gamma_DFWM (a.u.); for a P term the mean over the sublevels (gamma_xxxx + 2 gamma_zzzz)/3 (p. 3). THE STATE IS INFERRED, as for the neutrals (see the source notes); optmat reads gamma back with the paper's factor (OEP 11, section 4.8)."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_lambda_min_Ne+"
+material = "Ne+"
+file = "Ne+/tarazkar_2016__n2_lambda_min_Ne+.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda_min) (10^-9 cm^2/TW)': n2 at the shortest wavelength the paper explores for the ion, 'about 100 nm above the two-photon absorption resonance' (Table II caption, p. 9), which it does not state: the wavelength cell is 'not stated'. Read back as gamma with Eq. (5), it is the upper end of the band of the ion's cubic response (OEP 11, section 4.8). Inferred state as n2_static_Ne+."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_static_Ne+2"
+material = "Ne+2"
+file = "Ne+2/tarazkar_2016__n2_static_Ne+2.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda -> infinity) (10^-9 cm^2/TW)': the static-limit n2 of the ion from the MCSCF DFWM gamma via Eq. (5), n2 = 8.28e-23 cm^2/W x gamma_DFWM (a.u.); for a P term the mean over the sublevels (gamma_xxxx + 2 gamma_zzzz)/3 (p. 3). THE STATE IS INFERRED, as for the neutrals (see the source notes); optmat reads gamma back with the paper's factor (OEP 11, section 4.8)."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_lambda_min_Ne+2"
+material = "Ne+2"
+file = "Ne+2/tarazkar_2016__n2_lambda_min_Ne+2.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda_min) (10^-9 cm^2/TW)': n2 at the shortest wavelength the paper explores for the ion, 'about 100 nm above the two-photon absorption resonance' (Table II caption, p. 9), which it does not state: the wavelength cell is 'not stated'. Read back as gamma with Eq. (5), it is the upper end of the band of the ion's cubic response (OEP 11, section 4.8). Inferred state as n2_static_Ne+2."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_static_Ne+3"
+material = "Ne+3"
+file = "Ne+3/tarazkar_2016__n2_static_Ne+3.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda -> infinity) (10^-9 cm^2/TW)': the static-limit n2 of the ion from the MCSCF DFWM gamma via Eq. (5), n2 = 8.28e-23 cm^2/W x gamma_DFWM (a.u.); for a P term the mean over the sublevels (gamma_xxxx + 2 gamma_zzzz)/3 (p. 3). THE STATE IS INFERRED, as for the neutrals (see the source notes); optmat reads gamma back with the paper's factor (OEP 11, section 4.8)."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_lambda_min_Ne+3"
+material = "Ne+3"
+file = "Ne+3/tarazkar_2016__n2_lambda_min_Ne+3.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda_min) (10^-9 cm^2/TW)': n2 at the shortest wavelength the paper explores for the ion, 'about 100 nm above the two-photon absorption resonance' (Table II caption, p. 9), which it does not state: the wavelength cell is 'not stated'. Read back as gamma with Eq. (5), it is the upper end of the band of the ion's cubic response (OEP 11, section 4.8). Inferred state as n2_static_Ne+3."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_static_Ne+4"
+material = "Ne+4"
+file = "Ne+4/tarazkar_2016__n2_static_Ne+4.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda -> infinity) (10^-9 cm^2/TW)': the static-limit n2 of the ion from the MCSCF DFWM gamma via Eq. (5), n2 = 8.28e-23 cm^2/W x gamma_DFWM (a.u.); for a P term the mean over the sublevels (gamma_xxxx + 2 gamma_zzzz)/3 (p. 3). THE STATE IS INFERRED, as for the neutrals (see the source notes); optmat reads gamma back with the paper's factor (OEP 11, section 4.8)."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_lambda_min_Ne+4"
+material = "Ne+4"
+file = "Ne+4/tarazkar_2016__n2_lambda_min_Ne+4.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda_min) (10^-9 cm^2/TW)': n2 at the shortest wavelength the paper explores for the ion, 'about 100 nm above the two-photon absorption resonance' (Table II caption, p. 9), which it does not state: the wavelength cell is 'not stated'. Read back as gamma with Eq. (5), it is the upper end of the band of the ion's cubic response (OEP 11, section 4.8). Inferred state as n2_static_Ne+4."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_static_Ne+5"
+material = "Ne+5"
+file = "Ne+5/tarazkar_2016__n2_static_Ne+5.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda -> infinity) (10^-9 cm^2/TW)': the static-limit n2 of the ion from the MCSCF DFWM gamma via Eq. (5), n2 = 8.28e-23 cm^2/W x gamma_DFWM (a.u.); for a P term the mean over the sublevels (gamma_xxxx + 2 gamma_zzzz)/3 (p. 3). THE STATE IS INFERRED, as for the neutrals (see the source notes); optmat reads gamma back with the paper's factor (OEP 11, section 4.8)."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_lambda_min_Ne+5"
+material = "Ne+5"
+file = "Ne+5/tarazkar_2016__n2_lambda_min_Ne+5.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda_min) (10^-9 cm^2/TW)': n2 at the shortest wavelength the paper explores for the ion, 'about 100 nm above the two-photon absorption resonance' (Table II caption, p. 9), which it does not state: the wavelength cell is 'not stated'. Read back as gamma with Eq. (5), it is the upper end of the band of the ion's cubic response (OEP 11, section 4.8). Inferred state as n2_static_Ne+5."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_static_Ne+6"
+material = "Ne+6"
+file = "Ne+6/tarazkar_2016__n2_static_Ne+6.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda -> infinity) (10^-9 cm^2/TW)': the static-limit n2 of the ion from the MCSCF DFWM gamma via Eq. (5), n2 = 8.28e-23 cm^2/W x gamma_DFWM (a.u.); for a P term the mean over the sublevels (gamma_xxxx + 2 gamma_zzzz)/3 (p. 3). THE STATE IS INFERRED, as for the neutrals (see the source notes); optmat reads gamma back with the paper's factor (OEP 11, section 4.8)."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_lambda_min_Ne+6"
+material = "Ne+6"
+file = "Ne+6/tarazkar_2016__n2_lambda_min_Ne+6.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda_min) (10^-9 cm^2/TW)': n2 at the shortest wavelength the paper explores for the ion, 'about 100 nm above the two-photon absorption resonance' (Table II caption, p. 9), which it does not state: the wavelength cell is 'not stated'. Read back as gamma with Eq. (5), it is the upper end of the band of the ion's cubic response (OEP 11, section 4.8). Inferred state as n2_static_Ne+6."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_static_Ar+"
+material = "Ar+"
+file = "Ar+/tarazkar_2016__n2_static_Ar+.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda -> infinity) (10^-9 cm^2/TW)': the static-limit n2 of the ion from the MCSCF DFWM gamma via Eq. (5), n2 = 8.28e-23 cm^2/W x gamma_DFWM (a.u.); for a P term the mean over the sublevels (gamma_xxxx + 2 gamma_zzzz)/3 (p. 3). THE STATE IS INFERRED, as for the neutrals (see the source notes); optmat reads gamma back with the paper's factor (OEP 11, section 4.8)."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_lambda_min_Ar+"
+material = "Ar+"
+file = "Ar+/tarazkar_2016__n2_lambda_min_Ar+.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda_min) (10^-9 cm^2/TW)': n2 at the shortest wavelength the paper explores for the ion, 'about 100 nm above the two-photon absorption resonance' (Table II caption, p. 9), which it does not state: the wavelength cell is 'not stated'. Read back as gamma with Eq. (5), it is the upper end of the band of the ion's cubic response (OEP 11, section 4.8). Inferred state as n2_static_Ar+."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_static_Ar+2"
+material = "Ar+2"
+file = "Ar+2/tarazkar_2016__n2_static_Ar+2.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda -> infinity) (10^-9 cm^2/TW)': the static-limit n2 of the ion from the MCSCF DFWM gamma via Eq. (5), n2 = 8.28e-23 cm^2/W x gamma_DFWM (a.u.); for a P term the mean over the sublevels (gamma_xxxx + 2 gamma_zzzz)/3 (p. 3). THE STATE IS INFERRED, as for the neutrals (see the source notes); optmat reads gamma back with the paper's factor (OEP 11, section 4.8)."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_lambda_min_Ar+2"
+material = "Ar+2"
+file = "Ar+2/tarazkar_2016__n2_lambda_min_Ar+2.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda_min) (10^-9 cm^2/TW)': n2 at the shortest wavelength the paper explores for the ion, 'about 100 nm above the two-photon absorption resonance' (Table II caption, p. 9), which it does not state: the wavelength cell is 'not stated'. Read back as gamma with Eq. (5), it is the upper end of the band of the ion's cubic response (OEP 11, section 4.8). Inferred state as n2_static_Ar+2."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_static_Ar+3"
+material = "Ar+3"
+file = "Ar+3/tarazkar_2016__n2_static_Ar+3.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda -> infinity) (10^-9 cm^2/TW)': the static-limit n2 of the ion from the MCSCF DFWM gamma via Eq. (5), n2 = 8.28e-23 cm^2/W x gamma_DFWM (a.u.); for a P term the mean over the sublevels (gamma_xxxx + 2 gamma_zzzz)/3 (p. 3). THE STATE IS INFERRED, as for the neutrals (see the source notes); optmat reads gamma back with the paper's factor (OEP 11, section 4.8)."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_lambda_min_Ar+3"
+material = "Ar+3"
+file = "Ar+3/tarazkar_2016__n2_lambda_min_Ar+3.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda_min) (10^-9 cm^2/TW)': n2 at the shortest wavelength the paper explores for the ion, 'about 100 nm above the two-photon absorption resonance' (Table II caption, p. 9), which it does not state: the wavelength cell is 'not stated'. Read back as gamma with Eq. (5), it is the upper end of the band of the ion's cubic response (OEP 11, section 4.8). Inferred state as n2_static_Ar+3."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_static_Ar+4"
+material = "Ar+4"
+file = "Ar+4/tarazkar_2016__n2_static_Ar+4.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda -> infinity) (10^-9 cm^2/TW)': the static-limit n2 of the ion from the MCSCF DFWM gamma via Eq. (5), n2 = 8.28e-23 cm^2/W x gamma_DFWM (a.u.); for a P term the mean over the sublevels (gamma_xxxx + 2 gamma_zzzz)/3 (p. 3). THE STATE IS INFERRED, as for the neutrals (see the source notes); optmat reads gamma back with the paper's factor (OEP 11, section 4.8)."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_lambda_min_Ar+4"
+material = "Ar+4"
+file = "Ar+4/tarazkar_2016__n2_lambda_min_Ar+4.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda_min) (10^-9 cm^2/TW)': n2 at the shortest wavelength the paper explores for the ion, 'about 100 nm above the two-photon absorption resonance' (Table II caption, p. 9), which it does not state: the wavelength cell is 'not stated'. Read back as gamma with Eq. (5), it is the upper end of the band of the ion's cubic response (OEP 11, section 4.8). Inferred state as n2_static_Ar+4."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_static_Ar+5"
+material = "Ar+5"
+file = "Ar+5/tarazkar_2016__n2_static_Ar+5.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda -> infinity) (10^-9 cm^2/TW)': the static-limit n2 of the ion from the MCSCF DFWM gamma via Eq. (5), n2 = 8.28e-23 cm^2/W x gamma_DFWM (a.u.); for a P term the mean over the sublevels (gamma_xxxx + 2 gamma_zzzz)/3 (p. 3). THE STATE IS INFERRED, as for the neutrals (see the source notes); optmat reads gamma back with the paper's factor (OEP 11, section 4.8)."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_lambda_min_Ar+5"
+material = "Ar+5"
+file = "Ar+5/tarazkar_2016__n2_lambda_min_Ar+5.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda_min) (10^-9 cm^2/TW)': n2 at the shortest wavelength the paper explores for the ion, 'about 100 nm above the two-photon absorption resonance' (Table II caption, p. 9), which it does not state: the wavelength cell is 'not stated'. Read back as gamma with Eq. (5), it is the upper end of the band of the ion's cubic response (OEP 11, section 4.8). Inferred state as n2_static_Ar+5."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_static_Ar+6"
+material = "Ar+6"
+file = "Ar+6/tarazkar_2016__n2_static_Ar+6.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda -> infinity) (10^-9 cm^2/TW)': the static-limit n2 of the ion from the MCSCF DFWM gamma via Eq. (5), n2 = 8.28e-23 cm^2/W x gamma_DFWM (a.u.); for a P term the mean over the sublevels (gamma_xxxx + 2 gamma_zzzz)/3 (p. 3). THE STATE IS INFERRED, as for the neutrals (see the source notes); optmat reads gamma back with the paper's factor (OEP 11, section 4.8)."
+[datasets.parameters]
+part = "electronic"
+coefficient = "self"
+
+[[datasets]]
+id = "n2_lambda_min_Ar+6"
+material = "Ar+6"
+file = "Ar+6/tarazkar_2016__n2_lambda_min_Ar+6.csv"
+table = "tbl_53f14a8f3c08"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-21
+abscissa_unit = "nm"
+state = { pressure_pa = 101325, temperature_k = 293.9 }
+density = "ideal"
+use = "check"
+notes = "Table II 'n2(lambda_min) (10^-9 cm^2/TW)': n2 at the shortest wavelength the paper explores for the ion, 'about 100 nm above the two-photon absorption resonance' (Table II caption, p. 9), which it does not state: the wavelength cell is 'not stated'. Read back as gamma with Eq. (5), it is the upper end of the band of the ion's cubic response (OEP 11, section 4.8). Inferred state as n2_static_Ar+6."
 [datasets.parameters]
 part = "electronic"
 coefficient = "self"

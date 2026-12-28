@@ -101,6 +101,34 @@ The parameters of every gas:
 | CO2 | 13.7780 | wang_1988/adiabatic_CO2#X | 13.7900 | HOMO 1 pi_g (m = 1) | 0.9937 | zhao_2010: C2 = 1.97, C4 = 0.4, C6 = 0.04 | 17.53 |  |  |  |  |
 <!-- ionisation-parameters:end -->
 
+## The ions' parameters
+
+The ions of helium, neon and argon have their own ionisation energies, the energies of
+the levels each stage leaves, and the first allowed line of each ion, all from NIST
+(TC-1098). {func}`optmat.gas.ions.ionisation_stage` gives them per stage
+({doc}`ions`). The higher ions are materials `Ne+2` to `Ne+6` and `Ar+2` to `Ar+6`
+(TC-1100). Per ion, its own ionisation (the stage it is the initial species of):
+
+<!-- ion-parameters:start -->
+| Ion | Its ionisation (stage) | I_p (eV) | Source | n* | First line (eV) |
+|---|---|---|---|---|---|
+| He+ | He+ → He+2 (2) | 54.4178 | ie_He_II | 1.000 | 40.813 |
+| Ne+ | Ne+ → Ne+2 (2) | 40.9630 | ie_Ne_II | 1.153 | 26.910 |
+| Ne+2 | Ne+2 → Ne+3 (3) | 63.4233 | ie_Ne_III | 1.389 | 25.329 |
+| Ne+3 | Ne+3 → Ne+4 (4) | 97.1900 | ie_Ne_IV | 1.497 | 22.796 |
+| Ne+4 | Ne+4 → Ne+5 (5) | 126.2470 | ie_Ne_V | 1.641 | 21.812 |
+| Ne+5 | Ne+5 → Ne+6 (6) | 157.9340 | ie_Ne_VI | 1.761 | 12.435 (22.195 keeping the multiplicity) |
+| Ar+ | Ar+ → Ar+2 (2) | 27.6297 | ie_Ar_II | 1.403 | 13.480 |
+| Ar+2 | Ar+2 → Ar+3 (3) | 40.7350 | ie_Ar_III | 1.734 | 14.109 |
+| Ar+3 | Ar+3 → Ar+4 (4) | 59.5800 | ie_Ar_IV | 1.911 | 14.576 |
+| Ar+4 | Ar+4 → Ar+5 (5) | 74.8400 | ie_Ar_V | 2.132 | 15.080 |
+| Ar+5 | Ar+5 → Ar+6 (6) | 91.2900 | ie_Ar_VI | 2.316 | 12.418 (16.423 keeping the multiplicity) |
+<!-- ion-parameters:end -->
+
+NIST marks the energies of Ne³⁺, Ar²⁺, Ar³⁺ and Ar⁴⁺ as semi-empirical and He⁺'s as ab
+initio. n* is $Z/\kappa$ with $Z$ the charge the electron leaves. The polarizabilities
+of He⁺, Ne⁺ and Ar⁺ are above (alpha+); no rate of an ion is given.
+
 ## How well the parameters give the rates
 
 The parameters are validated against their own primary sources (spectroscopy for the
@@ -186,7 +214,8 @@ their own Table IX (TC-542).
   electron count with gas-specific evidence and limitations (TC-658, TC-848, TC-850;
   {doc}`user-guide/ionisation-static`). The molecular coefficients and occupancy must
   be considered together ({doc}`molecular_ionisation_rates`).
-- **Missing parameters:** polarizabilities of Kr+, Xe+ and the molecular cations.
+- **Missing parameters:** polarizabilities of Kr+, Xe+, the molecular cations and the
+  multiply charged ions.
   Structure coefficients are curated for CH4, SF6 and N2O, but need independent
   validation. The vertical energies of
   N2O and CO2 rest on a reprint of Turner et al. 1970.

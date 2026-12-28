@@ -1,0 +1,93 @@
+citation = "R. G. Houlgate, J. B. West, K. Codling and G. V. Marr, \"The angular distribution of the 3p electrons and the partial cross section of the 3s electrons of argon from threshold to 70 eV\", J. Electron Spectrosc. Relat. Phenom. 9, 205-209 (1976)"
+doi = "10.1016/0368-2048(76)81030-4"
+library = "Houlgate_1976_AngularDistribution3p"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Photoelectron angular distributions with synchrotron radiation (Daresbury), a \
+normal-incidence and a grazing-incidence monochromator, and a 127 degree electron \
+analyser of about four degrees acceptance rotated about the beam (pp. 205-207); beta \
+from the angular distribution at each photon energy, Eq. (1), with plane-polarised \
+light. The polarisation, 93 % (grazing incidence) and 82 % (normal incidence), 'had to \
+be determined by calibration with helium of known' beta (p. 207). The 2P3/2 and 2P1/2 \
+levels of the ion are not resolved."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the \
+version of record, a scan (one-bit image strips, no text layer of its own). Read for \
+OEP 12, phase 3: argon's 3p asymmetry parameter from threshold to 70 eV above it, the \
+beta of argon's recommended photorecombination table (TC-1181, TC-1183).
+
+WHAT IS CURATED. Fig. 1 (p. 206, PDF page 2), the open circles ('Present expt.') with \
+their error bars: 25 points from 0.94 to 69.6 eV of photoelectron energy. The paper \
+prints no table; the figure is the only form of the values (data rule 8, TC-699). Fig. \
+2 (argon's 3s partial cross-section) is not digitised: Mobus et al. 1993 tabulate that \
+cross-section (mobus_1993).
+
+THE MAINTAINER'S DECISION (2026-12-20, TC-1181). Fig. 1 is a raster image, so data rule \
+8 keeps it out of a fit (use = "check"). The maintainer decided, in these terms: the \
+figure may be digitised and used for argon's recommended table, on condition that it \
+is cross-checked against the few tabulated points there are from other sources and \
+looks reasonable. The recommended table names this dataset in its approved_figures \
+(photorecombination_recommended.toml), which is how the builder admits it.
+
+HOW IT WAS READ (2026-12-20) by tools/extract/houlgate_1976.py, whose docstring gives \
+the method: the page's 24 strips stacked at their native 300 pixels per inch (2928 x \
+2144); the photoelectron-energy axis from its nine ticks, 0 to 80 eV (18.85 pixels per \
+eV; the worst tick 2.2 pixels from the fitted scale, 0.12 eV); beta from its four \
+ticks, -1 to 2 (about 284 pixels per unit of beta; the worst tick 1.6 pixels off); each \
+open circle seeded by inspection and placed at the centroid of its hole; each bar's \
+ends at the mean row of its outermost cap. All 25 bars were read at both ends: the \
+caps that meet the top frame line near 25 eV, and those that a curve crosses, were \
+found as the outermost cap-width runs. An overlay of the points read and the caps \
+found on the image was inspected: every cross lies in its circle's hole and every cap \
+mark on its cap.
+
+THE CALIBRATION CHECK. The figure also plots Dehmer et al.'s four points (filled \
+circles), whose numbers their Table I prints (dehmer_1975/ar_3p). Read as the open \
+circles are, they lie within 0.32 eV and 0.022 of beta of the printed points (the \
+kinetic energy of a braced pair counting as no difference inside its interval). These \
+differences are taken as the figure's plotting uncertainty.
+
+UNCERTAINTY. The paper says what the error bars come from ('caused in part by low \
+electron count rates but equally by the variability of the percentage polarization', \
+p. 207), not what they represent: the level is not stated, and the half-bar is read as \
+one standard uncertainty. The sigma column is the half-bar (the mean of the two halves, \
+which agree within 0.03), combined in quadrature with: the abscissa's uncertainty \
+carried through the local slope of the points (half the 2P3/2-2P1/2 splitting, 0.089 \
+eV, because the paper does not say from which threshold it counts the electron's \
+energy; the digitising, 0.13 eV; the plotting, 0.32 eV; 0.35 eV together); the \
+digitising of beta (one pixel and the scan's departure from a linear scale, 0.007) and \
+its plotting uncertainty (0.022). This raster digitising adds 0.023 in quadrature to \
+every point, beside half-bars of 0.11 to 0.27.
+
+THE ABSCISSA. Photon energy = the photoelectron energy read + argon's first ionisation \
+energy (nist_asd_2026/ie_Ar_I, the 2P3/2 threshold to which an LS table is referred, \
+OEP 12 section 4.7). The paper's minimum of beta, 'the experimentally determined value \
+of 35 eV' (p. 207), is of photoelectron energy.
+
+THE CROSS-CHECK (TC-1181), made before use, with criteria fixed beforehand (every \
+|z| <= 2, and the weighted mean offset within two of its standard errors; z = the \
+difference over the two uncertainties in quadrature, the figure's interpolated \
+linearly with the larger of its neighbours' uncertainties). Against Dehmer et al.'s \
+four points: differences +0.062, +0.034, +0.046 and +0.051 (z +0.34, +0.25, +0.27, \
++0.26), weighted mean offset +0.046 +- 0.082. With Niehaus and Ruf's and Carlson and \
+Jonas's points (dehmer_1975/niehaus_*, carlson_*) as well, fourteen comparisons: |z| \
+at most 0.92, weighted mean offset -0.017 +- 0.043. Passed."""
+
+[[datasets]]
+id = "fig1_3p"
+material = "Ar"
+file = "Ar/houlgate_1976__fig1_3p.csv"
+table = "fig_1"
+quantity = "photoelectron_asymmetry_parameter"
+unit = "1"
+abscissa_unit = "eV"
+wavelength_medium = "vacuum"
+use = "check"
+digitised = "raster"
+notes = "Fig. 1, 'Present expt.': argon's 3p beta, both levels of the ion together, at 25 photon energies from 16.70 to 85.37 eV (photoelectron energy + nist_asd_2026/ie_Ar_I), digitised from the scanned figure. Used in argon's recommended photorecombination table by the maintainer's decision (TC-1181), recorded in the table's approved_figures; cross-checked against dehmer_1975/ar_3p before use."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+subshell = "3p"
+ion_level = "Ar+ 3s2 3p5 2P (2P3/2 + 2P1/2, unresolved)"
+polarization = "plane-polarised synchrotron radiation, 93 % or 82 % by monochromator, calibrated on helium; beta from Eq. (1)"

@@ -11,6 +11,15 @@ default, and each published formula of the curated sources beside it for compari
 what each model rests on, how far the formulas in common use are from it, and what the
 curation found about the data along the way.
 
+Above the first resonance the noble gases have a second kind of registry model,
+`euv/<gas>` for He, Ne, Ar, Kr and Xe ({doc}`euv`): the complex polarizability from a
+measured oscillator-strength distribution, constrained to the same static
+polarizability that `fit/<gas>` reproduces. It is `provisional` and asked for by name,
+never a default; `models(gas)` lists it. Below the first line the two agree to 0.01 % for
+helium and at most 0.13 % for the others in the visible and near infrared, and `fit/<gas>`
+is to be preferred there; above the first line only `euv/<gas>` applies, and its
+qualified intervals, gaps and singular points say where.
+
 ## What each model rests on
 
 The *backbone* of a model is the data that set its level and its dispersion: ab initio
