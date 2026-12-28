@@ -547,6 +547,7 @@
 "puchalski_2016": {"size": 24772, "datasets": [["He", "polarizability"], ["He", "cauchy_moment"], ["He", "molar_refractivity"], ["He", "refractivity_virial_coefficient"]], "formulas": ["He"]},
 "puchalski_2020": {"size": 6125, "datasets": [["He", "polarizability"], ["He", "molar_refractivity"]], "formulas": []},
 "quattropani_1982": {"size": 16003, "datasets": [["H", "two_photon_transition_amplitude"]], "formulas": []},
+"quere_2001": {"size": 3799, "datasets": [], "formulas": ["MgO"]},
 "quinones_cisneros_2006": {"size": 1906, "datasets": [], "formulas": ["CH4"]},
 "quinones_cisneros_2012": {"size": 2323, "datasets": [], "formulas": ["SF6"]},
 "rahn_1986": {"size": 12474, "datasets": [["N2", "raman_linewidth"]], "formulas": ["N2"]},

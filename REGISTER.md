@@ -33151,3 +33151,19 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** whether the 150 fs was measured here or taken from the group's earlier work;
   the material is quartz by p. 710 and Sec. 3.2, while the figure says SiO2.
 - **Status:** open (the origin of the 150 fs).
+
+## TC-1205 quere_2001 (Quéré, Guizard & Martin, Europhys. Lett. 56, 138 (2001)) (2026-12-28)
+
+- **Where:** `quere_2001.toml`.
+- **Transcribed:** no dataset. Formula `rate_equation` (Eqs. 3 and 4), with the set that
+  reproduces MgO at every pulse duration: n = 5, no avalanche, omega_c = 0.77 fs^-1.
+- **Not transcribed:** the excited densities against intensity (Fig. 2) and the breakdown
+  thresholds are figures only, and a carrier density in a solid against intensity has
+  no quantity. omega_c is an input of the model, of the expected order of magnitude, not a
+  measured collision time, so it is not an electron_collision_time.
+- **Checked:** 1/omega_c is 1.30 fs (0.70 fs for the comparison with an avalanche).
+- **Finding:** the model with beta = 0.33 cm^2/J, a twelfth of the ~4 cm^2/J of
+  lenzner_1998 (fused silica), departs from the MgO data as the pulse lengthens.
+- **Doubt:** SiO2 is not said to be quartz or fused silica; the text counts three pulse
+  durations and Fig. 3 four.
+- **Status:** open (whether a density quantity is wanted, and Fig. 2 digitised).
