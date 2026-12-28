@@ -33083,7 +33083,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   incident or internal, nor how circular intensity is defined. The uncertainty, 10^(+-0.5),
   mainly systematic, is in the notes: the format has no sigma in an exponent (TC-380).
   Fig. 3(a) shows about half the density that the text gives at 12 TW/cm^2 (by eye).
-- **Status:** open (the quantity's definition; the mass).
+- **Status:** decided (2026-12-28) by C. Brahms: the coefficients per volume get a quantity of their own, in a
+  separate change that also moves the existing records; until then they stay here. Open:
+  the mass.
 
 ## TC-1201 sun_2005 (Sun et al., Opt. Lett. 30, 320 (2005)) (2026-12-28)
 
@@ -33135,7 +33137,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   The records say so; a rate model must not take the first for the second.
 - **Doubt:** the masses are inferred through one polaron theory; two others need 0.44 and
   0.38 m0 (p. 4).
-- **Status:** verified (2026-12-28), against the library's text and the table's image.
+- **Status:** verified (2026-12-28), against the library's text and the table's image; the
+  scattering time under `electron_collision_time`, with `parameters.carriers`,
+  decided (2026-12-28) by C. Brahms.
 
 ## TC-1204 mouskeftaras_2012 (Mouskeftaras et al., Appl. Phys. A 110, 709 (2012)) (2026-12-28)
 
@@ -33150,7 +33154,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   against -0.67 rad for the pair.
 - **Doubt:** whether the 150 fs was measured here or taken from the group's earlier work;
   the material is quartz by p. 710 and Sec. 3.2, while the figure says SiO2.
-- **Status:** open (the origin of the 150 fs).
+- **Status:** kept as a check, decided (2026-12-28) by C. Brahms; open: the origin of the 150 fs.
 
 ## TC-1205 quere_2001 (Quéré, Guizard & Martin, Europhys. Lett. 56, 138 (2001)) (2026-12-28)
 
