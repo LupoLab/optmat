@@ -700,8 +700,8 @@ decision.
     149 °C point of type I SHG at 1.0642 µm, to which $dn_y/dT$ and $dn_z/dT$ were
     adjusted. None of these tests the relation.
   - **Reproduction.** The 148–151 °C values for that same process, Gontijo's 148.5 °C [31]
-    included, repeat the fit target. They test the implementation, count once, and say
-    nothing about predictive accuracy.
+    included, repeat the fit target. They repeat one point, count once, and say nothing
+    about predictive accuracy.
   - **Candidates for an independent check.** Kato et al.'s Table 1 (p. 4) lists
     observations that are not in Kato 1994's Table II: type I SHG at 1.0470, 1.206, 1.252
     and 1.46 µm, type II SHG at 1.30 and 1.342 µm, and SFG of 1.444 + 1.080 and
@@ -713,9 +713,15 @@ decision.
     and the record says why.
   - One known failure is kept in the list: for 1.5880 + 0.8002 µm the paper calculates
     101.6 °C against 135 °C observed, and excepts it.
-  - This draft's evaluation of the two published formulas reproduces Table 1's calculated
-    type I SHG temperatures to 0.5 °C, but misses its calculated SFG temperatures by 1 to
-    11 °C. Phase 3 resolves this before using the SFG rows.
+  - **The paper's calculated column is not fully reproduced by its own formulas.** Eq. 2 of
+    [9] at 20 °C with Eq. 1 of [10], the printed coefficients, and
+    $\lambda_3 = \lambda_1\lambda_2/(\lambda_1 + \lambda_2)$, give all 14 calculated
+    temperatures of Table 1 with these residuals (recomputed minus printed): at most
+    0.54 °C for the seven type I SHG rows (1.206 µm) and 0.27 °C for the three type II
+    rows (1.342 µm), but −9.2, −10.6, −1.1 and +5.5 °C for the SFG rows 1.9079 + 1.0642,
+    1.444 + 1.080, 1.1351 + 1.0642 and 1.5880 + 0.8002 µm. Two separate evaluations agree.
+    The cause is not known. Phase 3 registers the residuals, and unexplained SFG rows stay
+    out of any assessment of accuracy.
   - Velsko's Table III gives only computed room-temperature wavelengths, not measurements.
 - LBO's tensor (Phase 3): Alford and Smith's absolute $d_{32}$, 1.04 ± 0.08 pm/V, and
   Velsko's plate values of $d_{\text{eff}}$ (Table VIIIa, p. 8). Alford and Smith's value
@@ -724,7 +730,7 @@ decision.
   disagreements. With $\theta$ measured from $c$, at Velsko's measured angles (Table VII),
   and no walk-off (their Eqs. 6a–b):
 
-  | Plate, fundamental 1.064 µm | $d_{\text{eff}}$ | Conservative (pm/V) | Data (pm/V) | Velsko (pm/V) | Excess, conservative / data |
+  | Plate, fundamental 1.064 µm | $d_{\text{eff}}$ | Conservative, magnitude (pm/V) | Data, magnitude (pm/V) | Velsko, magnitude (pm/V) | Excess, conservative / data |
   |---|---|---|---|---|---|
   | SHG type I, $xy$ | $d_{32}\sin 78.7°$ | 1.02 | 1.02 | 0.82 ± 0.06 | 24 % / 24 % |
   | SHG type II, $yz$ | $d_{15}\sin 70.1°$ | 0.90 | 0.85 | 0.68 ± 0.05 | 33 % / 24 % |
@@ -732,7 +738,8 @@ decision.
   | THG type II, $yz$ | $d_{15}\sin 46.8°$ | 0.70 | 0.66 | 0.55 ± 0.03 | 27 % / 19 % |
 
   The conservative tensor has $|d_{15}| = |d_{31}| = 0.96$ pm/V, the data tensor Lin's
-  0.90 pm/V.
+  0.90 pm/V. The library's readings of Velsko's Tables VII and VIII differ in places, so the
+  cells used here are confirmed on the page at curation.
 - The relative magnitudes of the tensor's coefficients against the independent
   relative measurements. Eimerl's internal bounds ($|d_{31}/d_{11}| < 0.05$ in his
   labels) need no reference crystal (Phase 2). Comparisons through KDP ([1], [6], [8])
@@ -788,16 +795,19 @@ bbo.source("conservative")   # one line: citations, reference wavelength, sign s
   from solprop.crystal import CrystalMedium
   from solprop.physdata.glasses import OptmatGlass
 
-  adapted = {m.identity.digest: OptmatGlass.from_model(m) for m in bundle.axis_models}
+  adapted = {}
+  for m in bundle.axis_models:
+      if id(m) not in adapted:            # one wrapper per model object
+          adapted[id(m)] = OptmatGlass.from_model(m)
   medium = CrystalMedium(
-      permittivity=tuple(adapted[m.identity.digest] for m in bundle.axis_models),
+      permittivity=tuple(adapted[id(m)] for m in bundle.axis_models),
       chi2=bundle.dielectric_d("conservative"), form="d",
       source=bundle.source("conservative"), symmetry_tolerance=1e-12)
   ```
 
   - `CrystalMedium` accepts solprop's index models only, so each optmat model is wrapped
     with `OptmatGlass.from_model`.
-  - **One wrapper per distinct model.** solprop reads the optic class from object identity.
+  - **One wrapper per model object**, cached by identity and not by digest. solprop reads the optic class from object identity.
     Two wrappers of the same ordinary model make BBO biaxial, without an error, and lose
     its exemption from the degeneracy check. `CrystalMedium.uniaxial` states the uniaxial
     case directly.
@@ -926,7 +936,8 @@ dataset is declared.
 | BBO $d_{\text{eff}}$ | Klein et al.'s three absolute $d_{\text{eff}}$ values at 1.064 µm, from the data and conservative tensors, each named | Against their stated uncertainty. Two disagreements are expected and registered, not tuned away: $YZ$ type I (about 13 %, 4.5), and $XZ$ type I (0.015 pm/V from the data tensor and 0.012 from the conservative one, against 0.10 ± 0.02) |
 | Quantities | An effective coefficient or a phase-matching temperature offered as a tensor entry is refused | Exact refusal |
 | Axis models | `axis_models[0] is axis_models[1]` for BBO, also after an override; three distinct objects for LBO | Exact |
-| LBO NCPM, reproduction | Kato et al. 2018's calculated temperatures, and the 149 °C type I SHG point at 1.0642 µm, from the curated indices and relation | To the printed digits; a failure means a wrong implementation. No claim of accuracy |
+| LBO NCPM, implementation | Phase-matching temperatures from the model against an independent evaluation of Eq. 2 of [9] and Eq. 1 of [10], at stated inputs, with $\lambda_3$ computed from $\lambda_1$ and $\lambda_2$ and never taken rounded | Numerical: the root-finding tolerance and rounding |
+| LBO NCPM, published column | The model against all 14 calculated temperatures of Kato et al. 2018, Table 1 | No pass or fail. The residuals are reported and registered (section 5), and no cause is inferred from them alone |
 | LBO NCPM, independent | The candidates of section 5 that Phase 3 traces to an original measurement outside both fits | The original's stated uncertainty; where none is stated, a tolerance registered before the comparison is run. If no candidate survives, the check is reported as not made |
 | LBO frame | The dielectric tensor from the setting's coefficients under $x = a$, $y = c$, $z = -b$ gives the $d_{\text{eff}}$ formulas of 4.5 in the three principal planes, and $d_{24}\sin^2\theta + d_{15}\cos^2\theta$ for type II in $xz$; $\det R = +1$; reversing $b$ changes nothing | Rounding |
 | LBO tensor | Alford and Smith's $d_{32}$ and Velsko's $d_{\text{eff}}$ against the default | Against their stated uncertainties; the expected Velsko disagreements (section 5's table, by plate and tensor) registered, not tuned away |
@@ -1025,6 +1036,7 @@ own.
 - **Register:** the frame map with its signs, each `chosen` sign, the Kleinman rule, the
   KDP reference, each ratio, the disagreement with Velsko, and the noncritical-matching
   comparison.
+- **Register, too:** the residuals against Kato et al. 2018's calculated column.
 - **Verifies:** the LBO rows of section 8. Whether an independent temperature check exists
   is a result of this phase, not assumed.
 
@@ -1265,3 +1277,6 @@ part. None is curated yet.
   independent checks; two quantities added for effective coefficients and phase-matching
   temperatures; the $eee$ example and the expected BBO and LBO disagreements computed from
   named tensors.
+- 2026-12-28: Scoped re-review by GPT-6 (AI). Revised accordingly: LBO's temperature check
+  split into an implementation test and reported residuals against the published column,
+  which its own formulas do not fully reproduce; the handoff example caches by object.
