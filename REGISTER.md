@@ -33097,3 +33097,23 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the focus is not measured. The collision time comes from a fit the authors call 'poor at
   low energies'. Order of magnitude only.
 - **Status:** open (the energy scale; the treatment of doped crystals).
+
+## TC-1208 tomiki_1989 (Tomiki et al., J. Phys. Soc. Jpn. 58, 1801 (1989)) (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/tomiki_1989.toml`; no table, so no script;
+  `tests/solid/test_yag_absorption_and_gap.py`.
+- **Transcribed (text):** YAG's Urbach rule (Eqs. 1-3, pdf p. 3) as a formula: A_0
+  2.125e5 cm^-1, E_0 7.012 eV, sigma_s0 0.560, hbar omega 37.2 meV; and two `band_gap`
+  datasets, E_0 (kind `urbach`) and the exciton near 7.0 eV (kind `exciton`, p. 5). No
+  uncertainties are stated.
+- **Checked:** the four constants against the image of Eq. (3). 10^5.328 = 2.128e5, as
+  printed within rounding. The rule gives 1.02e3 cm^-1 at 6.73 eV and 292 K; Slack et al.,
+  Phys. Rev. 177, 1308 (1969), doi 10.1103/PhysRev.177.1308 (not curated), print 10^3 at
+  300 K.
+- **Decision:** the shoulder near 7.7 eV, which 'may' be the interband onset, is not
+  recorded: the authors make it a condition of an argument, not a result.
+- **Doubt:** the exciton is a shoulder that only the Kramers-Kronig analysis shows, and
+  that analysis was adjusted to the measured tail. E_0 is a fitted focus of the tails; that
+  it is filed as a band gap at all rests on the vocabulary's kind `urbach`.
+- **Not curated:** the spectra (images only).
+- **Status:** open (whether E_0 belongs under `band_gap`).
