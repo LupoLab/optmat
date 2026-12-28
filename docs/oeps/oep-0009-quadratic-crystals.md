@@ -8,7 +8,7 @@
 | **Drafting agent** | Opus 5.5 (2026-12-01); Opus 5.6 (2026-12-28: magnitudes, LBO's frame and signs, SEP 8's final interface) |
 | **Status** | Draft |
 | **Review status** | In review |
-| **Reviewers** | Opus 5.5 (AI); Fable 5.2 (AI); Opus (AI, 2026-12-28, the revision of that date) |
+| **Reviewers** | Opus 5.5 (AI); Fable 5.2 (AI); Opus 5.6 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-01 |
 | **Resolution** | — |
