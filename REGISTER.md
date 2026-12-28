@@ -33179,7 +33179,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   others: factors 3.0 and 7.1 in intensity, beyond the stated half decade (and
   Lenzner's 0.9). The weak-field Keldysh limit that jing_2012 calculates, 2.2e-47, is
   3.4 times below it. The two smaller values come from fits of a rate equation to
-  thresholds, in which the avalanche term takes up the rest.
+  thresholds with an avalanche term; that this explains the difference is an inference,
+  not shown.
 - **Finding, collision time of silica's hot carriers:** 0.4 fs (temnov_2006, 400 nm probe),
   1.7 fs (sun_2005, 800 nm probe; 1.05 fs with the relation the other two use, at the one
   delay whose data are printed), ~0.7 to ~0.4 fs (nagar_2021, 800 nm probe, filaments). The
