@@ -113,7 +113,7 @@ transfers, with status `user`, and no uncertainty factor.
   same process, and a consumer must not count both (section 4.7).
 - [solprop #282](https://github.com/LupoLab/solprop/issues/282), avalanche with delayed
   heating, which the third avalanche law serves.
-- The tracking issue of this OEP is [#TRACK](https://github.com/LupoLab/optmat/issues/TRACK).
+- The tracking issue of this OEP is [#93](https://github.com/LupoLab/optmat/issues/93).
 
 **Prior OEPs.** [OEP 1](archive/oep-0001-propagation-interface.md) fixed identity,
 overrides and bundles for a propagation code; the same contract is used here.
@@ -699,7 +699,7 @@ that is, no source record of that name is on the main branch.
 | Avalanche | 1.7 cm²/J and its intensity term [20] | none seen [12, 21] | 0.7 cm²/J [14]; the gap used in the fit is not stated |
 | Impact cross-section | $0.661\times10^{-19}$ m² [6] | $1.33\times10^{-19}$ m² [6] | none |
 | Mobile yield | 1, assumed | 1, assumed | unknown [22, 23] |
-| Electron and hole masses | from [10] | 0.38 and 3.99 $m_0$, calculated, in [10] | to be found |
+| Electron and hole masses | from [10] | 0.38 and 3.99 $m_0$ in [10], calculated together with a gap of 6.48 eV | to be found |
 | Trapping, recombination | trapping near 200 fs, source to be curated | to be found | to be found |
 | Density of units | formula units, from the mass density | the same | the same |
 
@@ -779,8 +779,8 @@ amplitudes in V/m.
 - `maximum_amplitude`: the largest amplitude the model is qualified for; beyond it the
   existing `ModelRangeWarning`. For `MultiphotonRate` it follows from
   `maximum_intensity`. For `KeldyshRate` it is where the comparison with the direct
-  integration ends, a reduced field $e\hbar A/\sqrt{m_r\Delta^3}$ of 0.3 (49 TW/cm² for
-  the silica parameters), and $\Delta/\hbar\omega$ outside 5 to 25 warns at
+  integration ends, a reduced field $e\hbar A/\sqrt{m_r\Delta^3}$ of 0.3 (50 TW/cm² for
+  the silica parameters), and $\Delta/\hbar\omega$ outside 4.9 to 25 warns at
   construction. That bounds the formula and not $C$, which is supported by measurement
   over its interval only.
 - `wavelength`, `polarization`, and the identity, `status`, `reasons`, `sources` and
@@ -844,9 +844,10 @@ itself. The other methods are `heating_power(amplitude)` in W,
 `ponderomotive_energy(amplitude)` ($U_p$ of section 4.6) and
 `critical_energy(amplitude)` in J, and `impact_rate(amplitude, mean_energy=None)` in
 s⁻¹, the last requiring `mean_energy` in J for the dynamical law and refusing it for the
-others. Construction refuses a rate or a fitted coefficient made for another wavelength,
-and a fitted coefficient that breaks $\alpha I\Delta\le P$. With a `MultiphotonRate`,
-which has neither, `gap` and `reduced_mass` are arguments.
+others. Construction refuses a rate or a fitted coefficient made for another wavelength
+(within the band of a curated set, below, it counts as the same), and a fitted
+coefficient that breaks $\alpha I\Delta\le P$. With a `MultiphotonRate`, which has
+neither, `gap` and `reduced_mass` are arguments.
 
 **Parameter sets.** `solid_ionisation_model(material, wavelength, *, model="default",
 rate=None, avalanche=None, polarization="linear")` returns a curated set. `rate` is
@@ -1221,4 +1222,4 @@ References marked † are not yet curated as source records.
   mid-infrared column of section 4.3 and the qualified range as a reduced field;
   transfer in wavelength, untested and not refuted; the band of a set; and which rate
   each equation of section 4.7 means.
-- 2026-12-28: Tracking issue [#TRACK](https://github.com/LupoLab/optmat/issues/TRACK).
+- 2026-12-28: Tracking issue [#93](https://github.com/LupoLab/optmat/issues/93).

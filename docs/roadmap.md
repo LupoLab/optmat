@@ -134,4 +134,4 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
   - parameter sets for fused silica, sapphire and YAG, each number with its source.
 
   Carrier dynamics and the effect on the pulse stay with solprop. The default sets are
-  open. Tracked in [#TRACK](https://github.com/LupoLab/optmat/issues/TRACK).
+  open. Tracked in [#93](https://github.com/LupoLab/optmat/issues/93).
