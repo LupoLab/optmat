@@ -57,3 +57,8 @@ reason = "Franta et al.'s universal dispersion model of float-zone silicon (newA
 [BBO]
 model = { o = "tamosauskas_2018/sellmeier_o", e = "tamosauskas_2018/sellmeier_e" }
 reason = "Tamosauskas et al.'s Sellmeier formulas of both rays, 0.188-5.2 um, fitted to directly measured prism indices (0.25-2.33 um, as Chen et al. tabulate them, within 4e-5) and to indices derived from type I and type II phase-matching angles out to 5.2 um, the only BBO formula optmat curates. They give the type I SHG angle of 800 nm as 29.23 degrees, consistent with the paper's nominal 29.2 degree cut. The paper states neither medium nor temperature: read, as the prism indices it is anchored to, as relative to room air at standard-air wavelengths, taken as 20 C, and made absolute with Edlen's air (TC-1095). Eimerl et al.'s 1987 minimum-deviation indices (404-1014 nm) lie 6-9e-4 above both rays, while the birefringence agrees within 2.6e-4: the absolute index is uncertain at the 1e-3 level, index differences much less."
+
+# Laser host crystals (TC-1201).
+[YAG]
+model = "zelmon_1998/sellmeier"
+reason = "Zelmon, Small & Page's two-term Sellmeier formula of undoped YAG at 21 C, 0.403-5.5 um, fitted to 46 minimum-deviation indices, which it follows within 2.2e-4 (rms 8.6e-5; scatter of five runs below 2e-4), relative to room air (inferred from their calibration against Malitson's CaF2; the paper does not state it) and made absolute with Edlen's air (TC-1200). No index was measured between 1.2 and 2.3 um. The only primary measurement of YAG's index that optmat curates; the paper finds Bond's 1965 indices 0.003 higher and cannot account for it, so the absolute index is uncertain at the 3e-3 level (TC-1201)."
