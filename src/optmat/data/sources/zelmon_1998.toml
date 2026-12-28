@@ -1,0 +1,88 @@
+citation = "D. E. Zelmon, D. L. Small and R. Page, \"Refractive-index measurements of undoped yttrium aluminum garnet from 0.4 to 5.0 um\", Appl. Opt. 37, 4933 (1998)"
+doi = "10.1364/ao.37.004933"
+library = "Zelmon_1998_RefractiveindexMeasurementsUndoped"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Minimum deviation on a Gaertner L-124 precision spectrometer (p. 4933): one \
+prism of undoped YAG, supplied by Lawrence Livermore National Laboratory, cut from a \
+Czochralski-grown boule, apex angle 49.012 degrees (measured optically). Source: a \
+mercury-xenon lamp through a Digikrom L 240 monochromator. Detection by an infrared viewer \
+at 0.7-1.1 um; at 2.1-5.0 um a ZnSe collimating lens replaced the quartz optics and an \
+infrared camera detected the refracted beam. Five separate runs over the whole spectrum, \
+all at 21 C. The spectrometer was calibrated with a calcium fluoride prism."""
+notes = """Journal pages 4933-4935 are pdf pages 1-3. YAG is cubic (point group m3m, p. \
+4933): one index, no axis.
+
+AIR OR VACUUM. Not stated, for the wavelength or the index. The paper's calibration bears \
+on the index: 'We calibrated the spectrometer by measuring indices of a calcium fluoride \
+prism several times', and the results 'were within 2 x 10^-5 of the published values' (p. \
+4933), those of Malitson 1963 (its Ref. 7; malitson_1963). Those values are read as \
+relative to room air (TC-546), so this scale is relative to room air too: an absolute one \
+would have differed from them by about 3.9e-4, twenty times the stated agreement. This is \
+an inference, resting on the reading of malitson_1963, not a statement of the paper. The \
+air is taken at the 21 C of the measurements and 101 325 Pa (the pressure is not stated). \
+The wavelengths are read as air wavelengths, as for the other prism papers; read as vacuum \
+wavelengths, n would change by at most 3e-5 (at 0.403 um), a third of the last printed \
+digit (TC-1200).
+
+ACCURACY. '... the standard deviation of the data at any wavelength was less than 2 x \
+10^-4' (p. 4933), over the five runs: the scatter, given as an upper limit. No systematic \
+uncertainty is stated beyond the calibration.
+
+DISAGREEMENT WITH BOND. The paper finds its indices lower than those of its Ref. 3 (W. L. \
+Bond, 'Measurement of the refractive indices of several crystals', 1965; the reference \
+list prints volume 46 of J. Appl. Phys., refractiveindex.info gives volume 36, \
+doi:10.1063/1.1703106) 'by approximately 0.003 throughout the entire spectral range', \
+more in the visible, and 'we were unable to account for the differences' (p. 4934). That \
+is fifteen times the stated scatter. Bond's paper was not at hand.
+
+RANGE. The title, the abstract and the text say 0.4-5.0 um; Table 1 and Fig. 1 run from \
+0.403 to 5.500 um. No index was measured between 1.2 and 2.3 um (Table 1, Fig. 1).
+
+REFRACTIVEINDEX.INFO. main/Y3Al5O12/nk/Zelmon.yml carries the same four coefficients, over \
+0.4-5.0 um, with no mention of air (compared 2026-12-28).
+
+FIGURES (not digitised): 1, the indices and the formula; 2, Bond's indices minus the \
+formula; 3, the calculated transmission of an etalon."""
+
+[[formulas]]
+id = "sellmeier"
+form = "n2_sellmeier"
+terms = { B = ["2.28200", "3.27644"], C = ["0.01185", "282.734"] }
+# Air wavelengths and an index relative to the room air at 21 C: inferred from the
+# calibration against Malitson's CaF2, not stated (see notes, TC-1200).
+wavelength_medium = "standard_air"
+index_medium = "air"
+air_temperature_k = 294.15
+# The vacuum wavelengths of Table 1's first and last rows (0.403 and 5.500 um in
+# standard air).
+range_nm = [403.113, 5501.50]
+material = "YAG"
+parameters = { temperature_k = 294.15 }
+equation = "The unnumbered equation of p. 4933 with Table 2 (p. 4934)"
+printed = "n^2 - 1 = A lambda^2/(lambda^2 - B) + C lambda^2/(lambda^2 - D); A = 2.28200, B = 0.01185, C = 3.27644, D = 282.734"
+variable = "lambda: wavelength in um (the unit is Table 1's; the medium is not stated, read as air, see the source notes)"
+range = "0.403-5.500 um, the wavelengths of Table 1, to which it was fitted ('gave an excellent fit to the data throughout the spectral range', p. 4934); no data between 1.2 and 2.3 um"
+coefficients = { A = "2.28200", B = "0.01185", C = "3.27644", D = "282.734" }
+check = "Against the 46 indices of Table 1, formula minus table: rms 8.6e-5, at most 2.19e-4 in size (-2.19e-4 at 2.500 um), 45 of 46 within 2e-4; the paper states 'less than 2 x 10^-4' at any wavelength (p. 4934). Checked 2026-12-28 (TC-1200)."
+notes = "A two-oscillator fit by the Levenberg-Marquardt method (p. 4934). The poles B and D are squared wavelengths, in um^2. Lossless: it carries no absorption."
+
+[[datasets]]
+id = "n_21C"
+material = "YAG"
+file = "YAG/zelmon_1998__n_21C.csv"
+table = "tbl_1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 4934): the measured index of undoped YAG at 21 C, 46 wavelengths, 0.403-1.200 and 2.300-5.500 um. Relative to the room air at air wavelengths (inferred; see the source notes). Uncertainty: the paper's upper limit on the standard deviation over five runs; it holds no systematic part, and the paper leaves a difference of 0.003 from Bond (1965) unexplained."
+[datasets.uncertainty]
+absolute = 2e-4
+level = "1 sigma"
+[datasets.parameters]
+temperature_k = 294.15
+form = "bulk"
+technique = "minimum deviation"
+index_medium = "air"
+air_temperature_k = 294.15
