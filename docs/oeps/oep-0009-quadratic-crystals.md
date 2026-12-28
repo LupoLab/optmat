@@ -958,7 +958,7 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
     type I $d_{\text{eff}}$ by about 6 % at 800 nm SHG: with $d_{22}$ = 2.2 pm/V,
     1.90 against 1.79 pm/V for the cut in which the two terms subtract, and 1.94 against
     2.05 pm/V for the other.
-    - **Proposed (2026-12-28): Shoji's, 0.04 pm/V.** It comes with the $d_{22}$ of the same
+    - **Decided (2026-12-28, the author): Shoji's, 0.04 pm/V.** It comes with the $d_{22}$ of the same
       paper, and its authors kept it in 2009 [33]. Klein's rests on one crystal, in which
       an azimuth error of 1° would produce the whole signal (4.5).
     - The choice is stated, not proven: Chen 1985's ratio lies between the two. The
@@ -972,7 +972,8 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 
   Which should be the default, and should the bundle offer more than one?
 
-  **Proposed (2026-12-28):** the rule is named in each crystal record.
+  **Decided (2026-12-28, the author):** the rule is named in each crystal record, and
+  the bundle offers one.
   - **BBO: the permutation mean.** It is the fully symmetric part of the tensor, which is
     also what SEP 8 uses when asked to symmetrise, so for BBO both codes give one answer.
     It gives $d_{31} = d_{15} = 0.031$ pm/V from Shoji's printed ratios (0.018 and 0.012)
@@ -989,25 +990,25 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 - **Q5. LBO's setting map, values and signs** (Phase 3). **Proposed (2026-12-28)**, on the
   evidence of 4.5:
   - the setting is $X, Y, Z = a, b, c$, with $X = a$ fixed by the cell lengths, and the
-    dielectric frame $x = +a$, $y = +c$,
-    $z = -b$;
+    dielectric frame $x = +a$, $y = +c$, $z = -b$;
   - $|d_{31}|$, $|d_{32}|$ and $|d_{33}|$ are Zhang's ratios times the curated KDP
-    reference as printed (0.39): 0.96, 1.04 and 0.06 pm/V. Lin's $d_{15}$ and $d_{24}$ enter the data tensor;
+    reference as printed (0.39): 0.96, 1.04 and 0.06 pm/V. Lin's
+    $d_{15}$ and $d_{24}$ enter the data tensor;
   - $+Z$ is fixed by $d_{32} > 0$ (`convention`), as for BBO. Then $d_{31} < 0$ is
     `measured` (Lin alone), $d_{15} < 0$ is `measured` (Velsko) and $d_{24}$ takes
     $d_{32}$'s (`chosen`, by Kleinman symmetry);
-  - $d_{33}$'s sign is `chosen`. The proposed choice is Lin's, opposite to $d_{31}$: it is
-    the only direct measurement. Recent calculations dispute it, and Velsko's off-plane data
+  - $d_{33}$'s sign is `chosen`. **Decided (2026-12-28, the author):** Lin's, opposite to
+    $d_{31}$. It is the only direct measurement. Recent calculations dispute it, and Velsko's off-plane data
     fit the Fuzhou set poorly. LBO's tensor is therefore `provisional`, for the `chosen`
     signs of $d_{33}$ and $d_{24}$ and for the KDP reference, which states no uncertainty
     where it was read.
 
-  To decide: whether 1.04 pm/V for $d_{32}$ is accepted over Velsko's 0.83 pm/V (SHG) and
-  0.85 pm/V (THG). For 1.04: Lin, Chen 1989 and Zhang, which
-  share an author, and one independent absolute measurement (Alford and Smith). For 0.83: one careful experiment whose
-  BBO control is right (4.5). The choice
-  changes the type I $d_{\text{eff}}$ by 25 % and the low-depletion conversion efficiency
-  by a factor of about 1.6.
+  **Decided (2026-12-28, the author):** 1.04 pm/V for $d_{32}$, over Velsko's 0.83 pm/V
+  (SHG) and 0.85 pm/V (THG). For 1.04: Lin, Chen 1989 and Zhang, which share an author, and
+  one independent absolute measurement (Alford and Smith). For Velsko's: one careful
+  experiment whose BBO control is right (4.5). The choice changes the type I
+  $d_{\text{eff}}$ by 25 % and the low-depletion conversion efficiency by a factor of about
+  1.6.
 - **Q6. Index order for a biaxial crystal** (Phase 3). $n_x < n_y < n_z$ holds for LBO at
   all 16 wavelengths of Chen 1989 (0.254–1.064 µm, room temperature). It is still to be
   checked over the curated model's whole wavelength and temperature range. If it fails
@@ -1156,3 +1157,5 @@ part. None is curated yet.
   THG values and BBO control, Roberts's set and Chen's phase-matched value added; Velsko's
   sign evidence assigned to $d_{32}$ and $d_{15}$; Chen 1985's uncertainty corrected; the
   expected disagreements given per process.
+- 2026-12-28: The author decided, as proposed: Shoji's $|d_{31}|$ for BBO (Q2); the
+  Kleinman rules (Q3); $d_{32}$ = 1.04 pm/V and Lin's sign of $d_{33}$ for LBO (Q5).
