@@ -133,6 +133,6 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
   distinct, and the Kleinman tensor as a derived model with its departure reported.
   BBO first (Shoji et al.'s coefficients; the relative sign of its coefficients is not
   yet established against physically stated axis senses), LBO
-  second, with its noncritical phase-matching temperatures as the validator. For
-  solprop's SEP 8. Relates to [#28](https://github.com/LupoLab/optmat/issues/28).
+  second, with its phase-matching temperatures sorted into fit data, reproductions and
+  independent checks. For solprop's SEP 8. Relates to [#28](https://github.com/LupoLab/optmat/issues/28).
   Tracked in [#51](https://github.com/LupoLab/optmat/issues/51).

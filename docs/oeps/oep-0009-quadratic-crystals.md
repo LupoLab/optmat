@@ -8,7 +8,7 @@
 | **Drafting agent** | Opus 5.5 (2026-12-01); Opus 5.6 (2026-12-28: magnitudes, LBO's frame and signs, SEP 8's final interface) |
 | **Status** | Draft |
 | **Review status** | In review |
-| **Reviewers** | Opus 5.5 (AI); Fable 5.2 (AI); Opus 5.6 (AI) |
+| **Reviewers** | Opus 5.5 (AI); Fable 5.2 (AI); Opus 5.6 (AI); GPT-6 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-01 |
 | **Resolution** | — |
@@ -41,8 +41,9 @@ This OEP proposes:
 BBO is the first crystal and LBO the second. Success is judged by the checks of
 section 8: the stored tensor is invariant under its point group, the unit and
 convention factors are tested on worked examples, BBO keeps its pinned 800 nm type I
-angle, and LBO reproduces measured noncritical phase-matching temperatures within
-their uncertainty once its thermo-optic data are curated.
+angle, and LBO reproduces its sources' phase-matching temperatures once its thermo-optic
+data are curated. Whether an independent temperature check exists is settled in Phase 3
+(section 5).
 
 ### 2. Motivation and scope
 
@@ -407,8 +408,10 @@ curated.
       interactions, whose $d_{\text{eff}} = d_{22}\cos^3\theta\sin 3\phi +
       3d_{31}\sin\theta\cos^2\theta + d_{33}\sin^3\theta$ (Banks et al. [17],
       Table 5, p. 106): where the $d_{22}$ term vanishes ($\phi = 0$) the sign decides
-      the result. With Shoji's values at $\theta = 60°$ it is 0.052 pm/V for equal
-      signs and 0.000 for opposite signs (this draft's arithmetic). Phase-mismatched and
+      the result. With Shoji's ratios and 2.2 pm/V, at
+      $\theta = 60°$, it is 0.047 pm/V for equal signs and −0.007 pm/V for opposite signs
+      (this draft's arithmetic). The data and conservative tensors agree here, since the
+      mixed term is $2d_{15} + d_{31}$, which the permutation mean preserves. Phase-mismatched and
       cascaded $eee$ terms in a full-tensor propagation (SEP 8) are affected likewise.
     - Banks et al. (p. 110) fitted $d_{33} = 1.7$ pm/V to the azimuthal dependence of
       type II third-harmonic generation. They state it "can range from 1 to 5 pm/V"
@@ -499,8 +502,17 @@ curated.
   signs: $+z$ is the outward normal of the face that charges negative on compression.
 - **Thermo-optic data.** Velsko's dn/dT (Table IV, Eqs. 2a–c) is linear over 20–65 °C.
   Riedel et al. 2014 (p. 12) point to Kato 1994 for LBO's thermo-optic relation
-  (293–383 K) and to Eimerl 1987 for BBO's (293–353 K). Gontijo et al. [31] report
-  noncritical phase matching of 1.064 µm SHG at 148.5 °C, a further validator.
+  (293–383 K) and to Eimerl 1987 for BBO's (293–353 K).
+  - **Kato 1994 [9]** gives two relations. The linear one (Eq. 3) failed to reproduce his
+    tuning points above about 110 °C, or 383 K, which is where Riedel's range ends. The
+    second-order one (Eq. 4) was adjusted to data at higher temperatures. His own SHG
+    points run from 20 to 320 °C (pp. 1–2).
+  - **Kato et al. 2018 [10]** replaces both with a new linear relation (Eq. 1), used with
+    the 1994 Sellmeier equations. It rests on angles measured from 20 to 200 °C and is
+    stated for 0.266–1.908 µm (pp. 2–3). This is the pair Phase 3 proposes.
+  - Gontijo et al. [31] measure noncritical phase matching of 1.064 µm SHG at 148.5 °C, with
+    a thermocouple accurate to 0.5 °C (p. 2). It repeats a point the 2018 relation was
+    fitted to (section 5).
 
 #### 4.6 Coefficients measured relative to a reference
 
@@ -552,8 +564,8 @@ record, and the 0.39 pm/V the sources assume is their choice, not a curated meas
 | [6] | Velsko et al. 1991 | Library (not yet curated) | LBO axes, indices, dn/dT, d relative to KDP; a check |
 | [7] | Chen et al. 1989, doi:10.1364/JOSAB.6.000616 (not yet curated) | Library | LBO axes and original characterisation |
 | [8] | Lin et al. 1990, doi:10.1063/1.345765 (not yet curated) | Library | LBO Maker fringes relative to KDP, relative signs |
-| [9] | Kato 1994, doi:10.1109/3.362711 (not yet curated) | Library | LBO Sellmeier for 90° phase matching, 293–383 K |
-| [10] | Kato, Grechin and Umemura 2018, doi:10.1088/1555-6611/aac9df (not yet curated) | Library | LBO thermo-optic dispersion, paired with [9] |
+| [9] | Kato 1994, doi:10.1109/3.362711 (not yet curated) | Library | LBO Sellmeier equations at 20 °C (Eq. 2), and two thermo-optic relations: linear (Eq. 3) to about 110 °C, second-order (Eq. 4) above |
+| [10] | Kato, Grechin and Umemura 2018, doi:10.1088/1555-6611/aac9df (not yet curated) | Library | LBO linear thermo-optic dispersion (Eq. 1), 0.266–1.908 µm, from data at 20–200 °C, paired with Eq. 2 of [9] |
 | [11] | Alford and Smith 2001, doi:10.1364/JOSAB.18.000524 (not yet curated) | Library | BBO and LBO d against wavelength: a check on the constant model's reference choice, and the basis of later Miller scaling |
 | [12] | Tamošauskas et al. 2018 | Curated | BBO's rays (TC-1095) |
 | [13] | Riedel et al. 2014 | Library (not yet curated) | Pointer to thermo-optic sources, not a source of values |
@@ -565,7 +577,7 @@ record, and the 0.39 pm/V the sources assume is their choice, not a curated meas
 | [28] | Miller and Nordland 1970 (not yet curated) | PDF | The definition of an absolute optical sign |
 | [29] | Etxebarria et al. 2007 (not yet curated) | PDF | LBO's absolute structure; a dipole model of its signs |
 | [30], [32] | Nikogosyan 1994; Chen et al. 2012 | PDF | Reviews, not data sources; registered for their label and sign errors |
-| [31] | Gontijo et al. 1994 (not yet curated) | PDF | LBO noncritical phase-matching temperature, a validator |
+| [31] | Gontijo et al. 1994 (not yet curated) | PDF | LBO noncritical phase-matching temperature; a reproduction check, not independent of [10]'s fit |
 | [33] | Shoji and Kondo 2009 (in Japanese) | PDF | Recommended standards by the authors of [2] and [26]; a cross-check |
 | [34] | Dmitriev and Nikogosyan 1993 | PDF | LBO $d_{\text{eff}}$ formulas, a check on the frame map |
 | [35] | Eimerl 1987, *Ferroelectrics* | PDF | Review of KDP's $d_{36}$; a check |
@@ -576,7 +588,7 @@ The DOIs of [4], [5], [7]–[11] and [17] were checked against Crossref on 2026-
 there when each is curated.
 
 **Vocabulary.** A new family, `second_order` (directory `data/values/second_order/`),
-with two quantities:
+with four quantities. Two are inputs to a tensor:
 
 - **`second_order_coefficient`**: one contracted component as the source prints it.
   - Units: pm/V, m/V, or esu with its conversion stated.
@@ -598,6 +610,27 @@ with two quantities:
   - `reference_wavelength` is required where the reference was measured at another
     wavelength.
   - The reference may be the same material (Shoji's ratios) or another (KDP).
+
+Two are observables, curated so that validators have a record, a page and an uncertainty
+like any other number. optmat already does this for gases (`phase_match_density`). They are
+never inputs to a tensor:
+
+- **`effective_second_order_coefficient`**: a measured $|d_{\text{eff}}|$.
+  - Units: pm/V or m/V. Abscissa: `none`.
+  - Required parameters: `process`; `wavelengths`, those of the interacting waves;
+    `interaction`, the polarisation of each wave (`ooe`, or the principal axes for a
+    biaxial crystal); `frame`; the direction `theta` and `phi` in that frame, or `plane`
+    and one angle; `temperature`; and `walk_off`, whether the printed value includes it.
+  - The reference parameters of `second_order_coefficient`, where the value was scaled.
+- **`phase_matching_temperature`**: the temperature at which a stated direction is
+  phase-matched.
+  - Units: K or °C, converted once. Abscissa: `none`.
+  - Required parameters: `process`, `wavelengths`, `interaction`, and the direction.
+  - Only measured temperatures are curated. A calculated column beside them (Kato 1994
+    Table II, Kato et al. 2018 Table 1) is not an observation and is used only to check an
+    implementation.
+
+The tensor builder accepts the first two quantities only, and refuses the others by name.
 
 The dataset validator today checks `process` against the third-order `PROCESSES` and
 `convention` against the third-order `CONVENTIONS` whenever a quantity requires them
@@ -655,18 +688,51 @@ decision.
   $XZ$ 0.10 ± 0.02 pm/V and type I in $YZ$ 1.76 ± 0.08 pm/V.
   - Two disagreements are expected and registered:
     - in $YZ$, about 13 % (4.5);
-    - in $XZ$, where Shoji's $d_{31}$ predicts $0.04 \sin 22.88° \approx 0.016$ pm/V,
-      about a sixth of Klein's.
+    - in $XZ$, where $|d_{31}| \sin 22.88°$ is 0.015 pm/V from the data tensor and
+      0.012 pm/V from the conservative one, about a seventh and an eighth of Klein's.
   - Klein's $d_{22}$ and $d_{31}$ are derived from these same $d_{\text{eff}}$ values,
     so the two are never counted as independent. If the default takes Klein's $d_{31}$
     (Q2), the $XZ$ value is no longer held out.
-- LBO: the measured noncritical phase-matching temperatures of [9], [10] and [31]. Velsko's Table III gives only computed room-temperature wavelengths,
-  not measurements.
+- LBO's phase-matching temperatures (Phase 3). Each observation is one of three kinds, and
+  the comparison says which:
+  - **Calibration.** Kato et al. 2018 (pp. 2–3) built their relation from their own angles
+    and those of Nikitin (Figs. 1–3), the data of Kato 1994's Tables I and II, and the
+    149 °C point of type I SHG at 1.0642 µm, to which $dn_y/dT$ and $dn_z/dT$ were
+    adjusted. None of these tests the relation.
+  - **Reproduction.** The 148–151 °C values for that same process, Gontijo's 148.5 °C [31]
+    included, repeat the fit target. They test the implementation, count once, and say
+    nothing about predictive accuracy.
+  - **Candidates for an independent check.** Kato et al.'s Table 1 (p. 4) lists
+    observations that are not in Kato 1994's Table II: type I SHG at 1.0470, 1.206, 1.252
+    and 1.46 µm, type II SHG at 1.30 and 1.342 µm, and SFG of 1.444 + 1.080 and
+    1.5880 + 0.8002 µm. They come from a compilation (Nikogosyan 2005), without
+    uncertainties.
+  - **None is established as independent yet.** Phase 3 traces each candidate to its
+    original paper, and records its uncertainty and whether it entered either fit, before
+    any comparison is run. If none survives, LBO's temperature dependence is `provisional`
+    and the record says why.
+  - One known failure is kept in the list: for 1.5880 + 0.8002 µm the paper calculates
+    101.6 °C against 135 °C observed, and excepts it.
+  - This draft's evaluation of the two published formulas reproduces Table 1's calculated
+    type I SHG temperatures to 0.5 °C, but misses its calculated SFG temperatures by 1 to
+    11 °C. Phase 3 resolves this before using the SFG rows.
+  - Velsko's Table III gives only computed room-temperature wavelengths, not measurements.
 - LBO's tensor (Phase 3): Alford and Smith's absolute $d_{32}$, 1.04 ± 0.08 pm/V, and
-  Velsko's plate values of $d_{\text{eff}}$ (Table VIII, p. 8). The default is expected to
-  exceed Velsko's by about 24 % (SHG type I), 33 % (SHG type II), 24 % (THG type I) and
-  27 % (THG type II), registered disagreements. Alford and Smith's value also supports the
-  choice of default (Q5), so it is a consistency check, not held-out evidence.
+  Velsko's plate values of $d_{\text{eff}}$ (Table VIIIa, p. 8). Alford and Smith's value
+  also supports the choice of default (Q5), so it is a consistency check, not held-out
+  evidence. The default is expected to exceed Velsko's plates, which are registered
+  disagreements. With $\theta$ measured from $c$, at Velsko's measured angles (Table VII),
+  and no walk-off (their Eqs. 6a–b):
+
+  | Plate, fundamental 1.064 µm | $d_{\text{eff}}$ | Conservative (pm/V) | Data (pm/V) | Velsko (pm/V) | Excess, conservative / data |
+  |---|---|---|---|---|---|
+  | SHG type I, $xy$ | $d_{32}\sin 78.7°$ | 1.02 | 1.02 | 0.82 ± 0.06 | 24 % / 24 % |
+  | SHG type II, $yz$ | $d_{15}\sin 70.1°$ | 0.90 | 0.85 | 0.68 ± 0.05 | 33 % / 24 % |
+  | THG type I, $xy$ | $d_{32}\sin 52.8°$ | 0.83 | 0.83 | 0.67 ± 0.04 | 24 % / 24 % |
+  | THG type II, $yz$ | $d_{15}\sin 46.8°$ | 0.70 | 0.66 | 0.55 ± 0.03 | 27 % / 19 % |
+
+  The conservative tensor has $|d_{15}| = |d_{31}| = 0.96$ pm/V, the data tensor Lin's
+  0.90 pm/V.
 - The relative magnitudes of the tensor's coefficients against the independent
   relative measurements. Eimerl's internal bounds ($|d_{31}/d_{11}| < 0.05$ in his
   labels) need no reference crystal (Phase 2). Comparisons through KDP ([1], [6], [8])
@@ -709,17 +775,43 @@ bbo.conservative             # QuadraticTensor: Kleinman-derived, named rule
 bbo.departure                # data.d - conservative.d, m/V
 bbo.dielectric_d("conservative")    # 3x6, m/V, in the dielectric frame ("data" too)
 bbo.dielectric_chi2("conservative") # 2 d, full 3x3x3, m/V, dielectric frame
-bbo.source("conservative")   # one line: citations, reference wavelength, sign statuses
+bbo.source("conservative")   # one line: citations, reference wavelength, sign statuses,
+                             # bundle digest
 ```
 
 - **Handoff to solprop.** SEP 8's `CrystalMedium` takes three per-axis models, a 3×6
-  tensor in m/V in the same right-handed principal frame, its `form` and a `source`. The
-  bundle supplies each: `axis_models`, `dielectric_d("conservative")`, `form="d"` and
-  `source("conservative")`. The user still sets `symmetry_tolerance`, which has no default
-  (1e-12 suits a tensor symmetric to rounding). No new solprop interface is needed. SEP 8 refuses a tensor
-  that departs from full index symmetry by more than its `symmetry_tolerance`, so the
-  conservative tensor is the one to pass. Passing LBO's data tensor with
-  `symmetrise=True` would give a different one (Q3).
+  tensor in m/V in the same right-handed principal frame, its `form`, a `source`, and a
+  `symmetry_tolerance` with no default. No new solprop interface is needed, but the models
+  must be adapted, and the way it is done matters:
+
+  ```text
+  from solprop.crystal import CrystalMedium
+  from solprop.physdata.glasses import OptmatGlass
+
+  adapted = {m.identity.digest: OptmatGlass.from_model(m) for m in bundle.axis_models}
+  medium = CrystalMedium(
+      permittivity=tuple(adapted[m.identity.digest] for m in bundle.axis_models),
+      chi2=bundle.dielectric_d("conservative"), form="d",
+      source=bundle.source("conservative"), symmetry_tolerance=1e-12)
+  ```
+
+  - `CrystalMedium` accepts solprop's index models only, so each optmat model is wrapped
+    with `OptmatGlass.from_model`.
+  - **One wrapper per distinct model.** solprop reads the optic class from object identity.
+    Two wrappers of the same ordinary model make BBO biaxial, without an error, and lose
+    its exemption from the degeneracy check. `CrystalMedium.uniaxial` states the uniaxial
+    case directly.
+  - The bundle guarantees that `axis_models` repeats one object where two axes share a
+    model, also after `at_temperature` and `with_parameters`.
+  - **The bundle digest travels in `source`**, which ends with it. A run then records the
+    bundle's identity beside the digests of its axis models.
+  - SEP 8 refuses a tensor that departs from full index symmetry by more than the
+    tolerance, so the conservative tensor is the one to pass; 1e-12 suits a tensor
+    symmetric to rounding. Passing LBO's data tensor with `symmetrise=True` would give a
+    different one (Q3).
+  - The integration test belongs to solprop, which depends on optmat and not the reverse.
+    It asserts that BBO is uniaxial and LBO biaxial, and that `source` carries the expected
+    digest, also after an override.
 - **Errors.** `d`, `chi2` and the dielectric accessors raise `DataError` while any
   coefficient they depend on is unavailable or of unknown sign. The states and the frame are still readable, so a code can report what
   is missing.
@@ -806,7 +898,7 @@ Until (A) exists, a bundle's `temperature` is its models' stated temperature, an
 `at_temperature` raises for any other.
 
 **Data format.** These are new:
-- the family and its two quantities;
+- the family and its four quantities;
 - `[[frames]]` in source records;
 - the crystal record.
 
@@ -831,10 +923,13 @@ dataset is declared.
 | Source frames | Each source's coefficients mapped into the setting reproduce the source's own $d_{\text{eff}}$ expressions at sampled angles, used as printed: Eimerl Eqs. 17–18, p. 11; Shoji's type I and II expressions in Table 2, with their $\theta + \rho$ | Rounding; a failure means a wrong map |
 | BBO linear | The 800 nm type I angle stays 29.226° (`tests/solid/test_crystals.py`); a regression pin, not an independent check | As pinned now |
 | BBO tensor | The coefficients transcribed from Shoji's Table 2 and text; the ratios against Eimerl's internal bounds, which need no reference crystal | Transcription exact; agreement judged against the stated uncertainties, any disagreement registered |
-| BBO $d_{\text{eff}}$ | Klein et al.'s three absolute $d_{\text{eff}}$ values at 1.064 µm, from the default tensor | Against their stated uncertainty; the expected $YZ$ type I disagreement (about 13 %, 4.5) registered, not tuned away |
-| LBO NCPM | The measured noncritical phase-matching temperatures of [9] and [10], computed from the curated indices and thermo-optic relation | Within the papers' stated uncertainty. Where none is stated, a tolerance set from the scatter of independent measurements and registered before the comparison is run |
+| BBO $d_{\text{eff}}$ | Klein et al.'s three absolute $d_{\text{eff}}$ values at 1.064 µm, from the data and conservative tensors, each named | Against their stated uncertainty. Two disagreements are expected and registered, not tuned away: $YZ$ type I (about 13 %, 4.5), and $XZ$ type I (0.015 pm/V from the data tensor and 0.012 from the conservative one, against 0.10 ± 0.02) |
+| Quantities | An effective coefficient or a phase-matching temperature offered as a tensor entry is refused | Exact refusal |
+| Axis models | `axis_models[0] is axis_models[1]` for BBO, also after an override; three distinct objects for LBO | Exact |
+| LBO NCPM, reproduction | Kato et al. 2018's calculated temperatures, and the 149 °C type I SHG point at 1.0642 µm, from the curated indices and relation | To the printed digits; a failure means a wrong implementation. No claim of accuracy |
+| LBO NCPM, independent | The candidates of section 5 that Phase 3 traces to an original measurement outside both fits | The original's stated uncertainty; where none is stated, a tolerance registered before the comparison is run. If no candidate survives, the check is reported as not made |
 | LBO frame | The dielectric tensor from the setting's coefficients under $x = a$, $y = c$, $z = -b$ gives the $d_{\text{eff}}$ formulas of 4.5 in the three principal planes, and $d_{24}\sin^2\theta + d_{15}\cos^2\theta$ for type II in $xz$; $\det R = +1$; reversing $b$ changes nothing | Rounding |
-| LBO tensor | Alford and Smith's $d_{32}$ and Velsko's $d_{\text{eff}}$ against the default | Against their stated uncertainties; the expected Velsko disagreements (24–33 % by process, section 5) registered, not tuned away |
+| LBO tensor | Alford and Smith's $d_{32}$ and Velsko's $d_{\text{eff}}$ against the default | Against their stated uncertainties; the expected Velsko disagreements (section 5's table, by plate and tensor) registered, not tuned away |
 | Identity | The bundle digest changes when any part's digest changes, and is stable across processes (OEP 1) | Exact |
 
 solprop's qualification is affected only in that it gains curated defaults. Its own
@@ -858,11 +953,12 @@ own.
 - **No recommended value changes.** BBO's ray models and their digests are unchanged.
   The bundle is new and has its own digest.
 - **New public names:** `optmat.solid.crystal`, `optmat.solid.quadratic`,
-  `optmat.solid.point_groups`, and two vocabulary quantities. `tests/data/public_api.json`
+  `optmat.solid.point_groups`, and four vocabulary quantities. `tests/data/public_api.json`
   is regenerated.
 - **`materials.toml` gains `point_group`** for crystals with second-order data. Other
   crystals may gain it as they are reviewed.
-- **solprop:** no interface change; its examples take optmat's tensor (Q8, solprop #1049).
+- **solprop:** no interface change; its examples take optmat's tensor (Q8, solprop #1049), and
+  it gains the integration test of section 6.
 - No stored fits change, and no register entries are superseded.
 
 ### 11. Alternatives considered
@@ -905,6 +1001,7 @@ own.
   - Eimerl 1987's d as a check, with the reading of its mirror plane;
   - Klein et al. 2003: its $d_{22}$ and $d_{31}$, its sign evidence, and its
     $d_{\text{eff}}$ values as validators;
+  - the `effective_second_order_coefficient` quantity, for Klein's three values;
   - the data and conservative tensors;
   - the reference wavelength of the constant model (Q4) and the Kleinman rule (Q3).
 - **Register:** each transcription, the frame maps, the sign status of each
@@ -922,12 +1019,14 @@ own.
   - its frame from Velsko, Chen and Lin (Q5);
   - a curated KDP $d_{36}$ reference, from Shoji et al. 1997 (Q7);
   - Zhang's and Lin's ratios, with Velsko's and Alford and Smith's values as checks;
+  - the `phase_matching_temperature` quantity, and the traced list of observations of
+    section 5, each marked calibration, reproduction or independent;
   - the data and conservative tensors.
 - **Register:** the frame map with its signs, each `chosen` sign, the Kleinman rule, the
   KDP reference, each ratio, the disagreement with Velsko, and the noncritical-matching
   comparison.
-- **Verifies:** the noncritical phase-matching temperatures; the LBO frame and tensor rows
-  of section 8.
+- **Verifies:** the LBO rows of section 8. Whether an independent temperature check exists
+  is a result of this phase, not assumed.
 
 Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 
@@ -1018,8 +1117,9 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
   and Eimerl. Eckardt's 0.38 pm/V, the quartz ratio of [27] and Eimerl's mean are checks
   (4.6). Its uncertainty is to be read from the library's copy when curated.
 - **Q8. The handoff to solprop** (before acceptance). SEP 8 is final and settles this.
-  **Proposed (2026-12-28):** solprop takes the bundle's arrays and source line through its
-  existing `CrystalMedium` (section 6). A constructor that takes a `CrystalBundle` and
+  **Proposed (2026-12-28):** solprop takes the bundle through its existing `CrystalMedium`,
+  with each distinct axis model wrapped once and the bundle digest in `source` (section 6).
+  A constructor that takes a `CrystalBundle` and
   records its digest is a convenience solprop can add later.
 - **Q9. Uncurated citations and statements from memory** (before acceptance). Resolved
   on 2026-12-01 (OEP 0 §7):
@@ -1159,3 +1259,9 @@ part. None is curated yet.
   expected disagreements given per process.
 - 2026-12-28: The author decided, as proposed: Shoji's $|d_{31}|$ for BBO (Q2); the
   Kleinman rules (Q3); $d_{32}$ = 1.04 pm/V and Lin's sign of $d_{33}$ for LBO (Q5).
+- 2026-12-28: Reviewed by GPT-6 (AI). Revised accordingly: the solprop handoff adapts each
+  distinct axis model once and carries the bundle digest (section 6, Q8); LBO's
+  phase-matching temperatures separated into calibration, reproduction and candidate
+  independent checks; two quantities added for effective coefficients and phase-matching
+  temperatures; the $eee$ example and the expected BBO and LBO disagreements computed from
+  named tensors.
