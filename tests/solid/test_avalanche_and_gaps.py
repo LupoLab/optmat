@@ -40,8 +40,8 @@ def test_xu_avalanche_coefficients_are_fits_and_the_gaps_are_not_measurements():
     for material, expected in fits.items():
         d = _catalogue.dataset(f"xu_2007/avalanche_{material}")
         assert d.scaled_values() == pytest.approx([expected], rel=1e-12, abs=0.0)
-        assert "R_II = sigma I" in d.parameters["definition"]
-        assert d.parameters["technique"].startswith("fit")
+        assert "R_II = sigma I" in str(d.parameters["definition"])
+        assert str(d.parameters["technique"]).startswith("fit")
     for material in ("YAG", "SiO2"):
         d = _catalogue.dataset(f"xu_2007/model_band_gap_{material}")
         assert (d.use, d.parameters["assumed"]) == ("check", True)
@@ -62,7 +62,9 @@ def test_hu_six_photon_coefficient_is_the_text_s_not_the_caption_s():
 
 def test_hrabovsky_yag_formula_gives_the_printed_index():
     (formula,) = sources()["hrabovsky_2021"].formulas
-    c = {k: float(v) for k, v in formula["coefficients"].items()}
+    coefficients = formula["coefficients"]
+    assert isinstance(coefficients, dict)
+    c = {str(k): float(v) for k, v in coefficients.items()}
 
     def index(um: float) -> float:
         oscillator = c["A_E"] * um**2 / (um**2 - c["B_E"] ** 2)
