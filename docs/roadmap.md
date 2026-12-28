@@ -124,3 +124,13 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
   polarisation, electron accounting, plasma coupling and propagation energy balance
   (TC-1057). The internal atomic fixtures test material coefficients and conventions.
   Tracked in [#36](https://github.com/LupoLab/optmat/issues/36).
+- [OEP 13 — Ionisation of transparent solids: rates, avalanche laws and parameter
+  sets](oeps/oep-0013-solid-ionisation.md) (Draft). For solprop's SEP 5
+  (LupoLab/solprop#116). It covers:
+  - the multiphoton and Keldysh rates behind one interface, the latter bare or scaled to
+    a measured rate, for linear and circular light;
+  - three avalanche laws: none, a corrected simple law and dynamical rate equations;
+  - parameter sets for fused silica, sapphire and YAG, each number with its source.
+
+  Carrier dynamics and the effect on the pulse stay with solprop. The default sets are
+  open.

@@ -33,6 +33,7 @@ Proposals that are active, in draft, accepted, in progress or deferred.
 | [10](oep-0010-harmonic-band-index-and-thin-films.md) | The complex index above the first resonance in the registry, and thin films | In progress | Feature |
 | [11](oep-0011-rare-gas-ions.md) | Ions of helium, neon and argon: ionisation stages, rates and optical response | In progress | Feature |
 | [12](oep-0012-recombination-amplitudes.md) | Photorecombination amplitudes of the rare gases | In progress | Feature |
+| [13](oep-0013-solid-ionisation.md) | Ionisation of transparent solids: rates, avalanche laws and parameter sets | Draft | Feature |
 
 ## Archived
 
@@ -58,6 +59,7 @@ oep-0008-bound-two-photon-response
 oep-0010-harmonic-band-index-and-thin-films
 oep-0011-rare-gas-ions
 oep-0012-recombination-amplitudes
+oep-0013-solid-ionisation
 template
 archive/index
 ```
