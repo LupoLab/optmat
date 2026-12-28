@@ -10,6 +10,7 @@ comparison the register states. The extraction is reproduced in the library lane
 """
 
 import math
+from collections.abc import Mapping
 
 import pytest
 
@@ -26,6 +27,14 @@ def _value(key: str) -> float:
     return float(value)
 
 
+def _coefficients(source_id: str) -> dict[str, float]:
+    """Return the coefficients of a record's one formula."""
+    (formula,) = source(source_id).formulas
+    coefficients = formula["coefficients"]
+    assert isinstance(coefficients, Mapping)
+    return {str(name): float(value) for name, value in coefficients.items()}
+
+
 def _omega(wavelength_m: float) -> float:
     return 2 * math.pi * C / wavelength_m
 
@@ -36,7 +45,9 @@ def test_temnovs_coefficient_is_a_rate_per_volume_and_gives_the_printed_density(
     # effective mass the text prints at 12 TW/cm^2, 1.4e19 cm^-3 (p. 3).
     found = dataset("temnov_2006/sigma6_lin_Al2O3")
     assert found.unit == "s-1 cm9/W6"
-    duration = found.parameters["pulse_fs"] * 1e-15
+    pulse_fs = found.parameters["pulse_fs"]
+    assert isinstance(pulse_fs, int)
+    duration = pulse_fs * 1e-15
     effective = duration * math.sqrt(math.pi / (24 * math.log(2)))
     density = _value("temnov_2006/sigma6_lin_Al2O3") * 12e12**6 * effective
     assert density == pytest.approx(1.30e19, rel=0.005)  # the register's three digits
@@ -77,10 +88,9 @@ def test_suns_mean_is_that_of_the_four_printed_values():
 
 
 def test_suns_equation_gives_the_printed_value_and_a_second_root():
-    (formula,) = source("sun_2005").formulas
-    coefficients = formula["coefficients"]
-    absorbance = -math.log(float(coefficients["transmittance"]))
-    shift = float(coefficients["D"])
+    coefficients = _coefficients("sun_2005")
+    absorbance = -math.log(coefficients["transmittance"])
+    shift = coefficients["D"]
     index = 1.453  # fused silica at 800 nm; the paper prints no n0
     half = 2 * math.pi * index * shift / absorbance  # (1 + x^2)/x = 2 half
     omega = _omega(800e-9)
@@ -142,5 +152,5 @@ def test_queres_record_holds_a_model_and_no_dataset():
     (formula,) = record.formulas
     assert formula["material"] == "MgO"
     # TC-1205: the model's collision rate, 0.77 fs^-1, is a time of 1.30 fs.
-    rate = float(formula["coefficients"]["omega_c"])
+    rate = _coefficients("quere_2001")["omega_c"]
     assert 1 / rate == pytest.approx(1.30, abs=0.005)
