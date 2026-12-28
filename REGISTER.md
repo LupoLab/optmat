@@ -33130,15 +33130,15 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Checked:** the three unresolved cells of Table I ('Band gap', 'CaF2', 'a-SiO2') and
   every gap against the image. Photon numbers 9 (1200 nm) and 16 (2200 nm) from 9 eV, as
   printed.
-- **Decision (vocabulary, provisional):** `nonlinear_absorption_threshold_intensity`, in
+- **Decision (vocabulary):** `nonlinear_absorption_threshold_intensity`, in
   the ionisation family, is added. The paper measures the onset of absorption and no
   modification of the material, so `damage_threshold_intensity` would misstate it.
   schaffer_2001 files a transmission onset as a damage energy because that paper equates
-  the two. For the maintainers to confirm or refuse.
+  the two.
 - **Doubt:** peak or average intensity is not stated, nor whether the entrance
   reflection is taken off. The focal spot is computed from the aperture.
 - **Not curated:** silicon and the other solids' thresholds (Figs. 4 and 5 only).
-- **Status:** open.
+- **Status:** the new quantity decided (2026-12-28) by C. Brahms; open: the doubts above.
 
 ## TC-1204 galinis_2015 (Galinis et al., Phys. Rev. A 92, 033857 (2015)) (2026-12-28)
 
