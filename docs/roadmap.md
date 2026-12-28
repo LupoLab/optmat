@@ -129,8 +129,9 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
   (LupoLab/solprop#116). It covers:
   - the multiphoton and Keldysh rates behind one interface, the latter bare or scaled to
     a measured rate, for linear and circular light;
-  - three avalanche laws: none, a corrected simple law and dynamical rate equations;
+  - three kinds of avalanche law: none; a simple one, as a corrected law or a fitted
+    coefficient; and dynamical rate equations;
   - parameter sets for fused silica, sapphire and YAG, each number with its source.
 
   Carrier dynamics and the effect on the pulse stay with solprop. The default sets are
-  open.
+  open. Tracked in [#TRACK](https://github.com/LupoLab/optmat/issues/TRACK).
