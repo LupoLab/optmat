@@ -33136,3 +33136,18 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** the masses are inferred through one polaron theory; two others need 0.44 and
   0.38 m0 (p. 4).
 - **Status:** verified (2026-12-28), against the library's text and the table's image.
+
+## TC-1204 mouskeftaras_2012 (Mouskeftaras et al., Appl. Phys. A 110, 709 (2012)) (2026-12-28)
+
+- **Where:** `mouskeftaras_2012.toml`.
+- **Transcribed:** from the text (p. 711): the self-trapping time of quartz, 150 fs
+  (electron_trapping_time of SiO2_quartz, check). 1 dataset.
+- **Not transcribed:** the double-pulse test itself, a qualitative result: no multiplication of the
+  carriers in sapphire, a signal about 50 % larger in quartz with a 300 fs second pulse.
+  The notes give its fluences and phase shifts, which depend on the overlap length. No
+  avalanche coefficient is printed and none is inferred.
+- **Checked:** the sum of sapphire's separate phase shifts, -0.27 and -0.42 rad, is -0.69
+  against -0.67 rad for the pair.
+- **Doubt:** whether the 150 fs was measured here or taken from the group's earlier work;
+  the material is quartz by p. 710 and Sec. 3.2, while the figure says SiO2.
+- **Status:** open (the origin of the 150 fs).

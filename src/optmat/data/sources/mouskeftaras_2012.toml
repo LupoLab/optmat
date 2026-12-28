@@ -1,0 +1,46 @@
+citation = "A. Mouskeftaras, S. Guizard, N. Fedorov and S. Klimentov, \"Mechanisms of femtosecond laser ablation of dielectrics revealed by double pump-probe experiment\", Appl. Phys. A 110, 709 (2012)"
+doi = "10.1007/s00339-012-7217-7"
+library = "Mouskeftaras_2012_MechanismsFemtosecondLaser"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Pump-probe interferometry (800 nm probe, 100 fs resolution) of crystalline \
+samples excited by one pulse or by two: 400 nm, 50 fs, which makes the carriers, then 800 \
+nm, 50 fs to 10 ps, which heats them; each shot on a fresh site. The probe's phase shift \
+follows the density of free carriers (negative) and of self-trapped excitons (positive)."""
+notes = """Journal pages 709-715 = pages 1-7 of the library copy. Published online on 12 \
+September 2012.
+
+THE RESULT IS QUALITATIVE and has no dataset: whether the second pulse multiplies the \
+carriers of the first.
+- Sapphire (Sec. 3.1): no. 50 fs + 50 fs, 5 ps apart, 0.68 J/cm^2 at 400 nm and 2.15 J/cm^2 \
+at 800 nm: a phase shift of -0.67 rad for the pair, against -0.27 rad and -0.42 rad for \
+the pulses alone (sum -0.69), 'equal, within error bars', though the pair damages the \
+sample. With a 10 ps second pulse (1e12 W/cm^2) the signal decays faster and does not grow.
+- Quartz (Sec. 3.2): yes, in part. 1.17 J/cm^2 at 400 nm (50 fs), then 1.66 J/cm^2 at 800 \
+nm (300 fs) 200 fs later, which excites nothing alone: the negative phase shift rises by \
+about 50 %, attributed to impact ionisation.
+
+The phase shifts depend on the overlap length and are not a property of the material; the \
+paper prints no avalanche coefficient, rate or carrier density for them (the 1e20 cm^-3 of \
+p. 712 is cited).
+
+MATERIAL. The samples are 'crystalline cubes' or wafers (p. 710) and Sec. 3.2 calls the \
+SiO2 'quartz': recorded as SiO2_quartz, not fused silica. Fig. 3's panel says only SiO2.
+
+INTENSITY. Fluences and one intensity are printed; whether incident or internal is not \
+stated."""
+
+[[datasets]]
+id = "self_trapping_time"
+material = "SiO2_quartz"
+table = "text"
+points = [["1", "", "150"]]
+quantity = "electron_trapping_time"
+unit = "fs"
+abscissa = "none"
+use = "check"
+notes = "p. 711: 'The self-trapping rate is 150 fs and, after about 700 fs, all carriers have been trapped in the band gap' (a time, though called a rate), of the paper's Fig. 3, below the damage threshold. No fit or uncertainty is given, and 150 fs is also what mao_2004 takes from Martin et al., Phys. Rev. B 55, 5799 (1997), of the same group: whether it was measured anew is not said, hence check."
+[datasets.parameters]
+probe_wavelength_nm = 800
+technique = "recovery of a probe's phase shift"
+form = "bulk"
