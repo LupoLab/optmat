@@ -5,10 +5,10 @@
 | **OEP** | 9 |
 | **Title** | Second-order crystals: frames, the d tensor and one identity per crystal |
 | **Author** | Chris Brahms |
-| **Drafting agent** | Opus 5.5 (2026-12-01) |
+| **Drafting agent** | Opus 5.5 (2026-12-01); Opus 5.6 (2026-12-28: magnitudes, LBO's frame and signs, SEP 8's final interface) |
 | **Status** | Draft |
 | **Review status** | In review |
-| **Reviewers** | Opus 5.5 (AI); Fable 5.2 (AI) |
+| **Reviewers** | Opus 5.5 (AI); Fable 5.2 (AI); Opus (AI, 2026-12-28, the revision of that date) |
 | **Type** | Feature |
 | **Created** | 2026-12-01 |
 | **Resolution** | — |
@@ -46,14 +46,14 @@ their uncertainty once its thermo-optic data are curated.
 
 ### 2. Motivation and scope
 
-**The use case.** SEP 8 (solprop's
-[issue #118](https://github.com/LupoLab/solprop/issues/118)) is being narrowed to a
-core: χ⁽²⁾ propagation in uniaxial and biaxial crystals with a constant
-(dispersionless) tensor. In that core the user supplies the tensor and the frame. The
-aim of this OEP is that optmat supplies curated defaults, so that solprop builds a BBO
-or LBO crystal from optmat alone and records one material in a run. SEP 8 §4.11 states
-the full data contract; this OEP delivers the subset its core needs and leaves room
-for the rest.
+**The use case.** solprop's SEP 8 is final
+([document](https://github.com/LupoLab/solprop/blob/main/docs/dev/seps/archive/sep-0008-quadratic-crystal-optics.md),
+accepted 2026-12-18). It propagates χ⁽²⁾ fields in uniaxial and biaxial crystals with a
+constant (dispersionless) tensor, and ships no coefficients: the user supplies the tensor
+and the frame, and its worked examples use a labelled model tensor. The aim of this OEP is
+that optmat supplies curated defaults, so that solprop builds a BBO or LBO crystal from
+optmat alone and records one material in a run. SEP 8 §5.3 states what a crystal must
+provide and expects the curated records from optmat.
 
 **In scope:**
 - the crystal record, its frames and its bundle identity, for any noncentrosymmetric
@@ -79,12 +79,11 @@ for the rest.
   frame below is fixed and is refused for them;
 - BBO's temperature dependence: Phase 3 brings the thermo-optic model form LBO needs,
   and BBO's dn/dT (Eimerl 1987; Kato et al. 2010) can follow as an ordinary addition;
-- intrinsic χ⁽³⁾ of crystals, absorption, thermal expansion and damage (SEP 8 §4.11
-  lists them).
+- intrinsic χ⁽³⁾ of crystals, absorption, thermal expansion and damage.
 
 ### 3. Context
 
-**What optmat has (as of `19aadc4`, optmat 0.10.0):**
+**What optmat has (as of `19aadc4`, optmat 0.10.0; unchanged for crystals on 2026-12-28):**
 - BBO's two rays, `tamosauskas_2018/sellmeier_o` and `sellmeier_e`, 188–5201 nm, read
   as relative to room air at an assumed 20 °C and made absolute (TC-1095). They are two
   per-axis models with separate digests ({doc}`../crystals`).
@@ -106,8 +105,9 @@ for the rest.
   optics of crystals*: this OEP covers its indices, the d tensor and the conventions.
   It does not cover the third-order response or Miller dispersion, so #28 stays open
   when this OEP is final, with those two items.
-- solprop [#118](https://github.com/LupoLab/solprop/issues/118) (SEP 8) consumes the
-  result.
+- solprop [#1049](https://github.com/LupoLab/solprop/issues/1049) waits for this OEP's
+  result: it replaces the model tensor in solprop's crystal tutorial and gallery with
+  optmat's, and adds LBO.
 - solprop [#293](https://github.com/LupoLab/solprop/issues/293): which of optmat's
   crystals solprop admits as built-in materials.
 - solprop [#277](https://github.com/LupoLab/solprop/issues/277): spectral-domain
@@ -185,8 +185,8 @@ The **directions** of the setting's axes are fixed once, for every group:
   (section 2).
 
 In this setting the $3m$ tensor has $d_{22}$ allowed and $d_{11}$ forbidden, with
-$d_{16} = d_{21} = -d_{22}$, $d_{24} = d_{15}$ and $d_{32} = d_{31}$, which is SEP 8
-§4.11's pattern. Boyd's general tables (Table 1.5.2 and Fig. 1.5.3, pp. 70–71) give the
+$d_{16} = d_{21} = -d_{22}$, $d_{24} = d_{15}$ and $d_{32} = d_{31}$, the standard $3m$
+pattern. Boyd's general tables (Table 1.5.2 and Fig. 1.5.3, pp. 70–71) give the
 patterns and the numbers of independent components: four for $3m$, five for $mm2$, two
 for $\bar 42m$ and one for $\bar 43m$. Boyd's $3m$ matrix on p. 68 is already
 Kleinman-reduced ($d_{31}$ where $d_{15}$ and $d_{24}$ stand), so it is not the pattern
@@ -271,7 +271,7 @@ The conservative model is therefore **derived**, named, and never the stored dat
 - the derived tensor is fully index-symmetric;
 - the difference between them is reported per entry, not hidden.
 
-The rule that joins unequal entries is a model decision (Q3). Two candidates differ:
+The rule that joins unequal entries is a model decision (Q3). Two of the candidates average, and differ:
 - the **permutation mean** averages $d_{ijk}$ over the six permutations of $ijk$. For
   $3m$ it gives $d_{15} = d_{31} = (2d_{15} + d_{31})/3$, since $d_{15}$ appears twice
   in the full tensor ($d_{xxz}$ and $d_{xzx}$) for once that $d_{31}$ does;
@@ -325,6 +325,19 @@ curated.
   The overall sign follows the sense of $\hat e$ and does not matter. The sources'
   labels therefore name the same components as this setting. The form is unchanged by
   either reversal of 4.3, though, so agreeing with it **cannot fix a sign**.
+- **Magnitudes from the 2026-12-28 search**, at 1.064 µm. Page numbers are those of the
+  PDF or of the library's copy. Readings of [25]–[35] are from PDFs, and of [36] from the
+  publisher's page; all are re-checked in the library when curated.
+  - $|d_{22}|$: Shoji 2.2 pm/V ± 5 % (absolute); Eckardt [22] 2.16 pm/V (± 10 %); Alford
+    and Smith [11] 2.24 pm/V (p. 4); Klein 2.11 ± 0.1 pm/V. They agree within their
+    uncertainties. The older 1.6 pm/V is relative to KDP: Chen 1985 [20] by Maker
+    fringes, Eimerl (p. 10) by a method not stated.
+  - $|d_{31}|$: Shoji 0.04, Klein 0.26 ± 0.05 pm/V, and Chen 1985's ratio
+    $(0.070 \pm 50\%)\,d_{22}$ (Eq. 6), which is 0.15 ± 0.08 pm/V for $d_{22} = 2.2$ pm/V.
+    Shoji and Klein conflict; Chen lies between them and excludes neither (Q2).
+  - Shoji and Kondo's 2009 table of recommended standards [33] (p. 6) keeps the 1999
+    values: 2.6, 2.3, 2.2 and 1.9 pm/V for $d_{22}$, and 0.04, 0.04 and 0.03 pm/V for
+    $d_{33}$, $d_{31}$ and $d_{15}$.
 - **Signs.** By 4.3, the relative sign of $d_{31}$ and $d_{22}$ is meaningful only
   against stated senses of $+Y$ and $+Z$. Klein et al. 2003 is the one published
   measurement in hand that addresses it. Banks et al. (p. 109) also cite unpublished
@@ -366,7 +379,7 @@ curated.
     - **No measurement.** $d_{33}$ enters no phase-matched BBO process. Chen et al.
       1985 [20] (p. 239) did not measure it, stating that it does not contribute to
       the effective coefficient; the "$d_{33} \approx 0$" later attributed to them
-      means "not measured". Their $d_{15} = (0.070 \pm 50\%)|d_{11}|$ (Eq. 6, p. 240)
+      means "not measured". Their $d_{13} = (0.070 \pm 50\%)|d_{11}|$ (Eq. 6, p. 240)
       and $d_{11} = \pm 4.10\,d_{36}$(KDP) (p. 240) carry no sense convention, which is
       why Roberts [21] (Table VI, p. 2069) and Lin et al. read opposite signs of
       $d_{31}$ relative to $d_{22}$ from the same paper. Eckardt et al. [22]
@@ -404,23 +417,90 @@ curated.
       constrains neither the magnitude nor the sign of $d_{33}$.
 
 **LBO** (LiB₃O₅, orthorhombic, point group $mm2$):
-- **Velsko et al. 1991** (p. 1) state that the two-fold axis coincides with $c$, which
-  is the optic normal along $n_y$, where $n_x < n_y < n_z$ (Table I, p. 3).
-  - **The polar axis is the dielectric $y$, not $z$.**
-  - Their tensor is labelled $d_{32}, d_{15}, d_{33}$ (Table VIIIb, p. 8): labels of a
-    $z$-polar setting, so the labels and the dielectric frame differ.
-  - They report that the literature assigns $a$ to $x$ (Chen et al. 1989; Lin et al.
-    1990) or to $z$ (Wu et al.), without stating their own choice.
-  - Their coefficients are magnitudes relative to KDP, with $|d_{36}| = 0.39$ pm/V
-    assumed (p. 6). The fringe structure is consistent with opposite signs of $d_{32}$
-    and $d_{15}$ (p. 8).
-  - Their dn/dT (Table IV, Eqs. 2a–c) is linear over 20–65 °C.
-- **Riedel et al. 2014** (p. 12) point to Kato 1994 for LBO's thermo-optic relation
-  (293–383 K) and to Eimerl 1987 for BBO's (293–353 K).
+- **The frame.** The cell is $a = 8.447$, $b = 7.379$, $c = 5.140$ Å in $Pna2_1$, with $c$
+  polar (Lin [8], p. 2).
+  - The principal indices are $n_a < n_c < n_b$ (Lin, p. 2), so in the dielectric frame
+    $x \parallel a$, $y \parallel c$ and $z \parallel b$. **The polar axis is the
+    dielectric $y$, not $z$.** Chen 1989 [7] (Table 3, p. 3) tabulates
+    $n_x < n_y < n_z$, with $n_y$ along the $2_1$ axis, at all 16 wavelengths from
+    0.254 to 1.064 µm.
+  - The coefficients are labelled in the crystallographic setting $1, 2, 3 = a, b, c$:
+    $d_{31}$ is $P \parallel c$ with both fields along $a$, and $d_{32}$ is
+    $P \parallel c$ with both fields along $b$ (Lin, Fig. 1, p. 3). Velsko [6] uses the
+    same labels: his type I coefficient in the $xy$ plane is $d_{32}$, and his type II
+    coefficient in the $yz$ plane is $d_{15}$ (Eqs. 6a–b, p. 7).
+  - **Handedness.** $a, b, c$ is right-handed, so $x = a$, $y = c$, $z = b$ is
+    **left-handed**, and solprop refuses it. The signed map is $x = +a$, $y = +c$,
+    $z = -b$. The mirror normal to $b$ makes the reversal of $b$ immaterial: every
+    coefficient is unchanged.
+  - With $X, Y, Z = a, b, c$ this map gives, in the dielectric frame, $d_{21} = d_{31}$,
+    $d_{23} = d_{32}$, $d_{22} = d_{33}$, $d_{16} = d_{15}$ and $d_{34} = d_{24}$, with
+    the setting's labels on the right. It reproduces the published effective
+    coefficients: $d_{32}\cos\phi$ (type I, $xy$), $d_{15}\cos\theta$ (type II, $yz$)
+    and $d_{32}\sin^2\theta + d_{31}\cos^2\theta$ (type I, $xz$) (Dmitriev and
+    Nikogosyan [34]).
+- **Labels that cannot be trusted.** Values of $d_{31}$ and $d_{32}$ circulate exchanged.
+  - Nikogosyan's 1994 review [30] (p. 5) prints Lin's and Velsko's pairs the other way
+    round from the originals, beside $d_{\text{eff}}$ formulas in the original labels.
+  - Roberts [21] uses $X = b$, $Y = a$, which exchanges them by definition.
+  - Values are therefore taken only from the measuring papers.
+- **Magnitudes** from 1.064 µm SHG, except Lin (1.079 µm SHG) and Alford and Smith (a
+  parametric process, with the crystal at about 120 °C, p. 3). No correction for dispersion
+  or temperature is applied. Values relative to KDP are scaled here by
+  0.39 pm/V:
 
-This is the case 4.2 is built for. A z-polar setting with $X, Y, Z$ along the
-dielectric $z, x, y$ (or another signed choice; Q5) carries Velsko's labels into the
-frame solprop uses.
+  | Source | Method | $\lvert d_{31}\rvert$ (pm/V) | $\lvert d_{32}\rvert$ (pm/V) | $\lvert d_{33}\rvert$ (pm/V) | $\lvert d_{15}\rvert$, $\lvert d_{24}\rvert$ (pm/V) |
+  |---|---|---|---|---|---|
+  | Lin 1990 [8], p. 2 | Maker fringes against KDP | 0.98 ± 9 % | 1.05 ± 12 % | 0.06 ± 10 % | 0.90 ± 22 %, 0.98 ± 20 % |
+  | Zhang 2007 [25], pp. 3–5 | Maker fringes against KDP, corrected for multiple reflections | 0.96 ± 0.02 | 1.04 ± 0.07 | 0.06 ± 0.01 | — |
+  | Alford and Smith 2001 [11], p. 9 | Parametric gain, absolute, 532 → 1550 + 810 nm | — | 1.04 ± 0.08 | — | — |
+  | Velsko 1991 [6], p. 8 | Phase-matched SHG against KDP | — | 0.83 ± 0.06 | 0 ± 0.1 | 0.71 ± 0.05, — |
+  | Velsko 1991 [6], p. 8 | Phase-matched THG against KDP | — | 0.85 ± 0.05 | 0 ± 0.1 | 0.76 ± 0.05, — |
+  | Chen 1989 [7], p. 5 | Phase-matched SHG against BBO, scaled to KDP | — | 1.21 ± 0.18 | — | — |
+
+  - Lin and Zhang are separate measurements, but share an author, the method and the KDP
+    reference, so a common systematic error is possible. Alford and Smith's is independent
+    of both and of KDP.
+  - **Velsko's values are lower**, by about 20 % against Lin in both $d_{32}$ and $d_{15}$.
+    Velsko (p. 8) calls the two sets consistent within uncertainty. For $d_{32}$, their SHG
+    value is 2.1 to 2.3 combined standard deviations below Alford and Smith's and Zhang's,
+    if the printed uncertainties are standard deviations.
+  - **For Velsko:** their SHG and THG values agree, and the same plate method gave
+    $d_{\text{eff}}$ = 2.04 pm/V for type I SHG in BBO (Table VI, p. 6), close to today's
+    value. This argues against a general calibration error.
+  - **Against:** their BBO THG value was about 17 % low, which they put down to a fogged
+    surface (pp. 6–7). No similar cause is reported for LBO, and none found explains the
+    difference.
+  - Roberts's recommended set [21] (Table VI, p. 13), 0.67, 0.85 and 0.04 pm/V for
+    $|d_{31}|$, $|d_{32}|$ and $|d_{33}|$ in the labels used here, sides with Velsko but is
+    fitted mainly to their data (p. 12). It is not independent.
+- **Relative signs.** All are properties of the crystal in $mm2$ (4.3).
+  - $d_{31}$ and $d_{32}$ have **opposite signs**: measured by Lin from mixing fringes
+    (Table II, p. 3), and found in every calculation read. The one exception in print, the
+    calculated row of Table 3.8 of Chen et al. 2012 [32] (p. 21), disagrees with that chapter's own Table 3.13 and with its source, Chen
+    1989 (Table 2, p. 2), and is taken as a misprint.
+  - $d_{32}$ and $d_{15}$ have **opposite signs**, measured by Velsko: with equal signs the
+    off-plane zeros are misplaced and the subsidiary maxima are about four times too large
+    (p. 8). With Lin's result, $d_{15}$ has the sign of $d_{31}$, as Kleinman symmetry
+    requires.
+  - $d_{33}$ is **not settled**. Lin measured it opposite to $d_{31}$ (pp. 3–4), by an
+    established method. A dipole model [29] agrees. Several recent first-principles
+    calculations give the same sign as $d_{31}$ (Li et al. 2024 [36], and Li 2021 and
+    Cheng 2026, cited above for BBO). Velsko
+    (pp. 8–9) finds qualitative agreement with $d_{33} = 0$, and reports that the Fuzhou
+    coefficients predict too small a subsidiary maximum and misplaced zeros; other
+    magnitudes could cause the same. Digitising Lin's Fig. 4 for this draft did not decide
+    it. The coefficient is small, 0.06 pm/V, and enters no phase-matched process
+    in a principal plane.
+- **The common sign** follows the sense of $+Z$. Etxebarria et al. [29] (p. 4) state that
+  anomalous X-ray scattering cannot in practice fix LBO's absolute structure. No source
+  found relates LBO's optical signs to a physical test of $+c$. The piezoelectric rule of
+  4.3 is also the one Miller and Nordland [28] (p. 2) use to define absolute optical
+  signs: $+z$ is the outward normal of the face that charges negative on compression.
+- **Thermo-optic data.** Velsko's dn/dT (Table IV, Eqs. 2a–c) is linear over 20–65 °C.
+  Riedel et al. 2014 (p. 12) point to Kato 1994 for LBO's thermo-optic relation
+  (293–383 K) and to Eimerl 1987 for BBO's (293–353 K). Gontijo et al. [31] report
+  noncritical phase matching of 1.064 µm SHG at 148.5 °C, a further validator.
 
 #### 4.6 Coefficients measured relative to a reference
 
@@ -441,8 +521,15 @@ Each is stored **as its source prints it** (data rule 2):
 An absolute value in the tensor configuration then follows from the printed value
 rescaled by a curated reference value, or from a printed ratio times one. It is never
 pre-multiplied by a remembered value. A KDP reference therefore needs its own source
-record, and the 0.39 pm/V the sources assume is their choice, not a curated measurement
-(Q7).
+record, and the 0.39 pm/V the sources assume is their choice, not a curated measurement.
+
+**The reference scale** at 1.064 µm is consistent (Q7):
+- Shoji et al. 1997 [26] (p. 12) obtain $d_{36}$(KDP) = 0.39 pm/V and $d_{11}$(quartz) =
+  0.30 pm/V from their own absolute $d_{33}$ of LiNbO₃ and measured ratios to it;
+- Eckardt et al. [22] measure 0.38 pm/V for KDP by absolute phase-matched SHG, to 10 %;
+- Jerphagnon and Kurtz [27] (p. 4) measure $d_{36}$(KDP)/$d_{11}$(quartz) = 1.30 ± 0.06,
+  which takes 0.30 to 0.39 pm/V;
+- Eimerl's review of KDP [35] (p. 18) averages conversion experiments to 0.39 ± 0.01 pm/V.
 
 ### 5. Primary sources and data
 
@@ -457,7 +544,7 @@ record, and the 0.39 pm/V the sources assume is their choice, not a curated meas
 | [17] | Banks et al. 2002, *J. Opt. Soc. Am. B* **19**, 102 (not yet curated) | Library | Second-order $d_{\text{eff}}$ for the uniaxial classes under Kleinman symmetry (Tables 2–5, pp. 105–106; Tables 6–10 are third-order), the source Bache cites; the IRE/IEEE $3m$ setting (p. 107); a check on the setting, not a source of values |
 | [18] | IRE, Standards on Piezoelectric Crystals, 1949 | PDF (not in the library) | The $3m$ setting, and its senses by positive piezoelectric $d_{33}$ and $d_{22}$ (§1.8, §1.16, Fig. 9) |
 | [19] | ANSI/IEEE Std 176-1987, withdrawn | PDF (not in the library) | The same rules restated (§3.2.5, Table 5, §3.5) |
-| [20] | Chen et al. 1985, *Sci. Sin. Ser. B* **28**, 235 (not yet curated) | Library (no DOI) | The original BBO coefficients: $d_{15}/d_{11}$ and the magnitude of $d_{11}$, without a sense convention; $d_{33}$ not measured |
+| [20] | Chen et al. 1985, *Sci. Sin. Ser. B* **28**, 235 (not yet curated) | Library (no DOI) | The original BBO coefficients: $d_{13}/d_{11}$ (in its labels) and the magnitude of $d_{11}$, without a sense convention; $d_{33}$ not measured |
 | [21] | Roberts 1992 (not yet curated) | Library | Frame conventions; BBO in the IEEE frame with $d_{31}$ the same sign as $d_{22}$ (Table VI), read from [20] |
 | [22] | Eckardt et al. 1990 (not yet curated) | Library | Magnitude of $d_{22}$, 2.2 pm/V; the sign of $d_{31}$ relative to $d_{22}$ not determined |
 | [23] | Nakatani et al. 1988 (not yet curated) | Library | BBO electro-optic magnitudes; relative sign of $d_{13}$ and $d_{33}$ stated unknown |
@@ -472,7 +559,17 @@ record, and the 0.39 pm/V the sources assume is their choice, not a curated meas
 | [13] | Riedel et al. 2014 | Library (not yet curated) | Pointer to thermo-optic sources, not a source of values |
 | [14] | Boyd 2020 | Library (not yet curated) | Convention, contraction, Kleinman symmetry, $3m$ pattern |
 | [15] | Armstrong et al. 1962 | Library (not yet curated) | Permutation symmetry and energy exchange |
-| — | A primary absolute measurement of KDP's $d_{36}$ | **To identify** | The reference for every coefficient relative to KDP (Q7) |
+| [25] | Zhang et al. 2007 (not yet curated) | PDF; library copy in preparation | LBO $d_{31}, d_{32}, d_{33}$ relative to KDP. **The proposed LBO default** |
+| [26] | Shoji et al. 1997 (not yet curated) | PDF; library copy in preparation | $d_{36}$ of KDP and $d_{11}$ of quartz on an absolute scale. **The proposed reference** (Q7) |
+| [27] | Jerphagnon and Kurtz 1970 (not yet curated) | PDF | KDP, ADP and quartz ratios; a check on the scale |
+| [28] | Miller and Nordland 1970 (not yet curated) | PDF | The definition of an absolute optical sign |
+| [29] | Etxebarria et al. 2007 (not yet curated) | PDF | LBO's absolute structure; a dipole model of its signs |
+| [30], [32] | Nikogosyan 1994; Chen et al. 2012 | PDF | Reviews, not data sources; registered for their label and sign errors |
+| [31] | Gontijo et al. 1994 (not yet curated) | PDF | LBO noncritical phase-matching temperature, a validator |
+| [33] | Shoji and Kondo 2009 (in Japanese) | PDF | Recommended standards by the authors of [2] and [26]; a cross-check |
+| [34] | Dmitriev and Nikogosyan 1993 | PDF | LBO $d_{\text{eff}}$ formulas, a check on the frame map |
+| [35] | Eimerl 1987, *Ferroelectrics* | PDF | Review of KDP's $d_{36}$; a check |
+| [36] | Li et al. 2024 | Publisher's page | Calculated LBO signs |
 
 The DOIs of [4], [5], [7]–[11] and [17] were checked against Crossref on 2026-12-01
 (title and authors match). The papers are in the group library; their content is checked
@@ -493,7 +590,7 @@ with two quantities:
     - `convention`, `d` or `chi2`;
     - `process`, one of `shg`, `sfg`, `dfg` or `opa`;
     - `sign`, one of `measured`, `convention` or `unknown`, relative to the senses the
-      source frame states (4.3).
+      source frame states (4.3). `chosen` is a status of the tensor, never of a source.
 - **`second_order_coefficient_ratio`**: one component over a reference.
   - Abscissa: `wavelength`, as above (Shoji's ratios are at 1.064 µm), or `none`.
   - Required parameters: `component`, `frame`, `process`, `reference_material`,
@@ -563,9 +660,13 @@ decision.
   - Klein's $d_{22}$ and $d_{31}$ are derived from these same $d_{\text{eff}}$ values,
     so the two are never counted as independent. If the default takes Klein's $d_{31}$
     (Q2), the $XZ$ value is no longer held out.
-- LBO: the measured noncritical phase-matching temperatures of [9] and [10], when in
-  hand. Velsko's Table III gives only computed room-temperature wavelengths, not
-  measurements.
+- LBO: the measured noncritical phase-matching temperatures of [9], [10] and [31]. Velsko's Table III gives only computed room-temperature wavelengths,
+  not measurements.
+- LBO's tensor (Phase 3): Alford and Smith's absolute $d_{32}$, 1.04 ± 0.08 pm/V, and
+  Velsko's plate values of $d_{\text{eff}}$ (Table VIII, p. 8). The default is expected to
+  exceed Velsko's by about 24 % (SHG type I), 33 % (SHG type II), 24 % (THG type I) and
+  27 % (THG type II), registered disagreements. Alford and Smith's value also supports the
+  choice of default (Q5), so it is a consistency check, not held-out evidence.
 - The relative magnitudes of the tensor's coefficients against the independent
   relative measurements. Eimerl's internal bounds ($|d_{31}/d_{11}| < 0.05$ in his
   labels) need no reference crystal (Phase 2). Comparisons through KDP ([1], [6], [8])
@@ -608,8 +709,17 @@ bbo.conservative             # QuadraticTensor: Kleinman-derived, named rule
 bbo.departure                # data.d - conservative.d, m/V
 bbo.dielectric_d("conservative")    # 3x6, m/V, in the dielectric frame ("data" too)
 bbo.dielectric_chi2("conservative") # 2 d, full 3x3x3, m/V, dielectric frame
+bbo.source("conservative")   # one line: citations, reference wavelength, sign statuses
 ```
 
+- **Handoff to solprop.** SEP 8's `CrystalMedium` takes three per-axis models, a 3×6
+  tensor in m/V in the same right-handed principal frame, its `form` and a `source`. The
+  bundle supplies each: `axis_models`, `dielectric_d("conservative")`, `form="d"` and
+  `source("conservative")`. The user still sets `symmetry_tolerance`, which has no default
+  (1e-12 suits a tensor symmetric to rounding). No new solprop interface is needed. SEP 8 refuses a tensor
+  that departs from full index symmetry by more than its `symmetry_tolerance`, so the
+  conservative tensor is the one to pass. Passing LBO's data tensor with
+  `symmetrise=True` would give a different one (Q3).
 - **Errors.** `d`, `chi2` and the dielectric accessors raise `DataError` while any
   coefficient they depend on is unavailable or of unknown sign. The states and the frame are still readable, so a code can report what
   is missing.
@@ -656,8 +766,8 @@ modules and must show the following:
 - each reversal of 4.3 reverses exactly the coefficients it names.
 
 **Options for storing the tensor:**
-- **(A) The full 3×6 array in the dielectric frame**, as SEP 8's contract first
-  suggests. It is simple to consume. But it stores tied entries twice, cannot tell a
+- **(A) The full 3×6 array in the dielectric frame**, the form
+  SEP 8 takes. It is simple to consume. But it stores tied entries twice, cannot tell a
   forbidden zero from a neglected one without a parallel mask, and puts the
   literature's labels through a frame change before anyone can check them.
 - **(B) Named independent coefficients in the symmetry setting, plus the frame map.**
@@ -682,8 +792,8 @@ modules and must show the following:
 **Temperature.** `FormulaModel.at_temperature` exists only for the
 `n2_sellmeier_temperature` form, which gives $n(\lambda, T)$ jointly. Kato's LBO
 relations, and Eimerl's and Kato's for BBO, give a Sellmeier at one temperature and a
-separate $dn/dT(\lambda[, T])$. SEP 8 §4.11 asks for such a fit to be integrated from its
-declared temperature.
+separate $dn/dT(\lambda[, T])$. Such a fit is
+integrated from its declared temperature.
 - **(A) A thermo-optic model form** holds a base dispersion model at its temperature
   $T_0$ and a thermo-optic relation. It gives
   $n(\lambda, T) = n(\lambda, T_0) + \int_{T_0}^{T} (dn/dT)\,dT'$, and its qualified
@@ -723,6 +833,8 @@ dataset is declared.
 | BBO tensor | The coefficients transcribed from Shoji's Table 2 and text; the ratios against Eimerl's internal bounds, which need no reference crystal | Transcription exact; agreement judged against the stated uncertainties, any disagreement registered |
 | BBO $d_{\text{eff}}$ | Klein et al.'s three absolute $d_{\text{eff}}$ values at 1.064 µm, from the default tensor | Against their stated uncertainty; the expected $YZ$ type I disagreement (about 13 %, 4.5) registered, not tuned away |
 | LBO NCPM | The measured noncritical phase-matching temperatures of [9] and [10], computed from the curated indices and thermo-optic relation | Within the papers' stated uncertainty. Where none is stated, a tolerance set from the scatter of independent measurements and registered before the comparison is run |
+| LBO frame | The dielectric tensor from the setting's coefficients under $x = a$, $y = c$, $z = -b$ gives the $d_{\text{eff}}$ formulas of 4.5 in the three principal planes, and $d_{24}\sin^2\theta + d_{15}\cos^2\theta$ for type II in $xz$; $\det R = +1$; reversing $b$ changes nothing | Rounding |
+| LBO tensor | Alford and Smith's $d_{32}$ and Velsko's $d_{\text{eff}}$ against the default | Against their stated uncertainties; the expected Velsko disagreements (24–33 % by process, section 5) registered, not tuned away |
 | Identity | The bundle digest changes when any part's digest changes, and is stable across processes (OEP 1) | Exact |
 
 solprop's qualification is affected only in that it gains curated defaults. Its own
@@ -750,7 +862,7 @@ own.
   is regenerated.
 - **`materials.toml` gains `point_group`** for crystals with second-order data. Other
   crystals may gain it as they are reviewed.
-- **solprop:** SEP 8 adapts its material contract to the bundle (Q8).
+- **solprop:** no interface change; its examples take optmat's tensor (Q8, solprop #1049).
 - No stored fits change, and no register entries are superseded.
 
 ### 11. Alternatives considered
@@ -808,12 +920,14 @@ own.
   - its three axis models and thermo-optic relation (Kato 1994 with Kato et al. 2018),
     with the thermo-optic model form of section 7 (option A);
   - its frame from Velsko, Chen and Lin (Q5);
-  - a curated KDP $d_{36}$ reference (Q7);
-  - Lin's and Velsko's ratios;
+  - a curated KDP $d_{36}$ reference, from Shoji et al. 1997 (Q7);
+  - Zhang's and Lin's ratios, with Velsko's and Alford and Smith's values as checks;
   - the data and conservative tensors.
-- **Register:** the frame map with its signs, the KDP reference, each ratio, and the
-  noncritical-matching comparison.
-- **Verifies:** the noncritical phase-matching temperatures.
+- **Register:** the frame map with its signs, each `chosen` sign, the Kleinman rule, the
+  KDP reference, each ratio, the disagreement with Velsko, and the noncritical-matching
+  comparison.
+- **Verifies:** the noncritical phase-matching temperatures; the LBO frame and tensor rows
+  of section 8.
 
 Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 
@@ -841,8 +955,14 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
     choice is equal to $d_{31}$'s sign for both (open for review; for $d_{15}$ it is
     what Kleinman symmetry gives).
   - Which $|d_{31}|$ is the default, Shoji's or Klein's? A different $d_{31}$ moves the
-    type I $d_{\text{eff}}$ by about 6 % at 800 nm SHG: with $d_{22}$ = 2.2 pm/V and
-    opposite signs, 1.90 against 1.79 pm/V.
+    type I $d_{\text{eff}}$ by about 6 % at 800 nm SHG: with $d_{22}$ = 2.2 pm/V,
+    1.90 against 1.79 pm/V for the cut in which the two terms subtract, and 1.94 against
+    2.05 pm/V for the other.
+    - **Proposed (2026-12-28): Shoji's, 0.04 pm/V.** It comes with the $d_{22}$ of the same
+      paper, and its authors kept it in 2009 [33]. Klein's rests on one crystal, in which
+      an azimuth error of 1° would produce the whole signal (4.5).
+    - The choice is stated, not proven: Chen 1985's ratio lies between the two. The
+      spread, 0.04 to 0.26 pm/V, is recorded with the coefficient.
 - **Q3. The Kleinman rule** (Phase 2). Options:
   - the permutation mean, $(2d_{15} + d_{31})/3$ in $3m$;
   - the pairwise mean, $(d_{15} + d_{31})/2$;
@@ -851,26 +971,55 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
   - a preferred measured coefficient.
 
   Which should be the default, and should the bundle offer more than one?
+
+  **Proposed (2026-12-28):** the rule is named in each crystal record.
+  - **BBO: the permutation mean.** It is the fully symmetric part of the tensor, which is
+    also what SEP 8 uses when asked to symmetrise, so for BBO both codes give one answer.
+    It gives $d_{31} = d_{15} = 0.031$ pm/V from Shoji's printed ratios (0.018 and 0.012)
+    times 2.2 pm/V.
+  - **LBO: the preferred measured coefficient**, $d_{31}$ and $d_{32}$. Lin's $d_{15}$ and
+    $d_{24}$ agree with them within uncertainties of about 20 %. The permutation mean would
+    give those less certain values twice the weight and move $d_{31}$ from 0.96 to
+    0.92 pm/V and $d_{32}$ from 1.04 to 1.00 pm/V. SEP 8's `symmetrise=True` on the data
+    tensor would give those lower values, so solprop is passed the conservative tensor.
 - **Q4. The constant model's reference wavelength** (Phase 2). Shoji's $d_{22}$ is 2.6 pm/V at
   0.532 µm and 1.9 pm/V at 1.313 µm. The three ratios are at 1.064 µm only. The
   proposal is 1.064 µm, stated on the model, until Miller scaling is curated
   (Alford and Smith 2001).
-- **Q5. LBO's setting map** (Phase 3). The polar axis is the dielectric $y$ (Velsko p. 1). The
-  assignment of $a$ and $b$ to $x$ and $z$ differs between Chen and Lin on one side and
-  Wu on the other (as Velsko reports). In $mm2$ the relative signs are properties of the
-  crystal (4.3), and Velsko's fringes suggest opposite signs of $d_{32}$ and $d_{15}$.
-  The common sign follows $+Z$, whose sense must be sourced as for BBO. The signs must
-  come from Chen 1989 and Lin 1990 once in hand.
-- **Q6. Index order for a biaxial crystal** (Phase 3). Does $n_x < n_y < n_z$ hold for LBO across
-  its whole qualified wavelength and temperature range? If it does not, the labelling
-  is fixed at one stated point and kept elsewhere.
-- **Q7. KDP's $d_{36}$** (Phase 3). Eimerl and Velsko assume 0.39 pm/V. A primary absolute
-  measurement is to be identified and curated as its own source, with its wavelength
-  and convention, before any relative coefficient is made absolute.
-- **Q8. The handoff to solprop** (before acceptance). SEP 8's core takes a user tensor
-  and frame. Should solprop consume `CrystalBundle` directly, or only its arrays and its
-  digest? The answer shapes the public names Phase 1 fixes, so it is agreed with SEP 8's
-  author before this OEP is accepted.
+- **Q5. LBO's setting map, values and signs** (Phase 3). **Proposed (2026-12-28)**, on the
+  evidence of 4.5:
+  - the setting is $X, Y, Z = a, b, c$, with $X = a$ fixed by the cell lengths, and the
+    dielectric frame $x = +a$, $y = +c$,
+    $z = -b$;
+  - $|d_{31}|$, $|d_{32}|$ and $|d_{33}|$ are Zhang's ratios times the curated KDP
+    reference as printed (0.39): 0.96, 1.04 and 0.06 pm/V. Lin's $d_{15}$ and $d_{24}$ enter the data tensor;
+  - $+Z$ is fixed by $d_{32} > 0$ (`convention`), as for BBO. Then $d_{31} < 0$ is
+    `measured` (Lin alone), $d_{15} < 0$ is `measured` (Velsko) and $d_{24}$ takes
+    $d_{32}$'s (`chosen`, by Kleinman symmetry);
+  - $d_{33}$'s sign is `chosen`. The proposed choice is Lin's, opposite to $d_{31}$: it is
+    the only direct measurement. Recent calculations dispute it, and Velsko's off-plane data
+    fit the Fuzhou set poorly. LBO's tensor is therefore `provisional`, for the `chosen`
+    signs of $d_{33}$ and $d_{24}$ and for the KDP reference, which states no uncertainty
+    where it was read.
+
+  To decide: whether 1.04 pm/V for $d_{32}$ is accepted over Velsko's 0.83 pm/V (SHG) and
+  0.85 pm/V (THG). For 1.04: Lin, Chen 1989 and Zhang, which
+  share an author, and one independent absolute measurement (Alford and Smith). For 0.83: one careful experiment whose
+  BBO control is right (4.5). The choice
+  changes the type I $d_{\text{eff}}$ by 25 % and the low-depletion conversion efficiency
+  by a factor of about 1.6.
+- **Q6. Index order for a biaxial crystal** (Phase 3). $n_x < n_y < n_z$ holds for LBO at
+  all 16 wavelengths of Chen 1989 (0.254–1.064 µm, room temperature). It is still to be
+  checked over the curated model's whole wavelength and temperature range. If it fails
+  somewhere, the labelling is fixed at one stated point and kept elsewhere.
+- **Q7. KDP's $d_{36}$** (Phase 3). **Proposed (2026-12-28):** Shoji et al. 1997 [26],
+  0.39 pm/V at 1.064 µm, on an absolute scale independent of the values assumed by Velsko
+  and Eimerl. Eckardt's 0.38 pm/V, the quartz ratio of [27] and Eimerl's mean are checks
+  (4.6). Its uncertainty is to be read from the library's copy when curated.
+- **Q8. The handoff to solprop** (before acceptance). SEP 8 is final and settles this.
+  **Proposed (2026-12-28):** solprop takes the bundle's arrays and source line through its
+  existing `CrystalMedium` (section 6). A constructor that takes a `CrystalBundle` and
+  records its digest is a convenience solprop can add later.
 - **Q9. Uncurated citations and statements from memory** (before acceptance). Resolved
   on 2026-12-01 (OEP 0 §7):
   - the DOIs of refs. 4, 5 and 17 resolved;
@@ -928,6 +1077,25 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
     **52**, 1288 (1988). doi:10.1063/1.99680. In the library, not yet curated.
 24. P. Ney, A. Maillard, M. D. Fontana and K. Polgár, *J. Opt. Soc. Am. B* **17**, 1158
     (2000). doi:10.1364/JOSAB.17.001158. In the library, not yet curated.
+25. Zhang et al., *J. Opt. Soc. Am. B* **24**, 2877 (2007). doi:10.1364/josab.24.002877
+26. Shoji et al., *J. Opt. Soc. Am. B* **14**, 2268 (1997). doi:10.1364/josab.14.002268
+27. Jerphagnon and Kurtz, *Phys. Rev. B* **1**, 1739 (1970).
+    doi:10.1103/physrevb.1.1739
+28. Miller and Nordland, *Phys. Rev. B* **2**, 4896 (1970). doi:10.1103/physrevb.2.4896
+29. Etxebarria et al., *J. Appl. Crystallogr.* (2007). doi:10.1107/s0021889807033663
+30. Nikogosyan, *Appl. Phys. A* **58**, 181 (1994). doi:10.1007/bf00324374. A review.
+31. Gontijo et al., *Opt. Commun.* (1994). doi:10.1016/0030-4018(94)90670-x
+32. Chen et al., chapter 3 of *Nonlinear Optical Borate Crystals*, Wiley-VCH (2012).
+    doi:10.1002/9783527646388.ch3. A review.
+33. Shoji and Kondo, *The Review of Laser Engineering* **37**, 235 (2009), in Japanese.
+    doi:10.2184/lsj.37.235
+34. Dmitriev and Nikogosyan, *Opt. Commun.* **95**, 173 (1993).
+    doi:10.1016/0030-4018(93)90066-e
+35. Eimerl, *Ferroelectrics* **72**, 95 (1987). doi:10.1080/00150198708017942. A review.
+36. Li et al., *J. Cryst. Growth* (2024). doi:10.1016/j.jcrysgro.2023.127492
+
+Refs. 25–35 were read from PDFs and ref. 36 on the publisher's page (2026-12-28), some in
+part. None is curated yet.
 
 ## Part II — Implementation record
 
@@ -977,3 +1145,14 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
   for the sign of $d_{33}$ and $d_{15}$ relative to $d_{31}$ found no measurement and a
   split among calculations (4.5, refs. 20–24); the author decided on `chosen` signs,
   with the same sign as $d_{31}$ proposed.
+- 2026-12-28: Revised by Opus 5.6 (AI) after a literature search for the magnitudes of both
+  tensors (refs. 25–36). LBO's frame corrected: $a$ is the dielectric $x$, and the
+  right-handed map needs $z = -b$. The exchange of $d_{31}$ and $d_{32}$ in later reviews
+  noted. Proposals added for the default values, the Kleinman rules, LBO's signs and the
+  KDP reference (Q2, Q3, Q5, Q7), and the handoff matched to SEP 8's final interface (Q8).
+  The two AI reviews above predate this revision.
+- 2026-12-28: A fresh-context AI review (Opus, read only) of this revision checked it
+  against the sources and by calculation. Its findings were checked and applied: Velsko's
+  THG values and BBO control, Roberts's set and Chen's phase-matched value added; Velsko's
+  sign evidence assigned to $d_{32}$ and $d_{15}$; Chen 1985's uncertainty corrected; the
+  expected disagreements given per process.
