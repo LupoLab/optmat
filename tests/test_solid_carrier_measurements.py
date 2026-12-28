@@ -50,7 +50,9 @@ def test_temnovs_coefficient_is_a_rate_per_volume_and_gives_the_printed_density(
     duration = pulse_fs * 1e-15
     effective = duration * math.sqrt(math.pi / (24 * math.log(2)))
     density = _value("temnov_2006/sigma6_lin_Al2O3") * 12e12**6 * effective
-    assert density == pytest.approx(1.30e19, rel=0.005)  # the register's three digits
+    assert density == pytest.approx(
+        1.30e19, abs=0.005e19
+    )  # the register's three digits
     # The stated uncertainty of sigma_6 is half a decade.
     assert abs(math.log10(density / 1.4e19)) < 0.5
 
@@ -136,8 +138,8 @@ def test_silicas_six_photon_coefficients_differ_as_the_register_says():
     mero = _value("mero_2005/beta_m_SiO2") * 1e-75
     keldysh = _value("jing_2012/sigma6_keldysh_limit")
     # The tolerances are the rounding of the register's numbers.
-    assert temnov / lenzner == pytest.approx(1.25e5, rel=0.005)
-    assert temnov / mero == pytest.approx(760, rel=0.01)
+    assert temnov / lenzner == pytest.approx(1.25e5, abs=0.005e5)
+    assert temnov / mero == pytest.approx(760, abs=5)
     assert temnov / keldysh == pytest.approx(3.4, abs=0.05)
 
 
