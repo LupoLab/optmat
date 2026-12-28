@@ -33167,3 +33167,25 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** SiO2 is not said to be quartz or fused silica; the text counts three pulse
   durations and Fig. 3 four.
 - **Status:** open (whether a density quantity is wanted, and Fig. 2 digitised).
+
+## TC-1206 Measured six-photon coefficients and collision times of silica and sapphire compared (2026-12-28)
+
+- **Where:** `tests/test_solid_carrier_measurements.py`; `docs/silica.md`,
+  `docs/crystals.md`.
+- **Finding, sigma_6 of silica** (per volume, near 800 nm, linear or not stated):
+  temnov_2006 7.5e-47 s^-1 cm^9/W^6 (carrier density, around 10 TW/cm^2), mero_2005 9.9e-50 (a
+  sputtered film, from damage thresholds, with an avalanche), lenzner_1998 6.0e-52 (ablation
+  thresholds at 780 nm, with an avalanche). Temnov et al.'s is 760 and 1.25e5 times the
+  others: factors 3.0 and 7.1 in intensity, beyond the stated half decade (and
+  Lenzner's 0.9). The weak-field Keldysh limit that jing_2012 calculates, 2.2e-47, is
+  3.4 times below it. The two smaller values come from fits of a rate equation to
+  thresholds, in which the avalanche term takes up the rest.
+- **Finding, collision time of silica's hot carriers:** 0.4 fs (temnov_2006, 400 nm probe),
+  1.7 fs (sun_2005, 800 nm probe; 1.05 fs with the relation the other two use, at the one
+  delay whose data are printed), ~0.7 to ~0.4 fs (nagar_2021, 800 nm probe, filaments). The
+  values that simulation papers assume or quote for silica run from 1.36 fs (jing_2012) to
+  23.3 fs (liu_2005), and couairon_2005 gives 10 fs. In sapphire 1.2 fs
+  (temnov_2006), beside jukna_2018's assumed 1 fs.
+- **Decision:** no value is recommended and no model takes one: that is left to a proposal
+  for rate models of solids.
+- **Status:** open.

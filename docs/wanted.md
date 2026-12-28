@@ -324,4 +324,7 @@ TC-393, TC-325 onwards):
   fluoride crystals' n2; the other originals behind Weber, Milam & Smith's 1978 tables.
 - **Damage and ionisation:** B. C. Stuart et al., J. Opt. Soc. Am. B 13, 459 (1996);
   L. Sudrie et al., Phys. Rev. Lett. 89, 186601 (2002); Keldysh, Sov. Phys. JETP 20,
-  1307 (1965).
+  1307 (1965). As numbers rather than figures: the collision time of silica against pump
+  wavelength (`nagar_2021`, Fig. 2e; TC-1202), the scattering rate of sapphire against
+  temperature (`shan_2003`, Fig. 3; TC-1203) and the excited densities against intensity
+  in SiO2, Al2O3 and MgO (`quere_2001`, Fig. 2; TC-1205).
