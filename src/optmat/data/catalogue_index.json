@@ -605,6 +605,7 @@
 "sekino_1993": {"size": 31516, "datasets": [["CO2", "hyperpolarizability"], ["N2", "hyperpolarizability"], ["H2", "hyperpolarizability"], ["CO", "hyperpolarizability"]], "formulas": []},
 "serdyuchenko_2014": {"size": 9311, "datasets": [["O3", "absorption_cross_section"]], "formulas": []},
 "setzmann_1991": {"size": 1021, "datasets": [], "formulas": []},
+"shan_2003": {"size": 4657, "datasets": [["Al2O3", "electron_collision_time"], ["Al2O3", "effective_mass"]], "formulas": []},
 "sharipov_2017": {"size": 6933, "datasets": [["CO2", "polarizability"], ["O3", "polarizability"], ["CH4", "polarizability"], ["SF6", "polarizability"]], "formulas": []},
 "sharipov_2022": {"size": 10319, "datasets": [["CO2", "polarizability"], ["O3", "polarizability"], ["CH4", "polarizability"], ["SF6", "polarizability"]], "formulas": []},
 "sharma_2018": {"size": 8199, "datasets": [["O2", "multiphoton_ionization_cross_section"]], "formulas": []},

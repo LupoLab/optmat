@@ -33117,3 +33117,22 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** the Supplementary Information was not read; the value of the reduced mass
   behind the densities is not in the main text.
 - **Status:** open (Fig. 2e's values are wanted).
+
+## TC-1203 shan_2003 (Shan et al., Phys. Rev. Lett. 90, 247401 (2003)) (2026-12-28)
+
+- **Where:** `shan_2003.toml`; `tests/test_solid_carrier_measurements.py`.
+- **Transcribed:** from the text: the scattering time of cooled conduction electrons in
+  sapphire, 95 fs at room temperature and 5 ps at 40 K (electron_collision_time, primary);
+  the band mass 0.25 m0 and the polaron mass 0.3 m0 (effective_mass, check). 4 datasets.
+- **Checked:** m* from m and Table I's couplings: 0.299 and 0.302 m0. The mobility e
+  tau/m*: 557 and 2.9e4 cm^2/(V s), printed ~600 and 30 000.
+- **Not transcribed:** Table I (LO-phonon energies and couplings, derived from Schubert et
+  al., Phys. Rev. B 61, 8187 (2000); no quantity), whose cells agree with the image; the
+  mobility (no quantity); the scattering rate against temperature (Fig. 3, not
+  digitised).
+- **Finding:** 95 fs is about 80 times temnov_2006's 1.2 fs in the same crystal: electrons
+  in equilibrium with the lattice at 1e12-1e14 cm^-3 against those of an intense pulse.
+  The records say so; a rate model must not take the first for the second.
+- **Doubt:** the masses are inferred through one polaron theory; two others need 0.44 and
+  0.38 m0 (p. 4).
+- **Status:** verified (2026-12-28), against the library's text and the table's image.
