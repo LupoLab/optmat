@@ -33084,3 +33084,21 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   mainly systematic, is in the notes: the format has no sigma in an exponent (TC-380).
   Fig. 3(a) shows about half the density that the text gives at 12 TW/cm^2 (by eye).
 - **Status:** open (the quantity's definition; the mass).
+
+## TC-1201 sun_2005 (Sun et al., Opt. Lett. 30, 320 (2005)) (2026-12-28)
+
+- **Where:** `sun_2005.toml`; `tests/test_solid_carrier_measurements.py`.
+- **Transcribed:** from the text (no table): the mean collision time 1.7 fs in fused
+  silica (primary) and the four values behind it, 1.4 +- 0.4 (400 fs delay), 1.3 +- 0.4,
+  1.7 +- 0.5 and 2.5 +- 0.7 fs (check); the plasma's lifetime 170 fs (primary). Formula
+  `collision_time_equation` (Eq. 5). jing_2012's `tau_c_sun` now names this source; it
+  agrees.
+- **Checked:** the mean of the four is 1.725 fs. Eq. (5) with the printed transmittance
+  0.445 and D = 0.16, and n0 = 1.453 (not printed), gives 1.40 fs.
+- **Finding:** Eq. (5) has a second root, 0.13 fs, which the paper does not mention, and
+  its phase (Eq. 4) leaves out collisions and 1/n0. The Drude relation that
+  temnov_2006 and nagar_2021 use gives 1.05 fs for the same transmittance and D. The
+  printed values stand: this is a difference of analysis, not a misprint.
+- **Doubt:** the density is printed as near 5e19 and as of the order of 1e19 cm^-3, for the
+  free-electron mass; the delays of three of the values are not printed.
+- **Status:** open (which analysis a model should follow).
