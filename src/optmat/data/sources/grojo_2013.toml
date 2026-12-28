@@ -1,0 +1,138 @@
+citation = "D. Grojo, S. Leyder, P. Delaporte, W. Marine, M. Sentis and O. Uteza, \"Long-wavelength multiphoton ionization inside band-gap solids\", Phys. Rev. B 88, 195135 (2013)"
+doi = "10.1103/physrevb.88.195135"
+library = "Grojo_2013_LongwavelengthMultiphotonIonization"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Transmission of linearly polarized 110-fs pulses (full width at half maximum; \
+optical parametric amplifier, 1200, 1300, 1400, 1580, 2000 and 2200 nm) focused by a 0.3-NA \
+objective about 0.2 mm inside CaF2, fused silica (Suprasil I), KBr, ZnS, ZnSe and Si, more \
+than 2 mm thick, each shot on fresh material. The threshold for nonlinear absorption is where \
+the line of full transmission meets a straight line fitted to the falling transmission."""
+notes = """Journal pages 195135-1 to -5 = pdf pages 1-5; pages below are the pdf's.
+
+AN ABSORPTION THRESHOLD, NOT A DAMAGE THRESHOLD. The paper measures where the transmission of a \
+focused pulse begins to fall, and looks for no modification of the material. No damage or \
+breakdown quantity holds it; it is a nonlinear_absorption_threshold_intensity (TC-1203).
+
+PRINTED: fused silica only, 'an intensity threshold of ~2 x 10^13 W cm^-2', 'independent of the \
+wavelength' (p. 3). The six wavelengths' values, silicon's (Fig. 4) and the other solids' at \
+1300 and 2200 nm (Fig. 5) are figures only, embedded images, and are not digitised.
+
+INTENSITY. From the pulse energy, the 110-fs pulse and a focal spot taken as 2 w0 = 1.22 \
+lambda/NA (5.3 um at 1300 nm, 8.9 um at 2200 nm; not measured at the focus). Whether it is the \
+peak intensity, and whether the Fresnel loss at the entrance is taken off, are not stated: the \
+transmission is normalised to its low-intensity value. No uncertainty is stated. Self-focusing \
+was excluded from the transmitted spectrum.
+
+GAPS (Table I): 'the studied materials are listed in Table I together with their known band \
+gaps', no source, method or temperature. They are inputs, of the photon number and of the \
+Keldysh parameter, and are recorded as assumed. 'Direct' or 'indirect' is the printed type of \
+the gap, in each dataset's notes: the vocabulary's kind says how a gap was obtained, not its \
+type.
+
+CHECK (2026-12-28). ceil(9 eV/photon energy) is 9 at 1200 nm and 16 at 2200 nm: 'the multiphoton \
+order varies from 9 to 16'. 1.22 lambda/NA is 5.29 and 8.95 um."""
+
+[[datasets]]
+id = "absorption_threshold_SiO2"
+material = "SiO2"
+table = "text"
+points = [["1200-2200", "1200", "2e13", "", "2200"]]
+quantity = "nonlinear_absorption_threshold_intensity"
+unit = "W/cm2"
+abscissa_unit = "nm"
+columns = { x_upper = "nm" }
+use = "primary"
+notes = "p. 3: 'the nonlinear absorption is initiated for an intensity threshold of ~2 x 10^13 W cm^-2', 'independent of the wavelength', measured at six wavelengths from 1200 to 2200 nm; one approximate value for the interval. Peak intensity and the Fresnel loss: source notes. No uncertainty."
+[datasets.parameters]
+definition = "the straight line of full transmission meets the straight line fitted to the falling transmission"
+pulse_fs = 110
+numerical_aperture = 0.3
+shots = 1
+polarization = "linear"
+grade = "Suprasil 1"
+form = "bulk"
+
+[[datasets]]
+id = "band_gap_CaF2"
+material = "CaF2"
+file = "CaF2/grojo_2013__band_gap_CaF2.csv"
+table = "tbl_I"
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "check"
+notes = "Table I (p. 2), 'Calcium fluoride': a 'known' gap, printed 'direct', without source."
+[datasets.parameters]
+kind = "assumed"
+assumed = true
+
+[[datasets]]
+id = "band_gap_SiO2"
+material = "SiO2"
+file = "SiO2/grojo_2013__band_gap_SiO2.csv"
+table = "tbl_I"
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "check"
+notes = "Table I (p. 2), 'Silicon dioxide' (amorphous, a-SiO2): a 'known' gap, printed 'direct', without source."
+[datasets.parameters]
+kind = "assumed"
+assumed = true
+
+[[datasets]]
+id = "band_gap_KBr"
+material = "KBr"
+file = "KBr/grojo_2013__band_gap_KBr.csv"
+table = "tbl_I"
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "check"
+notes = "Table I (p. 2), 'Potassium bromide': a 'known' gap, printed 'direct', without source."
+[datasets.parameters]
+kind = "assumed"
+assumed = true
+
+[[datasets]]
+id = "band_gap_ZnS"
+material = "ZnS"
+file = "ZnS/grojo_2013__band_gap_ZnS.csv"
+table = "tbl_I"
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "check"
+notes = "Table I (p. 2), 'Zinc sulfide': a 'known' gap, printed 'direct', without source."
+[datasets.parameters]
+kind = "assumed"
+assumed = true
+
+[[datasets]]
+id = "band_gap_ZnSe"
+material = "ZnSe"
+file = "ZnSe/grojo_2013__band_gap_ZnSe.csv"
+table = "tbl_I"
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "check"
+notes = "Table I (p. 2), 'Zinc Selenium': a 'known' gap, printed 'direct', without source."
+[datasets.parameters]
+kind = "assumed"
+assumed = true
+
+[[datasets]]
+id = "band_gap_Si"
+material = "Si"
+file = "Si/grojo_2013__band_gap_Si.csv"
+table = "tbl_I"
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "check"
+notes = "Table I (p. 2), 'Silicon': a 'known' gap, printed 'indirect', without source."
+[datasets.parameters]
+kind = "assumed"
+assumed = true

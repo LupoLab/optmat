@@ -1139,6 +1139,16 @@ QUANTITIES: Final = MappingProxyType(
             abscissae=_SPECTRAL_OR_NONE,
             required=("definition",),
         ),
+        "nonlinear_absorption_threshold_intensity": Quantity(
+            "intensity at which a pulse focused inside a solid begins to be absorbed "
+            "nonlinearly, its transmission falling: not a damage threshold "
+            "(parameters.definition: how the source finds the onset; .pulse_fs; "
+            ".numerical_aperture, .shots, .polarization where stated)",
+            "ionisation",
+            frozenset({"W/cm2", "W/m2"}),
+            abscissae=frozenset({"wavelength"}),
+            required=("definition", "pulse_fs"),
+        ),
         "atom_density": Quantity(
             "density of the particles available for ionisation in a solid "
             "(parameters.counts: molecules, atoms or valence_electrons)",

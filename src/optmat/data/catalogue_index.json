@@ -236,6 +236,7 @@
 "grebenshchikov_2007": {"size": 9091, "datasets": [["O3", "dissociation_energy"], ["O3", "transition_dipole_moment"]], "formulas": []},
 "green_2008": {"size": 11253, "datasets": [["Si", "absorption_coefficient"], ["Si", "refractive_index"], ["Si", "extinction_coefficient"]], "formulas": []},
 "griesmann_1999": {"size": 3685, "datasets": [["N2", "refractivity"]], "formulas": ["N2"]},
+"grojo_2013": {"size": 5174, "datasets": [["SiO2", "nonlinear_absorption_threshold_intensity"], ["CaF2", "band_gap"], ["SiO2", "band_gap"], ["KBr", "band_gap"], ["ZnS", "band_gap"], ["ZnSe", "band_gap"], ["Si", "band_gap"]], "formulas": []},
 "guder_2009": {"size": 2083, "datasets": [], "formulas": ["SF6"]},
 "gulley_2012": {"size": 14665, "datasets": [["SiO2", "damage_threshold_fluence"], ["SiO2", "damage_threshold_energy"], ["SiO2", "band_gap"], ["SiO2", "refractive_index"], ["SiO2", "group_delay_dispersion"], ["SiO2", "nonlinear_index"], ["SiO2", "raman_fraction"], ["SiO2", "raman_response_time"], ["SiO2", "effective_mass"], ["SiO2", "electron_trapping_time"], ["SiO2", "electron_collision_time"]], "formulas": ["SiO2"]},
 "guo_1998": {"size": 4879, "datasets": [["O2", "ionization_model_parameter"]], "formulas": []},

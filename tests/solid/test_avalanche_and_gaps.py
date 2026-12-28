@@ -72,3 +72,22 @@ def test_hrabovsky_yag_formula_gives_the_printed_index():
     assert index(0.193) == pytest.approx(2.142, rel=0.0, abs=1e-3)
     # The gap is quoted from other papers, so the record has no dataset.
     assert not sources()["hrabovsky_2021"].datasets
+
+
+def test_grojo_absorption_threshold_is_not_a_damage_threshold():
+    d = _catalogue.dataset("grojo_2013/absorption_threshold_SiO2")
+    assert d.quantity == "nonlinear_absorption_threshold_intensity"
+    assert d.scaled_values() == pytest.approx([2e13], rel=1e-12, abs=0.0)
+    assert "damage_threshold_intensity" not in {
+        s.quantity for s in sources()["grojo_2013"].datasets
+    }
+
+
+def test_grojo_gap_gives_the_printed_photon_numbers():
+    # "the multiphoton order varies from 9 to 16" from 1200 to 2200 nm in silica.
+    gap = _value("grojo_2013/band_gap_SiO2")
+    photon = [1239.84198 / nm for nm in (1200.0, 2200.0)]  # eV
+    assert [math.ceil(gap / e) for e in photon] == [9, 16]
+    for d in sources()["grojo_2013"].datasets:
+        if d.quantity == "band_gap":
+            assert (d.use, d.parameters["assumed"]) == ("check", True)

@@ -33118,3 +33118,24 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Not curated:** LuAG (not a registered material); the supplement and data file of the
   index are not held.
 - **Status:** open (YAG's gap from its primary sources).
+
+## TC-1203 grojo_2013 (Grojo et al., Phys. Rev. B 88, 195135 (2013)), and a new quantity (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/grojo_2013.toml`; `tools/extract/grojo_2013.py`
+  (Table I, pdf p. 2); `src/optmat/vocabulary.py`.
+- **Transcribed:** the intensity at which fused silica begins to absorb a focused 110-fs
+  pulse, about 2e13 W/cm2 for 1200 to 2200 nm (pdf p. 3), one value for the interval.
+  Table I's 'known band gaps' of CaF2, fused silica, KBr, ZnS, ZnSe and Si, given without
+  source: assumed, checks. Their type, direct or indirect, is in the notes.
+- **Checked:** the three unresolved cells of Table I ('Band gap', 'CaF2', 'a-SiO2') and
+  every gap against the image. Photon numbers 9 (1200 nm) and 16 (2200 nm) from 9 eV, as
+  printed.
+- **Decision (vocabulary, provisional):** `nonlinear_absorption_threshold_intensity`, in
+  the ionisation family, is added. The paper measures the onset of absorption and no
+  modification of the material, so `damage_threshold_intensity` would misstate it.
+  schaffer_2001 files a transmission onset as a damage energy because that paper equates
+  the two. For the maintainers to confirm or refuse.
+- **Doubt:** peak or average intensity is not stated, nor whether the entrance
+  reflection is taken off. The focal spot is computed from the aperture.
+- **Not curated:** silicon and the other solids' thresholds (Figs. 4 and 5 only).
+- **Status:** open.
