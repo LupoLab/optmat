@@ -33130,3 +33130,24 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   quantity, and none is added.
 - **Doubt:** the reflectivity itself shows no structure at 7 eV within its 2.2 %.
 - **Status:** verified (2026-12-28), against the table's image.
+
+## TC-1210 xu_1999 and the 6.5 eV taken as YAG's band gap (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/xu_1999.toml` (Xu and Ching, Phys. Rev. B 59, 10530
+  (1999)), a record without datasets; silva_2012 and cheng_2018 (`model_band_gap`,
+  unchanged).
+- **Read:** the calculated gap is 4.71 eV, direct at Gamma, in the local-density
+  approximation (pdf p. 2), which the authors call an underestimate. It is a calculation
+  and not recorded as a gap.
+- **Finding:** the 'experimental value of 6.5 eV deduced from optical measurements' (pdf
+  pp. 2-3) is quoted from four references. The three read (Slack et al. 1969, tomiki_1989,
+  tomiki_1993) print no gap of 6.5 eV. They give an absorption edge that rises above 6.45
+  eV at 300 K, an exciton at 7.0 eV and an interband onset supposed between 7 and 8 eV. By
+  tomiki_1989's rule 6.5 eV is where the absorption constant is 13 cm^-1 at 292 K.
+- **Consequence:** no measured interband gap of YAG is curated. A model that takes 6.5 eV
+  starts the interband continuum about 0.5 eV below the exciton. At 800 nm (1.55 eV) five
+  photons, 7.75 eV, exceed the exciton energy and four, 6.20 eV, neither it nor 6.5 eV, so
+  okhrimchuk_2009's order 5 does not decide between them.
+- **Not read:** Y. Zhan and P. D. Coleman, Appl. Opt. 23, 548 (1984), and the further
+  papers of Tomiki et al. that Xu and Ching cite.
+- **Status:** open (a primary measurement of YAG's interband gap).
