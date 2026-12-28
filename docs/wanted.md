@@ -285,6 +285,12 @@ TC-393, TC-325 onwards):
   - **the vacuum ultraviolet of silver and gold** (40-200 nm), where the curated sources
     spread by 20-50 % in k (TC-646): a modern measurement of both n and k;
   - **MgF2's temperature dependence:** A. Feldman et al., NBS Tech. Note 993 (1979);
+- **YAG's linear index** (TC-1200, TC-1201), whose one curated measurement disagrees with
+  an earlier one by 0.003:
+  - W. L. Bond's 1965 measurement of several crystals' indices;
+  - an independent refractometric measurement, best one that spans 1.2-2.3 µm, where the
+    curated one has no points;
+  - a primary measurement of dn/dT, and of the index below 0.4 µm.
 - **Silica's linear index:**
   - Popova et al. (1972), the IR data behind Kitamura's model;
   - the numbers behind Tan, Lemon & French's 2003 VUV constants (figures only);

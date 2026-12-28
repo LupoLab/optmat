@@ -1,9 +1,10 @@
 # The window crystals
 
 CaF2, MgF2, BaF2 and sapphire (`Al2O3`) are the window and substrate crystals of
-ultrafast optics, N-BK7 its commonest glass, and BBO its commonest nonlinear crystal.
-Each recommended model is the Sellmeier formula of its source, made absolute (TC-545,
-TC-546, TC-651, TC-1095). This page explains the
+ultrafast optics, N-BK7 its commonest glass, BBO its commonest nonlinear crystal, and
+YAG a laser host and a bulk medium for supercontinuum generation. Each recommended model
+is the Sellmeier formula of its source, made absolute (TC-545, TC-546, TC-651, TC-1095,
+TC-1201). This page explains the
 reference-medium corrections, source agreement and temperature limits. Read
 {doc}`solid` for the common interface and {doc}`/quickstart` for a first calculation.
 
@@ -32,6 +33,7 @@ models("CaF2")  # every model of CaF2, by name
 | N-BK7 |  | `schott_2023/sellmeier` | 313-2326 | 20 °C, catalogue | air, 1013.3 hPa | 1.52184 | 1.50791 |
 | BBO | o | `tamosauskas_2018/sellmeier_o` | 188-5201 | not stated (20 °C assumed) | room air (inferred) | 1.67774 | 1.65604 |
 | BBO | e | `tamosauskas_2018/sellmeier_e` | 188-5201 | not stated (20 °C assumed) | room air (inferred) | 1.55735 | 1.54312 |
+| YAG |  | `zelmon_1998/sellmeier` | 403-5502 | 21 °C | room air (inferred) | 1.84244 | 1.81646 |
 <!-- crystals:end -->
 
 **Relative to a gas, made absolute.** A prism refractometer measures the index relative
@@ -68,7 +70,8 @@ reference-medium correction (TC-545, TC-546).
   transmittance. `BK7` (the older catalogue glass) and `N-BK7` are distinct materials.
 
 **How well each formula holds its paper.** With its reference gas removed, each formula
-reproduces its paper's table (`tests/solid/test_crystals.py`; BBO's paper prints none):
+reproduces its paper's table (`tests/solid/test_crystals.py`; BBO's paper prints none, and
+YAG's is below):
 - Daimon's reproduces the 69 measured indices within 1.9e-6 (rms 6e-7).
 - Dodge's and Malitson's reproduce their computed columns to the printed digit, apart
   from a few printed values their authors do not explain (TC-546).
@@ -97,6 +100,24 @@ use these formulas for phase matching and dispersion, and treat the absolute ind
 uncertain at the 1e-3 level. Only the
 principal indices are curated; the extraordinary index at an angle θ to the optic
 axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
+
+**YAG, a laser host.** Undoped yttrium aluminium garnet (Y3Al5O12) is cubic, with one
+index. The model is Zelmon, Small & Page's 1998 formula (TC-1200, TC-1201), fitted to 46
+minimum-deviation indices of one Czochralski-grown prism at 21 °C.
+- **How well it holds.** The formula follows the table within 2.2e-4 (rms 9e-5). The
+  paper gives the scatter of its five runs as below 2e-4.
+- **The gap.** No index was measured between 1.2 and 2.3 µm: there the formula
+  interpolates. The zero of the group-velocity dispersion that it gives, 1.605 µm, lies
+  in this gap.
+- **Relative to air.** The paper does not state the medium. It calibrated its
+  spectrometer on CaF2, to within 2e-5 of Malitson's values, which are read as relative
+  to room air (above); so its indices are too.
+- **The absolute index is less certain than the scatter.** The paper finds its indices
+  about 0.003 below Bond's of 1965 and could not account for the difference. Treat the
+  absolute index as uncertain at that level. The difference is nearly constant from 1.1
+  to 4 µm, so it bears less on the dispersion there.
+- **Not covered:** the ultraviolet below 403 nm, dn/dT, and the absorption. The model is
+  lossless.
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.
