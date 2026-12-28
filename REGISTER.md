@@ -33100,13 +33100,14 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   not at hand.
 - **Doubt, the range:** the title and the text say 0.4-5.0 µm; Table 1 and Fig. 1 reach
   5.500 µm. The table's range is used.
-- **Status:** open: the medium (an inference) and the 0.003 difference from Bond.
+- **Status:** the air reading and the table's range decided (2026-12-28) by C. Brahms; open: the 0.003 difference
+  from Bond.
 
 ## TC-1201 YAG's recommended index model (2026-12-28)
 
 - **Where:** `data/solid/defaults.toml` (`[YAG]`), `docs/crystals.md`,
   `tests/solid/test_crystals.py`.
-- **Decision (proposed):** `zelmon_1998/sellmeier`, made absolute with Edlén's air at 21 °C
+- **Decision:** `zelmon_1998/sellmeier`, made absolute with Edlén's air at 21 °C
   and 101 325 Pa, over the wavelengths of the table it was fitted to, 0.403-5.500 µm in
   air (403.113-5501.50 nm in vacuum). A first default for a registered material, added by
   the recipe, as BBO's was (TC-1095). Reasons: it is the only primary measurement of YAG's
@@ -33121,4 +33122,4 @@ tabulate (the table model clamps outside its range, so only in-range points coun
     Bond (TC-1200), not at the 2e-4 of the scatter. The difference is constant within
     2.5e-4 from 1.1 to 4 µm, so it bears less on the dispersion there.
   - Lossless; no dn/dT; nothing below 403 nm.
-- **Status:** open: the maintainers are to confirm the default and the air reading.
+- **Status:** decided (2026-12-28) by C. Brahms: the default, the air reading and the range.
