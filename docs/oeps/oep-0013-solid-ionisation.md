@@ -7,12 +7,12 @@
 | **Author** | Chris Brahms |
 | **Drafting agent** | Opus 5.6 |
 | **Status** | Draft |
-| **Review status** | Not reviewed |
-| **Reviewers** | — |
+| **Review status** | In review |
+| **Reviewers** | Opus 5.6 (AI); Fable 5.2 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-28 |
 | **Resolution** | — |
-| **Requires** | — |
+| **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): identity, overrides and bundles |
 | **Supersedes** | — |
 | **Superseded-by** | — |
 | **Implementation** | — |
@@ -27,7 +27,7 @@ solid needs to know how fast a field creates carriers, how fast those carriers c
 more, and with which material parameters. optmat holds curated inputs for this and no
 model. This OEP proposes a module, `optmat.solid.ionisation`, with two photoionisation
 rates behind one interface (a measured multiphoton power law and the Keldysh rate, the
-latter bare or scaled to a measurement), three avalanche laws (none, a corrected simple
+latter bare or scaled to a measurement), three kinds of avalanche law (none, a simple
 law and dynamical rate equations), and named parameter sets for fused silica, sapphire
 and YAG that say which curated record each number comes from and how well founded it is.
 Linear and circular light are covered, and any other polarisation is refused. optmat
@@ -79,11 +79,11 @@ that work package.
 
 - {doc}`../silica` states that the data for multiphoton and field ionisation of silica
   are curated and that their models are next.
-- The curated data are entries TC-325 to TC-392 and TC-543 to TC-651 of the review
-  register. They include
-  the multiphoton coefficients and avalanche coefficients of `lenzner_1998` (TC-601) and
-  `mero_2005` (TC-603), and the inputs of the simulations of `couairon_2005`,
-  `jing_2012`, `rethfeld_2004` and `stuart_1996`.
+- The curated data are entries TC-364 to TC-381 and TC-600 to TC-603 of the review
+  register. They include the multiphoton coefficients and avalanche coefficients of
+  `lenzner_1998` (TC-601) and `mero_2005` (TC-603), and the inputs of the simulations of
+  `couairon_2005`, `jing_2012`, `rethfeld_2004` and `stuart_1996` for silica, and of
+  `silva_2012` and `cheng_2018` for YAG.
 - The vocabulary has `band_gap`, `effective_mass`, `electron_collision_time`,
   `electron_trapping_time`, `avalanche_coefficient`, `atom_density`,
   `multiphoton_absorption_coefficient`, `multiphoton_ionization_cross_section` and
@@ -110,11 +110,18 @@ that work package.
 **Prior OEPs.** [OEP 1](archive/oep-0001-propagation-interface.md) fixed identity,
 overrides and bundles for a propagation code; the same contract is used here.
 
-**A change of boundary.** SEP 5 as written leaves the avalanche law with solprop and
-only its coefficients with optmat. This OEP places the law with optmat: it is a rate
-as much as photoionisation is, with the same material parameters, and its threshold must
-be consistent with the gap and masses of the photoionisation rate. SEP 5 needs a
-matching revision (Q9).
+**A change of boundary.** Decision D15 of SEP 3 gives optmat the rates and the avalanche
+coefficients, and leaves the avalanche closure with solprop. This OEP departs from it
+and places the avalanche law with optmat: it is a rate as much as photoionisation is,
+with the same material parameters, and its threshold must be consistent with the gap and
+masses of the photoionisation rate. SEP 5 needs a matching revision (Q9).
+
+**A scale factor.** SEP 5 (its Q1) says that "an unqualified default or fitted
+multiplier is not acceptable". Section 4.4 multiplies the Keldysh rate by a fitted
+factor. The difference intended is that the formula is settled first, by derivation and
+direct integration (section 4.3); the factor is then fixed over an interval, not at a
+point, stays visible, and carries its interval, spread and source. SEP 5 has to accept
+that distinction (Q9).
 
 ### 4. Theory
 
@@ -136,12 +143,13 @@ $$
 For linear light $A$ is the peak field. For circular light the field turns with constant
 magnitude $A/\sqrt2$. This differs from optmat's gas interface, whose `circular_rate`
 takes that constant magnitude. The difference is deliberate, since a consumer then uses
-one amplitude for intensity, heating and rate. It is a factor $2^{N/2}$ in an $N$-photon
-rate if mistaken, so the docstrings and the manual state it.
+one amplitude for intensity, heating and rate. Mistaking one for the other changes the
+intensity by 2 and an $N$-photon rate by $2^N$, 64 for $N=6$, so the docstrings and the
+manual state it.
 
 The field is the one **inside** the medium. Rates are averaged over an optical cycle,
-per volume, in m⁻³ s⁻¹, count both spins, and are those of the unexcited solid: depletion
-is the consumer's.
+per volume, in m⁻³ s⁻¹ (the gas rates are per atom, in s⁻¹), count both spins, and are
+those of the unexcited solid: depletion is the consumer's.
 
 #### 4.2 The multiphoton rate
 
@@ -151,7 +159,9 @@ $$
 
 where $\beta_N$ is defined by $dI/dz = -\beta_N I^N$. The units are
 m$^{2N-3}$ W$^{-N}$ s⁻¹ for $s_N$ and m$^{2N-3}$ W$^{1-N}$ for $\beta_N$. The conversion
-assumes that every absorbed group of $N$ photons creates one carrier pair.
+assumes that every absorbed group of $N$ photons creates one pair of mobile carriers. A
+measured absorption gives only an upper bound on them where bound states can be excited
+directly (section 4.8, YAG).
 
 The law holds at the wavelength and polarisation of its measurement, and only while the
 $N$-photon channel is open and dominant. The channel closes when the quiver energy has
@@ -203,31 +213,53 @@ misprint, and of Balling and Schou [3] and Shcheblanov et al. [4].
 
 Gruzdev [2] prints $p = 4$, adding a spin factor of 2 to Keldysh's; Balling and Schou [3]
 use the same value, as do Déziel et al. [6], who keep Keldysh's printed argument.
+Couairon et al. [24] print $p=2$ with a squared argument half of Keldysh's.
+
+At the point where SEP 5 compares the printed forms (9 eV, $0.64\,m_0$, $n_0 = 1.45$,
+800 nm, 35 TW/cm²) they give:
+
+| Form | Rate, 10³⁸ m⁻³ s⁻¹ |
+|---|---|
+| Direct integration, both spins | 2.68 |
+| This OEP | 3.11 |
+| Keldysh [1] as printed | 4.37 |
+| Couairon et al. [24] as printed | 6.54 |
+| Déziel et al. [6] as printed | 8.74 |
+| Gruzdev [2] ($p=4$, corrected argument) | 12.4 |
+| The number quoted in the text of [24] | 1.6 |
 
 **How good the closed form is.** Ratio of the closed form with $p=1$ to direct
-integration, calculated for this proposal. Each entry is the range over eight internal
-intensities from 2 to 50 TW/cm²:
+integration, calculated for this proposal at 40 internal intensities from 2 to
+50 TW/cm², evenly spaced in $\ln I$. The matrix element is that of Keldysh's two-band
+model near the band edge. Each entry is the full range, then in brackets the range of the
+central 80 % of the points:
 
 | Solid ($\Delta$, $m_r/m_0$) | 800 nm | 1055 nm | 2000 nm |
 |---|---|---|---|
-| 9.0 eV, 0.3 (as silica) | 0.80–2.24 | 0.85–1.13 | 0.90–1.11 |
-| 9.9 eV, 0.3 (as sapphire) | 0.77–1.24 | 0.82–1.18 | 0.87–1.06 |
-| 7.7 eV, 0.6 (as YAG) | 0.76–1.07 | 0.83–1.24 | 0.88–1.06 |
+| 9.0 eV, 0.3 (as silica) | 0.79–3.65 (0.85–1.19) | 0.80–1.15 (0.87–1.13) | 0.87–1.12 (0.93–1.06) |
+| 9.9 eV, 0.3 (as sapphire) | 0.65–1.25 (0.76–1.13) | 0.64–1.22 (0.85–1.15) | 0.77–1.15 (0.90–1.11) |
+| 7.7 eV, 0.6 (as YAG) | 0.75–1.39 (0.76–1.10) | 0.74–1.24 (0.83–1.14) | 0.82–1.26 (0.89–1.11) |
 
-The exception, 2.24, lies just above the threshold of a channel with an even photon
-number ($x = 5.98$). There the true two-band rate is suppressed by interference between
-two saddle points, which the closed form averages over.
+The gaps and masses are illustrative (section 5). The large ratios lie just below a
+channel closing with an even photon number ($x = 5.995$ for 3.65). There the last open
+channel of the true two-band rate is suppressed by interference between two saddle
+points, which the closed form averages over.
 
-Shcheblanov et al. [4] keep that interference and remove the excess close to threshold.
-Over the same 72 points their form, rescaled from their printed prefactor so that its
-average over the interference phase is the closed form above, ranges from 0.54 to 1.56 of
-the direct integration. It is not better overall, and is offered as an
-alternative in section 11, not adopted.
+Shcheblanov et al. [4] keep that interference and remove the excess. Over the same points
+their form, rescaled from their printed prefactor so that its average over the
+interference phase is the closed form above, ranges from 0.53 to 1.56 of the direct
+integration, with a larger root-mean-square deviation in all nine cases. It is offered
+as an alternative in section 11, not adopted.
 
 **Range.** The theory is first order, for two bands with the dispersion
-$\varepsilon(k) = \Delta\sqrt{1 + \hbar^2k^2/(m_r\Delta)}$ and no Coulomb interaction. It
-is stepped where $x$ passes an integer. The steps are a property of the formula and are
-exposed (section 6), not smoothed.
+$\varepsilon(k) = \Delta\sqrt{1 + \hbar^2k^2/(m_r\Delta)}$ and no Coulomb interaction.
+
+**Channel closings.** Where $x$ passes an integer a channel closes. The rate is
+continuous there, since the last channel vanishes as $\sqrt{l-x}$, but its slope is
+infinite on the low-field side. For the silica parameters near 2.2 TW/cm² it falls by a
+factor of 3.6 over the last 1 % in field. This cusp is a property of the formula. It is
+not smoothed; the closings are exposed (section 6) so that a table can be cut there and
+refined below each.
 
 #### 4.4 Sensitivity, and scaling to a measurement
 
@@ -245,11 +277,17 @@ $p=1$:
 
 Temnov et al. [7] measured six-photon ionisation at 800 nm: coefficients of
 $7.5\times10^{-47\pm0.5}$ (fused silica) and $20\times10^{-47\pm0.5}$ (sapphire)
-s⁻¹ cm⁹/W⁶, that is $7.5\times10^{37}$ and $2.0\times10^{38}$ m⁻³ s⁻¹ at 10 TW/cm², each
-within a factor of about 3. Whether their intensity is inside or outside the sample is
-not stated.
+s⁻¹ cm⁹/W⁶, that is $7.5\times10^{37}$ and $2.0\times10^{38}$ m⁻³ s⁻¹ at 10 TW/cm². The
+exponent's uncertainty is a factor of about 3 and comes mainly from the intensity. Three
+further doubts are not in it:
 
-The default rate therefore multiplies the Keldysh rate by a constant $C$, chosen so that
+- Whether the intensity is inside or outside the sample is not stated.
+- What is measured is $\rho/m_D$, and the mass assumed for the table is not stated. This
+  proposal reads it as $m_0$. A set with another Drude mass multiplies the coefficient by
+  $m_D/m_0$ and says so.
+- Silica was probed 150 fs after the pulse, against a trapping time near 200 fs.
+
+The default rate multiplies the Keldysh rate by a constant $C$, chosen so that
 $C\,w$ matches a measured rate. $C$ is a visible attribute, never folded into a mass or
 gap. Keldysh's form then supplies what one measured power law cannot: the change of slope
 with intensity and the dependence on wavelength.
@@ -263,37 +301,98 @@ rate, at 800 nm:
 | Sapphire (9.9 eV, $0.3\,m_0$) [7] | 57 | 71 | 308 | 255 | 212 |
 | YAG (7.7 eV, $0.6\,m_0$) [8] | 76 | 54 | 47 | 42 | 38 |
 
-For silica one constant serves. For sapphire the model has a channel closing near
-9 TW/cm² that the measured power law does not show, and no constant serves. For YAG the
-drift is a factor of 2, and the measured coefficient [8] is itself an order of magnitude.
+So $C$ is the geometric mean of the ratio over an interval of intensity, evenly spaced in
+$\ln I$. **The interval is optmat's choice**, because neither source states one:
 
-So $C$ is not taken at one point. It is the geometric mean of the ratio over the interval
-of intensity in which the source reports its power law, evenly spaced in $\ln I$, and
-the set reports the interval and the largest and smallest ratio within it. A set whose
-ratio varies by more than a stated factor (Q2) gets no scaled default.
+- Temnov et al. find the slope $6\pm0.1$ "at intensities around 10 TW/cm²", and their
+  excitation is inhomogeneous above 15 TW/cm² [7]. The interval proposed is
+  7 to 14 TW/cm², a factor $\sqrt2$ either side of 10.
+- Okhrimchuk et al. [8] fit transmission against pulse energy and say that plasma
+  absorption takes over at 30 to 50 nJ. Scaled from the 48 TW/cm² they give at 61 nJ, the
+  fitted range of about 15 to 40 nJ is 12 to 31 TW/cm². This is an estimate from their
+  figure, to be checked when the record is curated.
 
-**Transfer in wavelength is untested.** Every calibration in hand is at 800 nm or
-810 nm. A set used elsewhere says so.
+Over those intervals, with $\delta$ the fitted slope of the measured rate less that of
+the model in $\ln w$ against $\ln I$:
+
+| Solid | $\Delta$, eV | $m_r/m_0$ | Interval, TW/cm² | $C$ | Largest/smallest ratio | $\delta$ |
+|---|---|---|---|---|---|---|
+| Fused silica | 9.0 | 0.3 | 7–14 | 3.3 | 1.4 | 0.4 |
+| Sapphire | 9.9 | 0.3 | 7–14 | 173 | 5.9 | 2.4 |
+| | 8.8 | 0.3 | 7–14 | 24 | 1.1 | −0.1 |
+| | 8.8 | 0.75 | 7–14 | 446 | 12 | 4.4 |
+| YAG | 7.7 | 0.6 | 12–31 | 39 | 1.4 | 0.1 |
+| | 7.0 | 0.6 | 12–31 | 19 | 5.6 | 1.4 |
+| | 8.0 | 0.6 | 12–31 | 65 | 4.6 | 1.5 |
+
+A scale therefore works for some pairs of gap and mass and not for others, and small
+changes of either decide which. What fails is a channel closing inside the interval, which
+no source reports. The sapphire pair at 9.9 eV is also inconsistent with its measurement:
+six photons of 800 nm carry 9.3 eV. A wider interval is less kind: over 5 to 15 TW/cm² the
+silica ratio is 2.0.
+
+The order of the lowest open channel is not the measured order even where the slopes
+agree. The quiver energy has already closed the sixth channel of the silica model and
+the fifth of the YAG model, at 2.2 and 0.9 TW/cm². The slopes agree because the rate
+bends down on the way to the next closing. Agreement of slope within the interval says
+nothing about the slope outside it.
+
+A set gets a scaled default only if both the spread and $\delta$ are small enough (Q2),
+and reports both.
+
+**Transfer in wavelength is untested.** Every calibration in hand is at 800 nm; the
+validator of Hu et al. [15] is at 810 nm. A set used elsewhere says so.
 
 #### 4.5 Circular polarisation
 
 Otobe et al. [9] give the rate of a two-band solid with parabolic bands and a constant
-coupling for circular (Eq. 15) and linear (Eq. 20) light. With $A$ as in section 4.1 the
-quiver energy is the same for both. The proposal takes only their ratio,
+coupling for circular (Eq. 15) and linear (Eq. 20) light. The proposal takes only their
+ratio at equal intensity, that is equal $A$:
 
 $$
 w_\mathrm{circ}(A) = R(A)\, C\, w(A), \qquad
-R = W_\mathrm{circ}/W_\mathrm{lin} ,
+R = W_\mathrm{circ}/W_\mathrm{lin} .
 $$
 
-evaluated at equal intensity. The absolute rate, with its different bands, is not used.
+The absolute rate, with its different bands, is not used. In the notation of section 4.1
+the quiver energy is $U_p = e^2A^2/(4m_r\omega^2)$ for both polarisations. With
+$\kappa_l = l\hbar\omega - \Delta - U_p$, $q_l = \sqrt{2m_r\kappa_l}$, $l_0$ the smallest
+$l$ with $\kappa_l > 0$ and $\mu$ the cosine of the angle between $q$ and the propagation
+direction (circular) or the field (linear), a common factor cancels and
 
-At 800 nm and 10 TW/cm² this gives $R = 0.11$ for silica's parameters and $0.10$ for
-sapphire's. Temnov et al. measured 0.27 and 0.15 [7]. The calculation is low by factors of
-2.4 and 1.5. The reduction at high photon order is therefore established and its size is
-uncertain by about a factor of 2 to 3.
+$$
+\begin{aligned}
+W_\mathrm{circ} &\propto \sum_{l\ge l_0}\sqrt{\kappa_l}\int_{-1}^{1}\! d\mu\;
+ \big[J_{l-1}^2(\eta) + J_{l+1}^2(\eta)\big], &
+\eta &= \frac{eA\,q_l\sqrt{1-\mu^2}}{\sqrt2\,m_r\hbar\omega^2},\\
+W_\mathrm{lin} &\propto \sum_{l\ge l_0}\sqrt{\kappa_l}\int_{-1}^{1}\! d\mu\;
+ \big[J_{l-1}(a,b) + J_{l+1}(a,b)\big]^2, &
+a &= \frac{eA\,q_l\,\mu}{m_r\hbar\omega^2},\quad
+b = \frac{U_p}{2\hbar\omega}.
+\end{aligned}
+$$
 
-$R$ has its own steps, at the channel closings of the parabolic model. These do not
+$J_l$ of one argument is Bessel's function. That of two is
+$J_l(a,b) = \frac{1}{2\pi}\int_{-\pi}^{\pi}
+e^{i(l\varphi + a\sin\varphi + b\sin2\varphi)}\,d\varphi$. Otobe et al. do not print its
+definition, and the sign of $b$ relative to $l$ matters: it follows here from the phase
+$\int(\Delta + (q + eA_v)^2/2m_r)\,dt/\hbar$ of a carrier pair in the vector potential
+$A_v$. The opposite sign, a common convention, makes $R$ about 300 times too small for
+the silica example below.
+
+At 800 nm this gives:
+
+| Internal intensity, TW/cm² | 2 | 5 | 10 | 15 | 20 | 50 |
+|---|---|---|---|---|---|---|
+| Silica's parameters | 0.09 | 0.10 | 0.11 | 0.23 | 0.25 | 0.56 |
+| Sapphire's parameters (9.9 eV) | 0.01 | 0.03 | 0.10 | 0.11 | 0.10 | 0.39 |
+
+Measured, as ratios of fitted six-photon coefficients: 0.27 in silica and 0.15 in sapphire
+(Temnov et al. [7]), and 0.5 in silica (Hu et al. [15]). The reduction at high photon
+order is established. Its size is uncertain by a factor of 2 to 5, and the calculation is
+on the low side.
+
+$R$ has its own cusps, at the closings of the parabolic model. These do not
 coincide with those of section 4.3, so the product has both sets, and the interface
 reports both.
 
@@ -318,34 +417,50 @@ $$
 U_p = \frac{e^2A^2}{4 m_r\omega^2} .
 $$
 
-$\theta = 1.5$ for equal masses. For the electron and hole masses Christensen and Balling
-quote for silica, $0.5\,m_0$ and $3$ to $10\,m_0$ [10], $\theta = 1.05$ to $1.14$.
+$\theta = 1.5$ for equal masses. For the electron and hole masses Christensen and
+Balling quote for silica, $0.5\,m_0$ and $3$ to $10\,m_0$ [10], $\theta = 1.05$ to
+$1.14$. Those masses give $m_r = 0.43$ to $0.48\,m_0$, not the $0.3\,m_0$ of section
+4.4: a set takes both numbers from one pair of masses, or says that it does not.
+
+$U_p$ follows Christensen and Balling: reduced mass and no collisions, as in the
+Keldysh rate. Déziel et al. use the electron mass and include damping, which for equal
+masses halves it at least. The choice moves $\varepsilon_c$ by 2 % in their Fig. 1.
 
 #### 4.7 The avalanche laws
 
-Let $\rho$ be the density of carriers, $\rho_0$ that of ionisable units,
-$f = 1 - \rho/\rho_0$ and $w$ the photoionisation rate. For the consumer's equation
+Let $\rho$ be the density of mobile carriers, $\rho_t$ that of trapped ones, $\rho_0$
+that of ionisable units, $f = 1 - (\rho + \rho_t)/\rho_0$ and $w$ the photoionisation
+rate. For the consumer's equation
 
 $$
 \frac{d\rho}{dt} = f\,(w + \eta\rho) - \text{(removal)}
 $$
 
-optmat supplies $w$ and the impact rate per carrier of the unexcited solid, $\eta$.
+optmat supplies $w$ and the impact rate per carrier of the unexcited solid, $\eta$. The
+factor $f$ is the consumer's, and whether trapped carriers count in it is part of the
+set's statement.
+
+Where only a fraction $\phi$ of the photoionisation events yields mobile carriers
+(section 4.8), $w$ stands for $\phi w$ in every equation of this section except the energy
+taken from the field.
 
 **None.** $\eta = 0$. Carriers still absorb: $P\rho$ is lost from the field.
 
 **Simple, corrected.** $\eta = \ln 2\; P/\varepsilon_c$. Rethfeld's multiple rate
-equations [11] climb a ladder of $k$ one-photon steps to $\varepsilon_c$, each at the rate
-$W = P/\hbar\omega$. For long pulses and fast impact they give
-$\eta = (2^{1/k}-1)W$, which tends to $\ln 2\;W/k$. The form here replaces $k\hbar\omega$
-by $\varepsilon_c$. It is an upper estimate for short pulses, which end before the ladder
-is climbed. The common form $\eta = P/\Delta$ is larger than the corrected one by
-$\theta(1 + U_p/\Delta)/\ln 2$: 2.2 for equal masses at weak field, and 1.5 to 1.6 for
-silica's.
-It is available by name for reproducing published work and is never a default.
+equations [11] climb a ladder of $k$ one-photon steps to $\varepsilon_c$, each at the
+rate $W = P/\hbar\omega$. For long pulses and fast impact they give
+$\eta = (2^{1/k}-1)W$, which tends to $\ln 2\;W/k$. The form here replaces
+$k\hbar\omega$ by $\varepsilon_c$ and takes the limit of large $k$, which is 16 % below
+the root at $k = 2$ and 6 % below at $k = 6$. It has no heating delay, so within its own
+model it overestimates impact in pulses that end before the ladder is climbed. The
+common form $\eta = P/\Delta$ is larger than the corrected one by
+$\theta(1 + U_p/\Delta)/\ln 2$: 2.2 for equal masses at weak field, and 1.5 to 1.7 for
+the silica masses of section 4.6. It is available by name for reproducing published work
+and is never a default.
 
 **Simple, fitted.** $\eta = \alpha I$ with a published coefficient $\alpha$, as fits to
-damage thresholds give it. It belongs to its wavelength. Energy conservation needs
+damage thresholds or absorption give it. It belongs to its wavelength, pulse length and
+intensity (section 4.8). Energy conservation needs
 $\alpha I\Delta \le P$, since each impact spends at least the gap; a coefficient
 that breaks this with the set's collision time is refused.
 
@@ -376,22 +491,32 @@ $$
 \frac{du}{dt} = P\rho - f\eta\rho\,\varepsilon_c .
 $$
 
-This is regular and is the form the manual gives. Carriers that are removed take their mean
-energy with them, a further term $-\varepsilon$ times the removal rate.
+This is regular and is the form the manual gives. Removal at a rate $\Gamma\rho$ adds
+$-\varepsilon\Gamma\rho$ to $du/dt$, since a removed carrier takes the mean energy with
+it, and nothing to $d\varepsilon/dt$. As $\rho\to0$, $\varepsilon$ is $u/\rho$ where
+$\rho>0$ and 0 where $\rho = 0$; $\eta(0, A) = 0$.
 
 **Energy.** The field loses, per volume and time,
 $f w\,\varepsilon_\mathrm{pi} + P\rho$. Impact takes nothing further from the field: it
-converts kinetic energy already paid for by $P$. What
-$\varepsilon_\mathrm{pi}$ is, the gap or the photons absorbed, is not settled by the rate
-alone:
+converts kinetic energy already paid for by $P$. Each impact spends $\varepsilon_c$ and
+stores only $\Delta$. The rest, $(\theta-1)\Delta + \theta U_p$, or a third of
+$\varepsilon_c$ for equal masses at weak field, is the kinetic energy of the three
+particles after the collision. These laws do not follow it, so a consumer that keeps an
+energy account books it as heat, with the energy of removed carriers.
 
-- For the multiphoton law it is $N\hbar\omega$ exactly, by the definition of $\beta_N$.
-- For the Keldysh rate, first-order theory gives the mean
+What $\varepsilon_\mathrm{pi}$ is depends on the rate:
+
+- For the multiphoton law it is $N\hbar\omega$, by the definition of $\beta_N$.
+- For the Keldysh rate, first-order theory gives the mean absorbed energy
   $\langle l\rangle\hbar\omega$ over the channels of section 4.3. For the silica
   parameters at 800 nm it is 11.1 eV at 10 TW/cm² and 16.2 eV at 50 TW/cm², against a
   gap of 9 eV. Déziel et al. charge the gap [6].
 
-The interface returns both and the choice for propagation is Q3.
+The excess over the gap is mostly quiver energy: $U_p$ is 6.9 of the 7.2 eV at
+50 TW/cm². A consumer whose plasma current already does work on new carriers pays for
+$U_p$ through that current, and charging $\langle l\rangle\hbar\omega$ as well counts it
+twice. The interface therefore returns $\Delta$, $\langle l\rangle\hbar\omega$ and $U_p$
+separately, and what a propagation charges is Q3.
 
 **Two-photon absorption.** Where $N = 2$ the multiphoton rate is the free-carrier side
 of ordinary two-photon absorption. A set that has a rate there says so, so that the
@@ -399,13 +524,36 @@ consumer does not also apply an imaginary $n_2$.
 
 #### 4.8 What the measurements say about avalanche
 
-- **Quartz:** a second, heating pulse of 300 fs raises the carrier density by about half
-  [12].
-- **Sapphire:** the carriers of two pulses add with no gain [12].
-- **MgO:** measurements from 85 fs to 1.3 ps are fitted without avalanche, and the
-  density in silica follows $I^6$ to breakdown at 60 fs [13].
-- **YAG:** no direct test was found. A fit to surface-damage thresholds needs avalanche
-  above about 200 fs [14].
+- **Fused silica.** Rajeev et al. [20] fit the absorption of pulses from 43 fs to 1.26
+  ps inside the glass and need avalanche at every length. Their coefficient is 4 cm²/J
+  at 43 fs and 2.2 cm²/J at 1.26 ps; together the data fit
+  $\alpha = \alpha_0(1 + \beta I)$ with $\alpha_0 = 1.7$ cm²/J and $\beta = 0.1$ cm²/TW.
+  They attribute this to impact assisted by the field. It is the opposite of a heating
+  delay, which makes avalanche weaker in shorter pulses. The dynamical law contains the
+  delay and not the assistance.
+- **SiO₂, 100 fs to 1.6 ps, at the surface.** Mouskeftaras et al. [21] need impact
+  ionisation to fit the measured phase shift and absorption.
+- **Quartz:** a second, heating pulse of 300 fs raises the carrier density by about half,
+  in a sequence above the damage threshold [12].
+- **Sapphire:** the carriers of two pulses add with no gain [12], and the fits of [21]
+  need no impact ionisation.
+- **MgO:** measurements from 85 fs to 1.3 ps are fitted without avalanche [13], as are
+  those of [21].
+- **Against avalanche in silica:** Quéré et al. [13] see no sign of it in SiO₂, Al₂O₃ or
+  MgO. Their density in silica follows $I^6$ at low intensity and saturates before
+  breakdown, which they attribute to depletion of the pump.
+- **YAG:** a fit to surface-damage thresholds needs avalanche above about 200 fs [14]. In
+  the bulk, with 140 fs pulses at 800 nm, interferometry finds **no mobile carriers at
+  all** [22, 23]: the index change is positive throughout, and simulation matches only
+  when every effect of free carriers is removed. The authors conclude that five photons
+  excite trapped states directly. Both papers use the $\beta_5$ of Okhrimchuk et al. and
+  come from one group.
+
+The YAG result matters beyond avalanche. If it is right, $\beta_5/(5\hbar\omega)$ is the
+rate of absorption events, and only an unknown fraction $\phi$ of them, possibly near
+zero at 800 nm, yields carriers that defocus and heat. A set therefore carries a **mobile
+yield** $\phi$, 1 unless stated: $\phi f w$ feeds $\rho$, $(1-\phi) f w$ feeds
+$\rho_t$, and the field pays for both. No measured value was found (Q11).
 
 There is no one answer for all solids, which is why the law is an explicit choice and is
 part of a parameter set.
@@ -416,10 +564,13 @@ part of a parameter set.
 where a reference says otherwise.
 
 **Vocabulary.** One new quantity is needed: the rate coefficient per volume $s_N$ of
-section 4.2, unit m$^{2N-3}$ W$^{-N}$ s⁻¹ with $N$ a parameter of the dataset, proposed as
+section 4.2, unit m$^{2N-3}$ W$^{-N}$ s⁻¹ with $N$ the parameter `photons`, proposed as
 `multiphoton_ionization_rate_coefficient`. Today such values are filed under
 `multiphoton_ionization_cross_section`, which is defined per particle, with their printed
-unit. That change also moves the existing records (`lenzner_1998`, `mero_2005`). It
+unit. That change also moves the existing records that are per volume: `lenzner_1998`,
+`mero_2005`, `jing_2012` and `schaffer_2001`. Those printed per atom or as a
+cross-section stay (`couairon_2005`, `liu_2005`, `tzortzakis_2001`, `cheng_2018`,
+`silva_2012`, `stuart_1996`). It
 stands on its own as a data change and comes first (section 12).
 
 **Values each set needs,** and where they would come from. "Not yet curated" means that
@@ -427,77 +578,133 @@ no source record of that name is on the main branch.
 
 | | Fused silica | Sapphire | YAG |
 |---|---|---|---|
-| Measured rate, 800 nm | Temnov 2006 [7], not yet curated; Hu 2022 [15], not yet curated, as validator | Temnov 2006 [7] | five-photon $\beta_5 = 3.1\times10^{-65}$ m⁷/W⁴, Okhrimchuk 2009 [8], not yet curated |
-| Gap | 9 eV, curated records differ | 8.7 to 9.9 eV in use | no measured interband gap; exciton near 7.0 eV [16], not yet curated |
-| Reduced mass | 0.3 to 0.86 $m_0$ in use | 0.3 and 1 $m_0$ in use | none published was found |
-| Collision time | 0.4 fs [7]; 1.7 fs [17], not yet curated | 1.2 fs [7] | 1 fs, from a poor fit [8] |
-| Avalanche | 4 cm²/J [15]; 6.0 cm²/J [14], not yet curated | none seen [12], not yet curated | 0.7 cm²/J [14] |
-| Impact cross-section | $0.661\times10^{-19}$ m², estimated from covalent radii [6], not yet curated | to be found | none |
+| Measured rate, 800 nm | Temnov 2006 [7], not yet curated | Temnov 2006 [7] | five-photon $\beta_5 = 3.1\times10^{-65}$ m⁷/W⁴, no uncertainty stated, Okhrimchuk 2009 [8], not yet curated |
+| Gap | 9 eV, curated records differ | 6.5 to 9.9 eV in use; 6.5 eV in [6], 8.8 eV in [21] | 6.5 eV in `silva_2012`, `cheng_2018` and [14]; 7 to 8 eV [23]; 7.7 eV is a tentative interband feature [16], not yet curated |
+| Reduced mass | 0.3 to 0.9 $m_0$ in use | 0.3 to 1 $m_0$ in use | none published was found; 0.6 $m_0$ in section 4 is an assumption |
+| Collision time | 0.4 fs [7]; 1.7 fs [17], not yet curated; 0.15 fs [21] | 1.2 fs [7]; 0.03 fs [21] | 1 fs, from a poor fit [8]; 3 fs assumed [22] |
+| Avalanche | 1.7 cm²/J and its intensity term [20], not yet curated | none seen [12, 21], not yet curated | 0.7 cm²/J, fitted with a 6.5 eV gap [14], not yet curated |
+| Impact cross-section | $0.661\times10^{-19}$ m² [6], not yet curated | $1.33\times10^{-19}$ m² [6] | none |
+| Mobile yield | 1, assumed | 1, assumed | unknown [22, 23], not yet curated |
 | Density of units | formula units, from the mass density | the same | the same |
 
-**The measurements disagree.** For silica's six-photon coefficient, `mero_2005`'s value
-(a film) is about 760 times and `lenzner_1998`'s about $10^5$ times below Temnov et al.'s;
-the last two were fitted together with an avalanche coefficient. Hu et al.'s [15] is
-within a factor of 2 of Temnov et al.'s. The set uses a direct measurement of carriers in
-preference to a fit to damage thresholds.
+Both cross-sections of [6] are estimates from covalent radii.
 
-**Validators,** held out of every set: Hu et al.'s silica coefficients in linear and
-circular light [15]; the circular-to-linear ratios of Temnov et al. [7]; and the
-damage-threshold series of `mero_2005` and `lenzner_1998` against pulse length.
+**The measurements disagree.** For the six-photon coefficient of silica, relative to
+Temnov et al.'s $7.5\times10^{-65}$ s⁻¹ m⁹/W⁶:
 
-**Uncertainty** is stated as a factor, as for the gas rates. It is at least 3 for silica
-at 800 nm from the calibration alone.
+| Source | Method | Below Temnov et al. by |
+|---|---|---|
+| Rajeev 2009 [20]; Hu 2022 [15] | absorption in the bulk, fitted with avalanche | 1.9 |
+| Okhrimchuk 2009 [8] | transmission in the bulk; five photons fit as well | 4 |
+| Mouskeftaras 2025 [21] | interferometry at the surface, fitted with avalanche | 46 |
+| `mero_2005` | damage thresholds of a film, fitted with avalanche | about 760 |
+| `lenzner_1998` | damage thresholds, fitted with avalanche | about $10^5$ |
+
+Hu et al. report Rajeev et al.'s two numbers for linear light, so the two count as one
+determination. For sapphire, [21] is 5.6 times below Temnov et al.
+
+A set uses a measurement of carriers or absorption in preference to a fit to damage
+thresholds. Among those the spread is a factor of about 50, not 3.
+
+**Validators,** held out of every set: Rajeev et al.'s absorption against pulse length
+[20] (unless a set takes its avalanche coefficient from it, when it is no longer
+independent); the circular-to-linear ratios of [7] and [15]; the 2025 coefficients of
+[21]; and the damage-threshold series of `mero_2005` and `lenzner_1998` against pulse
+length.
+
+**Uncertainty** is stated as a factor, as for the gas rates. For silica at 800 nm it is
+proposed as 10 either way: 3 from the calibration alone, widened for the spread
+above. The coefficient of [21] still lies outside it.
 
 ### 6. Proposed interface
 
 Everything is in `optmat.solid.ionisation`. Names are provisional until acceptance.
 
+All arguments and results are SI: gaps and energies in J, masses in kg, times in s,
+amplitudes in V/m.
+
 **Rates.** Both rate classes satisfy one protocol, which is all a consumer needs:
 
-- `rate(amplitude)`: m⁻³ s⁻¹, vectorised; exactly 0 at zero field.
-- `log_rate(amplitude)`: the natural logarithm, finite where the rate underflows.
-- `energy_per_event(amplitude)`: J, the photons absorbed per event (section 4.7).
-- `channel_closings(maximum)`: the amplitudes, V/m, at which the rate steps, so that a
-  table can be cut there; empty for the multiphoton law.
+- `cycle_averaged_rate(amplitude)`: m⁻³ s⁻¹, vectorised; exactly 0 at zero field. The name
+  is that of the gas model; the unit and the argument are not (section 4.1).
+- `log_cycle_averaged_rate(amplitude)`: the natural logarithm, finite where the rate
+  underflows, $-\infty$ at zero field.
+- `absorbed_energy(amplitude)`: J per event, $\langle l\rangle\hbar\omega$ or
+  $N\hbar\omega$; at zero field the limit, the smallest open $l$ times $\hbar\omega$. In
+  circular light the mean is over the circular sum of section 4.5.
+- `quiver_energy(amplitude)`: $U_p$, J.
+- `channel_closings(maximum)`: the amplitudes up to `maximum` at which a channel closes,
+  sorted, as one array; for circular light the union of the closings of $w$ and of $R$.
+  Empty for the multiphoton law. At a closing the rate is its limit from either side.
 - `maximum_amplitude`: the largest amplitude the model is qualified for; beyond it the
   existing `ModelRangeWarning`.
-- `wavelength`, `polarization`, and the identity, status, reason, sources and uncertainty
-  factor of OEP 1.
+- `wavelength`, `polarization`, and the identity, `status`, `reasons`, `sources` and
+  `uncertainty_factor` of OEP 1.
 
-The classes are `KeldyshRate(wavelength, gap, reduced_mass, scale=1.0,
-polarization="linear")` and `MultiphotonRate(wavelength, order, coefficient, index,
-polarization="linear")`, the latter also by `from_absorption` with $\beta_N$. The
-polarisation is `"linear"` or `"circular"`; anything else raises, naming what is covered.
-A multiphoton rate has the polarisation of its measurement and is not converted.
+The classes are:
 
-**Avalanche.** `NoAvalanche()`; `SimpleAvalanche(form="corrected" | "gap")`, or with
-`coefficient` and `index`; `DynamicalAvalanche(cross_section)`.
+- `KeldyshRate(wavelength, gap, reduced_mass, scale=1.0, polarization="linear")`. Its
+  method `calibrated(measured, interval)` takes a `MultiphotonRate` and a pair of
+  amplitudes, and returns a copy with $C$ in `scale` and a `calibration` record: the
+  interval, the smallest and largest ratio, $\delta$ and the identity of the measurement.
+  It is the public way to scale a rate for any solid.
+- `MultiphotonRate(wavelength, photons, coefficient, index, maximum_intensity,
+  reduced_mass, polarization="linear")`, with `coefficient` $s_N$, `index` $n_0$ and
+  `maximum_intensity` the top of the source's range, W/m²; also `from_absorption` with
+  $\beta_N$. It has the polarisation of its measurement and is not converted.
 
-**One object for a consumer.** `SolidIonisationModel` holds a rate, an avalanche law and
-the parameters they share: gap, reduced mass, Drude mass, collision time, density of
-units, threshold ratio $\theta$, removal time. Each value carries its source. Its methods
-are `heating_power(amplitude)` in W, `critical_energy(amplitude)` in J and
-`impact_rate(amplitude, mean_energy=None)` in s⁻¹, the last requiring `mean_energy` for
-the dynamical law and refusing it for the others. It refuses a rate made for another
-wavelength.
+The polarisation is `"linear"` or `"circular"`; anything else raises, naming what is
+covered.
 
-**Parameter sets.** `solid_ionisation_model(material, wavelength, *, name="default",
-rate=..., avalanche=..., polarization="linear")` returns a curated set.
-`solid_ionisation_sets(material)` lists the names with their status. `from_parameters`
-builds a model for any solid, with status `user`, and `with_parameters` overrides a curated
-one and marks its identity modified.
+**Avalanche.** Four classes, one per law:
+
+- `NoAvalanche()`;
+- `SimpleAvalanche(form="corrected")`, or `form="gap"` for the common one;
+- `FittedAvalanche(coefficient, wavelength, index)`, with $\alpha$ in m²/J;
+- `DynamicalAvalanche(cross_section)`, with $\sigma_i$ in m².
+
+**One object for a consumer.** `SolidIonisationModel` holds a rate in `photoionisation`, a
+law in `avalanche`, and the parameters of the carriers, each with its source:
+
+| Attribute | SEP 5's name (its §5.1) | Notes |
+|---|---|---|
+| `gap`, `reduced_mass` | `band_gap`, `photo_reduced_mass` | read from the rate, not stored twice |
+| `electron_mass`, `hole_mass` | — | give $\theta$; if they do not give `reduced_mass` too, a reason is required |
+| `drude_mass` | `transport_mass` | never filled from another mass |
+| `collision_time` | `collision_rate` | its inverse |
+| `recombination_rate`, `trapping_rate` | the same | s⁻¹, separate; 0 only with a reason |
+| `unit_density` | `available_density` | $\rho_0$, with what a unit is and whether trapped carriers count in $f$ |
+| `mobile_yield` | — | $\phi$ of section 4.8 |
+
+Its methods are `heating_power(amplitude)` in W, `critical_energy(amplitude)` in J and
+`impact_rate(amplitude, mean_energy=None)` in s⁻¹, the last requiring `mean_energy` in J
+for the dynamical law and refusing it for the others. Construction refuses a rate or a
+fitted coefficient made for another wavelength, and a fitted coefficient that breaks
+$\alpha I\Delta\le P$. With a `MultiphotonRate`, which has no gap, `gap` is an argument.
+
+**Parameter sets.** `solid_ionisation_model(material, wavelength, *, model="default",
+rate=None, avalanche=None, polarization="linear")` returns a curated set. `rate` is
+`"keldysh"` or `"multiphoton"`; `avalanche` is `"none"`, `"simple"`, `"fitted"` or
+`"dynamical"`; `None` takes the set's own. A choice the set has no parameters for
+raises, naming what is missing. `solid_ionisation_sets(material)` lists the names with
+their status. `from_parameters` builds a model for any solid, with status `user`.
+`with_parameters` overrides a curated one and marks its identity modified. If it changes
+the gap or mass of a calibrated rate, it calibrates again, against the same measurement
+over the same interval. If it changes the wavelength, $C$ is kept and the status falls
+to `untested`, since the transfer is an assumption (section 4.4).
 
 ```text
 from optmat.solid.ionisation import solid_ionisation_model
 
 silica = solid_ionisation_model("SiO2", 800e-9)
 silica.status, silica.uncertainty_factor
-silica.photoionisation.scale            # the factor C, with its interval
-silica.photoionisation.rate(1e10)       # m^-3 s^-1
-silica.heating_power(1e10)              # W per carrier
+silica.photoionisation.scale                       # the factor C
+silica.photoionisation.calibration                 # its interval, spread and source
+silica.photoionisation.cycle_averaged_rate(1e10)   # m^-3 s^-1
+silica.heating_power(1e10)                         # W per carrier
 
 delayed = solid_ionisation_model("SiO2", 800e-9, avalanche="dynamical")
-delayed.impact_rate(1e10, mean_energy=1e-18)   # s^-1
+delayed.impact_rate(1e10, mean_energy=1e-18)       # s^-1
 ```
 
 **The boundary with solprop:**
@@ -505,9 +712,9 @@ delayed.impact_rate(1e10, mean_energy=1e-18)   # s^-1
 | optmat | solprop |
 |---|---|
 | $w(A)$, its closings and range | tabulation, and the field at which it is evaluated |
-| $P$, $\varepsilon_c$, $\eta$ | $\rho(t)$, $\varepsilon(t)$, depletion, removal |
+| $P$, $\varepsilon_c$, $\eta$ | $\rho(t)$, $\rho_t(t)$, $\varepsilon(t)$, depletion, removal |
 | masses, collision time, densities, with sources | plasma current, refraction and absorption |
-| energy per event | energy taken from the pulse |
+| gap, absorbed energy and quiver energy per event | energy taken from the pulse, and where the unfollowed kinetic energy goes |
 
 ### 7. Implementation strategies
 
@@ -515,14 +722,14 @@ delayed.impact_rate(1e10, mean_energy=1e-18)   # s^-1
   the gas models' `ionisation_rates.toml`: each value names its dataset or states its
   reason.
 - **Channel sum.** The terms fall as $e^{-\alpha l}$ times Dawson's integral, which is at
-  most 0.542. The remainder after a term is therefore bounded by a geometric series, and
+  most 0.5411. The remainder after a term is therefore bounded by a geometric series, and
   the sum stops when that bound is below $10^{-12}$ of the partial sum. As
   $\gamma\to0$, $\alpha\to0$ and the number of terms grows; the lower limit of $\gamma$ is
   part of the range.
 - **Elliptic integrals.** SciPy's take $m = k^2$, a common source of error. The
   complementary forms avoid the loss of figures in $K_1 - E_1$ at small $\gamma$.
 - **Circular ratio.** The linear part needs an integral over time whose phase grows with
-  the photon number; a fixed grid aliases, and the ratio then collapses towards zero. The
+  the photon number; a fixed grid aliases. The
   number of points is set from the largest phase rate. It is the slow part, and is meant
   to be tabulated by the consumer.
 - **Cost.** The closed form is cheap enough to tabulate at every construction. No new
@@ -533,25 +740,36 @@ delayed.impact_rate(1e10, mean_energy=1e-18)   # s^-1
 
 **Of the formula:**
 
-- **Direct integration.** The closed form with $p=1$ against an independent
-  direct integration on the grid of section 4.3, within the ratios tabulated there,
-  recorded as reference values.
-- **Tunnelling limit.** The ratio to the leading-order cycle average of Kane's rate tends
-  to 1 as $\gamma\to0$ and the field falls, at the rate the next order predicts.
+- **Direct integration.** The direct integration is added to the tests as an independent
+  reference, and its value at each of the 360 points of section 4.3 is recorded. It is
+  tested against a refined grid. The closed form is compared point by point with recorded
+  ratios, to $10^{-6}$; the table of section 4.3 is then reproducible. A band such as
+  "0.8 to 3.7" would pass a wrong prefactor and is not the test.
+- **Tunnelling limit.** At a fixed field, $\omega\to0$: the ratio to the leading-order
+  cycle average of Kane's rate tends to 1, within 1 % at $\gamma\le0.02$. The leading
+  order is itself 5 to 30 % from the exact cycle average at 3 to 12 GV/m, so the test
+  names which it uses.
+- **At a closing.** The rate from either side agrees in the limit, and the slope below
+  grows as the inverse square root of the distance.
 - **Multiphoton limit.** The logarithmic slope in $I$ tends to $N$ as $\gamma\to\infty$.
-- **Printed forms.** The formulas as printed by Keldysh [1] and Gruzdev [2] are
-  evaluated in the tests to show the ratio to this one, so that a reader who compares
-  codes can find which form they have.
+- **Printed forms.** The formulas as printed by Keldysh [1], Gruzdev [2], Couairon et
+  al. [24] and Déziel et al. [6] are evaluated in the tests at the point tabulated in
+  section 4.3, so that a reader who compares codes can find which form they have.
+- **Circular light.** $R = 1$ for one and two photons at weak field; the values of section
+  4.5 at $l_0 = 7$, which the wrong sign of $b$ misses by a factor of about 300.
 
 **Of the avalanche laws:**
 
-- The corrected simple law against the largest root of the multiple rate equations [11]
-  for $k$ from 2 to 20.
-- The dynamical law's $\xi$ against its integral definition; and, integrated in a test at
-  constant intensity, against the multiple rate equations for the conditions of Déziel et
-  al.'s Fig. 1 [6].
-- Energy: over a pulse, the kinetic energy held, plus that spent at $\varepsilon_c$ per
-  impact, equals $\int P\rho\,dt$ for the dynamical law to the integrator's tolerance.
+- The corrected simple law against the largest root of the multiple rate equations [11]:
+  at weak field with $\varepsilon_c = k\hbar\omega$ the root over the law is
+  $(2^{1/k}-1)k/\ln2$, that is 1.195, 1.073 and 1.018 at $k = 2$, 5 and 20.
+- The dynamical law's $\xi$ against its integral definition.
+- The dynamical law, integrated in a test, against a printed result: for the conditions of
+  Déziel et al.'s Fig. 1 at 4.542 GV/m, they find that about half of the carriers come
+  from impact after 100 fs. With their own $U_p$ the equations of section 4.7 give 0.507,
+  and with this proposal's 0.498. The ratio does not test the photoionisation prefactor.
+- The energy balance of section 4.7 tests the integrator, not the law, since it is the
+  equation for $u$ integrated. It is kept as an example for consumers, not as evidence.
 
 **Of the sets:** each reproduces its calibration within the reported interval; the
 validators of section 5 are compared and the ratio reported, with no threshold for
@@ -573,17 +791,19 @@ and a published bulk filament is the end-to-end test. That test belongs to SEP 5
 ### 10. Compatibility and impact
 
 - No existing value, default or public name changes. The module is new.
-- The new vocabulary quantity moves existing datasets of `lenzner_1998` and `mero_2005`
-  to another name. No model uses them.
+- The new vocabulary quantity moves the per-volume datasets of `lenzner_1998`,
+  `mero_2005`, `jing_2012` and `schaffer_2001` to another name. No model uses them.
 - solprop's SEP 5 needs a revision: the avalanche law moves to optmat, its simple law
   $\sigma_D I/\Delta$ becomes a comparison, and Q1 and Q2 of its section 12 are answered
-  here in part.
+  here in part. Two of its statements conflict with this proposal and need a decision:
+  that the avalanche closure stays with solprop, and that a fitted multiplier is not
+  acceptable (section 3). Its Q3 charges the gap for Keldysh, as recommended here (Q3).
 - [#22](https://github.com/LupoLab/optmat/issues/22) can close with the last phase if its
   damage thresholds are then recorded as data that stay data.
 
 ### 11. Alternatives considered
 
-- **The Keldysh rate unscaled.** Simple and reproducible, but 40 to 350 times below
+- **The Keldysh rate unscaled.** Simple and reproducible, but about 20 to 350 times below
   the measured rates of sapphire and YAG for the masses and gaps of section 4.4.
   Available with `scale=1`.
 - **Fit the reduced mass to the measurement in place of a scale.** One number can absorb
@@ -597,11 +817,14 @@ and a published bulk filament is the end-to-end test. That test belongs to SEP 5
 - **Other band shapes.** Gruzdev's cosine band [18] changes the rate strongly above about
   1 TW/cm² and has singularities beyond which it fails.
 - **Direct integration as the model.** It is the better evaluation of the same theory and
-  about as fast to tabulate. It inherits the same uncertain mass and gap, its steps are
+  about as fast to tabulate. It inherits the same uncertain mass and gap, its cusps are
   as sharp, and it has no closed form for others to check against. It stays the
   reference.
 - **Multiple rate equations as an avalanche law.** A variable number of populations,
   which changes with wavelength and field, for results close to the dynamical law's [6].
+- **Field-assisted avalanche.** Rajeev et al.'s $\alpha_0(1+\beta I)$ [20] is the only law
+  here with evidence from the bulk of silica over a range of pulse lengths. It is a fit
+  to one glass at 800 nm. `FittedAvalanche` could take the second constant (Q12).
 - **Leave the avalanche with solprop.** Then the threshold and the photoionisation gap
   live in two packages and can disagree.
 
@@ -609,12 +832,13 @@ and a published bulk filament is the end-to-end test. That test belongs to SEP 5
 
 **Before Phase 1,** as a data change of its own that needs no decision of this OEP: the
 quantity of section 5, and the existing records moved to it. The source records marked
-"not yet curated" also come first.
+"not yet curated" also come first, and YAG's index
+([#24](https://github.com/LupoLab/optmat/issues/24)) before its set in Phase 4.
 
 1. **Rates in linear light.** `KeldyshRate`, `MultiphotonRate`, the protocol, closings,
-   `log_rate`, `energy_per_event`; the direct integration as reference. Verifies: the
-   formula checks of section 8.
-2. **Heating and avalanche.** `heating_power`, `critical_energy`, the three laws, and
+   `calibrated`, the energies per event; the direct integration as reference. Verifies:
+   the formula checks of section 8.
+2. **Heating and avalanche.** `heating_power`, `critical_energy`, the four classes, and
    `SolidIonisationModel` with `from_parameters`. Verifies: the avalanche checks.
 3. **Circular light.** The ratio, its convergence and its closings. Verifies: against
    Temnov et al.'s and Hu et al.'s measured ratios.
@@ -627,24 +851,26 @@ Phases 1 and 2 give solprop what it needs to build against, with explicit parame
 ### 13. Open questions
 
 - **Q1 — The default set of each material** (Phase 4): masses, gap, collision time and
-  avalanche law. Left open on purpose. Propagation runs that compare candidate sets with
-  published measurements in YAG are in progress. Expected status: `provisional` at best
+  avalanche law. Left open on purpose, to be decided on a comparison of candidate sets,
+  in propagation, with published measurements. Expected status: `provisional` at best
   for silica and sapphire, `untested` for YAG.
-- **Q2 — The calibration rule** (before acceptance): is the geometric mean over the
-  reported interval right, and what spread disqualifies a scaled default? Recommended: a
-  factor of 3 between largest and smallest ratio, which passes silica and YAG and refuses
-  sapphire's 0.3 $m_0$, 9.9 eV set. Sapphire would then need another mass or gap, or
-  default to its multiphoton law.
-- **Q3 — The energy charged per photoionisation** (before acceptance, with SEP 5): the
-  gap, or the photons absorbed? Recommended: the photons absorbed, which is what the field
-  loses in the theory that gives the rate. The excess over $\Delta$ is then kinetic and
-  quiver energy, and the dynamical law would have to give new carriers their share.
+- **Q2 — The calibration rule** (before acceptance): are the intervals of section 4.4
+  right, and what disqualifies a scaled default? Recommended: a spread of more than 3, or
+  $|\delta| > 0.5$. Silica (9 eV, $0.3\,m_0$), sapphire at 8.8 eV and $0.3\,m_0$, and YAG
+  at 7.7 eV pass; sapphire at 9.9 eV fails. Passing is a condition for a default, not
+  evidence for the gap and mass, since a pair can be chosen to pass.
+- **Q3 — The energy charged per photoionisation** (before acceptance, with SEP 5).
+  Recommended: $N\hbar\omega$ for the multiphoton law and the gap for the Keldysh rate, as
+  SEP 5 proposes, with the initial kinetic energy reported as omitted. The alternative,
+  $\langle l\rangle\hbar\omega - U_p$, needs the plasma current to supply exactly $U_p$.
+  That should be tested with SEP 5's current without collisions and with strong damping
+  before either is fixed.
 - **Q4 — The interference-resolved rate** as a named comparison: Phase 1, or not at all?
 - **Q5 — Elliptical light.** Refused here. A direct integration for any ellipse is
   possible within the same first-order theory, and would need validation that does not
   exist. Deferred to a later OEP.
 - **Q6 — Circular light by a ratio or directly** (Phase 3): the ratio introduces a second
-  set of steps. Direct integration of the first-order amplitude in circular light with
+  set of cusps. Direct integration of the first-order amplitude in circular light with
   the bands of section 4.3 would avoid it.
 - **Q7 — The collision time away from 800 nm** (Phase 4). Values in silica filaments fall
   from 0.7 fs at 1.2 µm to 0.4 fs at 2.3 µm [19]. A constant is proposed, with a
@@ -655,6 +881,13 @@ Phases 1 and 2 give solprop what it needs to build against, with explicit parame
 - **Q9 — The boundary with SEP 5** (before acceptance): both maintainers to agree that
   the avalanche laws live here, and SEP 5 to be revised to match.
 - **Q10 — Uncurated citations** (before each phase that uses them).
+- **Q11 — Mobile carriers in YAG** (before Phase 4, with SEP 5): is $\phi$ near zero at
+  800 nm, as [22, 23] conclude, and does it approach 1 at longer wavelengths or higher
+  intensity, where the photon order is higher? Until this is settled a YAG set is a
+  comparison, not a default, and any plasma it predicts at 800 nm is an upper bound.
+- **Q12 — Avalanche assisted by the field** (Phase 2): add the second constant of [20] to
+  `FittedAvalanche`, or leave it to a later OEP? Recommended: add it, since it costs one
+  parameter and the plain coefficient is known to depend on intensity.
 
 ### 14. References
 
@@ -669,33 +902,65 @@ References marked † are not yet curated as source records.
 3. P. Balling and J. Schou, "Femtosecond-laser ablation dynamics of dielectrics: basics
    and applications for thin films," *Rep. Prog. Phys.* **76**, 036502 (2013).
    doi:10.1088/0034-4885/76/3/036502 †
-4. N. S. Shcheblanov et al., *Phys. Rev. A* **96**, 063410 (2017).
+4. N. S. Shcheblanov et al., "Nonlinear photoionization of transparent solids: a
+   nonperturbative theory obeying selection rules," *Phys. Rev. A* **96**, 063410 (2017).
    doi:10.1103/PhysRevA.96.063410 †
 5. E. O. Kane, "Zener tunneling in semiconductors," *J. Phys. Chem. Solids* **12**, 181
    (1960). doi:10.1016/0022-3697(60)90035-4 †
-6. J.-L. Déziel et al., *Phys. Rev. B* **104**, 045201 (2021).
+6. J.-L. Déziel, L. J. Dubé and C. Varin, "Dynamical rate equation model for femtosecond
+   laser-induced breakdown in dielectrics," *Phys. Rev. B* **104**, 045201 (2021).
    doi:10.1103/PhysRevB.104.045201 †
-7. V. V. Temnov et al., *Phys. Rev. Lett.* **97**, 237403 (2006).
+7. V. V. Temnov et al., "Multiphoton ionization in dielectrics: comparison of circular and
+   linear polarization," *Phys. Rev. Lett.* **97**, 237403 (2006).
    doi:10.1103/PhysRevLett.97.237403 †
-8. A. G. Okhrimchuk et al., *Laser Phys.* **19**, 1415 (2009).
+8. A. G. Okhrimchuk et al., "Cascaded nonlinear absorption of femtosecond laser pulses in
+   dielectrics," *Laser Phys.* **19**, 1415 (2009).
    doi:10.1134/S1054660X09070081 †
-9. T. Otobe et al., *J. Phys. Soc. Jpn.* **88**, 024706 (2019).
+9. T. Otobe et al., "Theory for electron excitation in dielectrics under an intense linear
+   and circularly polarized laser fields," *J. Phys. Soc. Jpn.* **88**, 024706 (2019).
    doi:10.7566/JPSJ.88.024706 †
-10. B. H. Christensen and P. Balling, *Phys. Rev. B* **79**, 155424 (2009).
+10. B. H. Christensen and P. Balling, "Modeling ultrashort-pulse laser ablation of
+    dielectric materials," *Phys. Rev. B* **79**, 155424 (2009).
     doi:10.1103/PhysRevB.79.155424 †
-11. B. Rethfeld, *Phys. Rev. B* **73**, 035101 (2006). doi:10.1103/PhysRevB.73.035101 †
-12. A. Mouskeftaras et al., *Appl. Phys. A* **110**, 709 (2012).
+11. B. Rethfeld, "Free-electron generation in laser-irradiated dielectrics," *Phys. Rev.
+    B* **73**, 035101 (2006). doi:10.1103/PhysRevB.73.035101 †
+12. A. Mouskeftaras et al., "Mechanisms of femtosecond laser ablation of dielectrics
+    revealed by double pump–probe experiment," *Appl. Phys. A* **110**, 709 (2012).
     doi:10.1007/s00339-012-7217-7 †
-13. F. Quéré et al., *Europhys. Lett.* **56**, 138 (2001).
+13. F. Quéré, S. Guizard and P. Martin, "Time-resolved study of laser-induced breakdown in
+    dielectrics," *Europhys. Lett.* **56**, 138 (2001).
     doi:10.1209/epl/i2001-00499-9 †
-14. S. Xu et al., *Opt. Commun.* **274**, 163 (2007). doi:10.1016/j.optcom.2007.01.079 †
-15. Hu et al., *Opt. Express* **30**, 8949 (2022). doi:10.1364/OE.449608 †
-16. T. Tomiki et al., *J. Phys. Soc. Jpn.* **58**, 1801 (1989).
+14. S. Xu et al., "Femtosecond laser ablation of crystals SiO₂ and YAG," *Opt. Commun.*
+    **274**, 163 (2007). doi:10.1016/j.optcom.2007.01.079 †
+15. K. Hu et al., "Study on the polarization dependence of nonlinear absorption of
+    ultrafast laser pulses in bulk fused silica," *Opt. Express* **30**, 8949 (2022).
+    doi:10.1364/OE.449608 †
+16. T. Tomiki et al., "Optical spectra of Y₃Al₅O₁₂ (YAG) single crystals in the vacuum
+    ultraviolet region," *J. Phys. Soc. Jpn.* **58**, 1801 (1989).
     doi:10.1143/JPSJ.58.1801 †
-17. Q. Sun et al., *Opt. Lett.* **30**, 320 (2005). doi:10.1364/OL.30.000320 †
-18. V. E. Gruzdev, *Phys. Rev. B* **75**, 205106 (2007).
-    doi:10.1103/PhysRevB.75.205106 †
-19. Nagar et al., *Commun. Phys.* **4** (2021). doi:10.1038/s42005-021-00600-9 †
+17. Q. Sun et al., "Measurement of the collision time of dense electronic plasma induced
+    by a femtosecond laser in fused silica," *Opt. Lett.* **30**, 320 (2005).
+    doi:10.1364/OL.30.000320 †
+18. V. E. Gruzdev, "Photoionization rate in wide band-gap crystals," *Phys. Rev. B*
+    **75**, 205106 (2007). doi:10.1103/PhysRevB.75.205106 †
+19. G. C. Nagar, D. Dempsey and B. Shim, "Wavelength scaling of electron collision time
+    in plasma for strong field laser-matter interactions in solids," *Commun. Phys.*
+    **4** (2021). doi:10.1038/s42005-021-00600-9 †
+20. P. P. Rajeev, M. Gertsvolf, P. B. Corkum and D. M. Rayner, "Field dependent avalanche
+    ionization rates in dielectrics," *Phys. Rev. Lett.* **102**, 083001 (2009).
+    doi:10.1103/PhysRevLett.102.083001 †
+21. A. Mouskeftaras, A. Bildé, S. Klimentov and S. Guizard, "Pulse duration dependence of
+    photoinduced carrier density in ultrashort laser-excited wide-bandgap solids," *Opt.
+    Express* **33**, 12901 (2025). doi:10.1364/OE.539349 †
+22. E. V. Zavedeev, V. V. Kononenko and V. I. Konov, "Trapped electronic states in YAG
+    crystal excited by femtosecond radiation," *Appl. Phys. A* **123** (2017).
+    doi:10.1007/s00339-017-1114-z †
+23. V. V. Kononenko, E. V. Zavedeev, A. G. Okhrimchuk and V. I. Konov, "Excitation of an
+    electronic subsystem of YAG crystal with femtosecond laser pulses," *Laser Phys.
+    Lett.* **14**, 066002 (2017). doi:10.1088/1612-202X/aa6dd3 †
+24. A. Couairon et al., "Filamentation and damage in fused silica induced by tightly
+    focused femtosecond laser pulses," *Phys. Rev. B* **71**, 125435 (2005).
+    doi:10.1103/PhysRevB.71.125435
 
 ## Part II — Implementation record
 
@@ -704,3 +969,10 @@ References marked † are not yet curated as source records.
 ## Part III — History
 
 - 2026-12-28: Drafted.
+- 2026-12-28: First AI reviews (Opus 5.6, Fable 5.2). Both reproduced the rate formula,
+  its prefactor and the tables. Changed after them: a wrong factor in section 4.1; the
+  calibration interval, stated as optmat's choice, with a test on the slope; the
+  equations of the circular ratio; where the energy of an impact goes; the evidence on
+  avalanche in silica and on mobile carriers in YAG; the spread of the measured rates;
+  the interface, mapped to SEP 5's fields; and validation that could have passed with
+  wrong code.
