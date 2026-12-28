@@ -33155,3 +33155,21 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the same crystal.
 - **Not curated:** the absence of damage at 8.8 uJ, a statement about one energy.
 - **Status:** open.
+
+## TC-1205 rolle_2014 (Rolle et al., Phys. Rev. A 90, 023834 (2014)) (2026-12-28)
+
+- **Read:** the arXiv preprint 1405.4171v1, the copy held; not compared with the
+  journal's version. `tools/extract/rolle_2014.py` (Table II, pdf p. 4).
+- **Transcribed:** simulation inputs at 800 nm, checks. Silica: n0, k'', n2, critical
+  power, Raman fraction and decay time, gap 9 eV, tau_c 20 fs, sigma 6.57e-19 cm2, 150
+  fs. KDP (ordinary): n0, k'', n2, critical power, gap 7.7 eV, tau_c about 100 fs, and the
+  two rows of Table II that the paper fits itself, sigma_5 1.0e-59 s^-1 cm^10 W^-5 and
+  tau_rec 9000 fs.
+- **Checked:** the critical powers, n and k'' of both formulas, the Drude cross section
+  and the photon number: all reproduced within the printed digits, but sigma (6.58e-19)
+  and n0 of silica (1.4533) by one unit of the last. Table II has no unresolved cells and
+  agrees with its image, which shows the exponents the text form flattens.
+- **Not curated:** the defect-state constants of Table II, Duchateau et al.'s (Phys. Rev.
+  B 83, 075114 (2011)), to be read there; silica's 'neutral density' 2.1e22 cm^-3, whose
+  counts are not stated.
+- **Status:** open.

@@ -1,0 +1,326 @@
+citation = "J. Rolle, L. Berge, G. Duchateau and S. Skupin, \"Filamentation of ultrashort laser pulses in silica glass and KDP crystals: A comparative study\", Phys. Rev. A 90, 023834 (2014)"
+doi = "10.1103/physreva.90.023834"
+library = "Rolle_2014_FilamentationUltrashortLaser"
+identity = "VALIDATED"
+kind = "theory"
+technique = """Radially symmetric simulations of filamentation of 50- and 500-fs, 800-nm pulses in \
+fused silica (Keldysh rate, avalanche, recombination) and in KDP, ordinary polarization \
+(ionization through two defect states, five-photon ionization, avalanche). No measurements."""
+notes = """THE COPY READ IS THE arXiv PREPRINT, arXiv:1405.4171v1 (16 May 2014), 8 pages, under the \
+journal's DOI; pages below are the preprint's, and the values are not compared with the \
+journal's version.
+
+EVERY VALUE IS A SIMULATION INPUT or follows from one (recorded use = check).
+
+SILICA (p. 2), 'follows Ref. [13]' (Agrawal, Nonlinear Fiber Optics, 3rd ed., 2001): Table I is \
+malitson_1965's Sellmeier formula, digit for digit; n0 = 1.454, k'' = 362 fs^2/cm; n2 = \
+3.2e-16 cm^2/W (Agrawal; Skupin and Berge, Physica D 220, 14 (2006)); Raman fraction 0.18, 32 fs \
+and omega_R = 0.082 fs^-1; U_i = 9 eV; tau_c = 20 fs; sigma = 6.57e-19 cm^2; tau_rec = 150 fs. \
+The 'neutral density' 2.1e22 cm^-3 is not a dataset: what is counted is not said (as for \
+cheng_2018, TC-378).
+
+KDP (pp. 2-4). Table II is captioned 'Parameters for KDP Eqs. (6) at 800 nm [8]', [8] being \
+Duchateau et al., Phys. Rev. B 83, 075114 (2011), but sigma_5 and tau_rec are this paper's \
+additions, 'determined to fit the experimental data of [8]' up to about 60 TW/cm^2 (p. 3), and \
+are the two rows curated. The others (sigma_1, sigma_2, sigma_3, tau_1, tau_fh, the capture \
+coefficient and the defect density) describe transitions through defect states and are [8]'s \
+own: they are to be curated from that paper. tau_c ~ 100 fs is estimated from [8]'s data. The \
+photo-ionization mass, '~3 m_e', is Mezel et al.'s (2013) and enters only a comparison.
+
+CHECKS (2026-12-28). P_cr = lambda^2/(2 pi n0 n2) is 2.189 MW (silica, printed 2.19) and 4.347 \
+MW (KDP, printed 4.35). Table I gives n = 1.4533 and k'' = 361.6 fs^2/cm at 800 nm (printed \
+1.454 and 362); Eq. (5) gives 1.5015 and 273.6 (printed 1.502 and 274). The Drude cross section \
+for tau_c = 20 fs and n0 = 1.454 is 6.58e-19 cm^2 (printed 6.57e-19). 7.7 eV over the 1.55-eV \
+photon is 4.97: five photons.
+
+NOT CURATED. Clamping intensities and densities, results of the simulations; the damage \
+fluences quoted from other papers (p. 7)."""
+
+[[datasets]]
+id = "model_refractive_index_SiO2"
+material = "SiO2"
+table = "text"
+points = [["800", "800", "1.454"]]
+quantity = "refractive_index"
+abscissa_unit = "nm"
+use = "check"
+reproduced_from = ["malitson_1965"]
+notes = "p. 2: 'n0 = 1.454', evaluated from Table I's Sellmeier formula, which gives 1.4533."
+[datasets.parameters]
+assumed = true
+
+[[datasets]]
+id = "model_gvd_SiO2"
+material = "SiO2"
+table = "text"
+points = [["800", "800", "362"]]
+quantity = "group_delay_dispersion"
+unit = "fs2/m"
+scale = 100
+abscissa_unit = "nm"
+use = "check"
+reproduced_from = ["malitson_1965"]
+notes = "p. 2: 'k(2) ~ 362 fs2/cm' (scale 100 to fs2/m), from Table I's formula (361.6)."
+[datasets.parameters]
+assumed = true
+
+[[datasets]]
+id = "model_n2_SiO2"
+material = "SiO2"
+table = "text"
+points = [["800", "800", "3.2e-16"]]
+quantity = "nonlinear_index"
+unit = "cm2/W"
+abscissa_unit = "nm"
+use = "check"
+reproduced_from = ["G. P. Agrawal, Nonlinear Fiber Optics, 3rd ed. (Academic Press, San Diego, 2001)", "S. Skupin and L. Berge, Physica D 220, 14 (2006)"]
+notes = "p. 2: 'n2 = 3.2 x 10^-16 cm2/W [13, 14]', the total coefficient, split by the Raman fraction 0.18."
+[datasets.parameters]
+part = "total"
+coefficient = "self"
+assumed = true
+
+[[datasets]]
+id = "critical_power_SiO2"
+material = "SiO2"
+table = "text"
+points = [["800", "800", "2.19"]]
+quantity = "critical_power"
+unit = "MW"
+abscissa_unit = "nm"
+use = "check"
+notes = "p. 2, from n0 and n2: checked, 2.189 MW."
+[datasets.parameters]
+definition = "P_cr = lambda0^2/(2 pi n0 n2)"
+
+[[datasets]]
+id = "raman_fraction_SiO2"
+material = "SiO2"
+table = "text"
+points = [["1", "", "0.18"]]
+quantity = "raman_fraction"
+abscissa = "none"
+use = "check"
+reproduced_from = ["G. P. Agrawal, Nonlinear Fiber Optics, 3rd ed. (Academic Press, San Diego, 2001)"]
+notes = "p. 2: 'a Raman-delayed contribution with ratio f = 0.18'."
+[datasets.parameters]
+definition = "f in R(t) = (1 - f) delta(t) + f theta(t) [(1 + omega_R^2 tau_R^2)/(omega_R tau_R^2)] exp(-t/tau_R) sin(omega_R t), Eq. (3)"
+wavelength_nm = 800
+assumed = true
+
+[[datasets]]
+id = "raman_tau_R_SiO2"
+material = "SiO2"
+table = "text"
+points = [["1", "", "32"]]
+quantity = "raman_response_time"
+unit = "fs"
+abscissa = "none"
+use = "check"
+reproduced_from = ["G. P. Agrawal, Nonlinear Fiber Optics, 3rd ed. (Academic Press, San Diego, 2001)"]
+notes = "p. 2: 'rotational delay time' 32 fs, with omega_R = 0.082 fs^-1 (1/omega_R = 12.2 fs, not printed)."
+[datasets.parameters]
+constant = "tau_R (decay)"
+model = "R(t) = (1 - f) delta(t) + f theta(t) [(1 + omega_R^2 tau_R^2)/(omega_R tau_R^2)] exp(-t/tau_R) sin(omega_R t)"
+wavelength_nm = 800
+assumed = true
+
+[[datasets]]
+id = "model_band_gap_SiO2"
+material = "SiO2"
+table = "text"
+points = [["1", "", "9"]]
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "check"
+reproduced_from = ["P. Audebert et al., Phys. Rev. Lett. 73, 1990 (1994)", "R. H. French, R. Abou-Rahme, D. J. Jones and L. E. McNeil, Solid-State Opt. Mat. 28, 63 (1992)"]
+notes = "p. 2: 'the gap potential U_i = 9 eV [15, 16]', of the Keldysh rate."
+[datasets.parameters]
+kind = "assumed"
+assumed = true
+
+[[datasets]]
+id = "model_collision_time_SiO2"
+material = "SiO2"
+table = "text"
+points = [["1", "", "20"]]
+quantity = "electron_collision_time"
+unit = "fs"
+abscissa = "none"
+use = "check"
+notes = "p. 2: 'The electron collision time tau_c = 20 fs determines the inverse Bremsstrahlung cross-section'."
+[datasets.parameters]
+assumed = true
+
+[[datasets]]
+id = "model_avalanche_cross_section_SiO2"
+material = "SiO2"
+table = "text"
+points = [["800", "800", "6.57e-19"]]
+quantity = "avalanche_coefficient"
+unit = "cm2"
+abscissa_unit = "nm"
+use = "check"
+notes = "p. 2: 'sigma = 6.57 x 10^-19 cm2 [3]' (Sudrie et al., Phys. Rev. Lett. 89, 186601 (2002), for the formula); the Drude value for tau_c = 20 fs is 6.58e-19."
+[datasets.parameters]
+definition = "sigma in d rho/dt = W(I) rho_nt + sigma rho I/U_i - rho/tau_rec (Eq. 4), and in the plasma absorption of Eq. (1)"
+assumed = true
+
+[[datasets]]
+id = "model_recombination_time_SiO2"
+material = "SiO2"
+table = "text"
+points = [["1", "", "150"]]
+quantity = "electron_trapping_time"
+unit = "fs"
+abscissa = "none"
+use = "check"
+reproduced_from = ["tzortzakis_2001", "P. Audebert et al., Phys. Rev. Lett. 73, 1990 (1994)"]
+notes = "p. 2: 'the electron recombination time can be estimated as tau_rec = 150 fs [2, 15]'."
+[datasets.parameters]
+assumed = true
+
+[[datasets]]
+id = "model_refractive_index_KDP"
+material = "KDP"
+table = "text"
+points = [["800", "800", "1.502"]]
+quantity = "refractive_index"
+abscissa_unit = "nm"
+use = "check"
+reproduced_from = ["M. Bass et al., Handbook of Optics, vol. 4, 3rd ed. (McGraw Hill, 2009)"]
+notes = "p. 2: 'n0 = 1.502', from Eq. (5) (1.5015), ordinary polarization."
+[datasets.parameters]
+axis = "o"
+assumed = true
+
+[[datasets]]
+id = "model_gvd_KDP"
+material = "KDP"
+table = "text"
+points = [["800", "800", "274"]]
+quantity = "group_delay_dispersion"
+unit = "fs2/m"
+scale = 100
+abscissa_unit = "nm"
+use = "check"
+reproduced_from = ["M. Bass et al., Handbook of Optics, vol. 4, 3rd ed. (McGraw Hill, 2009)"]
+notes = "p. 2: 'GVD coefficient k(2) = 274 fs2/cm' (scale 100 to fs2/m), from Eq. (5) (273.6)."
+[datasets.parameters]
+axis = "o"
+assumed = true
+
+[[datasets]]
+id = "model_n2_KDP"
+material = "KDP"
+table = "text"
+points = [["800", "800", "1.56e-16"]]
+quantity = "nonlinear_index"
+unit = "cm2/W"
+abscissa_unit = "nm"
+use = "check"
+reproduced_from = ["G. Duchateau et al., Phys. Rev. B 83, 075114 (2011)"]
+notes = "p. 2: 'n2 = 1.56 x 10^-16 cm2/W [8]', an instantaneous response."
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+axis = "o"
+assumed = true
+
+[[datasets]]
+id = "critical_power_KDP"
+material = "KDP"
+table = "text"
+points = [["800", "800", "4.35"]]
+quantity = "critical_power"
+unit = "MW"
+abscissa_unit = "nm"
+use = "check"
+notes = "p. 2, from n0 and n2: checked, 4.347 MW."
+[datasets.parameters]
+definition = "P_cr = lambda0^2/(2 pi n0 n2)"
+axis = "o"
+
+[[datasets]]
+id = "model_band_gap_KDP"
+material = "KDP"
+table = "text"
+points = [["1", "", "7.7"]]
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "check"
+reproduced_from = ["G. Duchateau et al., Phys. Rev. B 83, 075114 (2011)"]
+notes = "p. 2, 'the energy gap U_i = 7.7 eV between valence band and conduction band', and the heading of Table II."
+[datasets.parameters]
+kind = "assumed"
+assumed = true
+
+[[datasets]]
+id = "model_collision_time_KDP"
+material = "KDP"
+table = "text"
+points = [["1", "", "100"]]
+quantity = "electron_collision_time"
+unit = "fs"
+abscissa = "none"
+use = "check"
+notes = "p. 3: 'we estimate the electron collision time tau_c ~ 100 fs from the experimental data of Ref. [8]' (Duchateau et al. 2011): an estimate used as an input."
+[datasets.parameters]
+assumed = true
+
+[[datasets]]
+id = "model_sigma5_KDP"
+material = "KDP"
+file = "KDP/rolle_2014__model_sigma5_KDP.csv"
+table = "tbl_II"
+quantity = "multiphoton_ionization_cross_section"
+unit = "s-1 cm10 W-5"
+abscissa_unit = "nm"
+use = "check"
+notes = "Table II (p. 4), sigma_5 of Eq. (6g), d rho/dt = sigma_5 I^5 rho_nt - rho/tau_rec with rho_nt = 2.1e22 cm^-3: a rate per neutral, five photons from the valence band. Fitted here to Duchateau et al.'s (2011) data within the multi-channel model of Eqs. (6) (p. 3); no uncertainty."
+[datasets.parameters]
+photons = 5
+assumed = true
+
+[[datasets]]
+id = "model_recombination_time_KDP"
+material = "KDP"
+file = "KDP/rolle_2014__model_recombination_time_KDP.csv"
+table = "tbl_II"
+quantity = "electron_trapping_time"
+unit = "fs"
+abscissa = "none"
+use = "check"
+notes = "Table II (p. 4), tau_rec of the direct five-photon and avalanche channels (Eqs. 6g, 6h), fitted with sigma_5. The defect channels have their own times."
+[datasets.parameters]
+assumed = true
+
+[[formulas]]
+id = "silica_rate_equation"
+material = "SiO2"
+equation = "Eq. (4), p. 2"
+printed = "d rho/dt = W(I) rho_nt + sigma rho I/U_i - rho/tau_rec"
+variable = "W(I): the complete Keldysh rate, its mass not stated"
+coefficients = { U_i = "9 eV", tau_c = "20 fs", sigma = "6.57e-19 cm^2", tau_rec = "150 fs", rho_nt = "2.1e22 cm^-3" }
+check = "sigma from tau_c: 6.58e-19 cm^2 (2026-12-28)."
+
+[[formulas]]
+id = "kdp_direct_channels"
+material = "KDP"
+equation = "Eqs. (6g) and (6h), p. 3, with Table II, p. 4"
+printed = "d rho_MPI/dt = sigma_5 I^5 rho_nt - rho_MPI/tau_rec; d rho_av/dt = sigma rho I/U_i - rho_av/tau_rec"
+variable = "rho: the total density, also fed by two defect channels, Eqs. (6a)-(6f), which are not transcribed"
+coefficients = { sigma_5 = "1.0e-59 s^-1 cm^10 W^-5", tau_rec = "9000 fs", U_i = "7.7 eV", tau_c = "100 fs", rho_nt = "2.1e22 cm^-3" }
+check = "Not recomputed: sigma for tau_c = 100 fs is not printed."
+
+[[formulas]]
+id = "kdp_ordinary_index"
+material = "KDP"
+equation = "Eq. (5), p. 2"
+printed = "n^2 = 2.259276 + 0.01008956/(lambda^2 - 0.0129426) + 13.00522 lambda^2/(lambda^2 - 400)"
+variable = "lambda: wavelength in um; ordinary polarization"
+coefficients = { A = "2.259276", B = "0.01008956", C = "0.0129426", D = "13.00522", E = "400" }
+reproduced_from = ["M. Bass et al., Handbook of Optics, vol. 4, 3rd ed. (McGraw Hill, 2009)"]
+check = "n = 1.5015 and k'' = 273.6 fs^2/cm at 800 nm, as printed (1.502, 274) (2026-12-28)."

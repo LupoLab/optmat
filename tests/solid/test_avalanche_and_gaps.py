@@ -116,3 +116,33 @@ def test_galinis_cross_section_is_the_drude_value_of_the_collision_time():
 def test_every_galinis_value_is_an_assumed_input():
     for d in sources()["galinis_2015"].datasets:
         assert (d.use, d.parameters["assumed"]) == ("check", True)
+
+
+def test_rolle_silica_cross_section_is_the_drude_value():
+    sigma = _value("rolle_2014/model_avalanche_cross_section_SiO2") * 1e-4  # cm2 to m2
+    tau = _value("rolle_2014/model_collision_time_SiO2") * 1e-15
+    index = _value("rolle_2014/model_refractive_index_SiO2")
+    # Three printed digits, 6.57e-19 cm2; computed 6.58e-19.
+    assert _drude_cross_section(tau, index, 800e-9) == pytest.approx(
+        sigma, rel=3e-3, abs=0.0
+    )
+
+
+@pytest.mark.parametrize("material", ["SiO2", "KDP"])
+def test_rolle_critical_powers_follow_from_n0_and_n2(material):
+    n0 = _value(f"rolle_2014/model_refractive_index_{material}")
+    n2 = _value(f"rolle_2014/model_n2_{material}")  # cm2/W
+    power = (800e-7) ** 2 / (2 * math.pi * n0 * n2) * 1e-6  # MW
+    # Printed to 0.01 MW: half a unit of the last digit.
+    assert power == pytest.approx(
+        _value(f"rolle_2014/critical_power_{material}"), rel=0.0, abs=5e-3
+    )
+
+
+def test_rolle_kdp_rates_are_the_five_photon_channel_s():
+    sigma5 = _catalogue.dataset("rolle_2014/model_sigma5_KDP")
+    assert sigma5.scaled_values() == pytest.approx([1.0e-59], rel=1e-12, abs=0.0)
+    gap = _value("rolle_2014/model_band_gap_KDP")
+    assert sigma5.parameters["photons"] == math.ceil(gap / (1239.84198 / 800.0))
+    tau = _value("rolle_2014/model_recombination_time_KDP")
+    assert tau == pytest.approx(9000.0, rel=1e-12, abs=0.0)
