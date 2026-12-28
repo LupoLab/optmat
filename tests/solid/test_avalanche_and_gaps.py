@@ -91,3 +91,28 @@ def test_grojo_gap_gives_the_printed_photon_numbers():
     for d in sources()["grojo_2013"].datasets:
         if d.quantity == "band_gap":
             assert (d.use, d.parameters["assumed"]) == ("check", True)
+
+
+def _drude_cross_section(tau: float, index: float, wavelength: float) -> float:
+    """Return the inverse-bremsstrahlung cross section (m2) of a free electron."""
+    omega_tau = 2 * math.pi * C / wavelength * tau
+    return E_CHARGE**2 * tau / (M_E * index * EPS0 * C * (1 + omega_tau**2))
+
+
+def test_galinis_cross_section_is_the_drude_value_of_the_collision_time():
+    sigma = _value("galinis_2015/model_avalanche_cross_section")
+    tau = _value("galinis_2015/model_collision_time") * 1e-15
+    index = _value("galinis_2015/model_refractive_index")
+    # 5.6e-22 printed; 5.91e-22 with the printed index 1.74 (5.3 % low) and 5.67e-22
+    # with YAG's index 1.815 (1.2 % low, the digits dropped): TC-1204.
+    assert sigma / _drude_cross_section(tau, index, 1055e-9) == pytest.approx(
+        0.947, rel=0.0, abs=2e-3
+    )
+    assert sigma / _drude_cross_section(tau, 1.815, 1055e-9) == pytest.approx(
+        0.988, rel=0.0, abs=2e-3
+    )
+
+
+def test_every_galinis_value_is_an_assumed_input():
+    for d in sources()["galinis_2015"].datasets:
+        assert (d.use, d.parameters["assumed"]) == ("check", True)

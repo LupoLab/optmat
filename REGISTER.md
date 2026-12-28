@@ -33139,3 +33139,19 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   reflection is taken off. The focal spot is computed from the aperture.
 - **Not curated:** silicon and the other solids' thresholds (Figs. 4 and 5 only).
 - **Status:** open.
+
+## TC-1204 galinis_2015 (Galinis et al., Phys. Rev. A 92, 033857 (2015)) (2026-12-28)
+
+- **Transcribed (text, pdf p. 2):** simulation inputs for YAG at 1055 nm, all assumed and
+  unsourced: n0 1.74, n2 6.5e-16 cm2/W, sigma 5.6e-22 m2, tau_c 0.1 fs, 2.1e22
+  molecules/cm3, gap 6.5 eV, recombination 1 ps. 'm* = 1' is ambiguous: notes only, as
+  for jukna_2018 (TC-376).
+- **Finding (the input pulse):** 8.8 uJ, 1.3 ps and 25 um (both full widths, Gaussian)
+  give a peak of 9.0e11 W/cm2; the paper prints 600 GW/cm2. A 30.6-um spot would give it.
+- **Finding (the index):** n0 = 1.74 is 0.075 below hrabovsky_2021's formula (1.815).
+  The Drude cross section for 0.1 fs is 5.91e-22 m2 with 1.74 and 5.67e-22 with 1.815, so
+  the printed 5.6e-22 agrees better with the second.
+- **Finding (the collision time):** 0.1 fs, against 3 fs in silva_2012 and cheng_2018 for
+  the same crystal.
+- **Not curated:** the absence of damage at 8.8 uJ, a statement about one energy.
+- **Status:** open.

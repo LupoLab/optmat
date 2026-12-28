@@ -214,6 +214,7 @@
 "fushitani_2015": {"size": 12710, "datasets": [["He", "transition_dipole_moment"], ["He", "radiative_lifetime"]], "formulas": []},
 "gaiser_2010": {"size": 6629, "datasets": [["Ne", "molar_refractivity"], ["Ne", "polarizability"]], "formulas": []},
 "gaiser_2018": {"size": 12087, "datasets": [["He", "molar_refractivity"], ["Ne", "molar_refractivity"], ["Ar", "molar_refractivity"]], "formulas": []},
+"galinis_2015": {"size": 6263, "datasets": [["YAG", "refractive_index"], ["YAG", "nonlinear_index"], ["YAG", "avalanche_coefficient"], ["YAG", "electron_collision_time"], ["YAG", "atom_density"], ["YAG", "band_gap"], ["YAG", "electron_trapping_time"]], "formulas": ["YAG"]},
 "gallagher_1988": {"size": 15057, "datasets": [], "formulas": []},
 "gangopadhyay_1986": {"size": 14144, "datasets": [["Xe", "multiphoton_ionization_cross_section"]], "formulas": []},
 "garberoglio_2020": {"size": 3542, "datasets": [], "formulas": []},
