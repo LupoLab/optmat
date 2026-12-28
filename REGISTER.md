@@ -33117,3 +33117,16 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   it is filed as a band gap at all rests on the vocabulary's kind `urbach`.
 - **Not curated:** the spectra (images only).
 - **Status:** open (whether E_0 belongs under `band_gap`).
+
+## TC-1209 tomiki_1993 (Tomiki et al., J. Phys. Soc. Jpn. 62, 1388 (1993)) (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/tomiki_1993.toml`; `tools/extract/tomiki_1993.py`
+  (Table I, pdf p. 5); `tests/solid/test_yag_absorption_and_gap.py`.
+- **Transcribed:** the lowest maximum of epsilon_2, a weak shoulder at 7.00 eV at 297 K,
+  which the paper assigns to the exciton (p. 7): `band_gap`, kind `exciton`.
+- **Checked:** the library holds Table I as markup only; the entry agrees with the image.
+- **Decision:** 'If we take the gap energy E_g ~ 7 eV ~ 8 eV' (p. 7) is a supposition and
+  is not recorded. The other maxima and the plasma resonances (Tables I to III) have no
+  quantity, and none is added.
+- **Doubt:** the reflectivity itself shows no structure at 7 eV within its 2.2 %.
+- **Status:** verified (2026-12-28), against the table's image.
