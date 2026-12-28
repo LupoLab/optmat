@@ -33100,3 +33100,21 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   0.90 of it. alpha inherits this scale.
 - **Not curated:** the transmission curves and absorption thresholds (figures only).
 - **Status:** open.
+
+## TC-1202 hrabovsky_2021 (Hrabovsky et al. (2021), doi 10.1364/ome.417670) (2026-12-28)
+
+- **Transcribed:** YAG's Sellmeier formula (Table 1, pdf p. 5; no unresolved cells), as a
+  record: its term - C_E lambda^2 has no form in the package's models. No dataset.
+- **Finding (the gap is not measured here):** 'estimated to be around 8 eV (according to
+  the VUV data [12,13])', from Tomiki et al. (1989) and Kucera et al. (1990); an exciton
+  'near 7 eV'; an absorption tail above about 6.4 eV. Quoted at second hand, so no
+  dataset. The 6.5 eV that silva_2012, cheng_2018, galinis_2015 and xu_2007 take as YAG's
+  gap lies at the absorption edge, 1.5 eV below this estimate.
+- **Finding (k not taken):** 'k = 1.5e-5 and 0.5e-5 at 4.8 and 6.4 eV, respectively' (pdf
+  p. 5) contradicts Fig. 4, where k rises with energy; read by eye, the pair are LuAG's
+  values with the energies exchanged. The crystal is not named.
+- **Checked:** the formula gives n = 2.1412 at 193 nm (printed about 2.142). The printed
+  Brewster angles give 2.134 (193 nm) and 1.843 (532 nm) against 2.141 and 1.838.
+- **Not curated:** LuAG (not a registered material); the supplement and data file of the
+  index are not held.
+- **Status:** open (YAG's gap from its primary sources).

@@ -58,3 +58,17 @@ def test_hu_six_photon_coefficient_is_the_text_s_not_the_caption_s():
         2.0, rel=1e-12, abs=0.0
     )
     assert _value("hu_2022/avalanche_linear") == _value("hu_2022/avalanche_circular")
+
+
+def test_hrabovsky_yag_formula_gives_the_printed_index():
+    (formula,) = sources()["hrabovsky_2021"].formulas
+    c = {k: float(v) for k, v in formula["coefficients"].items()}
+
+    def index(um: float) -> float:
+        oscillator = c["A_E"] * um**2 / (um**2 - c["B_E"] ** 2)
+        return math.sqrt(c["eps_inf"] + oscillator - c["C_E"] * um**2)
+
+    # Printed "n ~ 2.142" at 193 nm; the formula gives 2.1412, one in its last digit.
+    assert index(0.193) == pytest.approx(2.142, rel=0.0, abs=1e-3)
+    # The gap is quoted from other papers, so the record has no dataset.
+    assert not sources()["hrabovsky_2021"].datasets

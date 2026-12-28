@@ -286,6 +286,7 @@
 "hosticka_1974": {"size": 11100, "datasets": [["SF6", "molar_refractivity"], ["SF6", "polarizability"], ["SF6", "refractivity_virial_coefficient"]], "formulas": []},
 "houlgate_1976": {"size": 6273, "datasets": [["Ar", "photoelectron_asymmetry_parameter"]], "formulas": []},
 "hourri_1997": {"size": 8253, "datasets": [["SF6", "molar_refractivity"], ["CO2", "molar_refractivity"], ["CO2", "refractivity_virial_coefficient"], ["SF6", "refractivity_virial_coefficient"]], "formulas": []},
+"hrabovsky_2021": {"size": 3476, "datasets": [], "formulas": ["YAG"]},
 "hu_2022": {"size": 6332, "datasets": [["SiO2", "avalanche_coefficient"], ["SiO2", "multiphoton_ionization_cross_section"]], "formulas": ["SiO2"]},
 "huber_1974": {"size": 2089, "datasets": [["He", "refractivity"]], "formulas": []},
 "huber_2018": {"size": 5727, "datasets": [], "formulas": ["Ne", "Kr", "Xe", "N2O"]},
