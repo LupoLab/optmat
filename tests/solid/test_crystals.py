@@ -173,14 +173,14 @@ def test_yag_is_absolute_over_its_measured_range():
     measured = _dataset("zelmon_1998/n_21C").vacuum_wavelength()
     # The range is written to six digits, just outside the first and last rows.
     assert chosen.wavelength_range == pytest.approx(
-        (measured.min(), measured.max()), rel=3e-6
+        (measured.min(), measured.max()), rel=3e-6, abs=0
     )
     relative = dataclasses.replace(chosen, air=None)
     raised = np.real(
         chosen.refractive_index(measured, warn=False)
         - relative.refractive_index(measured, warn=False)
     )
-    assert 4.5e-4 < raised.min() and raised.max() < 5.2e-4
+    assert raised.min() > 4.5e-4 and raised.max() < 5.2e-4
 
 
 def test_yag_dispersion_zero_lies_in_the_measurements_gap():
