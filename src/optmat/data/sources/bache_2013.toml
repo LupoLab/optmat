@@ -42,7 +42,8 @@ nm, and enters a 1064 nm, theta = 0 value (484 pm^2/V^2 as reported; with the 10
 cascade estimate added, n2 = 7.01 +- 1.01 x 10^-20 m^2/W, c11 = 6.79 x 10^-22 m^2/V^2), \
 'the polarization direction ... unknown'. Li et al. 1997 measured at 532 nm only; the \
 value in question is that paper's 532 nm Z-scan of a BBO crystal cut at the \
-phase-matching angle for SHG of 1064 nm radiation. The point therefore carries the \
+phase-matching angle for SHG of 1064 nm radiation (record li_1997, dataset n2_BBO_pm). \
+The point therefore carries the \
 wrong wavelength, the wrong angle and a cascade correction for the wrong geometry, and \
 it enters the weighted mean of Eq. 31. Its effect on the mean is small beside the \
 quoted +- 15 %; it is not recomputed here.

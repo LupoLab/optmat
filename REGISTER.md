@@ -33183,18 +33183,76 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   Commun. 144, 75 (1997) as measured at 1064 nm along the optic axis and add the 1064 nm
   cascade estimate. Li et al. 1997 measured at 532 nm only; the value is their Z-scan of
   a crystal cut for phase-matched SHG of 1064 nm. The point enters the mean of Eq. 31
-  with the wrong wavelength, angle and correction. Li et al. 1997 is not yet a record
-  (below), so the finding is recorded here.
+  with the wrong wavelength, angle and correction. The value is dataset `n2_BBO_pm`
+  of `li_1997` (TC-1206).
 - **Decision:** (a) `use = "primary"`, `axis = "o"`; (b) `use = "check"`: an evaluation
   of other sources' values, never fitted beside them.
 - **Needs a decision:** (1) Table 1 (literature chi(3)_eff as reported and as corrected
   for the cascade), Table 2 (c11, c10, c16, c33 and their Miller's deltas) and Eq. 31
   are not recorded: `nonlinear_susceptibility` has no convention entry for a crystal's
   real-field tensor component and no parameter for the component, and there is no
-  quantity for a Miller's delta. (2) Li et al. 1997 and Tables 1 and 2 of Ganeev et al.
-  2004 cannot be read: the group library holds those tables without a printed label,
-  and `archive_table` and `archive_html_table` refuse a table whose label does not
-  match (TC-1097). (3) Tan et al. 1993 gives the intrinsic chi(3) of BBO as a ratio to
+  quantity for a Miller's delta. (2) Resolved: Li et al. 1997 and Ganeev et al.
+  2004 are records now (TC-1206, TC-1207), the group library having labelled their
+  tables. (3) Tan et al. 1993 gives the intrinsic chi(3) of BBO as a ratio to
   BK7 in another convention (P = eps0 chi |E|^2 E / 2): the same vocabulary question.
   (4) Whether the propagation angle of a mixed-component value should be a parameter.
+- **Status:** open.
+
+## TC-1206 Li et al. 1997: n2 of five SHG crystals at 532 nm, z-cut and phase-matching cut (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/li_1997.toml`; `tools/extract/li_1997.py`.
+- **Extracted:** H. Li et al., Opt. Commun. 144, 75 (1997), every measured n2 (10^-16
+  cm^2/W, Z-scan, 25 ps, 532 nm). Table 1 (group library `tbl_1`; z-cut, field along
+  [100] and [010]): LBO 2.8 +- 0.5 and 1.8 +- 0.4, BBO 4.8 +- 0.9 and 4.0 +- 0.8, KTA
+  36 +- 7.2 and 36 +- 7.2, KTP 37 +- 7.4 and 30 +- 6, LiNbO3 53 +- 10 and 53 +- 10.
+  Table 2 (`tbl_2`; cut at the phase-matching angle for SHG of 1064 nm): LBO 2.1 +- 0.4,
+  BBO 5.0 +- 1.0, KTP 46 +- 9.2.
+- **Checked:** the library holds Table 1 only as markup (no cells, structure unchecked),
+  read with `archive_html_table`; Table 2 has cells, structure agreed, none marked.
+  Every cell of both tables was compared with its image and agrees. The text's KTP
+  value, (3.7 +- 0.7) x 10^-15 cm^2/W (p. 77), agrees with the table's 37 +- 7.4.
+- **Doubt:** Table 2 gives neither the angles nor the polarisation, so its values are
+  mixtures of tensor components that the paper does not specify. The paper does not
+  define the frame of [100] and [010] for the biaxial crystals. The two z-cut BBO values
+  differ although both are ordinary waves along the optic axis (as in TC-1201). No
+  cascaded contribution is subtracted. Bache et al. 2013 enter this paper's BBO value
+  of Table 2 as a 1064 nm, theta = 0 measurement (TC-1205).
+- **Decision:** thirteen datasets, all `use = "primary"`. Axes as in TC-1201: `o` for
+  both directions in BBO and LiNbO3, `x` and `y` for KTP and KTA (an assumption, stated
+  in the record), none for LBO and none for the three values of Table 2. The two-band
+  'theory' column, the two-photon absorption coefficients and the damage thresholds are
+  not extracted.
+- **Status:** open (second curator's review).
+
+## TC-1207 Ganeev et al. 2004: n2 of KDP, BBO and LiNbO3 at 1064 and 532 nm (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/ganeev_2004.toml`; `tools/extract/ganeev_2004.py`.
+- **Extracted:** R. A. Ganeev et al., Opt. Commun. 229, 403 (2004), the gamma column
+  (10^-20 m^2/W; Z-scan, 55 ps) of every measured row. Table 2 (group library `tbl_2`;
+  1064 nm), Gaussian decomposition then paraxial analysis: KDP theta = 59 deg, R_d =
+  0.6 cm, 3.5 and 4.6; KDP 59 deg, R_d = 1.6 cm, 4.6 and 4.6; KDP 78 deg 3.8 and 4.4;
+  KDP 90 deg 2.5 and 2.6; BBO 51 deg 7.4 and 7.4; LiNbO3 90 deg 5.4 and 6.0. Table 3
+  (`tbl_3`; 532 nm): KDP 41 deg 2.8, KDP 78 deg 2.5, BBO 51 deg 8.0.
+- **Checked:** the library holds Table 2 only as markup, the reading of a table printed
+  sideways: broken header cells, digits separated by spaces ('3 . 5'), each angle on a
+  row of its own with garbled symbols. The script removes the spaces and checks the
+  crystal, angle, L and R_d of every row against the rows expected. Table 3 has cells,
+  structure agreed, none marked. Every cell used was compared with the tables' images:
+  the numbers agree.
+- **Doubt:** the polarisation of the beam in the crystals is not given, so each value
+  is a mixture of tensor components fixed by theta and an unstated polarisation. Table 3
+  does not say which analysis gave its values. The text gives the KDP crystal of Fig. 2
+  as 2 mm long, the table and the caption as 2 cm. The stated error, 30 %, is given with
+  Table 2 only. The BBO values (7.4 and 8.0) are above every other measurement of BBO in
+  the catalogue.
+- **Decision:** fifteen datasets. The two analyses of a 1064 nm scan are two reductions
+  of one measurement: the paraxial value is `use = "primary"`, following the paper's own
+  judgement for samples that are not short beside R_d, the Gaussian decomposition value
+  `use = "check"`. The chi(3) and n2 (esu) columns are the same measurement in other
+  units and are not recorded. Relative uncertainty 0.3 for all, level not stated. No
+  axis is set.
+- **Needs a decision:** (1) whether the paraxial analysis is the one to take as primary
+  where the two differ (KDP 59 deg at R_d = 0.6 cm, KDP 78 deg, LiNbO3). (2) Table 1
+  (calculated from a single-oscillator empirical model) is not recorded; it would be a
+  record of kind calculation. (3) As TC-1205 (4): the propagation angle as a parameter.
 - **Status:** open.
