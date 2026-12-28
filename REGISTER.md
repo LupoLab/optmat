@@ -33096,7 +33096,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   a waist that is estimated, not measured (10 % is a factor 1.8), and the pulse length at
   the focus is not measured. The collision time comes from a fit the authors call 'poor at
   low energies'. Order of magnitude only.
-- **Status:** open (the energy scale; the treatment of doped crystals).
+- **Status:** the `dopant` parameter and the collision time as `primary` decided (2026-12-28) by C. Brahms;
+  open: the energy scale.
 
 ## TC-1208 tomiki_1989 (Tomiki et al., J. Phys. Soc. Jpn. 58, 1801 (1989)) (2026-12-28)
 
@@ -33116,7 +33117,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   that analysis was adjusted to the measured tail. E_0 is a fitted focus of the tails; that
   it is filed as a band gap at all rests on the vocabulary's kind `urbach`.
 - **Not curated:** the spectra (images only).
-- **Status:** open (whether E_0 belongs under `band_gap`).
+- **Status:** decided (2026-12-28) by C. Brahms: E_0 stays under `band_gap`, kind `urbach`, with its note.
 
 ## TC-1209 tomiki_1993 (Tomiki et al., J. Phys. Soc. Jpn. 62, 1388 (1993)) (2026-12-28)
 
