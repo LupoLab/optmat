@@ -325,3 +325,10 @@ TC-393, TC-325 onwards):
 - **Damage and ionisation:** B. C. Stuart et al., J. Opt. Soc. Am. B 13, 459 (1996);
   L. Sudrie et al., Phys. Rev. Lett. 89, 186601 (2002); Keldysh, Sov. Phys. JETP 20,
   1307 (1965).
+- **YAG's band gap and absorption** (TC-1207 to TC-1210):
+  - a primary measurement of the interband gap; the exciton and the absorption tail are
+    curated (`tomiki_1989`, `tomiki_1993`);
+  - as numbers rather than figures, the n and k that Tomiki et al. derived from their
+    reflectivity (6.7-116 eV);
+  - a multiphoton absorption coefficient at 800 nm with a measured focus and a stated
+    uncertainty, and an independent collision time.

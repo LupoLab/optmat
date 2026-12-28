@@ -100,3 +100,25 @@ axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.
+
+## YAG's absorption edge and multiphoton absorption
+
+These are curated data, not models, and optmat recommends none of them (TC-1207 to
+TC-1210).
+
+- **The edge.** The lowest excitation of YAG is an exciton at 7.0 eV
+  (`tomiki_1989`, `tomiki_1993`), seen as a weak shoulder of ε₂ at room temperature.
+  Below it the absorption falls exponentially. `tomiki_1989/urbach_rule` gives this tail
+  against photon energy, fitted at 34, 78 and 292 K.
+- **The band gap.** No measured interband gap of YAG is curated. Tomiki et al. suppose 7 to
+  8 eV. The 6.5 eV that simulations take (`silva_2012`, `cheng_2018`) lies on the tail,
+  where the absorption constant is 13 cm⁻¹ at 292 K, below the exciton.
+- **Multiphoton absorption at 800 nm.** `okhrimchuk_2009` fits a five-photon coefficient,
+  β₅ = 3.1 × 10⁻⁵¹ cm⁷/W⁴ (dI/dz = −β₅I⁵), to the transmittance of focused 115-fs pulses.
+  It rests on an estimated focus and neglects self-focusing: take it as an order of
+  magnitude.
+- **The collision time**, 1 fs, comes from a simulation fitted to the same measurement,
+  which the authors call poor at low energies.
+- The same paper gives the pulse energies at which the index of YAG, YAG:Nd³⁺, YAG:Cr⁴⁺,
+  fused silica and BK7 changes permanently, and coefficients for silica and BK7 whose
+  order it could not settle.
