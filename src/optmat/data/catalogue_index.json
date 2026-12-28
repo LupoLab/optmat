@@ -478,6 +478,7 @@
 "murray_2011": {"size": 2522, "datasets": [], "formulas": []},
 "musulin_1964": {"size": 2461, "datasets": [], "formulas": ["He"]},
 "muzny_2013": {"size": 2846, "datasets": [], "formulas": ["H2"]},
+"nagar_2021": {"size": 3048, "datasets": [["SiO2", "electron_collision_time"]], "formulas": []},
 "nambu_2026": {"size": 30552, "datasets": [["Ar", "ionization_phase_shift"], ["Kr", "ionization_phase_shift"], ["Xe", "ionization_phase_shift"]], "formulas": []},
 "nandi_2022": {"size": 11576, "datasets": [["He", "transition_dipole_moment"]], "formulas": []},
 "naves_2011": {"size": 44529, "datasets": [["O3", "polarizability"], ["O3", "hyperpolarizability"]], "formulas": []},

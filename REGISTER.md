@@ -33102,3 +33102,18 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** the density is printed as near 5e19 and as of the order of 1e19 cm^-3, for the
   free-electron mass; the delays of three of the values are not printed.
 - **Status:** open (which analysis a model should follow).
+
+## TC-1202 nagar_2021 (Nagar, Dempsey & Shim, Commun. Phys. 4, 96 (2021)) (2026-12-28)
+
+- **Where:** `nagar_2021.toml`.
+- **Transcribed:** from the text (p. 4): the collision time in filaments in fused silica
+  falls from ~0.7 to ~0.4 fs as the pump goes from 1.2 to 2.3 um, felt by an 800 nm probe
+  (check, the pump wavelength in a column). 1 dataset.
+- **Checked:** the ends against the image of Fig. 2e: its first and last points round to
+  0.7 and 0.4 fs. The sentence does not name the two wavelengths.
+- **Not transcribed:** Fig. 2e's eleven points and error bars (a figure; not digitised);
+  the table of Fig. 1d (the pump's duration, radius and power: conditions). Its two
+  unresolved cells are row labels, w_0 and P/P_cr in the image.
+- **Doubt:** the Supplementary Information was not read; the value of the reduced mass
+  behind the densities is not in the main text.
+- **Status:** open (Fig. 2e's values are wanted).
