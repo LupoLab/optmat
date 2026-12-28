@@ -33058,3 +33058,29 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   ground channel's |C|^2, against 1 with C_kappa-l equal and 0.926 and 0.884 with C_l
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
+
+## TC-1200 temnov_2006 (Temnov et al., Phys. Rev. Lett. 97, 237403 (2006)) (2026-12-28)
+
+- **Where:** `temnov_2006.toml`; `tools/extract/temnov_2006.py`; eight files of Al2O3
+  and SiO2 in `values/ionisation/` and `values/damage/`;
+  `tests/test_solid_carrier_measurements.py`.
+- **Transcribed:** Table I (p. 3), sapphire and fused silica, linear and circular, 800
+  nm, 50 fs: sigma_6 (s^-1 cm^9/W^6, scale 1e-47; primary) and the surface-breakdown
+  threshold intensity (TW/cm^2, with its +-, level not stated; primary). From the text:
+  the collision times 1.2 and 0.4 fs and sapphire's carrier lifetime 100 ps (primary);
+  silica's ~200 fs and the ratios 0.15 and 0.27 (check). 14 datasets.
+- **Checked:** the eight cells the library marks as unresolved (the four row labels and
+  the four sigma_6) against the table's image: all agree. The four thresholds agree too.
+  The ratios are 3/20 and 2/7.5. sigma_6 I^6 over a Gaussian pulse of 50 fs FWHM at 12
+  TW/cm^2 (sapphire, linear) is 1.30e19 cm^-3, against the printed rho/m* = 1.4e19: the
+  unit is a rate per volume, and the values are consistent with m* = 1. The library's two
+  readings of p. 4's threshold scaling differ (square or sixth root); the sixth root
+  follows from I^6.
+- **Decision:** recorded as `multiphoton_ionization_cross_section` with the printed unit,
+  as lenzner_1998 and mero_2005 (TC-601, TC-603), whose sigma_k and beta_m are also rates
+  per volume. The quantity's own definition names only cm^2N s^(N-1).
+- **Doubt:** the m* behind sigma_6 is not stated; nor whether the peak intensity is
+  incident or internal, nor how circular intensity is defined. The uncertainty, 10^(+-0.5),
+  mainly systematic, is in the notes: the format has no sigma in an exponent (TC-380).
+  Fig. 3(a) shows about half the density that the text gives at 12 TW/cm^2 (by eye).
+- **Status:** open (the quantity's definition; the mass).

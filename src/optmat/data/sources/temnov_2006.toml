@@ -1,0 +1,318 @@
+citation = "V. V. Temnov, K. Sokolowski-Tinten, P. Zhou, A. El-Khamhawy and D. von der Linde, \"Multiphoton Ionization in Dielectrics: Comparison of Circular and Linear Polarization\", Phys. Rev. Lett. 97, 237403 (2006)"
+doi = "10.1103/PhysRevLett.97.237403"
+library = "Temnov_2006_MultiphotonIonizationDielectrics"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Pump-probe imaging Mach-Zehnder interferometry of thin samples: 800 nm, \
+50 fs pump at normal incidence, spot 60 um (FWHM), linear or (quarter-wave plate) circular \
+polarisation; 400 nm, 50 fs probe. The probe's phase shift and transmission at a fixed \
+delay (1 ps in sapphire, 150 fs in fused silica) give the free-carrier density over the \
+effective mass, rho/m*, and the Drude collision time (Eqs. 1-3). Sapphire (0001), optical \
+axis normal to the surface, L = 50 um; fused silica L = 100 um (Fig. 3)."""
+notes = """Journal pages 237403-1 to -4 = pages 1-4 of the library copy.
+
+THE SIX-PHOTON COEFFICIENT (Table I, p. 237403-3). sigma_6 is printed in s^-1 cm^9/W^6: \
+sigma_6 I^6 is then a rate per unit volume (cm^-3 s^-1), with no atom density, as \
+lenzner_1998's sigma_6 and mero_2005's beta_m. It is not a cross section per atom in \
+cm^12 s^5, nor couairon_2005's rate per atom in s^-1 cm^12/W^6. The paper calls it the \
+cross section of 'six-photon absorption' and of '6-photon ionization'; it prints no rate \
+equation and does not say how sigma_6 was obtained from the density (the pulse shape, \
+whether 50 fs is the FWHM).
+
+WHICH MASS. The measurement gives rho/m*, and the paper says only that m* 'is usually \
+not known and is often assumed to be' about 1 (p. 1). The m* behind Table I is not stated. \
+Our check: sigma_6 I^6 integrated over a Gaussian pulse of 50 fs FWHM at 12 TW/cm^2, \
+linear, sapphire, is 1.30e19 cm^-3; the paper gets rho/m* = 1.4e19 cm^-3 at that \
+intensity (p. 3). So Table I is consistent with m* = 1, to well within its half decade. \
+sigma_6 scales in proportion to m*.
+
+INTENSITY. 'Peak pump intensity'; whether incident or inside the sample (after the \
+surface's reflection) is not stated, nor how the intensity of circular light is defined \
+against linear (cycle average or peak field). sigma_6 goes as the inverse sixth power of \
+the intensity.
+
+UNCERTAINTY. Table I prints it in the exponent, 10^(-47 +- 0.5): a factor 3.2 either way, \
+which the format cannot express as a sigma. 'The accuracy is mainly limited by the \
+systematic error in the determination of the peak pump intensity' (p. 3): it is common to \
+the two polarisations of a material and largely cancels in their ratio. Its level is not \
+stated.
+
+SCALING. rho follows I^alpha with alpha = 6 +- 0.1 around 10 TW/cm^2 for both materials \
+and polarisations (p. 3). Above 15 TW/cm^2 the excitation is strongly inhomogeneous along \
+the sample, and the paper concludes that this averaging hides any departure of the rate \
+from I^6 (p. 4): the coefficients hold around 10 TW/cm^2, not near breakdown.
+
+CHECKS. The printed ratios 0.27 and 0.15 are Table I's 2/7.5 and 3/20. The \
+paper estimates I_lin/I_circ at threshold as (sigma_circ/sigma_lin)^(1/6): 0.80 for \
+fused silica and 0.73 for sapphire, against 0.81 and 0.88 measured. tau_c = 2 dPhi/(omega \
+ln T) is Eqs. (1)-(3)'s own ratio, with omega the probe's.
+
+ODDITY. At 12 TW/cm^2, linear, Fig. 3(a) shows rho/m* of about 6e18 cm^-3 (read by eye, \
+not curated), half the text's 1.4e19 cm^-3.
+
+FIGURES ONLY: rho/m*, the phase shift and ln T against intensity (Fig. 3); their time \
+dependence (Fig. 2)."""
+
+[[datasets]]
+id = "sigma6_lin_Al2O3"
+material = "Al2O3"
+file = "Al2O3/temnov_2006__sigma6_lin_Al2O3.csv"
+table = "tbl_I"
+quantity = "multiphoton_ionization_cross_section"
+unit = "s-1 cm9/W6"
+scale = 1e-47
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table I (p. 3), 'Sapphire': sigma_6 for linear polarisation, a generation rate per unit volume over I^6 (source notes), printed 20 x 10^(-47 +- 0.5): a factor 3.2 either way, mainly the systematic error of the intensity, not expressible as a sigma. The m* used is not stated; consistent with m* = 1."
+[datasets.parameters]
+photons = 6
+polarization = "linear"
+pulse_fs = 50
+intensity_reference = "not stated"
+orientation = "(0001), optical axis normal to the surface"
+technique = "free-carrier density from pump-probe interferometry (400 nm probe), around 10 TW/cm^2"
+form = "bulk"
+
+[[datasets]]
+id = "sigma6_circ_Al2O3"
+material = "Al2O3"
+file = "Al2O3/temnov_2006__sigma6_circ_Al2O3.csv"
+table = "tbl_I"
+quantity = "multiphoton_ionization_cross_section"
+unit = "s-1 cm9/W6"
+scale = 1e-47
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table I (p. 3), 'Sapphire': sigma_6 for circular polarisation, a generation rate per unit volume over I^6 (source notes), printed 3 x 10^(-47 +- 0.5): a factor 3.2 either way, mainly the systematic error of the intensity, not expressible as a sigma. The m* used is not stated; consistent with m* = 1."
+[datasets.parameters]
+photons = 6
+polarization = "circular"
+pulse_fs = 50
+intensity_reference = "not stated"
+orientation = "(0001), optical axis normal to the surface"
+technique = "free-carrier density from pump-probe interferometry (400 nm probe), around 10 TW/cm^2"
+form = "bulk"
+
+[[datasets]]
+id = "sigma6_lin_SiO2"
+material = "SiO2"
+file = "SiO2/temnov_2006__sigma6_lin_SiO2.csv"
+table = "tbl_I"
+quantity = "multiphoton_ionization_cross_section"
+unit = "s-1 cm9/W6"
+scale = 1e-47
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table I (p. 3), 'Fused silica': sigma_6 for linear polarisation, a generation rate per unit volume over I^6 (source notes), printed 7.5 x 10^(-47 +- 0.5): a factor 3.2 either way, mainly the systematic error of the intensity, not expressible as a sigma. The m* used is not stated; consistent with m* = 1."
+[datasets.parameters]
+photons = 6
+polarization = "linear"
+pulse_fs = 50
+intensity_reference = "not stated"
+technique = "free-carrier density from pump-probe interferometry (400 nm probe), around 10 TW/cm^2"
+form = "bulk"
+
+[[datasets]]
+id = "sigma6_circ_SiO2"
+material = "SiO2"
+file = "SiO2/temnov_2006__sigma6_circ_SiO2.csv"
+table = "tbl_I"
+quantity = "multiphoton_ionization_cross_section"
+unit = "s-1 cm9/W6"
+scale = 1e-47
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table I (p. 3), 'Fused silica': sigma_6 for circular polarisation, a generation rate per unit volume over I^6 (source notes), printed 2 x 10^(-47 +- 0.5): a factor 3.2 either way, mainly the systematic error of the intensity, not expressible as a sigma. The m* used is not stated; consistent with m* = 1."
+[datasets.parameters]
+photons = 6
+polarization = "circular"
+pulse_fs = 50
+intensity_reference = "not stated"
+technique = "free-carrier density from pump-probe interferometry (400 nm probe), around 10 TW/cm^2"
+form = "bulk"
+
+[[datasets]]
+id = "polarization_ratio_Al2O3"
+material = "Al2O3"
+table = "text"
+points = [["1", "800", "0.15"]]
+quantity = "multiphoton_ionization_polarization_ratio"
+abscissa_unit = "nm"
+use = "check"
+notes = "p. 3: sigma_6(circular)/sigma_6(linear) in sapphire, the ratio of Table I's two coefficients. No uncertainty stated; the intensity's systematic error is common to both. How the intensities of the two polarisations are compared is not stated."
+[datasets.parameters]
+photons = 6
+pulse_fs = 50
+orientation = "(0001), optical axis normal to the surface"
+form = "bulk"
+
+[[datasets]]
+id = "polarization_ratio_SiO2"
+material = "SiO2"
+table = "text"
+points = [["1", "800", "0.27"]]
+quantity = "multiphoton_ionization_polarization_ratio"
+abscissa_unit = "nm"
+use = "check"
+notes = "p. 3: sigma_6(circular)/sigma_6(linear) in fused silica, the ratio of Table I's two coefficients. No uncertainty stated; the intensity's systematic error is common to both. How the intensities of the two polarisations are compared is not stated."
+[datasets.parameters]
+photons = 6
+pulse_fs = 50
+form = "bulk"
+
+[[datasets]]
+id = "threshold_lin_Al2O3"
+material = "Al2O3"
+file = "Al2O3/temnov_2006__threshold_lin_Al2O3.csv"
+table = "tbl_I"
+quantity = "damage_threshold_intensity"
+unit = "W/cm2"
+scale = 1e12
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table I (p. 3), 'Sapphire': threshold peak intensity of surface breakdown for linear polarisation, 54.5 +- 11 TW/cm^2. The criterion, the number of shots per site and whether the intensity is the incident one are not stated."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+site = "surface"
+criterion = "not stated ('surface breakdown')"
+pulse_fs = 50
+polarization = "linear"
+intensity_reference = "not stated"
+orientation = "(0001), optical axis normal to the surface"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_circ_Al2O3"
+material = "Al2O3"
+file = "Al2O3/temnov_2006__threshold_circ_Al2O3.csv"
+table = "tbl_I"
+quantity = "damage_threshold_intensity"
+unit = "W/cm2"
+scale = 1e12
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table I (p. 3), 'Sapphire': threshold peak intensity of surface breakdown for circular polarisation, 62 +- 12 TW/cm^2. The criterion, the number of shots per site and whether the intensity is the incident one are not stated."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+site = "surface"
+criterion = "not stated ('surface breakdown')"
+pulse_fs = 50
+polarization = "circular"
+intensity_reference = "not stated"
+orientation = "(0001), optical axis normal to the surface"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_lin_SiO2"
+material = "SiO2"
+file = "SiO2/temnov_2006__threshold_lin_SiO2.csv"
+table = "tbl_I"
+quantity = "damage_threshold_intensity"
+unit = "W/cm2"
+scale = 1e12
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table I (p. 3), 'Fused silica': threshold peak intensity of surface breakdown for linear polarisation, 30 +- 6 TW/cm^2. The criterion, the number of shots per site and whether the intensity is the incident one are not stated."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+site = "surface"
+criterion = "not stated ('surface breakdown')"
+pulse_fs = 50
+polarization = "linear"
+intensity_reference = "not stated"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_circ_SiO2"
+material = "SiO2"
+file = "SiO2/temnov_2006__threshold_circ_SiO2.csv"
+table = "tbl_I"
+quantity = "damage_threshold_intensity"
+unit = "W/cm2"
+scale = 1e12
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table I (p. 3), 'Fused silica': threshold peak intensity of surface breakdown for circular polarisation, 37 +- 7 TW/cm^2. The criterion, the number of shots per site and whether the intensity is the incident one are not stated."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+site = "surface"
+criterion = "not stated ('surface breakdown')"
+pulse_fs = 50
+polarization = "circular"
+intensity_reference = "not stated"
+form = "bulk"
+
+[[datasets]]
+id = "collision_time_Al2O3"
+material = "Al2O3"
+table = "text"
+points = [["1", "", "1.2"]]
+quantity = "electron_collision_time"
+unit = "fs"
+abscissa = "none"
+use = "primary"
+notes = "p. 3: 'about 1.2 fs in sapphire and 0.4 fs in fused silica', from the probe's phase shift and transmission (tau_c = 2 dPhi/(omega ln T), omega the 400 nm probe's), 1 ps after the pump. No uncertainty stated; no significant dependence on the pump intensity up to the breakdown threshold. Independent of the effective mass (it cancels in the ratio)."
+[datasets.parameters]
+probe_wavelength_nm = 400
+pump_wavelength_nm = 800
+pulse_fs = 50
+technique = "phase shift and absorption of a probe, Drude model"
+form = "bulk"
+
+[[datasets]]
+id = "collision_time_SiO2"
+material = "SiO2"
+table = "text"
+points = [["1", "", "0.4"]]
+quantity = "electron_collision_time"
+unit = "fs"
+abscissa = "none"
+use = "primary"
+notes = "p. 3: 'about 1.2 fs in sapphire and 0.4 fs in fused silica', from the probe's phase shift and transmission (tau_c = 2 dPhi/(omega ln T), omega the 400 nm probe's), 150 fs after the pump. No uncertainty stated; no significant dependence on the pump intensity up to the breakdown threshold. Independent of the effective mass (it cancels in the ratio)."
+[datasets.parameters]
+probe_wavelength_nm = 400
+pump_wavelength_nm = 800
+pulse_fs = 50
+technique = "phase shift and absorption of a probe, Drude model"
+form = "bulk"
+
+[[datasets]]
+id = "carrier_lifetime_Al2O3"
+material = "Al2O3"
+table = "text"
+points = [["1", "", "100"]]
+quantity = "electron_trapping_time"
+unit = "ps"
+abscissa = "none"
+use = "primary"
+notes = "p. 2: the recovery of phase shift and transmission 'can be well approximated by an exponential' with t0 = 100 ps, 'which is the lifetime of free carriers in the conduction band of sapphire', at a peak pump intensity of 12 TW/cm^2 (Fig. 2a). No uncertainty stated."
+[datasets.parameters]
+probe_wavelength_nm = 400
+pump_wavelength_nm = 800
+pulse_fs = 50
+technique = "exponential recovery of a probe's phase shift and transmission"
+form = "bulk"
+
+[[datasets]]
+id = "carrier_lifetime_SiO2"
+material = "SiO2"
+table = "text"
+points = [["1", "", "200"]]
+quantity = "electron_trapping_time"
+unit = "fs"
+abscissa = "none"
+use = "check"
+notes = "p. 3: 'In fused silica the relaxation of the free carriers occurs in approximately 200 fs, being associated with the formation of self-trapped excitons' (citing Martin et al., Phys. Rev. B 55, 5799 (1997), for the excitons). Read from the authors' own time dependence (Fig. 2b, 20 TW/cm^2) or taken from that paper: not said, hence check."
+[datasets.parameters]
+probe_wavelength_nm = 400
+pump_wavelength_nm = 800
+pulse_fs = 50
+form = "bulk"
