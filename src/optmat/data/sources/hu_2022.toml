@@ -1,0 +1,120 @@
+citation = "K. Hu, Z. Guo, T. Cao, S. Liu, Z. Liu, Z. Li, Q. Xu, K. Chen and J. Peng, \"Study on the polarization dependence of nonlinear absorption of ultrafast laser pulses in bulk fused silica\", Opt. Express 30, 8949 (2022)"
+doi = "10.1364/oe.449608"
+library = "Hu_2022_StudyPolarizationDependence"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Transmission of 810-nm pulses (Ti:sapphire amplifier, 500 Hz) focused by a 0.25-NA \
+objective 70 um inside a moving 150-um plate of fused silica (Suprasil I), linearly and \
+circularly polarized, at 50 fs and stretched to 1.6 ps (up-chirped), collected by a 0.4-NA \
+objective into an integrating sphere, 100 measurements averaged per energy; also with a seed \
+pulse 100 fs ahead. The transmission curves are fitted with a propagation equation with \
+diffraction, dispersion, Kerr, multiphoton, avalanche and plasma terms (Eqs. 1-2), whose \
+multiphoton and avalanche coefficients are the fitted parameters."""
+notes = """Journal pages 8949-8958 = pdf pages 1-10; pages below are the pdf's.
+
+FIT PARAMETERS OF A MODEL (p. 6): 'we obtain the same AI coefficient (alpha = 4 J^-1 cm^2) for \
+both linear and circular polarizations, the same as the value obtained in Ref. [33]' (Rajeev \
+et al., Phys. Rev. Lett. 97, 253001 (2006)); sigma_6 = 4e13 and 2e13 (TW cm^-2)^-6 cm^-3 ps^-1 \
+for linear and circular polarization. No uncertainties. W = sigma_K I^K + alpha rho I - rho/tau \
+(Eq. 2), a rate per unit volume, with the decay term neglected and a 'stationary' alpha, which \
+'could be viewed as an effective avalanche coefficient' and may 'over-estimate the contribution \
+of the impact ionization' (p. 8).
+
+A MISPRINT. The caption of Fig. 2 prints sigma_6 = 4 x 10^-13, the text of p. 6 4 x 10^13, for \
+the same unit and polarization (both confirmed in the pdf's text layer). The text's is taken: \
+at 12 TW/cm^2, where the linear 50-fs transmission begins to fall (Fig. 3a), it gives 1.2e20 \
+cm^-3 ps^-1, so some 1e18 to 1e19 cm^-3 in 50 fs, as Fig. 2(b) plots; the caption's would give \
+1e-6 cm^-3 ps^-1, no electron at all. The dataset holds the text's value, so no erratum applies.
+
+DISAGREEMENT. lenzner_1998 fits sigma_6 = 6e8 in the same unit (780 nm, surface thresholds), \
+with the same alpha = 4 cm^2/J: this paper's is 7e4 times larger, far beyond Lenzner et al.'s \
+factor 10^(+-0.9). The paper does not discuss it. The two are fit parameters of different \
+observables and are not to be averaged.
+
+FLUENCE. 65 nJ is printed as 0.52 and 70 nJ as 0.56 J/cm^2, with a beam waist 'estimated to be \
+2.5 um': that is E/(2 w0^2), 0.79 of a Gaussian beam's peak fluence 2E/(pi w0^2) (0.66 and \
+0.71). 600 nJ is printed as 5.5 J/cm^2, 0.90 of it (6.1). The definition is not stated. alpha \
+is a coefficient per fluence, so it inherits this scale. Whether the pulse length is the full \
+width at half maximum is not stated either.
+
+NOT CURATED. The transmission curves and absorption thresholds (Figs. 2 and 3, no printed \
+number); the ratio of circular to linear cross sections, 1/2, which the paper only calls \
+smaller than 1; the seed's electron density, 'about 5 x 10^19 cm^-3'."""
+
+[[datasets]]
+id = "avalanche_linear"
+material = "SiO2"
+table = "text"
+points = [["810", "810", "4"]]
+quantity = "avalanche_coefficient"
+unit = "cm2/J"
+abscissa_unit = "nm"
+use = "primary"
+notes = "p. 6: 'the same AI coefficient (alpha = 4 J^-1 cm^2) for both linear and circular polarizations'. Fitted at 50 fs and at 1.6 ps with one value ('independent of the pulse duration', p. 9). No uncertainty."
+[datasets.parameters]
+definition = "alpha in W = sigma_K I^K + alpha rho I - rho/tau (Eq. 2), the last term neglected"
+technique = "fit of a propagation model (Eqs. 1-2) to the transmission of focused pulses against energy (50 fs and 1.6 ps)"
+polarization = "linear"
+grade = "Suprasil 1"
+form = "bulk"
+
+[[datasets]]
+id = "avalanche_circular"
+material = "SiO2"
+table = "text"
+points = [["810", "810", "4"]]
+quantity = "avalanche_coefficient"
+unit = "cm2/J"
+abscissa_unit = "nm"
+use = "primary"
+notes = "p. 6, as avalanche_linear, for circular polarization."
+[datasets.parameters]
+definition = "alpha in W = sigma_K I^K + alpha rho I - rho/tau (Eq. 2), the last term neglected"
+technique = "fit of a propagation model (Eqs. 1-2) to the transmission of focused pulses against energy (50 fs and 1.6 ps)"
+polarization = "circular"
+grade = "Suprasil 1"
+form = "bulk"
+
+[[datasets]]
+id = "sigma6_linear"
+material = "SiO2"
+table = "text"
+points = [["810", "810", "4e13"]]
+quantity = "multiphoton_ionization_cross_section"
+unit = "cm-3 ps-1 (cm2/TW)6"
+abscissa_unit = "nm"
+use = "primary"
+notes = "p. 6: 'sigma_6 = 4 x 10^13 (TW cm^-2)^-6 cm^-3 ps^-1 for linear polarization', a generation rate per unit volume (no atom density), as lenzner_1998's. The caption of Fig. 2 misprints the exponent as -13; 7e4 times lenzner_1998's value (source notes). No uncertainty."
+[datasets.parameters]
+photons = 6
+technique = "fit of a propagation model (Eqs. 1-2) to the transmission of focused pulses against energy (50 fs and 1.6 ps)"
+polarization = "linear"
+grade = "Suprasil 1"
+form = "bulk"
+
+[[datasets]]
+id = "sigma6_circular"
+material = "SiO2"
+table = "text"
+points = [["810", "810", "2e13"]]
+quantity = "multiphoton_ionization_cross_section"
+unit = "cm-3 ps-1 (cm2/TW)6"
+abscissa_unit = "nm"
+use = "primary"
+notes = "p. 6: \"sigma_6' = 2 x 10^13 (TW cm^-2)^-6 cm^-3 ps^-1 for circular polarization\", against the intensity, as sigma6_linear. No uncertainty."
+[datasets.parameters]
+photons = 6
+technique = "fit of a propagation model (Eqs. 1-2) to the transmission of focused pulses against energy (50 fs and 1.6 ps)"
+polarization = "circular"
+grade = "Suprasil 1"
+form = "bulk"
+
+[[formulas]]
+id = "carrier_generation"
+material = "SiO2"
+equation = "Eq. (2), p. 3"
+printed = "W(rho) = sigma_K I^K + alpha rho I - rho/tau"
+variable = "rho: free-carrier density; I: intensity in the medium's propagation equation, Eq. (1); K = 6 at 810 nm"
+coefficients = { alpha = "4 cm^2/J", sigma_6_linear = "4e13 cm^-3 ps^-1 (cm^2/TW)^6", sigma_6_circular = "2e13 cm^-3 ps^-1 (cm^2/TW)^6" }
+check = "9 eV over the 1.531-eV photon is 5.9, so six photons; the paper prints no gap. Orders of magnitude of the rate: source notes."
+notes = "tau, the self-trapping time, is neglected in the fit (p. 3)."

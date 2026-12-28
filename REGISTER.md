@@ -33083,3 +33083,20 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   of the fit. gamma and N_e are calculated and not curated; N_0 (2.67e22 and 2.2e22
   cm^-3) is not, for what it counts is not stated.
 - **Status:** open.
+
+## TC-1201 hu_2022 (Hu et al., Opt. Express 30, 8949 (2022)) (2026-12-28)
+
+- **Transcribed (text, pdf p. 6):** fitted coefficients of fused silica at 810 nm: alpha
+  4 cm2/J, the same for linear and circular polarisation, and sigma_6 4e13 (linear) and
+  2e13 (circular) cm^-3 ps^-1 (cm2/TW)^6. No uncertainties.
+- **Finding (a misprint):** the caption of Fig. 2 prints sigma_6 = 4e-13. The text's 4e13
+  is taken: at 12 TW/cm2 it gives 1.2e20 cm^-3 ps^-1, the densities of Fig. 2(b); the
+  caption's gives 1e-6. The dataset holds the text's value, so there is no erratum.
+- **Finding (a disagreement):** sigma_6 is 7e4 times lenzner_1998's 6e8 in the same unit
+  (780 nm, surface, same alpha), whose stated factor is 10^(+-0.9). The paper does not
+  discuss it. Fits of different observables, not to be averaged.
+- **Doubt:** the printed fluences do not follow one definition: 0.52 and 0.56 J/cm2 for 65
+  and 70 nJ are 0.79 of a Gaussian's peak at the stated 2.5 um, 5.5 J/cm2 for 600 nJ is
+  0.90 of it. alpha inherits this scale.
+- **Not curated:** the transmission curves and absorption thresholds (figures only).
+- **Status:** open.

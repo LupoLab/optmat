@@ -45,3 +45,16 @@ def test_xu_avalanche_coefficients_are_fits_and_the_gaps_are_not_measurements():
     for material in ("YAG", "SiO2"):
         d = _catalogue.dataset(f"xu_2007/model_band_gap_{material}")
         assert (d.use, d.parameters["assumed"]) == ("check", True)
+
+
+def test_hu_six_photon_coefficient_is_the_text_s_not_the_caption_s():
+    # The caption of Fig. 2 prints 4e-13. At 12 TW/cm2, where absorption sets in, the
+    # density made in 50 fs must be of the order Fig. 2(b) plots (above 1e18 cm^-3)
+    # and below silica's 2e22 formula units per cm3.
+    linear = _value("hu_2022/sigma6_linear")
+    density = linear * 12.0**6 * 0.05
+    assert 1e18 < density < 2e22
+    assert linear / _value("hu_2022/sigma6_circular") == pytest.approx(
+        2.0, rel=1e-12, abs=0.0
+    )
+    assert _value("hu_2022/avalanche_linear") == _value("hu_2022/avalanche_circular")
