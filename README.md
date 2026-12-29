@@ -127,8 +127,8 @@ simulations.
     - validated rates of the noble gases, with their accuracy stated;
     - a rate for the molecules, set by all-electron calculations of H2 and N2, with
       the forms of the literature beside it.
-- **Solids:** 101 of the records hold data of glasses, crystals and metals: 2068
-  datasets for 173 materials:
+- **Solids:** 114 of the records hold data of glasses, crystals and metals: 2112
+  datasets for 174 materials:
   - the linear index and the band gap;
   - n2 and the Raman response;
   - two-photon and multiphoton absorption;
