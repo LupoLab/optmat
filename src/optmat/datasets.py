@@ -573,7 +573,8 @@ class Dataset:
         ------
         DataError
             If the wavelengths, the direction, the conversion from esu or a part of the
-            reference is missing, or the temperature is not a number.
+            reference is missing, a bound is neither upper nor lower, or the temperature
+            is not a number.
         """
         given = set(self.parameters)
         if self.abscissa == "none" and "wavelengths_nm" not in given:
@@ -596,6 +597,9 @@ class Dataset:
         ratio = self.quantity == "second_order_coefficient_ratio"
         if not ratio and reference & given and not reference <= given:
             msg = f"{self.key}: a scaled value states all of {sorted(reference)}"
+            raise DataError(msg)
+        if self.parameters.get("bound", "upper") not in {"upper", "lower"}:
+            msg = f"{self.key}: a bound is 'upper' or 'lower'"
             raise DataError(msg)
         temperature = self.parameters.get("temperature_k", NOT_STATED)
         if temperature != NOT_STATED and not isinstance(temperature, int | float):

@@ -1,0 +1,105 @@
+citation = "D. Eimerl, L. Davis, S. Velsko, E. K. Graham and A. Zalkin, \"Optical, mechanical, and thermal properties of barium borate\", J. Appl. Phys. 62, 1968-1983 (1987)"
+doi = "10.1063/1.339536"
+library = "Eimerl_1987_OpticalMechanicalThermal"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Second-harmonic generation of 1064 nm in flux-grown beta-BBO from Fuzhou, \
+relative to d36 of KDP (pp. 1968, 1976). How the coefficients were measured is not \
+described."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the \
+version of record. The library's page 1 is a cover: its pages 2, 7, 10 and 11 are \
+journal pages 1968, 1973, 1976 and 1977. Read for OEP 9, phase 2.
+
+WHAT IS CURATED. The nonlinear coefficients only (Eqs. 14-16, p. 1976), as checks: d11 \
+is scaled by an assumed d36(KDP) = 0.39 pm/V, and the other two are upper bounds. The \
+paper's indices, thermo-optic coefficients, elastic constants, expansion, absorption and \
+damage thresholds are not curated here.
+
+AXES. The mirror plane is normal to the paper's y (TC-1207), so its d11 is optmat's \
+d22 up to a sign. d22 is forbidden in R3c in those axes: the paper bounds it because \
+the alternative space group R3 would allow it (p. 1976).
+
+SIGNS. d11 is printed positive and the ratios as magnitudes; no sign is said to be \
+measured. Eq. 17 has the opposite sign of d11 to the tensor in the paper's own axes \
+(TC-1206).
+
+KLEINMAN SYMMETRY. The paper assumes d15 = d31 (p. 1976).
+
+UNCERTAINTY. +-0.4 pm/V on d11; the level is not stated.
+
+TEMPERATURE. Not stated for the nonlinear coefficients."""
+
+[[frames]]
+id = "paper"
+point_group = "3m"
+axes = ["x", "y", "z"]
+setting = ["-Y", "+X", "+Z"]
+page = "p. 1973"
+senses = "not stated"
+register = "TC-1207"
+
+[[datasets]]
+id = "d11"
+material = "BBO"
+table = "text"
+points = [["d11", "1064", "1.6"]]
+quantity = "second_order_coefficient"
+unit = "pm/V"
+abscissa_unit = "nm"
+use = "check"
+notes = "Eq. 14, p. 1976. Scaled by the authors from a measurement relative to d36 of KDP, taken as 0.39 pm/V."
+[datasets.uncertainty]
+absolute = 0.4
+level = "not stated"
+[datasets.parameters]
+component = "d11"
+frame = "paper"
+convention = "d"
+process = "shg"
+sign = "unknown"
+reference_material = "KDP"
+reference_component = "d36"
+reference_value = "0.39"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d22_ratio"
+material = "BBO"
+table = "text"
+points = [["|d22/d11|", "1064", "0.05"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "nm"
+use = "check"
+notes = "Eq. 15, p. 1976: |d22/d11| < 0.05, an upper bound and not a value. Forbidden in 3m in these axes; bounded for the alternative space group R3."
+[datasets.parameters]
+component = "d22"
+frame = "paper"
+process = "shg"
+sign = "unknown"
+bound = "upper"
+reference_material = "BBO"
+reference_component = "d11"
+reference_frame = "paper"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d31_ratio"
+material = "BBO"
+table = "text"
+points = [["|d31/d11|", "1064", "0.05"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "nm"
+use = "check"
+notes = "Eq. 16, p. 1976: |d31/d11| < 0.05, an upper bound and not a value."
+[datasets.parameters]
+component = "d31"
+frame = "paper"
+process = "shg"
+sign = "unknown"
+bound = "upper"
+reference_material = "BBO"
+reference_component = "d11"
+reference_frame = "paper"
+temperature_k = "not stated"

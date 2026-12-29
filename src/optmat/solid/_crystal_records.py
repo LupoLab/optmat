@@ -317,13 +317,15 @@ def _check_dataset(dataset: Dataset, material: str, *, ratio: bool) -> None:
     Raises
     ------
     DataError
-        If it is of another quantity, material or unit.
+        If it is of another quantity, material or unit, or a bound.
     """
     problem = ""
     if dataset.quantity not in {_COEFFICIENT, _RATIO}:
         problem = f"is a {dataset.quantity}: a check of a tensor, never an input"
     elif dataset.material != material:
         problem = f"is for {dataset.material}"
+    elif "bound" in dataset.parameters:
+        problem = f"is an {dataset.parameters['bound']} bound, not a value"
     elif dataset.unit not in _UNITS:
         problem = f"is in {dataset.unit}, which is not converted"
     elif ratio and dataset.quantity != _RATIO:

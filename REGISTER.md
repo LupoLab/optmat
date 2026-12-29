@@ -33114,3 +33114,85 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   BBO's axes and linear models, and refuses its tensor. Phase 2 enters the values with
   their sources.
 - **Status:** open.
+
+## TC-1203 Shoji et al. 1999: BBO's d22 and three ratios to it (2026-12-29)
+
+- **Where:** `data/sources/shoji_1999.toml` (doi:10.1364/josab.16.000620), datasets `d22`,
+  `d33_ratio`, `d31_ratio`, `d15_ratio`; `tools/extract/shoji_1999.py`.
+- **Transcribed:** d22 = 2.6, 2.3, 2.2 and 1.9 pm/V at 0.532, 0.852, 1.064 and 1.313 um
+  (Table 2, p. 623), by the script from the library's reading of the table; d33/d22 =
+  0.019, d31/d22 = 0.018 and d15/d22 = 0.012 at 1.064 um (text, p. 622), by hand.
+- **Checked:** the library holds Table 2 as markup only, so its header and its d22 row were
+  compared with the table's image: they agree. The text of p. 622 and the abstract print the
+  same d22. The d22 row reproduces the eight effective coefficients of the table within
+  their rounding, at theta + rho and with d31 neglected, as the paper says (p. 623). The
+  ratios times 2.2 pm/V round to the printed 0.04, 0.04 and 0.03 pm/V.
+- **Frame:** the paper does not define X, Y and Z. Its forms of d_eff (Table 2) are those of
+  the setting (TC-1200) with every axis kept, so the map is `+X, +Y, +Z`. The forms are the
+  same for the axes turned by 180 degrees about Z or Y with the signs of d22 or d31
+  reversed, so they fix no sense. All signs are `unknown`: the paper gives "absolute
+  magnitudes" (p. 623).
+- **Doubt:** "accurate to +-5%" (p. 622) has no stated level; the ratios have no stated
+  uncertainty.
+- **Status:** curated.
+
+## TC-1204 Klein et al. 2003: BBO's effective coefficients (2026-12-29)
+
+- **Where:** `data/sources/klein_2003.toml` (doi:10.1016/s0925-3467(02)00360-9), datasets
+  `deff_II_XZ`, `deff_I_YZ`, `deff_I_XZ`, and the checks `d22` and `d31`.
+- **Transcribed:** 1.50 +- 0.07, 1.76 +- 0.08 and 0.10 +- 0.02 pm/V (text, p. 165); the
+  angles 32.56 and 22.88 degrees (p. 164); d22 = 2.11 +- 0.1 (p. 165) and d31 = 0.26 +-
+  0.05 pm/V (p. 166). By hand.
+- **Checked:** the conclusions (p. 169) print the same values, but not the 0.10 pm/V. d22
+  and d31 follow from the effective coefficients by Eqs. 1 and 2 without the walk-off,
+  within their rounding, and give the 2.04 and 1.84 pm/V of p. 166.
+- **Frame:** Eqs. 1 and 2 (p. 164) are those of the setting (TC-1200): `+X, +Y, +Z`.
+- **Decision:** d22 and d31 are `check`, because they are derived from the effective
+  coefficients. Their signs are `unknown`, although the paper concludes that they are
+  opposite: it does not say how the senses of +Y and +Z were fixed (TC-1201). The record's
+  notes give the paper's statement.
+- **Doubt:** the YZ value is measured on a cut at phi = 90 or 270 degrees; the paper does not
+  say which. The d31 rests on one sample of 0.10 pm/V, where an azimuth error of about 1
+  degree would add as much from d22 (OEP 9, section 4.5).
+- **Status:** curated.
+
+## TC-1205 Eimerl et al. 1987: BBO's d11 and two bounds, as checks (2026-12-29)
+
+- **Where:** `data/sources/eimerl_1987.toml` (doi:10.1063/1.339536), datasets `d11`,
+  `d22_ratio`, `d31_ratio`; `bound` in `optmat.datasets`.
+- **Transcribed:** d11 = 1.6 +- 0.4 pm/V, |d22/d11| < 0.05 and |d31/d11| < 0.05 (Eqs. 14-16,
+  p. 1976), by hand. The absolute scale is d36(KDP) = 0.39 pm/V, assumed (p. 1976).
+- **Checked:** Shoji et al.'s d31/d22 = 0.018 lies inside the bound; Klein et al.'s 0.26/2.11
+  = 0.12 does not. Shoji et al.'s 2.2 pm/V is 1.5 of the stated uncertainties above d11.
+- **Decision:** all three are `check`. A bound says so in its parameters, `bound = "upper"`,
+  and a crystal record refuses it as a value.
+- **Doubt:** the method and the level of the uncertainty are not stated.
+- **Status:** curated.
+
+## TC-1206 Eimerl et al. 1987, Eq. 17: the sign of d11 (2026-12-29)
+
+- **Where:** `data/sources/eimerl_1987.toml`; `tests/solid/test_bbo_sources.py`.
+- **Finding:** Eq. 17 (p. 1977) prints d_eff = d31 sin(theta) - d11 cos(theta) cos(3 phi) for
+  type I. With the tensor of point group 3m and the mirror normal to y, the axes the paper
+  declares, the second term has the opposite sign: + d11 cos(theta) cos(3 phi). Eq. 18, for
+  type II, agrees up to the sign of the whole, which has no meaning.
+- **Decision:** the equation is not taken as evidence of a sign. The frame keeps the axes of
+  p. 1973, and d11 is `unknown` in sign. With d11 reversed, Eq. 17 is the tensor's.
+- **Doubt:** the printed form also follows if phi is measured from the other end of x than
+  the one d11 refers to. Turning all the axes together does not give it: d11 and cos(3 phi)
+  then change sign together. The paper does not state its senses.
+- **Status:** noted.
+
+## TC-1207 Eimerl et al. 1987: the mirror is normal to y (2026-12-29)
+
+- **Where:** `data/sources/eimerl_1987.toml`, `[[frames]]`.
+- **Finding:** p. 1973 has "the mirror plane is the two-axis", with d11, d31, d33 and d15
+  allowed. The caption of Fig. 25 (p. 1977) calls x "the normal to the crystallographic
+  mirror plane (m = y)", which names x in words and y in the parenthesis.
+- **Decision:** the mirror is normal to y. That alone allows d11 and forbids d22, and Eqs. 17
+  and 18 (cos 3 phi and sin 3 phi, with phi from x) are of that form. With the mirror normal
+  to x, d22 would be the allowed coefficient. The map is `x = -Y, y = +X, z = +Z`,
+  right-handed, so the paper's d11 is optmat's -d22.
+- **Doubt:** the sense of x is a choice (+Y would do with y = -X). It changes only the sign
+  of d11, which is unknown.
+- **Status:** decided.
