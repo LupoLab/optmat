@@ -408,19 +408,19 @@ its verified tables. Phases 1 and 2 do not.
 
 ### 13. Open questions
 
-Each has a recommendation. Q2, Q3 and Q6 should be decided at acceptance; the others are
-deferred to Phase 3.
+Q1–Q3 were settled by the author on 2026-12-29. Q6 should be decided at acceptance. Q4
+and Q5 are deferred to Phase 3, each with a recommendation.
 
-- **Q1 (Phase 3). The medium of the birefringence sources.** Smartt and Steel print 5876,
+- **Q1 (settled). The medium of the birefringence sources.** Smartt and Steel print 5876,
   5461 and 4358 Å, the lines' wavelengths in air (in vacuum they would round to 5877, 5462
   and 4360), so their wavelengths are in air. That the same wavelengths went into the
-  retardation is an inference. Shields and Ellis give no such evidence. Recommended: read
+  retardation is an inference. Shields and Ellis give no such evidence. Decided: read
   both as air and register the inference. The choice moves $\Delta n$ by 2.5e-6.
-- **Q2. The long-wavelength limit.** 2.0 µm, up to which Shields and Ellis agree with the
-  tabulated indices, or 2.6 µm, where their data end. Recommended: 2.0 µm, extended later
+- **Q2 (settled). The long-wavelength limit.** 2.0 µm, up to which Shields and Ellis agree with the
+  tabulated indices, or 2.6 µm, where their data end. Decided: 2.0 µm, extended later
   if Carvallo [10] or another source resolves the disagreement.
-- **Q3. The short-wavelength limit.** 310 nm on [1]–[3], or 224 nm, where the base formula
-  begins, by also fitting [5]. Recommended: 224 nm, with Martens held out as the validator
+- **Q3 (settled). The short-wavelength limit.** 310 nm on [1]–[3], or 224 nm, where the base formula
+  begins, by also fitting [5]. Decided: 224 nm, with Martens held out as the validator
   below 310 nm and an uncertainty of about 3e-5 stated there.
 - **Q4 (Phase 3). The temperature.** The base formula rests on data at 18 °C and the
   birefringence on 20 °C. The 2 K changes $n_o$ by about 1e-5 and does not affect
@@ -482,3 +482,4 @@ None of these is yet a curated source record.
   the trial repeated with a scale factor and reported in full, measured lines and further
   direct measurements added as validators, the base formula's medium raised as Q6, a
   separate fitter and a phase for it, and the interface and identity details corrected.
+- 2026-12-29: Q1–Q3 settled by the author, Chris Brahms.
