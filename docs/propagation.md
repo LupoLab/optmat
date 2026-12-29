@@ -390,8 +390,8 @@ assert he_ne.status == "validated" and float(chi.real) > 0
 ## Second-order crystals
 
 `crystal_bundle(material)` gives a crystal's axes, its three linear models and its
-quadratic tensor with one digest ({doc}`second_order`). BBO's tensor is not curated yet:
-its frame and linear models can be used, and the tensor raises.
+quadratic tensor with one digest ({doc}`second_order`). BBO's tensor holds at 1.064 µm and is
+`provisional`: two of its signs are chosen, not measured.
 
 ```python
 from optmat.solid.crystal import crystal_bundle
@@ -399,12 +399,12 @@ from optmat.solid.crystal import crystal_bundle
 bbo = crystal_bundle("BBO")
 x, y, z = bbo.axis_models  # in the dielectric frame; z is the optic axis
 assert x is y  # one object for the two ordinary axes
+d = bbo.dielectric_d("conservative")  # the Kleinman-symmetric d matrix, m/V
 ```
 
 (second-order-handoff)=
-solprop's `CrystalMedium` takes the three models and the Kleinman-symmetric tensor. This is
-the handoff for a bundle that has a tensor. It is not run here, since optmat does not
-depend on solprop:
+solprop's `CrystalMedium` takes the three models and the Kleinman-symmetric tensor. This
+handoff is not run here, since optmat does not depend on solprop:
 
 ```text
 from solprop.crystal import CrystalMedium

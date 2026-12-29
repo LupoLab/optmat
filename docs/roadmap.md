@@ -35,8 +35,8 @@ being implemented.
   family that stores coefficients as their sources print them, a constant quadratic
   tensor in which a forbidden zero, a neglected and an unavailable coefficient are
   distinct, and the Kleinman tensor as a derived model with its departure reported.
-  BBO first (Shoji et al.'s coefficients; the relative sign of its coefficients is not
-  yet established against physically stated axis senses), LBO
+  BBO first (done: Shoji et al.'s coefficients at 1.064 µm, `provisional` because the signs
+  of two of them are not measured), LBO
   second, with its phase-matching temperatures sorted into fit data, reproductions and
   independent checks. For solprop's SEP 8. Relates to [#28](https://github.com/LupoLab/optmat/issues/28).
   Tracked in [#51](https://github.com/LupoLab/optmat/issues/51).

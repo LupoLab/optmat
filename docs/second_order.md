@@ -8,7 +8,7 @@ identity ({doc}`OEP 9 <oeps/oep-0009-quadratic-crystals>`).
 
 | Crystal | Point group | Axes and linear models | Quadratic tensor |
 | --- | --- | --- | --- |
-| BBO | 3m | curated (TC-1200, TC-1201) | not curated yet (TC-1202) |
+| BBO | 3m | curated (TC-1200, TC-1201) | curated at 1.064 µm, `provisional` (TC-1208 to TC-1213) |
 
 ```python
 from optmat.solid.crystal import crystal_bundle
@@ -16,6 +16,7 @@ from optmat.solid.crystal import crystal_bundle
 bbo = crystal_bundle("BBO")
 bbo.axis_models  # the linear models along x, y and z: o, o, e
 epsilon = bbo.principal_permittivity(800e-9)  # along x, y and z
+d = bbo.dielectric_d("conservative")  # the 3x6 matrix for a propagation code, m/V
 bbo.validity  # the wavelengths (m) and temperatures (K) they all support
 assert bbo.frame.axis_names == ("o", "o", "e")
 assert epsilon.shape == (3,) and bbo.status == "provisional"
@@ -80,16 +81,13 @@ for sense in bbo.frame.senses:
 
 The numbers (`d`, `chi2`) raise {class}`~optmat.exceptions.DataError` while a
 coefficient is unavailable or its sign is unknown. A missing coefficient is never
-returned as zero. BBO's four coefficients are all unavailable so far:
+returned as zero.
 
 ```python
-from optmat.exceptions import DataError
-
 print(bbo.data.states[1])  # the row of d_2l
-try:
-    bbo.data.d
-except DataError as error:
-    print(error)
+for c in bbo.data.coefficients:
+    print(c.component, c.value, c.uncertainty, c.sign, c.source)
+print(bbo.status_reason)
 ```
 
 A value's `sign` is `measured`, `convention` (it defines the sense of an axis),
@@ -99,6 +97,44 @@ then a magnitude). Only a coefficient that settles one of the frame's senses can
 tensor is `validated` only when each value has a measured or conventional sign and a
 stated uncertainty; otherwise it is `provisional`, and `status_reason` says why.
 
+## BBO's coefficients
+
+| Coefficient | At 1.064 µm (pm/V) | Uncertainty | Sign |
+| --- | --- | --- | --- |
+| $d_{22}$ | 2.2 | ±5 %, level not stated | convention: the sense of $+Y$ |
+| $d_{31}$ | 0.0396 | not stated | convention: the sense of $+Z$ |
+| $d_{33}$ | 0.0418 | not stated | chosen, as $d_{31}$ (TC-1211) |
+| $d_{15}$ | 0.0264 | not stated | chosen, as $d_{31}$ (TC-1212) |
+
+All four are from Shoji et al. (1999, pp. 622–623,
+[doi:10.1364/josab.16.000620](https://doi.org/10.1364/josab.16.000620)): $d_{22}$ measured
+absolutely, the others as ratios to it, 0.018, 0.019 and 0.012.
+
+```{figure} /auto_gallery/solids/images/sphx_glr_plot_bbo_tensor_001.*
+:alt: BBO's 3 by 6 d matrix, with 2.2 pm/V for d22 and its tied entries and 0.03 to 0.04 pm/V for the others; and d31 and d15 before and after the Kleinman rule, which joins them at 0.031 pm/V.
+
+BBO's tensor. Left: the measured values; empty entries are forbidden. Right: the small
+coefficients as measured, and in the Kleinman-symmetric tensor.
+```
+
+**What is not settled:**
+
+- **$d_{31}$.** Published magnitudes run from 0.04 (Shoji et al.) to 0.26 pm/V (Klein et
+  al. 2003, p. 166, [doi:10.1016/s0925-3467(02)00360-9](<https://doi.org/10.1016/s0925-3467(02)00360-9>)).
+  The first is used (TC-1208).
+- **The signs of $d_{33}$ and $d_{15}$** relative to $d_{31}$ are not measured in any source
+  found. $d_{33}$ enters no `ooe` or `oeo` interaction. It matters where all three waves are
+  extraordinary: at $\phi = 0$ and $\theta = 60°$, $d_\mathrm{eff}$ is 0.047 pm/V with the chosen
+  sign and −0.007 pm/V with the other.
+- **Klein et al.'s effective coefficients** (p. 165), which the tensor does not use, agree
+  for one cut and disagree for two (TC-1213):
+
+  | Second harmonic of 1.064 µm | Measured (pm/V) | optmat (pm/V) |
+  | --- | --- | --- |
+  | type II, $XZ$ plane, 32.56° | 1.50 ± 0.07 | 1.56 |
+  | type I, $YZ$ plane, 22.88° | 1.76 ± 0.08 | 2.01–2.04 |
+  | type I, $XZ$ plane, 22.88° | 0.10 ± 0.02 | 0.015 (measured), 0.012 (symmetric) |
+
 (second-order-from-parts)=
 ## A tensor of your own
 
@@ -107,8 +143,8 @@ checks: the symmetry, the handedness of the frame, the senses and the materials.
 different names need separate model objects, even if the models are equal. Here
 BBO's curated axes take a tensor given by hand. The magnitudes are Shoji et al.'s at
 1.064 µm ([doi:10.1364/josab.16.000620](https://doi.org/10.1364/josab.16.000620),
-p. 622), used here as an example and not as curated values; the signs of $d_{33}$ and
-$d_{15}$ are assumed.
+p. 622), rounded to 0.01 pm/V as they print them; the curated tensor uses their ratios. The
+signs of $d_{33}$ and $d_{15}$ are assumed.
 
 ```python
 from optmat.solid.crystal import CrystalBundle
@@ -193,7 +229,10 @@ a bundle.
 ## What is not covered
 
 - The tensor is constant: it holds near its reference wavelength, and there is no
-  Miller-type scaling.
+  Miller-type scaling. Shoji et al.'s $d_{22}$ falls by 27 % from 0.532 to 1.313 µm (2.6 to
+  1.9 pm/V), and they find that Miller's rule does not describe it (p. 622). BBO's tensor
+  is the one at 1.064 µm (TC-1210); the other three values are in the dataset
+  `shoji_1999/d22`.
 - BBO's linear models are for one temperature, so `at_temperature` refuses any other.
 - Monoclinic and triclinic crystals are refused, because their dielectric axes turn with
   the wavelength.
