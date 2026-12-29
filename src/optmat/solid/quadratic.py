@@ -491,7 +491,8 @@ class QuadraticTensor(Identified):
         """Return the Kleinman-symmetric tensor that a rule derives from this one.
 
         Entries the symmetry joins become one number. Its sign is known as well as the
-        least trusted sign that enters it. Its uncertainty is the weighted **linear**
+        least trusted sign that enters it; a convention the rule reverses gives way to
+        the measured sign that outweighed it. Its uncertainty is the weighted **linear**
         sum of theirs (coefficients measured against one reference share its error),
         combined in quadrature with the largest change the rule made to any of them;
         it is NaN where one of theirs is. A neglected coefficient enters as zero, and
@@ -577,13 +578,22 @@ class QuadraticTensor(Identified):
         # What neglecting a coefficient does is in the change; it has no uncertainty.
         spread = sum(weight * c.uncertainty for c, weight in joined if c in values)
 
+        sign = max((c.sign for c in values), key=SIGNS.index)
+        # A convention makes its own coefficient positive. Where the rule reverses it,
+        # a coefficient of measured sign outweighed it: the sign is that measurement's.
+        if sign == "convention" and any(
+            c.sign == "convention"
+            and c.value * derived[component_index(c.component)] < 0
+            for c in values
+        ):
+            sign = "measured"
         wavelengths = {c.wavelengths for c in values}
         temperatures = {c.temperature for c in values}
         return Coefficient(
             component=coefficient.component,
             state="value",
             value=float(derived[component_index(coefficient.component)]),
-            sign=max((c.sign for c in values), key=SIGNS.index),
+            sign=sign,
             uncertainty=float(np.hypot(spread, change)),
             level=_joined([c.level for c in values]),
             wavelengths=wavelengths.pop() if len(wavelengths) == 1 else (),

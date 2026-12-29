@@ -394,6 +394,12 @@ def test_a_shared_model_is_evaluated_once(monkeypatch):
     assert calls == [crystal.axis_models[0].name, crystal.axis_models[2].name]
 
 
+def test_an_integer_temperature_is_the_same_crystal():
+    whole, real = bundle(temperature=293), bundle(temperature=293.0)
+    assert isinstance(whole.temperature, float)
+    assert whole.identity.digest == real.identity.digest
+
+
 def test_a_bundle_stays_at_its_models_temperature():
     crystal = bundle()
     assert crystal.at_temperature(293.15) is crystal
