@@ -33355,8 +33355,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 
 ## TC-1217 KDP's d36, the reference of LBO's coefficients: 0.39 pm/V (2026-12-29)
 
-- **Where:** `data/sources/shoji_1997.toml` (doi:10.1364/josab.14.002268), `d36_kdp` and
-  `d11_quartz`; the checks `eckardt_1990/d36`, `jerphagnon_1970/d36_ratio` and
+- **Where:** `data/sources/shoji_1997.toml` (doi:10.1364/josab.14.002268), `d36` and
+  `d11`; the checks `eckardt_1990/d36`, `jerphagnon_1970/d36_ratio` and
   `eimerl_1987b/d36`.
 - **Decision:** Shoji et al.'s 0.39 pm/V at 1.064 um (p. 2279), as printed.
 - **Finding:** their ratio of 65.6 to d33 of LiNbO3, 25.2 pm/V, gives 0.384 pm/V, which
@@ -33366,8 +33366,10 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   0.39, and because the difference is below every stated uncertainty.
 - **Checks:** Eckardt et al. 0.38 pm/V +- 10 % (pp. 922 and 930); Eimerl's mean 0.39 +- 0.01
   (p. 111); Jerphagnon and Kurtz's 1.30 +- 0.06 (p. 1742) against 0.39/0.30. All hold.
-- **Uncertainty:** Shoji et al. state none, so no coefficient of LBO scaled by it has a
-  stated absolute uncertainty.
+- **Uncertainty:** +-5 %. Shoji et al. estimate their absolute measurements to be accurate
+  to better than 10 %, "most probable value +-5%" (p. 2272; one of the library's readings
+  has 65%, a misread sign). That covers d33 of LiNbO3. They state none for the ratios to
+  KDP and quartz, so it is not included. A typical 2 % would raise the total to 5.4 %.
 - **Frames:** none of these papers defines axes for KDP or quartz. The conventional ones are
   assumed; only magnitudes are used, and d36 has one name in 42m.
 - **Status:** decided.
@@ -33399,3 +33401,79 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   measurements gave 4.1.
 - **Decision:** none needed. BBO's default is absolute and does not use KDP (TC-1203).
 - **Status:** registered.
+
+## TC-1220 LBO's setting and dielectric axes (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`, `[frame]`; OEP 9, section 4.5, Q5 and Q6.
+- **Decision:** the maintainer's (Q5): X, Y, Z = a, b, c, with c the two-fold axis. The
+  dielectric axes are x = +a, y = +c, z = -b, named by n_x < n_y < n_z.
+- **Why -b:** a, b, c is right-handed, so x = a, y = c, z = b is left-handed. The mirror is
+  normal to b, so its reversal changes no coefficient, which a test checks.
+- **Checked:** the map gives d32 cos(phi) in xy (type I), d15 cos(theta) in yz (type II),
+  d32 sin^2(theta) + d31 cos^2(theta) in xz (type I) and d24 sin^2(theta) + d15
+  cos^2(theta) in xz (type II), from field vectors.
+- **Index order (Q6):** n_x < n_y < n_z holds from 0.266 to 1.908 um at 20, 110, 200 and
+  320 C with Kato's relation of 1994, and at 20, 110 and 200 C with that of 2018. The
+  labels need no fixed point.
+- **Status:** decided; Q6 closed.
+
+## TC-1221 LBO's sense of +c is fixed by d32 (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`, `[[senses]]`; OEP 9, sections 4.3 and 4.5, Q5.
+- **Decision:** the maintainer's: +Z is the sense for which d32 is positive, a convention, as
+  for BBO (TC-1201). The rotation by 90 degrees about Z, which exchanges d31 and d32, is
+  settled by the cell: X is along a.
+- **Doubt:** no source found relates an optical sign of LBO to a physical test of +c. Only
+  relative signs are known. The convention says nothing of a given sample.
+- **Status:** decided.
+
+## TC-1222 LBO's d31, d32 and d33: Zhang et al.'s ratios (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`; `data/sources/zhang_2007.toml`; OEP 9, section
+  4.5, Q5.
+- **Decision:** the maintainer's: Zhang et al.'s ratios to KDP times 0.39 pm/V (TC-1217):
+  0.962, 1.042 and 0.061 pm/V, over Velsko et al.'s 0.83 +- 0.06 (SHG) and 0.85 +- 0.05
+  pm/V (THG) for d32. Lin et al.'s ratios agree, and so does Alford and Smith's absolute
+  1.04 +- 0.08 pm/V, which uses no KDP.
+- **Sign of d31:** opposite to d32, measured by Lin et al. alone (TC-1218).
+- **Doubt:** Velsko et al.'s d32 is 20 % lower, by an experiment with no known fault. It
+  would lower the efficiency of type I doubling by a factor of about 1.6.
+- **Status:** decided.
+
+## TC-1223 LBO's d15 and d24: Lin et al.'s, with KDP at 1.064 um (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`; `data/sources/lin_1990.toml`; OEP 9, Q5.
+- **Decision:** Lin et al.'s ratios, measured at 1.079 um, times KDP's d36 at 1.064 um:
+  0.897 and 0.983 pm/V. No source gives d36 at 1.079 um, and the change over 15 nm is
+  neglected beside the ratios' 20 %.
+- **Sign of d15:** opposite to d32, measured by Velsko et al. (p. 2189).
+- **Use:** they enter the data tensor only (TC-1226).
+- **Status:** decided.
+
+## TC-1224 The sign of LBO's d33 is chosen (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`, d33; OEP 9, section 4.5, Q5.
+- **Decision:** the maintainer's: Lin et al.'s, opposite to d31. It is the only direct
+  measurement (pp. 635-636).
+- **Doubt:** recent first-principles calculations give the sign of d31, and Velsko et al.
+  (pp. 2189-2190) find d33 = 0 in qualitative agreement with their maxima and zeros off
+  the principal planes, which the earlier coefficients do not reproduce.
+- **Effect:** small: 0.06 pm/V, in no phase-matched process of a principal plane.
+- **Status:** decided; open to a new measurement.
+
+## TC-1225 The sign of LBO's d24 is chosen (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`, d24; OEP 9, Q5.
+- **Decision:** d32's, as Kleinman symmetry would make it. Lin et al. print that sign but do
+  not say how it was found, so it is not `measured`.
+- **Status:** decided.
+
+## TC-1226 LBO's Kleinman rule keeps d31 and d32 (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`, `kleinman_rule`; OEP 9, Q3.
+- **Decision:** the maintainer's: `preferred:d31,d32`, so d15 = d31 and d24 = d32. The
+  permutation mean would give Lin et al.'s d15 and d24, known to about 20 %, twice the
+  weight of Zhang et al.'s values, and lower d31 to 0.92 and d32 to 1.00 pm/V.
+- **Consequence:** SEP 8's `symmetrise=True` on the data tensor gives those lower values;
+  solprop is passed the conservative tensor.
+- **Status:** decided.

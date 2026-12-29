@@ -636,7 +636,7 @@
 "shelton_1994": {"size": 129243, "datasets": [["He", "hyperpolarizability"], ["Ne", "hyperpolarizability"], ["Ar", "hyperpolarizability"], ["Kr", "hyperpolarizability"], ["Xe", "hyperpolarizability"], ["H2", "hyperpolarizability"], ["D2", "hyperpolarizability"], ["N2", "hyperpolarizability"], ["O2", "hyperpolarizability"], ["CO", "hyperpolarizability"], ["CO2", "hyperpolarizability"], ["CH4", "hyperpolarizability"], ["SF6", "hyperpolarizability"]], "formulas": ["He", "Ne", "Ar", "Kr", "Xe", "H2", "D2", "N2", "O2"]},
 "shiles_1980": {"size": 9082, "datasets": [], "formulas": []},
 "shiner_1993": {"size": 7195, "datasets": [["H2", "ionization_energy"], ["D2", "ionization_energy"]], "formulas": []},
-"shoji_1997": {"size": 2655, "datasets": [["KDP", "second_order_coefficient"], ["SiO2_quartz", "second_order_coefficient"]], "formulas": []},
+"shoji_1997": {"size": 3095, "datasets": [["KDP", "second_order_coefficient"], ["SiO2_quartz", "second_order_coefficient"]], "formulas": []},
 "shoji_1999": {"size": 4173, "datasets": [["BBO", "second_order_coefficient"], ["BBO", "second_order_coefficient_ratio"]], "formulas": []},
 "silva_2012": {"size": 6639, "datasets": [["YAG", "nonlinear_index"], ["YAG", "band_gap"], ["YAG", "electron_collision_time"], ["YAG", "avalanche_coefficient"], ["YAG", "multiphoton_ionization_cross_section"]], "formulas": ["YAG"]},
 "simmons_1978": {"size": 4669, "datasets": [["N2", "molar_refractivity"], ["CO2", "molar_refractivity"], ["N2", "refractivity"], ["CO2", "refractivity"]], "formulas": []},

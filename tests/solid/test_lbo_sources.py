@@ -74,8 +74,8 @@ def printed(key):
 @pytest.mark.parametrize(
     ("key", "value", "sigma"),
     [
-        ("shoji_1997/d36_kdp", 0.39, None),  # p. 2279
-        ("shoji_1997/d11_quartz", 0.30, None),  # p. 2279
+        ("shoji_1997/d36", 0.39, 0.39 * 0.05),  # p. 2279; the accuracy, p. 2272
+        ("shoji_1997/d11", 0.30, 0.30 * 0.05),
         ("zhang_2007/d31_ratio", 2.467, 0.052),  # Eq. 5, p. 2881
         ("zhang_2007/d32_ratio", 2.672, 0.168),
         ("zhang_2007/d33_ratio", 0.156, 0.001),
@@ -101,10 +101,7 @@ def printed(key):
 def test_the_coefficients_are_as_printed(key, value, sigma):
     found, uncertainty = printed(key)
     assert found == close(value)
-    if sigma is None:
-        assert math.isnan(uncertainty)
-    else:
-        assert uncertainty == close(sigma)
+    assert uncertainty == close(sigma)
     assert _catalogue.dataset(key).parameters.get("sign", "unknown") == "unknown"
 
 
@@ -175,21 +172,19 @@ def test_the_measured_relative_signs(dataset, relative_to):
 
 
 def test_kdps_reference_agrees_with_its_checks():
-    reference, _ = printed("shoji_1997/d36_kdp")
+    reference, _ = printed("shoji_1997/d36")
     for key in ("eckardt_1990/d36", "eimerl_1987b/d36"):
         value, sigma = printed(key)
         assert abs(reference - value) <= sigma, key
     ratio, sigma = printed("jerphagnon_1970/d36_ratio")
-    quartz, _ = printed("shoji_1997/d11_quartz")
+    quartz, _ = printed("shoji_1997/d11")
     assert abs(reference / quartz - ratio) <= sigma
 
 
 def test_shojis_own_ratios_give_a_slightly_smaller_reference():
     # TC-1217: 25.2 pm/V over 65.6 is 0.384, which the paper prints as 0.39.
-    assert 25.2 / 65.6 == pytest.approx(0.384, abs=5e-4)
-    assert 25.2 / 65.6 / printed("shoji_1997/d36_kdp")[0] == pytest.approx(
-        0.985, abs=5e-4
-    )
+    assert pytest.approx(0.384, abs=5e-4) == 25.2 / 65.6
+    assert 25.2 / 65.6 / printed("shoji_1997/d36")[0] == pytest.approx(0.985, abs=5e-4)
 
 
 @pytest.mark.parametrize("component", ["d31", "d32", "d33"])

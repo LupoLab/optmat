@@ -796,7 +796,7 @@ def _least_trusted(parts: Sequence[Identified]) -> tuple[Status, str]:
     """
     worst = _TRUST[max(_TRUST.index(part.status) for part in parts)]
     reasons = dict.fromkeys(p.status_reason for p in parts if p.status == worst)
-    return worst, "; ".join(reason for reason in reasons if reason)
+    return worst, "; ".join(r.rstrip(".") for r in reasons if r)
 
 
 def load_crystal(path: Path) -> CrystalBundle:

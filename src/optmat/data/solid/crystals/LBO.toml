@@ -1,0 +1,81 @@
+# LBO's axes, linear models and quadratic tensor (OEP 9; optmat.solid.crystal).
+# The setting is the crystallographic one, X, Y, Z = a, b, c, with c the two-fold axis.
+# The polar axis is the dielectric y, not z.
+
+point_group = "mm2"
+axis_models = ["kato_1994/index_x", "kato_1994/index_y", "kato_1994/index_z"]
+temperature_k = 293.15
+kleinman_rule = "preferred:d31,d32"  # TC-1226
+
+[frame]
+axis_names = ["x", "y", "z"]
+setting = ["+x", "-z", "+y"]
+crystallographic = ["+a", "+c", "-b"]
+index_order = "n_x < n_y < n_z, 0.266-1.908 um, 20-320 C"
+source = "TC-1220"
+
+[[senses]]
+freedom = "180 deg about X"
+fixed_by = "d32"
+statement = "+Z is the sense of the two-fold axis for which d32 is positive"
+source = "TC-1221"
+
+[[senses]]
+freedom = "90 deg about Z"
+fixed_by = "physical"
+statement = "X is along a, the longest axis of the cell (8.45, 7.38 and 5.14 Angstrom), and Y along b"
+source = "TC-1220"
+
+[coefficients.d31]
+state = "value"
+dataset = "zhang_2007/d31_ratio"
+times = "shoji_1997/d36"
+wavelength_nm = 1064
+sign = "measured"
+sign_source = "lin_1990/d31_ratio"
+sense = "-"
+register = "TC-1222"
+
+[coefficients.d32]
+state = "value"
+dataset = "zhang_2007/d32_ratio"
+times = "shoji_1997/d36"
+wavelength_nm = 1064
+sign = "convention"
+sense = "+"
+register = "TC-1222"
+notes = "Published magnitudes range from 0.83 (Velsko et al. 1991) to 1.05 pm/V (Lin et al. 1990)"
+
+[coefficients.d33]
+state = "value"
+dataset = "zhang_2007/d33_ratio"
+times = "shoji_1997/d36"
+wavelength_nm = 1064
+sign = "chosen"
+sense = "+"
+reason = "Lin et al.'s, opposite to d31: the only direct measurement, which later calculations dispute"
+register = "TC-1224"
+
+[coefficients.d15]
+state = "value"
+dataset = "lin_1990/d15_ratio"
+times = "shoji_1997/d36"
+times_wavelength_nm = 1064
+times_register = "TC-1223"
+wavelength_nm = 1079
+sign = "measured"
+sign_source = "velsko_1991/d15_shg"
+sense = "-"
+register = "TC-1223"
+
+[coefficients.d24]
+state = "value"
+dataset = "lin_1990/d24_ratio"
+times = "shoji_1997/d36"
+times_wavelength_nm = 1064
+times_register = "TC-1223"
+wavelength_nm = 1079
+sign = "chosen"
+sense = "+"
+reason = "no measurement of its sign was found; taken as d32's, which Kleinman symmetry would make it"
+register = "TC-1225"
