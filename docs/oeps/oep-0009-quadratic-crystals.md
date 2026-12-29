@@ -15,7 +15,7 @@
 | **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests, overrides and the declared public surface |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 on `feature/oep-0009-framework` ([#99](https://github.com/LupoLab/optmat/pull/99)); Phase 2 on `feature/oep-0009-bbo` ([#100](https://github.com/LupoLab/optmat/pull/100)); Phase 3 on `feature/oep-0009-lbo` |
+| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 on `feature/oep-0009-framework` ([#99](https://github.com/LupoLab/optmat/pull/99)); Phase 2 on `feature/oep-0009-bbo` ([#100](https://github.com/LupoLab/optmat/pull/100)); Phase 3 on `feature/oep-0009-lbo` ([#105](https://github.com/LupoLab/optmat/pull/105)) |
 | **Manual pages** | {doc}`../second_order`; {doc}`../crystals`; {doc}`../data` (*Frames*); {doc}`../propagation` (*Second-order crystals*) |
 
 ## Part I — Proposal
