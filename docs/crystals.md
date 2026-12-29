@@ -1,9 +1,9 @@
 # The window crystals
 
 CaF2, MgF2, BaF2 and sapphire (`Al2O3`) are the window and substrate crystals of
-ultrafast optics, N-BK7 its commonest glass, and BBO its commonest nonlinear crystal.
+ultrafast optics, N-BK7 its commonest glass, and BBO and LBO its commonest nonlinear crystals.
 Each recommended model is the Sellmeier formula of its source, made absolute (TC-545,
-TC-546, TC-651, TC-1095). This page explains the
+TC-546, TC-651, TC-1095); LBO's is used as printed (TC-1214). This page explains the
 reference-medium corrections, source agreement and temperature limits. Read
 {doc}`solid` for the common interface and {doc}`/quickstart` for a first calculation.
 
@@ -32,6 +32,9 @@ models("CaF2")  # every model of CaF2, by name
 | N-BK7 |  | `schott_2023/sellmeier` | 313-2326 | 20 °C, catalogue | air, 1013.3 hPa | 1.52184 | 1.50791 |
 | BBO | o | `tamosauskas_2018/sellmeier_o` | 188-5201 | not stated (20 °C assumed) | room air (inferred) | 1.67774 | 1.65604 |
 | BBO | e | `tamosauskas_2018/sellmeier_e` | 188-5201 | not stated (20 °C assumed) | room air (inferred) | 1.55735 | 1.54312 |
+| LBO | x | `kato_1994/index_x` | 266-1908 | 20 °C; to 320 °C | not stated (used as absolute) | 1.58047 | 1.56579 |
+| LBO | y | `kato_1994/index_y` | 266-1908 | 20 °C; to 320 °C | not stated (used as absolute) | 1.60873 | 1.59168 |
+| LBO | z | `kato_1994/index_z` | 266-1908 | 20 °C; to 320 °C | not stated (used as absolute) | 1.62387 | 1.60660 |
 <!-- crystals:end -->
 
 **Relative to a gas, made absolute.** A prism refractometer measures the index relative
@@ -98,6 +101,15 @@ uncertain at the 1e-3 level. Only the
 principal indices are curated; the extraordinary index at an angle θ to the optic
 axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e². BBO's point group is 3m;
 {doc}`second_order` gives its axes, its two rays and its quadratic tensor as one crystal.
+
+**LBO, a biaxial nonlinear crystal.** Lithium triborate's three principal indices are Kato's
+1994 Sellmeier equations at 20 °C with his relation for other temperatures
+([doi:10.1109/3.362711](https://doi.org/10.1109/3.362711)). Their
+coefficients are adjusted to phase-matching data, which fix the differences between the axes
+far better than each index. The paper states no medium for the wavelength or the index, and they
+are used as printed (TC-1214). They are `provisional`: see {doc}`second_order` for the
+temperature relation, its alternative and its comparison with measurements. LBO's point
+group is mm2, and its polar axis is the dielectric $y$.
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.

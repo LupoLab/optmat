@@ -156,7 +156,7 @@ class ThermoOpticModel(Model):
         Returns
         -------
         float
-            dT + q dT^2, K.
+            The interval dT + q dT^2, K.
         """
         change = self.temperature - self.reference_temperature
         (quadratic,) = self.terms.get("quadratic", (0.0,))

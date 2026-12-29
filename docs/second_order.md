@@ -9,6 +9,7 @@ identity ({doc}`OEP 9 <oeps/oep-0009-quadratic-crystals>`).
 | Crystal | Point group | Axes and linear models | Quadratic tensor |
 | --- | --- | --- | --- |
 | BBO | 3m | curated (TC-1200, TC-1201) | curated at 1.064 µm, `provisional` (TC-1208 to TC-1213) |
+| LBO | mm2 | curated, 20–320 °C, `provisional` (TC-1214, TC-1215, TC-1220) | curated at 1.064 µm, `provisional` (TC-1216 to TC-1226) |
 
 ```python
 from optmat.solid.crystal import crystal_bundle
@@ -141,6 +142,130 @@ coefficients as measured, and in the Kleinman-symmetric tensor.
   With the ±5 % of $d_{22}$ added in quadrature, the difference in the $YZ$ plane is about 2 combined
   uncertainties. The one in the $XZ$ plane is the conflict in $d_{31}$.
 
+## LBO's axes
+
+LBO is biaxial, and **its polar axis is the dielectric $y$, not $z$** (TC-1220). The
+setting is the crystallographic one, $X, Y, Z = a, b, c$, with $c$ the two-fold axis. The
+dielectric axes are named by the size of the index, $n_x < n_y < n_z$, which gives
+
+$$x = a, \qquad y = c, \qquad z = -b.$$
+
+The minus sign keeps the axes right-handed. It changes no number: the mirror normal to $b$
+makes the tensor the same for both senses. So $d_{32}$, a name in the setting, drives a
+field along $y$ from two along $z$: it is the entry $d_{yzz}$ of `dielectric_d`.
+
+```python
+lbo = crystal_bundle("LBO")
+d = lbo.dielectric_d("data")  # rows x, y, z; columns xx, yy, zz, yz, xz, xy
+assert lbo.frame.crystallographic == ("+a", "+c", "-b")
+assert d[1, 2] == lbo.data.d[2, 1]  # d_yzz is d32
+```
+
+Papers name these coefficients in either set of axes, and some later reviews exchange
+$d_{31}$ and $d_{32}$ (OEP 9, section 4.5). optmat takes $+c$ as the sense for which $d_{32}$ is
+positive (TC-1221).
+
+## LBO's coefficients
+
+| Coefficient | At 1.064 µm (pm/V) | Uncertainty | Sign |
+| --- | --- | --- | --- |
+| $d_{31}$ | −0.962 | ±0.052 | measured, against $d_{32}$ |
+| $d_{32}$ | 1.042 | ±0.084 | convention: the sense of $+c$ |
+| $d_{33}$ | 0.0608 | ±0.0031 | chosen, opposite to $d_{31}$ (TC-1224) |
+| $d_{15}$ | −0.90 | ±0.20 | measured, against $d_{32}$ |
+| $d_{24}$ | 0.98 | ±0.20 | chosen, as $d_{32}$ (TC-1225) |
+
+- **Magnitudes.** $d_{31}$, $d_{32}$ and $d_{33}$ are Zhang et al.'s ratios to $d_{36}$ of KDP (2007,
+  [doi:10.1364/josab.24.002877](https://doi.org/10.1364/josab.24.002877)), and $d_{15}$ and
+  $d_{24}$ are Lin et al.'s (1990, [doi:10.1063/1.345765](https://doi.org/10.1063/1.345765)), measured
+  at 1.079 µm.
+- **The reference** is KDP's $d_{36}$ = 0.39 pm/V ± 5 % (Shoji et al. 1997, pp. 2272 and 2279,
+  [doi:10.1364/josab.14.002268](https://doi.org/10.1364/josab.14.002268); TC-1217). The 5 % is in
+  every uncertainty above.
+- **The Kleinman tensor** keeps $d_{31}$ and $d_{32}$, which are known much better, and sets
+  $d_{15} = d_{31}$ and $d_{24} = d_{32}$ (the rule `preferred:d31,d32`, TC-1226).
+
+**Against other measurements** (TC-1232). Alford and Smith's absolute $d_{32}$ is 1.04 ± 0.08
+pm/V (2001, p. 532, [doi:10.1364/josab.18.000524](https://doi.org/10.1364/josab.18.000524)) and
+agrees. Velsko et al.'s four plates (1991, Table VIIIa,
+[doi:10.1109/3.135177](https://doi.org/10.1109/3.135177)) do not: optmat's `data` tensor is 19
+to 25 % above each of them, on the same KDP reference. For the doubling of 1.064 µm in the $xy$ plane they
+give 0.82 ± 0.06 pm/V, and optmat 1.02.
+
+## LBO's temperature
+
+LBO is phase matched by heating it, so its linear models depend on temperature.
+`at_temperature` gives the crystal at another one; the tensor stays the same, because no
+measurement of $d(T)$ is curated. Type I doubling of 1.0642 µm along $x$ needs
+$n_z(\omega) = n_y(2\omega)$, which holds near 149 °C:
+
+```python
+hot = lbo.at_temperature(149 + 273.15)  # K
+n_y = hot.axis_models[1].refractive_index(532.1e-9).real
+n_z = hot.axis_models[2].refractive_index(1064.2e-9).real
+assert abs(n_z - n_y) < 2e-6
+```
+
+The Sellmeier equations are Kato's of 1994 at 20 °C
+([doi:10.1109/3.362711](https://doi.org/10.1109/3.362711)). Two relations give the change with
+temperature. The first is the default (TC-1215):
+
+| | `kato_1994/index_*` (default) | `kato_2018/index_*` |
+| --- | --- | --- |
+| Source | Kato 1994, Eq. 4 | Kato et al. 2018, Eq. 1, [doi:10.1088/1555-6611/aac9df](https://doi.org/10.1088/1555-6611/aac9df) |
+| Temperatures | 20–320 °C | 20–200 °C |
+| Type I doubling along $x$ at 1.030 µm | 194.2 °C | 202.3 °C, outside its range |
+| at 1.0470 µm | 171.0 °C | 174.4 °C |
+| at 1.0642 µm | 148.9 °C | 148.9 °C |
+| at 1.5960 µm (160 °C observed) | 160.4 °C | 139.4 °C |
+| Use it for | doubling near 1.03 µm, and in general | mixing $\omega + 3\omega \to 4\omega$ in a heated crystal |
+
+The authors of the second report that the first does not reproduce phase matching at 0.266 µm
+except near room temperature (2018, p. 4). At 20 °C the two are the same. To use the second,
+give its models to the bundle:
+
+```python
+from optmat.solid.models.registry import model
+
+relation = tuple(model(f"kato_2018/index_{axis}") for axis in "xyz")
+alternative = lbo.with_parameters(axis_models=relation)
+assert alternative.identity.digest != lbo.identity.digest
+```
+
+```{figure} /auto_gallery/solids/images/sphx_glr_plot_lbo_phase_matching_001.*
+:alt: Phase-matching temperature of type I doubling along x against the fundamental wavelength, falling from about 300 degrees C at 0.96 um to 0 near 1.3 um and rising again; two model curves, with measured points, and a close view near 1.030 um where both curves are above the reported values.
+
+LBO's noncritical phase-matching temperature: the two relations, dashed outside the
+temperatures of their sources, and the curated observations.
+```
+
+**Near 1.030 µm, take the model's temperature as a starting point and scan the oven.** The
+default gives 194.2 °C. Xuan et al. set their oven to 187.9 °C (2015, PDF p. 5,
+[doi:10.1364/oe.23.010564](https://doi.org/10.1364/oe.23.010564)), and Liu et al. give about 190
+°C (2020, PDF p. 3, [doi:10.1364/oe.395948](https://doi.org/10.1364/oe.395948)). Neither states an
+uncertainty, and an oven's reading is not the crystal's temperature.
+
+**How the relations compare with measurements,** model minus observed, for type I along $x$
+(TC-1227, TC-1229):
+
+| Observation | Role | Kato 1994 | Kato et al. 2018 |
+| --- | --- | --- | --- |
+| 1.025 µm, 190.3 °C (Ukachi et al.) | shown beside the 1994 fit | +10.9 | +20.8 |
+| 1.100 µm, 108.2 °C | the same | −0.6 | −4.4 |
+| 1.150 µm, 61.1 °C | the same | −0.4 | −4.2 |
+| 1.200 µm, 24.3 °C | the same | +2.4 | +1.5 |
+| 1.064 µm, 148.0 °C (Ukachi et al.) | repeats a point of both fits | +1.2 | +1.2 |
+| 1.064 µm, 148.5 °C (Gontijo) | repeats a point of both fits | +0.7 | +0.7 |
+| 1.030 µm, 187.9 and ~190 °C | reported settings | +6.3, +4.2 | +14.5, +12.4 |
+
+Ukachi et al. (1992, Table 1,
+[doi:10.1364/josab.9.001128](https://doi.org/10.1364/josab.9.001128)) and Gontijo (1994,
+[doi:10.1016/0030-4018(94)90670-x](<https://doi.org/10.1016/0030-4018(94)90670-x>)) state ±0.5 °C. By the
+criterion written before the comparison, about ±1.7 °C here, neither relation passes at all
+four of Ukachi et al.'s other wavelengths: the default fails at 1.025 and 1.200 µm, the 2018
+relation at 1.025, 1.100 and 1.150 µm. No independent measurement confirms either, so LBO's
+temperature dependence is `provisional`.
+
 (second-order-from-parts)=
 ## A tensor of your own
 
@@ -243,6 +368,8 @@ a bundle.
   1.9 pm/V), and they find that Miller's rule does not describe it (p. 622). BBO's tensor
   is the one at 1.064 µm (TC-1210); the other three values are in the dataset
   `shoji_1999/d22`.
+- LBO's tensor is the one at 1.064 µm, at every temperature. Its $d_{15}$ and $d_{24}$ were
+  measured at 1.079 µm. Its linear models hold from 0.266 to 1.908 µm.
 - BBO's linear models are for one temperature, so `at_temperature` refuses any other.
 - Monoclinic and triclinic crystals are refused, because their dielectric axes turn with
   the wavelength.
