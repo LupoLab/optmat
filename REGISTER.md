@@ -33058,3 +33058,57 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   ground channel's |C|^2, against 1 with C_kappa-l equal and 0.926 and 0.884 with C_l
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
+
+## TC-1200 BBO's setting: the mirror plane normal to X (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[frame]`; `optmat.solid.point_groups`
+  (group `3m`); OEP 9, sections 4.3 and 4.5 and Q1.
+- **Decision:** the maintainer's (Q1): Z along the three-fold axis, X along an a axis of
+  the hexagonal cell and normal to a mirror plane, Y in that plane. d22 is then allowed
+  and d11 is zero. The dielectric axes are the same axes: `setting = +x, +y, +z`.
+- **Checked:** read again for this entry: Boyd (2020, Table 1.5.2,
+  doi:10.1016/c2015-0-05510-1; the library's reading of the table is marked unresolved):
+  3m with the "mirror plane perpendicular to x", yyy = -yxx = -xxy = -xyx. Shoji et al.
+  (1999, pp. 622-623, Table 2, doi:10.1364/josab.16.000620) and Klein et al. (2003,
+  Eqs. 1 and 2, p. 164, doi:10.1016/s0925-3467(02)00360-9) state no mirror, but use d22
+  and d_eff = d31 sin(theta) - d22 cos(theta) sin(3 phi), the form this setting gives.
+  Bache et al. (2013, pp. 362-363, doi:10.1364/ome.3.000357): the mirror is
+  perpendicular to X, and older work that took it parallel has d11 as the largest
+  coefficient. Read for OEP 9 and not again here: the standards on piezoelectric
+  crystals, which put X along an a axis, normal to a mirror (IRE 1949, section 1.8,
+  pp. 1383-1384, doi:10.1109/JRPROC.1949.229975; ANSI/IEEE 176-1987, section 3.2.5,
+  p. 16, doi:10.1109/IEEESTD.1988.79638).
+- **Doubt:** suppliers may state cuts in the other setting. Eimerl et al. (1987,
+  p. 1973, doi:10.1063/1.339536) place the mirror normal to y ("the mirror plane is the
+  two-axis") and so have d11; their values need a mapped frame.
+- **Status:** decided.
+
+## TC-1201 BBO's senses of +Y and +Z are fixed by its coefficients (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[[senses]]`; OEP 9, sections 4.3 and 4.5
+  and Q2.
+- **Decision:** the maintainer's (Q2): +Y is the sense for which d22 is positive, +Z the
+  sense for which d31 is positive, and +X completes a right-handed frame. Point group 3m
+  leaves these two senses free: 180 degrees about Z reverses d22 and keeps d31, 180
+  degrees about Y reverses d31 and keeps d22. Both signs are therefore conventions, not
+  measurements.
+- **Alternative not taken:** the piezoelectric standards (TC-1200) fix the senses by
+  positive piezoelectric d33 and d22. No source found ties an optical sign of BBO to
+  them, so every optical sign would be unknown.
+- **Checked:** the two rotations, by the tests of `optmat.solid.point_groups` and by the
+  frame's own check. Klein et al. (2003, p. 166) conclude that d31 and d22 have opposite
+  signs, from 1.76 +- 0.08 pm/V measured in the YZ plane against 2.04 (same signs) and
+  1.84 pm/V (opposite). Their pp. 164-166 do not say how the senses of their +Y and +Z
+  were fixed, so this says which of the two inequivalent YZ cuts the sample was, and does
+  not contradict the convention.
+- **Doubt:** the convention does not say which way a given sample's +Y and +Z point. The
+  sign of d31 relative to d22 changes d_eff between the cuts at phi = 90 and 270 degrees.
+- **Status:** decided.
+
+## TC-1202 BBO's second-order coefficients are not curated yet (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[coefficients]`; OEP 9, phase 2.
+- **Open:** d22, d31, d33 and d15 are `unavailable` in the record. The crystal gives
+  BBO's axes and linear models, and refuses its tensor. Phase 2 enters the values with
+  their sources.
+- **Status:** open.

@@ -236,6 +236,12 @@ def test_the_status_of_a_tensor():
     assert "the sign of d31 is chosen (TC-7)" in reason
     assert "no value is curated for d33 (TC-1)" in reason
     assert tensor_status((value("d22", 2.0, "unknown"),))[0] == "provisional"
+    assert tensor_status((unavailable("d22"), unavailable("d31"))) == (
+        "provisional",
+        "no quadratic tensor is curated (TC-1)",
+    )
+    bare = Coefficient("d22", "unavailable", reason="none")
+    assert tensor_status((bare,))[1] == "no quadratic tensor is curated"
 
 
 def test_a_derived_tensor_takes_the_status_of_its_coefficients():

@@ -305,6 +305,10 @@ def tensor_status(coefficients: Sequence[Coefficient]) -> tuple[Status, str]:
     reason : str
         What is missing, by coefficient, with its register entry.
     """
+    if all(c.state == "unavailable" for c in coefficients):
+        entries = _joined([c.register for c in coefficients])
+        reason = "no quadratic tensor is curated" + (f" ({entries})" if entries else "")
+        return "provisional", reason
     problems = []
     for c in coefficients:
         entry = f" ({c.register})" if c.register else ""

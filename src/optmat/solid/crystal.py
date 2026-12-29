@@ -17,15 +17,18 @@ Three frames are kept apart, each right-handed:
 A :class:`CrystalFrame` holds the maps between them and says how the senses that the
 setting leaves open are fixed. A :class:`CrystalBundle` joins the frame with one linear
 model per dielectric axis and the quadratic tensor, under one digest. Build one for any
-crystal from its parts with :meth:`CrystalBundle.from_parts`.
+crystal from its parts with :meth:`CrystalBundle.from_parts`; :func:`crystal_bundle`
+gives the curated ones, from the records in :data:`CRYSTALS_DIRECTORY`.
 """
 
 import contextlib
 import dataclasses
 import functools
 import math
+import tomllib
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, ClassVar, Final
 
 import numpy as np
@@ -34,18 +37,29 @@ from numpy.typing import ArrayLike
 
 from optmat import _catalogue
 from optmat._axes import signed_axes
-from optmat.exceptions import ArgumentError, DataError
-from optmat.identity import Identified, source_ids
-from optmat.solid import point_groups
+from optmat.exceptions import ArgumentError, DataError, UnavailableModelError
+from optmat.identity import Identified, Status, source_ids
+from optmat.materials import CENTROSYMMETRIC_POINT_GROUPS, material
+from optmat.solid import SOLID_DATA_DIRECTORY, point_groups
+from optmat.solid._crystal_records import read_coefficients
 from optmat.solid.models.base import Model
-from optmat.solid.quadratic import KLEINMAN_RULES, QuadraticTensor, component_index
+from optmat.solid.models.registry import model
+from optmat.solid.quadratic import (
+    KLEINMAN_RULES,
+    QuadraticTensor,
+    component_index,
+    tensor_status,
+)
 
 __all__ = [
+    "CRYSTALS_DIRECTORY",
     "EVALUATION_VERSION",
     "CrystalBundle",
     "CrystalFrame",
     "CrystalValidity",
     "Sense",
+    "crystal_bundle",
+    "load_crystal",
 ]
 
 EVALUATION_VERSION: Final = 1
@@ -54,6 +68,30 @@ EVALUATION_VERSION: Final = 1
 _CUBIC: Final = frozenset({"23", "-43m"})
 _ORTHORHOMBIC: Final = frozenset({"222", "mm2"})
 _PHYSICAL: Final = "physical"
+
+CRYSTALS_DIRECTORY: Final = SOLID_DATA_DIRECTORY / "crystals"
+"""The crystal records, ``<material>.toml``."""
+
+_RECORD_KEYS: Final = frozenset(
+    {
+        "point_group",
+        "axis_models",
+        "temperature_k",
+        "kleinman_rule",
+        "frame",
+        "senses",
+        "coefficients",
+    }
+)
+
+_TRUST: Final[tuple[Status, ...]] = (
+    "validated",
+    "comparison",
+    "provisional",
+    "untested",
+    "user",
+)
+"""The statuses, the most trusted first, for a bundle's."""
 
 
 @dataclass(frozen=True)
@@ -695,3 +733,144 @@ def _citation(text: str) -> str:
         with contextlib.suppress(KeyError):  # not a curated source
             return _catalogue.source(source_id).citation
     return text
+
+
+def _least_trusted(parts: Sequence[Identified]) -> tuple[Status, str]:
+    """Return the status of a curated bundle of these parts.
+
+    Parameters
+    ----------
+    parts : sequence of Identified
+        The parts.
+
+    Returns
+    -------
+    status : str
+        The least trusted of their statuses.
+    reason : str
+        The reasons of the parts that have it.
+    """
+    worst = _TRUST[max(_TRUST.index(part.status) for part in parts)]
+    reasons = dict.fromkeys(p.status_reason for p in parts if p.status == worst)
+    return worst, "; ".join(reason for reason in reasons if reason)
+
+
+def load_crystal(path: Path) -> CrystalBundle:
+    """Load one crystal record.
+
+    Parameters
+    ----------
+    path : pathlib.Path
+        The record, ``data/solid/crystals/<material>.toml``.
+
+    Returns
+    -------
+    CrystalBundle
+        The crystal. Its status is the least trusted of its parts'.
+
+    Raises
+    ------
+    DataError
+        If the record is malformed, or disagrees with the materials' registry or the
+        datasets it names.
+    """
+    with path.open("rb") as handle:
+        record = tomllib.load(handle)
+    name = path.stem
+    unknown = set(record) - _RECORD_KEYS
+    if unknown:
+        msg = f"{path.name}: unknown keys {sorted(unknown)}"
+        raise DataError(msg)
+    group = record["point_group"]
+    if group != material(name).point_group:
+        msg = f"{path.name}: point group {group}, but materials.toml says "
+        msg += material(name).point_group
+        raise DataError(msg)
+    fields: dict[str, Any] = {
+        key: tuple(value) if isinstance(value, list) else value
+        for key, value in record["frame"].items()
+    }
+    frame = CrystalFrame(
+        material=name,
+        point_group=group,
+        senses=tuple(Sense(**sense) for sense in record["senses"]),
+        **fields,
+    )
+    coefficients = read_coefficients(name, record["coefficients"])
+    status, reason = tensor_status(coefficients)
+    data = QuadraticTensor(
+        name,
+        f"quadratic/{name}",
+        group,
+        coefficients,
+        status=status,
+        status_reason=reason,
+    )
+    axis_models = tuple(model(axis_model) for axis_model in record["axis_models"])
+    status, reason = _least_trusted((*axis_models, data))
+    return CrystalBundle(
+        name=f"crystal/{name}",
+        frame=frame,
+        axis_models=axis_models,
+        data=data,
+        rule=record["kleinman_rule"],
+        temperature=record["temperature_k"],
+        status=status,
+        status_reason=reason,
+    )
+
+
+@functools.cache
+def _curated(name: str) -> CrystalBundle:
+    """Load a curated crystal once.
+
+    Parameters
+    ----------
+    name : str
+        The material's id.
+
+    Returns
+    -------
+    CrystalBundle
+        The crystal.
+    """
+    return load_crystal(CRYSTALS_DIRECTORY / f"{name}.toml")
+
+
+def crystal_bundle(name: str) -> CrystalBundle:
+    """Return a curated crystal: its axes, linear models and quadratic tensor.
+
+    Parameters
+    ----------
+    name : str
+        The material's id or an alias, such as ``"BBO"``.
+
+    Returns
+    -------
+    CrystalBundle
+        The crystal.
+
+    Raises
+    ------
+    UnavailableModelError
+        If no crystal record is curated for the material.
+
+    Examples
+    --------
+    >>> crystal_bundle("BBO").frame.axis_names
+    ('o', 'o', 'e')
+    """
+    entry = material(name)
+    if (CRYSTALS_DIRECTORY / f"{entry.id}.toml").is_file():
+        return _curated(entry.id)
+    group = entry.point_group
+    if group in CENTROSYMMETRIC_POINT_GROUPS:
+        why = f"point group {group} is centrosymmetric, so it has no second-order "
+        why += "response"
+    elif group == "432":
+        why = "point group 432 allows no quadratic tensor"
+    else:
+        why = "no crystal record is curated for it; build one with "
+        why += "CrystalBundle.from_parts"
+    msg = f"{entry.id}: {why}"
+    raise UnavailableModelError(msg)

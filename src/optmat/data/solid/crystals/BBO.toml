@@ -1,0 +1,50 @@
+# BBO's axes, linear models and quadratic tensor (OEP 9; optmat.solid.crystal).
+# The setting is that of optmat.solid.point_groups: Z the three-fold axis, X normal to
+# a mirror plane, Y in it.
+
+point_group = "3m"
+axis_models = [
+    "tamosauskas_2018/sellmeier_o",
+    "tamosauskas_2018/sellmeier_o",
+    "tamosauskas_2018/sellmeier_e",
+]
+temperature_k = 293.15
+kleinman_rule = "permutation_mean"
+
+[frame]
+axis_names = ["o", "o", "e"]
+setting = ["+x", "+y", "+z"]
+crystallographic_note = "Hexagonal cell: Z along c, and X along an a axis, normal to a mirror plane"
+source = "TC-1200"
+
+[[senses]]
+freedom = "180 deg about Z"
+fixed_by = "d22"
+statement = "+Y is the sense for which d22 is positive"
+source = "TC-1201"
+
+[[senses]]
+freedom = "180 deg about Y"
+fixed_by = "d31"
+statement = "+Z is the sense for which d31 is positive"
+source = "TC-1201"
+
+[coefficients.d22]
+state = "unavailable"
+reason = "BBO's second-order coefficients are not yet curated"
+register = "TC-1202"
+
+[coefficients.d31]
+state = "unavailable"
+reason = "BBO's second-order coefficients are not yet curated"
+register = "TC-1202"
+
+[coefficients.d33]
+state = "unavailable"
+reason = "BBO's second-order coefficients are not yet curated"
+register = "TC-1202"
+
+[coefficients.d15]
+state = "unavailable"
+reason = "BBO's second-order coefficients are not yet curated"
+register = "TC-1202"
