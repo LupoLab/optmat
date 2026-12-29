@@ -553,20 +553,22 @@ def test_kleins_effective_coefficients(which, mixed):
 
     def measured(name):
         dataset = _catalogue.dataset(f"klein_2003/{name}")
-        angles = [float(dataset.parameters[k]) for k in ("theta_deg", "phi_deg")]
+        theta, phi = (
+            float(str(dataset.parameters[k])) for k in ("theta_deg", "phi_deg")
+        )
         value = float(dataset.scaled_values()[0])
-        return value, float(dataset.standard_uncertainty()[0]), angles
+        return value, float(dataset.standard_uncertainty()[0]), theta, phi
 
-    value, sigma, angles = measured("deff_II_XZ")
-    assert abs(abs(_d_eff(d, *angles, "oe")) - value) < sigma  # 1.563 against 1.50
+    value, sigma, theta, phi = measured("deff_II_XZ")
+    assert abs(abs(_d_eff(d, theta, phi, "oe")) - value) < sigma  # 1.563 against 1.50
     # Two registered disagreements (TC-1213), asserted so that a change is noticed.
-    value, sigma, (theta, _) = measured("deff_I_YZ")
+    value, sigma, theta, _ = measured("deff_I_YZ")
     for phi in (90, 270):  # which of the two cuts was measured is not stated
         ours = abs(_d_eff(d, theta, phi, "oo"))
         assert 2.01 < ours < 2.05
         assert 3 < (ours - value) / sigma < 4
-    value, sigma, angles = measured("deff_I_XZ")
-    ours = abs(_d_eff(d, *angles, "oo"))
+    value, sigma, theta, phi = measured("deff_I_XZ")
+    ours = abs(_d_eff(d, theta, phi, "oo"))
     assert ours == close(mixed * np.sin(np.radians(22.88)))  # 0.0154, 0.0120
     assert 4 < (value - ours) / sigma < 5
 
