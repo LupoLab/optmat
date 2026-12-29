@@ -33477,3 +33477,24 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Consequence:** SEP 8's `symmetrise=True` on the data tensor gives those lower values;
   solprop is passed the conservative tensor.
 - **Status:** decided.
+
+## TC-1227 The criterion for Ukachi et al.'s phase-matching temperatures (2026-12-29)
+
+- **Where:** `tests/solid/test_lbo_temperatures.py`; OEP 9, sections 5 and 8.
+- **Written before the comparison.** No model temperature had been computed at these
+  wavelengths when this entry was committed. Printed values at neighbouring wavelengths
+  allow a guess, so this fixes the rule and blinds nobody.
+- **Observations:** type I doubling along x of 1.025, 1.100, 1.150 and 1.200 um (Ukachi et al.
+  1992, Table 1).
+- **Criterion:** |model - observed| <= 2 u, with u^2 = (0.5 C)^2 + (1 C / sqrt 3)^2 + (s x
+  0.5 nm / sqrt 3)^2: the stated accuracy; the effect of the position in the oven, which they
+  neglect as below 1 C (p. 4 of the paper); and the rounding of the printed wavelength, with s
+  the slope dT/d(lambda) of the model tested.
+- **Roles:** for the 2018 relation the comparison is independent, as far as its paper says
+  what it used. For Kato's Eq. 4 of 1994, the default, it is not: his Fig. 1 shows these points
+  beside the fit. The criterion is applied to both, and both results are registered.
+- **What it can show:** agreement supports type I doubling along x from 1.025 to 1.200 um, and
+  nothing else. Their source has a linewidth of up to 3 nm and no stated calibration, so a
+  failure would not separate the model's error from the wavelength's.
+- **Nothing is adjusted either way.**
+- **Status:** open; the result follows in its own entry.
