@@ -494,7 +494,8 @@ class QuadraticTensor(Identified):
         least trusted sign that enters it. Its uncertainty is the weighted **linear**
         sum of theirs (coefficients measured against one reference share its error),
         combined in quadrature with the largest change the rule made to any of them;
-        it is NaN where one of theirs is.
+        it is NaN where one of theirs is. A neglected coefficient enters as zero, and
+        only through that change.
 
         Parameters
         ----------
@@ -573,7 +574,8 @@ class QuadraticTensor(Identified):
         change = max(
             abs(c.value - derived[component_index(c.component)]) for c, _ in joined
         )
-        spread = sum(weight * c.uncertainty for c, weight in joined)
+        # What neglecting a coefficient does is in the change; it has no uncertainty.
+        spread = sum(weight * c.uncertainty for c, weight in joined if c in values)
 
         wavelengths = {c.wavelengths for c in values}
         temperatures = {c.temperature for c in values}

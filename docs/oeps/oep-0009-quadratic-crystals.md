@@ -1250,6 +1250,9 @@ part. None is curated yet.
   - Coefficients joined by the Kleinman rule take the least trusted sign status among
     them, and one uncertainty: the weighted linear sum of theirs (they share a scale), in
     quadrature with the largest departure in the joined set. Section 4.4 leaves this open.
+    A neglected coefficient enters only through that departure.
+  - A coefficient that fixes a sense must be named by the tensor, and cannot be
+    neglected; it may be unavailable.
   - `from_parts` takes a `temperature`, which section 6 does not list. Its bundle is named
     `user/<material>`.
 - **Decisions:** Q1, the mirror normal to $X$ (TC-1200); Q2, the senses by $d_{22} > 0$ and
@@ -1272,6 +1275,10 @@ part. None is curated yet.
 - **Checked against the primary:** the pages cited in TC-1200 and TC-1201, read in the
   library, except the two piezoelectric standards, which were read for this proposal and
   not again.
+- **Review:** a fresh-context AI review (Opus 5.6) of the branch re-derived every group's
+  pattern and both frame maps with its own code and confirmed them. Its findings on the
+  record reader, the check of the senses, the messages of `crystal_bundle` and the
+  uncertainty of a joined coefficient were reproduced by failing tests and fixed.
 - **Limitations:** BBO has no tensor, so its bundle is `provisional` and its numbers
   raise. Its linear models hold at one assumed temperature, 293.15 K. The handoff to
   solprop is documented and not run here.

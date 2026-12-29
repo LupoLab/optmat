@@ -25,7 +25,7 @@ from optmat.solid.point_groups import (
 # Rotation matrices and group averages of entries of order one: rounding only.
 ATOL = 1e-12
 
-# Boyd, Nonlinear Optics, Table 1.5.2 and Fig. 1.5.3 (library pages 69-71): the number
+# Boyd, Nonlinear Optics, Table 1.5.2 and Fig. 1.5.3: the number
 # of independent elements of d_il.
 COMPONENTS = {
     **{"1": 18, "2": 8, "m": 10, "222": 3, "mm2": 5, "4": 4, "-4": 4, "422": 1},
@@ -82,6 +82,34 @@ def test_the_projector_gives_the_invariant_tensors(group):
     full = _invariant(group)
     for element in elements(group):
         np.testing.assert_allclose(transform(full, element), full, atol=ATOL)
+
+
+# The nonvanishing entries d_il in the setting (Boyd, Table 1.5.2).
+PATTERNS = {
+    "222": "14 25 36",
+    "mm2": "15 24 31 32 33",
+    "4": "14 15 24 25 31 32 33",
+    "-4": "14 15 24 25 31 32 36",
+    "422": "14 25",
+    "4mm": "15 24 31 32 33",
+    "-42m": "14 25 36",
+    "3": "11 12 14 15 16 21 22 24 25 26 31 32 33",
+    "32": "11 12 14 25 26",
+    "3m": "15 16 21 22 24 31 32 33",
+    "6": "14 15 24 25 31 32 33",
+    "-6": "11 12 16 21 22 26",
+    "622": "14 25",
+    "6mm": "15 24 31 32 33",
+    "-6m2": "16 21 22",
+    "23": "14 25 36",
+    "-43m": "14 25 36",
+}
+
+
+@pytest.mark.parametrize("group", FREE)
+def test_the_pattern_of_each_group_in_its_setting(group):
+    found = {f"{row + 1}{column + 1}" for row, column in np.argwhere(allowed(group))}
+    assert found == set(PATTERNS[group].split())
 
 
 def test_the_allowed_entries_of_bbos_group():

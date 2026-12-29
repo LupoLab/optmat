@@ -41,7 +41,7 @@ from optmat.exceptions import ArgumentError, DataError, UnavailableModelError
 from optmat.identity import Identified, Status, source_ids
 from optmat.materials import CENTROSYMMETRIC_POINT_GROUPS, material
 from optmat.solid import SOLID_DATA_DIRECTORY, point_groups
-from optmat.solid._crystal_records import read_coefficients
+from optmat.solid._crystal_records import check_table, number, read_coefficients
 from optmat.solid.models.base import Model
 from optmat.solid.models.registry import model
 from optmat.solid.quadratic import (
@@ -83,6 +83,12 @@ _RECORD_KEYS: Final = frozenset(
         "coefficients",
     }
 )
+
+_FRAME_KEYS: Final = frozenset({"axis_names", "setting"})
+_FRAME_OPTIONS: Final = frozenset(
+    {"crystallographic", "crystallographic_note", "index_order", "source"}
+)
+_SENSE_KEYS: Final = frozenset({"freedom", "fixed_by", "statement"})
 
 _TRUST: Final[tuple[Status, ...]] = (
     "validated",
@@ -449,15 +455,20 @@ class CrystalBundle(Identified):
         if self.rule not in KLEINMAN_RULES:
             msg = f"{self.name}: unknown Kleinman rule {self.rule!r}"
             raise ArgumentError(msg)
-        fixing = {sense.fixed_by for sense in frame.senses}
-        for c in data.coefficients:
-            if (
-                c.component in fixing
-                and c.state == "value"
-                and (c.sign != "convention" or c.value <= 0)
-            ):
-                msg = f"{self.name}: {c.component} fixes the sense of an axis, so it "
-                msg += "is positive, with the sign status 'convention'"
+        named = {c.component: c for c in data.coefficients}
+        for fixing in (sense.fixed_by for sense in frame.senses):
+            if fixing == _PHYSICAL:
+                continue
+            c = named.get(fixing)
+            problem = ""
+            if c is None:  # only tied to a named one, perhaps with the other sign
+                problem = f"{data.name} must name it"
+            elif c.state == "neglected":
+                problem = "it cannot be neglected"
+            elif c.state == "value" and (c.sign != "convention" or c.value <= 0):
+                problem = "it is positive, with the sign status 'convention'"
+            if problem:
+                msg = f"{self.name}: {fixing} fixes the sense of an axis, so {problem}"
                 raise DataError(msg)
 
     @classmethod
@@ -625,7 +636,8 @@ class CrystalBundle(Identified):
             :math:`x, y, z` last.
         """
         # A model shared by two axes is evaluated, and warns, once.
-        values = {id(m): m.permittivity(wavelength) for m in self.axis_models}
+        models = {id(m): m for m in self.axis_models}
+        values = {key: m.permittivity(wavelength) for key, m in models.items()}
         return np.stack([values[id(m)] for m in self.axis_models], axis=-1)
 
     def at_temperature(self, temperature: float) -> "CrystalBundle":
@@ -777,10 +789,15 @@ def load_crystal(path: Path) -> CrystalBundle:
     with path.open("rb") as handle:
         record = tomllib.load(handle)
     name = path.stem
-    unknown = set(record) - _RECORD_KEYS
-    if unknown:
-        msg = f"{path.name}: unknown keys {sorted(unknown)}"
-        raise DataError(msg)
+    try:
+        check_table(record, "the record", _RECORD_KEYS)
+        check_table(record["frame"], "frame", _FRAME_KEYS, _FRAME_OPTIONS)
+        for sense in record["senses"]:
+            check_table(sense, "sense", _SENSE_KEYS, frozenset({"source"}))
+        temperature = number(record["temperature_k"], "temperature_k")
+    except DataError as exc:
+        msg = f"{path.name}: {exc}"
+        raise DataError(msg) from exc
     group = record["point_group"]
     if group != material(name).point_group:
         msg = f"{path.name}: point group {group}, but materials.toml says "
@@ -796,7 +813,7 @@ def load_crystal(path: Path) -> CrystalBundle:
         senses=tuple(Sense(**sense) for sense in record["senses"]),
         **fields,
     )
-    coefficients = read_coefficients(name, record["coefficients"])
+    coefficients = read_coefficients(name, group, record["coefficients"])
     status, reason = tensor_status(coefficients)
     data = QuadraticTensor(
         name,
@@ -814,7 +831,7 @@ def load_crystal(path: Path) -> CrystalBundle:
         axis_models=axis_models,
         data=data,
         rule=record["kleinman_rule"],
-        temperature=record["temperature_k"],
+        temperature=temperature,
         status=status,
         status_reason=reason,
     )
@@ -864,13 +881,15 @@ def crystal_bundle(name: str) -> CrystalBundle:
     if (CRYSTALS_DIRECTORY / f"{entry.id}.toml").is_file():
         return _curated(entry.id)
     group = entry.point_group
-    if group in CENTROSYMMETRIC_POINT_GROUPS:
+    if entry.kind != "crystal":
+        why = f"it is a {entry.kind}, not a crystal"
+    elif group in CENTROSYMMETRIC_POINT_GROUPS:
         why = f"point group {group} is centrosymmetric, so it has no second-order "
         why += "response"
     elif group == "432":
         why = "point group 432 allows no quadratic tensor"
     else:
-        why = "no crystal record is curated for it; build one with "
-        why += "CrystalBundle.from_parts"
+        why = "no crystal record is curated for it; if it has no inversion centre, "
+        why += "build one with CrystalBundle.from_parts"
     msg = f"{entry.id}: {why}"
     raise UnavailableModelError(msg)

@@ -33071,7 +33071,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   3m with the "mirror plane perpendicular to x", yyy = -yxx = -xxy = -xyx. Shoji et al.
   (1999, pp. 622-623, Table 2, doi:10.1364/josab.16.000620) and Klein et al. (2003,
   Eqs. 1 and 2, p. 164, doi:10.1016/s0925-3467(02)00360-9) state no mirror, but use d22
-  and d_eff = d31 sin(theta) - d22 cos(theta) sin(3 phi), the form this setting gives.
+  and d_eff = d31 sin(theta) - d22 cos(theta) sin(3 phi), the form this setting gives
+  (Shoji et al. with the walk-off added to theta).
   Bache et al. (2013, pp. 362-363, doi:10.1364/ome.3.000357): the mirror is
   perpendicular to X, and older work that took it parallel has d11 as the largest
   coefficient. Read for OEP 9 and not again here: the standards on piezoelectric
@@ -33100,7 +33101,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   signs, from 1.76 +- 0.08 pm/V measured in the YZ plane against 2.04 (same signs) and
   1.84 pm/V (opposite). Their pp. 164-166 do not say how the senses of their +Y and +Z
   were fixed, so this says which of the two inequivalent YZ cuts the sample was, and does
-  not contradict the convention.
+  not contradict the convention. Bache et al. (2013, p. 362) also state that d22 and d31
+  have opposite signs in BBO; that page does not say how the senses are fixed.
 - **Doubt:** the convention does not say which way a given sample's +Y and +Z point. The
   sign of d31 relative to d22 changes d_eff between the cuts at phi = 90 and 270 degrees.
 - **Status:** decided.

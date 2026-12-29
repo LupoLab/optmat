@@ -12,7 +12,7 @@ source's axis labels are mapped to the setting's.
 
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
@@ -21,11 +21,11 @@ import numpy as np
 from optmat import _catalogue
 from optmat._axes import signed_axes
 from optmat.datasets import Dataset, SourceFrame
-from optmat.exceptions import DataError
+from optmat.exceptions import DataError, OptmatError
 from optmat.solid import point_groups
 from optmat.solid.quadratic import Coefficient, component_index
 
-__all__ = ["read_coefficients"]
+__all__ = ["check_table", "number", "read_coefficients"]
 
 _REASONED: Final = frozenset({"state", "reason", "register"})
 _REQUIRED: Final = frozenset({"state", "dataset", "wavelength_nm", "sign", "sense"})
@@ -44,19 +44,79 @@ class _Row:
     ----------
     value : float
         The value, m/V, or a ratio.
-    relative : float
-        Its relative standard uncertainty; NaN where none is stated.
+    uncertainty : float
+        Its standard uncertainty, in the value's unit; NaN where none is stated.
     wavelengths : tuple of float
         The vacuum wavelengths, m.
     """
 
     value: float
-    relative: float
+    uncertainty: float
     wavelengths: tuple[float, ...]
 
 
+def check_table(
+    table: object,
+    what: str,
+    required: frozenset[str],
+    optional: frozenset[str] = frozenset(),
+) -> None:
+    """Check the keys of a record's table.
+
+    Parameters
+    ----------
+    table : object
+        What the record holds.
+    what : str
+        What it is, for error messages.
+    required, optional : frozenset of str
+        The keys it must and may have.
+
+    Raises
+    ------
+    DataError
+        If it is not a table, or a key is missing or unknown.
+    """
+    if not isinstance(table, Mapping):
+        msg = f"{what} is a table, not {table!r}"
+        raise DataError(msg)
+    unknown = set(table) - required - optional
+    if unknown:
+        msg = f"{what} has unknown keys {sorted(unknown)}"
+        raise DataError(msg)
+    if not required <= set(table):
+        msg = f"{what} lacks {sorted(required - set(table))}"
+        raise DataError(msg)
+
+
+def number(value: object, what: str) -> float:
+    """Return a record's number as a float.
+
+    Parameters
+    ----------
+    value : object
+        What the record holds.
+    what : str
+        What it is, for error messages.
+
+    Returns
+    -------
+    float
+        The number.
+
+    Raises
+    ------
+    DataError
+        If it is not a number.
+    """
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        msg = f"{what} is a number, not {value!r}"
+        raise DataError(msg)
+    return float(value)
+
+
 def read_coefficients(
-    material: str, entries: Mapping[str, Mapping[str, Any]]
+    material: str, group: str, entries: Mapping[str, Any]
 ) -> tuple[Coefficient, ...]:
     """Return the coefficients of a crystal record.
 
@@ -64,6 +124,8 @@ def read_coefficients(
     ----------
     material : str
         The crystal's material id.
+    group : str
+        Its point group, whose setting the components refer to.
     entries : mapping
         The record's ``[coefficients]`` tables, by component.
 
@@ -79,10 +141,12 @@ def read_coefficients(
     """
     found: dict[str, Coefficient] = {}
     # A ratio needs its reference, so the entries that name one are read last.
-    for name in sorted(entries, key=lambda n: "times" in entries[n]):
+    for name in sorted(
+        entries, key=lambda n: isinstance(entries[n], Mapping) and "times" in entries[n]
+    ):
         try:
-            found[name] = _coefficient(material, name, entries[name], found)
-        except DataError as exc:
+            found[name] = _coefficient(material, group, name, entries[name], found)
+        except OptmatError as exc:
             msg = f"{material} {name}: {exc}"
             raise DataError(msg) from exc
     return tuple(found[name] for name in entries)
@@ -90,8 +154,9 @@ def read_coefficients(
 
 def _coefficient(
     material: str,
+    group: str,
     name: str,
-    entry: Mapping[str, Any],
+    entry: Any,
     found: Mapping[str, Coefficient],
 ) -> Coefficient:
     """Return one coefficient.
@@ -100,6 +165,8 @@ def _coefficient(
     ----------
     material : str
         The crystal's material id.
+    group : str
+        Its point group.
     name : str
         The component, in the setting.
     entry : mapping
@@ -123,28 +190,34 @@ def _coefficient(
         return Coefficient(
             name, str(entry["state"]), reason=str(entry["reason"]), register=register
         )
-    dataset = _catalogue.dataset(entry["dataset"])
+    dataset = _dataset(str(entry["dataset"]))
     _check_dataset(dataset, material, ratio="times" in entry)
-    row = _row(dataset, float(entry["wavelength_nm"]))
+    wavelength_nm = number(entry["wavelength_nm"], "wavelength_nm")
+    row = _row(dataset, wavelength_nm)
     parameters = dataset.parameters
     frames = _catalogue.source(dataset.source).frames
     component, turn = _in_setting(
-        str(parameters["component"]), frames[str(parameters["frame"])]
+        str(parameters["component"]), frames[str(parameters["frame"])], group
     )
     if component != name:
         msg = f"{dataset.key} gives {component} of the setting"
         raise DataError(msg)
-    value, relative, method = turn * row.value, row.relative, _method(parameters)
+    value, uncertainty, method = turn * row.value, row.uncertainty, _method(parameters)
     sources = [dataset.key]
     if "times" in entry:
-        reference = _reference(dataset, material, entry, found, frames)
-        value *= reference.value * reference.turn
-        relative = math.hypot(relative, reference.relative)
+        reference, reference_turn = _reference(
+            dataset, material, group, entry, found, frames
+        )
+        # Absolute, not relative, so that a printed zero keeps its uncertainty.
+        uncertainty = math.hypot(
+            value * reference.uncertainty, reference.value * uncertainty
+        )
+        value *= reference.value * reference_turn
         method = f"relative to {entry['times']}"
         sources.append(reference.source)
     sense = 1.0 if entry["sense"] == "+" else -1.0
     if parameters["sign"] == "unknown":
-        value = sense * abs(value)
+        value = sense * abs(value) + 0.0  # no negative zero
     elif value * sense < 0:
         msg = f"the sense {entry['sense']!r} contradicts the sign {dataset.key} states"
         raise DataError(msg)
@@ -157,7 +230,7 @@ def _coefficient(
         state="value",
         value=value,
         sign=str(entry["sign"]),
-        uncertainty=abs(value) * relative,
+        uncertainty=uncertainty,
         level=dataset.uncertainty.level,
         wavelengths=row.wavelengths,
         temperature=(
@@ -171,7 +244,7 @@ def _coefficient(
     )
 
 
-def _check_entry(entry: Mapping[str, Any]) -> None:
+def _check_entry(entry: Any) -> None:
     """Check an entry's keys, its sense and its register entry.
 
     Parameters
@@ -185,18 +258,16 @@ def _check_entry(entry: Mapping[str, Any]) -> None:
         If a key is missing or unknown, the sense is not a sign, or a decision has no
         register entry.
     """
-    if "state" not in entry:
-        msg = "an entry needs its state"
+    if not isinstance(entry, Mapping) or "state" not in entry:
+        msg = f"an entry is a table with its state, not {entry!r}"
         raise DataError(msg)
     value = entry["state"] == "value"
-    required = _REQUIRED if value else _REASONED
-    unknown = set(entry) - required - (_OPTIONAL if value else frozenset())
-    if unknown:
-        msg = f"unknown keys {sorted(unknown)}"
-        raise DataError(msg)
-    if not required <= set(entry):
-        msg = f"the entry lacks {sorted(required - set(entry))}"
-        raise DataError(msg)
+    check_table(
+        entry,
+        "the entry",
+        _REQUIRED if value else _REASONED,
+        _OPTIONAL if value else frozenset(),
+    )
     if value and entry["sense"] not in {"+", "-"}:
         msg = f"the sense is '+' or '-', not {entry['sense']!r}"
         raise DataError(msg)
@@ -204,6 +275,31 @@ def _check_entry(entry: Mapping[str, Any]) -> None:
     if decided and not _ENTRY.fullmatch(str(entry.get("register", ""))):
         msg = "a decision names its register entry, TC-n"
         raise DataError(msg)
+
+
+def _dataset(key: str) -> Dataset:
+    """Return a dataset by its key.
+
+    Parameters
+    ----------
+    key : str
+        ``<source>/<dataset>``.
+
+    Returns
+    -------
+    Dataset
+        The dataset.
+
+    Raises
+    ------
+    DataError
+        If there is none.
+    """
+    try:
+        return _catalogue.dataset(key)
+    except KeyError as exc:
+        msg = f"no dataset {key!r}"
+        raise DataError(msg) from exc
 
 
 def _check_dataset(dataset: Dataset, material: str, *, ratio: bool) -> None:
@@ -261,8 +357,11 @@ def _row(dataset: Dataset, wavelength_nm: float) -> _Row:
     """
     wavelength = wavelength_nm * 1e-9
     if dataset.abscissa == "none":
-        stated: Any = dataset.parameters["wavelengths_nm"]
-        given = tuple(float(w) * 1e-9 for w in stated)
+        stated = dataset.parameters["wavelengths_nm"]
+        if not isinstance(stated, Sequence) or isinstance(stated, str) or not stated:
+            msg = f"{dataset.key}: wavelengths_nm is a list, not {stated!r}"
+            raise DataError(msg)
+        given = tuple(number(w, "wavelengths_nm") * 1e-9 for w in stated)
         at = np.full(len(dataset), given[0])
         # Second-harmonic generation is described by its fundamental alone.
         wavelengths = given[:1] if dataset.parameters["process"] == "shg" else given
@@ -275,15 +374,18 @@ def _row(dataset: Dataset, wavelength_nm: float) -> _Row:
         msg = f"{dataset.key} has no single value at {wavelength_nm:g} nm"
         raise DataError(msg)
     printed = float(dataset.scaled_values()[rows[0]])
-    half = 0.5 if dataset.parameters.get("convention") == "chi2" else 1.0
+    # A ratio is the same in both conventions.
+    absolute = dataset.quantity == _COEFFICIENT
+    half = absolute and dataset.parameters["convention"] == "chi2"
+    unit = _UNITS[dataset.unit] * (0.5 if half else 1.0)
     return _Row(
-        value=printed * _UNITS[dataset.unit] * half,
-        relative=float(dataset.standard_uncertainty()[rows[0]]) / abs(printed),
+        value=printed * unit,
+        uncertainty=float(dataset.standard_uncertainty()[rows[0]]) * unit,
         wavelengths=wavelengths,
     )
 
 
-def _in_setting(component: str, frame: SourceFrame) -> tuple[str, float]:
+def _in_setting(component: str, frame: SourceFrame, group: str) -> tuple[str, float]:
     """Return a source's component by its name in the setting.
 
     Parameters
@@ -292,6 +394,8 @@ def _in_setting(component: str, frame: SourceFrame) -> tuple[str, float]:
         The component, in the source's axes.
     frame : SourceFrame
         Those axes.
+    group : str
+        The crystal's point group.
 
     Returns
     -------
@@ -299,7 +403,16 @@ def _in_setting(component: str, frame: SourceFrame) -> tuple[str, float]:
         The component of the setting that it is.
     sign : float
         1, or -1 where the map reverses it.
+
+    Raises
+    ------
+    DataError
+        If the axes are mapped to another group's setting.
     """
+    if frame.point_group != group:
+        msg = f"the frame {frame.id!r} is of point group {frame.point_group}, "
+        msg += f"not {group}"
+        raise DataError(msg)
     unit = np.zeros((3, 6))
     unit[component_index(component)] = 1.0
     # The rows of the map are the source's axes in the setting, so its transpose takes
@@ -333,35 +446,14 @@ def _method(parameters: Mapping[str, object]) -> str:
     )
 
 
-@dataclass(frozen=True)
-class _Reference:
-    """The coefficient that a ratio multiplies.
-
-    Attributes
-    ----------
-    value : float
-        Its value, m/V.
-    turn : float
-        -1 where the source's label of it is reversed in the setting, else 1.
-    relative : float
-        Its relative standard uncertainty.
-    source : str
-        Its datasets.
-    """
-
-    value: float
-    turn: float
-    relative: float
-    source: str
-
-
 def _reference(
     dataset: Dataset,
     material: str,
+    group: str,
     entry: Mapping[str, Any],
     found: Mapping[str, Coefficient],
     frames: Mapping[str, SourceFrame],
-) -> _Reference:
+) -> tuple[Coefficient, float]:
     """Return the coefficient a ratio multiplies.
 
     Parameters
@@ -370,6 +462,8 @@ def _reference(
         The ratio.
     material : str
         The crystal's material id.
+    group : str
+        Its point group.
     entry : mapping
         The ratio's entry in the crystal record.
     found : mapping
@@ -379,19 +473,23 @@ def _reference(
 
     Returns
     -------
-    _Reference
+    reference : Coefficient
         The reference.
+    turn : float
+        -1 where the source's label of it is reversed in the setting, else 1.
 
     Raises
     ------
     DataError
         If the entry names another coefficient than the ratio's reference, one with no
-        value, or one at another wavelength.
+        value, or one at another wavelength; or if it calls the ratio's sign measured
+        while the reference's is not known.
     """
     times, parameters = str(entry["times"]), dataset.parameters
     component, turn = _in_setting(
         str(parameters["reference_component"]),
         frames[str(parameters["reference_frame"])],
+        group,
     )
     reference = found.get(times)
     if reference is None or reference.state != "value":
@@ -401,14 +499,16 @@ def _reference(
         msg = f"{dataset.key} is relative to {parameters['reference_material']} "
         msg += f"{component}, not {times}"
         raise DataError(msg)
-    stated: Any = parameters.get("reference_wavelength_nm", entry["wavelength_nm"])
+    if entry["sign"] == "measured" and reference.sign not in {"measured", "convention"}:
+        msg = f"the sign of {times} is only {reference.sign}, so a sign relative to it "
+        msg += "is not measured"
+        raise DataError(msg)
+    stated = number(
+        parameters.get("reference_wavelength_nm", entry["wavelength_nm"]),
+        "reference_wavelength_nm",
+    )
     if not math.isclose(reference.wavelengths[0], stated * 1e-9, rel_tol=1e-6):
         msg = f"the reference of {dataset.key} was measured at {stated:g} nm, "
         msg += f"{times} is at {reference.wavelengths[0] * 1e9:g} nm"
         raise DataError(msg)
-    return _Reference(
-        value=reference.value,
-        turn=turn,
-        relative=reference.uncertainty / abs(reference.value),
-        source=reference.source,
-    )
+    return reference, turn

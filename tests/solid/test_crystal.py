@@ -281,6 +281,24 @@ def test_a_sense_needs_the_convention_as_its_sign():
         bundle(data=data)
 
 
+def _with(name, coefficient):
+    kept = (coefficient if c.component == name else c for c in BBO.coefficients)
+    return dataclasses.replace(BBO, coefficients=tuple(kept))
+
+
+def test_a_sense_is_not_fixed_through_a_tied_component():
+    # d21 = -d22 in 3m: a positive d21 would put d22 > 0 along -Y.
+    d21 = dataclasses.replace(BBO.coefficients[0], component="d21")
+    with pytest.raises(DataError, match=r"d22 fixes the sense.*must name it"):
+        bundle(data=_with("d22", d21))
+
+
+def test_a_neglected_coefficient_fixes_no_sense():
+    d31 = Coefficient("d31", "neglected", reason="small", register="TC-1")
+    with pytest.raises(DataError, match=r"d31 fixes the sense.*cannot be neglected"):
+        bundle(data=_with("d31", d31))
+
+
 def test_two_different_models_of_one_axis_are_refused():
     o, _, e = bbo_models()
     other = o.with_parameters(intervals=((300e-9, 1e-6),))
@@ -360,6 +378,20 @@ def test_the_principal_permittivity(shape):
 def test_the_permittivity_warns_out_of_range():
     with pytest.warns(ModelRangeWarning):
         bundle().principal_permittivity(10e-6)
+
+
+def test_a_shared_model_is_evaluated_once(monkeypatch):
+    calls = []
+    permittivity = type(bbo_models()[0]).permittivity
+
+    def counted(self, wavelength):
+        calls.append(self.name)
+        return permittivity(self, wavelength)
+
+    monkeypatch.setattr(type(bbo_models()[0]), "permittivity", counted)
+    crystal = bundle()
+    crystal.principal_permittivity(800e-9)
+    assert calls == [crystal.axis_models[0].name, crystal.axis_models[2].name]
 
 
 def test_a_bundle_stays_at_its_models_temperature():

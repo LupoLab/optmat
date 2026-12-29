@@ -90,8 +90,8 @@ def test_chi2_is_twice_d():
     # and P_Z = 2 eps0 d32 E^2, with d32 = d31 = -0.04 pm/V.
     field = np.array([0.0, 1e8, 0.0])  # V/m
     p = EPS0 * np.einsum("ijk,j,k->i", trigonal().chi2, field, field)
-    assert p[1] == pytest.approx(2 * EPS0 * 2e-12 * 1e16, rel=1e-12)
-    assert p[2] == pytest.approx(2 * EPS0 * -0.04e-12 * 1e16, rel=1e-12)
+    assert p[1] == pytest.approx(2 * EPS0 * 2e-12 * 1e16, rel=1e-12, abs=0)
+    assert p[2] == pytest.approx(2 * EPS0 * -0.04e-12 * 1e16, rel=1e-12, abs=0)
     assert p[0] == 0
 
 
@@ -176,6 +176,16 @@ def test_a_neglected_coefficient_joins_the_mean():
     assert derived.states[0, 4] == "value"
     alone = trigonal(d33=neglected("d33")).kleinman("permutation_mean")
     assert alone.states[2, 2] == "neglected"
+
+
+def test_a_neglected_coefficient_has_no_uncertainty_to_miss():
+    d31 = value("d31", 0.03, uncertainty=0.003e-12)
+    joined = trigonal(d31=d31, d15=neglected("d15")).kleinman("permutation_mean")
+    # d31 enters with weight 1/3; the rule moved it by 0.02 pm/V.
+    expected = math.hypot(0.003 / 3, 0.02)
+    found = {c.component: pm(c.uncertainty) for c in joined.coefficients}
+    assert found["d31"] == close(expected)
+    assert found["d15"] == close(expected)
 
 
 def test_a_coefficient_kleinman_symmetry_forbids_becomes_zero():

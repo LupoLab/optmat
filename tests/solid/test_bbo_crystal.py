@@ -15,6 +15,7 @@ from optmat.datasets import load_source
 from optmat.exceptions import DataError, OptmatError, UnavailableModelError
 from optmat.materials import Material, material
 from optmat.solid import crystal as crystal_module
+from optmat.solid._crystal_records import read_coefficients
 from optmat.solid.crystal import crystal_bundle, load_crystal
 from optmat.solid.models.registry import default_model
 
@@ -61,6 +62,41 @@ DATASETS = [
     ("r31_signed", RATIO, "1", {}, {"component": "d31", "sign": "measured"}),
     ("r31_kdp", RATIO, "1", {}, {"component": "d31", "reference_material": "KDP"}),
     ("r31_852", RATIO, "1", {}, {"component": "d31", "reference_wavelength_nm": 852}),
+    ("r31_chi", RATIO, "1", {}, {"component": "d31", "convention": "chi2"}),
+    (
+        "r31_turned",
+        RATIO,
+        "1",
+        {},
+        {
+            "component": "d31",
+            "sign": "measured",
+            "reference_component": "d11",
+            "reference_frame": "turned",
+        },
+    ),
+    ("r31_foreign", RATIO, "1", {}, {"component": "d31", "reference_frame": "foreign"}),
+    ("r31_text", RATIO, "1", {}, {"component": "d31", "reference_wavelength_nm": "x"}),
+    ("r31_zero", RATIO, "1", {}, {"component": "d31"}),
+    ("r33_signed", RATIO, "1", {}, {"component": "d33", "sign": "measured"}),
+    (
+        "r33_d15",
+        RATIO,
+        "1",
+        {},
+        {"component": "d33", "sign": "measured", "reference_component": "d15"},
+    ),
+    ("d15", D, "pm/V", {}, {"component": "d15"}),
+    ("foreign", D, "pm/V", {}, {"component": "d22", "frame": "foreign"}),
+    ("misnamed", D, "pm/V", {}, {"component": "d_22"}),
+    ("zero", D, "pm/V", {}, {"component": "d33"}),
+    (
+        "scalar",
+        D,
+        "pm/V",
+        {"abscissa": "none"},
+        {"component": "d22", "wavelengths_nm": 1064},
+    ),
     (
         "deff",
         "effective_second_order_coefficient",
@@ -71,6 +107,14 @@ DATASETS = [
     ("tpm", "phase_matching_temperature", "K", {"abscissa": "none"}, {}),
 ]
 VALUES = {"r31": "0.02", "r31_signed": "-0.02", "r31_kdp": "0.02", "r31_852": "0.02"}
+VALUES |= {"r31_chi": "0.02", "r31_turned": "-0.02", "r31_foreign": "0.02"}
+VALUES |= {
+    "r33_d15": "0.02",
+    "r31_text": "0.02",
+    "r31_zero": "0",
+    "zero": "0",
+    "r33_signed": "0.02",
+}
 VALUES |= {"d33": "0.05", "d33_signed": "0.05", "d11_signed": "2.0", "si": "2.0e-12"}
 
 
@@ -79,13 +123,17 @@ def _lines(values):
 
 
 def _source(tmp_path):
-    frames = [("paper", ["+X", "+Y", "+Z"]), ("turned", ["-Y", "+X", "+Z"])]
+    frames = [
+        ("paper", "3m", ["+X", "+Y", "+Z"]),
+        ("turned", "3m", ["-Y", "+X", "+Z"]),
+        ("foreign", "mm2", ["+X", "+Y", "+Z"]),
+    ]
     text = 'citation = "A. Demo, J. Test 1, 1 (2000)"\nkind = "measurement"\n'
-    for name, setting in frames:
+    for name, group, setting in frames:
         text += "[[frames]]\n" + _lines(
             {
                 "id": name,
-                "point_group": "3m",
+                "point_group": group,
                 "axes": ["x", "y", "z"],
                 "setting": setting,
                 "page": "p. 1",
@@ -129,7 +177,9 @@ def _source(tmp_path):
             common["wavelengths_nm"] = [1064, 1064, 532]
         text += "[[datasets]]\n" + _lines(fields | entry)
         text += "[datasets.parameters]\n" + _lines(common | parameters)
-        if name != "r31_kdp":
+        if name in {"zero", "r31_zero"}:
+            text += "[datasets.uncertainty]\nabsolute = 0.1\n"
+        elif name != "r31_kdp":
             text += "[datasets.uncertainty]\nrelative = 0.05\n"
     path = tmp_path / "demo_2000.toml"
     path.write_text(text, encoding="utf-8")
@@ -234,7 +284,7 @@ def test_a_ratio_is_multiplied_by_its_reference(load):
     d31 = coefficient(bundle, "d31")
     assert d31.value / 1e-12 == close(0.04)
     # Two independent 5 % uncertainties.
-    assert d31.uncertainty / d31.value == pytest.approx(0.05 * np.sqrt(2), rel=1e-12)
+    assert d31.uncertainty / d31.value == close(0.05 * np.sqrt(2))
     assert d31.method == "relative to d22"
     assert d31.source == "demo_2000/r31; demo_2000/d22"
 
@@ -285,6 +335,11 @@ def test_a_known_sign_of_a_ratio_is_relative_to_its_reference(load):
         (value("r31"), "times"),
         (value("d22", colour="red"), "unknown keys"),
         (value("d22", **(CHOSEN | {"register": ""})), "TC-"),
+        (value("foreign"), "point group mm2, not 3m"),
+        (value("misnamed"), "d_22"),
+        (value("scalar"), "wavelengths_nm"),
+        (value("absent"), "no dataset 'demo_2000/absent'"),
+        (value("d22", wavelength_nm="1064a"), "wavelength_nm is a number"),
         ({"state": "neglected", "reason": "small", "register": "x"}, "TC-"),
         ({"state": "unavailable", "reason": "x", "value": 1.0}, "unknown keys"),
         ({"dataset": "demo_2000/d22"}, "state"),
@@ -303,6 +358,8 @@ def test_a_malformed_entry_is_refused(load, entry, message):
         (value("r31", times="d33"), "relative to BBO d22, not d33"),
         (value("r31_kdp", times="d22"), "relative to KDP d22"),
         (value("r31_852", times="d22"), "measured at 852 nm"),
+        (value("r31_foreign", times="d22"), "point group mm2, not 3m"),
+        (value("r31_text", times="d22"), "reference_wavelength_nm is a number"),
     ],
 )
 def test_a_ratio_to_something_else_is_refused(load, entry, message):
@@ -321,11 +378,79 @@ def test_other_processes_keep_all_their_wavelengths(load):
     [
         ({"point_group": "mm2"}, "materials.toml says 3m"),
         ({"notes": "x"}, "unknown keys"),
+        ({"temperature_k": "293"}, "temperature_k is a number"),
+        ({"temperature_k": True}, "temperature_k is a number"),
     ],
 )
 def test_a_malformed_record_is_refused(load, top, message):
     with pytest.raises(DataError, match=message):
         load(top)
+
+
+RECORD = """point_group = "3m"
+axis_models = []
+temperature_k = 293.15
+kleinman_rule = "permutation_mean"
+senses = []
+[frame]
+axis_names = ["o", "o", "e"]
+setting = ["+x", "+y", "+z"]
+[coefficients]
+"""
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ('point_group = "3m"\n', "", "lacks \\['point_group'\\]"),
+        ('setting = ["+x", "+y", "+z"]\n', "", "frame lacks \\['setting'\\]"),
+        ("[frame]\n", '[frame]\ncolour = "red"\n', "frame has unknown keys"),
+        ("senses = []", 'senses = [{freedom = "x", why = "y"}]', "sense has unknown"),
+        ("senses = []", "senses = [3]", "sense is a table"),
+    ],
+)
+def test_a_malformed_table_is_refused(tmp_path, old, new, message):
+    path = tmp_path / "BBO.toml"
+    path.write_text(RECORD.replace(old, new), encoding="utf-8")
+    with pytest.raises(DataError, match=f"BBO.toml: .*{message}"):
+        load_crystal(path)
+
+
+def test_an_entry_that_is_no_table_is_refused():
+    entries: Any = {"d22": 3}
+    with pytest.raises(DataError, match="BBO d22: an entry is a table"):
+        read_coefficients("BBO", "3m", entries)
+
+
+def test_a_ratio_is_the_same_in_either_convention(load):
+    d31 = coefficient(load(d22=value("d22"), d31=value("r31_chi", times="d22")), "d31")
+    assert d31.value / 1e-12 == close(0.04)
+
+
+def test_a_ratio_to_a_reversed_label_takes_its_sign(load):
+    # x = -Y: the source's d11 is -d22, so d31 = -0.02 d11 = +0.02 d22.
+    bundle = load(d22=value("d22"), d31=value("r31_turned", times="d22"))
+    assert coefficient(bundle, "d31").value / 1e-12 == close(0.04)
+
+
+def test_a_printed_zero_keeps_its_uncertainty(load):
+    d33 = coefficient(load(d33=value("zero", **CHOSEN)), "d33")
+    assert (d33.value, d33.uncertainty / 1e-12) == (0.0, close(0.1))
+    ratio = value("r31_zero", times="d22", **CHOSEN)
+    with pytest.raises(DataError, match="d31 fixes the sense"):
+        load(d22=value("d22"), d31=ratio)
+
+
+def test_a_ratios_sign_is_known_no_better_than_its_references(load):
+    ratio = value("r33_signed", times="d22", sign="measured")
+    kept = load(d22=value("d22"), d33=ratio)
+    assert coefficient(kept, "d33").sign == "measured"
+    # Relative to d15, whose own sign is only chosen, it is no more than chosen.
+    with pytest.raises(DataError, match="the sign of d15 is only chosen"):
+        load(
+            d15=value("d15", **CHOSEN),
+            d33=value("r33_d15", times="d15", sign="measured"),
+        )
 
 
 def test_the_status_is_the_least_trusted_parts(load):
@@ -382,7 +507,7 @@ def test_bbo_keeps_its_pinned_phase_matching_angle():
 @pytest.mark.parametrize(
     ("group", "message"),
     [
-        ("", "no crystal record"),
+        ("", "no crystal record.*if it has no inversion centre"),
         ("-3m", "centrosymmetric"),
         ("432", "allows no quadratic tensor"),
     ],
@@ -392,6 +517,12 @@ def test_a_crystal_without_a_record_says_why(monkeypatch, group, message):
     monkeypatch.setattr(crystal_module, "material", lambda name: entry)
     with pytest.raises(UnavailableModelError, match=message):
         crystal_bundle("KDP")
+
+
+@pytest.mark.parametrize("name", ["SiO2", "Ar", "Au"])
+def test_a_medium_that_is_not_a_crystal_says_so(name):
+    with pytest.raises(UnavailableModelError, match="not a crystal"):
+        crystal_bundle(name)
 
 
 def test_an_unknown_crystal_is_refused():
