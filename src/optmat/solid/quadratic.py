@@ -359,8 +359,17 @@ class QuadraticTensor(Identified):
     rule: str = ""
 
     def __post_init__(self) -> None:
-        """Check that the named coefficients determine the tensor."""
+        """Check the rule, and that the named coefficients determine the tensor.
+
+        Raises
+        ------
+        DataError
+            If the rule is unknown, or the coefficients do not determine the tensor.
+        """
         super().__post_init__()
+        if self.rule and self.rule not in KLEINMAN_RULES:
+            msg = f"{self.name}: unknown Kleinman rule {self.rule!r}"
+            raise DataError(msg)
         self._matrix()
 
     def _identity_label(self) -> tuple[str, str, tuple[str, ...]]:
@@ -518,10 +527,7 @@ class QuadraticTensor(Identified):
         if rule not in KLEINMAN_RULES:
             msg = f"unknown Kleinman rule {rule!r}; known: {', '.join(KLEINMAN_RULES)}"
             raise ArgumentError(msg)
-        weights = _permutation_mean() @ self._matrix()
-        # The weights are multiples of 1/6: anything below 1e-12 is rounding, and
-        # would count a coefficient that does not enter.
-        weights[np.abs(weights) < 1e-12] = 0.0
+        weights = self._weights()
         derived = (weights @ self._numbers()).reshape(3, 6)
         coefficients = tuple(
             self._joined_coefficient(c, weights[_flat(c.component)], derived, rule)
@@ -538,6 +544,37 @@ class QuadraticTensor(Identified):
             status=status,
             status_reason=reason,
         )
+
+    def _weights(self) -> np.ndarray:
+        """Return the weight of each coefficient in each entry of the symmetric tensor.
+
+        Returns
+        -------
+        numpy.ndarray
+            An 18xn matrix, for the permutation mean, the only rule so far.
+        """
+        weights = _permutation_mean() @ self._matrix()
+        # The weights are multiples of 1/6: anything below 1e-12 is rounding, and
+        # would count a coefficient that does not enter.
+        weights[np.abs(weights) < 1e-12] = 0.0
+        return weights
+
+    def joined(self, component: str) -> tuple[str, ...]:
+        """Return the coefficients that Kleinman symmetry makes one with a component.
+
+        Parameters
+        ----------
+        component : str
+            One of the named coefficients.
+
+        Returns
+        -------
+        tuple of str
+            Those with a weight in it, itself included unless the symmetry forbids it.
+        """
+        row = self._weights()[_flat(component)]
+        pairs = zip(self.coefficients, row, strict=True)
+        return tuple(c.component for c, weight in pairs if weight != 0)
 
     def _joined_coefficient(
         self,

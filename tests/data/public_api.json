@@ -10027,6 +10027,7 @@
     "INPUTS": "attribute: tuple",
     "chi2": "property",
     "d": "property",
+    "joined": "method(self, component: 'str') -> 'tuple[str, ...]'",
     "kleinman": "method(self, rule: 'str') -> 'QuadraticTensor'",
     "states": "property"
    }
