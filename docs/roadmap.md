@@ -124,6 +124,18 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
   polarisation, electron accounting, plasma coupling and propagation energy balance
   (TC-1057). The internal atomic fixtures test material coefficients and conventions.
   Tracked in [#36](https://github.com/LupoLab/optmat/issues/36).
+- [OEP 9 — Second-order crystals: frames, the d tensor and one identity per
+  crystal](oeps/oep-0009-quadratic-crystals.md) (Draft; In review). A crystal record
+  that bundles the per-axis linear models with a signed frame (dielectric axes,
+  point-group setting and crystallographic axes kept apart), a new `second_order`
+  family that stores coefficients as their sources print them, a constant quadratic
+  tensor in which a forbidden zero, a neglected and an unavailable coefficient are
+  distinct, and the Kleinman tensor as a derived model with its departure reported.
+  BBO first (Shoji et al.'s coefficients; the relative sign of its coefficients is not
+  yet established against physically stated axis senses), LBO
+  second, with its phase-matching temperatures sorted into fit data, reproductions and
+  independent checks. For solprop's SEP 8. Relates to [#28](https://github.com/LupoLab/optmat/issues/28).
+  Tracked in [#51](https://github.com/LupoLab/optmat/issues/51).
 - [OEP 13 — Ionisation of transparent solids: rates, avalanche laws and parameter
   sets](oeps/oep-0013-solid-ionisation.md) (Draft). For solprop's SEP 5
   (LupoLab/solprop#116). It covers:
