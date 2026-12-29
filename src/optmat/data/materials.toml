@@ -338,6 +338,15 @@ optics = "uniaxial"
 axes = ["o", "e"]
 aliases = ["beta-BaB2O4"]
 
+# The high-temperature phase: another crystal, centrosymmetric, for polarisers.
+[alpha-BBO]
+name = "barium borate, high-temperature phase"
+formula = "alpha-BaB2O4"
+kind = "crystal"
+optics = "uniaxial"
+axes = ["o", "e"]
+aliases = ["alpha-BaB2O4"]
+
 [KDP]
 name = "potassium dihydrogen phosphate"
 formula = "KH2PO4"

@@ -33058,3 +33058,33 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   ground channel's |C|^2, against 1 with C_kappa-l equal and 0.926 and 0.884 with C_l
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
+
+## TC-1200 zhou_2000: prism indices of α-BBO (2026-12-29)
+
+- **Where:** `data/sources/zhou_2000.toml`, `tools/extract/zhou_2000.py`; the new material
+  `alpha-BBO` in `data/materials.toml`.
+- **Transcribed:** Table 1 (p. 87): n_e at eight lines, 253.7-632.8 nm, and n_o at five,
+  313.1-632.8 nm; every cell compared with the image.
+- **Finding:** the text gives n_o = 1.67755 and n_e = 1.53592 at 532 nm. A one-pole
+  Sellmeier curve through the table gives 1.6585 and 1.5348. The text's n_o is 0.019 high,
+  near β-BBO's 1.674; the pair is not entered.
+- **Finding:** Liu et al. (2004, doi:10.1016/j.jcrysgro.2003.09.038, Table 1) print the same
+  13 values for a crystal doped with 0.5 mol% Sr, and list birefringences of the pure
+  crystal 3-4e-3 smaller (0.1172 against 0.12151 at 632.8 nm). Not entered: their three
+  further n_o below 313 nm, and a pair at 1064 nm that lies above the values at 632.8 nm.
+- **Doubt:** which crystal was measured; the temperature (293.15 K is assumed), the medium
+  (recorded as not stated) and the accuracy are not given. The paper has no DOI.
+- **Status:** open.
+
+## TC-1201 α-BBO: no recommended model (2026-12-29)
+
+- **Decision (proposed):** curate zhou_2000 as data, with its doubts, and recommend nothing.
+- **Why:** one set of unknown provenance, no value beyond 633 nm, no dn/dT, and n_o missing
+  in the ultraviolet, where the crystal is used.
+- **Rejected:** suppliers' Sellmeier formulas, which name no source. Those of AG Optics and
+  Alfa lie 0.012-0.024 above the measured indices in both rays; the extraordinary formula of
+  AG Optics has the four constants of a supplier's data sheet for β-BBO.
+- **Not entered:** Huang et al. (2011, doi:10.1016/j.jcrysgro.2011.03.039), a crystal with
+  10 % of the barium replaced by strontium, 473-1338 nm; it prints the same n_e at 1064 and
+  1338 nm.
+- **Status:** open: a sound measurement is wanted.

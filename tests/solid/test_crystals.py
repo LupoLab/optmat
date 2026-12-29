@@ -137,3 +137,14 @@ def test_bbo_loses_its_birefringence_at_4_62_um():
 def test_bbo_needs_its_axis():
     with pytest.raises(OptmatError, match="give the axis"):
         default_model("BBO")
+
+
+def test_alpha_bbo_has_data_but_no_recommended_model():
+    # One doubtful set of indices (TC-1200, TC-1201), 0.016-0.024 below beta-BBO's.
+    with pytest.raises(OptmatError):
+        default_model("alpha-BBO", "o")
+    for axis, low, high in (("o", -0.018, -0.015), ("e", -0.024, -0.019)):
+        data = _dataset(f"zhou_2000/n_{axis}")
+        beta = default_model("BBO", axis).refractive_index(data.vacuum_wavelength())
+        difference = data.scaled_values() - np.real(beta)
+        assert np.all((low < difference) & (difference < high))

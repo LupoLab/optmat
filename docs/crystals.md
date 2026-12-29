@@ -98,5 +98,20 @@ uncertain at the 1e-3 level. Only the
 principal indices are curated; the extraordinary index at an angle θ to the optic
 axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
 
+**α-BBO is not β-BBO.** `BBO` is β-barium borate, the nonlinear crystal. α-BBO
+(`alpha-BBO`), the high-temperature phase, is a different crystal: it has a centre of
+symmetry, so no second-order response, and is used for ultraviolet polarisers. Its
+indices are lower by about 0.016 (o) and 0.020-0.023 (e).
+
+There is **no recommended model of α-BBO**, and `default_model` refuses it. The one set of
+indices of an undoped crystal in hand is `zhou_2000`: n_e at 254-633 nm and n_o at
+313-633 nm. Treat it as uncertain at the level of a few 1e-3 in the birefringence:
+- the paper states neither the temperature, the medium nor the accuracy;
+- its text gives an n_o at 532 nm that is 0.019 above its own table;
+- the same 13 numbers were later printed for a strontium-doped crystal.
+
+Several suppliers' formulas for α-BBO are β-BBO's or close to it, 0.012-0.024 too high in
+both rays. Do not use them without a check against a measurement (TC-1200, TC-1201).
+
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.
