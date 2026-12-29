@@ -1,0 +1,117 @@
+citation = "X. Zhang, X. Wang, G. Wang, Y. Wu, Y. Zhu and C. Chen, \"Determination of the nonlinear optical coefficients of the LixCs(1-x)B3O5 crystals\", J. Opt. Soc. Am. B 24, 2877-2882 (2007)"
+doi = "10.1364/josab.24.002877"
+library = "Zhang_2007_DeterminationNonlinearOptical"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Maker fringes with a Q-switched Nd:YAG laser (10 ns), relative to d36 of a [110]-cut \
+KDP plate (p. 2877). d31 and d33 of LBO from fringes with their maximum at normal \
+incidence (type I) in a b-cut plate 1.56 mm thick, antireflection coated; d32 from \
+fringes that vanish there (type II) in an uncoated c-cut plate 1.49 mm thick, because \
+phase matching disturbs the others (p. 2879). Corrected for multiple reflections and \
+beam size (p. 2879)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+Library page n is journal page 2876 + n. Read for OEP 9, phase 3.
+
+WHAT IS CURATED. The three ratios for LBO (Eq. 5, p. 2881). Those of CsB3O5 and CsLiB6O10 \
+are not. The absolute values of Table 1 are not: they are the ratios times 0.39 pm/V.
+
+WAVELENGTH. 1.064 um, as in Table 1; the text says 1064.2 nm (pp. 2877-2878).
+
+UNCERTAINTY. Printed with each ratio; the level is not stated. For d33 the ratio has \
++-0.001, or 0.0004 pm/V, and Table 1 prints 0.06 +- 0.01 pm/V: the two do not agree, and \
+the ratio's is curated as printed. Table 1 also quotes Lin et al. (1990) with smaller \
+uncertainties than that paper prints.
+
+SIGNS. Magnitudes; no sign is discussed.
+
+AXES. The plates are cut along a, b and c and d31 is measured with the fundamental along \
+a (p. 2879), so 1, 2, 3 are a, b, c (TC-1216).
+
+TEMPERATURE. Not stated."""
+
+[[frames]]
+id = "paper"
+point_group = "mm2"
+axes = ["a", "b", "c"]
+setting = ["+X", "+Y", "+Z"]
+page = "p. 2879 and Figs. 2-4"
+senses = "not stated"
+register = "TC-1216"
+
+[[frames]]
+id = "kdp"
+point_group = "-42m"
+axes = ["x", "y", "z"]
+setting = ["+X", "+Y", "+Z"]
+page = "p. 2879 and Fig. 6"
+senses = "not stated"
+register = "TC-1217"
+
+[[datasets]]
+id = "d31_ratio"
+material = "LBO"
+table = "text"
+points = [["d31/d36(KDP)", "1.064", "2.467"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "um"
+use = "primary"
+notes = "Eq. 5, p. 2881: 2.467 +- 0.052, from type I fringes."
+[datasets.uncertainty]
+absolute = 0.052
+level = "not stated"
+[datasets.parameters]
+component = "d31"
+frame = "paper"
+process = "shg"
+sign = "unknown"
+reference_material = "KDP"
+reference_component = "d36"
+reference_frame = "kdp"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d32_ratio"
+material = "LBO"
+table = "text"
+points = [["d32/d36(KDP)", "1.064", "2.672"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "um"
+use = "primary"
+notes = "Eq. 5, p. 2881: 2.672 +- 0.168, from type II fringes."
+[datasets.uncertainty]
+absolute = 0.168
+level = "not stated"
+[datasets.parameters]
+component = "d32"
+frame = "paper"
+process = "shg"
+sign = "unknown"
+reference_material = "KDP"
+reference_component = "d36"
+reference_frame = "kdp"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d33_ratio"
+material = "LBO"
+table = "text"
+points = [["d33/d36(KDP)", "1.064", "0.156"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "um"
+use = "primary"
+notes = "Eq. 5, p. 2881: 0.156 +- 0.001, from type I fringes."
+[datasets.uncertainty]
+absolute = 0.001
+level = "not stated"
+[datasets.parameters]
+component = "d33"
+frame = "paper"
+process = "shg"
+sign = "unknown"
+reference_material = "KDP"
+reference_component = "d36"
+reference_frame = "kdp"
+temperature_k = "not stated"

@@ -1,0 +1,60 @@
+citation = "J. Jerphagnon and S. K. Kurtz, \"Optical nonlinear susceptibilities: accurate relative values for quartz, ammonium dihydrogen phosphate, and potassium dihydrogen phosphate\", Phys. Rev. B 1, 1739-1744 (1970)"
+doi = "10.1103/physrevb.1.1739"
+library = "Jerphagnon_1970_OpticalNonlinearSusceptibilities"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Maker fringes of a repetitively Q-switched Nd:YAG laser at 1.064 um in plane-parallel \
+plates of quartz, ADP and KDP (pp. 1741-1742)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+Library page n is journal page 1738 + n. Read for OEP 9, phase 3: pages 1739-1743.
+
+WHAT IS CURATED. d36(KDP)/d11(quartz), a check of the reference scale (TC-1217). The \
+abstract prints its inverse, 0.77 +- 0.04. The ratios for ADP are not curated.
+
+UNCERTAINTY. +-0.06; random and systematic errors are each below 5 % in intensity (p. 1742), \
+and the level is not stated.
+
+AXES. Not defined for the tensors; the conventional ones are assumed.
+
+TEMPERATURE. Not stated."""
+
+[[frames]]
+id = "kdp"
+point_group = "-42m"
+axes = ["x", "y", "z"]
+setting = ["+X", "+Y", "+Z"]
+page = "p. 1741, Table I: a (110) plate"
+senses = "not stated"
+register = "TC-1217"
+
+[[frames]]
+id = "quartz"
+point_group = "32"
+axes = ["x", "y", "z"]
+setting = ["+X", "+Y", "+Z"]
+page = "p. 1741, Table I: not defined, the conventional axes"
+senses = "not stated"
+register = "TC-1217"
+
+[[datasets]]
+id = "d36_ratio"
+material = "KDP"
+table = "text"
+points = [["d36(KDP)/d11(quartz)", "1.064", "1.30"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "um"
+use = "check"
+notes = "p. 1742, section II C: d36(KDP) = (1.30 +- 0.06) d11(Q)."
+[datasets.uncertainty]
+absolute = 0.06
+level = "not stated"
+[datasets.parameters]
+component = "d36"
+frame = "kdp"
+process = "shg"
+sign = "unknown"
+reference_material = "SiO2_quartz"
+reference_component = "d11"
+reference_frame = "quartz"
+temperature_k = "not stated"

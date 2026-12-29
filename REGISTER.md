@@ -33336,3 +33336,66 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   relations are `provisional` or `comparison`; neither is independently confirmed.
 - **Status:** decided; provisional until the temperatures are measured with a stated
   uncertainty near 1.030 um.
+
+## TC-1216 The axes of LBO's second-order sources (2026-12-29)
+
+- **Where:** `[[frames]]` of `data/sources/zhang_2007.toml`, `lin_1990.toml`,
+  `velsko_1991.toml` and `alford_2001.toml`; OEP 9, section 4.5.
+- **Crystal axes:** Lin et al. (p. 634) use the 'piezoelectric' axes with cell lengths
+  a > b > c and n_b > n_c > n_a. Velsko et al. (pp. 2182 and 2184) use the same cell, with
+  the two-fold axis along c, and confirmed a || x, b || z, c || y by X-rays. Zhang et al.
+  (p. 2879 and Figs. 2-4) cut plates normal to b and c and measure d31 with the fundamental
+  along a. All three are the setting's axes: 1, 2, 3 = a, b, c = X, Y, Z.
+- **Dielectric axes:** Alford and Smith's d_yzz (p. 532) is compared by them with the others'
+  d32, so y = c and z = b. The right-handed map is `x = +X, y = +Z, z = -Y`, and d_yzz,
+  contracted as d23, is the setting's d32. Velsko et al.'s directions use the same axes.
+- **Doubt:** no source fixes the sense of +c by a physical test. The mirror normal to b makes
+  the sense of b immaterial.
+- **Status:** resolved.
+
+## TC-1217 KDP's d36, the reference of LBO's coefficients: 0.39 pm/V (2026-12-29)
+
+- **Where:** `data/sources/shoji_1997.toml` (doi:10.1364/josab.14.002268), `d36_kdp` and
+  `d11_quartz`; the checks `eckardt_1990/d36`, `jerphagnon_1970/d36_ratio` and
+  `eimerl_1987b/d36`.
+- **Decision:** Shoji et al.'s 0.39 pm/V at 1.064 um (p. 2279), as printed.
+- **Finding:** their ratio of 65.6 to d33 of LiNbO3, 25.2 pm/V, gives 0.384 pm/V, which
+  rounds to 0.38. The library's readings of the page agree on 65.6, and with the 85.2 of
+  quartz it gives d36/d11 = 1.30, Jerphagnon and Kurtz's value. The printed 0.39 is 1.5 %
+  above it, and no cause is given. It is kept because Zhang et al. and Velsko et al. use
+  0.39, and because the difference is below every stated uncertainty.
+- **Checks:** Eckardt et al. 0.38 pm/V +- 10 % (pp. 922 and 930); Eimerl's mean 0.39 +- 0.01
+  (p. 111); Jerphagnon and Kurtz's 1.30 +- 0.06 (p. 1742) against 0.39/0.30. All hold.
+- **Uncertainty:** Shoji et al. state none, so no coefficient of LBO scaled by it has a
+  stated absolute uncertainty.
+- **Frames:** none of these papers defines axes for KDP or quartz. The conventional ones are
+  assumed; only magnitudes are used, and d36 has one name in 42m.
+- **Status:** decided.
+
+## TC-1218 LBO's second-order coefficients, transcribed (2026-12-29)
+
+- **Where:** `data/sources/zhang_2007.toml` (doi:10.1364/josab.24.002877), `lin_1990.toml`
+  (doi:10.1063/1.345765), `velsko_1991.toml` (doi:10.1109/3.135177), `alford_2001.toml`
+  (doi:10.1364/josab.18.000524). By hand.
+- **Checked:** Zhang et al.'s ratios (Eq. 5, p. 2881) times 0.39 round to their Table 1, read
+  on its image. Lin et al.'s abstract and Table II agree. Velsko et al.'s Table VIII was read
+  on its image; its d32 and d15 follow from the plates within their uncertainties, though
+  not to the last digit (0.723 and 0.754 pm/V for the printed 0.71 and 0.76).
+- **Zhang et al.'s d33:** +-0.001 on the ratio is 0.0004 pm/V; their table prints +-0.01. The
+  ratio's is curated as printed, and is not credible as a total uncertainty.
+- **Agreement:** Lin et al.'s and Zhang et al.'s d31, d32 and d33 agree within their combined
+  uncertainties. They share an author, the method and the reference.
+- **Signs:** `relative_to` records what is measured: d31 against d32 and d33 against d31
+  (Lin et al., pp. 635-636), d15 against d32 (Velsko et al., p. 2189). The sign of d33 is
+  disputed (OEP 9, section 4.5).
+- **Status:** resolved.
+
+## TC-1219 Eimerl et al.'s BBO coefficient is below Shoji et al.'s (2026-12-29)
+
+- **Where:** `eimerl_1987/d11` and `shoji_1999/d22`, one coefficient in two frames (TC-1207).
+- **Finding:** 1.6 +- 0.4 pm/V, relative to KDP's 0.39 pm/V, against 2.2 pm/V +- 5 %: a
+  difference of 1.45 combined uncertainties. The scale of KDP is not the cause: Eckardt et
+  al. (1990, p. 928) measured BBO against KDP and found 5.7 times d36, where the earlier
+  measurements gave 4.1.
+- **Decision:** none needed. BBO's default is absolute and does not use KDP (TC-1203).
+- **Status:** registered.

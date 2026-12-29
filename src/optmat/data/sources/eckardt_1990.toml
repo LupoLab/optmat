@@ -1,0 +1,51 @@
+citation = "R. C. Eckardt, H. Masuda, Y. X. Fan and R. L. Byer, \"Absolute and relative nonlinear optical coefficients of KDP, KD*P, BaB2O4, LiIO3, MgO:LiNbO3, and KTP measured by phase-matched second-harmonic generation\", IEEE J. Quantum Electron. 26, 922-933 (1990)"
+doi = "10.1109/3.55534"
+library = "Eckardt_1990_AbsoluteRelativeNonlinear"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Phase-matched doubling of an injection-seeded, Q-switched, spatially filtered Nd:YAG laser \
+at 1.064 um in one type I KDP crystal 10.4 mm long (pp. 922 and 928), measured absolutely \
+and against BBO."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+Library page n is journal page 921 + n. Read in part for OEP 9: pages 922, 928 and 930.
+
+WHAT IS CURATED. d36 of KDP, a check of the reference scale (TC-1217). The other crystals, \
+BBO's 2.2 pm/V among them, are not.
+
+UNCERTAINTY. The absolute values are estimated to be accurate to +-10 % (p. 930). The \
+measurements on KDP themselves gave 0.376 +- 0.005 pm/V (p. 928); the paper says the small \
+scatter may be coincidence.
+
+AXES. Not defined; the conventional ones are assumed.
+
+TEMPERATURE. Not stated on the pages read."""
+
+[[frames]]
+id = "kdp"
+point_group = "-42m"
+axes = ["x", "y", "z"]
+setting = ["+X", "+Y", "+Z"]
+page = "p. 922: not defined, the conventional tetragonal axes"
+senses = "not stated"
+register = "TC-1217"
+
+[[datasets]]
+id = "d36"
+material = "KDP"
+table = "text"
+points = [["d36", "1.064", "0.38"]]
+quantity = "second_order_coefficient"
+unit = "pm/V"
+abscissa_unit = "um"
+use = "check"
+notes = "Abstract, p. 922; the accuracy from p. 930."
+[datasets.uncertainty]
+relative = 0.1
+level = "not stated"
+[datasets.parameters]
+component = "d36"
+frame = "kdp"
+convention = "d"
+process = "shg"
+sign = "unknown"
+temperature_k = "not stated"

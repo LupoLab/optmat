@@ -1,0 +1,80 @@
+citation = "I. Shoji, T. Kondo, A. Kitamoto, M. Shirane and R. Ito, \"Absolute scale of second-order nonlinear-optical coefficients\", J. Opt. Soc. Am. B 14, 2268-2294 (1997)"
+doi = "10.1364/josab.14.002268"
+library = "Shoji_1997_AbsoluteScaleSecondorder"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Second-harmonic generation at 1.064 um in plane-parallel plates 3.0 mm thick, KDP cut \
+(110) and quartz cut normal to Y, relative to d33 of congruent LiNbO3, for which the \
+paper's own absolute value is 25.2 pm/V (pp. 2278-2279)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+Library page n is journal page 2267 + n. Read in part for OEP 9, phase 3: pages \
+2268-2269 and 2278-2280.
+
+WHAT IS CURATED. d36 of KDP, the reference of LBO's coefficients, and d11 of quartz, \
+which one check of it needs. The other materials are not curated.
+
+THE PRINTED VALUE. The measured ratios are d33(LiNbO3)/d36(KDP) = 65.6 and \
+d33(LiNbO3)/d11(quartz) = 85.2 (p. 2279). 25.2/65.6 is 0.384 pm/V, which the paper prints \
+as 0.39; 25.2/85.2 is 0.296, printed as 0.30. The printed values are curated (TC-1217).
+
+UNCERTAINTY. None is stated for either value.
+
+SIGNS. Magnitudes: the paper determines 'absolute magnitudes'.
+
+AXES. Not defined for KDP and quartz; the conventional ones are assumed (TC-1217).
+
+TEMPERATURE. Not stated."""
+
+[[frames]]
+id = "kdp"
+point_group = "-42m"
+axes = ["x", "y", "z"]
+setting = ["+X", "+Y", "+Z"]
+page = "p. 2279: not defined, the conventional tetragonal axes"
+senses = "not stated"
+register = "TC-1217"
+
+[[frames]]
+id = "quartz"
+point_group = "32"
+axes = ["x", "y", "z"]
+setting = ["+X", "+Y", "+Z"]
+page = "p. 2279: not defined, the conventional axes with x along a two-fold axis"
+senses = "not stated"
+register = "TC-1217"
+
+[[datasets]]
+id = "d36_kdp"
+material = "KDP"
+table = "text"
+points = [["d36", "1.064", "0.39"]]
+quantity = "second_order_coefficient"
+unit = "pm/V"
+abscissa_unit = "um"
+use = "primary"
+notes = "p. 2279, text. From the measured ratio to d33 of LiNbO3 (65.6) and 25.2 pm/V."
+[datasets.parameters]
+component = "d36"
+frame = "kdp"
+convention = "d"
+process = "shg"
+sign = "unknown"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d11_quartz"
+material = "SiO2_quartz"
+table = "text"
+points = [["d11", "1.064", "0.30"]]
+quantity = "second_order_coefficient"
+unit = "pm/V"
+abscissa_unit = "um"
+use = "check"
+notes = "p. 2279, text. From the measured ratio to d33 of LiNbO3 (85.2) and 25.2 pm/V."
+[datasets.parameters]
+component = "d11"
+frame = "quartz"
+convention = "d"
+process = "shg"
+sign = "unknown"
+temperature_k = "not stated"

@@ -1,0 +1,267 @@
+citation = "S. P. Velsko, M. Webb, L. Davis and C. Huang, \"Phase-matched harmonic generation in lithium triborate (LBO)\", IEEE J. Quantum Electron. 27, 2182-2192 (1991)"
+doi = "10.1109/3.135177"
+library = "Velsko_1991_PhasematchedHarmonicGeneration"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Phase-matched generation of the second and third harmonics of a Nd:YAG laser (1.064 um) \
+in polished plates of LBO in index-matching fluid, relative to a KDP plate cut for type \
+II doubling, at conversion below 1 % (pp. 2186-2188). The plates were 3.8 mm (doubling, \
+type I), 1.5 mm (tripling, type I) and 1.6 mm thick (both type II; Table V, p. 2187)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+Library page n is journal page 2181 + n. Read for OEP 9, phase 3.
+
+WHAT IS CURATED. The four effective coefficients of plates (Table VIIIa, p. 2189) and the \
+d32 and d15 the authors derive from them (Table VIIIb), which hold nothing the plates do \
+not. The values from a sphere (+-20 %, lower bounds by p. 2187) are not curated, nor is \
+d33 = 0 +- 0.1 pm/V, inferred from the weak maxima off the principal planes. The refractive \
+indices and dn/dT (Tables I, II and IV) are not curated.
+
+REFERENCE. d36 of KDP was assumed to be 0.39 pm/V (p. 2187).
+
+UNCERTAINTY. Printed with each value; the level is not stated.
+
+SIGNS. The positions of the zeros and the size of the maxima off the principal planes are \
+'consistent with the assignment of opposite signs to d32 and d15' (p. 2189): with equal \
+signs the zeros are misplaced and the maxima about four times too large.
+
+ANGLES. Those of Table VII are from the dielectric y axis, which is c (Eqs. 6a and 6b, \
+p. 2188). theta_deg and phi_deg here are the same directions from z and from x.
+
+AXES. d32 and d15 are in a, b, c; the planes are named by the dielectric axes, x = a, \
+y = c, z = b (p. 2184) (TC-1216).
+
+TEMPERATURE. Not stated for the nonlinear coefficients."""
+
+[[frames]]
+id = "crystal"
+point_group = "mm2"
+axes = ["a", "b", "c"]
+setting = ["+X", "+Y", "+Z"]
+page = "pp. 2182 and 2184"
+senses = "not stated"
+register = "TC-1216"
+
+[[frames]]
+id = "dielectric"
+point_group = "mm2"
+axes = ["x", "y", "z"]
+setting = ["+X", "+Z", "-Y"]
+page = "p. 2184"
+senses = "not stated"
+register = "TC-1216"
+
+[[datasets]]
+id = "deff_shg_I"
+material = "LBO"
+table = "text"
+points = [["type I, xy", "", "0.82"]]
+quantity = "effective_second_order_coefficient"
+unit = "pm/V"
+abscissa = "none"
+use = "primary"
+notes = "Table VIIIa, p. 2189, plate; the measured angle from Table VII, p. 2189. Eq. 6a: d32 sin(angle)."
+[datasets.uncertainty]
+absolute = 0.06
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1064, 1064, 532]
+interaction = "ooe"
+frame = "dielectric"
+plane = "XY"
+angle_deg = 78.7
+theta_deg = 90
+phi_deg = 11.3
+walk_off = "not included"
+reference_material = "KDP"
+reference_component = "d36"
+reference_value = "0.39"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "deff_shg_II"
+material = "LBO"
+table = "text"
+points = [["type II, yz", "", "0.68"]]
+quantity = "effective_second_order_coefficient"
+unit = "pm/V"
+abscissa = "none"
+use = "primary"
+notes = "Table VIIIa, p. 2189, plate; the measured angle from Table VII, p. 2189. Eq. 6b: d15 sin(angle)."
+[datasets.uncertainty]
+absolute = 0.05
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1064, 1064, 532]
+interaction = "oeo"
+frame = "dielectric"
+plane = "YZ"
+angle_deg = 70.1
+theta_deg = 19.9
+phi_deg = 90
+walk_off = "not included"
+reference_material = "KDP"
+reference_component = "d36"
+reference_value = "0.39"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "deff_thg_I"
+material = "LBO"
+table = "text"
+points = [["type I, xy", "", "0.67"]]
+quantity = "effective_second_order_coefficient"
+unit = "pm/V"
+abscissa = "none"
+use = "primary"
+notes = "Table VIIIa, p. 2189, plate; the measured angle from Table VII, p. 2189. Eq. 6a: d32 sin(angle)."
+[datasets.uncertainty]
+absolute = 0.04
+level = "not stated"
+[datasets.parameters]
+process = "sfg"
+wavelengths_nm = [1064, 532, 355]
+interaction = "ooe"
+frame = "dielectric"
+plane = "XY"
+angle_deg = 52.8
+theta_deg = 90
+phi_deg = 37.2
+walk_off = "not included"
+reference_material = "KDP"
+reference_component = "d36"
+reference_value = "0.39"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "deff_thg_II"
+material = "LBO"
+table = "text"
+points = [["type II, yz", "", "0.55"]]
+quantity = "effective_second_order_coefficient"
+unit = "pm/V"
+abscissa = "none"
+use = "primary"
+notes = "Table VIIIa, p. 2189, plate; the measured angle from Table VII, p. 2189. Eq. 6b: d15 sin(angle)."
+[datasets.uncertainty]
+absolute = 0.03
+level = "not stated"
+[datasets.parameters]
+process = "sfg"
+wavelengths_nm = [1064, 532, 355]
+interaction = "oeo"
+frame = "dielectric"
+plane = "YZ"
+angle_deg = 46.8
+theta_deg = 43.2
+phi_deg = 90
+walk_off = "not included"
+reference_material = "KDP"
+reference_component = "d36"
+reference_value = "0.39"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d32_shg"
+material = "LBO"
+table = "text"
+points = [["d32", "", "0.83"]]
+quantity = "second_order_coefficient"
+unit = "pm/V"
+abscissa = "none"
+use = "check"
+notes = "Table VIIIb, p. 2189, from the type I plate."
+[datasets.uncertainty]
+absolute = 0.06
+level = "not stated"
+[datasets.parameters]
+component = "d32"
+frame = "crystal"
+convention = "d"
+process = "shg"
+wavelengths_nm = [1064, 1064, 532]
+sign = "unknown"
+reference_material = "KDP"
+reference_component = "d36"
+reference_value = "0.39"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d15_shg"
+material = "LBO"
+table = "text"
+points = [["d15", "", "0.71"]]
+quantity = "second_order_coefficient"
+unit = "pm/V"
+abscissa = "none"
+use = "check"
+notes = "Table VIIIb, p. 2189, from the type II plate. The sign: p. 2189."
+[datasets.uncertainty]
+absolute = 0.05
+level = "not stated"
+[datasets.parameters]
+component = "d15"
+frame = "crystal"
+convention = "d"
+process = "shg"
+wavelengths_nm = [1064, 1064, 532]
+sign = "unknown"
+relative_to = "d32"
+relative_sign = "-"
+reference_material = "KDP"
+reference_component = "d36"
+reference_value = "0.39"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d32_thg"
+material = "LBO"
+table = "text"
+points = [["d32", "", "0.85"]]
+quantity = "second_order_coefficient"
+unit = "pm/V"
+abscissa = "none"
+use = "check"
+notes = "Table VIIIb, p. 2189, from the type I plate."
+[datasets.uncertainty]
+absolute = 0.05
+level = "not stated"
+[datasets.parameters]
+component = "d32"
+frame = "crystal"
+convention = "d"
+process = "sfg"
+wavelengths_nm = [1064, 532, 355]
+sign = "unknown"
+reference_material = "KDP"
+reference_component = "d36"
+reference_value = "0.39"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d15_thg"
+material = "LBO"
+table = "text"
+points = [["d15", "", "0.76"]]
+quantity = "second_order_coefficient"
+unit = "pm/V"
+abscissa = "none"
+use = "check"
+notes = "Table VIIIb, p. 2189, from the type II plate. The sign: p. 2189."
+[datasets.uncertainty]
+absolute = 0.05
+level = "not stated"
+[datasets.parameters]
+component = "d15"
+frame = "crystal"
+convention = "d"
+process = "sfg"
+wavelengths_nm = [1064, 532, 355]
+sign = "unknown"
+relative_to = "d32"
+relative_sign = "-"
+reference_material = "KDP"
+reference_component = "d36"
+reference_value = "0.39"
+temperature_k = "not stated"
