@@ -33105,6 +33105,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   have opposite signs in BBO; that page does not say how the senses are fixed.
 - **Doubt:** the convention does not say which way a given sample's +Y and +Z point. The
   sign of d31 relative to d22 changes d_eff between the cuts at phi = 90 and 270 degrees.
+  Only d22 and d31 can carry the sign status `convention`: a `CrystalBundle` refuses it
+  for d33 and d15, whose signs are measured, chosen or unknown.
 - **Status:** decided.
 
 ## TC-1202 BBO's second-order coefficients are not curated yet (2026-12-29)

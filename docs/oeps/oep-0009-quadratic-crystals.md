@@ -1252,7 +1252,10 @@ part. None is curated yet.
     quadrature with the largest departure in the joined set. Section 4.4 leaves this open.
     A neglected coefficient enters only through that departure.
   - A coefficient that fixes a sense must be named by the tensor, and cannot be
-    neglected; it may be unavailable.
+    neglected; it may be unavailable. No other coefficient's sign may be called a
+    convention, except in a tensor that a Kleinman rule derived.
+  - Axes of different names must have separate model objects. The digest does not record
+    which axes share an object, and a code may tell the optic class by it.
   - `from_parts` takes a `temperature`, which section 6 does not list. Its bundle is named
     `user/<material>`.
 - **Decisions:** Q1, the mirror normal to $X$ (TC-1200); Q2, the senses by $d_{22} > 0$ and
@@ -1278,7 +1281,10 @@ part. None is curated yet.
 - **Review:** a fresh-context AI review (Opus 5.6) of the branch re-derived every group's
   pattern and both frame maps with its own code and confirmed them. Its findings on the
   record reader, the check of the senses, the messages of `crystal_bundle` and the
-  uncertainty of a joined coefficient were reproduced by failing tests and fixed.
+  uncertainty of a joined coefficient were reproduced by failing tests and fixed. A second
+  AI review (GPT-6), of the pull request, found that an unmeasured sign could be called a
+  convention and so give a `validated` tensor, and that one digest could stand for a
+  uniaxial and a biaxial crystal; both were reproduced by failing tests and fixed.
 - **Limitations:** BBO has no tensor, so its bundle is `provisional` and its numbers
   raise. Its linear models hold at one assumed temperature, 293.15 K. The handoff to
   solprop is documented and not run here.

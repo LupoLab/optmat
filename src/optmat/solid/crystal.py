@@ -358,7 +358,8 @@ class CrystalBundle(Identified):
         The axes.
     axis_models : tuple of Model
         The linear model of each dielectric axis :math:`x, y, z`. Axes of one name
-        share one object, so that a code can tell a uniaxial crystal by identity.
+        share one object and axes of different names never do, so that a code can tell a
+        uniaxial crystal by identity.
     data : QuadraticTensor
         The tensor as measured, in the setting.
     rule : str
@@ -409,7 +410,8 @@ class CrystalBundle(Identified):
         Raises
         ------
         DataError
-            If a model does not belong to its axis.
+            If a model does not belong to its axis, or serves two axes of different
+            names.
         """
         if len(self.axis_models) != 3:
             msg = f"{self.name}: a crystal has three axis models, "
@@ -436,6 +438,15 @@ class CrystalBundle(Identified):
                 msg = f"{self.name}: two models of axis {axis!r}, {first.name} and "
                 msg += axis_model.name
                 raise DataError(msg)
+        # The digest does not see which axes share an object, so the frame alone must
+        # say it: a code may tell the optic class by the identity of the objects.
+        axes: dict[int, str] = {}
+        for axis, axis_model in shared.items():
+            other = axes.setdefault(id(axis_model), axis)
+            if other != axis:
+                msg = f"{self.name}: the axes {other!r} and {axis!r} share one model "
+                msg += f"object, {axis_model.name}; give each its own"
+                raise DataError(msg)
         models = tuple(shared[axis] for axis in self.frame.axis_names)
         object.__setattr__(self, "axis_models", models)
 
@@ -445,7 +456,8 @@ class CrystalBundle(Identified):
         Raises
         ------
         DataError
-            If the tensor is of another crystal, or a sign does not fix its sense.
+            If the tensor is of another crystal, a sign does not fix its sense, or a
+            sign that fixes none is called a convention.
         ArgumentError
             If the rule is unknown.
         """
@@ -458,9 +470,8 @@ class CrystalBundle(Identified):
             msg = f"{self.name}: unknown Kleinman rule {self.rule!r}"
             raise ArgumentError(msg)
         named = {c.component: c for c in data.coefficients}
-        for fixing in (sense.fixed_by for sense in frame.senses):
-            if fixing == _PHYSICAL:
-                continue
+        fixes = [s.fixed_by for s in frame.senses if s.fixed_by != _PHYSICAL]
+        for fixing in fixes:
             c = named.get(fixing)
             problem = ""
             if c is None:  # only tied to a named one, perhaps with the other sign
@@ -472,6 +483,16 @@ class CrystalBundle(Identified):
             if problem:
                 msg = f"{self.name}: {fixing} fixes the sense of an axis, so {problem}"
                 raise DataError(msg)
+        # A tensor that a Kleinman rule derived takes its signs from its data's.
+        loose = [
+            c.component
+            for c in data.coefficients
+            if c.sign == "convention" and c.component not in fixes and not data.rule
+        ]
+        if loose:
+            msg = f"{self.name}: {', '.join(loose)} fixes no sense of the frame, so "
+            msg += "its sign is no convention: it is measured, chosen or unknown"
+            raise DataError(msg)
 
     @classmethod
     def from_parts(

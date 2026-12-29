@@ -308,6 +308,23 @@ def test_a_known_sign_follows_the_map_and_an_unknown_one_the_record(load):
     assert (d33.sign, d33.register, d33.temperature) == ("chosen", "TC-2", 295.0)
 
 
+@pytest.mark.parametrize("sense", ["+", "-"])
+def test_a_sign_that_nothing_measures_is_chosen_not_a_convention(load, sense):
+    given = {"d22": value("d22"), "d31": value("r31", times="d22")}
+    d15 = value("d15", **CHOSEN)
+    with pytest.raises(DataError, match="d33 fixes no sense of the frame"):
+        load(**given, d15=d15, d33=value("d33", sense=sense))
+    bundle = load(**given, d15=d15, d33=value("d33", sense=sense, **CHOSEN))
+    assert bundle.status == bundle.data.status == "provisional"
+
+
+def test_an_unknown_sign_leaves_a_magnitude(load):
+    unknown = coefficient(load(d33=value("d33", sign="unknown")), "d33")
+    assert (unknown.sign, unknown.value / 1e-12) == ("unknown", close(0.05))
+    with pytest.raises(DataError, match="d33: a value of unknown sign is a magnitude"):
+        load(d33=value("d33", sign="unknown", sense="-"))
+
+
 def test_a_measured_sign_is_kept(load):
     d33 = coefficient(load(d33=value("d33_signed", sign="measured")), "d33")
     assert d33.value / 1e-12 == close(0.05)

@@ -1,6 +1,7 @@
 # Second-order crystals
 
-A crystal without inversion symmetry has a quadratic response, described by a tensor.
+A crystal without inversion symmetry can have a quadratic response, described by a
+tensor. (The cubic group 432 has no inversion centre and still allows none.)
 Its numbers mean nothing without the axes they refer to, so optmat gives a crystal's
 axes, its linear models and its tensor together, as one **crystal bundle** with one
 identity ({doc}`OEP 9 <oeps/oep-0009-quadratic-crystals>`).
@@ -92,7 +93,9 @@ except DataError as error:
 ```
 
 A value's `sign` is `measured`, `convention` (it defines the sense of an axis),
-`chosen` (adopted without a measurement, for a stated reason) or `unknown`. A curated
+`chosen` (adopted without a measurement, for a stated reason) or `unknown` (the value is
+then a magnitude). Only a coefficient that settles one of the frame's senses can be a
+`convention`; for BBO these are $d_{22}$ and $d_{31}$. A curated
 tensor is `validated` only when each value has a measured or conventional sign and a
 stated uncertainty; otherwise it is `provisional`, and `status_reason` says why.
 
@@ -100,7 +103,8 @@ stated uncertainty; otherwise it is `provisional`, and `status_reason` says why.
 ## A tensor of your own
 
 `CrystalBundle.from_parts` builds a bundle from your own coefficients, and makes the same
-checks: the symmetry, the handedness of the frame, the senses and the materials. Here
+checks: the symmetry, the handedness of the frame, the senses and the materials. Axes of
+different names need separate model objects, even if the models are equal. Here
 BBO's curated axes take a tensor given by hand. The magnitudes are Shoji et al.'s at
 1.064 µm ([doi:10.1364/josab.16.000620](https://doi.org/10.1364/josab.16.000620),
 p. 622), used here as an example and not as curated values; the signs of $d_{33}$ and
