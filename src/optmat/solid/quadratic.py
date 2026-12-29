@@ -38,7 +38,7 @@ the data by a named rule (:meth:`QuadraticTensor.kleinman`), never the data them
 import functools
 import itertools
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any, ClassVar, Final
 
@@ -575,9 +575,6 @@ class QuadraticTensor(Identified):
         )
         spread = sum(weight * c.uncertainty for c, weight in joined)
 
-        def text(get: Callable[[Coefficient], str]) -> str:
-            return _joined([get(c) for c in values])
-
         wavelengths = {c.wavelengths for c in values}
         temperatures = {c.temperature for c in values}
         return Coefficient(
@@ -586,12 +583,12 @@ class QuadraticTensor(Identified):
             value=float(derived[component_index(coefficient.component)]),
             sign=max((c.sign for c in values), key=SIGNS.index),
             uncertainty=float(np.hypot(spread, change)),
-            level=text(lambda c: c.level),
+            level=_joined([c.level for c in values]),
             wavelengths=wavelengths.pop() if len(wavelengths) == 1 else (),
             temperature=temperatures.pop() if len(temperatures) == 1 else math.nan,
             method=f"Kleinman symmetry, {rule}",
-            source=text(lambda c: c.source),
-            reason=text(lambda c: c.reason),
-            register=text(lambda c: c.register),
-            notes=text(lambda c: c.notes),
+            source=_joined([c.source for c in values]),
+            reason=_joined([c.reason for c in values]),
+            register=_joined([c.register for c in values]),
+            notes=_joined([c.notes for c in values]),
         )
