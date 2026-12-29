@@ -105,7 +105,7 @@ simulations.
 
 ## What is there now
 
-- **778 source records:** 8708 datasets and 202,747 values, 259 errata and 784
+- **782 source records:** 8726 datasets and 202,823 values, 259 errata and 802
   published formulas.
 - **15 gases:** He, Ne, Ar, Kr, Xe, H2, D2, N2, O2, CO, CO2, CH4, SF6, N2O and O3.
   - **A fitted model of the refractive index for every gas:**
@@ -127,7 +127,7 @@ simulations.
     - validated rates of the noble gases, with their accuracy stated;
     - a rate for the molecules, set by all-electron calculations of H2 and N2, with
       the forms of the literature beside it.
-- **Solids:** 98 of the records hold data of glasses, crystals and metals: 2056
+- **Solids:** 102 of the records hold data of glasses, crystals and metals: 2074
   datasets for 173 materials:
   - the linear index and the band gap;
   - n2 and the Raman response;
@@ -143,8 +143,9 @@ simulations.
 - **Crystalline silicon:** its complex index from 31 nm to 143 µm at 20 °C, Franta
   et al.'s universal dispersion model refitted to the absolute refractometry (to
   1.4e-4 from 1.2 to 5.5 µm) and the measured absorption edge.
-- **The window crystals, N-BK7 and BBO:** CaF2, MgF2 and sapphire (both rays), BaF2,
-  SCHOTT's N-BK7 and the nonlinear crystal BBO (both rays), each its source's
+- **The window crystals, N-BK7, BBO and YVO4:** CaF2, MgF2 and sapphire (both rays),
+  BaF2, SCHOTT's N-BK7, the nonlinear crystal BBO and the polariser crystal YVO4 (both
+  rays), each its source's
   Sellmeier formula made absolute (the prism and catalogue indices are relative to air
   or nitrogen, which the formulas in common use ignore: about 4e-4 in n).
 - **The metals:** silver, gold and copper from the soft x-ray range (3-4 nm) to

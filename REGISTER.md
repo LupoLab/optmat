@@ -33058,3 +33058,108 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   ground channel's |C|^2, against 1 with C_kappa-l equal and 0.926 and 0.884 with C_l
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
+
+## TC-1200 zelmon_2010: the index and dn/dT of Nd-doped YVO4 (2026-12-29)
+
+- **Where:** `data/sources/zelmon_2010.toml` (`sellmeier_o`, `sellmeier_e`, `dndt_o`,
+  `dndt_e`), `tools/extract/zelmon_2010.py`.
+- **Transcribed:** Table 1 (p. 645): five coefficients per ray of n² = A + Bλ²/(λ² − C) +
+  Dλ²/(λ² − E), λ in µm, 0.4-5.0 µm. Table 2 (p. 646): A (dn/dT at 23 °C, 1e-5 per K) at
+  ten wavelengths per ray; B, half the second derivative, has no quantity and is kept in
+  the files' printed column. Stated error of n: 1.5e-4; of the fit: below 2e-4 (p. 645).
+- **Checked:** Table 1: the library's readings agree on every cell and on the structure.
+  Table 2: they differ on the header's cells only; header and cells agree with the image.
+- **Not checked:** the formulas against the paper's own indices, which are only plotted.
+- **Finding:** the other two curated determinations, minus these formulas, all as printed
+  (1e-4):
+
+  | | 488 nm | 632.8 nm | 1079.5 nm | 1341.4 nm |
+  |---|---|---|---|---|
+  | shi_2001 (20 °C), o | −3.9 | −1.0 | +0.3 | +2.0 |
+  | shi_2001 (20 °C), e | −9.3 | −0.8 | −0.8 | 0.0 |
+
+  sato_2014's formula of undoped YVO4 lies between −2.5e-4 and +1.33e-3 (o) and between
+  −7.8e-4 and +1.38e-3 (e) over 0.42-1.6 µm. Near 490 nm the two undoped crystals agree
+  with each other (2e-4), so there these formulas are high, by 8-9e-4 for the e ray. The 3 K
+  between the temperatures accounts for less than 1e-4. The doping (0.5 % Nd) or the fit
+  could account for the rest; neither can be tested here.
+- **Doubt, the medium:** not stated. The setup gave CaF2's indices within 1e-4 of
+  Malitson's (malitson_1963), read as relative to room air (TC-546); an absolute scale
+  would have differed by 3.9e-4. So n is read as relative to room air, and the wavelengths
+  as air wavelengths (as vacuum wavelengths, n would be lower by at most 1.9e-4, at 0.4 µm).
+- **Doubt, the temperature:** 'room temperature', read as 23 °C, the reference of the
+  paper's own temperature polynomial. One kelvin moves n by 1-3e-5.
+- **Doubt, the sample:** 0.5 % Nd. sato_2014 finds undoped and 1.0 at.% doped crystals
+  equal within 2e-4 (p. 880), so the formulas are entered for YVO4.
+- **Status:** open: the difference near 490 nm, and the readings of the medium and the
+  temperature, for the maintainers' review.
+
+## TC-1201 shi_2001: indices and dn/dT of YVO4 at 20-140 °C (2026-12-29)
+
+- **Where:** `data/sources/shi_2001.toml`, `tools/extract/shi_2001.py`.
+- **Transcribed:** Table 1 (p. 87): n_o and n_e at 488, 632.8, 1079.5 and 1341.4 nm and at
+  20, 50, 80, 110 and 140 °C, four decimals, ±1e-4 at 95 % confidence (p. 86). Table 2:
+  the coefficients of n² = A + B/(λ² − C) − Dλ² at each temperature, documented and not
+  evaluated (optmat has no form with a −Dλ² term). Table 3: dn/dT.
+- **Checked:** Tables 1 and 2 are held by the library as markup only; every cell was
+  compared with the images. Table 3's cells agree with its image. Table 2 reproduces 36 of
+  Table 1's 40 values to half a unit of the fourth decimal. Table 4 (the birefringence) is
+  the difference of Table 1's columns. Straight lines through Table 1 give Table 3's dn/dT
+  within 6e-7 per K, which Table 1's rounding allows.
+- **Finding:** B of n_e at 140 °C is printed 0.017202, which puts n_e 0.012-0.111 too low.
+  0.107202 restores the four indices to half a unit of the fourth decimal and follows the
+  column (0.107499 at 110 °C). The formula is given as printed, with a note.
+- **Doubt:** the medium is not stated and is recorded so. The agreement with zelmon_2010 at
+  633-1341 nm (2e-4) favours air. No dopant is mentioned. The paper has no DOI: its
+  citation is taken from its first page and no registry confirms it.
+- **Status:** open: the citation is not confirmed by a registry.
+
+## TC-1202 loiko_2015: dn/dT of YVO4 (2026-12-29)
+
+- **Where:** `data/sources/loiko_2015.toml`.
+- **Transcribed:** from the text (p. 4820), dn/dT at 1.06 µm, 13.8 (o) and 8.0 (e) × 1e-6
+  per K; Table 1 (p. 4821), the coefficients of dn/dT = A0 + A1/λ² + A2/λ⁴ + A3/λ⁶,
+  0.4-2 µm. Uncertainty: the larger of the two statements, 1e-6 per K (p. 4822).
+- **Checked:** the library's cells of Table 1 run the two rays together; they were split by
+  its image. The formulas give 13.69 and 8.02 at 1.06 µm.
+- **Finding:** the paper is an erratum. It replaces the values of Appl. Opt. 52, 698 (2013),
+  3.1 and 0.6 × 1e-6 per K at 1.06 µm, which are too small and must not be curated.
+- **Finding:** dn/dT near 1.06 µm, 1e-6 per K, o and e: zelmon_2010 14.0 and 9.0 (1.1 µm),
+  loiko_2015 13.8 and 8.0, sato_2014 15.5 and 8.4, shi_2001 16.6 and 10.5 (1079.5 nm). The
+  spread is 20-30 %, beyond the stated errors. The samples' mean temperatures differ (23,
+  15, 40 and 80 °C); zelmon_2010's curvature gives at most 1.1e-6 for 57 K.
+- **Status:** open: the spread of dn/dT.
+
+## TC-1203 sato_2014: dn/dT and Sellmeier formulas of YVO4 (2026-12-29)
+
+- **Where:** `data/sources/sato_2014.toml`, `tools/extract/sato_2014.py`.
+- **Transcribed:** Table 1 (p. 883): dn/dT of 1.0 at.% Nd:YVO4 at 914, 1064 and 1342 nm,
+  with Table 5's errors (p. 886). Table 2 (p. 884): the coefficients for undoped and doped
+  YVO4, both rays, documented and not evaluated. YAG and GdVO4 are not entered.
+- **Checked:** the library holds these tables as markup only; the YVO4 cells agree with the
+  images.
+- **Finding:** Eq. (8) is misprinted. As printed, Bλ²/(λ² − C²), it gives n_o = 1.9575 and
+  n_e = 2.1654 at 1342 nm, against the paper's own 1.950 and 2.156 (Table 4, p. 886). With
+  B/(λ² − C) it gives 1.9504 and 2.1558, and at 914 and 1064 nm it agrees within 1e-3.
+- **Finding:** B of the doped e ray is printed 0.9782, which gives n_e = 2.35 at 1064 nm.
+  0.09782 agrees with the undoped crystal within 2.5e-4, as the paper says of the two.
+- **Finding:** read so, the index is 1.0e-3 (o) and 1.5e-3 (e) above shi_2001 at 1079.5 nm,
+  and as much above zelmon_2010, against a stated error of 3e-4.
+- **Status:** open: the disagreement in the index.
+
+## TC-1204 YVO4's recommended index models (2026-12-29)
+
+- **Where:** `data/solid/defaults.toml` (`[YVO4]`), `docs/crystals.md`,
+  `tests/solid/test_crystals.py`.
+- **Decision (proposed):** `zelmon_2010/sellmeier_o` and `sellmeier_e`, made absolute with
+  Edlén's air at 23 °C and 101 325 Pa, 0.4-5.0 µm in air (400.11-5001.36 nm in vacuum). A
+  first default for a registered material. Reasons: the only curated source beyond 1.6 µm;
+  both rays from one prism; and shi_2001 agrees with it, not with sato_2014, at 1.08 and
+  1.34 µm.
+- **Numbers:** absolute n_o and n_e of 2.03108 and 2.27102 at 500 nm, 1.96093 and 2.17023
+  at 1 µm; birefringence 0.2083 at 1064 nm (shi_2001's own formula gives 0.2082).
+- **Limits:** the absolute index is uncertain at the 1e-3 level (TC-1200, TC-1203). The
+  birefringence of the other two sources lies within 6e-4 of the model's: −5.4e-4 at
+  488 nm to +0.2e-4 at 633 nm for shi_2001, −5.8e-4 to +3.8e-4 over 0.42-1.6 µm for
+  sato_2014. The sample was doped. Lossless; no temperature dependence.
+- **Status:** open: proposed, for the maintainers' decision.

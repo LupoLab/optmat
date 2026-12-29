@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The crystals' recommended models (TC-545, TC-546, TC-1095)."""
+"""The crystals' recommended models (TC-545, TC-546, TC-1095, TC-1204)."""
 
 import dataclasses
 import json
@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from optmat._catalogue import source
 from optmat.datasets import datasets
 from optmat.exceptions import OptmatError
 from optmat.solid.models.formulas import FormulaModel
@@ -137,3 +138,88 @@ def test_bbo_loses_its_birefringence_at_4_62_um():
 def test_bbo_needs_its_axis():
     with pytest.raises(OptmatError, match="give the axis"):
         default_model("BBO")
+
+
+def _yvo4_as_printed(axis):
+    chosen = default_model("YVO4", axis)
+    assert isinstance(chosen, FormulaModel)
+    return dataclasses.replace(chosen, air=None)
+
+
+@pytest.mark.parametrize(
+    ("axis", "expected"),
+    [("o", (-3.9e-4, -1.0e-4, 0.3e-4, 2.0e-4)), ("e", (-9.3e-4, -0.8e-4, -0.8e-4, 0))],
+)
+def test_yvo4_against_an_undoped_crystal(axis, expected):
+    # Shi et al.'s four laser lines at 20 C minus Zelmon et al.'s formula, as printed:
+    # the differences the register and the manual state, to their last digit (TC-1200).
+    data = _dataset(f"shi_2001/n_{axis}_20C")
+    index = _yvo4_as_printed(axis).refractive_index(data.vacuum_wavelength())
+    difference = data.scaled_values() - np.real(index)
+    assert difference == pytest.approx(expected, abs=6e-6)
+
+
+def test_yvo4_birefringence_is_positive_and_agrees_with_the_undoped_crystal():
+    wavelength = np.linspace(0.401e-6, 5.0e-6, 200)
+    n_o, n_e = (
+        np.real(default_model("YVO4", axis).refractive_index(wavelength))
+        for axis in ("o", "e")
+    )
+    assert np.all(n_e > n_o)
+    # Shi et al.'s birefringence within the 6e-4 the manual states (TC-1204).
+    rays = [_dataset(f"shi_2001/n_{axis}_20C") for axis in ("o", "e")]
+    measured = rays[1].scaled_values() - rays[0].scaled_values()
+    printed = [
+        np.real(_yvo4_as_printed(axis).refractive_index(data.vacuum_wavelength()))
+        for axis, data in zip(("o", "e"), rays, strict=True)
+    ]
+    assert np.max(np.abs(measured - (printed[1] - printed[0]))) < 6e-4
+
+
+def test_yvo4_is_absolute():
+    # Relative to room air at 23 C (inferred, TC-1200): making it absolute raises n by
+    # the air's refractivity (2.65-2.76e-4) times n (1.86-2.38).
+    for axis in ("o", "e"):
+        chosen = default_model("YVO4", axis)
+        assert isinstance(chosen, FormulaModel)
+        assert chosen.reference_gas == "air"
+        assert chosen.air is not None
+        assert chosen.air.temperature == pytest.approx(296.15)
+        wavelength = np.linspace(*chosen.wavelength_range, 50)
+        raised = np.real(
+            chosen.refractive_index(wavelength, warn=False)
+            - _yvo4_as_printed(axis).refractive_index(wavelength, warn=False)
+        )
+        assert raised.min() > 4.9e-4 and raised.max() < 6.6e-4
+
+
+def test_sato_equation_8_is_misprinted():
+    # The paper's own indices at 1.1 and 1.3 um (Table 4, printed to 3 decimals) decide
+    # the form of Eq. (8): B/(L - C), not the printed B L/(L - C^2), L = lambda^2
+    # (TC-1203). 1e-3 is one unit of Table 4's last digit.
+    formulas = {f["id"]: f for f in source("sato_2014").formulas}
+    square = np.array([1.064, 1.342]) ** 2
+    for axis, table in (("o", (1.958, 1.950)), ("e", (2.167, 2.156))):
+        printed = formulas[f"sellmeier_undoped_{axis}"]["coefficients"]
+        assert isinstance(printed, dict)
+        a, b, c, d = (float(printed[name]) for name in "ABCD")
+        read = np.sqrt(a + b / (square - c) - d * square)
+        as_printed = np.sqrt(a + b * square / (square - c**2) - d * square)
+        assert read == pytest.approx(table, abs=1e-3)
+        assert as_printed[1] - table[1] > 7e-3
+
+
+def test_shi_extraordinary_coefficient_at_140_c_is_misprinted():
+    # 0.017202 for 0.107202 (TC-1201): only the latter gives Table 1's indices, to half
+    # a unit of their fourth decimal (6e-5 with the coefficients' own rounding).
+    (formula,) = (
+        f for f in source("shi_2001").formulas if f["id"] == "sellmeier_e_140C"
+    )
+    printed = formula["coefficients"]
+    assert isinstance(printed, dict)
+    assert printed["B"] == "0.017202"
+    a, c, d = (float(printed[name]) for name in "ACD")
+    data = _dataset("shi_2001/n_e_140C")
+    square = data.abscissa_values() ** 2
+    corrected = np.sqrt(a + 0.107202 / (square - c) - d * square)
+    assert corrected == pytest.approx(data.scaled_values(), abs=6e-5)

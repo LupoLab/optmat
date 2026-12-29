@@ -1,9 +1,10 @@
 # The window crystals
 
 CaF2, MgF2, BaF2 and sapphire (`Al2O3`) are the window and substrate crystals of
-ultrafast optics, N-BK7 its commonest glass, and BBO its commonest nonlinear crystal.
+ultrafast optics, N-BK7 its commonest glass, BBO its commonest nonlinear crystal, and
+YVO4 a strongly birefringent crystal for polarisers and beam displacers.
 Each recommended model is the Sellmeier formula of its source, made absolute (TC-545,
-TC-546, TC-651, TC-1095). This page explains the
+TC-546, TC-651, TC-1095, TC-1204). This page explains the
 reference-medium corrections, source agreement and temperature limits. Read
 {doc}`solid` for the common interface and {doc}`/quickstart` for a first calculation.
 
@@ -32,6 +33,8 @@ models("CaF2")  # every model of CaF2, by name
 | N-BK7 |  | `schott_2023/sellmeier` | 313-2326 | 20 °C, catalogue | air, 1013.3 hPa | 1.52184 | 1.50791 |
 | BBO | o | `tamosauskas_2018/sellmeier_o` | 188-5201 | not stated (20 °C assumed) | room air (inferred) | 1.67774 | 1.65604 |
 | BBO | e | `tamosauskas_2018/sellmeier_e` | 188-5201 | not stated (20 °C assumed) | room air (inferred) | 1.55735 | 1.54312 |
+| YVO4 | o | `zelmon_2010/sellmeier_o` | 400-5001 | room temperature (23 °C assumed) | room air (inferred) | 2.03108 | 1.96093 |
+| YVO4 | e | `zelmon_2010/sellmeier_e` | 400-5001 | room temperature (23 °C assumed) | room air (inferred) | 2.27102 | 2.17023 |
 <!-- crystals:end -->
 
 **Relative to a gas, made absolute.** A prism refractometer measures the index relative
@@ -68,7 +71,8 @@ reference-medium correction (TC-545, TC-546).
   transmittance. `BK7` (the older catalogue glass) and `N-BK7` are distinct materials.
 
 **How well each formula holds its paper.** With its reference gas removed, each formula
-reproduces its paper's table (`tests/solid/test_crystals.py`; BBO's paper prints none):
+reproduces its paper's table (`tests/solid/test_crystals.py`; the papers of BBO and
+YVO4 print none):
 - Daimon's reproduces the 69 measured indices within 1.9e-6 (rms 6e-7).
 - Dodge's and Malitson's reproduce their computed columns to the printed digit, apart
   from a few printed values their authors do not explain (TC-546).
@@ -79,7 +83,7 @@ The papers state their accuracy as follows:
 - Malitson: 2e-5 to 3e-5.
 
 **Temperature.** Each model is at its paper's temperature, between 19 and 25 °C (BBO's, not stated,
-is taken as 20 °C). For
+is taken as 20 °C; YVO4's, 'room temperature', as 23 °C). For
 CaF2 near room temperature, dn/dT is about −1.1e-5 per K: 4 K moves n by 4e-5, more
 than the formulas' uncertainty. `daimon_2002/sellmeier_25C` gives CaF2 at 25 °C, and
 Daimon's measured dn/dT is `daimon_2002/dndt`.
@@ -97,6 +101,26 @@ use these formulas for phase matching and dispersion, and treat the absolute ind
 uncertain at the 1e-3 level. Only the
 principal indices are curated; the extraordinary index at an angle θ to the optic
 axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
+
+**YVO4, for polarisers and beam displacers.** Yttrium orthovanadate is positive uniaxial,
+with a birefringence n_e − n_o of 0.208 at 1064 nm. The model is Zelmon et al.'s 2010
+pair of formulas (TC-1200, TC-1204), fitted to minimum-deviation indices of one prism.
+- **The prism was doped,** with 0.5 % Nd. Sato & Taira find undoped and 1 % Nd-doped YVO4
+  equal within 2e-4, so the formulas are used for the undoped crystal.
+- **How well the sources agree.** Three laboratories measured both rays. Against the
+  model, as printed:
+  - Shi et al.'s undoped crystal (`shi_2001`, 20 °C) agrees within 2e-4 at 633, 1080 and
+    1341 nm. At 488 nm it is 4e-4 lower for the o ray and 9e-4 lower for the e ray, and
+    Sato & Taira's e ray agrees with Shi's there.
+  - Sato & Taira's undoped crystal (`sato_2014`, 0.42-1.6 µm) is 1.0e-3 (o) and 1.4e-3
+    (e) higher near 1.06 µm.
+- **What to rely on.** Treat the absolute index as uncertain at the 1e-3 level and the
+  birefringence at 6e-4. Beyond 1.6 µm the model stands on one paper.
+- **Temperature.** Four papers give dn/dT, all positive. At 1.06-1.1 µm they give 14-17
+  (o) and 8-10.5 (e) × 1e-6 per K: `zelmon_2010/dndt_o`, `shi_2001/dndt_o`,
+  `loiko_2015/dndt_o_1060nm`, `sato_2014/dndt_o`, and the same for e. The model does not
+  use them.
+- **Not covered:** the index below 0.4 µm, and the absorption. The model is lossless.
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.

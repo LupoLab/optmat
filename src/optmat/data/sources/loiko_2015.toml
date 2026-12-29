@@ -1,0 +1,89 @@
+citation = "P. A. Loiko, K. V. Yumashev, V. N. Matrosov and N. V. Kuleshov, \"Dispersion and anisotropy of thermo-optic coefficients in tetragonal GdVO4 and YVO4 laser host crystals: erratum\", Appl. Opt. 54, 4820 (2015)"
+doi = "10.1364/ao.54.004820"
+library = "Loiko_2015_DispersionAnisotropyThermooptic"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Deviation of a laser beam in a sample with a linear thermal gradient (pp. 4820-4822): \
+the thermal coefficient of the optical path W is measured, and dn/dT = W - (n - 1) alpha, with \
+the thermal expansion alpha from the authors' dilatometer and n from Sellmeier formulas. The \
+sample's faces are at about 0 and 30 C; two thermocouples in the interfaces give the \
+temperature difference to about 1 K."""
+notes = """Journal pages 4820-4822 are pdf pages 1-3.
+
+THIS ERRATUM REPLACES THE 2013 PAPER'S VALUES (Appl. Opt. 52, 698 (2013), \
+doi:10.1364/ao.52.000698), whose temperature gradient was wrong: 3.1 and 0.6 x 1e-6 per K \
+for the o and e rays at 1.06 um there, 13.8 and 8.0 here (p. 4822). The 2013 values are \
+not to be used and are not curated.
+
+SAMPLE. The authors' YVO4 laser host crystal; no dopant is mentioned.
+
+ACCURACY. Stated twice: about 0.5e-6 per K (p. 4820), and about 0.5-1e-6 per K for the total \
+error (p. 4822). The larger is recorded; its level is not stated.
+
+COMPARISONS (Table 2, p. 4821, at 1.1 um; not entered, being other papers'): Zelmon et \
+al. (zelmon_2010) 14.0 and 9.0, Sato & Taira (sato_2014) 15.5 and 8.4 x 1e-6 per K.
+
+NOT ENTERED: the optical-path coefficients (Table 3), GdVO4 (not a registered material) \
+and the thermal expansion of YVO4 (p. 4821)."""
+
+[[formulas]]
+id = "dndt_o"
+material = "YVO4"
+parameters = { axis = "o", temperature_k = 288.15 }
+equation = "Eq. (2), p. 4821, with Table 1 (p. 4821), dn_o/dT of YVO4"
+printed = "dn/dT = [A0 + A1/lambda^2 + A2/lambda^4 + A3/lambda^6] x 10^-6 K^-1"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "0.4-2 um (p. 4821)"
+coefficients = { A0 = "11.86", A1 = "1.952", A2 = "0.0780", A3 = "0.0391" }
+check = "Gives 13.69e-6 per K at 1.06 um, against the measured 13.8e-6 of the text (p. 4820), within the 0.2e-6 to which Eq. (2) stands for the fitted Eq. (1) (p. 4821). Checked 2026-12-29 (TC-1202)."
+notes = "An expansion of the authors' physical fit, Eq. (1), to their measured points, which are only plotted (Fig. 1)."
+
+[[formulas]]
+id = "dndt_e"
+material = "YVO4"
+parameters = { axis = "e", temperature_k = 288.15 }
+equation = "Eq. (2), p. 4821, with Table 1 (p. 4821), dn_e/dT of YVO4"
+printed = "dn/dT = [A0 + A1/lambda^2 + A2/lambda^4 + A3/lambda^6] x 10^-6 K^-1"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "0.4-2 um (p. 4821)"
+coefficients = { A0 = "6.34", A1 = "1.872", A2 = "-0.0418", A3 = "0.0693" }
+check = "Gives 8.02e-6 per K at 1.06 um, against the measured 8.0e-6 of the text (p. 4820), within the 0.2e-6 to which Eq. (2) stands for the fitted Eq. (1) (p. 4821). Checked 2026-12-29 (TC-1202)."
+notes = "An expansion of the authors' physical fit, Eq. (1), to their measured points, which are only plotted (Fig. 1)."
+
+[[datasets]]
+id = "dndt_o_1060nm"
+material = "YVO4"
+quantity = "thermo_optic_coefficient"
+unit = "1/K"
+scale = 1e-6
+abscissa_unit = "um"
+use = "primary"
+notes = "In the text, p. 4820: dn_o/dT of YVO4 at 1.06 um, near room temperature (faces at about 0 and 30 C; temperature_k is the middle)."
+points = [["1.06um", "1.06", "13.8"]]
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+axis = "o"
+temperature_k = 288.15
+form = "bulk"
+technique = "thermal-gradient beam deviation"
+
+[[datasets]]
+id = "dndt_e_1060nm"
+material = "YVO4"
+quantity = "thermo_optic_coefficient"
+unit = "1/K"
+scale = 1e-6
+abscissa_unit = "um"
+use = "primary"
+notes = "In the text, p. 4820: dn_e/dT of YVO4 at 1.06 um, near room temperature (faces at about 0 and 30 C; temperature_k is the middle)."
+points = [["1.06um", "1.06", "8.0"]]
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+axis = "e"
+temperature_k = 288.15
+form = "bulk"
+technique = "thermal-gradient beam deviation"

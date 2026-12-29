@@ -13467,6 +13467,154 @@
   "digest": "a496b8ea347f6048fb452dffabe5e8f6ef43712e224a89668cbfcc0ee344cde6"
  },
  {
+  "id": "solid/zelmon_2010/sellmeier_e",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "permittivity",
+  "arguments": {
+   "wavelength": [
+    4.0051011e-07,
+    7.527027689704672e-07,
+    1.414599642480461e-06,
+    2.658542297171172e-06,
+    4.99635864e-06
+   ]
+  },
+  "values": [
+   [
+    5.633672576757035,
+    0.0
+   ],
+   [
+    4.812173554837577,
+    0.0
+   ],
+   [
+    4.6361569443867765,
+    0.0
+   ],
+   [
+    4.513124826546656,
+    0.0
+   ],
+   [
+    4.166657002246916,
+    0.0
+   ]
+  ],
+  "digest": "ac1c1d685634bd81e6db11a0162161e91e9559f251b55c068aad945325b168db"
+ },
+ {
+  "id": "solid/zelmon_2010/sellmeier_e",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "dpermittivity_domega",
+  "arguments": {
+   "wavelength": [
+    4.0051011e-07,
+    7.527027689704672e-07,
+    1.414599642480461e-06,
+    2.658542297171172e-06,
+    4.99635864e-06
+   ]
+  },
+  "values": [
+   [
+    6.757313738263538e-16,
+    0.0
+   ],
+   [
+    1.9155490527513085e-16,
+    0.0
+   ],
+   [
+    1.324415932914438e-16,
+    0.0
+   ],
+   [
+    3.8148858146236675e-16,
+    0.0
+   ],
+   [
+    2.767449564162337e-15,
+    0.0
+   ]
+  ],
+  "digest": "ac1c1d685634bd81e6db11a0162161e91e9559f251b55c068aad945325b168db"
+ },
+ {
+  "id": "solid/zelmon_2010/sellmeier_o",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "permittivity",
+  "arguments": {
+   "wavelength": [
+    4.0051011e-07,
+    7.527027689704672e-07,
+    1.414599642480461e-06,
+    2.658542297171172e-06,
+    4.99635864e-06
+   ]
+  },
+  "values": [
+   [
+    4.401837251778215,
+    0.0
+   ],
+   [
+    3.91114232690571,
+    0.0
+   ],
+   [
+    3.7966301020151056,
+    0.0
+   ],
+   [
+    3.7125378482650975,
+    0.0
+   ],
+   [
+    3.466897316212969,
+    0.0
+   ]
+  ],
+  "digest": "5f6090ff421e4f6db3b2f06f2a19c8341b972f6e428e95f678e88e9da1cdae9a"
+ },
+ {
+  "id": "solid/zelmon_2010/sellmeier_o",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "dpermittivity_domega",
+  "arguments": {
+   "wavelength": [
+    4.0051011e-07,
+    7.527027689704672e-07,
+    1.414599642480461e-06,
+    2.658542297171172e-06,
+    4.99635864e-06
+   ]
+  },
+  "values": [
+   [
+    3.782112017789971e-16,
+    0.0
+   ],
+   [
+    1.2225499567881535e-16,
+    0.0
+   ],
+   [
+    8.842821524559352e-17,
+    0.0
+   ],
+   [
+    2.6511811248735377e-16,
+    0.0
+   ],
+   [
+    1.9956985050633833e-15,
+    0.0
+   ]
+  ],
+  "digest": "5f6090ff421e4f6db3b2f06f2a19c8341b972f6e428e95f678e88e9da1cdae9a"
+ },
+ {
   "id": "hyperpolarizability/Ar",
   "class": "optmat.gas.nonlinear.HyperpolarizabilityModel",
   "quantity": "gamma_au/static",

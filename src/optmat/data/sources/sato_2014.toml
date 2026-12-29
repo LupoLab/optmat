@@ -1,0 +1,121 @@
+citation = "Y. Sato and T. Taira, \"Highly accurate interferometric evaluation of thermal expansion and dn/dT of optical materials\", Opt. Mater. Express 4, 876 (2014)"  # codespell:ignore mater
+doi = "10.1364/ome.4.000876"
+library = "Sato_2014_HighlyAccurateInterferometric"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Index (p. 878): minimum deviation in prisms of undoped and 1.0 at.% Nd-doped YVO4 (ITI \
+Electro Optics), 420-1600 nm, angles read to 30 arcsec, at 23 C. dn/dT (pp. 879-880): the \
+phase shift with temperature, 15-65 C, of the interference fringes in the transmission of \
+a (100)-cut plate of 1.0 at.% Nd:YVO4 0.214 mm thick, less the thermal expansion measured \
+with a push-rod dilatometer."""
+notes = """Journal pages 876-888 are pdf pages 1-13.
+
+THE FORMULAS' FORM IS MISPRINTED. Eq. (8) (p. 884) prints n^2 = A + B lambda^2/(lambda^2 - \
+C^2) - D lambda^2. With Table 2's coefficients it gives YVO4 indices of 1.960 and 2.169 at \
+1064 nm, nearly flat, against the paper's own n of 1.958 and 2.167 at 1.1 um and 1.950 and \
+2.156 at 1.3 um (Table 4, p. 886). n^2 = A + B/(lambda^2 - C) - D lambda^2 gives 1.9587 and \
+2.1674, and 1.9504 and 2.1558, and is the form of Shi et al. (shi_2001), with coefficients \
+close to theirs. The formulas are read so (TC-1203).
+
+AIR OR VACUUM. Not stated. The text calls the index an 'absolute value' (p. 878) and gives \
+no reduction from the air of the room, so the word does not settle it.
+
+ACCURACY. Of the index, 0.015 % (o) and 0.014 % (e) at the fringe wavelengths (Table 4), \
+3e-4. Undoped and doped YVO4 differ by less than 2e-4, 'lower than the evaluation error' \
+(p. 880); the four formulas read as above differ by at most 2.5e-4 over 420-1600 nm.
+
+DISAGREEMENT. n is 1.0e-3 (o) and 1.4e-3 (e) above zelmon_2010 near 1.06 um, and 1.0e-3 and \
+1.5e-3 above shi_2001 at 1079.5 nm, beyond every stated error (TC-1200, TC-1203).
+
+WAVELENGTHS of dn/dT: '0.9', '1.1' and '1.3 um' mean 914, 1064 and 1342 nm for YVO4 (p. 882).
+
+NOT ENTERED: YAG and GdVO4 (GdVO4 is not a registered material), and the thermal \
+expansion. The measured indices are only plotted (Fig. 5)."""
+
+[[formulas]]
+id = "sellmeier_undoped_o"
+material = "YVO4"
+parameters = { axis = "o", temperature_k = 296.15 }
+equation = "Eq. (8), p. 884, with Table 2 (p. 884), undoped YVO4, ordinary"
+printed = "n^2 = A + B lambda^2/(lambda^2 - C^2) - D lambda^2; A = 3.793, B = 0.06437, C = 0.05641, D = 0.01428"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "420-1600 nm (p. 878)"
+coefficients = { A = "3.793", B = "0.06437", C = "0.05641", D = "0.01428" }
+check = "Read as n^2 = A + B/(lambda^2 - C) - D lambda^2, gives the paper's own n (Table 4, p. 886) at 914, 1064 and 1342 nm to 1e-3; as printed, Eq. (8) is 0.007 (o) and 0.009 (e) too high at 1342 nm. Checked 2026-12-29 (TC-1203)."
+notes = "MISPRINT of the form, see the source notes. Documented, not a model: no form optmat evaluates holds the -D lambda^2 term."
+
+[[formulas]]
+id = "sellmeier_undoped_e"
+material = "YVO4"
+parameters = { axis = "e", temperature_k = 296.15 }
+equation = "Eq. (8), p. 884, with Table 2 (p. 884), undoped YVO4, extraordinary"
+printed = "n^2 = A + B lambda^2/(lambda^2 - C^2) - D lambda^2; A = 4.631, B = 0.09736, C = 0.06466, D = 0.02189"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "420-1600 nm (p. 878)"
+coefficients = { A = "4.631", B = "0.09736", C = "0.06466", D = "0.02189" }
+check = "Read as n^2 = A + B/(lambda^2 - C) - D lambda^2, gives the paper's own n (Table 4, p. 886) at 914, 1064 and 1342 nm to 1e-3; as printed, Eq. (8) is 0.007 (o) and 0.009 (e) too high at 1342 nm. Checked 2026-12-29 (TC-1203)."
+notes = "MISPRINT of the form, see the source notes. Documented, not a model: no form optmat evaluates holds the -D lambda^2 term."
+
+[[formulas]]
+id = "sellmeier_nd_o"
+material = "YVO4"
+parameters = { axis = "o", temperature_k = 296.15 }
+equation = "Eq. (8), p. 884, with Table 2 (p. 884), 1.0 at.% Nd-doped YVO4, ordinary"
+printed = "n^2 = A + B lambda^2/(lambda^2 - C^2) - D lambda^2; A = 3.792, B = 0.06486, C = 0.05583, D = 0.01429"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "420-1600 nm (p. 878)"
+coefficients = { A = "3.792", B = "0.06486", C = "0.05583", D = "0.01429" }
+check = "Read as n^2 = A + B/(lambda^2 - C) - D lambda^2, gives the paper's own n (Table 4, p. 886) at 914, 1064 and 1342 nm to 1e-3; as printed, Eq. (8) is 0.007 (o) and 0.009 (e) too high at 1342 nm. Checked 2026-12-29 (TC-1203)."
+notes = "MISPRINT of the form, see the source notes. Documented, not a model: no form optmat evaluates holds the -D lambda^2 term."
+
+[[formulas]]
+id = "sellmeier_nd_e"
+material = "YVO4"
+parameters = { axis = "e", temperature_k = 296.15 }
+equation = "Eq. (8), p. 884, with Table 2 (p. 884), 1.0 at.% Nd-doped YVO4, extraordinary"
+printed = "n^2 = A + B lambda^2/(lambda^2 - C^2) - D lambda^2; A = 4.631, B = 0.9782, C = 0.06422, D = 0.02220"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "420-1600 nm (p. 878)"
+coefficients = { A = "4.631", B = "0.9782", C = "0.06422", D = "0.02220" }
+check = "With B = 0.09782 (see notes) and the form corrected, within 2.5e-4 of the undoped crystal's formula over 420-1600 nm, as the paper states (below 2e-4, p. 880); with the printed B, n_e would be 2.35 at 1064 nm. Checked 2026-12-29 (TC-1203)."
+notes = "MISPRINT of B, printed 0.9782, which should read 0.09782 (see check); the coefficients are given as printed. MISPRINT of the form, see the source notes. Documented, not a model: no form optmat evaluates holds the -D lambda^2 term."
+
+[[datasets]]
+id = "dndt_o"
+material = "YVO4"
+file = "YVO4/sato_2014__dndt_o.csv"
+table = "tbl_1"
+quantity = "thermo_optic_coefficient"
+unit = "1/K"
+scale = 1e-6
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 1 (p. 883), YVO4 [100]: dn_o/dT of 1.0 at.% Nd:YVO4 at 914, 1064 and 1342 nm (printed 0.9, 1.1 and 1.3 um; p. 882), a mean over 15-65 C (temperature_k is the middle). sigma is Table 5's evaluation error (p. 886), level not stated."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+axis = "o"
+temperature_k = 313.15
+form = "bulk"
+technique = "interference fringes in transmission"
+
+[[datasets]]
+id = "dndt_e"
+material = "YVO4"
+file = "YVO4/sato_2014__dndt_e.csv"
+table = "tbl_1"
+quantity = "thermo_optic_coefficient"
+unit = "1/K"
+scale = 1e-6
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 1 (p. 883), YVO4 [001]: dn_e/dT of 1.0 at.% Nd:YVO4 at 914, 1064 and 1342 nm (printed 0.9, 1.1 and 1.3 um; p. 882), a mean over 15-65 C (temperature_k is the middle). sigma is Table 5's evaluation error (p. 886), level not stated."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+axis = "e"
+temperature_k = 313.15
+form = "bulk"
+technique = "interference fringes in transmission"
