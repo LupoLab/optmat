@@ -1,0 +1,63 @@
+citation = "K. Kato, \"Temperature-tuned 90 degree phase-matching properties of LiB3O5\", IEEE J. Quantum Electron. 30, 2950 (1994)"
+doi = "10.1109/3.362711"
+library = "Kato_1994_Temperaturetuned90Phasematching"
+identity = "VALIDATED"
+kind = "fit"
+technique = """Sellmeier equations at 20.0 C, an earlier set of the author's (ref. [18]) \
+with its infrared terms corrected from the phase-matching angles of sum-frequency \
+generation between a hydrogen Raman laser at 1.9079 um and its pump at 1.0642 um \
+(p. 2950). The coefficients are adjusted to phase-matching data, which fix differences \
+of index between the axes far better than each index."""
+notes = """Journal pages 2950-2952 are pages 1-3 of the PDF. Read in the group library \
+(registry-confirmed), 2026-12-29.
+
+AIR OR VACUUM. Not stated, for the wavelength or the index. The equations are used as \
+printed, with the vacuum wavelength and as the absolute index (TC-1214).
+
+AXES. x, y and z are the principal dielectric axes with n_x < n_y < n_z; the paper gives \
+x = a and z = b.
+
+RANGE. Not stated for Eq. 2. 0.266-1.908 um is the range Kato et al. (2018) state for \
+the temperature relation they pair with it.
+
+NOT CURATED. Eq. 3 (p. 2951), a temperature relation linear in T, which the author \
+replaced by Eq. 4 because it failed above about 110 C."""
+
+[[formulas]]
+id = "sellmeier_x"
+form = "n2_sellmeier_poles"
+terms = { A = ["2.4542"], B = ["0.01125"], C = ["0.01135"], P = ["-0.01388"] }
+range_nm = [266, 1908]
+reference_temperature_k = 293.15
+material = "LBO"
+parameters = { axis = "x", temperature_k = 293.15 }
+equation = "Eq. (2), p. 2950, first line (n_x)"
+printed = "n_x^2 = 2.4542 + 0.01125/(lambda^2 - 0.01135) - 0.01388 lambda^2"
+variable = "lambda: wavelength in um (medium not stated; used as vacuum, TC-1214)"
+range = "not stated; 0.266-1.908 um from Kato et al. (2018)"
+
+[[formulas]]
+id = "sellmeier_y"
+form = "n2_sellmeier_poles"
+terms = { A = ["2.5390"], B = ["0.01277"], C = ["0.01189"], P = ["-0.01849", "4.3025e-5", "-2.9131e-5"] }
+range_nm = [266, 1908]
+reference_temperature_k = 293.15
+material = "LBO"
+parameters = { axis = "y", temperature_k = 293.15 }
+equation = "Eq. (2), p. 2950, second line (n_y)"
+printed = "n_y^2 = 2.5390 + 0.01277/(lambda^2 - 0.01189) - 0.01849 lambda^2 + 4.3025e-5 lambda^4 - 2.9131e-5 lambda^6"
+variable = "lambda: wavelength in um (medium not stated; used as vacuum, TC-1214)"
+range = "not stated; 0.266-1.908 um from Kato et al. (2018)"
+
+[[formulas]]
+id = "sellmeier_z"
+form = "n2_sellmeier_poles"
+terms = { A = ["2.5865"], B = ["0.01310"], C = ["0.01223"], P = ["-0.01862", "4.5778e-5", "-3.2526e-5"] }
+range_nm = [266, 1908]
+reference_temperature_k = 293.15
+material = "LBO"
+parameters = { axis = "z", temperature_k = 293.15 }
+equation = "Eq. (2), p. 2950, third line (n_z)"
+printed = "n_z^2 = 2.5865 + 0.01310/(lambda^2 - 0.01223) - 0.01862 lambda^2 + 4.5778e-5 lambda^4 - 3.2526e-5 lambda^6"
+variable = "lambda: wavelength in um (medium not stated; used as vacuum, TC-1214)"
+range = "not stated; 0.266-1.908 um from Kato et al. (2018)"

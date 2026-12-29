@@ -346,6 +346,16 @@ kind = "crystal"
 optics = "uniaxial"
 axes = ["o", "e"]
 aliases = ["KH2PO4"]
+point_group = "-42m"
+
+[LBO]
+name = "lithium triborate"
+formula = "LiB3O5"
+kind = "crystal"
+optics = "biaxial"
+axes = ["x", "y", "z"]
+aliases = ["LiB3O5"]
+point_group = "mm2"
 
 [LiNbO3]
 name = "lithium niobate"

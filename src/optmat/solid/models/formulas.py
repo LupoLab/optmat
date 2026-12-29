@@ -12,6 +12,10 @@ entry's ``corrections`` with the evidence for each (as for the gases):
   vacuum wavelength in um, C_i in um^2 (terms ``A``, optional, ``B``, ``C``);
 - ``n2_sellmeier_wavelength``: the same with the poles printed as wavelengths,
   C_i = L_i^2 (terms ``B``, ``L``, in um);
+- ``n2_sellmeier_poles``: n^2 = A + sum_i B_i / (lambda^2 - C_i) + sum_k P_k
+  lambda^(2k), k from 1 (terms ``A``, the constant of n^2 and not of n^2 - 1, ``B`` in
+  um^2, ``C`` in um^2 and ``P``, optional, P_k in um^(-2k)); ``B`` is not multiplied by
+  lambda^2, unlike in ``n2_sellmeier``;
 - ``n2_sellmeier_temperature``: n^2 - 1 = sum_i S_i(T) lambda^2 / (lambda^2 -
   lambda_i(T)^2), with S_i(T) = sum_j S_ij T^j and lambda_i(T) = sum_j lambda_ij T^j
   (terms ``S1``, ``S2``, ... and ``L1``, ``L2``, ..., lambda in um, T in K), as
@@ -60,7 +64,13 @@ from optmat.solid.udm import from_parameters as udm_from_parameters
 __all__ = ["FORMS", "FormulaModel", "UdmModel", "published_model", "published_models"]
 
 FORMS = frozenset(
-    {"n2_sellmeier", "n2_sellmeier_wavelength", "n2_sellmeier_temperature", "udm"}
+    {
+        "n2_sellmeier",
+        "n2_sellmeier_poles",
+        "n2_sellmeier_temperature",
+        "n2_sellmeier_wavelength",
+        "udm",
+    }
 )
 """The formula forms solids use."""
 
@@ -82,7 +92,8 @@ class FormulaModel(Model):
     Attributes
     ----------
     form : str
-        ``n2_sellmeier``, ``n2_sellmeier_wavelength`` or ``n2_sellmeier_temperature``.
+        ``n2_sellmeier``, ``n2_sellmeier_wavelength``, ``n2_sellmeier_poles`` or
+        ``n2_sellmeier_temperature``.
     terms : dict of str to tuple of float
         The coefficients, after corrections.
     wavelength_medium : str
@@ -94,7 +105,8 @@ class FormulaModel(Model):
     reference_gas : str
         ``air`` or ``nitrogen``: the gas :attr:`air` is the state of.
     temperature : float or None
-        The sample temperature in K of an ``n2_sellmeier_temperature`` formula.
+        The sample temperature in K of an ``n2_sellmeier_temperature`` formula, and of
+        an ``n2_sellmeier_poles`` formula whose record states it.
     temperature_range : tuple of float or None
         The temperatures in K its source supports.
     """
@@ -332,6 +344,56 @@ class FormulaModel(Model):
         constant = float(sum(self.terms.get("A", (0.0,))))
         return strengths, poles, constant
 
+    def _relative(self, lam2: np.ndarray) -> np.ndarray:
+        """Return the formula's n^2, relative to its reference medium.
+
+        Parameters
+        ----------
+        lam2 : numpy.ndarray
+            The squared wavelength in the formula's medium, um^2.
+
+        Returns
+        -------
+        numpy.ndarray
+            The relative n^2.
+        """
+        b, c, a = self._poles()
+        if self.form == "n2_sellmeier_poles":
+            powers = enumerate(self.terms.get("P", ()), start=1)
+            return np.asarray(
+                a
+                + sum(bi / (lam2 - ci) for bi, ci in zip(b, c, strict=True))
+                + sum(pk * lam2**k for k, pk in powers)
+            )
+        return np.asarray(
+            1 + a + sum(bi * lam2 / (lam2 - ci) for bi, ci in zip(b, c, strict=True))
+        )
+
+    def _relative_slope(self, lam2: np.ndarray) -> np.ndarray:
+        """Return the derivative of :meth:`_relative` with respect to lambda^2.
+
+        Parameters
+        ----------
+        lam2 : numpy.ndarray
+            The squared wavelength in the formula's medium, um^2.
+
+        Returns
+        -------
+        numpy.ndarray
+            The derivative, um^-2.
+        """
+        b, c, _ = self._poles()
+        if self.form == "n2_sellmeier_poles":
+            powers = enumerate(self.terms.get("P", ()), start=1)
+            return np.asarray(
+                sum(-bi / (lam2 - ci) ** 2 for bi, ci in zip(b, c, strict=True))
+                + sum(k * pk * lam2 ** (k - 1) for k, pk in powers)
+            )
+        # d/d(lambda^2) of B lambda^2/(lambda^2 - C) is -B C/(lambda^2 - C)^2.
+        return np.asarray(
+            sum(-bi * ci / (lam2 - ci) ** 2 for bi, ci in zip(b, c, strict=True))
+        )
+
     def _permittivity(
         self, omega: Float[np.ndarray, "*shape"]
     ) -> Complex[np.ndarray, "*shape"]:
@@ -347,9 +409,7 @@ class FormulaModel(Model):
         numpy.ndarray
             The permittivity.
         """
-        lam2 = self._lambda2(omega)
-        b, c, a = self._poles()
-        eps = 1 + a + sum(bi * lam2 / (lam2 - ci) for bi, ci in zip(b, c, strict=True))
+        eps = self._relative(self._lambda2(omega))
         return np.asarray(eps * self._air_index_squared(omega), dtype=complex)
 
     def _dpermittivity_domega(
@@ -368,9 +428,7 @@ class FormulaModel(Model):
             The derivative, s/rad.
         """
         lam2 = self._lambda2(omega)
-        b, c, _ = self._poles()
-        # d/d(lambda^2) of B lambda^2/(lambda^2 - C) is -B C/(lambda^2 - C)^2.
-        slope = sum(-bi * ci / (lam2 - ci) ** 2 for bi, ci in zip(b, c, strict=True))
+        slope = self._relative_slope(lam2)
         # The air's dispersion enters through its refractivity, differenced on its
         # own: r ~ 3e-4 keeps its digits, where 1 + r or (1 + r)^2, rounded at 1e-16
         # of 1, carried 1e-8 of their change over the step into the derivative, a
@@ -389,12 +447,7 @@ class FormulaModel(Model):
         derivative = slope * dlam2 * self._air_index_squared(omega)
         if self.air is not None:
             # The relative epsilon times d(n_air^2)/d omega = 2 n_air dr/d omega.
-            b, c, a = self._poles()
-            relative = (
-                1
-                + a
-                + sum(bi * lam2 / (lam2 - ci) for bi, ci in zip(b, c, strict=True))
-            )
+            relative = self._relative(lam2)
             refractivity = self._air_refractivity(omega)
             dr = (
                 self._air_refractivity(np.asarray(omega + h))
@@ -592,7 +645,13 @@ def _model(source_id: str, citation: str, entry: Mapping[str, object]) -> Model:
         if form == "n2_sellmeier_temperature"
         else (None, None)
     )
-    if temperature is None:
+    if form == "n2_sellmeier_poles":
+        if len(terms.get("A", ())) != 1 or set(terms) - {"A", "B", "C", "P"}:
+            msg = f"{where}: n2_sellmeier_poles needs one A, B and C, and optionally P"
+            raise DataError(msg)
+        if "reference_temperature_k" in entry:
+            temperature = float(entry["reference_temperature_k"])  # pyright: ignore[reportArgumentType]
+    if form != "n2_sellmeier_temperature":
         needed = {"B", "L"} if form == "n2_sellmeier_wavelength" else {"B", "C"}
         if not needed <= set(terms) or len(terms["B"]) != len(
             terms[(needed - {"B"}).pop()]

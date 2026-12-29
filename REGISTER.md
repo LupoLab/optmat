@@ -33287,3 +33287,19 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Decision:** the tensor is kept, and the test fails if the comparison changes. Klein et
   al.'s values are not used to adjust it.
 - **Status:** open: no source found explains the two type I differences.
+
+## TC-1214 LBO's indices: the medium of Kato's equations (2026-12-29)
+
+- **Where:** `data/sources/kato_1994.toml`; OEP 9, section 4.5.
+- **Question:** Kato (1994, Eq. 2, p. 2950) does not say whether the wavelength is in air or
+  vacuum, nor whether the index is relative to air. BBO's formula was read as relative to
+  room air, because it is anchored to prism indices (TC-1095).
+- **Decision:** used as printed, with the vacuum wavelength and as the absolute index. The
+  coefficients were adjusted to phase-matching data, and a correction would move the point
+  the temperature relation of 2018 was adjusted to, 149 C for type I doubling of 1.0642 um: 148.9 C as printed,
+  149.7 C with the index relative to air, 150.1 C with air wavelengths as well.
+- **Doubt:** if the index is relative to air, the absolute index is 2.7e-4 too low on all
+  three axes, which leaves phase matching almost unchanged. Against the prism indices of
+  Velsko et al. (1991, Table I, p. 2184) at 1.064 um, the equations differ by -0.9e-4 (x),
+  -2.9e-4 (y) and +1.9e-4 (z), which is not common to the axes.
+- **Status:** decided.

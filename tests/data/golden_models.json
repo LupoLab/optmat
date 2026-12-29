@@ -12283,6 +12283,228 @@
   "digest": "9cfddca9178d971799e7bbd12358e5bfe2f998136ee5f13e6ae9b6b975f0e534"
  },
  {
+  "id": "solid/kato_1994/sellmeier_x",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "permittivity",
+  "arguments": {
+   "wavelength": [
+    2.66266e-07,
+    4.3553468828670005e-07,
+    7.124096381099858e-07,
+    1.1652975207749905e-06,
+    1.9060920000000003e-06
+   ]
+  },
+  "values": [
+   [
+    2.6421404869203435,
+    0.0
+   ],
+   [
+    2.5146486859312147,
+    0.0
+   ],
+   [
+    2.4698288564149484,
+    0.0
+   ],
+   [
+    2.443706664408438,
+    0.0
+   ],
+   [
+    2.4068775272374654,
+    0.0
+   ]
+  ],
+  "digest": "70b2d3e093e78258cdc36c2439fb4cd96b761db39555d3a71c829aa4f4219621"
+ },
+ {
+  "id": "solid/kato_1994/sellmeier_x",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "dpermittivity_domega",
+  "arguments": {
+   "wavelength": [
+    2.66266e-07,
+    4.3553468828670005e-07,
+    7.124096381099858e-07,
+    1.1652975207749905e-06,
+    1.9060920000000003e-06
+   ]
+  },
+  "values": [
+   [
+    6.386996145044677e-17,
+    0.0
+   ],
+   [
+    3.224530995027606e-17,
+    0.0
+   ],
+   [
+    2.2871270507749162e-17,
+    0.0
+   ],
+   [
+    3.374407314080624e-17,
+    0.0
+   ],
+   [
+    1.0836482850399558e-16,
+    0.0
+   ]
+  ],
+  "digest": "70b2d3e093e78258cdc36c2439fb4cd96b761db39555d3a71c829aa4f4219621"
+ },
+ {
+  "id": "solid/kato_1994/sellmeier_y",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "permittivity",
+  "arguments": {
+   "wavelength": [
+    2.66266e-07,
+    4.3553468828670005e-07,
+    7.124096381099858e-07,
+    1.1652975207749905e-06,
+    1.9060920000000003e-06
+   ]
+  },
+  "values": [
+   [
+    2.754102173883356,
+    0.0
+   ],
+   [
+    2.60731605711958,
+    0.0
+   ],
+   [
+    2.555387889149214,
+    0.0
+   ],
+   [
+    2.5233856546789375,
+    0.0
+   ],
+   [
+    2.4745195995758573,
+    0.0
+   ]
+  ],
+  "digest": "70fe3934c7473a1bcbc904defc702fcb1885824f682f912d8c472adb96c85575"
+ },
+ {
+  "id": "solid/kato_1994/sellmeier_y",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "dpermittivity_domega",
+  "arguments": {
+   "wavelength": [
+    2.66266e-07,
+    4.3553468828670005e-07,
+    7.124096381099858e-07,
+    1.1652975207749905e-06,
+    1.9060920000000003e-06
+   ]
+  },
+  "values": [
+   [
+    7.388140623506944e-17,
+    0.0
+   ],
+   [
+    3.705499605933439e-17,
+    0.0
+   ],
+   [
+    2.7046560225575645e-17,
+    0.0
+   ],
+   [
+    4.2981744197147375e-17,
+    0.0
+   ],
+   [
+    1.492995271609542e-16,
+    0.0
+   ]
+  ],
+  "digest": "70fe3934c7473a1bcbc904defc702fcb1885824f682f912d8c472adb96c85575"
+ },
+ {
+  "id": "solid/kato_1994/sellmeier_z",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "permittivity",
+  "arguments": {
+   "wavelength": [
+    2.66266e-07,
+    4.3553468828670005e-07,
+    7.124096381099858e-07,
+    1.1652975207749905e-06,
+    1.9060920000000003e-06
+   ]
+  },
+  "values": [
+   [
+    2.8084720733254462,
+    0.0
+   ],
+   [
+    2.6567886477116986,
+    0.0
+   ],
+   [
+    2.6035061285202517,
+    0.0
+   ],
+   [
+    2.5709533255334387,
+    0.0
+   ],
+   [
+    2.5215122740888836,
+    0.0
+   ]
+  ],
+  "digest": "8db9d4dceefb8afe77f20c95f172a6f8c7ac00ec8a36c22c8cd1f8ccc3a7d829"
+ },
+ {
+  "id": "solid/kato_1994/sellmeier_z",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "dpermittivity_domega",
+  "arguments": {
+   "wavelength": [
+    2.66266e-07,
+    4.3553468828670005e-07,
+    7.124096381099858e-07,
+    1.1652975207749905e-06,
+    1.9060920000000003e-06
+   ]
+  },
+  "values": [
+   [
+    7.666025680066215e-17,
+    0.0
+   ],
+   [
+    3.812144499797381e-17,
+    0.0
+   ],
+   [
+    2.764022633437392e-17,
+    0.0
+   ],
+   [
+    4.353130766912437e-17,
+    0.0
+   ],
+   [
+    1.5128327745209129e-16,
+    0.0
+   ]
+  ],
+  "digest": "8db9d4dceefb8afe77f20c95f172a6f8c7ac00ec8a36c22c8cd1f8ccc3a7d829"
+ },
+ {
   "id": "solid/leviton_2008/sellmeier",
   "class": "optmat.solid.models.formulas.FormulaModel",
   "quantity": "permittivity",
