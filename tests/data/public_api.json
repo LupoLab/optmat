@@ -10158,6 +10158,10 @@
    "kind": "constant",
    "type": "tuple"
   },
+  "check_rule": {
+   "kind": "function",
+   "signature": "(rule: 'str', point_group: 'str', coefficients: 'Sequence[Coefficient]') -> 'None'"
+  },
   "component_index": {
    "kind": "function",
    "signature": "(component: 'str') -> 'tuple[int, int]'"

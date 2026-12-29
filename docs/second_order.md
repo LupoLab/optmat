@@ -209,6 +209,10 @@ $d_{15}$ differ. `conservative` is a separate model, derived by a named rule, an
 
 - The rule `permutation_mean` averages $d_{ijk}$ over the permutations of its indices. In
   3m it gives $d_{31} = d_{15} = (d_{31} + 2d_{15})/3$ and leaves $d_{22}$ and $d_{33}$.
+- The rule `preferred` gives every joined entry the value of one coefficient, and names
+  those: `"preferred:d31,d32"` in mm2 sets $d_{15} = d_{31}$ and $d_{24} = d_{32}$. It
+  suits a crystal where one of a pair is known much better than the other. The names are
+  in the order of the tensor's coefficients, one from each joined set.
 - A joined coefficient takes the least trusted sign status of those it was derived from,
   and an uncertainty that includes the largest departure.
 

@@ -323,3 +323,115 @@ def test_the_digest_changes_with_a_value_a_state_and_a_sign():
         "optmat.solid.quadratic",
         "optmat.solid.point_groups",
     }
+
+
+def orthorhombic(**changes):
+    coefficients = {
+        "d31": value("d31", -0.96, uncertainty=0.02e-12),
+        "d32": value("d32", 1.04, "convention", uncertainty=0.07e-12),
+        "d33": value("d33", 0.06, "chosen"),
+        "d15": value("d15", -0.90, uncertainty=0.2e-12),
+        "d24": value("d24", 0.98, "chosen", uncertainty=0.2e-12),
+    } | changes
+    return QuadraticTensor("LBO", "quadratic/demo", "mm2", tuple(coefficients.values()))
+
+
+PREFERRED = "preferred:d31,d32"
+
+
+def test_a_preferred_coefficient_gives_the_joined_one_its_value():
+    derived = orthorhombic().kleinman(PREFERRED)
+    c = {k.component: k for k in derived.coefficients}
+    assert pm(c["d15"].value) == pm(c["d31"].value) == close(-0.96)
+    assert pm(c["d24"].value) == pm(c["d32"].value) == close(1.04)
+    assert pm(c["d33"].value) == close(0.06)
+    # The convention is d32's own; d24's chosen sign does not enter.
+    assert c["d32"].sign == c["d24"].sign == "convention"
+    assert c["d31"].sign == c["d15"].sign == "measured"
+    assert derived.rule == PREFERRED
+    assert derived.identity.name == f"quadratic/demo/{PREFERRED}"
+
+
+def test_the_preferred_form_is_fully_symmetric():
+    chi2 = orthorhombic().kleinman(PREFERRED).chi2 / 1e-12
+    for order in itertools.permutations(range(3)):
+        # rounding of numbers of order one, in pm/V
+        np.testing.assert_allclose(np.transpose(chi2, order), chi2, rtol=0, atol=1e-12)
+
+
+def test_the_uncertainty_holds_the_change_made_to_the_other_coefficient():
+    c = {k.component: k for k in orthorhombic().kleinman(PREFERRED).coefficients}
+    # d31's own 0.02 with the 0.06 pm/V that d15 moves by; d15's own does not enter.
+    expected = math.hypot(0.02, 0.06)
+    assert pm(c["d31"].uncertainty) == pm(c["d15"].uncertainty) == close(expected)
+    assert pm(c["d33"].uncertainty) == close(0.0)
+
+
+def test_the_sources_are_those_of_the_preferred_coefficient():
+    data = orthorhombic(
+        d31=value("d31", -0.96, source="a/d31"), d15=value("d15", -0.9, source="b/d15")
+    )
+    c = {k.component: k for k in data.kleinman(PREFERRED).coefficients}
+    assert c["d31"].source == c["d15"].source == "a/d31"
+
+
+def test_joined_does_not_depend_on_the_rule():
+    data = orthorhombic()
+    assert data.joined("d15") == ("d31", "d15")
+    assert data.kleinman(PREFERRED).joined("d15") == ("d31", "d15")
+
+
+def test_a_forbidden_coefficient_stays_zero_under_a_preference():
+    # Kleinman symmetry forbids d14 in 422; there is nothing to prefer.
+    data = QuadraticTensor("demo", "quadratic/demo", "422", (value("d14", 0.3),))
+    with pytest.raises(ArgumentError, match="d14 has nothing to be preferred to"):
+        data.kleinman("preferred:d14")
+
+
+def test_a_forbidden_coefficient_beside_a_preferred_pair():
+    # Point group 4: d14 is forbidden by Kleinman symmetry, d31 and d15 are joined.
+    names = {"d14": 0.3, "d15": 0.5, "d31": 0.4, "d33": 0.7}
+    data = QuadraticTensor(
+        "demo", "quadratic/demo", "4", tuple(value(n, v) for n, v in names.items())
+    )
+    derived = {k.component: k for k in data.kleinman("preferred:d31").coefficients}
+    assert pm(derived["d14"].value) == close(0.0)
+    assert pm(derived["d14"].uncertainty) == close(0.3)
+    assert pm(derived["d15"].value) == close(0.4)
+    assert pm(derived["d33"].value) == close(0.7)
+
+
+@pytest.mark.parametrize(
+    ("rule", "message"),
+    [
+        ("preferred", "unknown Kleinman rule"),
+        ("preferred:", "unknown Kleinman rule"),
+        ("preferred:d31", "one of d32, d24"),
+        ("preferred:d31,d15", "one of d31, d15"),
+        ("preferred:d32,d31", "in the tensor's order: preferred:d31,d32"),
+        ("preferred:d31,d31,d32", "in the tensor's order"),
+        ("preferred:d31,d32,d33", "d33 has nothing to be preferred to"),
+        ("preferred:d31,d99", "no coefficient d99"),
+        ("mean:d31,d32", "unknown Kleinman rule"),
+    ],
+)
+def test_a_preference_that_does_not_suit_the_tensor_is_refused(rule, message):
+    with pytest.raises(ArgumentError, match=message):
+        orthorhombic().kleinman(rule)
+
+
+def test_another_crystals_preference_is_refused():
+    with pytest.raises(ArgumentError, match="no coefficient d32"):
+        trigonal().kleinman(PREFERRED)
+
+
+def test_a_neglected_coefficient_cannot_be_preferred():
+    data = orthorhombic(d31=neglected("d31"))
+    with pytest.raises(ArgumentError, match="d31 is neglected"):
+        data.kleinman(PREFERRED)
+
+
+def test_a_tensor_cannot_claim_a_rule_that_does_not_suit_it():
+    data = orthorhombic()
+    with pytest.raises(DataError, match="nothing to be preferred to"):
+        dataclasses.replace(data, rule="preferred:d31,d32,d33")
