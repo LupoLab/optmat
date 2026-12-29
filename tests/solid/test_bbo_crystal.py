@@ -5,6 +5,7 @@
 """The crystal records: the loader on synthetic sources, and BBO's record (OEP 9)."""
 
 import json
+from typing import Any
 
 import numpy as np
 import pytest
@@ -17,7 +18,11 @@ from optmat.solid import crystal as crystal_module
 from optmat.solid.crystal import crystal_bundle, load_crystal
 from optmat.solid.models.registry import default_model
 
-ROUNDING = {"rel": 1e-12, "abs": 1e-12}  # on values in pm/V of order 0.01 to 1
+
+def close(expected):
+    """Match to rounding, in pm/V."""
+    return pytest.approx(expected, rel=1e-12, abs=1e-12)
+
 
 # Synthetic datasets: (id, quantity, unit, material, points, uncertainty, parameters).
 D = "second_order_coefficient"
@@ -103,7 +108,7 @@ def _source(tmp_path):
             "abscissa_unit": "" if plain else "um",
             "points": points,
         }
-        common = {"frame": "paper", "process": "shg", "sign": "unknown"}
+        common: dict[str, Any] = {"frame": "paper", "process": "shg", "sign": "unknown"}
         if quantity == D:
             common["convention"] = "d"
         elif quantity == RATIO:
@@ -197,7 +202,7 @@ def coefficient(bundle, name):
 def test_a_value_is_converted_to_si_once(load):
     d22 = coefficient(load(d22=value("d22")), "d22")
     assert d22.value == 2.0 * 1e-12
-    assert d22.uncertainty / 1e-12 == pytest.approx(0.1, **ROUNDING)
+    assert d22.uncertainty / 1e-12 == close(0.1)
     assert (d22.sign, d22.level, d22.method) == (
         "convention",
         "not stated",
@@ -213,13 +218,13 @@ def test_a_value_is_converted_to_si_once(load):
 )
 def test_conventions_and_units(load, dataset, expected):
     d22 = coefficient(load(d22=value(dataset)), "d22")
-    assert d22.value / 1e-12 == pytest.approx(expected, **ROUNDING)
+    assert d22.value / 1e-12 == close(expected)
 
 
 def test_a_row_is_found_across_units(load):
     # 0.852 um and 852 nm are not the same float.
     d22 = coefficient(load(d22=value("d22", wavelength_nm=852)), "d22")
-    assert d22.value / 1e-12 == pytest.approx(2.3, **ROUNDING)
+    assert d22.value / 1e-12 == close(2.3)
 
 
 def test_a_ratio_is_multiplied_by_its_reference(load):
@@ -227,7 +232,7 @@ def test_a_ratio_is_multiplied_by_its_reference(load):
     # of need, not of the file.
     bundle = load(d22=value("d22"), d31=value("r31", times="d22"))
     d31 = coefficient(bundle, "d31")
-    assert d31.value / 1e-12 == pytest.approx(0.04, **ROUNDING)
+    assert d31.value / 1e-12 == close(0.04)
     # Two independent 5 % uncertainties.
     assert d31.uncertainty / d31.value == pytest.approx(0.05 * np.sqrt(2), rel=1e-12)
     assert d31.method == "relative to d22"
@@ -243,19 +248,19 @@ def test_a_scaled_value_says_so(load):
 def test_a_known_sign_follows_the_map_and_an_unknown_one_the_record(load):
     # x = -Y, y = +X: the source's d11 is -d22 of the setting.
     unknown = coefficient(load(d22=value("d11")), "d22")
-    assert unknown.value / 1e-12 == pytest.approx(2.0, **ROUNDING)
+    assert unknown.value / 1e-12 == close(2.0)
     with pytest.raises(DataError, match="sense '\\+' contradicts"):
         load(d22=value("d11_signed"))
     # A chosen sign can be negative.
     bundle = load(d33=value("d33", sense="-", **CHOSEN))
     d33 = coefficient(bundle, "d33")
-    assert d33.value / 1e-12 == pytest.approx(-0.05, **ROUNDING)
+    assert d33.value / 1e-12 == close(-0.05)
     assert (d33.sign, d33.register, d33.temperature) == ("chosen", "TC-2", 295.0)
 
 
 def test_a_measured_sign_is_kept(load):
     d33 = coefficient(load(d33=value("d33_signed", sign="measured")), "d33")
-    assert d33.value / 1e-12 == pytest.approx(0.05, **ROUNDING)
+    assert d33.value / 1e-12 == close(0.05)
     assert d33.sign == "measured"
 
 

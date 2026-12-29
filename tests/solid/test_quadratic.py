@@ -7,6 +7,7 @@
 import dataclasses
 import itertools
 import math
+from typing import Any
 
 import numpy as np
 import pytest
@@ -24,7 +25,11 @@ from optmat.solid.quadratic import (
 
 # Coefficients are compared in pm/V, where they are of order 0.01 to 1. In m/V they are
 # below pytest.approx's default absolute tolerance (1e-12), and any test would pass.
-ROUNDING = {"rel": 1e-12, "abs": 1e-12}
+
+
+def close(expected):
+    """Match to rounding, in pm/V."""
+    return pytest.approx(expected, rel=1e-12, abs=1e-12)
 
 
 def pm(value):
@@ -32,10 +37,11 @@ def pm(value):
 
 
 def value(component, pm_per_v, sign="measured", **fields):
-    fields = {"source": "synthetic/test", "uncertainty": 0.0} | fields
+    given: dict[str, Any] = {"source": "synthetic/test", "uncertainty": 0.0}
     if sign == "chosen":
-        fields = {"reason": "a choice", "register": "TC-1"} | fields
-    return Coefficient(component, "value", pm_per_v * 1e-12, sign=sign, **fields)
+        given |= {"reason": "a choice", "register": "TC-1"}
+    given |= fields
+    return Coefficient(component, "value", pm_per_v * 1e-12, sign=sign, **given)
 
 
 def neglected(component):
@@ -157,16 +163,16 @@ def test_the_permutation_mean_weights_d15_twice():
     data = trigonal(d31=value("d31", 0.0396), d15=value("d15", 0.0264))
     derived = data.kleinman("permutation_mean")
     # (2 x 0.0264 + 0.0396) / 3 pm/V (OEP 9, 4.4)
-    assert pm(derived.d[2, 0]) == pytest.approx(0.0308, **ROUNDING)
-    assert pm(derived.d[0, 4]) == pytest.approx(0.0308, **ROUNDING)
-    assert pm(derived.d[1, 1]) == pytest.approx(2.0, **ROUNDING)
+    assert pm(derived.d[2, 0]) == close(0.0308)
+    assert pm(derived.d[0, 4]) == close(0.0308)
+    assert pm(derived.d[1, 1]) == close(2.0)
 
 
 def test_a_neglected_coefficient_joins_the_mean():
     data = trigonal(d31=value("d31", 0.03), d15=neglected("d15"))
     derived = data.kleinman("permutation_mean")
-    assert pm(derived.d[2, 0]) == pytest.approx(0.01, **ROUNDING)
-    assert pm(derived.d[0, 4]) == pytest.approx(0.01, **ROUNDING)
+    assert pm(derived.d[2, 0]) == close(0.01)
+    assert pm(derived.d[0, 4]) == close(0.01)
     assert derived.states[0, 4] == "value"
     alone = trigonal(d33=neglected("d33")).kleinman("permutation_mean")
     assert alone.states[2, 2] == "neglected"
@@ -177,7 +183,7 @@ def test_a_coefficient_kleinman_symmetry_forbids_becomes_zero():
     data = QuadraticTensor("X", "demo", "422", (value("d14", 1.5, uncertainty=0.0),))
     derived = data.kleinman("permutation_mean")
     assert np.all(derived.d == 0)
-    assert pm(derived.coefficients[0].uncertainty) == pytest.approx(1.5, **ROUNDING)
+    assert pm(derived.coefficients[0].uncertainty) == close(1.5)
 
 
 def test_joined_entries_share_one_uncertainty_and_the_least_trusted_sign():
@@ -191,9 +197,7 @@ def test_joined_entries_share_one_uncertainty_and_the_least_trusted_sign():
     for name in ("d31", "d15"):
         assert derived[name].sign == "chosen"
         assert derived[name].register == "TC-1"
-        assert pm(derived[name].uncertainty) == pytest.approx(
-            math.hypot(0.002, 0.0088), **ROUNDING
-        )
+        assert pm(derived[name].uncertainty) == close(math.hypot(0.002, 0.0088))
     assert derived["d33"].sign == "measured"
     unstated = trigonal(d15=value("d15", 0.0264, uncertainty=math.nan))
     (d31,) = [
@@ -259,7 +263,7 @@ def test_with_parameters_gives_a_user_tensor_with_its_base():
     )
     assert changed.status == "user"
     assert changed.identity.base == curated.identity.digest
-    assert pm(changed.d[1, 1]) == pytest.approx(2.5, **ROUNDING)
+    assert pm(changed.d[1, 1]) == close(2.5)
     with pytest.raises(OptmatError, match="no input point_group"):
         curated.with_parameters(point_group="mm2")
 

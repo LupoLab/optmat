@@ -373,6 +373,7 @@ def test_a_bundle_stays_at_its_models_temperature():
 
 def _thermal(axis, intervals):
     warm = model("leviton_2008/sellmeier")
+    assert isinstance(warm, FormulaModel)
     moved = dataclasses.replace(warm, material="BBO", axis=axis, temperature=280.0)
     return moved.with_parameters(intervals=intervals)
 
@@ -384,7 +385,8 @@ def test_a_bundle_moves_with_models_that_depend_on_temperature():
     warm = crystal.at_temperature(290.0)
     assert warm.temperature == 290.0
     assert warm.axis_models[0] is warm.axis_models[1]
-    assert warm.axis_models[2].temperature == 290.0
+    third = warm.axis_models[2]
+    assert isinstance(third, FormulaModel) and third.temperature == 290.0
     assert warm.identity.digest != crystal.identity.digest
     # Where both axes are qualified, and the temperatures both sources support.
     assert crystal.validity.wavelength_intervals == ((500e-9, 1e-6), (1.2e-6, 1.5e-6))
