@@ -408,8 +408,7 @@ its verified tables. Phases 1 and 2 do not.
 
 ### 13. Open questions
 
-Q1–Q3 were settled by the author on 2026-12-29. Q6 should be decided at acceptance. Q4
-and Q5 are deferred to Phase 3, each with a recommendation.
+Q1–Q3 and Q6 were settled by the author on 2026-12-29. Q4 and Q5 are deferred to Phase 3, each with a recommendation.
 
 - **Q1 (settled). The medium of the birefringence sources.** Smartt and Steel print 5876,
   5461 and 4358 Å, the lines' wavelengths in air (in vacuum they would round to 5877, 5462
@@ -429,9 +428,9 @@ and Q5 are deferred to Phase 3, each with a recommendation.
 - **Q5 (Phase 3). The specimen's uncertainty.** Recommended: one figure, 3e-3 of
   $\Delta n$, the largest variation found, stated as applying to natural quartz. No source
   in hand covers synthetic quartz, and the manual says so.
-- **Q6. The medium and temperature of the base formula.** Bürer and Katzin state neither.
+- **Q6 (settled). The medium and temperature of the base formula.** Bürer and Katzin state neither.
   This matters far more than Q1: reading a relative index as absolute puts $n_o$ and $n_e$
-  both 4.2e-4 low, though $\Delta n$ is unaffected. Recommended: relative to air at 18 °C,
+  both 4.2e-4 low, though $\Delta n$ is unaffected. Decided: relative to air at 18 °C,
   inferred from the prism method and temperature of the two sources it fits, as for the
   prism papers of TC-546. Gifford's independent indices [14] check the scale, but they are
   relative to air too, so they cannot confirm the inference.
@@ -477,9 +476,9 @@ None of these is yet a curated source record.
 
 ## Part III — History
 
-- 2026-12-29: Drafted. The tracking issue is not yet opened.
+- 2026-12-29: Drafted. Tracked in [#97](https://github.com/LupoLab/optmat/issues/97).
 - 2026-12-29: Reviewed by Opus 5.6, a separate instance from the drafting agent. Revised:
   the trial repeated with a scale factor and reported in full, measured lines and further
   direct measurements added as validators, the base formula's medium raised as Q6, a
   separate fitter and a phase for it, and the interface and identity details corrected.
-- 2026-12-29: Q1–Q3 settled by the author, Chris Brahms.
+- 2026-12-29: Q1–Q3 and Q6 settled by the author, Chris Brahms.

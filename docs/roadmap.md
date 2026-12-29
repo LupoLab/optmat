@@ -142,3 +142,4 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
   defined; a model that gives one axis as another's plus a fitted birefringence; and the
   phase and group birefringence of any curated crystal. Crystalline quartz first.
   Optical rotation is left to a later proposal.
+  Tracked in [#97](https://github.com/LupoLab/optmat/issues/97).
