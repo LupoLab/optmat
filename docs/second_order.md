@@ -188,8 +188,10 @@ positive (TC-1221).
 **Against other measurements** (TC-1232). Alford and Smith's absolute $d_{32}$ is 1.04 ± 0.08
 pm/V (2001, p. 532, [doi:10.1364/josab.18.000524](https://doi.org/10.1364/josab.18.000524)) and
 agrees. Velsko et al.'s four plates (1991, Table VIIIa,
-[doi:10.1109/3.135177](https://doi.org/10.1109/3.135177)) do not: optmat's `data` tensor is 19
-to 25 % above each of them, on the same KDP reference. For the doubling of 1.064 µm in the $xy$ plane they
+[doi:10.1109/3.135177](https://doi.org/10.1109/3.135177)) are all lower: optmat's `data` tensor is 19
+to 25 % above each of them, on the same KDP reference. For the two type I plates that is about 2
+combined uncertainties. The two type II plates agree within the 20 % uncertainty of $d_{15}$ and
+$d_{24}$. For the doubling of 1.064 µm in the $xy$ plane they
 give 0.82 ± 0.06 pm/V, and optmat 1.02.
 
 ## LBO's temperature
@@ -233,17 +235,21 @@ assert alternative.identity.digest != lbo.identity.digest
 ```
 
 ```{figure} /auto_gallery/solids/images/sphx_glr_plot_lbo_phase_matching_001.*
-:alt: Phase-matching temperature of type I doubling along x against the fundamental wavelength, falling from about 300 degrees C at 0.96 um to 0 near 1.3 um and rising again; two model curves, with measured points, and a close view near 1.030 um where both curves are above the reported values.
+:alt: Phase-matching temperature of type I doubling along x against the fundamental wavelength, falling from about 300 degrees C at 0.96 um to 0 near 1.3 um and rising again; two model curves and Kato's fit to his own measurements, with measured points of others, and a close view near 1.030 um where Kato's fit lies on the default curve and the other reported values are below both models.
 
 LBO's noncritical phase-matching temperature: the two relations, dashed outside the
 temperatures of their sources, and the curated observations.
 ```
 
-**Near 1.030 µm, take the model's temperature as a starting point and scan the oven.** The
-default gives 194.2 °C. Xuan et al. set their oven to 187.9 °C (2015, PDF p. 5,
+**Near 1.030 µm the measurements disagree: take the model's temperature as a starting point and
+scan the oven.** The default gives 194.2 °C. So do Kato's own measurements, on which it was
+built: his fit to them gives 194.4 °C, within 2 °C of his points (1994, Eq. 1a, p. 2950). Others
+report lower temperatures. Xuan et al. set their oven to 187.9 °C (2015, PDF p. 5,
 [doi:10.1364/oe.23.010564](https://doi.org/10.1364/oe.23.010564)), and Liu et al. give about 190
-°C (2020, PDF p. 3, [doi:10.1364/oe.395948](https://doi.org/10.1364/oe.395948)). Neither states an
-uncertainty, and an oven's reading is not the crystal's temperature.
+°C (2020, PDF p. 3, [doi:10.1364/oe.395948](https://doi.org/10.1364/oe.395948)), with a laser centred at 1030.8 nm,
+where the default gives 193.0 °C. Neither states an
+uncertainty, and an oven's reading is not the crystal's temperature. At 1.025 µm Ukachi et al.
+measured 11 °C less than Kato.
 
 **How the relations compare with measurements,** model minus observed, for type I along $x$
 (TC-1227, TC-1229):

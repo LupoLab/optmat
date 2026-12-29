@@ -35,6 +35,8 @@ um); the others are quoted from the references whose numbers their ids carry, an
 under those papers. Table II prints 148.5 +- 0.5 C for Ukachi et al., whose papers give \
 148.0 C, and 113 C for Chen et al. (1989), whose value others quote as 112 C.
 
+THE AUTHOR'S TUNING CURVE. He measured type I doubling along x from 20 to 320 C in steps of 10 C, and gives the points only in Fig. 1. His fit to them is printed (p. 2950), within 2 C of the points: T/(1000 C) = -1.8933 l^4 + 8.8866 l^3 - 13.0198 l^2 + 5.4015 l + 0.8639 for 0.95-1.3 um (Eq. 1a), and 0.8781 l^4 - 6.9545 l^3 + 20.7342 l^2 - 26.3780 l + 12.020 for 1.2-1.8 um (Eq. 1b), l in um. It gives 194.4 C at 1.030 um. The points were used to build Eq. 4, so they do not confirm it independently (TC-1229).
+
 NOT CURATED. Eq. 3 (p. 2951), a temperature relation linear in T, which the author \
 replaced by Eq. 4 because it failed above about 110 C."""
 
@@ -88,7 +90,7 @@ temperature_range_k = [293.15, 593.15]
 material = "LBO"
 parameters = { axis = "x" }
 status = "provisional"
-status_reason = "Provisional: the relation has no independent check of its temperatures, and misses some it was fitted beside. For doubling 1.030 um along x it gives 194.2 C, where 187.9 C and about 190 C are reported (TC-1215, TC-1229)."
+status_reason = "Provisional: the relation has no independent check of its temperatures, and laboratories disagree near 1.030 um. For doubling 1.030 um along x it gives 194.2 C, as Kato's own measurements do, but 187.9 C and about 190 C are reported by others (TC-1215, TC-1229)."
 equation = "Eq. (4), p. 2951, first line (Delta n_x)"
 printed = "Delta n_x = (-3.76 lambda + 2.30) x 10^-6 x (Delta T + 29.13 x 10^-3 (Delta T)^2)"
 variable = "lambda: wavelength in um; Delta T = T - 20.0 C"
@@ -105,7 +107,7 @@ temperature_range_k = [293.15, 593.15]
 material = "LBO"
 parameters = { axis = "y" }
 status = "provisional"
-status_reason = "Provisional: the relation has no independent check of its temperatures, and misses some it was fitted beside. For doubling 1.030 um along x it gives 194.2 C, where 187.9 C and about 190 C are reported (TC-1215, TC-1229)."
+status_reason = "Provisional: the relation has no independent check of its temperatures, and laboratories disagree near 1.030 um. For doubling 1.030 um along x it gives 194.2 C, as Kato's own measurements do, but 187.9 C and about 190 C are reported by others (TC-1215, TC-1229)."
 equation = "Eq. (4), p. 2951, second line (Delta n_y)"
 printed = "Delta n_y = (6.01 lambda - 19.40) x 10^-6 x (Delta T - 32.89 x 10^-4 (Delta T)^2)"
 variable = "lambda: wavelength in um; Delta T = T - 20.0 C"
@@ -122,7 +124,7 @@ temperature_range_k = [293.15, 593.15]
 material = "LBO"
 parameters = { axis = "z" }
 status = "provisional"
-status_reason = "Provisional: the relation has no independent check of its temperatures, and misses some it was fitted beside. For doubling 1.030 um along x it gives 194.2 C, where 187.9 C and about 190 C are reported (TC-1215, TC-1229)."
+status_reason = "Provisional: the relation has no independent check of its temperatures, and laboratories disagree near 1.030 um. For doubling 1.030 um along x it gives 194.2 C, as Kato's own measurements do, but 187.9 C and about 190 C are reported by others (TC-1215, TC-1229)."
 equation = "Eq. (4), p. 2951, third line (Delta n_z)"
 printed = "Delta n_z = (1.50 lambda - 9.70) x 10^-6 x (Delta T - 74.49 x 10^-4 (Delta T)^2)"
 variable = "lambda: wavelength in um; Delta T = T - 20.0 C"

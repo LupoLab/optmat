@@ -1373,7 +1373,8 @@ part. None is curated yet.
 - **Deviations from the proposal:**
   - **The default temperature relation is Eq. 4 of [9], not Eq. 1 of [10]** (section 4.5), decided
     by Chris Brahms because LBO is mostly used to double light near 1.030 µm (TC-1215). There
-    Eq. 4 gives 194.2 °C and the other 202.3 °C, with 188 to 190 °C reported.
+    Eq. 4 gives 194.2 °C and the other 202.3 °C. Kato's own measurements give 194.4 °C, and
+    others report 188 to 190 °C.
   - **The independent check is Ukachi et al.'s** (1992), which section 5 does not list as a
     candidate. It is independent of the 2018 relation only: [9] shows those points beside its
     fit.
@@ -1406,7 +1407,8 @@ part. None is curated yet.
     et al. (2009) is their calculation with Eq. 4; they measured about 189.1 °C at the crystal's
     mount.
   - **The tensor** (TC-1232). It agrees with Alford and Smith's $d_{32}$, and is 19 to 25 % above
-    Velsko et al.'s four plates in the data column, as section 5 expected.
+    Velsko et al.'s four plates in the data column, as section 5 expected: about 2 combined
+    uncertainties for type I, and less than 1 for type II.
   - **The handoff** of section 6, run by hand against solprop's `main` (be7d997b6), gives a biaxial
     medium that passes `symmetry_tolerance=1e-12`, with the bundle's digest in its `source`, at
     20 °C and at 149 °C, and with the heated index.
@@ -1414,9 +1416,15 @@ part. None is curated yet.
   tables of Shoji et al. 1997, Ukachi et al. and Kato et al. 2018 also against their images. The
   papers of TC-1231 are not in the library: two were read from their PDFs, and two from the text
   of the PDFs only. No value of theirs is curated.
+- **Review:** one independent review of the branch by a second AI reader (Opus 5.6), which compared
+  the source records with their pages and recomputed the tensor and the temperatures. It found no
+  wrong value. It found that the text left out Kato's own measurements near 1.030 µm, that
+  a rule with an empty name was accepted, and three statements stronger than their evidence. All
+  were corrected.
 - **Limitations:** LBO is `provisional`. Its phase-matching temperature near 1.030 µm is uncertain
-  by several °C. Its tensor is the one at 1.064 µm at every temperature.
-- **Open questions:** whether the temperature relation or the reported oven temperatures are wrong
+  by several °C: Kato measured 194.4 °C (Eq. 1a of [9], to 2 °C), the points on which the default
+  was built, and others report 188 to 190 °C. Its tensor is the one at 1.064 µm at every temperature.
+- **Open questions:** whether Kato's measurements or the lower reported temperatures are wrong
   near 1.030 µm; the scale of Velsko et al.'s plates.
 - **Handoff:** a measurement of the noncritical temperature near 1.030 µm, with a calibrated
   thermometer in contact with the crystal, would settle the first.

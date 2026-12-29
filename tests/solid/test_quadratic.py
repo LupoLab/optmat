@@ -406,6 +406,9 @@ def test_a_forbidden_coefficient_beside_a_preferred_pair():
     [
         ("preferred", "unknown Kleinman rule"),
         ("preferred:", "unknown Kleinman rule"),
+        ("preferred:d31,,d32", "unknown Kleinman rule"),
+        ("preferred:d31,d32,", "unknown Kleinman rule"),
+        ("preferred:,d31,d32", "unknown Kleinman rule"),
         ("preferred:d31", "one of d32, d24"),
         ("preferred:d31,d15", "one of d31, d15"),
         ("preferred:d32,d31", "in the tensor's order: preferred:d31,d32"),

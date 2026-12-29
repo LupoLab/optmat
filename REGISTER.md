@@ -33314,7 +33314,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **At 1.030 um,** type I doubling along x: Eq. 4 gives 194.2 C and the 2018 relation 202.3 C,
   outside its own 20-200 C. Xuan et al. (2015, doi:10.1364/oe.23.010564, PDF p. 5) set their
   oven to 187.9 C, and Liu et al. (2020, doi:10.1364/oe.395948) give about 190 C. Neither
-  states an uncertainty, and an oven's setting is not the crystal's temperature.
+  states an uncertainty, and an oven's setting is not the crystal's temperature. Kato's own
+  measurements, by his fit to them (1994, Eq. 1a, p. 2950, within 2 C of his points), give
+  194.4 C; they were used to build Eq. 4.
 - **Against Kato (1994), Table II** (p. 2951), in C:
 
   | Type I along x, um | Observed | 2018, Eq. 1 | 1994, Eq. 4 |
@@ -33328,10 +33330,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   | 1.3188 + 1.0642 | 41 | 37.1 | 39.4 |
   | 1.9079 + 1.0642 | 73.2, and 81 | 65.7 | 73.5 |
 
-- **Where the 2018 relation is better:** at 1.0470 um (174.4 C against 171.0 C, with 175 and
-  176.5 C reported), and for sum-frequency generation at 0.266 um in a heated crystal, which
-  Eq. 4 does not reproduce (Kato et al. 2018, p. 4). The two differ there by 0.4 degrees at
+- **Where the 2018 relation is better:** for sum-frequency generation at 0.266 um in a heated
+  crystal, which Eq. 4 does not reproduce (Kato et al. 2018, p. 4). The two differ there by 0.4 degrees at
   100 C and 1.0 degrees at 150 C. The same holds for the fourth harmonic of 1.030 um.
+- **At 1.0470 um** the reports do not separate the two (171.0 C for Eq. 4, 174.4 C for the 2018
+  relation). Kato's Eq. 1a gives 171.1 C, Kato et al. (2018, Table 1) quote 175 and 176.5 C,
+  Nikogosyan (1994, Table 4, p. 183, doi:10.1007/bf00324374) lists 167 and 180 C, and Kato
+  (1994, p. 2952) quotes 182 C from a parametric oscillator at degeneracy.
 - **Doubt:** the 1.030 um values were seen before this choice, so they do not test it. Both
   relations are `provisional` or `comparison`; neither is independently confirmed.
 - **Status:** decided; provisional until the temperatures are measured with a stated
@@ -33346,8 +33351,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the two-fold axis along c, and confirmed a || x, b || z, c || y by X-rays. Zhang et al.
   (p. 2879 and Figs. 2-4) cut plates normal to b and c and measure d31 with the fundamental
   along a. All three are the setting's axes: 1, 2, 3 = a, b, c = X, Y, Z.
-- **Dielectric axes:** Alford and Smith's d_yzz (p. 532) is compared by them with the others'
-  d32, so y = c and z = b. The right-handed map is `x = +X, y = +Z, z = -Y`, and d_yzz,
+- **Dielectric axes:** Alford and Smith (p. 532) set their d_yzz beside Velsko et al.'s d32
+  (0.83 pm/V), so y = c and z = b. The value they quote from Lin et al., 0.98 +- 0.2 pm/V, is by
+  its size and uncertainty Lin et al.'s d24, which Kleinman symmetry makes equal to d32. The right-handed map is `x = +X, y = +Z, z = -Y`, and d_yzz,
   contracted as d23, is the setting's d32. Velsko et al.'s directions use the same axes.
 - **Doubt:** no source fixes the sense of +c by a physical test. The mirror normal to b makes
   the sense of b immaterial.
@@ -33528,15 +33534,20 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Repeats of the 1.064 um point:** Ukachi et al. 148.0 C, +1.2 and +1.2; Gontijo 148.5 C, +0.7
   and +0.7. Both relations were adjusted to this point.
 - **Reported settings at 1.030 um:** Xuan et al. 187.9 C, +6.3 and +14.5; Liu et al. about 190 C,
-  +4.2 and +12.4. No uncertainty is stated, so these carry no verdict.
+  +4.2 and +12.4. No uncertainty is stated, so these carry no verdict. Liu et al.'s laser is
+  centred at 1030.8 nm (PDF p. 2), where Eq. 4 gives 193.0 C, 3.0 C above their value.
 - **Outside both ranges,** 1.253 um at -2.9 C: +8.2 and +10.6.
+- **Kato's own measurements** (1994, p. 2950: 20 to 320 C in steps of 10 C) are printed as a fit,
+  Eq. 1a, within 2 C of his points. It gives 201.6 C at 1.025 um and 194.4 C at 1.030 um, where
+  Eq. 4 gives 201.2 and 194.2 C. Eq. 4 was built on these points, so the agreement is not
+  independent. It does show that the default has a measurement behind it near 1.030 um.
 - **What it supports.** The 1994 relation is the closer one at three of the four wavelengths
   and at 1.030 um. Below 1.064 um it gives temperatures that are higher than these
   observations, by 11 C at 1.025 um.
 - **What it does not show.** The cause. An error of 1 nm in the wavelength of the source, whose
   linewidth is up to 3 nm, moves the temperature by 1.4 C at 1.025 um; 11 C would need 8 nm.
-  Kato's own tuning points, shown only in a figure, agree with Eq. 4 within 2 C by his
-  account (p. 2951), so the two sets of measurements disagree with each other there.
+  Kato's own measurements are 11 C above Ukachi et al.'s at 1.025 um, so the two sets of
+  measurements disagree with each other there.
 - **Nothing was adjusted.** Both relations keep their status, `provisional` and `comparison`.
 - **For originals read after this entry** (TC-1231): the same rule, with the original's own
   stated uncertainty and the rounding of its own printed wavelength. An observation without
@@ -33590,8 +33601,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Not traced:** the observations of Kato et al. (2018), Table 1, at 1.0470, 1.206, 1.252 and 1.46
   um, for type II at 1.30 and 1.342 um, and for 1.444 + 1.080 and 1.5880 + 0.8002 um.
 - **What follows at 1.030 um:** three laboratories report 187.9, about 190 and, at 1.029 um, about
-  189.1 C. Eq. 4 is 4 to 7 C higher than each. None states the calibration of its oven, so
-  this does not show which is wrong.
+  189.1 C. Eq. 4 is 4 to 7 C higher than each. A fourth, Kato's, measured 194.4 C at 1.030 um
+  (his Eq. 1a, to 2 C; TC-1229). None of the three states the calibration of its oven, so this
+  does not show which is wrong.
 - **Status:** open. No candidate is an independent confirmation, and LBO's temperature
   dependence stays provisional.
 
@@ -33612,7 +33624,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   | Tripling, type II, 46.8 deg | 0.701 | 0.654 | 0.55 +- 0.03 |
 
 - **The disagreement:** the data tensor is 19 to 25 % above every plate, 3 to 4 of the plates'
-  stated uncertainties. The ratios between the plates agree, so it is one scale, as a
+  stated uncertainties. With the tensor's own uncertainty included, the type I plates differ by
+  about 2 combined uncertainties, and the type II plates by less than 1, because d15 and d24
+  are uncertain by 20 %. The ratios between the plates agree, so it is one scale, as a
   different KDP plate or beam would give. That is an inference; the cause is not known.
 - **Nothing was adjusted.** Zhang et al. and Lin et al. agree with each other and with Alford and
   Smith.

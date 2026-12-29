@@ -184,6 +184,9 @@ def test_the_status_names_what_is_open():
     assert "the sign of d24 is chosen (TC-" in lbo.status_reason
     assert "uncertainty of" not in lbo.status_reason
     assert "TC-1229); the sign" in lbo.status_reason
+    # Both sides of the disagreement between laboratories near 1.030 um.
+    assert "Kato's own measurements" in lbo.status_reason
+    assert "187.9 C" in lbo.status_reason
 
 
 def test_each_tensor_cites_its_own_sources():

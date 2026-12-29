@@ -12,11 +12,13 @@ are the two temperature relations optmat holds, Kato's of 1994 (the default) and
 al.'s of 2018, on one Sellmeier formula. Each is dashed outside the temperatures of its
 source.
 
-The markers are the curated observations. Those of Ukachi et al. and Gontijo have a
-stated accuracy of 0.5 C. Those in Kato's Table II were used beside his fit. The two at
-1.030 um are an oven's setting and a rounded statement, without an uncertainty. Neither
-relation passes the comparison with Ukachi et al. at every wavelength (TC-1229), and
-both are above every value reported near 1.030 um.
+The dotted line is Kato's fit to his own measurements (1994, Eq. 1a), which he states to
+2 C. The default was built on those points and follows them. The markers are the curated
+observations. Those of Ukachi et al. and Gontijo have a stated accuracy of 0.5 C. Those
+in Kato's Table II were used beside his fit. The two at 1.030 um are an oven's setting
+and a rounded statement, without an uncertainty. Neither relation passes the comparison
+with Ukachi et al. at every wavelength (TC-1229). Near 1.030 um the measurements
+disagree: Kato's are 4 to 11 C above the others.
 """
 
 # %%
@@ -61,6 +63,10 @@ for relation, (_, _, (low, high)) in relations.items():
         matched.append(roots[np.argmin(abs(roots - t[1]))])
     curves[relation] = np.array(matched)
 
+# Kato's fit to his own measured temperatures (1994, Eq. 1a), 0.95-1.3 um.
+own_range = wavelength[wavelength <= 1.3e-6] * 1e6
+own_fit = 1e3 * np.polyval([-1.8933, 8.8866, -13.0198, 5.4015, 0.8639], own_range)
+
 # %%
 # The observations, by what they can show.
 groups = {
@@ -101,6 +107,7 @@ for panel in (whole, near):
             lw=2,
             label=label,
         )
+    panel.plot(own_range, own_fit, "k:", lw=1.6, label="Kato's measurements (his fit)")
     for label, ((marker, face, edge), keys) in groups.items():
         data = [
             sources()[source].dataset(name)

@@ -303,10 +303,10 @@ def _preferred(rule: str) -> tuple[str, ...]:
     ArgumentError
         If the rule is unknown.
     """
-    names = tuple(filter(None, rule.removeprefix(_PREFERRED).split(",")))
+    names = tuple(rule.removeprefix(_PREFERRED).split(","))
     if rule == "permutation_mean":
         return ()
-    if not rule.startswith(_PREFERRED) or not names:
+    if not rule.startswith(_PREFERRED) or not all(names):
         msg = f"unknown Kleinman rule {rule!r}; known: permutation_mean, and "
         msg += "preferred:<components>, such as preferred:d31,d32"
         raise ArgumentError(msg)

@@ -226,3 +226,23 @@ def test_neither_relation_meets_the_criterion_everywhere(relation, passes):
         u = math.sqrt(0.5**2 + 1.0 / 3 + (slope * 0.5) ** 2 / 3)
         found.append(abs(residual) <= 2 * u)
     assert tuple(found) == passes
+
+
+def tuning_curve(um):
+    """Return Kato's fit to his own measured temperatures, C (1994, Eq. 1a, p. 2950)."""
+    return 1e3 * np.polyval([-1.8933, 8.8866, -13.0198, 5.4015, 0.8639], um)
+
+
+@pytest.mark.parametrize("um", [0.97, 1.0, 1.025, 1.030, 1.0470, 1.0642, 1.1, 1.15])
+def test_the_default_follows_katos_own_measurements(um):
+    # He states 2 C for the curve against his points, and 2 C for Eqs. 2 and 4. The
+    # relation was built on the same points, so this is no independent check.
+    difference = matching_temperature("kato_1994", "zzy", um, um) - tuning_curve(um)
+    assert abs(difference) < 2.0
+
+
+def test_katos_own_measurements_contradict_the_lower_values_near_1030_nm():
+    # 194.4 C from his curve, which he states to 2 C; the others report 188 to 190 C.
+    assert tuning_curve(1.030) == pytest.approx(194.4, abs=0.05, rel=0)
+    for key in ("xuan_2015/tpm_1030", "liu_2020/tpm_1030"):
+        assert tuning_curve(1.030) - _catalogue.dataset(key).scaled_values()[0] > 2.0
