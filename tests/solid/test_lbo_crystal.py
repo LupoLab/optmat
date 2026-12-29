@@ -9,6 +9,7 @@ import warnings
 import numpy as np
 import pytest
 
+from optmat import _catalogue
 from optmat.materials import material
 from optmat.solid.crystal import crystal_bundle
 from optmat.solid.models.registry import model
@@ -182,7 +183,7 @@ def test_the_status_names_what_is_open():
     assert "the sign of d33 is chosen (TC-" in lbo.status_reason
     assert "the sign of d24 is chosen (TC-" in lbo.status_reason
     assert "uncertainty of" not in lbo.status_reason
-    assert "(TC-1215); the sign" in lbo.status_reason
+    assert "TC-1229); the sign" in lbo.status_reason
 
 
 def test_each_tensor_cites_its_own_sources():
@@ -195,3 +196,57 @@ def test_each_tensor_cites_its_own_sources():
     # Velsko et al. give only the sign of d15, which the conservative tensor drops.
     assert "S. P. Velsko" in data
     assert "S. P. Velsko" not in conservative
+
+
+# The tensor against measurements it was not built from (TC-1232).
+
+
+def test_alford_and_smiths_absolute_d32_agrees():
+    # A parametric gain, so it needs no reference crystal: 532 nm to 1550 and 810 nm.
+    dataset = _catalogue.dataset("alford_2001/d23")
+    (theirs,), (sigma,) = dataset.scaled_values(), dataset.standard_uncertainty()
+    assert (
+        abs(crystal_bundle("LBO").dielectric_d("data")[1, 2] / 1e-12 - theirs) < sigma
+    )
+
+
+@pytest.mark.parametrize(
+    ("plate", "conservative", "data", "excess"),
+    [
+        # Model, pm/V, for the two tensors, and the data tensor's excess over the plate,
+        # in units of the plate's stated uncertainty.
+        ("deff_shg_I", 1.022, 1.022, 3.4),
+        ("deff_shg_II", 0.905, 0.843, 3.3),
+        ("deff_thg_I", 0.830, 0.830, 4.0),
+        ("deff_thg_II", 0.701, 0.654, 3.5),
+    ],
+)
+def test_velskos_plates_are_registered_disagreements(plate, conservative, data, excess):
+    dataset = _catalogue.dataset(f"velsko_1991/{plate}")
+    theta, phi = (
+        np.radians(float(str(dataset.parameters[name])))
+        for name in ("theta_deg", "phi_deg")
+    )
+    ordinary = np.array([np.sin(phi), -np.cos(phi), 0.0])
+    extraordinary = np.array(
+        [np.cos(theta) * np.cos(phi), np.cos(theta) * np.sin(phi), -np.sin(theta)]
+    )
+    # Type I in the xy plane: two waves along z make one in the plane. Type II in the
+    # yz plane: a wave along x and one in the plane make a wave along x.
+    in_xy = dataset.parameters["plane"] == "XY"
+    waves = (
+        (ordinary, extraordinary, extraordinary)
+        if in_xy
+        else (ordinary, ordinary, extraordinary)
+    )
+    lbo = crystal_bundle("LBO")
+    found = {
+        which: abs(np.einsum("ijk,i,j,k", lbo.dielectric_chi2(which) / 2e-12, *waves))
+        for which in ("conservative", "data")
+    }
+    # The table's three decimals.
+    assert found["conservative"] == pytest.approx(conservative, rel=0.0, abs=1e-3)
+    assert found["data"] == pytest.approx(data, rel=0.0, abs=1e-3)
+    (theirs,), (sigma,) = dataset.scaled_values(), dataset.standard_uncertainty()
+    # One decimal, so that a change of either is noticed.
+    assert (found["data"] - theirs) / sigma == pytest.approx(excess, rel=0.0, abs=0.1)

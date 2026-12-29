@@ -327,7 +327,7 @@
 "kalugina_2015": {"size": 3678, "datasets": [["O3", "polarizability"], ["O3", "cauchy_moment"]], "formulas": []},
 "kapralova_zdanska_2025": {"size": 4836, "datasets": [], "formulas": []},
 "karamatskou_2017": {"size": 15048, "datasets": [["Xe", "multiphoton_ionization_cross_section"]], "formulas": []},
-"kato_1994": {"size": 12030, "datasets": [["LBO", "phase_matching_temperature"]], "formulas": ["LBO"]},
+"kato_1994": {"size": 12057, "datasets": [["LBO", "phase_matching_temperature"]], "formulas": ["LBO"]},
 "kato_2018": {"size": 2800, "datasets": [], "formulas": ["LBO"]},
 "kaufman_2020": {"size": 6127, "datasets": [], "formulas": []},
 "keijser_1974": {"size": 9574, "datasets": [["H2", "raman_linewidth"], ["D2", "raman_linewidth"]], "formulas": []},

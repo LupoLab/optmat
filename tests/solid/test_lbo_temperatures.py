@@ -35,9 +35,9 @@ def mismatch(relation, process, first, second, kelvin):
 def matching_temperature(relation, process, first, second):
     """Return the phase-matching temperature, C.
 
-    The mismatch is a polynomial in T, of degree 1 (Kato et al. 2018) or 2 (Kato 1994), so
-    it is fixed by its values at two or three temperatures, all inside the relation's own
-    range. The root may lie outside that range.
+    The mismatch is a polynomial in T, of degree 1 (Kato et al. 2018) or 2 (Kato 1994),
+    so it is fixed by its values at two or three temperatures, all inside the
+    relation's own range. The root may lie outside that range.
     """
     celsius = {"kato_2018": [20.0, 200.0], "kato_1994": [20.0, 170.0, 320.0]}[relation]
     # Centred and scaled, for the conditioning of the polynomial.
@@ -186,7 +186,9 @@ COMPARED = {
 def compared(key, relation):
     """Return the model's temperature minus the observed one, C, and the wavelengths."""
     d = _catalogue.dataset(key)
-    first, second = (w * 1e-3 for w in d.parameters["wavelengths_nm"][:2])
+    waves = d.parameters["wavelengths_nm"]
+    assert isinstance(waves, list | tuple)
+    first, second = (float(w) * 1e-3 for w in waves[:2])
     model_c = matching_temperature(relation, "zzy", first, second)
     return model_c - float(d.scaled_values()[0]), first, second
 

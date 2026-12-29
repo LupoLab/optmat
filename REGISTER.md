@@ -33559,3 +33559,61 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   its Eqs. 2 and 4 give 108.9; its other calculated temperatures agree within 0.5 C.
 - **No cause is inferred,** and the mixing rows take no part in any statement of accuracy.
 - **Status:** open; unexplained.
+
+## TC-1231 The originals behind LBO's quoted phase-matching temperatures (2026-12-29)
+
+- **Where:** the candidates of OEP 9, section 5; the rule is TC-1227, extended by TC-1229
+  before these papers were opened.
+- **How read:** the first two below from their PDFs, the numbers compared with the page images,
+  and the next two from the PDFs' text. None is in the group library, so none is curated and
+  no test uses them.
+- **Hong et al. (2009),** doi:10.1364/oe.17.016911, p. 16914. Quoted elsewhere as phase matched at
+  195.5 C for 1029 nm (doi:10.1002/9783527646388.ch3, PDF p. 30). That number is their
+  calculation, with Kato's relation of 1994, not a measurement. They measured the maximum at
+  about 189.1 C at the crystal's mount, changing within about 0.5 C with the alignment, and
+  explain the 6.4 C by the calibration, on the assumption that the calculation is right.
+  Eq. 4 gives 195.6 C here (+6.5 C), and the 2018 relation 204.1 C (+15.0 C). Traced; no
+  accuracy is stated, so no verdict.
+- **Wu et al. (1993),** doi:10.1063/1.352379, Table I, p. 7109: type I at eight wavelengths and type
+  II at fifteen, with a reading error below 1 C. Traced; in neither paper's list of data.
+  Type I fails for both relations at every wavelength but 1.200 um, by up to +49 C (1994)
+  and +103 C (2018) at 0.950 um. But at 1.064 um it gives 133 C, where five other
+  measurements give 148.0 to 149.5 C, so its type I temperatures are not evidence about the
+  relations. Type II, from 1.162 to 1.308 um, agrees with both within 4.6 C, and passes at
+  1.162, 1.226, 1.254, 1.262 and 1.275 um for both, and at 1.308 um for the 2018 relation
+  only.
+- **Lin et al. (1993),** doi:10.1063/1.354084, and **Lin et al. (1991),** doi:10.1063/1.106276: the
+  temperatures are in figures only. The 133 C that Kato quotes from the first is printed in
+  Wu et al.'s table, from the same laboratory. Traced; not compared.
+- **Not obtained:** Lin, Montgomery and Kato (1990), doi:10.1016/0030-4018(90)90379-8, and Yang et
+  al. (1991), doi:10.1364/ol.16.001493. Kato (1994) quotes both, so neither is independent.
+- **Not traced:** the observations of Kato et al. (2018), Table 1, at 1.0470, 1.206, 1.252 and 1.46
+  um, for type II at 1.30 and 1.342 um, and for 1.444 + 1.080 and 1.5880 + 0.8002 um.
+- **What follows at 1.030 um:** three laboratories report 187.9, about 190 and, at 1.029 um, about
+  189.1 C. Eq. 4 is 4 to 7 C higher than each. None states the calibration of its oven, so
+  this does not show which is wrong.
+- **Status:** open. No candidate is an independent confirmation, and LBO's temperature
+  dependence stays provisional.
+
+## TC-1232 LBO's tensor against Alford and Smith, and Velsko et al. (2026-12-29)
+
+- **Where:** `tests/solid/test_lbo_crystal.py`; OEP 9, section 5.
+- **Alford and Smith (2001),** an absolute d32 from parametric gain: 1.04 +- 0.08 pm/V against
+  1.042. Agrees. It also supported the choice of the reference, so it is a check of
+  consistency and not held-out evidence.
+- **Velsko et al. (1991),** effective coefficients of plates, relative to the same 0.39 pm/V of
+  KDP (Table VIIIa, p. 2189), in pm/V, without walk-off:
+
+  | Plate | Conservative | Data | Velsko et al. |
+  | --- | --- | --- | --- |
+  | Doubling, type I, 78.7 deg | 1.022 | 1.022 | 0.82 +- 0.06 |
+  | Doubling, type II, 70.1 deg | 0.905 | 0.843 | 0.68 +- 0.05 |
+  | Tripling, type I, 52.8 deg | 0.830 | 0.830 | 0.67 +- 0.04 |
+  | Tripling, type II, 46.8 deg | 0.701 | 0.654 | 0.55 +- 0.03 |
+
+- **The disagreement:** the data tensor is 19 to 25 % above every plate, 3 to 4 of the plates'
+  stated uncertainties. The ratios between the plates agree, so it is one scale, as a
+  different KDP plate or beam would give. That is an inference; the cause is not known.
+- **Nothing was adjusted.** Zhang et al. and Lin et al. agree with each other and with Alford and
+  Smith.
+- **Status:** a registered disagreement.
