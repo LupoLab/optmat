@@ -188,9 +188,11 @@ def test_yvo4_group_index_at_1064_nm():
 def test_yvo4_infrared_index():
     # The printed formulas worked out by hand (TC-1200), at 4 and 5 um in air: they pin
     # the infrared term, which the comparisons below 1.6 um do not. Rounded to 1e-5.
+    # 5 um is the end of the range, whose rounding (5001.36 nm) it can pass: no warning.
     wavelength = vacuum_wavelength_from_standard_air(np.array([4e-6, 5e-6]))
     for axis, expected in (("o", (1.89546, 1.86126)), ("e", (2.08400, 2.04044))):
-        index = np.real(_yvo4_as_printed(axis).refractive_index(wavelength))
+        chosen = _yvo4_as_printed(axis)
+        index = np.real(chosen.refractive_index(wavelength, warn=False))
         assert index == pytest.approx(expected, abs=6e-6)
 
 
