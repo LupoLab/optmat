@@ -31,7 +31,8 @@ and its polynomial is referred to 23 C (p. 645). Read as 23 C; one kelvin moves 
 
 ACCURACY. 'approximately 1.5 x 10^-4' (p. 645), from the angles' standard deviations; the \
 fit within 2e-4 of the data (p. 645). The measured indices are only plotted (Fig. 1), not \
-tabulated, so the formulas cannot be checked against them here.
+tabulated, so the formulas cannot be checked against them here. The group indices that \
+Liang et al. 2011 computed from them and measured are the check (TC-1200).
 
 dn/dT. n = n(23) + A (T - 23) + B (T - 23)^2, T in C (p. 645), with A and B at ten \
 wavelengths (Table 2, p. 646). A is dn/dT at 23 C and is the curated value. B, half the \
@@ -60,7 +61,7 @@ printed = "n^2 = A + B lambda^2/(lambda^2 - C) + D lambda^2/(lambda^2 - E); A = 
 variable = "lambda: wavelength in um (the medium is not stated, read as air, see the source notes)"
 range = "0.4-5.0 um (p. 644)"
 coefficients = { A = "2.3409", B = "1.4402", C = "0.04825", D = "1.8698", E = "171.27" }
-check = "The paper tabulates no index. Against Shi et al.'s undoped crystal at 20 C (shi_2001), Shi minus formula, as printed: -3.9e-4, -1.0e-4, +0.3e-4 and +2.0e-4 at 0.488, 0.6328, 1.0795 and 1.3414 um. Against Sato & Taira's formula of undoped YVO4 (sato_2014), 0.42-1.6 um: -2.5e-4 to +1.33e-3, +1.0e-3 at 1.06 um. Checked 2026-12-29 (TC-1200)."
+check = "The paper tabulates no index. Liang et al. (2011, doi:10.1364/ol.36.003741, p. 3742) reprint the coefficients and compute from both formulas the group indices at 1064 nm, 1.9984 (o) and 2.2221 (e), which these terms reproduce; they measured 1.9987 and 2.2222, +-1e-4, on a 0.2 % Nd-doped crystal. Against Shi et al.'s undoped crystal at 20 C (shi_2001), Shi minus formula, as printed: -3.9e-4, -1.0e-4, +0.3e-4 and +2.0e-4 at 0.488, 0.6328, 1.0795 and 1.3414 um. Against Sato & Taira's formula of undoped YVO4 (sato_2014), 0.42-1.6 um: -2.5e-4 to +1.33e-3, +1.0e-3 at 1.06 um. Checked 2026-12-29 (TC-1200)."
 notes = "Ordinary ray of 0.5 % Nd:YVO4. The model's constant is 1 + sum(A), so the printed A = 2.3409 is entered with a -1. The poles C and E are squared wavelengths, in um^2. Lossless."
 
 [[formulas]]
@@ -81,7 +82,7 @@ printed = "n^2 = A + B lambda^2/(lambda^2 - C) + D lambda^2/(lambda^2 - E); A = 
 variable = "lambda: wavelength in um (the medium is not stated, read as air, see the source notes)"
 range = "0.4-5.0 um (p. 644)"
 coefficients = { A = "2.7582", B = "1.853", C = "0.056986", D = "3.0749", E = "195.06" }
-check = "The paper tabulates no index. Against Shi et al.'s undoped crystal at 20 C (shi_2001), Shi minus formula, as printed: -9.3e-4, -0.8e-4, -0.8e-4 and 0.0e-4 at 0.488, 0.6328, 1.0795 and 1.3414 um. Against Sato & Taira's formula of undoped YVO4 (sato_2014), 0.42-1.6 um: -7.8e-4 (at 0.51 um) to +1.38e-3 (at 1.07 um). Checked 2026-12-29 (TC-1200)."
+check = "The paper tabulates no index. Liang et al. (2011, doi:10.1364/ol.36.003741, p. 3742) reprint the coefficients and compute from both formulas the group indices at 1064 nm, 1.9984 (o) and 2.2221 (e), which these terms reproduce; they measured 1.9987 and 2.2222, +-1e-4, on a 0.2 % Nd-doped crystal. Against Shi et al.'s undoped crystal at 20 C (shi_2001), Shi minus formula, as printed: -9.3e-4, -0.8e-4, -0.8e-4 and 0.0e-4 at 0.488, 0.6328, 1.0795 and 1.3414 um. Against Sato & Taira's formula of undoped YVO4 (sato_2014), 0.42-1.6 um: -7.8e-4 (at 0.51 um) to +1.38e-3 (at 1.07 um). Checked 2026-12-29 (TC-1200)."
 notes = "Principal extraordinary index (light polarised along the optic axis) of 0.5 % Nd:YVO4. The model's constant is 1 + sum(A), so the printed A = 2.7582 is entered with a -1. The poles C and E are squared wavelengths, in um^2. Lossless."
 
 [[datasets]]

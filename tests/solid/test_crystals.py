@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 
 from optmat._catalogue import source
+from optmat.conditions import vacuum_wavelength_from_standard_air
 from optmat.datasets import datasets
 from optmat.exceptions import OptmatError
 from optmat.solid.models.formulas import FormulaModel
@@ -174,6 +175,37 @@ def test_yvo4_birefringence_is_positive_and_agrees_with_the_undoped_crystal():
         for axis, data in zip(("o", "e"), rays, strict=True)
     ]
     assert np.max(np.abs(measured - (printed[1] - printed[0]))) < 6e-4
+
+
+def test_yvo4_group_index_at_1064_nm():
+    # Liang et al. 2011 (p. 3742) print the group indices that Zelmon et al.'s formulas
+    # give, to 4 decimals: an independent evaluation of the coefficients (TC-1200).
+    for axis, printed in (("o", 1.9984), ("e", 2.2221)):
+        group = _yvo4_as_printed(axis).group_index(1064e-9)
+        assert group == pytest.approx(printed, abs=5e-5)
+
+
+def test_yvo4_infrared_index():
+    # The printed formulas worked out by hand (TC-1200), at 4 and 5 um in air: they pin
+    # the infrared term, which the comparisons below 1.6 um do not. Rounded to 1e-5.
+    wavelength = vacuum_wavelength_from_standard_air(np.array([4e-6, 5e-6]))
+    for axis, expected in (("o", (1.89546, 1.86126)), ("e", (2.08400, 2.04044))):
+        index = np.real(_yvo4_as_printed(axis).refractive_index(wavelength))
+        assert index == pytest.approx(expected, abs=6e-6)
+
+
+def test_yvo4_infrared_birefringence_against_a_channelled_spectrum():
+    # Luo et al. 2006, Table 1 (p. 618): fringe orders and wavelengths (um) of a 737 um
+    # plate. As printed they contradict the model; 6 orders lower they agree to 1e-3
+    # (TC-1205).
+    order = np.array([74, 60, 50, 41, 35])
+    wavelength = np.array([2.16291, 2.68263, 3.23633, 3.95938, 4.62903])
+    n_o, n_e = (
+        np.real(default_model("YVO4", axis).refractive_index(wavelength * 1e-6))
+        for axis in ("o", "e")
+    )
+    assert np.all(order * wavelength / 737 - (n_e - n_o) > 0.016)
+    assert (order - 6) * wavelength / 737 == pytest.approx(n_e - n_o, abs=1e-3)
 
 
 def test_yvo4_is_absolute():

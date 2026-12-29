@@ -114,13 +114,25 @@ pair of formulas (TC-1200, TC-1204), fitted to minimum-deviation indices of one 
     Sato & Taira's e ray agrees with Shi's there.
   - Sato & Taira's undoped crystal (`sato_2014`, 0.42-1.6 µm) is 1.0e-3 (o) and 1.4e-3
     (e) higher near 1.06 µm.
-- **What to rely on.** Treat the absolute index as uncertain at the 1e-3 level and the
-  birefringence at 6e-4. Beyond 1.6 µm the model stands on one paper.
+  - Liang et al. (2011, doi:10.1364/ol.36.003741) measured the group indices at 1064 nm,
+    1.9987 (o) and 2.2222 (e): 3e-4 and 1e-4 above the model's.
+- **What to rely on.** Treat the absolute index as uncertain at the 1e-3 level, and the
+  birefringence at 6e-4 from 0.49 to 1.6 µm.
+- **Beyond 1.6 µm the index stands on one paper.** The one other measurement there is of the
+  birefringence: Luo et al. (2006, doi:10.1364/ol.31.000616), 2.2-5.3 µm.
+  - As printed it is 0.017-0.040 above the model.
+  - Its fringe order was fixed from the fringes' spacing, which gives the group
+    birefringence. Read 6 orders lower, it is 0.6-1.1e-3 below the model to 4.9 µm and
+    1.4e-3 at 5.0 µm. This reading is optmat's, not the paper's (TC-1205).
+- **Another published formula.** DeShazer's (2002, doi:10.1117/12.452881) is 3.5e-3 (o) and
+  5.5e-3 (e) above the model at 1.55 µm, where Sato & Taira's is within 1.4e-3 of it. It has
+  no infrared pole, and by 3.4 µm it is 0.03-0.04 above (TC-1205).
 - **Temperature.** Four papers give dn/dT, all positive. At 1.06-1.1 µm they give 14-17
   (o) and 8-10.5 (e) × 1e-6 per K: `zelmon_2010/dndt_o`, `shi_2001/dndt_o`,
   `loiko_2015/dndt_o_1060nm`, `sato_2014/dndt_o`, and the same for e. The model does not
   use them.
-- **Not covered:** the index below 0.4 µm, and the absorption. The model is lossless.
+- **Not covered:** the index below 0.4 µm, and the absorption. The model is lossless, but
+  DeShazer reports a weak intrinsic absorption, 1.4 cm⁻¹ at 4.1 µm (p. 11).
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.

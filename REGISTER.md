@@ -33069,6 +33069,10 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the files' printed column. Stated error of n: 1.5e-4; of the fit: below 2e-4 (p. 645).
 - **Checked:** Table 1: the library's readings agree on every cell and on the structure.
   Table 2: they differ on the header's cells only; header and cells agree with the image.
+- **Checked:** the formulas against Liang et al. (2011, doi:10.1364/ol.36.003741, p. 3742),
+  who reprint the same ten coefficients and compute from them the group indices at 1064 nm,
+  1.9984 (o) and 2.2221 (e). optmat's terms give 1.99838 and 2.22210. They measured 1.9987
+  and 2.2222, ±1e-4, with a mode-locked laser on a 0.2 % Nd-doped crystal.
 - **Not checked:** the formulas against the paper's own indices, which are only plotted.
 - **Finding:** the other two curated determinations, minus these formulas, all as printed
   (1e-4):
@@ -33089,6 +33093,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   as air wavelengths (as vacuum wavelengths, n would be lower by at most 1.9e-4, at 0.4 µm).
 - **Doubt, the temperature:** 'room temperature', read as 23 °C, the reference of the
   paper's own temperature polynomial. One kelvin moves n by 1-3e-5.
+- **Doubt, dn/dT at 0.4046 µm:** 3.39e-5 is printed for both rays, where every other row
+  has o above e. The image is clear; as printed.
 - **Doubt, the sample:** 0.5 % Nd. sato_2014 finds undoped and 1.0 at.% doped crystals
   equal within 2e-4 (p. 880), so the formulas are entered for YVO4.
 - **Status:** open: the difference near 490 nm, and the readings of the medium and the
@@ -33121,7 +33127,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   per K; Table 1 (p. 4821), the coefficients of dn/dT = A0 + A1/λ² + A2/λ⁴ + A3/λ⁶,
   0.4-2 µm. Uncertainty: the larger of the two statements, 1e-6 per K (p. 4822).
 - **Checked:** the library's cells of Table 1 run the two rays together; they were split by
-  its image. The formulas give 13.69 and 8.02 at 1.06 µm.
+  its image. The formulas give 13.69 and 8.02 at 1.06 µm. For the same reason there is no
+  extraction script: the eight coefficients were entered by hand and are not machine-checked.
 - **Finding:** the paper is an erratum. It replaces the values of Appl. Opt. 52, 698 (2013),
   3.1 and 0.6 × 1e-6 per K at 1.06 µm, which are too small and must not be curated.
 - **Finding:** dn/dT near 1.06 µm, 1e-6 per K, o and e: zelmon_2010 14.0 and 9.0 (1.1 µm),
@@ -33161,5 +33168,27 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Limits:** the absolute index is uncertain at the 1e-3 level (TC-1200, TC-1203). The
   birefringence of the other two sources lies within 6e-4 of the model's: −5.4e-4 at
   488 nm to +0.2e-4 at 633 nm for shi_2001, −5.8e-4 to +3.8e-4 over 0.42-1.6 µm for
-  sato_2014. The sample was doped. Lossless; no temperature dependence.
+  sato_2014. Beyond 1.6 µm see TC-1205. The sample was doped. Lossless; no temperature dependence.
 - **Status:** open: proposed, for the maintainers' decision.
+
+## TC-1205 YVO4 beyond 1.6 µm: Luo et al. and DeShazer (2026-12-29)
+
+- **Where:** `docs/crystals.md`, `tests/solid/test_crystals.py`. Neither paper is curated.
+- **Finding:** Luo et al. (2006, doi:10.1364/ol.31.000616, Table 1, p. 618) measured the
+  birefringence from the channelled spectrum of a plate 737 ± 1 µm thick, 2.16-5.31 µm. As
+  printed it lies above TC-1204's model by 0.017 at 2.16 µm, 0.031 at 3.96 µm and 0.040 at
+  5.03 µm, against a claim of three correct decimals.
+- **Explanation (optmat's reading, not the paper's):** they set the fringe order M from the
+  spacing of two fringes, 1/[d(ν1 − ν2)] = 0.21956 at 3.96 µm (p. 617), taken as Δn. The
+  spacing gives the group birefringence, Δn − λ dΔn/dλ. The model's is 0.2205 there, and its
+  Δn is 0.1889, order 35.2 where they have 41.
+- **Checked:** with M lowered by 6, all 43 fringes from 2.16 to 5.03 µm lie below the model,
+  by 0.6e-3 to 1.1e-3 to 4.9 µm and by 1.4e-3 at 5.03 µm. Lowered by 5 or 7 they are off by
+  2-6e-3 and 4-8e-3, and the difference grows with wavelength. 1 µm of thickness is 2.6e-4.
+- **Doubt:** the remaining −0.8e-3 may be the thickness, the doping or the model.
+- **Finding:** DeShazer (2002, doi:10.1117/12.452881, p. 12) gives n² = 1 + Aλ²/(λ² − B),
+  488 nm to 3.4 µm: 1.9488 and 2.1545 at 1.55 µm, 3.5e-3 (o) and 5.5e-3 (e) above the model;
+  +0.031 and +0.041 at 3.4 µm. It has no infrared pole, no table and no stated error.
+- **Decision (proposed):** neither changes the default. Luo's birefringence has no quantity
+  yet (OEP 14).
+- **Status:** open: the re-ordering of Luo's fringes, for the maintainers' review.

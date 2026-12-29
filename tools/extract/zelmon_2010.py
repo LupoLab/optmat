@@ -7,7 +7,8 @@
 - **Table 2** (p. 646): ten wavelengths (um) with the coefficients A and B of n against
   temperature for each ray. A is dn/dT at 23 degrees C, the value; B, half the second
   derivative, is kept in the ``printed`` column. The library marks the header's cells
-  only; they were compared with the image (TC-1200).
+  only; they were compared with the image (TC-1200). One B is misread, ``-0:02`` for the
+  image's -0.02, and corrected here.
 - **Table 1** (p. 645): the Sellmeier coefficients of both rays. They are the record's
   formulas; this script checks the record's strings against the cells.
 """
@@ -18,6 +19,7 @@ from _library import DATA, Point, archive_table, number, write
 
 DIRECTORY = "Zelmon_2010_RevisitingOpticalProperties"
 SOURCE = "zelmon_2010"
+MISREAD = {"-0:02": "-0.02"}
 HEADER_CELLS = tuple((0, column) for column in range(1, 5))
 
 
@@ -53,7 +55,8 @@ def extract() -> dict[str, list[Point]]:
                 number(row[0]),
                 number(row[column]),
                 "",
-                f"{row[0]} | {row[column]} | {row[column + 1]}",
+                f"{row[0]} | {row[column]} | "
+                f"{MISREAD.get(row[column + 1], row[column + 1])}",
             )
             for row in rows[1:]
         ]

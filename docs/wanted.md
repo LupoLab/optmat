@@ -287,7 +287,8 @@ TC-393, TC-325 onwards):
   - **MgF2's temperature dependence:** A. Feldman et al., NBS Tech. Note 993 (1979);
 - **YVO4's linear index** (TC-1200, TC-1204): a tabulated minimum-deviation measurement of
   both rays of an undoped crystal over 0.4-5 µm. The one curated source beyond 1.6 µm is of
-  a doped crystal, prints only its fit, and differs from others by up to 1.4e-3.
+  a doped crystal, prints only its fit, and differs from others by up to 1.4e-3. A direct
+  birefringence measurement at 2-5 µm with a sure fringe order would test it (TC-1205).
 - **Silica's linear index:**
   - Popova et al. (1972), the IR data behind Kitamura's model;
   - the numbers behind Tan, Lemon & French's 2003 VUV constants (figures only);
