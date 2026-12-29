@@ -94,8 +94,9 @@ except DataError as error:
 
 A value's `sign` is `measured`, `convention` (it defines the sense of an axis),
 `chosen` (adopted without a measurement, for a stated reason) or `unknown` (the value is
-then a magnitude). Only a coefficient that settles one of the frame's senses can be a
-`convention`; for BBO these are $d_{22}$ and $d_{31}$. A curated
+then a magnitude). In measured data only a coefficient that settles one of the frame's senses
+can be a `convention`; for BBO these are $d_{22}$ and $d_{31}$. In the Kleinman tensor below,
+a coefficient joined to one of them can take its status. A curated
 tensor is `validated` only when each value has a measured or conventional sign and a
 stated uncertainty; otherwise it is `provisional`, and `status_reason` says why.
 

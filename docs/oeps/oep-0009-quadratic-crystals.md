@@ -1253,7 +1253,7 @@ part. None is curated yet.
     A neglected coefficient enters only through that departure.
   - A coefficient that fixes a sense must be named by the tensor, and cannot be
     neglected; it may be unavailable. No other coefficient's sign may be called a
-    convention, except in a tensor that a Kleinman rule derived.
+    convention, except, in a tensor that a Kleinman rule derived, that of one joined to it.
   - Axes of different names must have separate model objects. The digest does not record
     which axes share an object, and a code may tell the optic class by it.
   - `from_parts` takes a `temperature`, which section 6 does not list. Its bundle is named

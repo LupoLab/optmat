@@ -306,6 +306,14 @@ def test_a_derived_tensor_keeps_the_status_of_its_signs():
     assert bundle(data=derived).data is derived
 
 
+def test_a_rule_passes_on_only_the_signs_it_joins():
+    # Kleinman symmetry joins d15 to d31; it leaves d33, whose sign settles nothing.
+    d33 = dataclasses.replace(BBO.coefficients[2], sign="convention")
+    derived = _with("d33", d33).kleinman("permutation_mean")
+    with pytest.raises(DataError, match="BBO: d33 fixes no sense of the frame"):
+        bundle(data=derived)
+
+
 def _unlabelled(axis_model):
     return dataclasses.replace(axis_model, axis="")
 

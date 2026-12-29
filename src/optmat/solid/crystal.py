@@ -481,11 +481,17 @@ class CrystalBundle(Identified):
             if problem:
                 msg = f"{self.name}: {fixing} fixes the sense of an axis, so {problem}"
                 raise DataError(msg)
-        # A tensor that a Kleinman rule derived takes its signs from its data's.
+        # In a tensor derived by a Kleinman rule, a coefficient joined to one that fixes
+        # a sense has that one's sign. The others are as in the data.
+        inherited = {
+            c.component
+            for c in data.coefficients
+            if data.rule and set(data.joined(c.component)) & set(fixes)
+        }
         loose = [
             c.component
             for c in data.coefficients
-            if c.sign == "convention" and c.component not in fixes and not data.rule
+            if c.sign == "convention" and c.component not in {*fixes, *inherited}
         ]
         if loose:
             msg = f"{self.name}: {', '.join(loose)} fixes no sense of the frame, so "

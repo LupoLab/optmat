@@ -230,6 +230,11 @@ def test_joined_entries_keep_only_the_conditions_they_share():
     assert joined.source == "synthetic/test"
 
 
+def test_a_tensor_cannot_claim_an_unknown_rule():
+    with pytest.raises(DataError, match="unknown Kleinman rule 'bogus'"):
+        dataclasses.replace(trigonal(), rule="bogus")
+
+
 def test_an_unknown_rule_is_refused():
     with pytest.raises(ArgumentError, match="unknown Kleinman rule 'mean'"):
         trigonal().kleinman("mean")
