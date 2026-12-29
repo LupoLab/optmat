@@ -30,6 +30,7 @@ Proposals that are active, in draft, accepted, in progress or deferred.
 | [0](oep-0000-process.md) | Purpose and process | Active | Process |
 | [7](oep-0007-strong-field-dissociation.md) | Strong-field dissociation of small molecules: the products a pulse leaves | Draft | Feature |
 | [8](oep-0008-bound-two-photon-response.md) | The bound two-photon resonances of the noble gases for propagation | Draft | Feature |
+| [9](oep-0009-quadratic-crystals.md) | Second-order crystals: frames, the d tensor and one identity per crystal | Draft | Feature |
 | [10](oep-0010-harmonic-band-index-and-thin-films.md) | The complex index above the first resonance in the registry, and thin films | In progress | Feature |
 | [11](oep-0011-rare-gas-ions.md) | Ions of helium, neon and argon: ionisation stages, rates and optical response | In progress | Feature |
 | [12](oep-0012-recombination-amplitudes.md) | Photorecombination amplitudes of the rare gases | In progress | Feature |
@@ -55,6 +56,7 @@ Proposals that are final, rejected, withdrawn or superseded: see the
 oep-0000-process
 oep-0007-strong-field-dissociation
 oep-0008-bound-two-photon-response
+oep-0009-quadratic-crystals
 oep-0010-harmonic-band-index-and-thin-films
 oep-0011-rare-gas-ions
 oep-0012-recombination-amplitudes
