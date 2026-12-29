@@ -439,6 +439,14 @@ coefficient; and the fit leaves out avalanche. So the paper is a caution, and th
 uncertainty factor of a set holds at its own wavelength only. The curated thresholds of
 `stuart_1996` at 526 and 1053 nm are a further, indirect check.
 
+Danilov et al. [28] print coefficients of three to six photons for fused silica at 420,
+490, 600 and 1300 nm. They are not used here. The six-photon coefficient is given at
+1300 nm, where six photons carry 5.7 eV and a gap of 9 eV needs ten. The five-photon one
+at 600 nm gives an absorption coefficient of 430 cm⁻¹ at 1 TW/cm², about $10^6$ times
+the unscaled rate at 9 eV and $0.5\,m_0$. The paper shows no transmission curves and
+gives neither pulse energies nor the intensities of the fits, so the values cannot be
+derived again.
+
 #### 4.5 Circular polarisation
 
 Otobe et al. [9] give the rate of a two-band solid with parabolic bands and a constant
@@ -1333,6 +1341,9 @@ References marked † are not yet curated as source records.
 27. A. Bogatskaya et al., "An experimental study of multiphoton ionization in fused
     silica at IR and visible wavelengths," *Photonics* **10**, 515 (2023).
     doi:10.3390/photonics10050515 †
+28. P. A. Danilov et al., "Truth in nonlinearity: measurement of n2 and multiphoton
+    absorption coefficients in fused silica from 420 to 1600 nm," *Dokl. Phys.* **71**, 45
+    (2026). doi:10.1134/S1028335825600890 †
 
 ## Part II — Implementation record
 
@@ -1380,3 +1391,5 @@ References marked † are not yet curated as source records.
   Changed after it: the transmission curves at 810 nm are a held-out test only if the
   decision is the same with the rate at 800 nm and with its transfer to 810 nm; a rounded
   ratio; the reason for a missing reference mass; and removal in the energy test.
+- 2026-12-29: Section 4.4 says why the coefficients of Danilov et al. [28], which became
+  available after the reviews, are not used.
