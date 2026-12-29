@@ -1,0 +1,117 @@
+citation = "E. Carvallo, \"Sur la dispersion exceptionnelle du spath d'Islande\", J. Phys. Theor. Appl. 9, 465 (1900)"
+doi = "10.1051/jphystap:019000090046500"
+library = "Carvallo_1900_SurLaDispersion"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Calcite prism on a Gautier goniometer, lines of the cadmium spark recorded by \
+photography, reduced to 20 C (p. 467). The indices are absolute determinations, not \
+referred to the D line (p. 470); 'absolute' does not mean relative to vacuum."""
+notes = """Journal page = pdf page + 463. Table I (p. 468) also prints Sarasin's indices of \
+1882 for two prisms; they are another paper's and are not entered.
+
+AIR. The medium is not stated. At the sodium line and 18-20 C the indices are 4e-5 above \
+Martens's (martens_1901), which are relative to air; an index relative to vacuum would be \
+4-5e-4 higher. So they are relative to air. The paper calls lambda the wavelength in \
+vacuum (p. 465), as against that in the crystal, but the wavelengths tabulated are the \
+lines' air wavelengths on Rowland's scale.
+
+FIVE LINES ARE SET ASIDE, use = excluded (TC-1202). At four of them the printed \
+wavelength does not belong to the index: against ramachandran_1947's formula n_e is off by \
++78e-5 (line 22), -119e-5 (23 alpha), -137e-5 (23 beta) and +204e-5 (24 alpha), and n_o by \
++187e-5 (22), where the neighbouring lines are off by 11-25e-5. The indices are those of \
+about 232.1, 230.7, 228.8 and 224.0 nm. The last two are cadmium lines (228.81 and 224.00 \
+nm in micheli_1902, Table 1), and 228.804 is printed one row higher, for 23 alpha: the \
+wavelength column seems to be displaced there. No corrected values are entered. At line 7 \
+one digit of the wavelength is illegible in the only copy at hand (441x07; the index fits \
+441.5 nm).
+
+ACCURACY. 'a series whose precision reaches the fifth decimal of the index' (p. 478, in \
+translation). The paper also finds a constant 3e-5 between this series and its own of 1898 \
+(p. 469). n_o of line 13 (313.32 nm) is 2.8e-4 above ramachandran_1947's formula, where the \
+neighbouring lines and its own n_e are within 1.1e-4; the image prints 1.713 94, and no \
+correction is entered.
+
+NOT AT HAND: the infrared indices, 0.6-2.3 um, C. R. Acad. Sci. 126, 950 (1898). Tropf \
+(1997, doi:10.1016/b978-012544415-6.50126-6, pp. 708-709) reprints them; as a second-hand \
+copy they are used for checking only (TC-1200).
+
+FORMULAS. Not entered: they are expansions in the wavelength inside the crystal, l = \
+lambda/n (Eq. I, pp. 469 and 472), a form optmat does not have."""
+
+[[datasets]]
+id = "n_e"
+material = "CaCO3"
+file = "CaCO3/carvallo_1900__n_e.csv"
+table = "tbl_u1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table I (p. 468), column 'n Carvallo' of the extraordinary ray, 20 C, 20 lines. The wavelength of lines 9, 10 and 12 beta gamma is the mean of the two printed."
+[datasets.parameters]
+axis = "e"
+temperature_k = 293.15
+form = "bulk"
+technique = "prism"
+index_medium = "air"
+air_temperature_k = 293.15
+[datasets.uncertainty]
+absolute = 1e-5
+level = "not stated"
+
+[[datasets]]
+id = "n_o"
+material = "CaCO3"
+file = "CaCO3/carvallo_1900__n_o.csv"
+table = "tbl_u1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table I (p. 468), column 'n Carvallo' of the ordinary ray, 20 C, 15 lines. The wavelength of lines 9, 10 and 12 beta gamma is the mean of the two printed."
+[datasets.parameters]
+axis = "o"
+temperature_k = 293.15
+form = "bulk"
+technique = "prism"
+index_medium = "air"
+air_temperature_k = 293.15
+[datasets.uncertainty]
+absolute = 1e-5
+level = "not stated"
+
+[[datasets]]
+id = "n_e_set_aside"
+material = "CaCO3"
+file = "CaCO3/carvallo_1900__n_e_set_aside.csv"
+table = "tbl_u1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "excluded"
+notes = "Table I (p. 468), extraordinary ray: the lines whose printed wavelength is illegible in one digit (line 7) or does not belong to the index (lines 22, 23 alpha, 23 beta and 24 alpha). As printed; do not use (see the source notes, TC-1202)."
+[datasets.parameters]
+axis = "e"
+temperature_k = 293.15
+form = "bulk"
+technique = "prism"
+index_medium = "air"
+air_temperature_k = 293.15
+
+[[datasets]]
+id = "n_o_set_aside"
+material = "CaCO3"
+file = "CaCO3/carvallo_1900__n_o_set_aside.csv"
+table = "tbl_u1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "excluded"
+notes = "Table I (p. 468), ordinary ray: the lines whose printed wavelength is illegible in one digit (line 7) or does not belong to the index (line 22). As printed; do not use (see the source notes, TC-1202)."
+[datasets.parameters]
+axis = "o"
+temperature_k = 293.15
+form = "bulk"
+technique = "prism"
+index_medium = "air"
+air_temperature_k = 293.15

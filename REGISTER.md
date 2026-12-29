@@ -33058,3 +33058,114 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   ground channel's |C|^2, against 1 with C_kappa-l equal and 0.926 and 0.884 with C_l
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
+
+## TC-1200 ramachandran_1947: Sellmeier formulas of calcite (2026-12-29)
+
+- **Where:** `data/sources/ramachandran_1947.toml` (`sellmeier_o`, `sellmeier_e`,
+  `computed_o`, `computed_e`), `tools/extract/ramachandran_1947.py`.
+- **Transcribed:** Eqs. (6) and (7) (p. 80): four terms per ray, λ in µm. Table I (p. 81):
+  the computed indices, 16 per ray, for checking.
+- **Checked:** both against the images; the library holds Table I as markup only.
+- **Finding:** both equations print the first pole as (0.500)². The text gives 500 Å (pp. 79
+  and 80), 0.0500 µm, and with it the formulas reproduce Table I within 1.4e-5, except at
+  1.8487 µm (o, 2.7e-5), 0.656278 µm (e, 3.8e-5) and the last line of o. Entered as a
+  correction. Eq. (7) also lacks the λ² of its last numerator. Tropf (1997,
+  doi:10.1016/b978-012544415-6.50126-6, Table II) reprints both formulas so corrected.
+- **Finding:** Table I's last line, 2.1419 µm, is probably 2.1719 µm, Carvallo's line in
+  Tropf's reprint. Its computed index, 1.62078, is the formula's at 2.175 µm.
+- **Checked:** against Carvallo's infrared indices in Tropf's reprint (pp. 708-709; not
+  curated, the 1898 paper is not in hand): −4.1e-5 to +7.4e-5 (o, 0.535-2.053 µm), +1.35e-4
+  at 2.172 µm; −0.3e-5 to +9.3e-5 (e, 0.535-2.100 µm). The range therefore ends at the line
+  at 2.0998 µm.
+- **Doubt:** the medium is not stated. The fitted indices are Martens's, in air (TC-1201).
+- **Status:** verified (2026-12-29); the infrared data are wanted.
+
+## TC-1201 martens_1901: prism indices of calcite (2026-12-29)
+
+- **Where:** `data/sources/martens_1901.toml`, `tools/extract/martens_1901.py`.
+- **Transcribed:** Table 9 (p. 627): n_o at 36 lines and n_e at 37, 199-768 nm, 18 °C, five
+  decimals. Table 1 (p. 610): the lines' wavelengths, the abscissae. Table 9 prints only
+  their whole nanometres, which must not be used as wavelengths: at 200 nm n_o changes by
+  5e-3 per nm.
+- **Checked:** the library's unresolved cells of both tables agree with the images. It reads
+  the hydrogen line as 656,804 where the image prints 656,304; the script corrects it.
+- **Medium:** air: the paper says that values measured in air are usually given for n and λ
+  (p. 611), and names the vacuum where it uses it.
+- **Doubt:** the wavelengths are on the scale of 1890-1900, about 3.5e-5 longer than
+  today's: at most 4e-5 in n (o ray at 200 nm). No uncertainty is stated.
+- **Status:** verified (2026-12-29).
+
+## TC-1202 carvallo_1900: prism indices of calcite (2026-12-29)
+
+- **Where:** `data/sources/carvallo_1900.toml`, `tools/extract/carvallo_1900.py`.
+- **Transcribed:** Table I (p. 468), Carvallo's columns: n_e at 25 lines and n_o at 17,
+  214-644 nm, 20 °C. Sarasin's columns are another paper's and are not entered.
+- **Checked:** the library's markup sets the indices one line too high from line 13 on and
+  misreads two of them. The script joins the columns in order; every cell agrees with the
+  image, and n_e at seven lines with p. 469.
+- **Finding:** at four lines the printed wavelength does not belong to the index. Against
+  ramachandran_1947 (1e-5): line 22, +187 (o) and +78 (e); 23α, −119 (e); 23β, −137 (e);
+  24α, +204 (e); the neighbouring lines are at +11 to +25. The indices of 23β and 24α fit
+  228.8 and 224.0 nm, cadmium lines. At line 7 a digit of the wavelength is illegible. These
+  five lines are kept as printed in files of their own, `use = "excluded"`.
+- **Doubt:** n_o of line 13 (313.32 nm) is 2.8e-4 above the formula, unlike n_e there
+  (3e-5). The digit is clear in the image; not corrected.
+- **Medium:** not stated; read as air: n_e at the sodium line is 4e-5 above Martens's.
+- **Status:** open: the four wavelengths and line 13.
+
+## TC-1203 gifford_1902: prism indices of calcite (2026-12-29)
+
+- **Where:** `data/sources/gifford_1902.toml`, `tools/extract/gifford_1902.py`.
+- **Transcribed:** the table of pp. 336-337, the calcite columns: n_o at 21 lines and n_e at
+  20, 209.88-795 nm, 15 °C, seven decimals, 'correct to the 5th decimal place' (p. 334).
+- **Checked:** every calcite cell and wavelength against the images (markup only).
+- **Finding:** at the line printed 2445.86 Å both indices are too high, by 146e-5 (o) and
+  56e-5 (e) against ramachandran_1947, where the neighbours are at +12e-5. Both rays fit a
+  wavelength near 243.8 nm. Kept as printed in files of their own, `use = "excluded"`.
+- **Medium:** not stated; read as air: both rays agree with Martens's within 1e-5 at the
+  sodium line.
+- **Status:** open: the wavelength of that line.
+
+## TC-1204 micheli_1902: dn/dT of calcite (2026-12-29)
+
+- **Where:** `data/sources/micheli_1902.toml`, `tools/extract/micheli_1902.py`.
+- **Transcribed:** Table 9 (p. 788): the absolute change per degree, 1e-5, at 19 (o) and 16
+  (e) lines, mean temperature 61.5 °C; the change relative to air is kept in the files'
+  printed column. Table 1 (p. 781): the wavelengths.
+- **Checked:** both tables against the images.
+- **Finding:** Table 1 prints the cadmium line at 226.63 nm in air and 226.58 nm in vacuum.
+  The air wavelength must be the shorter: 226.51 nm (erratum).
+- **Doubt:** the absolute value of the e ray at 214 nm, 2.434, implies a correction for the
+  air of 0.165 where every other line has 0.106-0.124. It may be a misprint of 2.475. As
+  printed.
+- **Finding:** at the sodium line n_o's 1.21e-6 per K is above the other observers' 0.72 to
+  0.81e-6 (Table 10); n_e's 11.06e-6 agrees with them (10.2-11.0e-6).
+- **Status:** open: the value at 214 nm.
+
+## TC-1205 Calcite's recommended index models (2026-12-29)
+
+- **Where:** `data/solid/defaults.toml` (`[CaCO3]`), `docs/crystals.md`,
+  `tests/solid/test_crystals.py`.
+- **Decision (proposed):** `ramachandran_1947/sellmeier_o` and `sellmeier_e`, made absolute
+  with Edlén's air at 18 °C and 101 325 Pa, 0.20006-2.0998 µm in air (200.12-2100.37 nm in
+  vacuum). A first default for a registered material.
+- **Numbers:** measured minus formula, as printed (1e-5):
+
+  | | o | e |
+  |---|---|---|
+  | martens_1901, 18 °C | −1.6 to +13.9 | −11.2 to +9.8 |
+  | gifford_1902, 15 °C, above 300 nm | −3.0 to +8.0 | −4.3 to +3.8 |
+  | gifford_1902, below 300 nm | −23.5 to +26.0 | +4.9 to +23.1 |
+  | carvallo_1900, 20 °C, above 300 nm | −0.4 to +5.7, one line +27.5 | +1.7 to +6.7 |
+  | carvallo_1900, below 300 nm | +7.1 to +22.3 | +4.0 to +25.3 |
+
+  Absolute n_o and n_e of 1.66668 and 1.49041 at 500 nm, 1.64407 and 1.48048 at 1 µm.
+- **Birefringence:** −0.1628 at 1064 nm. Smartt & Steel's direct measurement (1959,
+  doi:10.1364/josa.49.000710, Table IV, 436-656 nm, 20 °C) minus the model: +0.2e-5 to
+  +2.6e-5; their specimens differ by up to 6e-5 (Table V). It is not curated: there is no
+  quantity for a measured birefringence yet (OEP 14).
+- **Not adopted:** Tropf's own n_o formula in the 1997 handbook, 1-3e-3 too high below
+  0.31 µm; Ghosh's 1999 refit (doi:10.1016/s0030-4018(99)00091-7), rms 3-4e-4 against its
+  own data.
+- **Limits:** 1e-4 above 300 nm, 3e-4 below; lossless; no temperature dependence.
+- **Status:** open: proposed, for the maintainers' decision.

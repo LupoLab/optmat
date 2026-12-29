@@ -99,8 +99,8 @@ against measured gains ({doc}`/raman`).
 
 ## Available data and models
 
-- **The curated records:** 778 source records: 8708 datasets and 202,747 values, 259
-  errata and 784 published formulas.
+- **The curated records:** 783 source records: 8722 datasets and 202,970 values, 260
+  errata and 786 published formulas.
 - **15 gases:** He, Ne, Ar, Kr, Xe, H2, D2, N2, O2, CO, CO2, CH4, SF6, N2O and O3.
   - A fitted refractive-index model for every gas:
     - helium and argon at the accuracy of ab initio theory;
@@ -121,7 +121,7 @@ against measured gains ({doc}`/raman`).
       ({doc}`/molecular_ionisation_rates`);
     - two-photon ionisation cross sections and curated bound-level information for
       the noble gases ({doc}`/two_photon`).
-- **Solids:** 98 of the records hold data of glasses, crystals and metals: 2056
+- **Solids:** 103 of the records hold data of glasses, crystals and metals: 2070
   datasets for 173 materials:
   - the linear index and the band gap;
   - n2 and the Raman response;
@@ -137,8 +137,8 @@ against measured gains ({doc}`/raman`).
 - **Crystalline silicon** ({doc}`/silicon`): its complex index from 31 nm to 143 µm at
   20 °C, Franta et al.'s universal dispersion model refitted to the absolute
   refractometry and the measured absorption edge.
-- **The window crystals, N-BK7 and BBO** ({doc}`/crystals`): CaF2, MgF2, BaF2,
-  sapphire, SCHOTT's N-BK7 and the nonlinear crystal BBO, each its source's Sellmeier
+- **The window crystals, N-BK7, BBO and calcite** ({doc}`/crystals`): CaF2, MgF2, BaF2,
+  sapphire, SCHOTT's N-BK7, the nonlinear crystal BBO and calcite, each its source's Sellmeier
   formula made absolute.
 - **The metals** ({doc}`/metals`): silver, gold and copper from 3-4 nm to 12.4 µm
   (copper to 56 µm), aluminium from 0.8 nm to 200 µm, as curated tables joined by

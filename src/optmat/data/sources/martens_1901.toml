@@ -1,0 +1,65 @@
+citation = "F. F. Martens, \"Ueber die Dispersion ultravioletter Strahlen\", Ann. Phys. (Leipzig) 311, 603 (1901) [4th series, 6, 603]"
+doi = "10.1002/andp.19013111114"
+library = "Martens_1901_UeberDieDispersion"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Prism of calcite, refracting angle 49 deg 58' 32\", edge parallel to the optic \
+axis so that one prism gives both rays (pp. 606-607, 626). The deviation was measured at a \
+known angle of incidence (p. 604): visually on a Pistor & Martins spectrometer read to 2\" \
+and, in the ultraviolet, on photographic plates in a Schmidt & Haensch spectrometer read to \
+10\" (p. 605). Spark and discharge lines of known wavelength (Table 1, p. 610)."""
+notes = """Journal page = pdf page + 602. Calcite is negative uniaxial: n_omega is the \
+ordinary index, n_epsilon the extraordinary.
+
+WAVELENGTHS. Table 9 names each line by its wavelength cut to whole nanometres. Table 1 \
+(p. 610) gives the wavelengths themselves, and they are the abscissae here. Do not use \
+Table 9's whole numbers: at 200 nm n_o changes by 5e-3 per nm. They are on the scale of \
+1890-1900 (Rowland's), about 3.5e-5 longer than today's, which moves n by at most 4e-5 \
+(n_o at 200 nm).
+
+AIR. 'For n and lambda the values measured in air are usually given' (p. 611, in \
+translation), and the paper names the vacuum where it uses it (fluorite, Table 4). So \
+Table 9 is read as relative to air at 18 C, at air wavelengths; the pressure is not stated.
+
+ACCURACY. No uncertainty is stated for the indices. Against ramachandran_1947's formulas, \
+which are fitted to 13 of these lines, all 37 lie within 1.4e-4.
+
+NOT ENTERED: the other materials (fluorite, sylvine, rock salt, quartz, sulphur, liquids).
+
+FIGURES (not digitised): none on calcite's index."""
+
+[[datasets]]
+id = "n_o"
+material = "CaCO3"
+file = "CaCO3/martens_1901__n_o.csv"
+table = "tbl_u13"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 9 (p. 627), n_omega: the ordinary index at 36 lines, 18 C, relative to air. The abscissae are Table 1's wavelengths (p. 610); the row names are Table 9's whole nanometres."
+[datasets.parameters]
+axis = "o"
+temperature_k = 291.15
+form = "bulk"
+technique = "prism, known angle of incidence"
+index_medium = "air"
+air_temperature_k = 291.15
+
+[[datasets]]
+id = "n_e"
+material = "CaCO3"
+file = "CaCO3/martens_1901__n_e.csv"
+table = "tbl_u13"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 9 (p. 627), n_epsilon: the extraordinary index at 37 lines, 18 C, relative to air. The abscissae are Table 1's wavelengths (p. 610); the row names are Table 9's whole nanometres."
+[datasets.parameters]
+axis = "e"
+temperature_k = 291.15
+form = "bulk"
+technique = "prism, known angle of incidence"
+index_medium = "air"
+air_temperature_k = 291.15
