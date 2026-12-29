@@ -22,6 +22,12 @@ entry's ``corrections`` with the evidence for each (as for the gases):
   Leviton & Frey fit fused silica; the model is evaluated at the entry's
   ``reference_temperature_k``, and :meth:`FormulaModel.at_temperature` gives it at
   another temperature within ``temperature_range_k``;
+- ``thermo_optic``: n = n_0 + (a lambda + b)(dT + q dT^2), with n_0 another formula of
+  the records, named by ``base``, at its ``reference_temperature_k``, dT the difference
+  from that temperature and lambda the vacuum wavelength in um
+  (:mod:`optmat.solid.models.thermo_optic`). The terms are ``slope`` (a, 1/(K um)) and
+  ``constant`` (b, 1/K), both multiplied by the entry's ``factor``, and ``quadratic``
+  (q, 1/K, optional), which is not; ``temperature_range_k`` states where it holds;
 - ``udm``: Franta et al.'s universal dispersion model (:mod:`optmat.solid.udm`), with
   the values of its newAD2 parameter file as the terms: ``attributes`` (the file's
   first line, ``he:ex=10:ut:ph=52``) and each parameter in newAD2's names and units.
@@ -55,9 +61,11 @@ from optmat._catalogue import formula_sources, source
 from optmat.conditions import State, air_refractivity, standard_air_refractivity
 from optmat.constants import E_CHARGE, HBAR, STD_ATMOSPHERE, C
 from optmat.exceptions import DataError, ModelRangeWarning
+from optmat.identity import parse_status
 from optmat.materials import materials
 from optmat.solid.models._defaults import curated
 from optmat.solid.models.base import Model
+from optmat.solid.models.thermo_optic import ThermoOpticModel
 from optmat.solid.udm import UniversalDispersionModel, parse_attributes
 from optmat.solid.udm import from_parameters as udm_from_parameters
 
@@ -69,6 +77,7 @@ FORMS = frozenset(
         "n2_sellmeier_poles",
         "n2_sellmeier_temperature",
         "n2_sellmeier_wavelength",
+        "thermo_optic",
         "udm",
     }
 )
@@ -618,7 +627,7 @@ def _model(source_id: str, citation: str, entry: Mapping[str, object]) -> Model:
     form = str(entry["form"])
     parameters = entry.get("parameters", {})
     axis = str(parameters.get("axis", "")) if isinstance(parameters, Mapping) else ""
-    common = {
+    common: dict[str, Any] = {
         "material": str(entry["material"]),
         "name": where,
         "citation": citation,
@@ -626,6 +635,9 @@ def _model(source_id: str, citation: str, entry: Mapping[str, object]) -> Model:
         "kind": str(entry.get("kind", "published")),
         "axis": axis,
     }
+    if "status" in entry:
+        status, reason = parse_status(entry, where, default="comparison")
+        common |= {"status": status, "status_reason": reason}
     raw = entry.get("terms")
     if not isinstance(raw, Mapping):
         msg = f"{where}: a formula with a form needs a terms table"
@@ -640,6 +652,8 @@ def _model(source_id: str, citation: str, entry: Mapping[str, object]) -> Model:
     }
     _corrected(terms, entry.get("corrections", []), where)  # pyright: ignore[reportArgumentType]
     numbers = {k: tuple(float(x) for x in v) for k, v in terms.items()}
+    if form == "thermo_optic":
+        return _thermo_optic(entry, common, numbers)
     temperature, temperature_range = (
         _temperature(entry, numbers, where)
         if form == "n2_sellmeier_temperature"
@@ -671,6 +685,58 @@ def _model(source_id: str, citation: str, entry: Mapping[str, object]) -> Model:
         reference_gas=str(entry.get("index_medium", "vacuum")),
         temperature=temperature,
         temperature_range=temperature_range,
+    )
+
+
+def _thermo_optic(
+    entry: Mapping[str, object],
+    common: Mapping[str, Any],
+    terms: Mapping[str, tuple[float, ...]],
+) -> ThermoOpticModel:
+    """Build a thermo-optic model on its base formula.
+
+    Parameters
+    ----------
+    entry : mapping
+        The formula entry, with ``base``, ``factor`` and ``temperature_range_k``.
+    common : mapping
+        The fields every model has.
+    terms : mapping
+        The coefficients as printed: ``slope``, ``constant`` and ``quadratic``.
+
+    Returns
+    -------
+    ThermoOpticModel
+        The model at its base formula's temperature.
+
+    Raises
+    ------
+    DataError
+        If the base formula does not exist or the temperature range is malformed.
+    """
+    where = common["name"]
+    name = str(entry.get("base"))
+    try:
+        base = published_model(name)
+    except KeyError as exc:
+        msg = f"{where}: no solid formula named {name!r} for its base"
+        raise DataError(msg) from exc
+    span = entry.get("temperature_range_k")
+    if not isinstance(span, Sequence) or len(span) != 2:
+        msg = f"{where}: a thermo_optic formula needs temperature_range_k"
+        raise DataError(msg)
+    factor = float(entry.get("factor", 1.0))  # pyright: ignore[reportArgumentType]
+    scaled = {
+        key: tuple(v * factor for v in values) if key != "quadratic" else values
+        for key, values in terms.items()
+    }
+    citations = dict.fromkeys((common["citation"], base.citation))
+    return ThermoOpticModel(
+        **{**common, "citation": "; ".join(citations)},
+        base_model=base,
+        terms=scaled,
+        temperature=getattr(base, "temperature", None) or math.nan,
+        temperature_range=(float(span[0]), float(span[1])),
     )
 
 

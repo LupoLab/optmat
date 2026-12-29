@@ -67,6 +67,7 @@ SURFACE_MODULES = (
     "optmat.solid.models.formulas",
     "optmat.solid.models.registry",
     "optmat.solid.models.tabulated",
+    "optmat.solid.models.thermo_optic",
     "optmat.solid.point_groups",
     "optmat.solid.quadratic",
     "optmat.solid.raman_response",

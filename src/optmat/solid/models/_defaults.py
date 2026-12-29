@@ -58,13 +58,13 @@ def curated[M: Model](models: Mapping[str, M]) -> dict[str, M]:
     -------
     dict of str to Model
         Each model ``validated`` where ``defaults.toml`` recommends it (for any axis),
-        with its reason; the status a model's configuration declares where it is not
-        recommended; and ``comparison`` otherwise.
+        with its reason, unless its record declares it ``provisional``; the status a
+        model's configuration declares where it is not recommended; and ``comparison`` otherwise.
     """
     out = {}
     for name, model in models.items():
         names, reason = defaults().get(model.material, ({}, ""))
-        if name in names.values():
+        if name in names.values() and model.status != "provisional":
             status, why = "validated", reason
         elif model.status != "user":
             status, why = model.status, model.status_reason

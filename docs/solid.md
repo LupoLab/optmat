@@ -80,6 +80,7 @@ these forms ({mod}`optmat.solid.models.formulas`):
 | `n2_sellmeier_wavelength` | the same, with the poles printed as wavelengths, C_i = L_i^2 | `B`, `L` (um) |
 | `n2_sellmeier_poles` | n^2 = A + sum_i B_i / (lambda^2 - C_i) + sum_k P_k lambda^(2k), k from 1: the constant is n^2's, and `B` is not multiplied by lambda^2 | `A` (one), `B`, `C` (um^2), `P` (optional) |
 | `n2_sellmeier_temperature` | n^2 - 1 = sum_i S_i(T) lambda^2 / (lambda^2 - lambda_i(T)^2), S_i and lambda_i polynomials in T (K) | `S1`, `S2`, ... and `L1`, `L2`, ... (lowest power first), with `reference_temperature_k` and `temperature_range_k` |
+| `thermo_optic` | n = n_0 + (a lambda + b)(dT + q dT^2), n_0 another formula at its own temperature, dT the difference from it, lambda in um | `slope` (a) and `constant` (b), multiplied by `factor`; `quadratic` (q, optional); with `base` and `temperature_range_k` |
 | `udm` | Franta et al.'s universal dispersion model (below) | `parameter_file` |
 
 The coefficients are the printed strings, corrected where the record says why, as for
@@ -88,6 +89,11 @@ the gases.
 A temperature-dependent formula is evaluated at its `reference_temperature_k`;
 `at_temperature(T)` gives it at another temperature, and warns outside the stated
 range (Leviton & Frey's fused silica, 30-300 K: `leviton_2008/sellmeier`).
+A `thermo_optic` formula does the same with a Sellmeier formula of one paper and the
+temperature relation of another ({mod}`optmat.solid.models.thermo_optic`).
+
+A formula may declare its `status` and `status_reason`. A recommended one is `validated`
+unless it declares itself `provisional`, as LBO's do.
 
 ## Franta's universal dispersion model
 

@@ -1,0 +1,66 @@
+citation = "K. Kato, S. G. Grechin and N. Umemura, \"New thermo-optic dispersion formula for LiB3O5\", Laser Phys. 28, 095403 (2018)"
+doi = "10.1088/1555-6611/aac9df"
+library = "Kato_2018_NewThermoopticDispersion"
+identity = "VALIDATED"
+kind = "fit"
+technique = """A linear change of each index with temperature, built from the phase-matching \
+angles of type I and type II sum-frequency generation at 0.3547 um and type I at 0.2660 \
+um, measured from 20 to 200 C, with the data of Tables I and II of Kato (1994) (p. 2). \
+dn_y/dT and dn_z/dT were then adjusted to a phase-matching temperature of 149 C for type \
+I doubling of an Nd:YAG laser along x and to those angles (p. 3)."""
+notes = """The pages are the PDF's (article number 095403). Read in the group \
+library (registry-confirmed), 2026-12-29.
+
+BASE. The relation is paired with Eq. 2 of Kato (1994) (kato_1994/sellmeier_*), at 20 C.
+
+WHERE IT HOLDS. 'The present experimental results are reproduced with an accuracy of less \
+than +-0.2 deg' (p. 4), 20-200 C. It misses several temperatures of noncritical phase \
+matching in the infrared that Eq. 4 of Kato (1994) fits (TC-1215).
+
+NOT CURATED. The observed temperatures of Table 1 (p. 4), which are quoted from a \
+compilation (Nikogosyan, 2005) without their origins."""
+
+[[formulas]]
+id = "index_x"
+form = "thermo_optic"
+base = "kato_1994/sellmeier_x"
+terms = { slope = ["-0.3760"], constant = ["0.2300"] }
+factor = "1e-5"
+range_nm = [266, 1908]
+temperature_range_k = [293.15, 473.15]
+material = "LBO"
+parameters = { axis = "x" }
+equation = "Eq. (1), p. 3, first line (dn_x/dT)"
+printed = "dn_x/dT = (-0.3760 lambda + 0.2300) x 10^-5 (C^-1)"
+variable = "lambda: wavelength in um"
+range = "0.266 <= lambda <= 1.908 um (p. 3); 20-200 C, the span of the measured angles (p. 2)"
+
+[[formulas]]
+id = "index_y"
+form = "thermo_optic"
+base = "kato_1994/sellmeier_y"
+terms = { slope = ["0.5779"], constant = ["-1.9318"] }
+factor = "1e-5"
+range_nm = [266, 1908]
+temperature_range_k = [293.15, 473.15]
+material = "LBO"
+parameters = { axis = "y" }
+equation = "Eq. (1), p. 3, second line (dn_y/dT)"
+printed = "dn_y/dT = (0.5779 lambda - 1.9318) x 10^-5 (C^-1)"
+variable = "lambda: wavelength in um"
+range = "0.266 <= lambda <= 1.908 um (p. 3); 20-200 C, the span of the measured angles (p. 2)"
+
+[[formulas]]
+id = "index_z"
+form = "thermo_optic"
+base = "kato_1994/sellmeier_z"
+terms = { slope = ["0.4073"], constant = ["-1.1569"] }
+factor = "1e-5"
+range_nm = [266, 1908]
+temperature_range_k = [293.15, 473.15]
+material = "LBO"
+parameters = { axis = "z" }
+equation = "Eq. (1), p. 3, third line (dn_z/dT)"
+printed = "dn_z/dT = (0.4073 lambda - 1.1569) x 10^-5 (C^-1)"
+variable = "lambda: wavelength in um"
+range = "0.266 <= lambda <= 1.908 um (p. 3); 20-200 C, the span of the measured angles (p. 2)"

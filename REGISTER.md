@@ -33303,3 +33303,36 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   Velsko et al. (1991, Table I, p. 2184) at 1.064 um, the equations differ by -0.9e-4 (x),
   -2.9e-4 (y) and +1.9e-4 (z), which is not common to the axes.
 - **Status:** decided.
+
+## TC-1215 LBO's temperature relation: Kato's of 1994, not of 2018 (2026-12-29)
+
+- **Where:** `data/solid/defaults.toml`, `[LBO]`; `data/sources/kato_1994.toml` (Eq. 4) and
+  `kato_2018.toml` (Eq. 1); OEP 9, section 4.5, which names the 2018 relation.
+- **Decision:** the maintainer's: the second-order relation of Kato (1994) is the default,
+  because LBO is mostly used to double light near 1.030 um. The 2018 relation is kept as a
+  comparison. The two are the same at 20 C.
+- **At 1.030 um,** type I doubling along x: Eq. 4 gives 194.2 C and the 2018 relation 202.3 C,
+  outside its own 20-200 C. Xuan et al. (2015, doi:10.1364/oe.23.010564, PDF p. 5) set their
+  oven to 187.9 C, and Liu et al. (2020, doi:10.1364/oe.395948) give about 190 C. Neither
+  states an uncertainty, and an oven's setting is not the crystal's temperature.
+- **Against Kato (1994), Table II** (p. 2951), in C:
+
+  | Type I along x, um | Observed | 2018, Eq. 1 | 1994, Eq. 4 |
+  | --- | --- | --- | --- |
+  | 1.0642 | 148.5-149.5, and 133 | 148.9 | 148.9 |
+  | 1.0795 | 113 | 128.4 | 130.5 |
+  | 1.1351 | 77.4 | 69.1 | 73.3 |
+  | 1.3188 | -9.1 | 3.0 | -0.9 |
+  | 1.5960 | 160 | 139.4 | 160.4 |
+  | 1.1351 + 1.0642 | 112 | 105.1 | 108.9 |
+  | 1.3188 + 1.0642 | 41 | 37.1 | 39.4 |
+  | 1.9079 + 1.0642 | 73.2, and 81 | 65.7 | 73.5 |
+
+- **Where the 2018 relation is better:** at 1.0470 um (174.4 C against 171.0 C, with 175 and
+  176.5 C reported), and for sum-frequency generation at 0.266 um in a heated crystal, which
+  Eq. 4 does not reproduce (Kato et al. 2018, p. 4). The two differ there by 0.4 degrees at
+  100 C and 1.0 degrees at 150 C. The same holds for the fourth harmonic of 1.030 um.
+- **Doubt:** the 1.030 um values were seen before this choice, so they do not test it. Both
+  relations are `provisional` or `comparison`; neither is independently confirmed.
+- **Status:** decided; provisional until the temperatures are measured with a stated
+  uncertainty near 1.030 um.
