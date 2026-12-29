@@ -774,17 +774,32 @@ thresholds. Among those in fused silica the spread is a factor of 4, and with qu
 |---|---|
 | Calibration: sets $C$ | the rate coefficients of [7] |
 | Selection: may choose between candidate sets (Q1) | the calibration check of section 4.4; Rajeev et al.'s absorption [20] |
-| Held out: tests a chosen set | the transmission curves of Hu et al. [15], 810 nm; the damage thresholds of `mero_2005` against pulse length, 800 nm |
+| Held out: tests a chosen set | the damage thresholds of `mero_2005` against pulse length, 800 nm, in its film geometry; the transmission curves of Hu et al. [15], 810 nm, if they pass the check below |
 | Diagnostic: reported, no pass or fail | the thresholds of `lenzner_1998`, 780 nm; the transmission of [27], 515 and 1030 nm |
 
 - Held-out data are not used to choose a gap, mass, collision time or avalanche law. If
   they ever are, they move to the selection row, and the set needs other tests.
 - They are held out but not blind: the coefficients their authors fitted are in the table
   above. Hu et al.'s agree with those of [20].
-- Hu et al. are 10 nm from the calibration. Over 5.8 to 16.8 TW/cm², the bare rate of
-  silica at 0.4 to $0.5\,m_0$ differs between 800 and 810 nm by at most 18 %, small
-  against the factor of 10 below, so the set is compared at its own wavelength. At 780 nm
-  the two differ by up to a factor of 6.5, hence the last row.
+- At 780 nm the bare rate of silica at 0.4 to $0.5\,m_0$ differs from that at 800 nm by up
+  to a factor of 6.6 over 5.8 to 16.8 TW/cm², hence the last row.
+- Hu et al. are 10 nm from the calibration. Over the same intensities the rate at 810 nm
+  differs from that at 800 nm by at most 18 %, but their curves reach beyond them, and
+  absorption is integrated over the focus. The closings move: the sixth channel, for
+  example, closes at 1.8 to 2.2 TW/cm² at 810 nm and at 3.0 to 3.7 at 800 nm, and just
+  above the first of these the two rates differ by a factor of 19. By the intensity axis
+  of their Fig. 3, the transmission of the 1.6 ps pulses falls between about 1.1 and 2.2
+  TW/cm². That of the 50 fs pulses falls from about 11 to 35 TW/cm², across the closing
+  of the seventh channel (18.5 to 23.2 at 810 nm).
+
+**The check on wavelength.** Whether this matters for a transmission can only be found by
+propagation. So each curve of Hu et al. is simulated twice, with the set at 800 nm and
+with its explicit transfer to 810 nm, for the actual pulse and focus, at the same values
+of the rate factor and with everything else fixed. The curve is a held-out test only if
+both give the same decision. If they differ, it is a diagnostic. It is also a diagnostic
+for a set that cannot be transferred, that is, one with a multiphoton rate or a fitted
+avalanche coefficient (section 6). `mero_2005` is then the only held-out test of such a
+set, and its reason says so.
 
 These tests need the carriers integrated through a pulse, and mostly a focused
 propagation, so they are solprop's.
@@ -803,7 +818,8 @@ excludes almost nothing. So the factor is propagated:
    the span, and the span is narrower than a limit fixed beforehand for that observable.
    If no point counts, the result is "no test", not a pass.
 
-SEP 5 fixes, before the runs, the observable of each data set, the limit on the span, the
+SEP 5 fixes, before the runs, the observable of each data set, the check on wavelength
+above, the limit on the span, the
 share of points that may be missed, and for a threshold the damage criterion, which is a
 further assumption. What a miss does to a set is in section 8.
 
@@ -875,12 +891,13 @@ The classes are:
   calibration that fails Q2's criteria, or whose measurement has $N\hbar\omega<\Delta$,
   warns and is recorded as failed.
 - `MultiphotonRate(wavelength, photons, coefficient, index, maximum_intensity,
-  counts="absorption", reference_mass=None, polarization="linear")`, with `coefficient`
+  counts="absorption", reference_mass=None, reference_mass_reason=None,
+  polarization="linear")`, with `coefficient`
   $s_N$, `index` $n_0$ and `maximum_intensity` the top of the source's range, W/m²; also
   `from_absorption` with $\beta_N$. It has the polarisation of its measurement and is
   not converted. `reference_mass` is the optical mass with which the source, or this
   proposal's reading of it, turned $\rho/m$ into a density. It is required with
-  `counts="carriers"`, where `None` must be given with a reason, and refused with
+  `counts="carriers"`, where `None` needs a `reference_mass_reason`, and refused with
   `counts="absorption"`. `for_drude_mass(mass)` returns a copy whose `coefficient` is
   the printed one times `mass/reference_mass`. The printed coefficient and the reference
   mass stay in the object, and every conversion starts from them, so that conversions do
@@ -1059,7 +1076,8 @@ delayed.impact_rate(7e9, mean_energy=1e-18)        # s^-1
 - Where the energy goes, for the corrected, gap, fitted and no-avalanche laws, the fitted
   one also at the allowed equality: at $f=1$ and at $f=0.5$, $f\eta\rho\Delta + Q = P\rho$
   with $Q\ge0$, and $Q=0$ for the gap form at $f=1$. For the dynamical law, $P\rho$ equals
-  $du/dt$ plus $f\eta\rho\,\varepsilon_c$, at the same two values of $f$.
+  $du/dt$ plus $f\eta\rho\,\varepsilon_c$, at the same two values of $f$ and without
+  removal; with removal at a rate $\Gamma\rho$, plus $\varepsilon\Gamma\rho$ as well.
 
 **Of the sets:** the recorded $C$, spread and $\delta$ are reproduced.
 
@@ -1222,7 +1240,9 @@ Phases 1 and 2 give solprop what it needs to build against, with explicit parame
   the avalanche laws live here, and SEP 5 to be revised to match.
 - **Q10 — Uncurated citations** (Phase 0): is any source not in hand as the published
   version? Shcheblanov et al. [4] and Venkat and Otobe [25] were read as preprints,
-  Keldysh [1] as a reprint, and Kozák et al. [26] not at all.
+  Keldysh [1] as a reprint, and Kozák et al. [26] not at all. The coefficients in Table I
+  of Temnov et al. [7], on which $C$ rests, are to be confirmed on the printed page when
+  they are curated, since machine readings of some cells disagree.
 - **Q11 — Mobile carriers in YAG** (before Phase 4, with SEP 5): is $\phi$ near zero at
   800 nm, as [22, 23] suggest, and does it approach 1 at longer wavelengths or higher
   intensity, where the photon order is higher? Until this is settled every YAG set is
@@ -1356,3 +1376,7 @@ References marked † are not yet curated as source records.
   is kept and converted once; the energy of an impact is charged at $\varepsilon_c$ only
   in the dynamical law; and the data that select a set are separated from those that test
   it, with a criterion for passing.
+- 2026-12-29: Scoped re-review by GPT-6 (AI). It found the first three findings resolved.
+  Changed after it: the transmission curves at 810 nm are a held-out test only if the
+  decision is the same with the rate at 800 nm and with its transfer to 810 nm; a rounded
+  ratio; the reason for a missing reference mass; and removal in the energy test.
