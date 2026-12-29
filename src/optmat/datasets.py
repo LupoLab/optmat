@@ -573,8 +573,8 @@ class Dataset:
         ------
         DataError
             If the wavelengths, the direction, the conversion from esu or a part of the
-            reference is missing, a bound is neither upper nor lower, or the temperature
-            is not a number.
+            reference is missing, a relative sign is incomplete, a bound is neither
+            upper nor lower, or the temperature is not a number.
         """
         given = set(self.parameters)
         if self.abscissa == "none" and "wavelengths_nm" not in given:
@@ -597,6 +597,15 @@ class Dataset:
         ratio = self.quantity == "second_order_coefficient_ratio"
         if not ratio and reference & given and not reference <= given:
             msg = f"{self.key}: a scaled value states all of {sorted(reference)}"
+            raise DataError(msg)
+        relative = {"relative_to", "relative_sign"} & given
+        if relative and (
+            observable
+            or len(relative) != 2
+            or self.parameters["relative_sign"] not in {"+", "-"}
+        ):
+            msg = f"{self.key}: a coefficient's sign relative to another one is stated "
+            msg += "with both relative_to and relative_sign, '+' or '-'"
             raise DataError(msg)
         if self.parameters.get("bound", "upper") not in {"upper", "lower"}:
             msg = f"{self.key}: a bound is 'upper' or 'lower'"
