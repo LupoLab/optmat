@@ -337,6 +337,7 @@ kind = "crystal"
 optics = "uniaxial"
 axes = ["o", "e"]
 aliases = ["beta-BaB2O4"]
+point_group = "3m"
 
 [KDP]
 name = "potassium dihydrogen phosphate"

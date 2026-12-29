@@ -34,13 +34,14 @@ import functools
 import math
 import tomllib
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Final, Literal
 
 import numpy as np
 from jaxtyping import Float
 
+from optmat._axes import signed_axes
 from optmat.conditions import (
     ONE_ATM_0C,
     ONE_ATM_15C,
@@ -61,7 +62,7 @@ from optmat.constants import (
     C,
 )
 from optmat.exceptions import DataError
-from optmat.materials import as_material, materials
+from optmat.materials import POINT_GROUPS, as_material, materials
 from optmat.vocabulary import (
     ABSCISSAE,
     CONVENTIONS,
@@ -69,6 +70,9 @@ from optmat.vocabulary import (
     POLARIZABILITY_CORRECTIONS,
     PROCESSES,
     QUANTITIES,
+    SECOND_ORDER_CONVENTIONS,
+    SECOND_ORDER_PROCESSES,
+    SIGN_STATUSES,
 )
 
 __all__ = [
@@ -78,6 +82,7 @@ __all__ = [
     "Dataset",
     "Erratum",
     "Source",
+    "SourceFrame",
     "Uncertainty",
     "data_file",
     "datasets",
@@ -526,15 +531,21 @@ class Dataset:
         if missing:
             msg = f"{self.key}: a {self.quantity} must state parameters {missing}"
             raise DataError(msg)
+        second = QUANTITIES[self.quantity].family == "second_order"
         allowed = {
-            "process": PROCESSES,
-            "convention": frozenset(CONVENTIONS),
+            "process": SECOND_ORDER_PROCESSES if second else PROCESSES,
+            "convention": (
+                SECOND_ORDER_CONVENTIONS if second else frozenset(CONVENTIONS)
+            ),
+            "sign": SIGN_STATUSES,
             "coefficient": frozenset({"self", "probe"}),
         }
         for name, values in allowed.items():
             if name in required and self.parameters[name] not in values:
                 msg = f"{self.key}: unknown {name} {self.parameters[name]!r}"
                 raise DataError(msg)
+        if second:
+            self._check_second_order()
         if "part" in required:
             parts = (
                 POLARIZABILITY_CORRECTIONS
@@ -554,6 +565,42 @@ class Dataset:
                 msg = f"{self.key}: {name} {self.parameters[name]!r} is not one of "
                 msg += f"{sorted(values, key=str)}"
                 raise DataError(msg)
+
+    def _check_second_order(self) -> None:
+        """Check what only a second-order quantity states (OEP 9, section 5).
+
+        Raises
+        ------
+        DataError
+            If the wavelengths, the direction, the conversion from esu or a part of the
+            reference is missing, or the temperature is not a number.
+        """
+        given = set(self.parameters)
+        if self.abscissa == "none" and "wavelengths_nm" not in given:
+            msg = f"{self.key}: without a wavelength abscissa, state wavelengths_nm"
+            raise DataError(msg)
+        observable = self.quantity in {
+            "effective_second_order_coefficient",
+            "phase_matching_temperature",
+        }
+        if observable and not (
+            {"theta_deg", "phi_deg"} <= given or {"plane", "angle_deg"} <= given
+        ):
+            msg = f"{self.key}: state the direction, as theta_deg and phi_deg or as "
+            msg += "plane and angle_deg"
+            raise DataError(msg)
+        if self.unit == "esu" and "esu_to_m_per_v" not in given:
+            msg = f"{self.key}: a value in esu states its conversion, esu_to_m_per_v"
+            raise DataError(msg)
+        reference = {"reference_material", "reference_component", "reference_value"}
+        ratio = self.quantity == "second_order_coefficient_ratio"
+        if not ratio and reference & given and not reference <= given:
+            msg = f"{self.key}: a scaled value states all of {sorted(reference)}"
+            raise DataError(msg)
+        temperature = self.parameters.get("temperature_k", NOT_STATED)
+        if temperature != NOT_STATED and not isinstance(temperature, int | float):
+            msg = f"{self.key}: temperature_k is a number or {NOT_STATED!r}"
+            raise DataError(msg)
 
     @property
     def key(self) -> str:
@@ -714,6 +761,56 @@ class Dataset:
 
 
 @dataclass(frozen=True)
+class SourceFrame:
+    """The axes a source gives a crystal's tensor in (OEP 9, section 4.2).
+
+    Attributes
+    ----------
+    id : str
+        The name the source's datasets use (``parameters.frame``).
+    point_group : str
+        The crystal's point group.
+    axes : tuple of str
+        The source's own labels of its three axes.
+    setting : tuple of str
+        The axis of optmat's setting (``X``, ``Y``, ``Z``) that each of them lies
+        along, with its sense: ``("-Y", "+X", "+Z")``. A sense the source leaves open
+        is a choice, which ``senses`` states.
+    page : str
+        Where the source defines its axes.
+    senses : str
+        How the source fixes the senses of its axes, or that it does not.
+    register : str
+        The register entry that settles the map.
+    """
+
+    id: str
+    point_group: str
+    axes: tuple[str, ...]
+    setting: tuple[str, ...]
+    page: str
+    senses: str
+    register: str
+
+    def __post_init__(self) -> None:
+        """Check the point group and the map.
+
+        Raises
+        ------
+        DataError
+            If the point group is unknown, or there are not three axes on a
+            right-handed set of the setting's.
+        """
+        if self.point_group not in POINT_GROUPS:
+            msg = f"frame {self.id}: unknown point group {self.point_group!r}"
+            raise DataError(msg)
+        if len(self.axes) != 3:
+            msg = f"frame {self.id}: a frame has three axes, not {len(self.axes)}"
+            raise DataError(msg)
+        signed_axes(self.setting, "XYZ", f"frame {self.id}")
+
+
+@dataclass(frozen=True)
 class Source:
     """One source of values: its citation, provenance and datasets.
 
@@ -746,6 +843,8 @@ class Source:
     formulas : tuple of dict
         The source's published formulas, as recorded (``[[formulas]]``); the ones with
         a ``form`` are built into models by :mod:`optmat.gas.models.formulas`.
+    frames : dict of str to SourceFrame
+        The frames of the source's second-order coefficients, by id (``[[frames]]``).
     """
 
     id: str
@@ -759,6 +858,7 @@ class Source:
     entries: tuple[Mapping[str, object], ...]
     errata: tuple[Erratum, ...]
     formulas: tuple[Mapping[str, object], ...] = ()
+    frames: Mapping[str, SourceFrame] = field(default_factory=dict)
 
     @functools.cached_property
     def datasets(self) -> tuple[Dataset, ...]:
@@ -1253,6 +1353,66 @@ def _corrected_formula(entry: Mapping[str, object], where: str) -> Mapping[str, 
     return {**entry, "coefficients": coefficients}
 
 
+def _frames(
+    entries: Sequence[Mapping[str, object]],
+    datasets: Sequence[Mapping[str, object]],
+    where: str,
+) -> dict[str, SourceFrame]:
+    """Build a record's frames, and check that its datasets name only those.
+
+    Parameters
+    ----------
+    entries : sequence of mapping
+        The ``[[frames]]`` entries.
+    datasets : sequence of mapping
+        The ``[[datasets]]`` entries, not yet built.
+    where : str
+        The source, for error messages.
+
+    Returns
+    -------
+    dict of str to SourceFrame
+        The frames, by id.
+
+    Raises
+    ------
+    DataError
+        If a frame lacks a key, has an unknown one or is declared twice, or a
+        second-order dataset names a frame that is not declared.
+    """
+    known = {f.name for f in fields(SourceFrame)}
+    frames: dict[str, SourceFrame] = {}
+    for entry in entries:
+        if set(entry) != known:
+            missing, unknown = sorted(known - set(entry)), sorted(set(entry) - known)
+            problem = f"lacks {missing}" if missing else f"has unknown keys {unknown}"
+            msg = f"{where}: a frame {problem}"
+            raise DataError(msg)
+        values = {
+            name: tuple(str(v) for v in value) if isinstance(value, list) else value
+            for name, value in entry.items()
+        }
+        frame = SourceFrame(**values)  # pyright: ignore[reportArgumentType]
+        if frame.id in frames:
+            msg = f"{where}: duplicate frame {frame.id!r}"
+            raise DataError(msg)
+        frames[frame.id] = frame
+    for dataset in datasets:
+        spec = QUANTITIES.get(str(dataset.get("quantity")))
+        parameters = dataset.get("parameters", {})
+        if (
+            spec is None
+            or spec.family != "second_order"
+            or not isinstance(parameters, Mapping)
+        ):
+            continue
+        for name in ("frame", "reference_frame"):
+            if name in parameters and parameters[name] not in frames:
+                msg = f"{where}/{dataset['id']}: undeclared frame {parameters[name]!r}"
+                raise DataError(msg)
+    return frames
+
+
 def load_source(path: Path, *, defer: bool = False) -> Source:
     """Load one source record and its datasets.
 
@@ -1305,6 +1465,7 @@ def load_source(path: Path, *, defer: bool = False) -> Source:
             _corrected_formula(entry, f"{source_id}/{entry.get('id', '?')}")
             for entry in record.get("formulas", [])
         ),
+        frames=_frames(record.get("frames", []), record.get("datasets", []), source_id),
     )
     if not defer:
         _ = loaded.datasets

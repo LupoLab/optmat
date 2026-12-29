@@ -9,7 +9,8 @@ parameters of the model interfaces in the {doc}`/api/index`.
 
 Every quantity belongs to a **family**, which is also the directory of its files:
 `refractive` (the real linear response and the dispersion it produces), `absorption`
-(cross sections and the oscillator-strength distribution), `third_order`, `raman` (the
+(cross sections and the oscillator-strength distribution), `second_order` (the
+tensor of a crystal without an inversion centre, OEP 9), `third_order`, `raman` (the
 anisotropic and vibrational response, and the lines), `ionisation`, `damage` (laser
 damage and breakdown of solids), `composition` (the mole fractions of a gas mixture
 such as dry air; TC-543), `transport` (the dilute gas's viscosity and the ideal gas's
@@ -51,6 +52,29 @@ mirror tables print it, or `normal`, the angle of incidence. A transmittance als
 the film's `thickness_nm` and its `mounting` (`free-standing`, or what it is mounted
 on). The layers, the substrate and any density the source assumed go in `notes` or in
 further parameters. These are the quantities a stack of films computes ({doc}`/films`).
+
+A second-order coefficient (OEP 9) names its `component` as the source prints it
+(`d22`), in the source's own axes, which a `[[frames]]` entry of the record defines
+({doc}`/data`). It also states:
+
+- `convention`: `d`, or `chi2` ($\chi^{(2)} = 2d$);
+- `process`: `shg`, `sfg`, `dfg` or `opa`;
+- `sign`: `measured` (relative to a named coefficient or a physical sense, which
+  `notes` gives), `convention` (the sign that defines the sense of an axis) or
+  `unknown`. The value of an `unknown` sign is a magnitude;
+- `temperature_k`, or `"not stated"`;
+- `wavelengths_nm`, the interacting vacuum wavelengths, where there is no wavelength
+  abscissa. An abscissa is the fundamental wavelength of second-harmonic generation;
+- `reference_material`, `reference_component` and `reference_value`, all three, where
+  the source scaled its value to another crystal's;
+- `esu_to_m_per_v`, the factor used, for a value printed in `esu`.
+
+A ratio also gives `reference_wavelength_nm` where its reference was measured at
+another wavelength. The loader cannot tell when that is so: the curator checks it.
+
+An effective coefficient and a phase-matching temperature state the direction, as
+`theta_deg` and `phi_deg` or as `plane` and `angle_deg`. They test a tensor and the
+linear models, and are never an input to either.
 
 A measured partial photoionisation cross section or photoelectron asymmetry parameter
 (OEP 12, {doc}`/photorecombination`) states the channel: `subshell` (`"1s"`, `"2p"`,
@@ -131,6 +155,10 @@ A gas's datasets may also state, in free form:
 | `transmittance` | absorption | the power transmittance T of a film or a stack of films, the transmitted over the incident power with the reflections at its faces included (parameters.thickness_nm: the film's thickness, its layers in notes; .mounting: free-standing or what the film is mounted on; .polarization, .angle_from and the column angle as for reflectance) | `1` | `wavelength` | no | `angle_from`, `mounting`, `polarization`, `thickness_nm` | `angle` |
 | `absorption_coefficient` | absorption | attenuation coefficient of the intensity per length in a solid (parameters.base: e for I = I0 exp(-a z), 10 for I = I0 10^(-a z)) | `cm-1`, `m-1` | `wavelength` | no | `base` |  |
 | `band_gap` | absorption | band-gap energy of a solid (parameters.kind: optical, tauc, urbach, photoconductivity, exciton, mobility, effective (fitted to a model), assumed for a value a model takes as input, or not stated) | `eV` | `label`, `none` | no | `kind` |  |
+| `second_order_coefficient` | second_order | one coefficient of the second-order tensor, parameters.component in the axes of the source's parameters.frame, as d or chi2 (parameters.convention), with parameters.process and what is known of its sign (parameters.sign); parameters.reference_material, .reference_component and .reference_value where the source scaled it | `esu`, `m/V`, `pm/V` | `none`, `wavelength` | no | `component`, `frame`, `convention`, `process`, `sign` |  |
+| `second_order_coefficient_ratio` | second_order | the coefficient parameters.component over parameters.reference_component of parameters.reference_material, each in its frame; parameters.reference_wavelength_nm where the reference was measured at another wavelength | `1` | `none`, `wavelength` | no | `component`, `frame`, `process`, `sign`, `reference_material`, `reference_component`, `reference_frame` |  |
+| `effective_second_order_coefficient` | second_order | the effective coefficient d_eff measured in one phase-matched direction (parameters.theta_deg and .phi_deg, or .plane and .angle_deg) for the polarizations parameters.interaction; parameters.walk_off says whether the direction includes the walk-off. A check of a tensor, never an input | `m/V`, `pm/V` | `none` | no | `process`, `wavelengths_nm`, `interaction`, `frame`, `temperature_k`, `walk_off` |  |
+| `phase_matching_temperature` | second_order | the crystal temperature at which parameters.interaction is phase-matched in the stated direction. A check of the linear models, never an input | `C`, `K` | `none` | no | `process`, `wavelengths_nm`, `interaction` |  |
 | `hyperpolarizability` | third_order | second hyperpolarizability gamma per molecule (parameters.process, .convention, .part) | `SI`, `au`, `esu` | `wavelength` | no | `convention`, `part`, `process` |  |
 | `hyperpolarizability_ratio` | third_order | gamma of the gas over gamma of parameters.reference_material (parameters.process, .part) | `1` | `wavelength` | no | `part`, `process`, `reference_material` |  |
 | `nonlinear_index` | third_order | n2, n = n0 + n2 I, at the dataset's state for a gas (parameters.part, .coefficient; for a solid also .pulse_fs, .technique, .polarization where stated) | `cm2/W`, `m2/W` | `wavelength` | yes | `coefficient`, `part` |  |

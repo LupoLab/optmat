@@ -1,0 +1,203 @@
+# SPDX-FileCopyrightText: 2026 John C. Travers and contributors
+#
+# SPDX-License-Identifier: MIT
+
+"""Source records of second-order coefficients: their frames and parameters (OEP 9)."""
+
+import json
+
+import pytest
+
+from optmat.datasets import load_source
+from optmat.exceptions import DataError
+
+FRAME = {
+    "id": "paper",
+    "point_group": "3m",
+    "axes": ["x", "y", "z"],
+    "setting": ["+X", "+Y", "+Z"],
+    "page": "p. 1",
+    "senses": "not stated",
+    "register": "TC-1",
+}
+COEFFICIENT = {
+    "component": "d22",
+    "frame": "paper",
+    "convention": "d",
+    "process": "shg",
+    "sign": "unknown",
+}
+RATIO = {
+    "component": "d31",
+    "frame": "paper",
+    "process": "shg",
+    "sign": "unknown",
+    "reference_material": "BBO",
+    "reference_component": "d22",
+    "reference_frame": "paper",
+}
+EFFECTIVE = {
+    "process": "shg",
+    "wavelengths_nm": [1064, 1064, 532],
+    "interaction": "ooe",
+    "frame": "paper",
+    "temperature_k": "not stated",
+    "walk_off": "not included",
+    "theta_deg": 22.88,
+    "phi_deg": 90,
+}
+MATCHING = {
+    "process": "shg",
+    "wavelengths_nm": [1064, 1064, 532],
+    "interaction": "ooe",
+    "theta_deg": 90,
+    "phi_deg": 0,
+}
+
+
+def _table(values):
+    # A JSON scalar or array of the values used here is also a TOML one.
+    return "".join(
+        f"{k} = {json.dumps(v)}\n" for k, v in values.items() if v is not None
+    )
+
+
+def _record(
+    tmp_path,
+    parameters=COEFFICIENT,
+    quantity="second_order_coefficient",
+    *,
+    unit="pm/V",
+    abscissa="wavelength",
+    frames=(FRAME,),
+    **change,
+):
+    """Write a record of one dataset; a change to None drops the parameter."""
+    wavelength = abscissa == "wavelength"
+    record = tmp_path / "demo_2000.toml"
+    record.write_text(
+        'citation = "demo"\nkind = "measurement"\n'
+        + "".join(f"[[frames]]\n{_table(frame)}" for frame in frames)
+        + '[[datasets]]\nid = "d22"\nmaterial = "BBO"\n'
+        + f'quantity = "{quantity}"\nunit = "{unit}"\nabscissa = "{abscissa}"\n'
+        + f'abscissa_unit = "{"nm" if wavelength else ""}"\n'
+        + f'points = [["1", "{"1064" if wavelength else ""}", "2.2"]]\n'
+        + f"[datasets.parameters]\n{_table({**parameters, **change})}",
+        encoding="utf-8",
+    )
+    return record
+
+
+def test_a_coefficient_and_its_frame_load(tmp_path):
+    source = load_source(_record(tmp_path))
+    frame = source.frames["paper"]
+    assert (frame.point_group, frame.setting) == ("3m", ("+X", "+Y", "+Z"))
+    assert frame.axes == ("x", "y", "z")
+    assert source.dataset("d22").parameters["frame"] == "paper"
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"frame": "other"}, "undeclared frame"),
+        ({"process": "thg"}, "unknown process"),
+        ({"convention": "T"}, "unknown convention"),
+        # "chosen" is a status of the tensor, never of a source.
+        ({"sign": "chosen"}, "unknown sign"),
+        ({"reference_value": "0.39"}, "reference_material"),
+        ({"sign": None}, "must state"),
+        ({"temperature_k": "room"}, "temperature_k"),
+    ],
+)
+def test_a_malformed_coefficient_is_refused(tmp_path, change, message):
+    with pytest.raises(DataError, match=message):
+        load_source(_record(tmp_path, **change))
+
+
+def test_a_scaled_coefficient_states_its_whole_reference(tmp_path):
+    reference = {
+        "reference_material": "KDP",
+        "reference_component": "d36",
+        "reference_value": "0.39",
+    }
+    loaded = load_source(_record(tmp_path, **reference)).dataset("d22")
+    assert loaded.parameters["reference_value"] == "0.39"
+
+
+def test_esu_needs_its_conversion(tmp_path):
+    with pytest.raises(DataError, match="esu_to_m_per_v"):
+        load_source(_record(tmp_path, unit="esu"))
+    record = _record(tmp_path, unit="esu", esu_to_m_per_v=4.19e-4)
+    assert load_source(record).dataset("d22").unit == "esu"
+
+
+def test_a_value_without_an_abscissa_states_its_wavelengths(tmp_path):
+    with pytest.raises(DataError, match="wavelengths_nm"):
+        load_source(_record(tmp_path, abscissa="none"))
+    record = _record(tmp_path, abscissa="none", wavelengths_nm=[1064, 1064, 532])
+    assert len(load_source(record).dataset("d22")) == 1
+
+
+def test_a_ratio_names_a_declared_reference_frame(tmp_path):
+    ratio = (RATIO, "second_order_coefficient_ratio")
+    assert load_source(_record(tmp_path, *ratio, unit="1")).dataset("d22").unit == "1"
+    with pytest.raises(DataError, match="undeclared frame 'other'"):
+        load_source(_record(tmp_path, *ratio, unit="1", reference_frame="other"))
+
+
+@pytest.mark.parametrize(
+    ("parameters", "quantity", "unit"),
+    [
+        (EFFECTIVE, "effective_second_order_coefficient", "pm/V"),
+        (MATCHING, "phase_matching_temperature", "C"),
+    ],
+)
+def test_an_observable_states_its_direction(tmp_path, parameters, quantity, unit):
+    kind = {"quantity": quantity, "unit": unit, "abscissa": "none"}
+    assert len(load_source(_record(tmp_path, parameters, **kind)).datasets) == 1
+    in_plane = {"theta_deg": None, "phi_deg": None, "plane": "YZ", "angle_deg": 22.88}
+    assert len(load_source(_record(tmp_path, parameters, **kind, **in_plane)).datasets)
+    with pytest.raises(DataError, match="direction"):
+        load_source(_record(tmp_path, parameters, **kind, phi_deg=None))
+
+
+def test_an_effective_coefficient_states_its_whole_reference(tmp_path):
+    kind = {
+        "quantity": "effective_second_order_coefficient",
+        "abscissa": "none",
+        "reference_material": "KDP",
+    }
+    with pytest.raises(DataError, match="reference_material"):
+        load_source(_record(tmp_path, EFFECTIVE, **kind))
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"setting": ["+X", "+Y", "-Z"]}, "left-handed"),
+        ({"point_group": "3n"}, "unknown point group"),
+        ({"axes": ["x", "y"]}, "three axes"),
+        ({"page": None}, "lacks"),
+        ({"note": "x"}, "unknown keys"),
+    ],
+)
+def test_a_malformed_frame_is_refused(tmp_path, change, message):
+    with pytest.raises(DataError, match=message):
+        load_source(_record(tmp_path, frames=[{**FRAME, **change}]))
+
+
+def test_a_frame_is_declared_once(tmp_path):
+    with pytest.raises(DataError, match="duplicate frame"):
+        load_source(_record(tmp_path, frames=(FRAME, FRAME)))
+
+
+def test_frames_are_checked_before_the_datasets_are_read(tmp_path):
+    with pytest.raises(DataError, match="undeclared frame"):
+        load_source(_record(tmp_path, frame="other", frames=()), defer=True)
+
+
+def test_third_order_records_keep_their_own_processes(tmp_path):
+    third = {"process": "shg", "convention": "T", "part": "total"}
+    record = _record(tmp_path, third, "hyperpolarizability", unit="au")
+    with pytest.raises(DataError, match="unknown process"):
+        load_source(record)
