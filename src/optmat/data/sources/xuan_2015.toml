@@ -1,0 +1,36 @@
+citation = "H. Xuan, Z. Zhao, H. Igarashi, S. Ito, K. Kakizaki and Y. Kobayashi, \"300-mW narrow-linewidth deep-ultraviolet light generation at 193 nm by frequency mixing between Yb-hybrid and Er-fiber lasers\", Opt. Express 23, 10564 (2015)"
+doi = "10.1364/oe.23.010564"
+library = "Xuan_2015_300mWNarrowlinewidthDeepultraviolet"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """The set temperature of the oven of a 30 mm crystal that doubles a 1030 nm ytterbium laser."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+Read in part for OEP 9, phase 3: PDF pages 4-6.
+
+A SETTING, NOT A MEASUREMENT OF THE CRYSTAL. 187.9 C is 'a set temperature' (PDF p. 5). The \
+crystal's temperature differs from it by the oven's calibration and by the light absorbed, \
+and neither is stated. No uncertainty is given, and the exact wavelength is not stated \
+beyond 1030 nm.
+
+AXES. x, y and z are the principal dielectric axes, n_x < n_y < n_z, with x = a, y = c and \
+z = b (TC-1216). The interaction zzy names the polarisations, longest wavelength first: both \
+fundamentals along z, the harmonic along y. The paper says only that the matching is noncritical, from 1030 to 515 nm; \
+propagation along x with type I matching is inferred, as the one noncritical doubling of \
+LBO near this temperature."""
+
+[[datasets]]
+id = "tpm_1030"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "187.9"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "PDF p. 5: the set temperature of the oven."
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1030, 1030, 515]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0

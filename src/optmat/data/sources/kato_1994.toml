@@ -29,6 +29,12 @@ WHERE EQ. 4 FAILS. Kato et al. (2018, p. 4) report that it does not reproduce th
 of sum-frequency generation at 0.266 um except near room temperature, and give another \
 relation (kato_2018).
 
+TEMPERATURES. The observed temperatures of Table II (p. 2951) are curated; the calculated ones \
+beside them are not observations. Two are the author's own (1.5960 um, and 1.9079 + 1.0642 \
+um); the others are quoted from the references whose numbers their ids carry, and count \
+under those papers. Table II prints 148.5 +- 0.5 C for Ukachi et al., whose papers give \
+148.0 C, and 113 C for Chen et al. (1989), whose value others quote as 112 C.
+
 NOT CURATED. Eq. 3 (p. 2951), a temperature relation linear in T, which the author \
 replaced by Eq. 4 because it failed above about 110 C."""
 
@@ -121,3 +127,230 @@ equation = "Eq. (4), p. 2951, third line (Delta n_z)"
 printed = "Delta n_z = (1.50 lambda - 9.70) x 10^-6 x (Delta T - 74.49 x 10^-4 (Delta T)^2)"
 variable = "lambda: wavelength in um; Delta T = T - 20.0 C"
 range = "not stated; wavelengths from Kato et al. (2018), temperatures from the tuning points of p. 2950"
+
+[[datasets]]
+id = "tpm_1064_ref2"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "148.5"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table II, p. 2951: quoted from T. Ukachi et al., Appl. Phys. Lett. 57, 980 (1990)."
+[datasets.uncertainty]
+absolute = 0.5
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1064.2, 1064.2, 532.1]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1064_ref3"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "149.5"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table II, p. 2951: quoted from J. T. Lin et al., Opt. Commun. 80, 159 (1990)."
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1064.2, 1064.2, 532.1]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1064_ref5"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "149.5"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table II, p. 2951: quoted from S. T. Yang et al., Opt. Lett. 16, 1493 (1991)."
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1064.2, 1064.2, 532.1]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1064_ref6"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "133"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table II, p. 2951: quoted from S. Lin et al., J. Appl. Phys. 73, 1029 (1993)."
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1064.2, 1064.2, 532.1]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1064_ref8"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "148.5"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table II, p. 2951: quoted from J. Y. Huang et al., Appl. Phys. Lett. 58, 1579 (1991)."
+[datasets.uncertainty]
+absolute = 0.5
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1064.2, 1064.2, 532.1]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1079_ref1"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "113"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table II, p. 2951: quoted from C. Chen et al., J. Opt. Soc. Am. B 6, 616 (1989)."
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1079.5, 1079.5, 539.8]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1135_ref3"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "77.4"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table II, p. 2951: quoted from J. T. Lin et al., Opt. Commun. 80, 159 (1990)."
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1135.1, 1135.1, 567.5]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1319_ref4"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "-9.1"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table II, p. 2951: quoted from J. T. Lin et al., CLEO'90, paper CWF40."
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1318.8, 1318.8, 659.4]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1596"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "160"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "primary"
+notes = "Table II, p. 2951: the author's own measurement; no uncertainty is stated."
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1596.0, 1596.0, 798.0]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1135_1064_ref3"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "112"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table II, p. 2951: quoted from J. T. Lin et al., Opt. Commun. 80, 159 (1990)."
+[datasets.parameters]
+process = "sfg"
+wavelengths_nm = [1135.1, 1064.2, 549.3]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1319_1064_ref4"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "41"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table II, p. 2951: quoted from J. T. Lin et al., CLEO'90, paper CWF40."
+[datasets.parameters]
+process = "sfg"
+wavelengths_nm = [1318.8, 1064.2, 588.9]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1908_1064_ref3"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "81"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table II, p. 2951: quoted from J. T. Lin et al., Opt. Commun. 80, 159 (1990)."
+[datasets.parameters]
+process = "sfg"
+wavelengths_nm = [1907.9, 1064.2, 683.1]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1908_1064"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "73.2"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "primary"
+notes = "Table II, p. 2951: the author's own measurement; no uncertainty is stated."
+[datasets.parameters]
+process = "sfg"
+wavelengths_nm = [1907.9, 1064.2, 683.1]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0

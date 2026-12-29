@@ -33498,3 +33498,64 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   failure would not separate the model's error from the wavelength's.
 - **Nothing is adjusted either way.**
 - **Status:** open; the result follows in its own entry.
+
+## TC-1228 Two wavelengths of Ukachi et al.'s Table 1 (2026-12-29)
+
+- **Where:** `data/sources/ukachi_1992.toml`, `tpm_1100` and `tpm_1253`.
+- **Printed:** 1.110 um for 108.2 C, in Table 1 and in the text of p. 1132, and 1.25 um for
+  -2.9 C in Table 1.
+- **Used:** 1.100 um and 1.253 um. For the first, the caption of Fig. 9 of the same paper gives
+  the harmonic as 550.0 nm, and the paper that first published the measurement (Appl. Phys.
+  Lett. 57, 980 (1990), doi:10.1063/1.104275, PDF p. 3) gives 1.100 um in its text and Fig. 3.
+  For the second, the text and the caption (626.5 nm) give 1.253 um.
+- **Decided before the comparison with the models** (TC-1227). At 1.110 um the residuals would
+  be about 11 C lower.
+- **Status:** decided; read from two papers of the same authors.
+
+## TC-1229 LBO's temperature relations fail the comparison with Ukachi et al. (2026-12-29)
+
+- **Where:** `tests/solid/test_lbo_temperatures.py`; the criterion is TC-1227.
+- **Result:** neither relation meets the criterion at all four wavelengths. Model minus
+  observed, C, for type I doubling along x, with 2u in brackets:
+
+  | Fundamental, um | Observed | 1994, Eq. 4 (default) | 2018, Eq. 1 |
+  | --- | --- | --- | --- |
+  | 1.025 | 190.3 | +10.9 (1.7), fails | +20.8 (1.8), fails |
+  | 1.100 | 108.2 | -0.6 (1.6), passes | -4.4 (1.7), fails |
+  | 1.150 | 61.1 | -0.4 (1.6), passes | -4.2 (1.6), fails |
+  | 1.200 | 24.3 | +2.4 (1.6), fails | +1.5 (1.6), passes |
+
+- **Repeats of the 1.064 um point:** Ukachi et al. 148.0 C, +1.2 and +1.2; Gontijo 148.5 C, +0.7
+  and +0.7. Both relations were adjusted to this point.
+- **Reported settings at 1.030 um:** Xuan et al. 187.9 C, +6.3 and +14.5; Liu et al. about 190 C,
+  +4.2 and +12.4. No uncertainty is stated, so these carry no verdict.
+- **Outside both ranges,** 1.253 um at -2.9 C: +8.2 and +10.6.
+- **What it supports.** The 1994 relation is the closer one at three of the four wavelengths
+  and at 1.030 um. Below 1.064 um it gives temperatures that are higher than these
+  observations, by 11 C at 1.025 um.
+- **What it does not show.** The cause. An error of 1 nm in the wavelength of the source, whose
+  linewidth is up to 3 nm, moves the temperature by 1.4 C at 1.025 um; 11 C would need 8 nm.
+  Kato's own tuning points, shown only in a figure, agree with Eq. 4 within 2 C by his
+  account (p. 2951), so the two sets of measurements disagree with each other there.
+- **Nothing was adjusted.** Both relations keep their status, `provisional` and `comparison`.
+- **For originals read after this entry** (TC-1231): the same rule, with the original's own
+  stated uncertainty and the rounding of its own printed wavelength. An observation without
+  a stated uncertainty is reported as a residual, without a verdict. The values already known
+  here from quotations are Hong et al.'s 195.5 C at 1.029 um and the entries of Kato's Table II.
+- **Status:** open; the phase-matching temperature near 1.030 um is uncertain by several C.
+
+## TC-1230 The calculated column of Kato et al. (2018) is not reproduced for mixing (2026-12-29)
+
+- **Where:** `tests/solid/test_lbo_temperatures.py`, the 2018 values of `SEPARATE`; Table 1
+  of the paper (p. 4), doi:10.1088/1555-6611/aac9df.
+- **Residuals,** this evaluation of the printed Eq. 2 (1994) and Eq. 1 (2018) minus the printed
+  calculated temperature, C. Doubling, type I: 1.46 um +0.1, 1.3188 0.0, 1.252 0.0, 1.206 -0.5,
+  1.1351 -0.1, 1.0642 -0.1, 1.0470 0.0. Doubling, type II: 1.342 um +0.3, 1.3188 0.0, 1.30 0.0.
+  Mixing, type I: 1.9079 + 1.0642 um -9.2, 1.444 + 1.080 -10.6, 1.1351 + 1.0642 -1.1, 1.5880 +
+  0.8002 +5.5.
+- **Two separate evaluations agree** to 1e-5 C, one of them outside this package. The third
+  wavelength is computed from the other two, not taken from the rounded one.
+- **Also in the paper of 1994,** Table II prints a calculated 114 C for 1.1351 + 1.0642 um, where
+  its Eqs. 2 and 4 give 108.9; its other calculated temperatures agree within 0.5 C.
+- **No cause is inferred,** and the mixing rows take no part in any statement of accuracy.
+- **Status:** open; unexplained.

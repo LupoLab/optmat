@@ -1,0 +1,35 @@
+citation = "K. Liu, H. Li, S. Qu, H. Liang, Q. J. Wang and Y. Zhang, \"20 W, 2 mJ, sub-ps, 258 nm all-solid-state deep-ultraviolet laser with up to 3 GW peak power\", Opt. Express 28, 18360 (2020)"
+doi = "10.1364/oe.395948"
+library = "Liu_2020_20W2"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """The phase-matching temperature stated for a 5 mm crystal, cut at theta = 90 and phi = 0 \
+degrees, that doubles a 1030 nm Yb:YAG laser."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+Read in part for OEP 9, phase 3: PDF pages 2-4.
+
+A ROUNDED STATEMENT. The paper prints '~190 C' for 1030 and 515 nm (PDF p. 3), without an \
+uncertainty or a method; it may be a measurement, a supplier's value or a calculation. The \
+oven was adjusted at each power, because the crystal absorbs light and heats (PDF p. 4). \
+The laser's spectrum is centred at 1030.8 nm and is 2.2 nm wide (PDF p. 2).
+
+AXES. x, y and z are the principal dielectric axes, n_x < n_y < n_z, with x = a, y = c and \
+z = b (TC-1216). The interaction zzy names the polarisations, longest wavelength first: both \
+fundamentals along z, the harmonic along y."""
+
+[[datasets]]
+id = "tpm_1030"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "190"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "PDF p. 3: printed as '~190'."
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1030, 1030, 515]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
