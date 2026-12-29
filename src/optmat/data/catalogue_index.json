@@ -332,7 +332,7 @@
 "kirouac_1973": {"size": 6622, "datasets": [["N2O", "molar_refractivity"], ["N2O", "polarizability"], ["N2O", "refractivity_virial_coefficient"]], "formulas": []},
 "kitamura_2007": {"size": 10427, "datasets": [], "formulas": ["SiO2"]},
 "kittelmann_1994": {"size": 11379, "datasets": [["MgF2", "band_gap"], ["CaF2", "band_gap"], ["BaF2", "band_gap"], ["SiO2", "band_gap"], ["MgF2", "two_photon_absorption_coefficient"], ["CaF2", "two_photon_absorption_coefficient"], ["BaF2", "two_photon_absorption_coefficient"], ["SiO2", "two_photon_absorption_coefficient"]], "formulas": []},
-"klein_2003": {"size": 5422, "datasets": [["BBO", "effective_second_order_coefficient"], ["BBO", "second_order_coefficient"]], "formulas": []},
+"klein_2003": {"size": 5504, "datasets": [["BBO", "effective_second_order_coefficient"], ["BBO", "second_order_coefficient"]], "formulas": []},
 "kleine_2022": {"size": 10058, "datasets": [["N2", "ionic_state_population"], ["N2+", "dissociation_time"]], "formulas": []},
 "kligler_1978": {"size": 9236, "datasets": [["Xe", "multiphoton_ionization_cross_section"]], "formulas": []},
 "kligler_1978b": {"size": 11745, "datasets": [["H2", "radiative_lifetime"], ["H2", "collisional_quenching_rate_coefficient"]], "formulas": []},

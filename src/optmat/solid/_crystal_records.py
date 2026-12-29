@@ -326,7 +326,8 @@ def _check_dataset(dataset: Dataset, material: str, *, ratio: bool) -> None:
     elif dataset.material != material:
         problem = f"is for {dataset.material}"
     elif "bound" in dataset.parameters:
-        problem = f"is an {dataset.parameters['bound']} bound, not a value"
+        article = {"upper": "an", "lower": "a"}[str(dataset.parameters["bound"])]
+        problem = f"gives only {article} {dataset.parameters['bound']} bound"
     elif dataset.unit not in _UNITS:
         problem = f"is in {dataset.unit}, which is not converted"
     elif ratio and dataset.quantity != _RATIO:

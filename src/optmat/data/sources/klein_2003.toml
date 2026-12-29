@@ -77,7 +77,7 @@ quantity = "effective_second_order_coefficient"
 unit = "pm/V"
 abscissa = "none"
 use = "primary"
-notes = "p. 165, text: the mean over samples and focusing (Table 2, p. 166). The paper writes d31 sin(theta) + d22 cos(theta), which is Eq. 1 at phi = 270 degrees or, with d31 reversed, at 90. Which of the two the samples were is not stated; phi_deg = 90 is nominal."
+notes = "p. 165, text: the mean over samples and focusing (Table 2, p. 166). The paper writes d31 sin(theta) + d22 cos(theta), which is Eq. 1 at phi = 90 degrees or, up to an overall sign and with d31 reversed, at 270. phi_deg = 90 is that of the printed form; which of the two cuts the samples were, against stated senses of the axes, is not said."
 [datasets.uncertainty]
 absolute = 0.08
 level = "not stated"

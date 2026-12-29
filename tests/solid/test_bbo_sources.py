@@ -95,6 +95,18 @@ def test_shoji_and_klein_label_the_setting():
         )
 
 
+def test_kleins_yz_form_is_eq_1_at_the_azimuth_of_its_record():
+    # p. 164 prints d31 sin(theta) + d22 cos(theta) for the YZ plane.
+    parameters = curated("klein_2003/deff_I_YZ").parameters
+    theta, phi = (float(str(parameters[k])) for k in ("theta_deg", "phi_deg"))
+    t = np.radians(theta)
+    form = 0.26 * np.sin(t) + 2.11 * np.cos(t)
+    assert same(d_eff(tensor(d22=2.11, d31=0.26), theta, phi, "oo"), form)
+    # The other cut is the same form with d31 reversed, up to the overall sign.
+    other = d_eff(tensor(d22=2.11, d31=-0.26), theta, 270, "oo")
+    assert same(-other, form)
+
+
 def test_kleins_coefficients_follow_from_his_effective_ones():
     # pp. 165-166. The printed values are rounded to 0.01 pm/V.
     d22 = printed("klein_2003/deff_II_XZ") / np.cos(np.radians(32.56)) ** 2
@@ -144,5 +156,5 @@ def test_eimerls_scaled_value_agrees_with_shoji():
 def test_a_bound_is_never_a_value(key):
     entry = {"state": "value", "dataset": key, "wavelength_nm": 1064}
     entry |= {"sign": "convention", "sense": "+", "times": "d22"}
-    with pytest.raises(DataError, match="is an upper bound"):
+    with pytest.raises(DataError, match="gives only an upper bound"):
         read_coefficients("BBO", "3m", {"d31": entry})

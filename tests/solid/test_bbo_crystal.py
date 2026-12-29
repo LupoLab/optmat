@@ -547,30 +547,32 @@ def _d_eff(d, theta, phi, waves):
 @pytest.mark.parametrize(
     ("which", "mixed"), [("data", 0.0396), ("conservative", 0.0308)]
 )
-def test_kleins_effective_coefficients(which, mixed):
-    # Held out: no coefficient of BBO's comes from Klein et al. (2003).
+@pytest.mark.parametrize("walk_off", [False, True])
+def test_kleins_effective_coefficients(which, mixed, walk_off):
+    # Held out: no coefficient of BBO's comes from Klein et al. (2003). Their equations
+    # take theta alone, Shoji et al.'s theta + rho; TC-1213 states both.
     d = crystal_bundle("BBO").dielectric_d(which)
+    rho = {"oo": 3.2, "oe": 3.95} if walk_off else {"oo": 0.0, "oe": 0.0}  # p. 164
 
-    def measured(name):
+    def compared(name, waves, phi):
+        """Return ours, and its excess in units of their uncertainty."""
         dataset = _catalogue.dataset(f"klein_2003/{name}")
-        theta, phi = (
-            float(str(dataset.parameters[k])) for k in ("theta_deg", "phi_deg")
-        )
-        value = float(dataset.scaled_values()[0])
-        return value, float(dataset.standard_uncertainty()[0]), theta, phi
+        theta = float(str(dataset.parameters["theta_deg"])) + rho[waves]
+        ours = abs(_d_eff(d, theta, phi, waves))
+        sigma = float(dataset.standard_uncertainty()[0])
+        return ours, (ours - float(dataset.scaled_values()[0])) / sigma
 
-    value, sigma, theta, phi = measured("deff_II_XZ")
-    assert abs(abs(_d_eff(d, theta, phi, "oe")) - value) < sigma  # 1.563 against 1.50
-    # Two registered disagreements (TC-1213), asserted so that a change is noticed.
-    value, sigma, theta, _ = measured("deff_I_YZ")
+    ours, excess = compared("deff_II_XZ", "oe", 0)
+    assert ours == pytest.approx(1.421 if walk_off else 1.563, abs=0.001)
+    assert abs(excess) < 1.2
+    # Two registered differences, asserted so that a change is noticed.
     for phi in (90, 270):  # which of the two cuts was measured is not stated
-        ours = abs(_d_eff(d, theta, phi, "oo"))
-        assert 2.01 < ours < 2.05
-        assert 3 < (ours - value) / sigma < 4
-    value, sigma, theta, phi = measured("deff_I_XZ")
-    ours = abs(_d_eff(d, theta, phi, "oo"))
-    assert ours == close(mixed * np.sin(np.radians(22.88)))  # 0.0154, 0.0120
-    assert 4 < (value - ours) / sigma < 5
+        ours, excess = compared("deff_I_YZ", "oo", phi)
+        assert ours == pytest.approx(1.976 if walk_off else 2.027, abs=0.018)
+        assert 2.4 < excess < 3.6
+    ours, excess = compared("deff_I_XZ", "oo", 0)
+    assert ours == close(mixed * np.sin(np.radians(22.88 + rho["oo"])))
+    assert -4.5 < excess < -4
 
 
 @pytest.mark.parametrize("which", ["data", "conservative"])

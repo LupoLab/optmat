@@ -127,14 +127,19 @@ coefficients as measured, and in the Kleinman-symmetric tensor.
   found. $d_{33}$ enters no `ooe` or `oeo` interaction. It matters where all three waves are
   extraordinary: at $\phi = 0$ and $\theta = 60°$, $d_\mathrm{eff}$ is 0.047 pm/V with the chosen
   sign and −0.007 pm/V with the other.
-- **Klein et al.'s effective coefficients** (p. 165), which the tensor does not use, agree
-  for one cut and disagree for two (TC-1213):
+- **Klein et al.'s effective coefficients** (p. 165) are not used by the tensor. One of the
+  three agrees with it, and two lie outside their uncertainties (TC-1213). The table gives
+  $d_\mathrm{eff}$ at the phase-matching angle $\theta$, as Klein et al. write it, and at
+  $\theta + \rho$ with the walk-off angle $\rho$, as Shoji et al. do:
 
-  | Second harmonic of 1.064 µm | Measured (pm/V) | optmat (pm/V) |
-  | --- | --- | --- |
-  | type II, $XZ$ plane, 32.56° | 1.50 ± 0.07 | 1.56 |
-  | type I, $YZ$ plane, 22.88° | 1.76 ± 0.08 | 2.01–2.04 |
-  | type I, $XZ$ plane, 22.88° | 0.10 ± 0.02 | 0.015 (measured), 0.012 (symmetric) |
+  | Second harmonic of 1.064 µm | Klein et al. (pm/V) | optmat, $\theta$ | optmat, $\theta + \rho$ |
+  | --- | --- | --- | --- |
+  | type II, $XZ$ plane, 32.56° | 1.50 ± 0.07 | 1.56 | 1.42 |
+  | type I, $YZ$ plane, 22.88° | 1.76 ± 0.08 | 2.01–2.04 | 1.96–1.99 |
+  | type I, $XZ$ plane, 22.88° | 0.10 ± 0.02 | 0.012–0.015 | 0.014–0.017 |
+
+  With the ±5 % of $d_{22}$ added in quadrature, the difference in the $YZ$ plane is about 2 combined
+  uncertainties. The one in the $XZ$ plane is the conflict in $d_{31}$.
 
 (second-order-from-parts)=
 ## A tensor of your own

@@ -1327,18 +1327,24 @@ part. None is curated yet.
   within rounding; Klein et al.'s and Shoji et al.'s forms of $d_{\text{eff}}$ are the
   tensor's in this setting; Klein et al.'s $d_{22}$ and $d_{31}$ follow from their effective
   coefficients; Eimerl et al.'s bound holds for Shoji et al.'s $d_{31}$ and not for Klein et
-  al.'s. Held out: Klein et al.'s type II value agrees (1.56 against 1.50 ± 0.07 pm/V); the
-  two type I values do not (2.01–2.04 against 1.76 ± 0.08, and 0.012–0.015 against 0.10 ±
-  0.02 pm/V; TC-1213). Section 4.5's $eee$ values, 0.047 and −0.007 pm/V, are reproduced. The
+  al.'s. Held out, at the phase-matching angle without walk-off, as Klein et al. and section
+  4.5 have it: their type II value agrees (1.56 against 1.50 ± 0.07 pm/V); the two type I
+  values lie outside their uncertainties (2.01–2.04 against 1.76 ± 0.08, and 0.012–0.015
+  against 0.10 ± 0.02 pm/V). TC-1213 gives the values with walk-off, and the difference
+  against both papers' uncertainties. Section 4.5's $eee$ values, 0.047 and −0.007 pm/V, are reproduced. The
   handoff of section 6, run by hand against solprop's `main` (be7d997b6), gives a uniaxial
   medium that passes `symmetry_tolerance=1e-12`, with a `source` that ends with the
   bundle's digest, also after `with_parameters`.
 - **Checked against the primary:** every transcribed number, on its page in the library;
   the $d_{22}$ row of Shoji et al.'s Table 2 also against the table's image. The calculations
   cited for the sign of $d_{33}$ and Chen et al. 1985 were not read again.
+- **Review:** a fresh-context AI review (Opus 5.6) read the three papers in the library,
+  checked every transcribed number and re-derived the maps, the effective coefficients and
+  the Kleinman mean with its own code. It found no wrong value. It corrected the azimuth in
+  the note on Klein et al.'s $YZ$ form, and asked for the walk-off in the comparison.
 - **Limitations:** the tensor is `provisional` and holds at 1.064 µm. Three of its four
   coefficients have no stated uncertainty.
-- **Open questions:** the two disagreements with Klein et al. (TC-1213).
+- **Open questions:** the two differences from Klein et al.'s type I values (TC-1213).
 - **Handoff:** Phase 3 adds LBO, with KDP's $d_{36}$ as a reference.
 
 ## Part III — History

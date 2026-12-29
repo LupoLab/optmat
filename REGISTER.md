@@ -33156,8 +33156,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   coefficients. Their signs are `unknown`, although the paper concludes that they are
   opposite: it does not say how the senses of +Y and +Z were fixed (TC-1201). The record's
   notes give the paper's statement.
-- **Doubt:** the YZ value is measured on a cut at phi = 90 or 270 degrees; the paper does not
-  say which. The d31 rests on one sample of 0.10 pm/V, where an azimuth error of about 1
+- **Doubt:** the YZ form printed on p. 164 is Eq. 1 at phi = 90 degrees or, with d31 reversed,
+  at 270; against stated senses, the paper does not say which cut the samples were. The d31 rests on one sample of 0.10 pm/V, where an azimuth error of about 1
   degree would add as much from d22 (OEP 9, section 4.5).
 - **Status:** curated.
 
@@ -33182,7 +33182,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   declares, the second term has the opposite sign: + d11 cos(theta) cos(3 phi). Eq. 18, for
   type II, agrees up to the sign of the whole, which has no meaning.
 - **Decision:** the equation is not taken as evidence of a sign. The frame keeps the axes of
-  p. 1973, and d11 is `unknown` in sign. With d11 reversed, Eq. 17 is the tensor's.
+  p. 1973, and d11 is `unknown` in sign. With d11
+  reversed or, up to the overall sign, d31, Eq. 17 is the tensor's.
 - **Doubt:** the printed form also follows if phi is measured from the other end of x than
   the one d11 refers to. Turning all the axes together does not give it: d11 and cos(3 phi)
   then change sign together. The paper does not state its senses.
@@ -33265,13 +33266,24 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 
 - **Where:** `tests/solid/test_bbo_crystal.py`, `test_kleins_effective_coefficients`.
 - **Checked:** no coefficient of the record comes from Klein et al. (2003), so their three
-  effective coefficients (p. 165) are held out. Type II in the XZ plane: 1.563 pm/V against
-  1.50 +- 0.07, inside the uncertainty.
-- **Disagreement 1:** type I in the YZ plane: 2.01 to 2.04 pm/V, over both cuts and both
-  tensors, against 1.76 +- 0.08, 3 to 4 times the uncertainty. The d22 term dominates. Klein
-  et al.'s own d22 and d31 give 1.84 at best (p. 166), so their two geometries differ too.
-- **Disagreement 2:** type I in the XZ plane, which is d31 alone: 0.0154 (data) or 0.0120
-  pm/V (conservative) against 0.10 +- 0.02. This is the conflict of TC-1208.
-- **Decision:** both are kept as they are, and the test fails if either changes. Neither is
-  used to adjust the tensor.
-- **Status:** open: no source found explains either.
+  effective coefficients (p. 165) are held out. Their Eqs. 1 and 2 take the phase-matching
+  angle alone. Shoji et al. (Table 2, p. 623) add the walk-off angle, 3.2 and 3.95 degrees
+  here (Klein et al., p. 164). In pm/V, over both cuts and both tensors:
+
+  | Cut | Klein et al. | theta | theta + rho |
+  | --- | --- | --- | --- |
+  | type II, XZ | 1.50 +- 0.07 | 1.563 | 1.421 |
+  | type I, YZ | 1.76 +- 0.08 | 2.01-2.04 | 1.96-1.99 |
+  | type I, XZ | 0.10 +- 0.02 | 0.012-0.015 | 0.014-0.017 |
+
+- **Type II, XZ:** agrees. The differences are +0.9 and -1.1 times Klein et al.'s uncertainty,
+  and 0.6 and 0.8 times that combined in quadrature with d22's 5 %.
+- **Type I, YZ:** ours is higher, by 3.1 to 3.5 (theta) or 2.5 to 2.9 (theta + rho) times
+  Klein et al.'s uncertainty, and by 2.0 to 2.2 or 1.6 to 1.8 times the combined one. The d22
+  term dominates. Klein et al.'s own d22 and d31 give 1.84 at best (p. 166).
+- **Type I, XZ:** d31 alone, 6 to 8 times too small: the conflict of TC-1208.
+- **Doubt:** neither paper states the level of its uncertainty, so the multiples are
+  indicative only.
+- **Decision:** the tensor is kept, and the test fails if the comparison changes. Klein et
+  al.'s values are not used to adjust it.
+- **Status:** open: no source found explains the two type I differences.
