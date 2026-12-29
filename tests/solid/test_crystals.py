@@ -148,3 +148,32 @@ def test_alpha_bbo_has_data_but_no_recommended_model():
         beta = default_model("BBO", axis).refractive_index(data.vacuum_wavelength())
         difference = data.scaled_values() - np.real(beta)
         assert np.all((low < difference) & (difference < high))
+
+
+def test_alpha_bbo_digits():
+    # Liu et al. 2004, Table 1, print the differences n_o - n_e of the same indices at
+    # these lines (nm), to the fifth decimal (TC-1200); and dispersion is normal.
+    printed = {632.8: 0.12151, 546.1: 0.12345, 404.7: 0.12902, 365.0: 0.13242}
+    index = {}
+    for axis in ("o", "e"):
+        data = _dataset(f"zhou_2000/n_{axis}")
+        values = data.scaled_values()
+        assert np.all(np.diff(values[np.argsort(data.vacuum_wavelength())]) < 0)
+        index[axis] = dict(zip(data.abscissa_values(), values, strict=True))
+    for line, difference in printed.items():
+        assert index["o"][line] - index["e"][line] == pytest.approx(
+            difference, abs=1e-6
+        )
+
+
+def test_alpha_bbo_text_indices_are_a_suppliers_formula():
+    # Zhou et al.'s n at 532 nm (p. 87) against CASIX's formulas as Appel et al. 2002
+    # print them (Eqs. 15-16): equal to the last digit, so no measurement (TC-1200).
+    square = 0.532**2
+    for (a, b, c, d), text in (
+        ((2.7471, 0.01878, 0.01822, 0.01354), 1.67755),
+        ((2.3174, 0.01224, 0.01667, 0.01516), 1.53592),
+    ):
+        assert np.sqrt(a + b / (square - c) - d * square) == pytest.approx(
+            text, abs=5e-6
+        )

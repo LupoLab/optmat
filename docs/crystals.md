@@ -103,15 +103,20 @@ axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
 symmetry, so no second-order response, and is used for ultraviolet polarisers. Its
 indices are lower by about 0.016 (o) and 0.020-0.023 (e).
 
-There is **no recommended model of α-BBO**, and `default_model` refuses it. The one set of
-indices of an undoped crystal in hand is `zhou_2000`: n_e at 254-633 nm and n_o at
-313-633 nm. Treat it as uncertain at the level of a few 1e-3 in the birefringence:
+There is **no recommended model of α-BBO**, and `default_model` refuses it. The one
+tabulated set of indices of an undoped crystal in hand is `zhou_2000`: n_e at 254-633 nm and
+n_o at 313-633 nm. Treat both indices and the birefringence as uncertain by about 5e-3, and
+possibly more:
 - the paper states neither the temperature, the medium nor the accuracy;
-- its text gives an n_o at 532 nm that is 0.019 above its own table;
-- the same 13 numbers were later printed for a strontium-doped crystal.
+- the same 13 numbers were later printed for a strontium-doped crystal;
+- Martynyuk-Lototska et al. (2009, doi:10.3116/16091833/10/4/218/2009), who state 1e-3, are
+  0.015 (o) and 0.007 (e) higher at 633 nm. They print only a fit, so it is not entered.
 
-Several suppliers' formulas for α-BBO are β-BBO's or close to it, 0.012-0.024 too high in
-both rays. Do not use them without a check against a measurement (TC-1200, TC-1201).
+Do not use a supplier's formula without a check against a measurement. Three share one n_o
+formula, 0.019-0.021 above Zhou's n_o; CASIX's n_e is within 5e-3 of his, but AG Optics' and
+Alfa Chemistry's are 0.018-0.023 above. A polariser built with CASIX's formulas (Appel et al.
+2002, doi:10.1364/ao.41.002470) rejected the o ray 0.6° away from the prediction, and its
+authors blame the formula (TC-1200, TC-1201).
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.

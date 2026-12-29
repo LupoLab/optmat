@@ -4,7 +4,7 @@ identity = "ASSERTED"
 kind = "measurement"
 technique = """Autocollimation (p. 87); no further detail. Crystal grown by the Czochralski \
 method along the c axis at the Shanghai Institute of Optics and Fine Mechanics."""
-notes = """USE WITH CARE: the only indices of undoped alpha-BBO in hand, of unknown temperature, \
+notes = """USE WITH CARE: the only tabulated indices of undoped alpha-BBO in hand, of unknown temperature, \
 medium and accuracy, and with the doubts below (TC-1200, TC-1201).
 
 Journal page = pdf page + 85. In Chinese, with an English abstract and captions. The paper has \
@@ -14,17 +14,24 @@ mentioned.
 
 NOT STATED: the temperature (293.15 K is assumed), the medium, and the uncertainty.
 
-THE TEXT CONTRADICTS THE TABLE. The text (p. 87) gives n_o = 1.67755 and n_e = 1.53592 at \
-532 nm, a birefringence of 'about 0.14'. A smooth curve through the table gives 1.6585 and \
-1.5348, 0.124. The text's n_o is 0.019 too high, near beta-BBO's 1.674. The pair is not entered.
+THE TEXT'S PAIR AT 532 nm IS A SUPPLIER'S FORMULA. The text (p. 87) gives n_o = 1.67755 and \
+n_e = 1.53592 at 532 nm, a birefringence of 'about 0.14'. A smooth curve through the table \
+gives 1.6585 and 1.5348, 0.124. The pair is, to the last digit, what CASIX's formulas give, as \
+Appel et al. print them (Appl. Opt. 41, 2470 (2002), doi:10.1364/ao.41.002470, Eqs. 15-16): \
+1.677554 and 1.535924. So it is not a second measurement, and it is not entered.
 
 THE SAME NUMBERS ELSEWHERE. Liu et al. (J. Cryst. Growth 260, 486 (2004), \
 doi:10.1016/j.jcrysgro.2003.09.038, Table 1, p. 3 of the pdf), of the same institute, print \
 all 13 values, to the last digit, as those of a crystal doped with 0.5 mol% Sr. Both cannot be \
 independent measurements, and which crystal was measured is not known. The same table lists \
-birefringences of 'pure alpha-BBO' that are 3-4e-3 smaller than this paper's. Liu et al. add \
-n_o at 275.2, 265.2 and 253.7 nm and a pair at 1064 nm; they are not entered (at 1064 nm n_o \
-and n_e are larger than at 632.8 nm, which normal dispersion excludes).
+birefringences of 'pure alpha-BBO' that are 3-4.5e-3 smaller than this paper's. Liu et al. add \
+n_o at 275.2, 265.2 and 253.7 nm and a pair at 1064 nm, 1.655 and 1.539; they are not entered. \
+The pair is the 'about' values of the same institute's 1998 paper (J. Cryst. Growth 191, 517, \
+doi:10.1016/s0022-0248(98)00162-6, p. 517), and lies above the indices at 632.8 nm, which \
+normal dispersion excludes.
+
+ANOTHER MEASUREMENT DISAGREES: Martynyuk-Lototska et al. 2009 \
+(doi:10.3116/16091833/10/4/218/2009) by up to 0.015 (TC-1200).
 
 SMOOTHNESS. One-pole Sellmeier curves fit n_o within 1.1e-4 and n_e within 2.8e-4 (404.7 nm): \
 the fifth decimal is not significant."""

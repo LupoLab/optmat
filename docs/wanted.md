@@ -287,7 +287,8 @@ TC-393, TC-325 onwards):
   - **MgF2's temperature dependence:** A. Feldman et al., NBS Tech. Note 993 (1979);
 - **α-BBO's linear index** (TC-1201): any prism measurement of an undoped crystal that states
   its temperature, medium and accuracy. A candidate: Zhou et al., J. Synth. Cryst. 29,
-  supplement (2000), on the crystal's growth and ultraviolet birefringence (in Chinese).
+  supplement (2000), on the crystal's growth and ultraviolet birefringence (in Chinese; known
+  from a citation and database entries only, not read).
 - **Silica's linear index:**
   - Popova et al. (1972), the IR data behind Kitamura's model;
   - the numbers behind Tan, Lemon & French's 2003 VUV constants (figures only);
