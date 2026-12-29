@@ -10,9 +10,10 @@ et al.'s universal dispersion model (:mod:`optmat.solid.udm`), and fused silica'
 coefficient and Raman response (:mod:`optmat.solid.kerr`,
 :mod:`optmat.solid.raman_response`), and the optics of a plane stack of films
 (:mod:`optmat.solid.films`). The point groups of crystals and what they allow of a
-quadratic tensor are in :mod:`optmat.solid.point_groups`, and that tensor in
-:mod:`optmat.solid.quadratic`. The solid models'
-configurations and stored fits are in :data:`SOLID_DATA_DIRECTORY`.
+quadratic tensor are in :mod:`optmat.solid.point_groups`, that tensor in
+:mod:`optmat.solid.quadratic`, and a crystal's axes, linear models and tensor together
+in :mod:`optmat.solid.crystal`. The solid models' configurations and stored fits are in
+:data:`SOLID_DATA_DIRECTORY`.
 """
 
 import importlib
@@ -27,6 +28,7 @@ SOLID_DATA_DIRECTORY: Final = Path(__file__).parents[1] / "data" / "solid"
 
 _SUBMODULES: Final = (
     "bundle",
+    "crystal",
     "films",
     "fitting",
     "kerr",
