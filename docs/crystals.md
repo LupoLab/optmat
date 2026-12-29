@@ -98,5 +98,20 @@ uncertain at the 1e-3 level. Only the
 principal indices are curated; the extraordinary index at an angle θ to the optic
 axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
 
+**MgF2 below 203 nm: data, no model.** The recommended formulas stop at 202.6 nm. Below it
+two sources measured the ordinary index, both absolute:
+- `laporte_1983`: 113.7-200 nm at 25 °C, and to 111.4 nm at five temperatures down to
+  −193 °C. Stated accuracy 1.5e-3, falling to 2-3e-3 near the cutoff.
+- `williams_1979`: 115-500 nm at 22 °C, stated accuracy 2e-3, with the extinction
+  coefficient at 115-190 nm.
+- **They disagree near the cutoff:** within 4.5e-3 of each other from 125 to 200 nm, but
+  Williams is 0.02 lower at 115-120 nm. Laporte et al.
+  attribute this to surface effects in the critical-angle method.
+- **They do not join Dodge's formula.** At 200 nm both are 1.6e-3 below its extrapolation,
+  about 80 times its stated uncertainty. That is why they are not joined to it here.
+- **The extraordinary index was not measured.** `laporte_1983/n_e_deduced_25C` was deduced
+  from a separately measured birefringence, which changes sign at 119.4 nm. At longer
+  wavelengths n_e is the larger; at shorter ones, n_o (TC-1200 to TC-1202).
+
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.

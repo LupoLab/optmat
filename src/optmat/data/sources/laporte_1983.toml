@@ -1,0 +1,237 @@
+citation = "P. Laporte, J. L. Subtil, M. Courbon, M. Bon and L. Vincent, \"Vacuum-ultraviolet refractive index of LiF and MgF2 in the temperature range 80-300 K\", J. Opt. Soc. Am. 73, 1062 (1983)"
+doi = "10.1364/josa.73.001062"
+library = "Laporte_1983_VacuumultravioletRefractiveIndex"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Deviation of a focused vacuum-ultraviolet beam by a thin prism in vacuum \
+(pp. 1062-1064): MgF2 (Merck, UV quality), refracting angle 4 deg 0' 48\", one face \
+orthogonal to the optic axis within 1 degree, so that only n_o is measured. Deuterium \
+discharge, 1 m monochromator, wavelengths calibrated within 0.02 nm. The scale of the \
+deviation is set by known indices at reference wavelengths (Appendix A)."""
+notes = """Journal page = pdf page + 1061. MgF2 is positive uniaxial at long wavelengths; \
+its birefringence changes sign at 119.4 nm (Chandrasekharan & Damany 1969, Table III).
+
+ABSOLUTE. The prism is in vacuum, and the paper calls the indices absolute (p. 1064).
+
+ACCURACY. 'typical accuracy for n was 0.0015 for most of the wavelength range', falling to \
+about 0.002-0.003 near the cutoff (p. 1063). The changes with temperature are more accurate \
+than the indices (p. 1068).
+
+ONLY n_o IS MEASURED. Table 2's n_e is deduced from it and Chandrasekharan & Damany's \
+birefringence at room temperature (Appl. Opt. 7, 939 (1968), doi:10.1364/ao.7.000939, and \
+8, 671 (1969), doi:10.1364/ao.8.000671). It is entered for checking.
+
+TWO ROWS ARE LEFT OUT. The values at 178.00 and 185.00 nm in Table 2 carry the footnote \
+'Values taken as a reference': they are another paper's (Steinmetz et al. 1967, by \
+Appendix A).
+
+JOINING dodge_1984. At 200 nm n_o is 1.4220, 1.6e-3 below Dodge's formula extrapolated \
+from 202.6 nm: as large as the stated accuracy, and 80 times Dodge's. The two must not be \
+joined without a common fit (TC-1202).
+
+NOT ENTERED: LiF (Tables 1 and 3), and Table 5's fit of it.
+
+FIGURES (not digitised): Fig. 4, the change of n_o with temperature."""
+
+[[formulas]]
+id = "dispersion_25C"
+material = "MgF2"
+equation = "Eq. (1), p. 1065; Table 5, p. 1067"
+printed = "n^2 = 1 + a (E_o^2 - E^2)/((E_o^2 - E^2)^2 + gamma^2 E^2) + b/(E_1^2 - E^2)"
+variable = "E: photon energy in eV, 1239.8521/lambda(nm)"
+range = "the measured range at 25 C, to 200 nm"
+coefficients = { a = "29", E_o = "11.8978", gamma = "0.34551", b = "308.978", E_1 = "21.3297" }
+check = "Reproduces Table 4's 13 computed indices at 25 C within 6e-5. The measured indices are -2.0e-3 to +1.9e-3 from it. Checked 2026-12-29 (TC-1200)."
+notes = "n_o at 25 C. a is held at one value for all temperatures. A real index with a damped resonance, a form optmat does not evaluate."
+
+[[formulas]]
+id = "dispersion_0C"
+material = "MgF2"
+equation = "Eq. (1), p. 1065; Table 5, p. 1067"
+printed = "n^2 = 1 + a (E_o^2 - E^2)/((E_o^2 - E^2)^2 + gamma^2 E^2) + b/(E_1^2 - E^2)"
+variable = "E: photon energy in eV, 1239.8521/lambda(nm)"
+range = "the measured range at 0 C, to 200 nm"
+coefficients = { a = "29", E_o = "11.9203", gamma = "0.33249", b = "306.261", E_1 = "21.2337" }
+check = "Reproduces Table 4's 14 computed indices at 0 C within 6e-5. The measured indices are -2.9e-3 to +2.2e-3 from it. Checked 2026-12-29 (TC-1200)."
+notes = "n_o at 0 C. a is held at one value for all temperatures. A real index with a damped resonance, a form optmat does not evaluate."
+
+[[formulas]]
+id = "dispersion_m50C"
+material = "MgF2"
+equation = "Eq. (1), p. 1065; Table 5, p. 1067"
+printed = "n^2 = 1 + a (E_o^2 - E^2)/((E_o^2 - E^2)^2 + gamma^2 E^2) + b/(E_1^2 - E^2)"
+variable = "E: photon energy in eV, 1239.8521/lambda(nm)"
+range = "the measured range at -50 C, to 200 nm"
+coefficients = { a = "29", E_o = "11.9557", gamma = "0.32893", b = "305.007", E_1 = "21.1716" }
+check = "Reproduces Table 4's 15 computed indices at -50 C within 6e-5. The measured indices are -2.1e-3 to +2.1e-3 from it. Checked 2026-12-29 (TC-1200)."
+notes = "n_o at -50 C. a is held at one value for all temperatures. A real index with a damped resonance, a form optmat does not evaluate."
+
+[[formulas]]
+id = "dispersion_m100C"
+material = "MgF2"
+equation = "Eq. (1), p. 1065; Table 5, p. 1067"
+printed = "n^2 = 1 + a (E_o^2 - E^2)/((E_o^2 - E^2)^2 + gamma^2 E^2) + b/(E_1^2 - E^2)"
+variable = "E: photon energy in eV, 1239.8521/lambda(nm)"
+range = "the measured range at -100 C, to 200 nm"
+coefficients = { a = "29", E_o = "11.9906", gamma = "0.30037", b = "300.471", E_1 = "21.0044" }
+check = "Reproduces Table 4's 16 computed indices at -100 C within 6e-5. The measured indices are -2.1e-3 to +2.2e-3 from it. Checked 2026-12-29 (TC-1200)."
+notes = "n_o at -100 C. a is held at one value for all temperatures. A real index with a damped resonance, a form optmat does not evaluate."
+
+[[formulas]]
+id = "dispersion_m150C"
+material = "MgF2"
+equation = "Eq. (1), p. 1065; Table 5, p. 1067"
+printed = "n^2 = 1 + a (E_o^2 - E^2)/((E_o^2 - E^2)^2 + gamma^2 E^2) + b/(E_1^2 - E^2)"
+variable = "E: photon energy in eV, 1239.8521/lambda(nm)"
+range = "the measured range at -150 C, to 200 nm"
+coefficients = { a = "29", E_o = "12.0275", gamma = "0.2569", b = "293.252", E_1 = "20.7504" }
+check = "Reproduces Table 4's 16 computed indices at -150 C within 6e-5. The measured indices are -2.3e-3 to +3.0e-3 from it. Checked 2026-12-29 (TC-1200)."
+notes = "n_o at -150 C. a is held at one value for all temperatures. A real index with a damped resonance, a form optmat does not evaluate."
+
+[[formulas]]
+id = "dispersion_m193C"
+material = "MgF2"
+equation = "Eq. (1), p. 1065; Table 5, p. 1067"
+printed = "n^2 = 1 + a (E_o^2 - E^2)/((E_o^2 - E^2)^2 + gamma^2 E^2) + b/(E_1^2 - E^2)"
+variable = "E: photon energy in eV, 1239.8521/lambda(nm)"
+range = "the measured range at -193 C, to 200 nm"
+coefficients = { a = "29", E_o = "12.0226", gamma = "0.3594", b = "295.855", E_1 = "20.8448" }
+check = "Reproduces Table 4's 16 computed indices at -193 C within 6e-5. The measured indices are -3.1e-3 to +2.3e-3 from it. Checked 2026-12-29 (TC-1200)."
+notes = "n_o at -193 C. a is held at one value for all temperatures. A real index with a damped resonance, a form optmat does not evaluate."
+
+[[datasets]]
+id = "n_o_25C"
+material = "MgF2"
+file = "MgF2/laporte_1983__n_o_25C.csv"
+table = "tbl_2"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "vacuum"
+use = "primary"
+notes = "Table 2 (p. 1065), n_o at 25 C, 113.70-200.00 nm, 24 wavelengths. The stated accuracy falls to 0.002-0.003 near the cutoff."
+[datasets.uncertainty]
+absolute = 0.0015
+level = "not stated"
+[datasets.parameters]
+axis = "o"
+temperature_k = 298.15
+form = "bulk"
+technique = "deviation by a thin prism in vacuum"
+index_medium = "vacuum"
+
+[[datasets]]
+id = "n_e_deduced_25C"
+material = "MgF2"
+file = "MgF2/laporte_1983__n_e_deduced_25C.csv"
+table = "tbl_2"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "vacuum"
+use = "check"
+notes = "Table 2 (p. 1065), n_e at 25 C, 114.55-200.00 nm: NOT measured, but deduced by the paper from its n_o and Chandrasekharan & Damany's birefringence (see the source notes)."
+[datasets.parameters]
+axis = "e"
+temperature_k = 298.15
+form = "bulk"
+technique = "deduced from n_o and a measured birefringence"
+index_medium = "vacuum"
+
+[[datasets]]
+id = "n_o_0C"
+material = "MgF2"
+file = "MgF2/laporte_1983__n_o_0C.csv"
+table = "tbl_4"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "vacuum"
+use = "primary"
+notes = "Table 4 (p. 1066), n_o at 0 C, 14 wavelengths to 200 nm. The stated accuracy falls to 0.002-0.003 near the cutoff. The 'printed' column holds the paper's fitted value too."
+[datasets.uncertainty]
+absolute = 0.0015
+level = "not stated"
+[datasets.parameters]
+axis = "o"
+temperature_k = 273.15
+form = "bulk"
+technique = "deviation by a thin prism in vacuum"
+index_medium = "vacuum"
+
+[[datasets]]
+id = "n_o_m50C"
+material = "MgF2"
+file = "MgF2/laporte_1983__n_o_m50C.csv"
+table = "tbl_4"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "vacuum"
+use = "primary"
+notes = "Table 4 (p. 1066), n_o at -50 C, 15 wavelengths to 200 nm. The stated accuracy falls to 0.002-0.003 near the cutoff. The 'printed' column holds the paper's fitted value too."
+[datasets.uncertainty]
+absolute = 0.0015
+level = "not stated"
+[datasets.parameters]
+axis = "o"
+temperature_k = 223.15
+form = "bulk"
+technique = "deviation by a thin prism in vacuum"
+index_medium = "vacuum"
+
+[[datasets]]
+id = "n_o_m100C"
+material = "MgF2"
+file = "MgF2/laporte_1983__n_o_m100C.csv"
+table = "tbl_4"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "vacuum"
+use = "primary"
+notes = "Table 4 (p. 1066), n_o at -100 C, 16 wavelengths to 200 nm. The stated accuracy falls to 0.002-0.003 near the cutoff. The 'printed' column holds the paper's fitted value too."
+[datasets.uncertainty]
+absolute = 0.0015
+level = "not stated"
+[datasets.parameters]
+axis = "o"
+temperature_k = 173.15
+form = "bulk"
+technique = "deviation by a thin prism in vacuum"
+index_medium = "vacuum"
+
+[[datasets]]
+id = "n_o_m150C"
+material = "MgF2"
+file = "MgF2/laporte_1983__n_o_m150C.csv"
+table = "tbl_4"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "vacuum"
+use = "primary"
+notes = "Table 4 (p. 1066), n_o at -150 C, 16 wavelengths to 200 nm. The stated accuracy falls to 0.002-0.003 near the cutoff. The 'printed' column holds the paper's fitted value too."
+[datasets.uncertainty]
+absolute = 0.0015
+level = "not stated"
+[datasets.parameters]
+axis = "o"
+temperature_k = 123.15
+form = "bulk"
+technique = "deviation by a thin prism in vacuum"
+index_medium = "vacuum"
+
+[[datasets]]
+id = "n_o_m193C"
+material = "MgF2"
+file = "MgF2/laporte_1983__n_o_m193C.csv"
+table = "tbl_4"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "vacuum"
+use = "primary"
+notes = "Table 4 (p. 1066), n_o at -193 C, 16 wavelengths to 200 nm. The stated accuracy falls to 0.002-0.003 near the cutoff. The 'printed' column holds the paper's fitted value too."
+[datasets.uncertainty]
+absolute = 0.0015
+level = "not stated"
+[datasets.parameters]
+axis = "o"
+temperature_k = 80.15
+form = "bulk"
+technique = "deviation by a thin prism in vacuum"
+index_medium = "vacuum"

@@ -1,0 +1,1 @@
+MgF2's ordinary index in the vacuum ultraviolet: Laporte et al. (1983), 111-200 nm at six temperatures from 25 to -193 °C, with their dispersion formulas, and Williams & Arakawa (1979), 115-500 nm, with the extinction coefficient at 115-190 nm (TC-1200 to TC-1202). Data only: the recommended models of `MgF2` still stop at 202.6 nm. See [the crystals page](docs/crystals.md).

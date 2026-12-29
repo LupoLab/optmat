@@ -1,0 +1,57 @@
+citation = "M. W. Williams and E. T. Arakawa, \"Optical properties of crystalline MgF2 from 115 nm to 400 nm\", Appl. Opt. 18, 1477 (1979)"
+doi = "10.1364/ao.18.001477"
+library = "Williams_1979_OpticalPropertiesCrystalline"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """n: the critical angle at the plane face of a semicylinder in vacuum, \
+n = 1/sin(theta_c), crystal from Harshaw, optic axis along the axis of the semicylinder. \
+k: transmission of a 1 mm crystal from Optovac, corrected for the reflectances of its \
+faces, measured for an earlier paper (J. Appl. Phys. 38, 1701 (1967)). (pp. 1477-1478)"""
+notes = """Journal page = pdf page + 1476; the letter starts in the middle of p. 1477.
+
+WHICH RAY. The table is headed n. The paper says that the critical angle found is usually \
+that of n_o, the one of n_e being hidden behind it, and that the values agree with others' \
+n_o (p. 1478).
+
+ACCURACY. +-0.002 in n (p. 1477); none is stated for k. Laporte et al. (laporte_1983, \
+p. 1064) hold that the critical-angle method suffers from surface effects near the cutoff. \
+Against their n_o the values agree within 4e-3 from 140 to 200 nm; at 120 nm they are \
+about 0.022 lower. Against dodge_1984's formula they are up to 3.3e-3 low (225 nm).
+
+NOT ENTERED: none of the table is left out. The title says 400 nm; the table goes to 500."""
+
+[[datasets]]
+id = "n_o"
+material = "MgF2"
+file = "MgF2/williams_1979__n_o.csv"
+table = "tbl_I"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "vacuum"
+use = "primary"
+notes = "Table I (p. 1478), column n: the ordinary index at 19 wavelengths, 115-500 nm, 22 C."
+[datasets.uncertainty]
+absolute = 0.002
+level = "not stated"
+[datasets.parameters]
+axis = "o"
+temperature_k = 295.15
+form = "bulk"
+technique = "critical angle"
+index_medium = "vacuum"
+
+[[datasets]]
+id = "k"
+material = "MgF2"
+file = "MgF2/williams_1979__k.csv"
+table = "tbl_I"
+quantity = "extinction_coefficient"
+scale = 1e-6
+abscissa_unit = "nm"
+wavelength_medium = "vacuum"
+use = "primary"
+notes = "Table I (p. 1478), column k: 115-190 nm, 10 wavelengths, units of 1e-6. The paper states neither the ray nor the temperature of this measurement; room temperature is assumed."
+[datasets.parameters]
+temperature_k = 295.15
+form = "bulk"
+technique = "transmittance of a 1 mm crystal"

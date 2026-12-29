@@ -33058,3 +33058,44 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   ground channel's |C|^2, against 1 with C_kappa-l equal and 0.926 and 0.884 with C_l
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
+
+## TC-1200 laporte_1983: MgF2 in the vacuum ultraviolet (2026-12-29)
+
+- **Where:** `data/sources/laporte_1983.toml`, `tools/extract/laporte_1983.py`.
+- **Transcribed:** Table 2 (p. 1065): n_o at 25 °C, 24 wavelengths, 113.70-200.00 nm, and the
+  paper's n_e at 23. Table 4 (p. 1066): n_o at 0, −50, −100, −150 and −193 °C, 14 to 16
+  wavelengths from 111.42 nm. Table 5 (p. 1067): the parameters of Eq. (1) at the six
+  temperatures.
+- **Checked:** Tables 2, 4 and 5 against the images. Table 4's column at 25 °C equals
+  Table 2. Eq. (1) with Table 5 gives Table 4's computed indices within 6e-5 at all six
+  temperatures; the measured ones lie within 3.1e-3 of it.
+- **Decision:** the values at 178.00 and 185.00 nm are left out: a footnote says they are
+  reference values taken from another paper. n_e is entered with `use = "check"`: it is
+  n_o plus Chandrasekharan & Damany's birefringence, not a measurement.
+- **Note:** the caption of Table 4 and the text cite 'Eq. (5)' for the dispersion equation;
+  it is Eq. (1).
+- **Not entered:** LiF (Tables 1 and 3).
+- **Status:** verified (2026-12-29).
+
+## TC-1201 williams_1979: n and k of MgF2, 115-500 nm (2026-12-29)
+
+- **Where:** `data/sources/williams_1979.toml`, `tools/extract/williams_1979.py`.
+- **Transcribed:** Table I (p. 1478): n at 19 wavelengths, k at 10, against the image.
+- **Decision:** the table's n is entered as the ordinary index: the paper says that the
+  critical angle identified is usually that of n_o (p. 1478).
+- **Doubt:** k comes from an earlier transmission measurement of another crystal; neither
+  the ray nor the temperature is stated. Room temperature is assumed, no axis is given.
+- **Status:** verified (2026-12-29).
+
+## TC-1202 MgF2 below 203 nm: no recommended model (2026-12-29)
+
+- **Decision (proposed):** the recommended models stay dodge_1984's, 202.6 nm and longer.
+- **Numbers:** n_o at 200 nm: 1.4220 (laporte_1983 and williams_1979), 1.42358 by Dodge's
+  formula 2.6 nm outside its range. Difference 1.6e-3; Dodge states 2e-5, the others 1.5e-3
+  and 2e-3. Williams minus Laporte (interpolated): −26e-3 at 115 nm, −22e-3 at 120 nm,
+  −4.5e-3 at 125 nm, −0.5e-3 to +4.0e-3 at 140-190 nm. Williams minus Dodge at 225-500 nm:
+  −3.3e-3 to +0.8e-3.
+- **Birefringence:** laporte_1983's deduced n_e − n_o is +4.5e-3 at 121.53 nm. Ishikawa et
+  al. (2013, doi:10.1364/ao.52.008205) measured 4.189(39)e-3 at 121.57 nm. The
+  measured birefringence itself is not curated: there is no quantity for it yet (OEP 14).
+- **Status:** open: a joint fit of both rays needs the birefringence data.
