@@ -8,7 +8,7 @@
 | **Drafting agent** | Opus 5.6 |
 | **Status** | Draft |
 | **Review status** | In review |
-| **Reviewers** | Opus 5.6 (AI); Fable 5.2 (AI) |
+| **Reviewers** | Opus 5.6 (AI); Fable 5.2 (AI); GPT-6 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-28 |
 | **Resolution** | — |
@@ -77,7 +77,7 @@ transfers, with status `user`, and no uncertainty factor.
 - rates resolved within the optical cycle;
 - the dependence on crystal orientation;
 - band gaps that move with excitation, defects, and memory between pulses;
-- damage thresholds as a model. The curated thresholds are validators here;
+- damage thresholds as a model. The curated thresholds only test the sets here;
 - metals and semiconductors absorbing one photon.
 
 ### 3. Context
@@ -176,7 +176,9 @@ directly (section 4.8, YAG).
 The law holds at the wavelength and polarisation of its measurement, and only while the
 $N$-photon channel is open and dominant. The channel closes when the quiver energy has
 raised the effective gap above $N\hbar\omega$. Used beyond that the law can exceed the
-full rate many times over.
+full rate many times over. Where $N\hbar\omega<\Delta$ already at zero field, $N$ photons
+cannot create a mobile pair at all, and an absorption of that order can only be into
+bound states.
 
 #### 4.3 The Keldysh rate
 
@@ -317,9 +319,12 @@ exponent's uncertainty is a factor of about 3 and comes mainly from the intensit
 further doubts are not in it:
 
 - Whether the intensity is inside or outside the sample is not stated.
-- What is measured is $\rho/m_D$, and the mass assumed for the table is not stated. This
-  proposal reads it as $m_0$. A set with another Drude mass multiplies the coefficient by
-  $m_D/m_0$ and says so.
+- What is measured is $\rho/m_D$ (their Eq. 1), with the collision time found separately
+  from phase and transmission. The mass assumed for the table is not stated. This
+  proposal reads it as $m_0$, the **reference mass** $m_\mathrm{ref}$. A set with the
+  Drude mass $m_D$ uses $s_N\,m_D/m_\mathrm{ref}$, so that the measured $\rho/m$ is kept:
+  half the Drude mass halves both the coefficient and $C$. A coefficient from absorbed
+  energy has no reference mass and is never converted (section 6).
 - Silica was probed 150 fs after the pulse, against a trapping time near 200 fs.
 
 The default rate multiplies the Keldysh rate by a constant $C$, chosen so that
@@ -394,6 +399,25 @@ closing.
 A set gets a scaled default only if spread and $\delta$ are small enough in all three
 intervals (Q2), and reports them. Otherwise, if it has a default at all (Q1, Q11), that
 is the multiphoton law, within its interval.
+
+**The check holds at one wavelength.** The closings move with the photon energy, so a
+pair that passes at 800 nm can fail close by. With the six-photon law unchanged, the
+rule recommended in Q2 is met in all three intervals only within these bands,
+calculated in steps of 1 nm:
+
+| Solid | $\Delta$, eV | $m_r/m_0$ | Rule met, nm |
+|---|---|---|---|
+| Fused silica | 9.0 | 0.40 | 779–814 |
+| | 9.0 | 0.45 | 784–825 |
+| | 9.0 | 0.50 | 787–834 |
+| Sapphire | 8.8 | 0.30 | 790–816 |
+
+Silica at $0.5\,m_0$, for example, has a spread of 1.3 over 7 to 14 TW/cm² at 800 nm and
+of 3.5 at 780 nm, where a closing has entered the interval. This tests the model for
+consistency and says nothing on the measured slope at 780 nm. A set is therefore
+qualified at its calibration wavelength only, and any other wavelength is an explicit
+transfer (section 6). The measurement averages a little over this too: a Gaussian pulse
+of 50 fs, the length used in [7], is at least 19 nm wide.
 
 **Transfer in wavelength is untested.** Every calibration here is at 800 nm; the
 validator of Hu et al. [15] is at 810 nm. Bogatskaya et al. [27] fit the transmission of
@@ -583,11 +607,27 @@ $\rho>0$ and 0 where $\rho = 0$; $\eta(0, A) = 0$.
 
 **Energy.** The field loses, per volume and time,
 $f w\,\varepsilon_\mathrm{pi} + P\rho$. Impact takes nothing further from the field: it
-converts kinetic energy already paid for by $P$. Each impact spends $\varepsilon_c$ and
-stores only $\Delta$. The rest, $(\theta-1)\Delta + \theta U_p$, or a third of
-$\varepsilon_c$ for equal masses at weak field, is the kinetic energy of the three
-particles after the collision. These laws do not follow it, so a consumer that keeps an
-energy account books it as heat, with the energy of removed carriers.
+converts kinetic energy already paid for by $P$. Where $P\rho$ goes depends on the law,
+because only the dynamical law has a store of kinetic energy:
+
+- **Dynamical.** The heating enters $u$. Each impact takes $\varepsilon_c$ out of $u$ and
+  stores $\Delta$. The rest, $(\theta-1)\Delta + \theta U_p$, or a third of
+  $\varepsilon_c$ for equal masses at weak field, is the kinetic energy of the three
+  particles after the collision, which the law does not follow. It is booked as
+  unfollowed energy, with the energy $\varepsilon\Gamma\rho$ of removed carriers.
+- **None and simple,** corrected, gap or fitted. There is no store, so impacts are not
+  charged $\varepsilon_c$. Of $P\rho$, the part $f\eta\rho\Delta$ is stored in new pairs
+  and the remainder
+
+  $$
+  Q = (P - f\eta\Delta)\,\rho
+  $$
+
+  is unfollowed energy: kinetic, or heat if the consumer says so. $Q\ge0$ for every law
+  here, since $f\le1$ and $\eta\Delta\le P$. The gap form stores all of $P$ at $f=1$.
+  Charging it $\varepsilon_c$ would spend $1.5P$ for equal masses at weak field, and more
+  at higher field. The corrected law stores $\ln2\,\Delta/\varepsilon_c$ of $P$ at $f=1$,
+  0.46 for equal masses at weak field.
 
 What $\varepsilon_\mathrm{pi}$ is depends on the rate:
 
@@ -728,11 +768,44 @@ inside the sample. For sapphire, [21] is 4 times below Temnov et al. at a common
 A set uses a measurement of carriers or absorption in preference to a fit to damage
 thresholds. Among those in fused silica the spread is a factor of 4, and with quartz 23.
 
-**Validators,** held out of every set. The real tests need the carriers integrated through
-a pulse, and mostly a focused propagation, so they are solprop's: the transmission
-curves of Hu et al. [15]; the damage-threshold series of `mero_2005` and `lenzner_1998`
-against pulse length; the transmission of [27] at 515 and 1030 nm; and Rajeev et al.'s
-absorption [20], for sets whose avalanche law is not fitted to it.
+**Which data do what** is fixed here, before any propagation is run:
+
+| Role | Data |
+|---|---|
+| Calibration: sets $C$ | the rate coefficients of [7] |
+| Selection: may choose between candidate sets (Q1) | the calibration check of section 4.4; Rajeev et al.'s absorption [20] |
+| Held out: tests a chosen set | the transmission curves of Hu et al. [15], 810 nm; the damage thresholds of `mero_2005` against pulse length, 800 nm |
+| Diagnostic: reported, no pass or fail | the thresholds of `lenzner_1998`, 780 nm; the transmission of [27], 515 and 1030 nm |
+
+- Held-out data are not used to choose a gap, mass, collision time or avalanche law. If
+  they ever are, they move to the selection row, and the set needs other tests.
+- They are held out but not blind: the coefficients their authors fitted are in the table
+  above. Hu et al.'s agree with those of [20].
+- Hu et al. are 10 nm from the calibration. Over 5.8 to 16.8 TW/cm², the bare rate of
+  silica at 0.4 to $0.5\,m_0$ differs between 800 and 810 nm by at most 18 %, small
+  against the factor of 10 below, so the set is compared at its own wavelength. At 780 nm
+  the two differ by up to a factor of 6.5, hence the last row.
+
+These tests need the carriers integrated through a pulse, and mostly a focused
+propagation, so they are solprop's.
+
+**What passing means.** The uncertainty factor below is a factor on the *rate*. It is not
+a tolerance on a transmission or a threshold: a factor of 10 in a six-photon rate is only
+$10^{1/6} = 1.47$ in intensity at a fixed rate, while a factor of 10 on a transmission
+excludes almost nothing. So the factor is propagated:
+
+1. The experiment is simulated with the rate at $C$ and at several values across the
+   factor either way, with every other input fixed. The span of the results is the
+   prediction.
+2. A measured point is missed if it lies outside the span by more than its own
+   uncertainty, that of the intensity included.
+3. A point counts only if it is informative: the run without photoionisation lies outside
+   the span, and the span is narrower than a limit fixed beforehand for that observable.
+   If no point counts, the result is "no test", not a pass.
+
+SEP 5 fixes, before the runs, the observable of each data set, the limit on the span, the
+share of points that may be missed, and for a threshold the damage criterion, which is a
+further assumption. What a miss does to a set is in section 8.
 
 optmat itself can compare only coefficients and ratios whose values are already known
 and tabulated here. These are **context and not tests**, and no set passes or fails on
@@ -740,13 +813,13 @@ them:
 
 - The coefficients of [21]. Silica scaled to Temnov et al. is 20 to 25 times above that
   of quartz over 7 to 14 TW/cm² at a common mass, and about 5 times or less from 40
-  TW/cm² up. That exceeds the factor of 10 below. The solid differs, a crystal at its
-  breakdown threshold, so it is not counted against fused silica, but the status reason
-  of the set states it.
+  TW/cm² up. The former exceeds the factor of 10 below. The solid differs, a crystal at
+  its breakdown threshold, so it is not counted against fused silica, but the status
+  reason of the set states it.
 - The circular-to-linear ratios of [7] and [15] (section 4.5).
 
 **Uncertainty** is stated as a factor, as for the gas rates, and is fixed before the
-validators are compared. It holds at the wavelength of the calibration only. For silica
+held-out data are compared. It holds at the wavelength of the calibration only. For silica
 at 800 nm it is proposed as 10 either way: 3 from the calibration alone, widened for the
 spread of 4 in fused silica. The doubt is one-sided: every other determination in the
 table is below Temnov et al., so a rate that is too high is likelier than one that is
@@ -794,17 +867,24 @@ The classes are:
   amplitudes and returns a copy with $C$ in `scale` and a `calibration` record: the
   interval, $C$, spread and $\delta$ for it and for the interval moved by 1.2 either way
   with the coefficient unchanged, the nearest closing and the identity of the
-  measurement. With $g = \ln(w_\text{measured}/w)$ and $L=\ln I$, $\ln C$ is the mean of
-  $g$ over $L$, and $\delta$ the slope of its least-squares line, both as integrals over
-  $L$. It is the public way to scale a rate for any solid. It calibrates linear light
-  only, and $R$ is applied afterwards. A measurement in circular light or at another
-  wavelength raises. A calibration that fails Q2's criteria warns and is recorded as
-  failed.
+  measurement, with its reference mass and the mass it was converted to. With
+  $g = \ln(w_\text{measured}/w)$ and $L=\ln I$, $\ln C$ is the mean of $g$ over $L$, and
+  $\delta$ the slope of its least-squares line, both as integrals over $L$. It is the
+  public way to scale a rate for any solid. It calibrates linear light only, and $R$ is
+  applied afterwards. A measurement in circular light or at another wavelength raises. A
+  calibration that fails Q2's criteria, or whose measurement has $N\hbar\omega<\Delta$,
+  warns and is recorded as failed.
 - `MultiphotonRate(wavelength, photons, coefficient, index, maximum_intensity,
-  counts="absorption", polarization="linear")`, with `coefficient` $s_N$, `index` $n_0$
-  and `maximum_intensity` the top of the source's range, W/m²; also `from_absorption`
-  with $\beta_N$. It has the polarisation
-  of its measurement and is not converted.
+  counts="absorption", reference_mass=None, polarization="linear")`, with `coefficient`
+  $s_N$, `index` $n_0$ and `maximum_intensity` the top of the source's range, W/m²; also
+  `from_absorption` with $\beta_N$. It has the polarisation of its measurement and is
+  not converted. `reference_mass` is the optical mass with which the source, or this
+  proposal's reading of it, turned $\rho/m$ into a density. It is required with
+  `counts="carriers"`, where `None` must be given with a reason, and refused with
+  `counts="absorption"`. `for_drude_mass(mass)` returns a copy whose `coefficient` is
+  the printed one times `mass/reference_mass`. The printed coefficient and the reference
+  mass stay in the object, and every conversion starts from them, so that conversions do
+  not accumulate. Without a reference mass it returns the rate unchanged.
 
 The polarisation is `"linear"` or `"circular"`; anything else raises, naming what is
 covered. `KeldyshRate` refuses circular light until Phase 3.
@@ -844,29 +924,48 @@ itself. The other methods are `heating_power(amplitude)` in W,
 `ponderomotive_energy(amplitude)` ($U_p$ of section 4.6) and
 `critical_energy(amplitude)` in J, and `impact_rate(amplitude, mean_energy=None)` in
 s⁻¹, the last requiring `mean_energy` in J for the dynamical law and refusing it for the
-others. Construction refuses a rate or a fitted coefficient made for another wavelength
-(within the band of a curated set, below, it counts as the same), and a fitted
-coefficient that breaks $\alpha I\Delta\le P$. With a `MultiphotonRate`, which has
-neither, `gap` and `reduced_mass` are arguments.
+others. With a `MultiphotonRate`, which has neither, `gap` and `reduced_mass` are
+arguments.
+
+Construction, and so every override, refuses:
+
+- a rate or a fitted coefficient made for another wavelength;
+- a rate converted to, or calibrated with, another mass than `drude_mass`;
+- a fitted coefficient that breaks $\alpha I\Delta\le P$;
+- a `MultiphotonRate` with $N\hbar\omega<\Delta$, unless it counts absorption and
+  `mobile_yield` is 0, that is, unless it is declared to excite bound states only. Five
+  photons of 820 nm carry 7.56 eV, for example, less than the illustrative YAG gap of 7.7
+  eV; at 800 nm they carry 7.75 eV.
 
 **Parameter sets.** `solid_ionisation_model(material, wavelength, *, model="default",
 rate=None, avalanche=None, polarization="linear")` returns a curated set. `rate` is
 `"keldysh"` or `"multiphoton"`; `avalanche` is `"none"`, `"simple"`, `"fitted"` or
 `"dynamical"`; `None` takes the set's own. A choice the set has no parameters for
-raises, naming what is missing. A set states the band of wavelengths it holds for,
-proposed as 780 to 820 nm for those calibrated at 800 nm; within it the Keldysh rate is
-evaluated at the caller's wavelength with the same $C$, and measured coefficients are
-used unchanged. Outside it the function raises and names `at_wavelength`, so a transfer
-is always the caller's act. `solid_ionisation_sets(material)` lists the names with their
-status and wavelength. `from_parameters` builds a model for any solid, with status
-`user`. `with_parameters` overrides a curated one. As in OEP 1 the result has status
-`user` and records what was modified. If the gap or mass of a calibrated rate changes,
-it calibrates again, against the same measurement over the same interval and at the
-wavelength of that measurement; a transfer to another wavelength is applied after it, so
+raises, naming what is missing. A set holds at one wavelength, that of its calibration
+(section 4.4). At any other, 790 nm included, the function raises and names
+`at_wavelength`, so a transfer is always the caller's act.
+`solid_ionisation_sets(material)` lists the names with their status and wavelength.
+`from_parameters` builds a model for any solid, with status `user`. `with_parameters`
+overrides a curated one. As in OEP 1 the result has status `user` and records what was
+modified.
+
+Three masses can be overridden, and each acts in one place:
+
+| Override | Effect on the rate |
+|---|---|
+| `reduced_mass` (or `gap`) | the Keldysh rate changes; $C$ is calibrated again |
+| `drude_mass` | a measured coefficient with a reference mass is converted from the printed value; $C$, if any, is then calibrated again. Without a reference mass the rate stays |
+| `electron_mass`, `hole_mass` | none; $\theta$ changes, and with it $\varepsilon_c$ |
+
+`from_parameters` and `with_parameters` make the conversion of the second row, once.
+Calibrating again means against the same measurement, over the same interval and at the
+wavelength of that measurement. A transfer to another wavelength is applied after it, so
 the order of the two calls does not matter. `at_wavelength(wavelength)`, named as in the
 gas model, keeps $C$, records that the transfer is an untested assumption (section 4.4),
-and has status `user` and no uncertainty factor. It raises for a multiphoton rate or a
-fitted avalanche coefficient, which belong to their wavelength.
+and has status `user` and no uncertainty factor. It also makes the check of section 4.4
+at the new wavelength, with the measured law unchanged, records the result beside the
+original calibration, and warns if a rule that was met no longer is. It raises for a
+multiphoton rate or a fitted avalanche coefficient, which belong to their wavelength.
 
 ```text
 from optmat.solid.ionisation import solid_ionisation_model
@@ -957,19 +1056,43 @@ delayed.impact_rate(7e9, mean_energy=1e-18)        # s^-1
 - The energy balance of section 4.7 tests the integrator, not the law, since it is the
   equation for $u$ integrated. It is kept as an example for consumers, not as evidence.
 
-**Of the sets:** the recorded $C$, spread and $\delta$ are reproduced. For both values of
-`counts`, mobile and trapped carriers add up to the events, and a yield of 0 is refused
-for a rate that counts carriers. `at_wavelength` and `with_parameters` give the same
-model in either order. The context of section 5 is recorded in the
-status reasons. In circular light the calculation is known to be low (section 4.5), so
-the circular rate of every set starts as `provisional`, with that as its reason.
+- Where the energy goes, for the corrected, gap, fitted and no-avalanche laws, the fitted
+  one also at the allowed equality: at $f=1$ and at $f=0.5$, $f\eta\rho\Delta + Q = P\rho$
+  with $Q\ge0$, and $Q=0$ for the gap form at $f=1$. For the dynamical law, $P\rho$ equals
+  $du/dt$ plus $f\eta\rho\,\varepsilon_c$, at the same two values of $f$.
+
+**Of the sets:** the recorded $C$, spread and $\delta$ are reproduced.
+
+- *Wavelength.* The factory raises at 780, 790 and 820 nm and `at_wavelength` accepts
+  them. At 780 nm silica at 9 eV and $0.5\,m_0$ gives a spread of 3.52 over 7 to 14
+  TW/cm² and 8.03 with the interval divided by 1.2, and warns. The exact closings are
+  among the points at which the spread is taken. A five-photon rate at 820 nm with a gap
+  of 7.7 eV is refused, and accepted with a mobile yield of 0.
+- *Mass.* With the measurement of [7], a Drude mass of $0.5\,m_0$ halves the coefficient
+  and $C$ and leaves $\rho/m_D$ unchanged, for the power law and for the scaled Keldysh
+  rate. Going to $0.5\,m_0$ and back returns the original numbers. A rate from
+  `from_absorption` does not change.
+
+For both values of `counts`, mobile and trapped carriers add up to the events, and a
+yield of 0 is refused for a rate that counts carriers. `at_wavelength` and
+`with_parameters` give the same model in either order. The context of section 5 is
+recorded in the status reasons. In circular light the calculation is known to be low
+(section 4.5), so the circular rate of every set starts as `provisional`, with that as
+its reason.
 
 **In solprop,** the consumer's tables are compared with optmat's rate between closings,
-the validators of section 5 are run once, with the uncertainty factor already fixed, and
-a published bulk filament is the end-to-end test. These belong to SEP 5. A set that
-misses a validator by more than its factor stops being a default and says so in its
-reason; the factor is not widened to fit. Until they are done no set is more than
-`provisional`; neither proposal waits for the other's last phase.
+the held-out tests of section 5 are run once, with the uncertainty factor and the
+criteria already fixed, and a published bulk filament is the end-to-end test. These
+belong to SEP 5. Their effect on a set is:
+
+- **Not run, or "no test":** the set stays `provisional`.
+- **Missed:** the set stops being a default. It stays available by name with the status
+  `comparison` and a reason that names the data it missed. The factor is not widened to
+  fit. A replacement chosen with the help of those data needs other held-out data.
+- **Passed:** the reason records it. Raising the status to `validated` is the
+  maintainers' decision and not automatic.
+
+Neither proposal waits for the other's last phase.
 
 ### 9. Documentation
 
@@ -987,7 +1110,8 @@ reason; the factor is not widened to fit. Until they are done no set is more tha
   of `lenzner_1998`, `mero_2005`, `jing_2012` and `schaffer_2001` to another name. No
   model uses them.
 - solprop's SEP 5 needs a revision: the avalanche law moves to optmat, the mobile yield
-  $\phi$ is new to it, and Q1 and Q2 of its section 12 are answered here in part. Two of
+  $\phi$ is new to it, the criteria of the held-out tests are to be fixed there (section
+  5), and Q1 and Q2 of its section 12 are answered here in part. Two of
   its statements conflict with this proposal and need a decision: that the avalanche
   closure stays with solprop, and that a fitted multiplier is not acceptable (section
   3). Its Q3 charges the gap for Keldysh, as recommended here (Q3). Its simple law,
@@ -1055,13 +1179,15 @@ Phases 1 and 2 give solprop what it needs to build against, with explicit parame
 ### 13. Open questions
 
 - **Q1 — The default set of each material** (Phase 4): masses, gap, collision time and
-  avalanche law. Left open on purpose, to be decided on a comparison of candidate sets,
-  in propagation where solprop can already run them, with published measurements.
+  avalanche law. Left open on purpose, to be decided on a comparison of candidate sets
+  with the selection data of section 5, in propagation where solprop can already run
+  them. The held-out data have no part in it.
   Expected status: `provisional` at best for silica and sapphire. YAG has no default
   until Q11 is settled.
 - **Q2 — The calibration rule** (before acceptance): are the intervals of section 4.4
   right, and what disqualifies a scaled default? Recommended: a spread of more than 3 or
-  $|\delta| > 0.5$, on unrounded values, in the interval or in either shifted one. Of
+  $|\delta| > 0.5$, on unrounded values, in the interval or in either shifted one, at the
+  wavelength of the calibration. Of
   the pairs tried, silica at 9 eV with 0.4 or $0.5\,m_0$ and sapphire at 8.8 eV with
   $0.3\,m_0$ pass, and no YAG pair does. Passing is a condition for a default, not
   evidence for the gap and mass, since a pair can be chosen to pass. The alternative is
@@ -1223,3 +1349,10 @@ References marked † are not yet curated as source records.
   transfer in wavelength, untested and not refuted; the band of a set; and which rate
   each equation of section 4.7 means.
 - 2026-12-28: Tracking issue [#93](https://github.com/LupoLab/optmat/issues/93).
+- 2026-12-29: Reviewed by GPT-6 (AI). Its calculations were reproduced and its four
+  findings accepted. Changed after it: a set holds at its calibration wavelength only, in
+  place of 780 to 820 nm, and a transfer repeats the check; a multiphoton rate whose
+  photons do not reach the gap is refused; the reference mass of a measured coefficient
+  is kept and converted once; the energy of an impact is charged at $\varepsilon_c$ only
+  in the dynamical law; and the data that select a set are separated from those that test
+  it, with a criterion for passing.
