@@ -101,14 +101,21 @@ axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
 **MgF2 below 203 nm: data, no model.** The recommended formulas stop at 202.6 nm. Below it
 two sources measured the ordinary index, both absolute:
 - `laporte_1983`: 113.7-200 nm at 25 °C, and to 111.4 nm at five temperatures down to
-  −193 °C. Stated accuracy 1.5e-3, falling to 2-3e-3 near the cutoff.
+  −193 °C. Stated accuracy 1.5e-3, falling to 2-3e-3 near the cutoff (0.003 is entered
+  below 120 nm).
 - `williams_1979`: 115-500 nm at 22 °C, stated accuracy 2e-3, with the extinction
-  coefficient at 115-190 nm.
+  coefficient at 115-190 nm. That is one crystal's, and at 160-190 nm it absorbs 4-8 times
+  more than another measured in 1967: treat it as an upper bound (TC-1201).
 - **They disagree near the cutoff:** within 4.5e-3 of each other from 125 to 200 nm, but
   Williams is 0.02 lower at 115-120 nm. Laporte et al.
-  attribute this to surface effects in the critical-angle method.
-- **They do not join Dodge's formula.** At 200 nm both are 1.6e-3 below its extrapolation,
-  about 80 times its stated uncertainty. That is why they are not joined to it here.
+  attribute this to surface effects in the critical-angle method. At 115 nm Williams may
+  also have seen the other ray, because the birefringence changes sign at 119.4 nm.
+- **They agree with Dodge's formula, but are too coarse to extend it.** Its stated
+  uncertainty is 2e-5, theirs 1.5-3e-3. `default_model("MgF2", "o")` extrapolates below
+  202.6 nm with a `ModelRangeWarning`. Laporte's indices minus that extrapolation:
+  - 140-200 nm: −2.4e-3 to +1.0e-3, −0.6e-3 on average;
+  - 135 nm: +2e-3; 130 nm: +8e-3; 121.5 nm (Lyman-α): +0.023; 113.7 nm: +0.085. Use the
+    data there, not the extrapolation.
 - **The extraordinary index was not measured.** `laporte_1983/n_e_deduced_25C` was deduced
   from a separately measured birefringence, which changes sign at 119.4 nm. At longer
   wavelengths n_e is the larger; at shorter ones, n_o (TC-1200 to TC-1202).

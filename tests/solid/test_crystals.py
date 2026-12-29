@@ -4,6 +4,7 @@
 
 """The crystals' recommended models (TC-545, TC-546, TC-1095, TC-1200)."""
 
+import csv
 import dataclasses
 import json
 from collections.abc import Mapping
@@ -12,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from optmat.datasets import datasets, sources
+from optmat.datasets import data_file, datasets, sources
 from optmat.exceptions import ModelRangeWarning, OptmatError
 from optmat.solid.models.formulas import FormulaModel
 from optmat.solid.models.registry import default_model, default_reason, model
@@ -141,32 +142,75 @@ def test_bbo_needs_its_axis():
 
 
 def test_mgf2_vacuum_ultraviolet_index_against_dodge():
-    # Laporte's and Williams's n_o lie 1.6e-3 below Dodge's formula at 200 nm, which is
-    # why no model joins them (TC-1202).
-    formula = default_model("MgF2", "o")
+    # Laporte's n_o against Dodge's formula extrapolated below 202.6 nm, as the manual
+    # states it (TC-1202): no disagreement within the data's 1.5e-3 from 140 to 200 nm,
+    # and a failure of the extrapolation towards the cutoff.
+    data = _dataset("laporte_1983/n_o_25C")
+    wavelength = data.vacuum_wavelength()
     with pytest.warns(ModelRangeWarning):
-        expected = np.real(formula.refractive_index(200e-9))
-    for key in ("laporte_1983/n_o_25C", "williams_1979/n_o"):
-        data = _dataset(key)
-        nanometres = data.vacuum_wavelength() * 1e9
-        (index,) = data.scaled_values()[np.isclose(nanometres, 200.0)]
-        assert index - expected == pytest.approx(-1.58e-3, abs=1e-5)
+        formula = np.real(default_model("MgF2", "o").refractive_index(wavelength))
+    difference = data.scaled_values() - formula
+    smooth = wavelength > 139e-9
+    assert np.max(np.abs(difference[smooth])) < 2.5e-3
+    assert np.mean(difference[smooth]) == pytest.approx(-0.64e-3, abs=1e-5)
+    assert difference[0] == pytest.approx(0.0854, abs=1e-4)
+
+
+def test_mgf2_the_two_vacuum_ultraviolet_sources():
+    # Williams minus Laporte (interpolated), as the manual states it (TC-1202).
+    laporte, williams = (
+        _dataset(key) for key in ("laporte_1983/n_o_25C", "williams_1979/n_o")
+    )
+    wavelength = williams.vacuum_wavelength()
+    difference = williams.scaled_values() - np.interp(
+        wavelength, laporte.vacuum_wavelength(), laporte.scaled_values()
+    )
+    near = wavelength < 122e-9
+    middle = (wavelength > 122e-9) & (wavelength < 201e-9)
+    assert np.all((difference[near] > -0.026) & (difference[near] < -0.021))
+    assert np.max(np.abs(difference[middle])) < 4.6e-3
+
+
+def test_mgf2_absorption_of_williamss_crystal():
+    # alpha = 4 pi k / lambda (1/cm) at 160, 180 and 190 nm: 4 to 8 times the ordinary
+    # ray's in Steinmetz et al. 1967, Table I, which is why k is only a check (TC-1201).
+    data = _dataset("williams_1979/k")
+    wavelength = data.vacuum_wavelength()
+    alpha = 4 * np.pi * data.scaled_values() / wavelength / 100
+    chosen = [int(np.argmin(np.abs(wavelength - w))) for w in (160e-9, 180e-9, 190e-9)]
+    ratio = alpha[chosen] / np.array([0.142, 0.034, 0.015])
+    assert np.all((ratio > 4) & (ratio < 9))
+    assert data.use == "check"
+
+
+def _laporte_index(formula, energy):
+    """Return n of Laporte et al.'s Eq. (1), energy in eV."""
+    printed = formula["coefficients"]
+    assert isinstance(printed, Mapping)
+    c = {str(k): float(str(v)) for k, v in printed.items()}
+    near = c["E_o"] ** 2 - energy**2
+    square = (
+        1
+        + c["a"] * near / (near**2 + (c["gamma"] * energy) ** 2)
+        + c["b"] / (c["E_1"] ** 2 - energy**2)
+    )
+    return np.sqrt(square)
 
 
 def test_mgf2_dispersion_equation_holds_laportes_indices():
-    # Eq. (1) with Table 5's parameters, at the six temperatures (TC-1200).
+    # Eq. (1) with Table 5's parameters, at the six temperatures (TC-1200). The computed
+    # indices of Table 4, the last item of the 'printed' column at the five low
+    # temperatures, are reproduced to 7e-5 (four decimals, and the parameters'
+    # rounding); the measured ones lie up to 3.13e-3 from the fit.
     source = sources()["laporte_1983"]
     for formula in source.formulas:
         label = str(formula["id"]).removeprefix("dispersion_")
-        printed = formula["coefficients"]
-        assert isinstance(printed, Mapping)
-        c = {str(k): float(str(v)) for k, v in printed.items()}
         data = source.dataset(f"n_o_{label}")
-        energy = 1239.8521 / (data.vacuum_wavelength() * 1e9)
-        near = c["E_o"] ** 2 - energy**2
-        square = (
-            1
-            + c["a"] * near / (near**2 + (c["gamma"] * energy) ** 2)
-            + c["b"] / (c["E_1"] ** 2 - energy**2)
-        )
-        assert np.max(np.abs(data.scaled_values() - np.sqrt(square))) < 3.2e-3
+        fitted = _laporte_index(formula, 1239.8521 / (data.vacuum_wavelength() * 1e9))
+        assert np.max(np.abs(data.scaled_values() - fitted)) < 3.2e-3
+        if label != "25C":
+            path = data_file("refractive_index", f"MgF2/laporte_1983__n_o_{label}.csv")
+            with path.open(encoding="utf-8") as handle:
+                rows = [row["printed"] for row in csv.DictReader(handle)]
+            computed = [float(row.split(" | ")[2]) for row in rows]
+            assert fitted == pytest.approx(computed, abs=7e-5)

@@ -10,6 +10,10 @@
 - **Table 4** (p. 1066): the ordinary index at 0, -50, -100, -150 and -193 C. Its 25 C
   column repeats Table 2 and is compared with it here.
 
+The ``sigma`` column holds the stated accuracy: 0.0015, and 0.003 below 120 nm. The
+paper (p. 1063) says that it falls to 'about 0.002-0.003 when the cutoff was
+approached' and not where; the 120 nm is optmat's choice (TC-1200).
+
 LiF (Tables 1 and 3) is not extracted. Table 4 is markup only; its cells, and those of
 Table 2 the library leaves unresolved, were compared with the images (TC-1200).
 """
@@ -23,6 +27,11 @@ ROOM_CHECKED = ((0, 1), (0, 2), (0, 3), (25, 1))
 TEMPERATURES = ("25", "0", "-50", "-100", "-150", "-193")
 
 
+def _accuracy(wavelength: str) -> str:
+    """Return the stated accuracy of the index at a wavelength in nm."""
+    return "0.003" if float(wavelength) < 120 else "0.0015"
+
+
 def extract() -> dict[str, list[Point]]:
     """Return the measured n_o at six temperatures and the deduced n_e at 25 C."""
     room = archive_table(DIRECTORY, "tbl_2", label="Table 2", checked=ROOM_CHECKED)[1:]
@@ -33,8 +42,9 @@ def extract() -> dict[str, list[Point]]:
         printed = f"{wavelength} | {n_o} | {n_e} | {other}"
         for name, cell in (("n_o_25C", n_o), ("n_e_deduced_25C", n_e)):
             if cell != "-":
+                sigma = _accuracy(wavelength) if name == "n_o_25C" else ""
                 files.setdefault(f"MgF2/{SOURCE}__{name}.csv", []).append(
-                    Point(wavelength, wavelength, number(cell), "", printed)
+                    Point(wavelength, wavelength, number(cell), sigma, printed)
                 )
     measured = {p.x: p.value for p in files[f"MgF2/{SOURCE}__n_o_25C.csv"]}
 
@@ -56,7 +66,11 @@ def extract() -> dict[str, list[Point]]:
             name = f"MgF2/{SOURCE}__n_o_{temperature.replace('-', 'm')}C.csv"
             files.setdefault(name, []).append(
                 Point(
-                    row[0], row[0], number(cell), "", f"{row[0]} | {cell} | {computed}"
+                    row[0],
+                    row[0],
+                    number(cell),
+                    _accuracy(row[0]),
+                    f"{row[0]} | {cell} | {computed}",
                 )
             )
     return files

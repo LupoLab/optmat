@@ -33067,32 +33067,55 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   wavelengths from 111.42 nm. Table 5 (p. 1067): the parameters of Eq. (1) at the six
   temperatures.
 - **Checked:** Tables 2, 4 and 5 against the images. Table 4's column at 25 °C equals
-  Table 2. Eq. (1) with Table 5 gives Table 4's computed indices within 6e-5 at all six
+  Table 2. Eq. (1) with Table 5 gives Table 4's computed indices within 7e-5 at all six
   temperatures; the measured ones lie within 3.1e-3 of it.
 - **Decision:** the values at 178.00 and 185.00 nm are left out: a footnote says they are
   reference values taken from another paper. n_e is entered with `use = "check"`: it is
   n_o plus Chandrasekharan & Damany's birefringence, not a measurement.
+- **Scale:** absolute (the prism is in vacuum), vacuum wavelengths in nm.
+- **Decision:** the uncertainty is entered per point: 0.0015, and 0.003 below 120 nm, level
+  not stated. The paper gives 0.0015 for most of the range and 'about 0.002-0.003 when the
+  cutoff was approached' (p. 1063), without saying where: the 120 nm is optmat's choice.
+- **Doubt:** the low-temperature runs were scaled on the 25 °C results (p. 1064), so their
+  absolute values are not independent of them.
 - **Note:** the caption of Table 4 and the text cite 'Eq. (5)' for the dispersion equation;
-  it is Eq. (1).
+  it is Eq. (1). Table 2's footnote cites Ref. 17 (Hunter 1964) for the reference values;
+  they are Ref. 23's: Steinmetz et al. (1967, doi:10.1364/ao.6.001001, Table II) print
+  1.43975 at 178.0 nm and 1.43424 at 184.97 nm.
 - **Not entered:** LiF (Tables 1 and 3).
 - **Status:** verified (2026-12-29).
 
 ## TC-1201 williams_1979: n and k of MgF2, 115-500 nm (2026-12-29)
 
 - **Where:** `data/sources/williams_1979.toml`, `tools/extract/williams_1979.py`.
-- **Transcribed:** Table I (p. 1478): n at 19 wavelengths, k at 10, against the image.
+- **Transcribed:** Table I (p. 1478): n at 19 wavelengths, k at 10 (in 1e-6), against the
+  image. n is absolute (the crystal is in vacuum), ±0.002 (p. 1477, level not stated),
+  22 ± 1 °C; k has no stated uncertainty.
 - **Decision:** the table's n is entered as the ordinary index: the paper says that the
   critical angle identified is usually that of n_o (p. 1478).
-- **Doubt:** k comes from an earlier transmission measurement of another crystal; neither
-  the ray nor the temperature is stated. Room temperature is assumed, no axis is given.
+- **Doubt, the ray at 115 nm:** the argument is that n_o < n_e (p. 1478). Below 119.4 nm the
+  birefringence has the other sign (Chandrasekharan & Damany 1969,
+  doi:10.1364/ao.8.000671), and it would give n_e. The value is 0.026 below laporte_1983's
+  n_o and 0.006 below its deduced n_e; at 120 nm it is 0.02 below both, which the ray does
+  not explain. Not relabelled.
+- **Doubt, k:** it comes from an earlier transmission measurement of another crystal (J.
+  Appl. Phys. 38, 1701 (1967), not in hand); neither the ray nor the temperature is
+  stated. Room temperature is assumed, no axis is given.
+- **Finding:** as α = 4πk/λ, k is 1.0, 0.28 and 0.066 cm⁻¹ at 160, 180 and 190 nm. Steinmetz
+  et al. (1967, Table I) give 0.142, 0.034 and 0.015 for the ordinary ray, 4 to 8 times less.
+- **Decision (proposed):** k is entered with `use = "check"`: one crystal's absorption, an
+  upper bound for a good one.
 - **Status:** verified (2026-12-29).
 
 ## TC-1202 MgF2 below 203 nm: no recommended model (2026-12-29)
 
 - **Decision (proposed):** the recommended models stay dodge_1984's, 202.6 nm and longer.
-- **Numbers:** n_o at 200 nm: 1.4220 (laporte_1983 and williams_1979), 1.42358 by Dodge's
-  formula 2.6 nm outside its range. Difference 1.6e-3; Dodge states 2e-5, the others 1.5e-3
-  and 2e-3. Williams minus Laporte (interpolated): −26e-3 at 115 nm, −22e-3 at 120 nm,
+- **Why:** the data do not contradict Dodge's formula, but at 1.5-3e-3 they cannot extend one
+  that states 2e-5, and n_e has no direct measurement.
+- **Numbers:** laporte_1983's n_o minus Dodge's formula, extrapolated: −2.4e-3 to +1.0e-3
+  over 140-200 nm (12 points, mean −0.6e-3, scatter 1.1e-3; +0.2e-3 and +0.1e-3 at 180 and
+  190 nm, −1.6e-3 at 200 nm); +2.1e-3 at 135 nm, +8.3e-3 at 130, +0.023 at 121.5, +0.085 at
+  113.7 nm. Williams minus Laporte (interpolated): −26e-3 at 115 nm, −22e-3 at 120 nm,
   −4.5e-3 at 125 nm, −0.5e-3 to +4.0e-3 at 140-190 nm. Williams minus Dodge at 225-500 nm:
   −3.3e-3 to +0.8e-3.
 - **Birefringence:** laporte_1983's deduced n_e − n_o is +4.5e-3 at 121.53 nm. Ishikawa et

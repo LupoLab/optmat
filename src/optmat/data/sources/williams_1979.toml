@@ -11,7 +11,16 @@ notes = """Journal page = pdf page + 1476; the letter starts in the middle of p.
 
 WHICH RAY. The table is headed n. The paper says that the critical angle found is usually \
 that of n_o, the one of n_e being hidden behind it, and that the values agree with others' \
-n_o (p. 1478).
+n_o (p. 1478). Its argument is that n_o < n_e, so that n_o has the larger critical angle. \
+Below 119.4 nm the birefringence has the other sign (Chandrasekharan & Damany 1969, \
+doi:10.1364/ao.8.000671), and the same argument would give n_e at 115 nm. The value there is \
+0.026 below Laporte's n_o but 0.006 below their deduced n_e; at 120 nm it is 0.02 below both. \
+Entered as n_o, with this doubt (TC-1201).
+
+k IS ONE CRYSTAL'S. As alpha = 4 pi k/lambda it is 1.0, 0.28 and 0.066 per cm at 160, 180 and \
+190 nm. Steinmetz et al. (1967, doi:10.1364/ao.6.001001, Table I, p. 1003) found 0.142, 0.034 \
+and 0.015 for the ordinary ray, 4 to 8 times less. Take it as an upper bound for a good \
+crystal: it is entered for checking, not as the material's k.
 
 ACCURACY. +-0.002 in n (p. 1477); none is stated for k. Laporte et al. (laporte_1983, \
 p. 1064) hold that the critical-angle method suffers from surface effects near the cutoff. \
@@ -49,8 +58,8 @@ quantity = "extinction_coefficient"
 scale = 1e-6
 abscissa_unit = "nm"
 wavelength_medium = "vacuum"
-use = "primary"
-notes = "Table I (p. 1478), column k: 115-190 nm, 10 wavelengths, units of 1e-6. The paper states neither the ray nor the temperature of this measurement; room temperature is assumed."
+use = "check"
+notes = "Table I (p. 1478), column k: 115-190 nm, 10 wavelengths, units of 1e-6. One crystal of the 1960s, 4 to 8 times more absorbing at 160-190 nm than another paper's (see the source notes); no uncertainty is stated. The paper states neither the ray nor the temperature of this measurement; room temperature is assumed."
 [datasets.parameters]
 temperature_k = 295.15
 form = "bulk"
