@@ -31,6 +31,10 @@ def pm(value):
     return value / 1e-12
 
 
+FIXING = {"BBO": {"d22", "d31"}, "LBO": {"d32"}}
+"""The coefficients whose signs settle the senses of the frames below."""
+
+
 def tensor(material, group, **values):
     return QuadraticTensor(
         material,
@@ -41,7 +45,7 @@ def tensor(material, group, **values):
                 name,
                 "value",
                 v * 1e-12,
-                sign="convention",
+                sign="convention" if name in FIXING[material] else "measured",
                 uncertainty=0.0,
                 source="synthetic/test",
                 wavelengths=(1064e-9,),
@@ -281,6 +285,57 @@ def test_a_sense_needs_the_convention_as_its_sign():
         bundle(data=data)
 
 
+def test_only_a_sign_that_fixes_a_sense_is_a_convention():
+    d33 = dataclasses.replace(BBO.coefficients[2], sign="convention")
+    message = "d33 fixes no sense of the frame"
+    with pytest.raises(DataError, match=message):
+        bundle(data=_with("d33", d33))
+    with pytest.raises(DataError, match=message):
+        bundle().with_parameters(data=_with("d33", d33))
+    # A sense that a physical property settles makes no sign a convention.
+    d32 = Sense("180 deg about X", "physical", "+Z is polar", "a source")
+    frame = lbo_frame(senses=(d32, MM2_SENSES[1]))
+    with pytest.raises(DataError, match="d32 fixes no sense"):
+        bundle(frame=frame, data=LBO, axis_models=lbo_models())
+
+
+def test_a_derived_tensor_keeps_the_status_of_its_signs():
+    # Kleinman symmetry ties d15 to d31, whose sign is the convention.
+    derived = BBO.kleinman("permutation_mean")
+    assert {c.component: c.sign for c in derived.coefficients}["d15"] == "convention"
+    assert bundle(data=derived).data is derived
+
+
+def _unlabelled(axis_model):
+    return dataclasses.replace(axis_model, axis="")
+
+
+def test_axes_of_different_names_never_share_a_model_object():
+    x, _, z = lbo_models()
+    one = _unlabelled(x)
+    with pytest.raises(DataError, match="'x' and 'y' share one model object"):
+        bundle(frame=lbo_frame(), data=LBO, axis_models=(one, one, z))
+    # Equal but separate objects are the biaxial crystal that the frame declares.
+    apart = bundle(
+        frame=lbo_frame(), data=LBO, axis_models=(one, dataclasses.replace(one), z)
+    )
+    assert len({id(m) for m in apart.axis_models}) == 3
+    with pytest.raises(DataError, match="'x' and 'y' share one model object"):
+        apart.with_parameters(axis_models=(one, one, z))
+
+
+def test_ordinary_and_extraordinary_never_share_a_model_object():
+    terms = {"B": (1.4,), "C": (0.01,)}
+    one = FormulaModel.sellmeier("BBO", terms, (300e-9, 2e-6), name="user/n")
+    with pytest.raises(DataError, match="'o' and 'e' share one model object"):
+        bundle(axis_models=(one, one, one))
+    # The two ordinary axes always share theirs, also when given as two objects.
+    twin = dataclasses.replace(one)
+    built = bundle(axis_models=(one, twin, dataclasses.replace(one)))
+    assert built.axis_models[0] is built.axis_models[1]
+    assert built.axis_models[2] is not built.axis_models[0]
+
+
 def _with(name, coefficient):
     kept = (coefficient if c.component == name else c for c in BBO.coefficients)
     return dataclasses.replace(BBO, coefficients=tuple(kept))
@@ -321,7 +376,7 @@ def test_every_part_enters_the_digest():
         bundle(data=tensor("BBO", "3m", d22=2.1, d31=0.04, d33=0.05, d15=0.03)),
         bundle(frame=bbo_frame(crystallographic_note="another cell")),
         bundle(
-            frame=bbo_frame(senses=(HALF_Z, Sense("180 deg about Y", "d33", "d33 > 0")))
+            frame=bbo_frame(senses=(HALF_Z, Sense("180 deg about Y", "d31", "d31 > 0")))
         ),
         bundle(temperature=300.0),
     ]
@@ -337,15 +392,15 @@ from optmat.solid.crystal import CrystalBundle, CrystalFrame, Sense
 from optmat.solid.models.registry import default_model
 from optmat.solid.quadratic import Coefficient, QuadraticTensor
 
-names = ("d22", "d31", "d33", "d15")
+names = {"d22": "convention", "d31": "convention", "d33": "measured", "d15": "measured"}
 frame = CrystalFrame(
     "BBO", "3m", ("o", "o", "e"), ("+x", "+y", "+z"),
     (Sense("180 deg about Z", "d22", "d22 > 0"),
      Sense("180 deg about Y", "d31", "d31 > 0")),
 )
 data = QuadraticTensor("BBO", "t", "3m", tuple(
-    Coefficient(n, "value", 1e-12, sign="convention", source="synthetic/test")
-    for n in names))
+    Coefficient(n, "value", 1e-12, sign=sign, source="synthetic/test")
+    for n, sign in names.items()))
 o, e = default_model("BBO", "o"), default_model("BBO", "e")
 digest = CrystalBundle.from_parts(
     frame, (o, o, e), data, "permutation_mean", 293.15).identity.digest
@@ -430,7 +485,9 @@ def test_a_bundle_moves_with_models_that_depend_on_temperature():
 def test_a_model_without_a_temperature_method_cannot_move():
     # A tabulated metal, relabelled: its class has no at_temperature at all.
     table = dataclasses.replace(default_model("Au"), material="BBO")
-    crystal = bundle(axis_models=(table, table, table), temperature=293.0)
+    crystal = bundle(
+        axis_models=(table, table, dataclasses.replace(table)), temperature=293.0
+    )
     assert crystal.validity.temperature_range == (293.0, 293.0)
     with pytest.raises(DataError, match="no temperature dependence"):
         crystal.at_temperature(300.0)

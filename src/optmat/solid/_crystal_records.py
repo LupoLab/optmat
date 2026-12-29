@@ -217,6 +217,7 @@ def _coefficient(
         sources.append(reference.source)
     sense = 1.0 if entry["sense"] == "+" else -1.0
     if parameters["sign"] == "unknown":
+        # Coefficient refuses "-" for a sign that the record leaves unknown.
         value = sense * abs(value) + 0.0  # no negative zero
     elif value * sense < 0:
         msg = f"the sense {entry['sense']!r} contradicts the sign {dataset.key} states"

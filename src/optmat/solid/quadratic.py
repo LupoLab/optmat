@@ -176,6 +176,8 @@ class Coefficient:
             problem = f"unknown sign status {self.sign!r}"
         elif not math.isfinite(self.value):
             problem = "the value must be finite"
+        elif self.sign == "unknown" and self.value < 0:
+            problem = "a value of unknown sign is a magnitude, not negative"
         elif self.uncertainty < 0:
             problem = "the uncertainty must not be negative"
         elif self.state != "value" and self.value != 0:
