@@ -18,6 +18,7 @@ from optmat.solid import crystal as crystal_module
 from optmat.solid._crystal_records import read_coefficients
 from optmat.solid.crystal import crystal_bundle, load_crystal
 from optmat.solid.models.registry import default_model
+from optmat.solid.point_groups import expand
 
 
 def close(expected):
@@ -487,20 +488,97 @@ def test_the_status_is_the_least_trusted_parts(load):
 # BBO's own record.
 
 
-def test_bbo_has_a_frame_and_no_tensor_yet():
+def test_bbo_has_a_frame_and_a_tensor():
     bbo = crystal_bundle("BBO")
     assert crystal_bundle("beta-BaB2O4") is bbo
     assert bbo.identity.name == "crystal/BBO"
+    assert bbo.identity.sources == ("shoji_1999", "tamosauskas_2018")
     assert bbo.frame.point_group == material("BBO").point_group == "3m"
-    assert bbo.status == "provisional"
-    assert "no quadratic tensor is curated" in bbo.status_reason
-    assert {c.component: c.state for c in bbo.data.coefficients} == dict.fromkeys(
-        ("d22", "d31", "d33", "d15"), "unavailable"
-    )
-    for numbers in (lambda: bbo.data.d, lambda: bbo.dielectric_d("conservative")):
-        with pytest.raises(DataError, match="no value is curated"):
-            numbers()
+    assert {c.component: (c.state, c.sign) for c in bbo.data.coefficients} == {
+        "d22": ("value", "convention"),
+        "d31": ("value", "convention"),
+        "d33": ("value", "chosen"),
+        "d15": ("value", "chosen"),
+    }
     assert [s.fixed_by for s in bbo.frame.senses] == ["d22", "d31"]
+
+
+def test_bbos_tensors():
+    # Shoji et al.'s 2.2 pm/V and ratios 0.018, 0.019 and 0.012 at 1.064 um.
+    bbo = crystal_bundle("BBO")
+    printed = {(1, 1): 2.2, (2, 0): 0.0396, (2, 2): 0.0418, (0, 4): 0.0264}
+    for entry, expected in printed.items():
+        assert bbo.data.d[entry] / 1e-12 == close(expected)
+    conservative = bbo.conservative.d / 1e-12
+    assert conservative[1, 1] == close(2.2)
+    assert conservative[2, 2] == close(0.0418)
+    # The permutation mean (2 d15 + d31) / 3.
+    assert conservative[2, 0] == close(0.0308)
+    assert conservative[0, 4] == close(0.0308)
+    # The dielectric axes are the setting's.
+    np.testing.assert_array_equal(bbo.dielectric_d("data"), bbo.data.d)
+    d22 = coefficient(bbo, "d22")
+    assert d22.wavelengths == (pytest.approx(1064e-9, rel=1e-12, abs=0),)
+    assert d22.uncertainty / 1e-12 == close(0.11)  # the printed 5 %
+
+
+def test_bbos_tensor_is_provisional_and_says_why():
+    bbo = crystal_bundle("BBO")
+    assert bbo.status == bbo.data.status == bbo.conservative.status == "provisional"
+    reason = bbo.data.status_reason
+    for name in ("d33", "d15"):
+        assert f"the sign of {name} is chosen (TC-" in reason
+    for name in ("d31", "d33", "d15"):
+        assert f"the uncertainty of {name} is not stated" in reason
+    assert "d22" not in reason
+
+
+def _d_eff(d, theta, phi, waves):
+    """Return e . d : a b in pm/V, a and b each "o" or "e"; angles in degrees."""
+    t, p = np.radians(theta), np.radians(phi)
+    vectors = {
+        "o": np.array([np.sin(p), -np.cos(p), 0.0]),
+        "e": np.array([-np.cos(t) * np.cos(p), -np.cos(t) * np.sin(p), np.sin(t)]),
+    }
+    a, b = (vectors[w] for w in waves)
+    return float(np.einsum("i,ijk,j,k", vectors["e"], expand(d), a, b)) / 1e-12
+
+
+@pytest.mark.parametrize(
+    ("which", "mixed"), [("data", 0.0396), ("conservative", 0.0308)]
+)
+def test_kleins_effective_coefficients(which, mixed):
+    # Held out: no coefficient of BBO's comes from Klein et al. (2003).
+    d = crystal_bundle("BBO").dielectric_d(which)
+
+    def measured(name):
+        dataset = _catalogue.dataset(f"klein_2003/{name}")
+        angles = [float(dataset.parameters[k]) for k in ("theta_deg", "phi_deg")]
+        value = float(dataset.scaled_values()[0])
+        return value, float(dataset.standard_uncertainty()[0]), angles
+
+    value, sigma, angles = measured("deff_II_XZ")
+    assert abs(abs(_d_eff(d, *angles, "oe")) - value) < sigma  # 1.563 against 1.50
+    # Two registered disagreements (TC-1213), asserted so that a change is noticed.
+    value, sigma, (theta, _) = measured("deff_I_YZ")
+    for phi in (90, 270):  # which of the two cuts was measured is not stated
+        ours = abs(_d_eff(d, theta, phi, "oo"))
+        assert 2.01 < ours < 2.05
+        assert 3 < (ours - value) / sigma < 4
+    value, sigma, angles = measured("deff_I_XZ")
+    ours = abs(_d_eff(d, *angles, "oo"))
+    assert ours == close(mixed * np.sin(np.radians(22.88)))  # 0.0154, 0.0120
+    assert 4 < (value - ours) / sigma < 5
+
+
+@pytest.mark.parametrize("which", ["data", "conservative"])
+def test_the_chosen_sign_of_d33_decides_eee_where_d22_vanishes(which):
+    # phi = 0, theta = 60 deg: OEP 9, section 4.5, printed to 0.001 pm/V.
+    d = crystal_bundle("BBO").dielectric_d(which)
+    assert _d_eff(d, 60, 0, "ee") == pytest.approx(0.047, abs=0.0005)
+    opposite = d.copy()
+    opposite[2, 2] *= -1
+    assert _d_eff(opposite, 60, 0, "ee") == pytest.approx(-0.007, abs=0.0005)
 
 
 def test_bbos_rays_are_the_recommended_ones():

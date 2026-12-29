@@ -33115,7 +33115,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Open:** d22, d31, d33 and d15 are `unavailable` in the record. The crystal gives
   BBO's axes and linear models, and refuses its tensor. Phase 2 enters the values with
   their sources.
-- **Status:** open.
+- **Resolved (2026-12-29):** phase 2 curated them (TC-1203, TC-1208 to TC-1213).
+- **Status:** resolved.
 
 ## TC-1203 Shoji et al. 1999: BBO's d22 and three ratios to it (2026-12-29)
 
@@ -33198,3 +33199,77 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** the sense of x is a choice (+Y would do with y = -X). It changes only the sign
   of d11, which is unknown.
 - **Status:** decided.
+
+## TC-1208 BBO's d31: Shoji et al.'s value over Klein et al.'s (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[coefficients.d31]`; OEP 9, Q2.
+- **Decision:** the maintainer's (Q2): |d31| = 0.018 d22 (Shoji et al. 1999, p. 622), 0.0396
+  pm/V, and not Klein et al.'s 0.26 +- 0.05 pm/V (2003, p. 166).
+- **Reason:** it comes with the d22 of the same paper, and two of its authors kept it in
+  their 2009 table of recommended standards (OEP 9, ref. 33; read then and not again here).
+  Klein et al. derive theirs from one weak signal, 0.10 pm/V in one sample, that an azimuth
+  error of about 1 degree would account for (TC-1204). Eimerl et al.'s bound, |d31| < 0.05
+  d11 (TC-1205), admits the first and not the second.
+- **Doubt:** the published magnitudes span 0.04 to 0.26 pm/V, and Shoji et al. state no
+  uncertainty, so the spread, and not a number of theirs, is the measure of it. Chen et al.
+  1985 (Sci. Sin. B 28, 235, p. 240; read for OEP 9 and not again here) lie between, at
+  0.07 d22 +- 50 %.
+- **Status:** decided.
+
+## TC-1209 BBO's conservative tensor: the permutation mean (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `kleinman_rule`; `optmat.solid.quadratic`;
+  OEP 9, section 4.4 and Q3.
+- **Decision:** the maintainer's (Q3): the mean of d_ijk over the permutations of ijk, the
+  fully symmetric part of the tensor. For 3m, d31 = d15 = (2 d15 + d31)/3.
+- **Checked:** it gives 0.0308 pm/V from 0.0264 (d15) and 0.0396 (d31). d22 and d33 keep
+  their values. The combination 2 d15 + d31, which enters eee, is unchanged.
+- **Doubt:** the departure it removes, -0.0044 (d15) and +0.0088 pm/V (d31), comes from ratios with no
+  stated uncertainty, and is not established as a violation of Kleinman symmetry.
+- **Status:** decided.
+
+## TC-1210 BBO's tensor holds at 1.064 um (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `wavelength_nm`; OEP 9, Q4.
+- **Decision:** the maintainer's (Q4): one constant tensor, from second-harmonic generation
+  of 1.064 um, the only wavelength at which Shoji et al. measured d33, d31 and d15.
+- **Doubt:** d22 falls from 2.6 pm/V at 0.532 um to 1.9 pm/V at 1.313 um (27 %), and Shoji et
+  al. find that Miller's rule does not describe it (p. 622: it would overestimate by 7 and
+  17 % at those wavelengths). The tensor is not scaled to other wavelengths or processes.
+- **Status:** decided.
+
+## TC-1211 BBO's d33: a chosen sign (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[coefficients.d33]`; OEP 9, section 4.5 and Q2.
+- **Decision:** the maintainer's (Q2): d33 takes the sign of d31. In 3m their relative sign
+  is a property of the crystal, not a convention, so the status is `chosen`.
+- **Evidence:** the search for OEP 9 (2026-12-01) found no measurement. Calculations
+  disagree; section 4.5 lists them. They were read then and not again for this entry.
+- **Effect:** none on a phase-matched ooe or oeo process, which d33 does not enter. For eee,
+  where the d22 term vanishes (phi = 0), it decides the result: at theta = 60 degrees, 0.047
+  pm/V for equal signs and -0.007 pm/V for opposite ones.
+- **Status:** decided; provisional until the sign is measured.
+
+## TC-1212 BBO's d15: a chosen sign (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[coefficients.d15]`; OEP 9, section 4.5 and Q2.
+- **Decision:** the maintainer's (Q2): d15 takes the sign of d31, which Kleinman symmetry
+  would make it. Its sign was not measured by Shoji et al., so the status is `chosen`.
+- **Effect:** with the opposite sign the permutation mean would be (0.0396 - 0.0528)/3 =
+  -0.0044 pm/V instead of 0.0308.
+- **Status:** decided; provisional until the sign is measured.
+
+## TC-1213 BBO's tensor against Klein et al.'s effective coefficients (2026-12-29)
+
+- **Where:** `tests/solid/test_bbo_crystal.py`, `test_kleins_effective_coefficients`.
+- **Checked:** no coefficient of the record comes from Klein et al. (2003), so their three
+  effective coefficients (p. 165) are held out. Type II in the XZ plane: 1.563 pm/V against
+  1.50 +- 0.07, inside the uncertainty.
+- **Disagreement 1:** type I in the YZ plane: 2.01 to 2.04 pm/V, over both cuts and both
+  tensors, against 1.76 +- 0.08, 3 to 4 times the uncertainty. The d22 term dominates. Klein
+  et al.'s own d22 and d31 give 1.84 at best (p. 166), so their two geometries differ too.
+- **Disagreement 2:** type I in the XZ plane, which is d31 alone: 0.0154 (data) or 0.0120
+  pm/V (conservative) against 0.10 +- 0.02. This is the conflict of TC-1208.
+- **Decision:** both are kept as they are, and the test fails if either changes. Neither is
+  used to adjust the tensor.
+- **Status:** open: no source found explains either.
