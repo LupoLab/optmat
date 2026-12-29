@@ -29,7 +29,7 @@ OEPs that have been accepted and are not yet final, each waiting to be picked up
 being implemented.
 
 - [OEP 9 — Second-order crystals: frames, the d tensor and one identity per
-  crystal](oeps/oep-0009-quadratic-crystals.md) (Accepted). A crystal record
+  crystal](oeps/oep-0009-quadratic-crystals.md) (In progress). A crystal record
   that bundles the per-axis linear models with a signed frame (dielectric axes,
   point-group setting and crystallographic axes kept apart), a new `second_order`
   family that stores coefficients as their sources print them, a constant quadratic
