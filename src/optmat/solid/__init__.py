@@ -9,8 +9,9 @@ published formulas, the metals' tables and the registry of recommended models), 
 et al.'s universal dispersion model (:mod:`optmat.solid.udm`), and fused silica's Kerr
 coefficient and Raman response (:mod:`optmat.solid.kerr`,
 :mod:`optmat.solid.raman_response`), and the optics of a plane stack of films
-(:mod:`optmat.solid.films`). The solid models' configurations and stored
-fits are in :data:`SOLID_DATA_DIRECTORY`.
+(:mod:`optmat.solid.films`). The point groups of crystals and what they allow of a
+quadratic tensor are in :mod:`optmat.solid.point_groups`. The solid models'
+configurations and stored fits are in :data:`SOLID_DATA_DIRECTORY`.
 """
 
 import importlib
@@ -29,6 +30,7 @@ _SUBMODULES: Final = (
     "fitting",
     "kerr",
     "models",
+    "point_groups",
     "raman_response",
     "raman_response_validation",
     "udm",
