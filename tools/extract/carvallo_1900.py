@@ -16,7 +16,8 @@ p. 469 prints 1,55995 too).
 
 Five lines are written to files of their own, excluded from use: line 7, whose
 wavelength has an illegible digit, and lines 22, 23 alpha, 23 beta and 24 alpha, whose
-printed wavelengths do not belong to their indices.
+printed wavelengths do not belong to their indices. So is the ordinary index of line 13,
+a probable misprint; its extraordinary index is sound.
 """
 
 import re
@@ -54,7 +55,8 @@ LINES = (
     ("Cd 25", ("219461",)),
     ("Cd 26", ("214439",)),
 )
-SET_ASIDE = ("Cd 7", "Cd 22", "Cd 23 alpha", "Cd 23 beta", "Cd 24 alpha")
+WRONG_LINES = ("Cd 7", "Cd 22", "Cd 23 alpha", "Cd 23 beta", "Cd 24 alpha")
+SET_ASIDE = {"e": WRONG_LINES, "o": (*WRONG_LINES, "Cd 13")}
 MISREAD = {"1.511 48": "1.511 18", "1.559 93": "1.559 95"}
 WAVELENGTH = re.compile(r"(0,)?\d{5,6}")
 INDEX = re.compile(r"1\.\d{3} \d\d")
@@ -83,7 +85,7 @@ def _micrometres(printed: tuple[str, ...]) -> str:
 
 
 def extract() -> dict[str, list[Point]]:
-    """Return Carvallo's indices of both rays, five lines apart from the rest."""
+    """Return Carvallo's indices of both rays, the lines set aside apart."""
     wavelengths, indices = _columns()
     expected = [text for _, printed in LINES for text in printed]
     if wavelengths != expected or len(indices) != len(LINES):
@@ -93,7 +95,7 @@ def extract() -> dict[str, list[Point]]:
     for (name, printed), pair in zip(LINES, indices, strict=True):
         for axis, cell in zip("eo", pair, strict=True):
             if cell:
-                suffix = "_set_aside" if name in SET_ASIDE else ""
+                suffix = "_set_aside" if name in SET_ASIDE[axis] else ""
                 point = Point(
                     name,
                     _micrometres(printed),

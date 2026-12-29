@@ -15,7 +15,7 @@ Martens's (martens_1901), which are relative to air; an index relative to vacuum
 vacuum (p. 465), as against that in the crystal, but the wavelengths tabulated are the \
 lines' air wavelengths on Rowland's scale.
 
-FIVE LINES ARE SET ASIDE, use = excluded (TC-1202). At four of them the printed \
+FIVE LINES ARE SET ASIDE, use = excluded (TC-1202), and n_o of a sixth. At four of them the printed \
 wavelength does not belong to the index: against ramachandran_1947's formula n_e is off by \
 +78e-5 (line 22), -119e-5 (23 alpha), -137e-5 (23 beta) and +204e-5 (24 alpha), and n_o by \
 +187e-5 (22), where the neighbouring lines are off by 11-25e-5. The indices are those of \
@@ -23,13 +23,13 @@ about 232.1, 230.7, 228.8 and 224.0 nm. The last two are cadmium lines (228.81 a
 nm in micheli_1902, Table 1), and 228.804 is printed one row higher, for 23 alpha: the \
 wavelength column seems to be displaced there. No corrected values are entered. At line 7 \
 one digit of the wavelength is illegible in the only copy at hand (441x07; the index fits \
-441.5 nm).
+441.5 nm). n_o of line 13 (313.32 nm), printed 1.713 94, is 2.8e-4 above ramachandran_1947's \
+formula, where its own n_e and the neighbouring lines are within 0.8e-4. 1.713 74 would be \
+0.7e-4 above it: probably a misprint, but the paper does not show it, and none is corrected.
 
 ACCURACY. 'a series whose precision reaches the fifth decimal of the index' (p. 478, in \
 translation). The paper also finds a constant 3e-5 between this series and its own of 1898 \
-(p. 469). n_o of line 13 (313.32 nm) is 2.8e-4 above ramachandran_1947's formula, where the \
-neighbouring lines and its own n_e are within 1.1e-4; the image prints 1.713 94, and no \
-correction is entered.
+(p. 469).
 
 NOT AT HAND: the infrared indices, 0.6-2.3 um, C. R. Acad. Sci. 126, 950 (1898). Tropf \
 (1997, doi:10.1016/b978-012544415-6.50126-6, pp. 708-709) reprints them; as a second-hand \
@@ -68,7 +68,7 @@ quantity = "refractive_index"
 abscissa_unit = "um"
 wavelength_medium = "standard_air"
 use = "primary"
-notes = "Table I (p. 468), column 'n Carvallo' of the ordinary ray, 20 C, 15 lines. The wavelength of lines 9, 10 and 12 beta gamma is the mean of the two printed."
+notes = "Table I (p. 468), column 'n Carvallo' of the ordinary ray, 20 C, 14 lines. The wavelength of lines 9, 10 and 12 beta gamma is the mean of the two printed."
 [datasets.parameters]
 axis = "o"
 temperature_k = 293.15
@@ -107,7 +107,7 @@ quantity = "refractive_index"
 abscissa_unit = "um"
 wavelength_medium = "standard_air"
 use = "excluded"
-notes = "Table I (p. 468), ordinary ray: the lines whose printed wavelength is illegible in one digit (line 7) or does not belong to the index (line 22). As printed; do not use (see the source notes, TC-1202)."
+notes = "Table I (p. 468), ordinary ray: the lines whose printed wavelength is illegible in one digit (line 7) or does not belong to the index (line 22), and line 13, whose index is probably misprinted. As printed; do not use (see the source notes, TC-1202)."
 [datasets.parameters]
 axis = "o"
 temperature_k = 293.15

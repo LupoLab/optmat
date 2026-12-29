@@ -112,10 +112,13 @@ of Sellmeier formulas (TC-1200, TC-1205), fitted to prism indices of 1898-1901.
   - Martens's prism (`martens_1901`, 18 °C), to which it was fitted: within 1.4e-4 at all
     37 lines, 199-768 nm, and within 2e-5 for the o ray above 300 nm.
   - Gifford's (`gifford_1902`, 15 °C) and Carvallo's (`carvallo_1900`, 20 °C): within 1e-4
-    above 300 nm, except one line of Carvallo's (2.8e-4), and within 3e-4 below.
+    above 300 nm. Below it both lie above the model, the more the shorter the wavelength:
+    by 0.5-1.1e-4 at 275 nm and 2.0-3.2e-4 at 214 nm, brought to 18 °C with Micheli's
+    dn/dT. Gifford's last o line, 209.9 nm, is 1.8e-4 below it.
   - Smartt & Steel's directly measured birefringence (1959, 436-656 nm, 20 °C): within
     3e-5. Their specimens differ by up to 6e-5.
-- **What to rely on.** 1e-4 in each index above 300 nm and 3e-4 below.
+- **What to rely on.** 1e-4 in each index above 300 nm. Below, the sources spread by up to
+  3e-4, and the model is at their low edge because it follows Martens.
 - **Temperature.** `micheli_1902` gives the absolute dn/dT of both rays from 211 to
   644 nm, mean of about 23-100 °C. At 589 nm it is +1.2e-6 (o) and +11.1e-6 per K (e), so
   the birefringence falls in size by about 1e-5 per K. The model does not use it.

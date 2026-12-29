@@ -15,7 +15,9 @@ WAVELENGTHS. Table 9 names each line by its wavelength cut to whole nanometres. 
 (p. 610) gives the wavelengths themselves, and they are the abscissae here. Do not use \
 Table 9's whole numbers: at 200 nm n_o changes by 5e-3 per nm. They are on the scale of \
 1890-1900 (Rowland's), about 3.5e-5 longer than today's, which moves n by at most 4e-5 \
-(n_o at 200 nm).
+(n_o at 200 nm). One line is in more doubt: 200.09 nm here, 0.20006 um in ramachandran_1947's \
+table of the same indices. The 0.03 nm is 1.5e-4 in n_o and 0.4e-4 in n_e, and which is right \
+is not known (TC-1201).
 
 AIR. 'For n and lambda the values measured in air are usually given' (p. 611, in \
 translation), and the paper names the vacuum where it uses it (fluorite, Table 4). So \

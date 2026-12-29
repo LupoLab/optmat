@@ -33069,7 +33069,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Finding:** both equations print the first pole as (0.500)². The text gives 500 Å (pp. 79
   and 80), 0.0500 µm, and with it the formulas reproduce Table I within 1.4e-5, except at
   1.8487 µm (o, 2.7e-5), 0.656278 µm (e, 3.8e-5) and the last line of o. Entered as a
-  correction. Eq. (7) also lacks the λ² of its last numerator. Tropf (1997,
+  correction. Eq. (7) also lacks the λ² of its last numerator, which Eq. (5) has; without it
+  n_e at 0.589 µm is 5e-4 low. It is restored in the entered terms and described in the
+  record: a `corrections` entry changes a number, not a formula's form. Tropf (1997,
   doi:10.1016/b978-012544415-6.50126-6, Table II) reprints both formulas so corrected.
 - **Finding:** Table I's last line, 2.1419 µm, is probably 2.1719 µm, Carvallo's line in
   Tropf's reprint. Its computed index, 1.62078, is the formula's at 2.175 µm.
@@ -33078,7 +33080,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   at 2.172 µm; −0.3e-5 to +9.3e-5 (e, 0.535-2.100 µm). The range therefore ends at the line
   at 2.0998 µm.
 - **Doubt:** the medium is not stated. The fitted indices are Martens's, in air (TC-1201).
-- **Status:** verified (2026-12-29); the infrared data are wanted.
+- **Status:** corrected (2026-12-29); the infrared data are wanted.
 
 ## TC-1201 martens_1901: prism indices of calcite (2026-12-29)
 
@@ -33093,6 +33095,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   (p. 611), and names the vacuum where it uses it.
 - **Doubt:** the wavelengths are on the scale of 1890-1900, about 3.5e-5 longer than
   today's: at most 4e-5 in n (o ray at 200 nm). No uncertainty is stated.
+- **Doubt:** Table 1 gives the line named 200 as 200.09 nm; ramachandran_1947's Table I has
+  the same indices at 0.20006 µm. The 0.03 nm is 1.5e-4 in n_o and 0.4e-4 in n_e. Which is
+  right is not known. As printed.
 - **Status:** verified (2026-12-29).
 
 ## TC-1202 carvallo_1900: prism indices of calcite (2026-12-29)
@@ -33108,8 +33113,10 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   24α, +204 (e); the neighbouring lines are at +11 to +25. The indices of 23β and 24α fit
   228.8 and 224.0 nm, cadmium lines. At line 7 a digit of the wavelength is illegible. These
   five lines are kept as printed in files of their own, `use = "excluded"`.
-- **Doubt:** n_o of line 13 (313.32 nm) is 2.8e-4 above the formula, unlike n_e there
-  (3e-5). The digit is clear in the image; not corrected.
+- **Doubt:** n_o of line 13 (313.32 nm), printed 1.713 94, is 2.8e-4 above the formula; n_e
+  there is at 0.3e-4 and the neighbouring n_o at 0.6-0.7e-4. 1.713 74 would be at 0.7e-4, so
+  a misprint is likely. The paper does not show it, so the value is not corrected but set
+  aside with the five lines.
 - **Medium:** not stated; read as air: n_e at the sodium line is 4e-5 above Martens's.
 - **Status:** open: the four wavelengths and line 13.
 
@@ -33155,11 +33162,18 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   |---|---|---|
   | martens_1901, 18 °C | −1.6 to +13.9 | −11.2 to +9.8 |
   | gifford_1902, 15 °C, above 300 nm | −3.0 to +8.0 | −4.3 to +3.8 |
-  | gifford_1902, below 300 nm | −23.5 to +26.0 | +4.9 to +23.1 |
-  | carvallo_1900, 20 °C, above 300 nm | −0.4 to +5.7, one line +27.5 | +1.7 to +6.7 |
+  | gifford_1902, below 300 nm | +5.0 to +26.0, last line −23.5 | +4.9 to +23.1 |
+  | carvallo_1900, 20 °C, above 300 nm | −0.4 to +5.7 | +1.7 to +6.7 |
   | carvallo_1900, below 300 nm | +7.1 to +22.3 | +4.0 to +25.3 |
 
-  Absolute n_o and n_e of 1.66668 and 1.49041 at 500 nm, 1.64407 and 1.48048 at 1 µm.
+- **The ultraviolet:** the two independent prisms lie above the model, which follows
+  Martens. Ramachandran himself notes that Martens departs slightly from others below 0.3 µm
+  (p. 80). Brought to 18 °C with
+  micheli_1902's dn/dT, the largest differences, at 214 nm, are +3.2e-4 (o) and +3.0e-4 (e)
+  for gifford_1902 and +2.0e-4 (e) for carvallo_1900; gifford_1902's o line at 209.9 nm is at
+  −1.8e-4.
+- **Values:** absolute n_o and n_e of 1.66668 and 1.49041 at 500 nm, 1.64407 and 1.48048 at
+  1 µm.
 - **Birefringence:** −0.1628 at 1064 nm. Smartt & Steel's direct measurement (1959,
   doi:10.1364/josa.49.000710, Table IV, 436-656 nm, 20 °C) minus the model: +0.2e-5 to
   +2.6e-5; their specimens differ by up to 6e-5 (Table V). It is not curated: there is no
@@ -33167,5 +33181,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Not adopted:** Tropf's own n_o formula in the 1997 handbook, 1-3e-3 too high below
   0.31 µm; Ghosh's 1999 refit (doi:10.1016/s0030-4018(99)00091-7), rms 3-4e-4 against its
   own data.
-- **Limits:** 1e-4 above 300 nm, 3e-4 below; lossless; no temperature dependence.
+- **Another opinion:** Tropf (1997, p. 702) calls these formulas 'accurate only to the third
+  decimal place'. The differences above are smaller.
+- **Limits:** 1e-4 above 300 nm; below, a spread of up to 3e-4 with the model at its low
+  edge; lossless; no temperature dependence.
 - **Status:** open: proposed, for the maintainers' decision.
