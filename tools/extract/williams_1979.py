@@ -6,7 +6,7 @@
 
 **Table I** (p. 1478): the ordinary index at 19 wavelengths and the extinction
 coefficient, in units of 1e-6, at 10. The one cell the library leaves unresolved is a
-heading; it was compared with the image (TC-1201).
+heading; it was compared with the image (TC-1243).
 """
 
 from _library import Point, archive_table, number, write

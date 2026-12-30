@@ -33059,7 +33059,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
 
-## TC-1200 laporte_1983: MgF2 in the vacuum ultraviolet (2026-12-29)
+## TC-1242 laporte_1983: MgF2 in the vacuum ultraviolet (2026-12-29)
 
 - **Where:** `data/sources/laporte_1983.toml`, `tools/extract/laporte_1983.py`.
 - **Transcribed:** Table 2 (p. 1065): n_o at 25 °C, 24 wavelengths, 113.70-200.00 nm, and the
@@ -33085,7 +33085,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Not entered:** LiF (Tables 1 and 3).
 - **Status:** verified (2026-12-29).
 
-## TC-1201 williams_1979: n and k of MgF2, 115-500 nm (2026-12-29)
+## TC-1243 williams_1979: n and k of MgF2, 115-500 nm (2026-12-29)
 
 - **Where:** `data/sources/williams_1979.toml`, `tools/extract/williams_1979.py`.
 - **Transcribed:** Table I (p. 1478): n at 19 wavelengths, k at 10 (in 1e-6), against the
@@ -33107,7 +33107,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   upper bound for a good one.
 - **Status:** verified (2026-12-29).
 
-## TC-1202 MgF2 below 203 nm: no recommended model (2026-12-29)
+## TC-1244 MgF2 below 203 nm: no recommended model (2026-12-29)
 
 - **Decision (proposed):** the recommended models stay dodge_1984's, 202.6 nm and longer.
 - **Why:** the data do not contradict Dodge's formula, but at 1.5-3e-3 they cannot extend one

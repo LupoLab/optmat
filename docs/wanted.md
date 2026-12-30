@@ -285,7 +285,7 @@ TC-393, TC-325 onwards):
   - **the vacuum ultraviolet of silver and gold** (40-200 nm), where the curated sources
     spread by 20-50 % in k (TC-646): a modern measurement of both n and k;
   - **MgF2's temperature dependence:** A. Feldman et al., NBS Tech. Note 993 (1979);
-  - **MgF2's extraordinary index below 203 nm** (TC-1202): a direct measurement, and one of
+  - **MgF2's extraordinary index below 203 nm** (TC-1244): a direct measurement, and one of
     n_o to better than 1e-3, which could extend Dodge's formula;
 - **Silica's linear index:**
   - Popova et al. (1972), the IR data behind Kitamura's model;

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The crystals' recommended models (TC-545, TC-546, TC-1095, TC-1200)."""
+"""The crystals' recommended models (TC-545, TC-546, TC-1095, TC-1242)."""
 
 import csv
 import dataclasses
@@ -143,7 +143,7 @@ def test_bbo_needs_its_axis():
 
 def test_mgf2_vacuum_ultraviolet_index_against_dodge():
     # Laporte's n_o against Dodge's formula extrapolated below 202.6 nm, as the manual
-    # states it (TC-1202): no disagreement within the data's 1.5e-3 from 140 to 200 nm,
+    # states it (TC-1244): no disagreement within the data's 1.5e-3 from 140 to 200 nm,
     # and a failure of the extrapolation towards the cutoff.
     data = _dataset("laporte_1983/n_o_25C")
     wavelength = data.vacuum_wavelength()
@@ -157,7 +157,7 @@ def test_mgf2_vacuum_ultraviolet_index_against_dodge():
 
 
 def test_mgf2_the_two_vacuum_ultraviolet_sources():
-    # Williams minus Laporte (interpolated), as the manual states it (TC-1202).
+    # Williams minus Laporte (interpolated), as the manual states it (TC-1244).
     laporte, williams = (
         _dataset(key) for key in ("laporte_1983/n_o_25C", "williams_1979/n_o")
     )
@@ -173,7 +173,7 @@ def test_mgf2_the_two_vacuum_ultraviolet_sources():
 
 def test_mgf2_absorption_of_williamss_crystal():
     # alpha = 4 pi k / lambda (1/cm) at 160, 180 and 190 nm: 4 to 8 times the ordinary
-    # ray's in Steinmetz et al. 1967, Table I, which is why k is only a check (TC-1201).
+    # ray's in Steinmetz et al. 1967, Table I, which is why k is only a check (TC-1243).
     data = _dataset("williams_1979/k")
     wavelength = data.vacuum_wavelength()
     alpha = 4 * np.pi * data.scaled_values() / wavelength / 100
@@ -198,7 +198,7 @@ def _laporte_index(formula, energy):
 
 
 def test_mgf2_dispersion_equation_holds_laportes_indices():
-    # Eq. (1) with Table 5's parameters, at the six temperatures (TC-1200). The computed
+    # Eq. (1) with Table 5's parameters, at the six temperatures (TC-1242). The computed
     # indices of Table 4, the last item of the 'printed' column at the five low
     # temperatures, are reproduced to 7e-5 (four decimals, and the parameters'
     # rounding); the measured ones lie up to 3.13e-3 from the fit.

@@ -12,10 +12,10 @@
 
 The ``sigma`` column holds the stated accuracy: 0.0015, and 0.003 below 120 nm. The
 paper (p. 1063) says that it falls to 'about 0.002-0.003 when the cutoff was
-approached' and not where; the 120 nm is optmat's choice (TC-1200).
+approached' and not where; the 120 nm is optmat's choice (TC-1242).
 
 LiF (Tables 1 and 3) is not extracted. Table 4 is markup only; its cells, and those of
-Table 2 the library leaves unresolved, were compared with the images (TC-1200).
+Table 2 the library leaves unresolved, were compared with the images (TC-1242).
 """
 
 from _library import Point, archive_html_table, archive_table, number, write

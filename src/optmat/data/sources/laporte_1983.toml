@@ -30,7 +30,7 @@ Appendix A; the footnote's 'Ref. 17' is Hunter 1964, a wrong number).
 
 JOINING dodge_1984. Over 140-200 nm n_o is within 2.5e-3 of Dodge's formula extrapolated \
 from 202.6 nm, by -0.6e-3 on average with a scatter of 1.1e-3: no disagreement within the \
-stated accuracy. Below 135 nm the extrapolation fails, by 0.023 at 121.5 nm (TC-1202).
+stated accuracy. Below 135 nm the extrapolation fails, by 0.023 at 121.5 nm (TC-1244).
 
 NOT ENTERED: LiF (Tables 1 and 3), and Table 5's fit of it.
 
@@ -44,7 +44,7 @@ printed = "n^2 = 1 + a (E_o^2 - E^2)/((E_o^2 - E^2)^2 + gamma^2 E^2) + b/(E_1^2 
 variable = "E: photon energy in eV, 1239.8521/lambda(nm)"
 range = "the measured range at 25 C, to 200 nm"
 coefficients = { a = "29", E_o = "11.8978", gamma = "0.34551", b = "308.978", E_1 = "21.3297" }
-check = "Reproduces Table 4's 13 computed indices at 25 C within 7e-5. Table 2's 24 measured indices are -2.3e-3 to +1.9e-3 from it. Checked 2026-12-29 (TC-1200)."
+check = "Reproduces Table 4's 13 computed indices at 25 C within 7e-5. Table 2's 24 measured indices are -2.3e-3 to +1.9e-3 from it. Checked 2026-12-29 (TC-1242)."
 notes = "n_o at 25 C. a is held at one value for all temperatures. A real index with a damped resonance, a form optmat does not evaluate."
 
 [[formulas]]
@@ -55,7 +55,7 @@ printed = "n^2 = 1 + a (E_o^2 - E^2)/((E_o^2 - E^2)^2 + gamma^2 E^2) + b/(E_1^2 
 variable = "E: photon energy in eV, 1239.8521/lambda(nm)"
 range = "the measured range at 0 C, to 200 nm"
 coefficients = { a = "29", E_o = "11.9203", gamma = "0.33249", b = "306.261", E_1 = "21.2337" }
-check = "Reproduces Table 4's 14 computed indices at 0 C within 7e-5. The measured indices are -2.9e-3 to +2.2e-3 from it. Checked 2026-12-29 (TC-1200)."
+check = "Reproduces Table 4's 14 computed indices at 0 C within 7e-5. The measured indices are -2.9e-3 to +2.2e-3 from it. Checked 2026-12-29 (TC-1242)."
 notes = "n_o at 0 C. a is held at one value for all temperatures. A real index with a damped resonance, a form optmat does not evaluate."
 
 [[formulas]]
@@ -66,7 +66,7 @@ printed = "n^2 = 1 + a (E_o^2 - E^2)/((E_o^2 - E^2)^2 + gamma^2 E^2) + b/(E_1^2 
 variable = "E: photon energy in eV, 1239.8521/lambda(nm)"
 range = "the measured range at -50 C, to 200 nm"
 coefficients = { a = "29", E_o = "11.9557", gamma = "0.32893", b = "305.007", E_1 = "21.1716" }
-check = "Reproduces Table 4's 15 computed indices at -50 C within 7e-5. The measured indices are -2.1e-3 to +2.1e-3 from it. Checked 2026-12-29 (TC-1200)."
+check = "Reproduces Table 4's 15 computed indices at -50 C within 7e-5. The measured indices are -2.1e-3 to +2.1e-3 from it. Checked 2026-12-29 (TC-1242)."
 notes = "n_o at -50 C. a is held at one value for all temperatures. A real index with a damped resonance, a form optmat does not evaluate."
 
 [[formulas]]
@@ -77,7 +77,7 @@ printed = "n^2 = 1 + a (E_o^2 - E^2)/((E_o^2 - E^2)^2 + gamma^2 E^2) + b/(E_1^2 
 variable = "E: photon energy in eV, 1239.8521/lambda(nm)"
 range = "the measured range at -100 C, to 200 nm"
 coefficients = { a = "29", E_o = "11.9906", gamma = "0.30037", b = "300.471", E_1 = "21.0044" }
-check = "Reproduces Table 4's 16 computed indices at -100 C within 7e-5. The measured indices are -2.1e-3 to +2.2e-3 from it. Checked 2026-12-29 (TC-1200)."
+check = "Reproduces Table 4's 16 computed indices at -100 C within 7e-5. The measured indices are -2.1e-3 to +2.2e-3 from it. Checked 2026-12-29 (TC-1242)."
 notes = "n_o at -100 C. a is held at one value for all temperatures. A real index with a damped resonance, a form optmat does not evaluate."
 
 [[formulas]]
@@ -88,7 +88,7 @@ printed = "n^2 = 1 + a (E_o^2 - E^2)/((E_o^2 - E^2)^2 + gamma^2 E^2) + b/(E_1^2 
 variable = "E: photon energy in eV, 1239.8521/lambda(nm)"
 range = "the measured range at -150 C, to 200 nm"
 coefficients = { a = "29", E_o = "12.0275", gamma = "0.2569", b = "293.252", E_1 = "20.7504" }
-check = "Reproduces Table 4's 16 computed indices at -150 C within 7e-5. The measured indices are -2.3e-3 to +3.0e-3 from it. Checked 2026-12-29 (TC-1200)."
+check = "Reproduces Table 4's 16 computed indices at -150 C within 7e-5. The measured indices are -2.3e-3 to +3.0e-3 from it. Checked 2026-12-29 (TC-1242)."
 notes = "n_o at -150 C. a is held at one value for all temperatures. A real index with a damped resonance, a form optmat does not evaluate."
 
 [[formulas]]
@@ -99,7 +99,7 @@ printed = "n^2 = 1 + a (E_o^2 - E^2)/((E_o^2 - E^2)^2 + gamma^2 E^2) + b/(E_1^2 
 variable = "E: photon energy in eV, 1239.8521/lambda(nm)"
 range = "the measured range at -193 C, to 200 nm"
 coefficients = { a = "29", E_o = "12.0226", gamma = "0.3594", b = "295.855", E_1 = "20.8448" }
-check = "Reproduces Table 4's 16 computed indices at -193 C within 7e-5. The measured indices are -3.1e-3 to +2.3e-3 from it. Checked 2026-12-29 (TC-1200)."
+check = "Reproduces Table 4's 16 computed indices at -193 C within 7e-5. The measured indices are -3.1e-3 to +2.3e-3 from it. Checked 2026-12-29 (TC-1242)."
 notes = "n_o at -193 C. a is held at one value for all temperatures. A real index with a damped resonance, a form optmat does not evaluate."
 
 [[datasets]]

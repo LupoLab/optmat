@@ -105,7 +105,7 @@ two sources measured the ordinary index, both absolute:
   below 120 nm).
 - `williams_1979`: 115-500 nm at 22 °C, stated accuracy 2e-3, with the extinction
   coefficient at 115-190 nm. That is one crystal's, and at 160-190 nm it absorbs 4-8 times
-  more than another measured in 1967: treat it as an upper bound (TC-1201).
+  more than another measured in 1967: treat it as an upper bound (TC-1243).
 - **They disagree near the cutoff:** within 4.5e-3 of each other from 125 to 200 nm, but
   Williams is 0.02 lower at 115-120 nm. Laporte et al.
   attribute this to surface effects in the critical-angle method. At 115 nm Williams may
@@ -118,7 +118,7 @@ two sources measured the ordinary index, both absolute:
     data there, not the extrapolation.
 - **The extraordinary index was not measured.** `laporte_1983/n_e_deduced_25C` was deduced
   from a separately measured birefringence, which changes sign at 119.4 nm. At longer
-  wavelengths n_e is the larger; at shorter ones, n_o (TC-1200 to TC-1202).
+  wavelengths n_e is the larger; at shorter ones, n_o (TC-1242 to TC-1244).
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.
