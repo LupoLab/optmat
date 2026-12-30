@@ -1,9 +1,12 @@
 # The window crystals
 
 CaF2, MgF2, BaF2 and sapphire (`Al2O3`) are the window and substrate crystals of
-ultrafast optics, N-BK7 its commonest glass, and BBO its commonest nonlinear crystal.
-Each recommended model is the Sellmeier formula of its source, made absolute (TC-545,
-TC-546, TC-651, TC-1095). This page explains the
+ultrafast optics, N-BK7 its commonest glass, BBO its commonest nonlinear crystal, and
+YAG a laser host and a bulk medium for supercontinuum generation. YVO4 is a strongly
+birefringent crystal for polarisers and beam displacers, and calcite (`CaCO3`) the classic
+crystal of polarising prisms. Each recommended model is the Sellmeier formula of its
+source, made absolute (TC-545, TC-546, TC-651, TC-1095, TC-1212, TC-1234, TC-1241). This
+page explains the
 reference-medium corrections, source agreement and temperature limits. Read
 {doc}`solid` for the common interface and {doc}`/quickstart` for a first calculation.
 
@@ -32,6 +35,11 @@ models("CaF2")  # every model of CaF2, by name
 | N-BK7 |  | `schott_2023/sellmeier` | 313-2326 | 20 °C, catalogue | air, 1013.3 hPa | 1.52184 | 1.50791 |
 | BBO | o | `tamosauskas_2018/sellmeier_o` | 188-5201 | not stated (20 °C assumed) | room air (inferred) | 1.67774 | 1.65604 |
 | BBO | e | `tamosauskas_2018/sellmeier_e` | 188-5201 | not stated (20 °C assumed) | room air (inferred) | 1.55735 | 1.54312 |
+| YAG |  | `zelmon_1998/sellmeier` | 403-5502 | 21 °C | room air (inferred) | 1.84244 | 1.81646 |
+| YVO4 | o | `zelmon_2010/sellmeier_o` | 400-5001 | room temperature (23 °C assumed) | room air (inferred) | 2.03108 | 1.96093 |
+| YVO4 | e | `zelmon_2010/sellmeier_e` | 400-5001 | room temperature (23 °C assumed) | room air (inferred) | 2.27102 | 2.17023 |
+| CaCO3 | o | `ramachandran_1947/sellmeier_o` | 200-2100 | 18 °C | air (inferred) | 1.66668 | 1.64407 |
+| CaCO3 | e | `ramachandran_1947/sellmeier_e` | 200-2100 | 18 °C | air (inferred) | 1.49041 | 1.48048 |
 <!-- crystals:end -->
 
 **Relative to a gas, made absolute.** A prism refractometer measures the index relative
@@ -68,18 +76,21 @@ reference-medium correction (TC-545, TC-546).
   transmittance. `BK7` (the older catalogue glass) and `N-BK7` are distinct materials.
 
 **How well each formula holds its paper.** With its reference gas removed, each formula
-reproduces its paper's table (`tests/solid/test_crystals.py`; BBO's paper prints none):
+reproduces its paper's table (`tests/solid/test_crystals.py`; the papers of BBO and YVO4
+print none, and YAG's is below):
 - Daimon's reproduces the 69 measured indices within 1.9e-6 (rms 6e-7).
 - Dodge's and Malitson's reproduce their computed columns to the printed digit, apart
   from a few printed values their authors do not explain (TC-546).
+- Ramachandran's reproduce his computed columns within 1.4e-5, apart from three printed
+  values (TC-1236).
 
 The papers state their accuracy as follows:
 - Daimon: 6e-7 (rms of the fit), with a stated uncertainty per wavelength;
 - Dodge: "better than 2e-5";
 - Malitson: 2e-5 to 3e-5.
 
-**Temperature.** Each model is at its paper's temperature, between 19 and 25 °C (BBO's, not stated,
-is taken as 20 °C). For
+**Temperature.** Each model is at its paper's temperature, between 18 and 25 °C (BBO's, not stated,
+is taken as 20 °C; YVO4's, 'room temperature', as 23 °C). For
 CaF2 near room temperature, dn/dT is about −1.1e-5 per K: 4 K moves n by 4e-5, more
 than the formulas' uncertainty. `daimon_2002/sellmeier_25C` gives CaF2 at 25 °C, and
 Daimon's measured dn/dT is `daimon_2002/dndt`.
@@ -96,7 +107,89 @@ above both rays, compared like for like, while the birefringence agrees within 2
 use these formulas for phase matching and dispersion, and treat the absolute index as
 uncertain at the 1e-3 level. Only the
 principal indices are curated; the extraordinary index at an angle θ to the optic
-axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
+axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e². BBO's point group is 3m;
+{doc}`second_order` gives its axes and its two rays as one crystal, and the state of its
+quadratic tensor.
+
+**YAG, a laser host.** Undoped yttrium aluminium garnet (Y3Al5O12) is cubic, with one
+index. The model is Zelmon, Small & Page's 1998 formula (TC-1211, TC-1212), fitted to 46
+minimum-deviation indices of one Czochralski-grown prism at 21 °C.
+- **How well it holds.** The formula follows the table within 2.2e-4 (rms 9e-5). The
+  paper gives the scatter of its five runs as below 2e-4.
+- **The gap.** No index was measured between 1.2 and 2.3 µm: there the formula
+  interpolates. The zero of the group-velocity dispersion that it gives, 1.605 µm, lies
+  in this gap. The two later formulas below put it at 1.63 µm (Sato & Taira) and 1.53 µm
+  (Hrabovský et al.).
+- **Relative to air.** The paper does not state the medium. It calibrated its
+  spectrometer on CaF2, to within 2e-5 of Malitson's values, which are read as relative
+  to room air (above); so its indices are too.
+- **The absolute index is uncertain by a few 1e-4.** The paper finds its indices about
+  0.003 below Bond's of 1965 and could not account for the difference. Two later
+  measurements, whose YAG data are not curated, agree with it and leave Bond as the outlier:
+  - Sato & Taira's prism ([2014](https://doi.org/10.1364/ome.4.000876)), within 1.4e-4 at
+    0.42-1.6 µm;
+  - Hrabovský et al.'s ellipsometry ([2021](https://doi.org/10.1364/ome.417670)), within
+    6.5e-4 at 0.403-1.69 µm.
+
+  Sato & Taira do not say whether their index is relative to air or to vacuum. The two
+  differ by about 5e-4, so their agreement does not settle the medium of Zelmon's.
+- **Not covered:** the ultraviolet below 403 nm, dn/dT, and the absorption. The model is
+  lossless.
+
+**YVO4, for polarisers and beam displacers.** Yttrium orthovanadate is positive uniaxial,
+with a birefringence n_e − n_o of 0.208 at 1064 nm. The model is Zelmon et al.'s 2010
+pair of formulas (TC-1230, TC-1234), fitted to minimum-deviation indices of one prism.
+- **The prism was doped,** with 0.5 % Nd. Sato & Taira find undoped and 1 % Nd-doped YVO4
+  equal within 2e-4, so the formulas are used for the undoped crystal.
+- **How well the sources agree.** Three laboratories measured both rays. Against the
+  model, as printed:
+  - Shi et al.'s undoped crystal (`shi_2001`, 20 °C) agrees within 2e-4 at 633, 1080 and
+    1341 nm. At 488 nm it is 4e-4 lower for the o ray and 9e-4 lower for the e ray, and
+    Sato & Taira's e ray agrees with Shi's there.
+  - Sato & Taira's undoped crystal (`sato_2014`, 0.42-1.6 µm) is 1.0e-3 (o) and 1.4e-3
+    (e) higher near 1.06 µm.
+  - Liang et al. (2011, doi:10.1364/ol.36.003741) measured the group indices at 1064 nm,
+    1.9987 (o) and 2.2222 (e): 3e-4 and 1e-4 above the model's.
+- **What to rely on.** Treat the absolute index as uncertain at the 1e-3 level, and the
+  birefringence at 6e-4 from 0.49 to 1.6 µm.
+- **Beyond 1.6 µm the index stands on one paper.** The one other measurement there is of the
+  birefringence: Luo et al. (2006, doi:10.1364/ol.31.000616), 2.2-5.3 µm.
+  - As printed it is 0.017-0.040 above the model.
+  - Its fringe order was fixed from the fringes' spacing, which gives the group
+    birefringence. Read 6 orders lower, it is 0.6-1.1e-3 below the model to 4.9 µm and
+    1.4e-3 at 5.0 µm. This reading is optmat's, not the paper's (TC-1235).
+- **Another published formula.** DeShazer's (2002, doi:10.1117/12.452881) is 3.5e-3 (o) and
+  5.5e-3 (e) above the model at 1.55 µm, where Sato & Taira's is within 1.4e-3 of it. It has
+  no infrared pole, and by 3.4 µm it is 0.03-0.04 above (TC-1235).
+- **Temperature.** Four papers give dn/dT, all positive. At 1.06-1.1 µm they give 14-17
+  (o) and 8-10.5 (e) × 1e-6 per K: `zelmon_2010/dndt_o`, `shi_2001/dndt_o`,
+  `loiko_2015/dndt_o_1060nm`, `sato_2014/dndt_o`, and the same for e. The model does not
+  use them.
+- **Not covered:** the index below 0.4 µm, and the absorption. The model is lossless, but
+  DeShazer reports a weak intrinsic absorption, 1.4 cm⁻¹ at 4.1 µm (p. 11).
+
+**Calcite, for polarising prisms.** Calcite is negative uniaxial, with a large birefringence:
+n_e − n_o is −0.163 at 1064 nm and −0.236 at 250 nm. The model is Ramachandran's 1947 pair
+of Sellmeier formulas (TC-1236, TC-1241), fitted to prism indices of 1898-1901.
+- **A misprint.** The paper prints the first pole as 0.500 µm in both formulas. It is
+  0.0500 µm, as its text and its computed table show, and optmat uses that.
+- **How well the sources agree.** Against the model, as printed:
+  - Martens's prism (`martens_1901`, 18 °C), to which it was fitted: within 1.4e-4 at all
+    37 lines, 199-768 nm, and within 2e-5 for the o ray above 300 nm.
+  - Gifford's (`gifford_1902`, 15 °C) and Carvallo's (`carvallo_1900`, 20 °C): within 1e-4
+    above 300 nm. Below it both lie above the model, the more the shorter the wavelength:
+    by 0.5-1.1e-4 at 275 nm and 2.0-3.2e-4 at 214 nm, brought to 18 °C with Micheli's
+    dn/dT. Gifford's last o line, 209.9 nm, is 1.8e-4 below it.
+  - Smartt & Steel's directly measured birefringence (1959, 436-656 nm, 20 °C): within
+    3e-5. Their specimens differ by up to 6e-5.
+- **What to rely on.** 1e-4 in each index above 300 nm. Below, the sources spread by up to
+  3e-4, and the model is at their low edge because it follows Martens.
+- **Temperature.** `micheli_1902` gives the absolute dn/dT of both rays from 211 to
+  644 nm, mean of about 23-100 °C. At 589 nm it is +1.2e-6 (o) and +11.1e-6 per K (e), so
+  the birefringence falls in size by about 1e-5 per K. The model does not use it.
+- **Not covered:** beyond 2.1 µm, where no prism data are in hand, and the absorption. The
+  model is lossless; Gifford reports that calcite "rapidly loses transparency" below
+  214 nm (p. 337).
 
 **MgF2 below 203 nm: data, no model.** The recommended formulas stop at 202.6 nm. Below it
 two sources measured the ordinary index, both absolute:
@@ -122,3 +215,43 @@ two sources measured the ordinary index, both absolute:
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.
+
+**Ionisation and carriers in sapphire: data, no model.** `temnov_2006` gives the
+six-photon coefficients for linear and circular light at 800 nm, the surface-breakdown
+thresholds, and the collision time (1.2 fs) and lifetime (100 ps) of the carriers a pulse
+excites. `shan_2003` gives the scattering time of electrons that have cooled to the
+lattice, 95 fs at room temperature and 5 ps at 40 K: a different regime, which must not
+stand in for the collision time in an intense pulse (TC-1216). `quere_2001` records the
+rate equation that describes the excitation of MgO without an avalanche (TC-1218).
+
+## YAG's absorption edge and multiphoton absorption
+
+These are curated data, not models, and optmat recommends none of them (TC-1226 to
+TC-1229).
+
+- **The edge.** The lowest excitation of YAG is an exciton at 7.0 eV
+  (`tomiki_1989`, `tomiki_1993`), seen as a weak shoulder of ε₂ at room temperature.
+  Below it the absorption falls exponentially. `tomiki_1989/urbach_rule` gives this tail
+  against photon energy, fitted at 34, 78 and 292 K.
+- **The band gap.** No measured interband gap of YAG is curated. Tomiki et al. suppose 7 to
+  8 eV; `hrabovsky_2021` quotes an estimate of around 8 eV, from Tomiki et al. (1989) and
+  Kucera et al. (1990). The 6.5 eV that models take (`silva_2012`, `cheng_2018`,
+  `galinis_2015`, `xu_2007`) lies on the tail, where the absorption constant is 13 cm⁻¹
+  at 292 K, below the exciton.
+- **Multiphoton absorption at 800 nm.** `okhrimchuk_2009` fits a five-photon coefficient,
+  β₅ = 3.1 × 10⁻⁵¹ cm⁷/W⁴ (dI/dz = −β₅I⁵), to the transmittance of focused 115-fs pulses.
+  It rests on an estimated focus and neglects self-focusing: take it as an order of
+  magnitude.
+- **Whether that absorption frees carriers is disputed.** β₅ measures absorbed energy.
+  Kononenko et al. ([2017](https://doi.org/10.1088/1612-202x/aa6dd3)) see no sign of free
+  carriers in YAG after 140-fs, 800-nm pulses; their estimates suggest that bound states
+  are excited directly, though they say that the missing sign cannot by itself prove it.
+  A carrier density computed from β₅ is therefore uncertain (OEP 13 treats the question as
+  open).
+- **The collision time**, 1 fs, comes from a simulation fitted to the same measurement,
+  which the authors call poor at low energies, and presumes the free-carrier plasma that is
+  in dispute.
+- The same paper gives the pulse energies at which the index of YAG, YAG:Nd³⁺, YAG:Cr⁴⁺,
+  fused silica and BK7 changes permanently, each for a spherical and for an astigmatic beam
+  (`parameters.focusing`; the size of the astigmatic focus is not given), and coefficients
+  for silica and BK7 whose order it could not settle.

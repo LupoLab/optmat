@@ -29,7 +29,7 @@ OEPs that have been accepted and are not yet final, each waiting to be picked up
 being implemented.
 
 - [OEP 9 — Second-order crystals: frames, the d tensor and one identity per
-  crystal](oeps/oep-0009-quadratic-crystals.md) (Accepted). A crystal record
+  crystal](oeps/oep-0009-quadratic-crystals.md) (In progress). A crystal record
   that bundles the per-axis linear models with a signed frame (dielectric axes,
   point-group setting and crystallographic axes kept apart), a new `second_order`
   family that stores coefficients as their sources print them, a constant quadratic
@@ -136,3 +136,21 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
   polarisation, electron accounting, plasma coupling and propagation energy balance
   (TC-1057). The internal atomic fixtures test material coefficients and conventions.
   Tracked in [#36](https://github.com/LupoLab/optmat/issues/36).
+- [OEP 13 — Ionisation of transparent solids: rates, avalanche laws and parameter
+  sets](oeps/oep-0013-solid-ionisation.md) (Draft). For solprop's SEP 5
+  (LupoLab/solprop#116). It covers:
+  - the multiphoton and Keldysh rates behind one interface, the latter bare or scaled to
+    a measured rate, for linear and circular light;
+  - three kinds of avalanche law: none; a simple one, as a corrected law or a fitted
+    coefficient; and dynamical rate equations;
+  - parameter sets for fused silica, sapphire and YAG, each number with its source.
+
+  Carrier dynamics and the effect on the pulse stay with solprop. The default sets are
+  open. Tracked in [#93](https://github.com/LupoLab/optmat/issues/93).
+- [OEP 14 — Measured birefringence, and crystal axes modelled as a
+  pair](oeps/oep-0014-birefringence.md) (Draft; In review). A curated quantity for the directly
+  measured difference of two principal indices, with its sign and reference medium
+  defined; a model that gives one axis as another's plus a fitted birefringence; and the
+  phase and group birefringence of any curated crystal. Crystalline quartz first.
+  Optical rotation is left to a later proposal.
+  Tracked in [#97](https://github.com/LupoLab/optmat/issues/97).

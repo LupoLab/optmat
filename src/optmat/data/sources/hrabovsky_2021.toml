@@ -1,0 +1,40 @@
+citation = "J. Hrabovsky, M. Kucera, L. Palousova, L. Bi and M. Veis, \"Optical characterization of Y3Al5O12 and Lu3Al5O12 single crystals\", Opt. Mater. Express 11, 1218 (2021)" # codespell:ignore mater
+doi = "10.1364/ome.417670"
+library = "Hrabovsky_2021_OpticalCharacterizationY3Al5O12"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Mueller-matrix spectroscopic ellipsometry (0.73-6.42 eV, 193-1700 nm, 55-75 deg) of \
+undoped Czochralski YAG and LuAG crystals (Crytur, 5N oxides, annealed in an oxidizing \
+atmosphere, (111) discs 0.5 mm thick, one face matt), fitted with a Sellmeier formula and a \
+surface-roughness layer; transmission at normal incidence, 1.24-6.52 eV, for the extinction \
+coefficient."""
+notes = """Journal pages 1218-1223 = pdf pages 1-6; pages below are the pdf's. No dataset: the \
+record holds the Sellmeier formula of YAG (Table 1) and what the paper says of the gap.
+
+THE BAND GAP IS NOT MEASURED HERE (p. 3): 'The bandgap of YAG is estimated to be around 8 eV \
+(according to the VUV data [12,13])', that is Tomiki et al., J. Phys. Soc. Jpn. 58, 1801 (1989), \
+and Kucera et al., Phys. Status Solidi B 157, 745 (1990); 'the exciton was observed near 7 eV \
+in YAG' [12, 15]; a 'steeply rising absorption tail observed above ~6.4 eV', an Urbach tail of \
+which 'only very initial part' is seen. The three are different quantities, and the first two \
+other papers' values quoted at second hand, so none is a dataset. They bear on the 6.5 eV that \
+the YAG simulations take as the gap (silva_2012, cheng_2018, galinis_2015, xu_2007): it lies at \
+the absorption edge, below the exciton and about 1.5 eV below this estimate of the gap.
+
+THE PRINTED EXTINCTION COEFFICIENTS ARE NOT TAKEN (p. 5): 'k = 1.5 x 10^-5 and 0.5 x 10^-5 at \
+4.8 and 6.4 eV, respectively'. In Fig. 4 k rises with energy in both crystals; LuAG's is about \
+0.5e-5 at 4.8 eV and 1.4e-5 at 6.4 eV, and YAG's about 0.3e-5 at 4.8 eV. The two values are \
+then exchanged and LuAG's, or belong to no curve plotted, and the crystal is not named.
+
+NOT HELD. The supplement (indices S2, the two-oscillator fit S3) and the data file of Fig. 2 are \
+not in the library. LuAG is not a registered material; its row of Table 1 is not recorded."""
+
+[[formulas]]
+id = "sellmeier"
+material = "YAG"
+equation = "Eq. (1), p. 2, and Table 1, p. 5"
+printed = "n = (eps_inf + A_E lambda^2/(lambda^2 - B_E^2) - C_E lambda^2)^(1/2)"
+variable = "lambda: wavelength in um, its medium not stated; n: the fitted index of the crystal below a roughness layer"
+range = "0.73-6.42 eV (193-1700 nm); room temperature is implied, not stated"
+coefficients = { eps_inf = "1.882", A_E = "1.404", B_E = "0.1338", C_E = "0.0137", eps_inf_error = "0.004", A_E_error = "0.004", B_E_error = "0.0001", C_E_error = "0.0001" }
+check = "n = 2.1412 at 193 nm against the printed 'n ~ 2.142' (p. 3): agrees. The printed Brewster angles give tan(64.89 deg) = 2.134 at 193 nm and tan(61.51 deg) = 1.843 at 532 nm, against the formula's 2.141 and 1.838: 0.007 below and 0.005 above, more than their last digit; they come from reflectivity 'estimated' in 1-deg steps. (2026-12-28)"
+notes = "Errors are 'the tolerance on the last digit' (Table 1), level not stated. Roughness 28.2(2) angstrom, MSE 0.574. The term - C_E lambda^2 has no form in the package's Sellmeier models, so this is a record and not a model. The paper finds at most 0.002 between its YAG index and Zelmon et al., Appl. Opt. 37, 4933 (1998)."

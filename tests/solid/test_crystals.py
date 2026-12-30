@@ -2,7 +2,10 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The crystals' recommended models (TC-545, TC-546, TC-1095, TC-1242)."""
+"""The crystals' recommended models.
+
+TC-545, TC-546, TC-1095, TC-1212, TC-1234, TC-1241 and TC-1242.
+"""
 
 import csv
 import dataclasses
@@ -13,7 +16,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from optmat.datasets import data_file, datasets, sources
+from optmat._catalogue import source
+from optmat.conditions import vacuum_wavelength_from_standard_air
+from optmat.datasets import data_file, datasets
 from optmat.exceptions import ModelRangeWarning, OptmatError
 from optmat.solid.models.formulas import FormulaModel
 from optmat.solid.models.registry import default_model, default_reason, model
@@ -37,6 +42,19 @@ _TABLES = [
         "malitson_1962/computed_o_24C",
         5.1e-6,
         (3243.9, 3266.8, 3302.6, 3330.3, 3422.0, 3507.0),
+    ),
+    # With the first pole at 0.0500 um, not the printed 0.500 (TC-1236).
+    (
+        "ramachandran_1947/sellmeier_o",
+        "ramachandran_1947/computed_o",
+        1e-5,
+        (1848.7, 2141.9),
+    ),
+    (
+        "ramachandran_1947/sellmeier_e",
+        "ramachandran_1947/computed_e",
+        1.4e-5,
+        (656.3,),
     ),
 ]
 
@@ -141,6 +159,231 @@ def test_bbo_needs_its_axis():
         default_model("BBO")
 
 
+def _yag_residual():
+    # Zelmon's formula as printed (the reference air removed) minus his Table 1.
+    chosen = model("zelmon_1998/sellmeier")
+    assert isinstance(chosen, FormulaModel)
+    data = _dataset("zelmon_1998/n_21C")
+    relative = dataclasses.replace(chosen, air=None)
+    index = np.real(relative.refractive_index(data.vacuum_wavelength(), warn=False))
+    return data.abscissa_values(), index - data.scaled_values()
+
+
+def test_yag_formula_follows_its_measured_table():
+    # The paper states a difference below 2e-4 at any wavelength (p. 4934); one row,
+    # 2.5 um, exceeds it, by less than half a unit of the table's last digit (5e-5).
+    # The pinned maximum and rms are TC-1211's, to their printed digits.
+    wavelength_um, residual = _yag_residual()
+    assert residual.size == 46
+    beyond = np.abs(residual) >= 2e-4
+    assert wavelength_um[beyond].tolist() == [2.5]
+    assert residual[beyond][0] == pytest.approx(-2.19e-4, abs=5e-7)
+    assert np.sqrt(np.mean(residual**2)) == pytest.approx(8.6e-5, abs=5e-7)
+
+
+def test_yag_is_absolute_over_its_measured_range():
+    # Relative to room air at the 21 C of the measurements (TC-1211): making it absolute
+    # raises n by the air's refractivity (2.67-2.77e-4) times n (1.70-1.86).
+    chosen = default_model("YAG")
+    assert isinstance(chosen, FormulaModel)
+    assert chosen.name == "zelmon_1998/sellmeier"
+    assert chosen.reference_gas == "air"
+    assert chosen.air is not None
+    assert chosen.air.temperature == pytest.approx(294.15)
+    measured = _dataset("zelmon_1998/n_21C").vacuum_wavelength()
+    # The range is written to six digits, just outside the first and last rows.
+    assert chosen.wavelength_range == pytest.approx(
+        (measured.min(), measured.max()), rel=3e-6, abs=0
+    )
+    relative = dataclasses.replace(chosen, air=None)
+    raised = np.real(
+        chosen.refractive_index(measured, warn=False)
+        - relative.refractive_index(measured, warn=False)
+    )
+    assert raised.min() > 4.5e-4 and raised.max() < 5.2e-4
+
+
+def test_yag_dispersion_zero_lies_in_the_measurements_gap():
+    # The manual states 1.605 um, between the table's points at 1.2 and 2.3 um.
+    chosen = default_model("YAG")
+    assert chosen.gvd(1.604e-6) > 0 > chosen.gvd(1.606e-6)
+
+
+def _yvo4_as_printed(axis):
+    chosen = default_model("YVO4", axis)
+    assert isinstance(chosen, FormulaModel)
+    return dataclasses.replace(chosen, air=None)
+
+
+@pytest.mark.parametrize(
+    ("axis", "expected"),
+    [("o", (-3.9e-4, -1.0e-4, 0.3e-4, 2.0e-4)), ("e", (-9.3e-4, -0.8e-4, -0.8e-4, 0))],
+)
+def test_yvo4_against_an_undoped_crystal(axis, expected):
+    # Shi et al.'s four laser lines at 20 C minus Zelmon et al.'s formula, as printed:
+    # the differences the register and the manual state, to their last digit (TC-1230).
+    data = _dataset(f"shi_2001/n_{axis}_20C")
+    index = _yvo4_as_printed(axis).refractive_index(data.vacuum_wavelength())
+    difference = data.scaled_values() - np.real(index)
+    assert difference == pytest.approx(expected, abs=6e-6)
+
+
+def test_yvo4_birefringence_is_positive_and_agrees_with_the_undoped_crystal():
+    wavelength = np.linspace(0.401e-6, 5.0e-6, 200)
+    n_o, n_e = (
+        np.real(default_model("YVO4", axis).refractive_index(wavelength))
+        for axis in ("o", "e")
+    )
+    assert np.all(n_e > n_o)
+    # Shi et al.'s birefringence within the 6e-4 the manual states (TC-1234).
+    rays = [_dataset(f"shi_2001/n_{axis}_20C") for axis in ("o", "e")]
+    measured = rays[1].scaled_values() - rays[0].scaled_values()
+    printed = [
+        np.real(_yvo4_as_printed(axis).refractive_index(data.vacuum_wavelength()))
+        for axis, data in zip(("o", "e"), rays, strict=True)
+    ]
+    assert np.max(np.abs(measured - (printed[1] - printed[0]))) < 6e-4
+
+
+def test_yvo4_group_index_at_1064_nm():
+    # Liang et al. 2011 (p. 3742) print the group indices that Zelmon et al.'s formulas
+    # give, to 4 decimals: an independent evaluation of the coefficients (TC-1230).
+    for axis, printed in (("o", 1.9984), ("e", 2.2221)):
+        group = _yvo4_as_printed(axis).group_index(1064e-9)
+        assert group == pytest.approx(printed, abs=5e-5)
+
+
+def test_yvo4_infrared_index():
+    # The printed formulas worked out by hand (TC-1230), at 4 and 5 um in air: they pin
+    # the infrared term, which the comparisons below 1.6 um do not. Rounded to 1e-5.
+    # 5 um is the end of the range, whose rounding (5001.36 nm) it can pass: no warning.
+    wavelength = vacuum_wavelength_from_standard_air(np.array([4e-6, 5e-6]))
+    for axis, expected in (("o", (1.89546, 1.86126)), ("e", (2.08400, 2.04044))):
+        chosen = _yvo4_as_printed(axis)
+        index = np.real(chosen.refractive_index(wavelength, warn=False))
+        assert index == pytest.approx(expected, abs=6e-6)
+
+
+def test_yvo4_infrared_birefringence_against_a_channelled_spectrum():
+    # Luo et al. 2006, Table 1 (p. 618): fringe orders and wavelengths (um) of a 737 um
+    # plate. As printed they contradict the model; 6 orders lower they agree to 1e-3
+    # (TC-1235).
+    order = np.array([74, 60, 50, 41, 35])
+    wavelength = np.array([2.16291, 2.68263, 3.23633, 3.95938, 4.62903])
+    n_o, n_e = (
+        np.real(default_model("YVO4", axis).refractive_index(wavelength * 1e-6))
+        for axis in ("o", "e")
+    )
+    assert np.all(order * wavelength / 737 - (n_e - n_o) > 0.016)
+    assert (order - 6) * wavelength / 737 == pytest.approx(n_e - n_o, abs=1e-3)
+
+
+def test_yvo4_is_absolute():
+    # Relative to room air at 23 C (inferred, TC-1230): making it absolute raises n by
+    # the air's refractivity (2.65-2.76e-4) times n (1.86-2.38).
+    for axis in ("o", "e"):
+        chosen = default_model("YVO4", axis)
+        assert isinstance(chosen, FormulaModel)
+        assert chosen.reference_gas == "air"
+        assert chosen.air is not None
+        assert chosen.air.temperature == pytest.approx(296.15)
+        wavelength = np.linspace(*chosen.wavelength_range, 50)
+        raised = np.real(
+            chosen.refractive_index(wavelength, warn=False)
+            - _yvo4_as_printed(axis).refractive_index(wavelength, warn=False)
+        )
+        assert raised.min() > 4.9e-4 and raised.max() < 6.6e-4
+
+
+def test_sato_equation_8_is_misprinted():
+    # The paper's own indices at 1.1 and 1.3 um (Table 4, printed to 3 decimals) decide
+    # the form of Eq. (8): B/(L - C), not the printed B L/(L - C^2), L = lambda^2
+    # (TC-1233). 1e-3 is one unit of Table 4's last digit.
+    formulas = {f["id"]: f for f in source("sato_2014").formulas}
+    square = np.array([1.064, 1.342]) ** 2
+    for axis, table in (("o", (1.958, 1.950)), ("e", (2.167, 2.156))):
+        printed = formulas[f"sellmeier_undoped_{axis}"]["coefficients"]
+        assert isinstance(printed, dict)
+        a, b, c, d = (float(printed[name]) for name in "ABCD")
+        read = np.sqrt(a + b / (square - c) - d * square)
+        as_printed = np.sqrt(a + b * square / (square - c**2) - d * square)
+        assert read == pytest.approx(table, abs=1e-3)
+        assert as_printed[1] - table[1] > 7e-3
+
+
+def test_shi_extraordinary_coefficient_at_140_c_is_misprinted():
+    # 0.017202 for 0.107202 (TC-1231): only the latter gives Table 1's indices, to half
+    # a unit of their fourth decimal (6e-5 with the coefficients' own rounding).
+    (formula,) = (
+        f for f in source("shi_2001").formulas if f["id"] == "sellmeier_e_140C"
+    )
+    printed = formula["coefficients"]
+    assert isinstance(printed, dict)
+    assert printed["B"] == "0.017202"
+    a, c, d = (float(printed[name]) for name in "ACD")
+    data = _dataset("shi_2001/n_e_140C")
+    square = data.abscissa_values() ** 2
+    corrected = np.sqrt(a + 0.107202 / (square - c) - d * square)
+    assert corrected == pytest.approx(data.scaled_values(), abs=6e-5)
+
+
+def _calcite_residual(key):
+    """Return a calcite dataset minus the model as printed, and the wavelengths (m)."""
+    data = _dataset(key)
+    chosen = default_model("CaCO3", str(data.parameters["axis"]))
+    assert isinstance(chosen, FormulaModel)
+    wavelength = data.vacuum_wavelength()
+    index = dataclasses.replace(chosen, air=None).refractive_index(
+        wavelength, warn=False
+    )
+    return data.scaled_values() - np.real(index), wavelength
+
+
+@pytest.mark.parametrize("axis", ["o", "e"])
+def test_calcite_against_three_prisms(axis):
+    # The agreement the manual and the register state (TC-1241).
+    fitted, _ = _calcite_residual(f"martens_1901/n_{axis}")
+    assert np.max(np.abs(fitted)) < 1.4e-4
+    for source_id in ("gifford_1902", "carvallo_1900"):
+        residual, wavelength = _calcite_residual(f"{source_id}/n_{axis}")
+        assert np.max(np.abs(residual)) < 3e-4
+        assert np.max(np.abs(residual[wavelength > 300e-9])) < 1e-4
+        # Both prisms lie above the model in the ultraviolet, which follows Martens, but
+        # for Gifford's last o line, 209.9 nm.
+        assert np.all(residual[(wavelength > 214e-9) & (wavelength < 300e-9)] > 0)
+
+
+@pytest.mark.parametrize("axis", ["o", "e"])
+def test_calcite_lines_set_aside_do_not_fit_their_wavelengths(axis):
+    # The lines excluded for a wavelength that does not belong to the index are off by
+    # more than twice any other line (TC-1238, TC-1239).
+    gifford, _ = _calcite_residual(f"gifford_1902/n_{axis}_set_aside")
+    carvallo, _ = _calcite_residual(f"carvallo_1900/n_{axis}_set_aside")
+    # Carvallo's first set-aside line has an illegible digit instead, and the second o
+    # line (313 nm) an index that is probably misprinted, 2.8e-4 high.
+    if axis == "o":
+        assert carvallo[1] == pytest.approx(2.75e-4, abs=1e-6)
+        carvallo = np.delete(carvallo, 1)
+    assert np.all(np.abs([*gifford, *carvallo[1:]]) > 5.5e-4)
+
+
+def test_calcite_birefringence_against_a_direct_measurement():
+    # Smartt & Steel 1959, Table IV (p. 712), 20 C: retardation of plates, not prisms.
+    # Their lines H, Cd, He, Hg, H, Hg in angstroms, in air.
+    lines = np.array([6563, 6438, 5876, 5461, 4861, 4358]) * 1e-10
+    measured = [-0.169790, -0.170146, -0.172019, -0.173753, -0.177082, -0.181073]
+    n_o, n_e = (
+        np.real(
+            default_model("CaCO3", axis).refractive_index(
+                vacuum_wavelength_from_standard_air(lines)
+            )
+        )
+        for axis in ("o", "e")
+    )
+    # The air's index multiplies the difference too: 5e-5.
+    assert n_e - n_o == pytest.approx(np.multiply(measured, 1.000277), abs=3.5e-5)
+
+
 def test_mgf2_vacuum_ultraviolet_index_against_dodge():
     # Laporte's n_o against Dodge's formula extrapolated below 202.6 nm, as the manual
     # states it (TC-1244): no disagreement within the data's 1.5e-3 from 140 to 200 nm,
@@ -202,10 +445,10 @@ def test_mgf2_dispersion_equation_holds_laportes_indices():
     # indices of Table 4, the last item of the 'printed' column at the five low
     # temperatures, are reproduced to 7e-5 (four decimals, and the parameters'
     # rounding); the measured ones lie up to 3.13e-3 from the fit.
-    source = sources()["laporte_1983"]
-    for formula in source.formulas:
+    paper = source("laporte_1983")
+    for formula in paper.formulas:
         label = str(formula["id"]).removeprefix("dispersion_")
-        data = source.dataset(f"n_o_{label}")
+        data = paper.dataset(f"n_o_{label}")
         fitted = _laporte_index(formula, 1239.8521 / (data.vacuum_wavelength() * 1e9))
         assert np.max(np.abs(data.scaled_values() - fitted)) < 3.2e-3
         if label != "25C":

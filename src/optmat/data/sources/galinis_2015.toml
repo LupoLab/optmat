@@ -1,0 +1,139 @@
+citation = "J. Galinis, G. Tamosauskas, I. Grazuleviciute, E. Keblyte, V. Jukna and A. Dubietis, \"Filamentation and supercontinuum generation in solid-state dielectric media with picosecond laser pulses\", Phys. Rev. A 92, 033857 (2015)"
+doi = "10.1103/physreva.92.033857"
+library = "Galinis_2015_FilamentationSupercontinuumGeneration"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Filamentation and supercontinuum of 1.3-ps, 1055-nm pulses (Nd:glass laser, 10 Hz) \
+focused to a 25-um FWHM spot on the input face of 3-, 6- and 10-mm YAG crystals, by \
+three-dimensional imaging and spectra; simulated with a unidirectional nonparaxial propagation \
+equation (Eqs. 1-4) and a photoionization-avalanche-recombination rate equation (Eq. 5). Only \
+the simulation's inputs are curated."""
+notes = """Journal pages 033857-1 to -5 = pdf pages 1-5; pages below are the pdf's.
+
+EVERY VALUE IS A SIMULATION INPUT (p. 2; recorded assumed, use = check), given without source: \
+n0 = 1.74, n2 = 6.5e-16 cm^2/W, sigma = 5.6e-22 m^2, tau_c = 0.1 fs, rho_nt = 2.1e22 cm^-3, \
+U_g = 6.5 eV, tau_rec = 1 ps. The dispersion is 'a Sellmeier equation [27]' (Weber, Handbook of \
+Optical Materials, 2003), not printed. The 'electronhole mass ratio m* = 1' is ambiguous (a \
+mass in electron masses, or a ratio of two masses) and is not a dataset, as for jukna_2018 \
+(TC-376).
+
+FINDINGS (2026-12-28). (1) The printed input does not give the printed intensity: 8.8 uJ in \
+1.3 ps (FWHM, Gaussian) and a 25-um FWHM Gaussian spot have a peak intensity of 9.0e11 W/cm^2, \
+against 'input intensity, 600 GW/cm^2' (p. 2), two thirds of it. A spot of 30.6 um, or an \
+energy of 5.9 uJ, would give 600 GW/cm^2; a mean over the spot would also be lower than the \
+peak. Which was simulated is not said, so a reproduction must choose. (2) n0 = 1.74 is not \
+YAG's index at 1055 nm: hrabovsky_2021's formula gives 1.815. (3) The Drude cross section \
+e^2 tau_c/(m_e n0 eps0 c (1 + omega0^2 tau_c^2)) for tau_c = 0.1 fs is 5.91e-22 m^2 with n0 = \
+1.74 and 5.67e-22 with 1.815: the printed 5.6e-22 agrees better with the second. (4) \
+tau_c = 0.1 fs is thirty times shorter than the 3 fs that silva_2012 and cheng_2018 assume for \
+the same crystal: a model setting, not a property.
+
+NO DAMAGE THRESHOLD. 8.8 uJ was chosen 'without of the onset of the optical damage under either \
+single or multiple shot exposure' (p. 2): a statement about one energy, not a threshold; notes \
+only."""
+
+[[datasets]]
+id = "model_refractive_index"
+material = "YAG"
+table = "text"
+points = [["1055", "1055", "1.74"]]
+quantity = "refractive_index"
+abscissa_unit = "nm"
+use = "check"
+notes = "p. 2: 'n0 = 1.74', at the 1055-nm carrier. Low by 0.075 against hrabovsky_2021's formula (source notes, finding 2)."
+[datasets.parameters]
+assumed = true
+
+[[datasets]]
+id = "model_n2"
+material = "YAG"
+table = "text"
+points = [["1055", "1055", "6.5e-16"]]
+quantity = "nonlinear_index"
+unit = "cm2/W"
+abscissa_unit = "nm"
+use = "check"
+notes = "p. 2: 'n2 = 6.5 x 10^-16 cm2/W', the instantaneous Kerr coefficient of Eq. (3); no source."
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+assumed = true
+
+[[datasets]]
+id = "model_avalanche_cross_section"
+material = "YAG"
+table = "text"
+points = [["1055", "1055", "5.6e-22"]]
+quantity = "avalanche_coefficient"
+unit = "m2"
+abscissa_unit = "nm"
+use = "check"
+notes = "p. 2: 'sigma = 5.6 x 10^-22 m2 is the cross section for inverse Bremsstrahlung'; the Drude value for tau_c = 0.1 fs and an index near 1.815, not the printed 1.74 (source notes, finding 3)."
+[datasets.parameters]
+definition = "sigma in the avalanche term (sigma/U_g)|E|^2 rho (1 - rho/rho_nt) of Eq. (5), and in the plasma current of Eq. (4)"
+assumed = true
+
+[[datasets]]
+id = "model_collision_time"
+material = "YAG"
+table = "text"
+points = [["1", "", "0.1"]]
+quantity = "electron_collision_time"
+unit = "fs"
+abscissa = "none"
+use = "check"
+notes = "p. 2: 'tau_c = 0.1 fs is the effective collision time'; no source."
+[datasets.parameters]
+assumed = true
+
+[[datasets]]
+id = "model_molecule_density"
+material = "YAG"
+table = "text"
+points = [["1", "", "2.1e22"]]
+quantity = "atom_density"
+unit = "cm-3"
+abscissa = "none"
+use = "check"
+notes = "p. 2: 'rho_nt = 2.1 x 10^22 cm^-3 is the density of neutral molecules'; no source. It is the number other papers use for silica (berge_2010, tzortzakis_2001), not derived for YAG."
+[datasets.parameters]
+counts = "molecules"
+assumed = true
+
+[[datasets]]
+id = "model_band_gap"
+material = "YAG"
+table = "text"
+points = [["1", "", "6.5"]]
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "check"
+notes = "p. 2: 'bandgap U_g = 6.5 eV', of the Keldysh rate; no source."
+[datasets.parameters]
+kind = "assumed"
+assumed = true
+
+[[datasets]]
+id = "model_recombination_time"
+material = "YAG"
+table = "text"
+points = [["1", "", "1"]]
+quantity = "electron_trapping_time"
+unit = "ps"
+abscissa = "none"
+use = "check"
+notes = "p. 2: 'tau_rec = 1 ps is the free electron recombination time'; no source."
+[datasets.parameters]
+assumed = true
+
+[[formulas]]
+id = "propagation_model"
+material = "YAG"
+equation = "Eqs. (1)-(5), p. 2"
+printed = "dE^/dz = i (sqrt(k^2(omega) - k_perp^2) - k0 - k0' omega) E^ + i (omega/(2 n(omega) c)) eps0^-1 (P^ + i J^/omega) (1)-(2); eps0^-1 P = 2 n0 n2 |E|^2 E (3); eps0^-1 J = n0 c [sigma (1 + i omega0 tau_c) rho + (W U_g/|E|^2)(1 - rho/rho_nt)] E (4); d rho/dt = W (rho_nt - rho) + (sigma/U_g) |E|^2 rho (1 - rho/rho_nt) - rho/tau_rec (5)"
+variable = "E^(omega, k_perp, z): the envelope's spectrum; W the Keldysh rate"
+coefficients = { n0 = "1.74", n2 = "6.5e-16 cm^2/W", sigma = "5.6e-22 m^2", tau_c = "0.1 fs", rho_nt = "2.1e22 cm^-3", U_g = "6.5 eV", m_star = "1 ('electronhole mass ratio')", tau_rec = "1 ps" }
+reproduced_from = ["A. Couairon, E. Brambilla, T. Corti, D. Majus, O. de J. Ramirez-Gongora and M. Kolesik, Eur. Phys. J. Spec. Top. 199, 5 (2011)"]
+check = "sigma against the Drude formula, and the input intensity against the energy, duration and spot: source notes (2026-12-28)."
+notes = "The model of jukna_2018, but W multiplies (rho_nt - rho) here, a rate per molecule, and (1 - rho/rho_nt) there and in Eq. (4) here, a rate per volume: Eqs. (4) and (5) as printed need W in two different units."

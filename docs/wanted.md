@@ -287,6 +287,23 @@ TC-393, TC-325 onwards):
   - **MgF2's temperature dependence:** A. Feldman et al., NBS Tech. Note 993 (1979);
   - **MgF2's extraordinary index below 203 nm** (TC-1244): a direct measurement, and one of
     n_o to better than 1e-3, which could extend Dodge's formula;
+- **YAG's linear index** (TC-1211, TC-1212):
+  - W. L. Bond's 1965 measurement of several crystals' indices, 0.003 above the curated
+    one and above two later ones;
+  - a refractometric measurement that spans 1.6-2.3 µm, where neither the curated one nor
+    Sato & Taira's has points;
+  - in hand, not yet curated for YAG: Y. Sato and T. Taira, Optical Materials Express 4, 876 (2014),
+    doi:10.1364/ome.4.000876 (the index at 0.42-1.6 µm, and dn/dT at 0.9, 1.1 and 1.3 µm,
+    measured on 1 at.% Nd:YAG); J. Hrabovský et al., Optical Materials Express 11, 1218 (2021),
+    doi:10.1364/ome.417670 (0.193-1.7 µm, by ellipsometry).
+- **YVO4's linear index** (TC-1230, TC-1234): a tabulated minimum-deviation measurement of
+  both rays of an undoped crystal over 0.4-5 µm. The one curated source beyond 1.6 µm is of
+  a doped crystal, prints only its fit, and differs from others by up to 1.4e-3. A direct
+  birefringence measurement at 2-5 µm with a sure fringe order would test it (TC-1235).
+- **Calcite's linear index** (TC-1236, TC-1238, TC-1241):
+  - E. Carvallo, C. R. Acad. Sci. Paris 126, 950 (1898): both rays at 0.6-2.3 µm, the
+    infrared data behind the recommended formulas; only a reprint is in hand;
+  - any prism measurement beyond 2.3 µm.
 - **Silica's linear index:**
   - Popova et al. (1972), the IR data behind Kitamura's model;
   - the numbers behind Tan, Lemon & French's 2003 VUV constants (figures only);
@@ -326,4 +343,20 @@ TC-393, TC-325 onwards):
   fluoride crystals' n2; the other originals behind Weber, Milam & Smith's 1978 tables.
 - **Damage and ionisation:** B. C. Stuart et al., J. Opt. Soc. Am. B 13, 459 (1996);
   L. Sudrie et al., Phys. Rev. Lett. 89, 186601 (2002); Keldysh, Sov. Phys. JETP 20,
-  1307 (1965).
+  1307 (1965). As numbers rather than figures: the collision time of silica against pump
+  wavelength (`nagar_2021`, Fig. 2e; TC-1215), the scattering rate of sapphire against
+  temperature (`shan_2003`, Fig. 3; TC-1216) and the excited densities against intensity
+  in SiO2, Al2O3 and MgO (`quere_2001`, Fig. 2; TC-1218). In hand and not yet curated:
+  P. Martin et al., Phys. Rev. B 55, 5799 (1997), the 150 fs trapping time of quartz
+  (TC-1217).
+  - G. Duchateau et al., Phys. Rev. B 83, 075114 (2011): the constants of KDP's
+    ionisation through defect states (TC-1225).
+- **YAG's band gap and absorption** (TC-1226 to TC-1229):
+  - a primary measurement of the interband gap; the exciton and the absorption tail are
+    curated (`tomiki_1989`, `tomiki_1993`);
+  - M. Kucera et al., Phys. Status Solidi B 157, 745 (1990), behind the estimate of 8 eV
+    that `hrabovsky_2021` quotes (TC-1222);
+  - as numbers rather than figures, the n and k that Tomiki et al. derived from their
+    reflectivity (6.7-116 eV);
+  - a multiphoton absorption coefficient at 800 nm with a measured focus and a stated
+    uncertainty, and an independent collision time.
