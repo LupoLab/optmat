@@ -157,4 +157,4 @@ def test_a_bound_is_never_a_value(key):
     entry = {"state": "value", "dataset": key, "wavelength_nm": 1064}
     entry |= {"sign": "convention", "sense": "+", "times": "d22"}
     with pytest.raises(DataError, match="gives only an upper bound"):
-        read_coefficients("BBO", "3m", {"d31": entry})
+        read_coefficients("BBO", {"d31": entry})

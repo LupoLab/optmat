@@ -67,14 +67,19 @@ A second-order coefficient (OEP 9) names its `component` as the source prints it
   abscissa. An abscissa is the fundamental wavelength of second-harmonic generation;
 - `reference_material`, `reference_component` and `reference_value`, all three, where
   the source scaled its value to another crystal's;
-- `esu_to_m_per_v`, the factor used, for a value printed in `esu`.
+- `esu_to_m_per_v`, the factor from the printed value to m/V, for a value printed in
+  `esu`. It is a record only: optmat does not apply it, and a crystal's tensor takes no
+  value in `esu`.
 
 A ratio also gives `reference_wavelength_nm` where its reference was measured at
 another wavelength. The loader cannot tell when that is so: the curator checks it.
 
 An effective coefficient and a phase-matching temperature state the direction, as
-`theta_deg` and `phi_deg` or as `plane` and `angle_deg`. They test a tensor and the
-linear models, and are never an input to either.
+`theta_deg` and `phi_deg` or as `plane` and `angle_deg`. For an effective coefficient
+they refer to the axes of `frame`; for a phase-matching temperature, to the crystal's
+dielectric axes. `interaction` gives the polarizations of the three waves, the last
+that of the generated one, as rays (`ooe`) or as dielectric axes (`zzy`). These values
+test a tensor and the linear models, and are never an input to either.
 
 A measured partial photoionisation cross section or photoelectron asymmetry parameter
 (OEP 12, {doc}`/photorecombination`) states the channel: `subshell` (`"1s"`, `"2p"`,
@@ -158,7 +163,7 @@ A gas's datasets may also state, in free form:
 | `second_order_coefficient` | second_order | one coefficient of the second-order tensor, parameters.component in the axes of the source's parameters.frame, as d or chi2 (parameters.convention), with parameters.process and what is known of its sign (parameters.sign); parameters.reference_material, .reference_component and .reference_value where the source scaled it | `esu`, `m/V`, `pm/V` | `none`, `wavelength` | no | `component`, `frame`, `convention`, `process`, `sign` |  |
 | `second_order_coefficient_ratio` | second_order | the coefficient parameters.component over parameters.reference_component of parameters.reference_material, each in its frame; parameters.reference_wavelength_nm where the reference was measured at another wavelength | `1` | `none`, `wavelength` | no | `component`, `frame`, `process`, `sign`, `reference_material`, `reference_component`, `reference_frame` |  |
 | `effective_second_order_coefficient` | second_order | the effective coefficient d_eff measured in one phase-matched direction (parameters.theta_deg and .phi_deg, or .plane and .angle_deg) for the polarizations parameters.interaction; parameters.walk_off says whether the direction includes the walk-off. A check of a tensor, never an input | `m/V`, `pm/V` | `none` | no | `process`, `wavelengths_nm`, `interaction`, `frame`, `temperature_k`, `walk_off` |  |
-| `phase_matching_temperature` | second_order | the crystal temperature at which parameters.interaction is phase-matched in the stated direction. A check of the linear models, never an input | `C`, `K` | `none` | no | `process`, `wavelengths_nm`, `interaction` |  |
+| `phase_matching_temperature` | second_order | the crystal temperature at which parameters.interaction is phase-matched in the stated direction, whose angles and plane refer to the crystal's dielectric axes. A check of the linear models, never an input | `C`, `K` | `none` | no | `process`, `wavelengths_nm`, `interaction` |  |
 | `hyperpolarizability` | third_order | second hyperpolarizability gamma per molecule (parameters.process, .convention, .part) | `SI`, `au`, `esu` | `wavelength` | no | `convention`, `part`, `process` |  |
 | `hyperpolarizability_ratio` | third_order | gamma of the gas over gamma of parameters.reference_material (parameters.process, .part) | `1` | `wavelength` | no | `part`, `process`, `reference_material` |  |
 | `nonlinear_index` | third_order | n2, n = n0 + n2 I, at the dataset's state for a gas (parameters.part, .coefficient; for a solid also .pulse_fs, .technique, .polarization where stated) | `cm2/W`, `m2/W` | `wavelength` | yes | `coefficient`, `part` |  |
