@@ -1,0 +1,100 @@
+citation = "M. Bache, H. Guo, B. Zhou and X. Zeng, \"The anisotropic Kerr nonlinear refractive index of the beta-barium borate (beta-BaB2O4) nonlinear crystal\", Opt. Mater. Express 3, 357 (2013)"  # codespell:ignore mater
+doi = "10.1364/ome.3.000357"
+library = "Bache_2013_AnisotropicKerrNonlinear"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Two things. (1) A measurement by the method of Moses et al. 2007 \
+(moses_2007): a 25 mm BBO crystal cut at theta = 21 deg, phi = -90 deg, pumped with 46 \
+fs (intensity FWHM), 1.032 um pulses from an optical parametric amplifier at 1 kHz, \
+collimated to 0.5 mm FWHM, is angle-tuned to the mismatch at which the spectral \
+broadening at two intensities crosses, taken as the point where the cascaded index \
+cancels the Kerr index; after a correction for cross-phase modulation from simulation, \
+Delta k_c = 89 +- 5 mm^-1, at theta = 18.5 deg with d_eff = 2.08 pm/V (pp. 368-369). \
+(2) A critical evaluation of the published measurements of the Kerr nonlinearity of \
+BBO: each is converted to the paper's convention, an estimate of the cascaded \
+contribution is subtracted where the original ignored it, and the c11 values between \
+532 and 1064 nm are averaged through Miller's delta (pp. 364-371, Tables 1 and 2)."""
+notes = """Journal pages 357-382 = PDF pages 1-26. Identity checked against the first page.
+
+CONVENTION (pp. 364, 370, Appendix A): real-field expansion with the envelope carrying a \
+factor 1/2, so that the self-phase polarisation is (3/4) eps0 chi(3) |E|^2 E (Eq. 47) \
+and, for the ordinary wave, n2 = 3 c11 / (4 n^2 eps0 c) (caption of Fig. 3), n2 the \
+intensity coefficient of n = n0 + n2 I. The tensor is written in contracted notation, \
+c11 = chi_XXXX, c10 = chi_XXYZ, c16 = chi_XXZZ, c33 = chi_ZZZZ (Table 2).
+
+RECORDED. (a) The paper's own measurement, Eq. 29 (p. 370): n2 = 4.87 +- 0.44 x 10^-20 \
+m^2/W at 1.032 um, an ordinary wave, the Kerr index that cancels the cascaded index \
+(it scales as d_eff^2, d_eff = 2.08 pm/V from the paper's chi(2) set; no absolute \
+intensity enters). (b) The value the paper proposes from its evaluation, n2 = 5.1 x \
+10^-20 m^2/W at 800 nm (p. 371), as a check: it is the weighted mean Miller's delta of \
+the literature c11 values and of (a), Delta_1111 = 52.3 +- 7.7 x 10^-24 m^2/V^2 (Eq. \
+31), evaluated at 800 nm, where it is c11 = 5.0 x 10^-22 m^2/V^2. It is an evaluation \
+of other sources' data, not a measurement, and is never fitted beside them.
+
+NOT YET RECORDED. Table 1 (the literature values as reported and as corrected by the \
+paper, as chi(3)_eff in pm^2/V^2), Table 2 (the proposed c11, c10, c16 and c33 with \
+their Miller's deltas) and Delta_1111 itself: they are tensor components and a Miller's \
+delta, for which the vocabulary has no convention entry and no quantity yet.
+
+FINDING (p. 367, Eq. 23, and Table 1). The paper describes the experiment of Li et al., \
+Opt. Commun. 144, 75 (1997), its Ref. 18, as a z-cut crystal pumped at 532 and at 1064 \
+nm, and enters a 1064 nm, theta = 0 value (484 pm^2/V^2 as reported; with the 1064 nm \
+cascade estimate added, n2 = 7.01 +- 1.01 x 10^-20 m^2/W, c11 = 6.79 x 10^-22 m^2/V^2), \
+'the polarization direction ... unknown'. Li et al. 1997 measured at 532 nm only; the \
+value in question is that paper's 532 nm Z-scan of a BBO crystal cut at the \
+phase-matching angle for SHG of 1064 nm radiation (record li_1997, dataset n2_BBO_pm). \
+The point therefore carries the \
+wrong wavelength, the wrong angle and a cascade correction for the wrong geometry, and \
+it enters the weighted mean of Eq. 31. Its effect on the mean is small beside the \
+quoted +- 15 %; it is not recomputed here.
+
+UNCERTAINTY of (a): +- 0.44 as printed (9 %), from the +- 5 mm^-1 of the critical \
+mismatch, 'mostly in finding a suitable transition value' (p. 369); the uncertainty of \
+d_eff is not in it. The level is not stated. Of (b): Eq. 31's +- 7.7 on 52.3 is 'the \
+standard deviation ... using an unbiased weighted average' (p. 371), 15 %; the 800 nm \
+value is printed without one and is recorded without.
+
+PART. (a) 46 fs pulses; not separated: part 'unknown'. (b) mixes picosecond and \
+femtosecond measurements: part 'unknown'."""
+
+[[datasets]]
+id = "n2_BBO_1032"
+material = "BBO"
+table = "text"
+points = [["1", "1032", "4.87", "0.44"]]
+quantity = "nonlinear_index"
+unit = "m2/W"
+scale = 1e-20
+abscissa_unit = "nm"
+use = "primary"
+notes = "Eq. 29 (p. 370), with its printed +-: this work's Kerr index of the ordinary wave at 1.032 um, from the mismatch at which the cascaded index cancels it, with d_eff = 2.08 pm/V (p. 369; source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "cancellation of self-phase modulation by the cascaded chi(2) index"
+pulse_fs = 46
+assumed_d_eff_pm_v = 2.08
+polarization = "linear"
+form = "bulk"
+axis = "o"
+
+[[datasets]]
+id = "n2_BBO_evaluated_800"
+material = "BBO"
+table = "text"
+points = [["1", "800", "5.1"]]
+quantity = "nonlinear_index"
+unit = "m2/W"
+scale = 1e-20
+abscissa_unit = "nm"
+use = "check"
+notes = "p. 371, in the text below Eq. 31: the paper's proposed Kerr index of the ordinary wave at 800 nm, from its weighted mean Miller's delta of the literature values and its own (source notes, with a finding on one of the inputs). An evaluation, not a measurement."
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "evaluation of published measurements (Miller's delta)"
+form = "bulk"
+axis = "o"
