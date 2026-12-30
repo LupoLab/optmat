@@ -2,7 +2,10 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The crystals' recommended models (TC-545, TC-546, TC-1095, TC-1212, TC-1234)."""
+"""The crystals' recommended models.
+
+TC-545, TC-546, TC-1095, TC-1212, TC-1234 and TC-1241.
+"""
 
 import dataclasses
 import json
@@ -37,6 +40,19 @@ _TABLES = [
         "malitson_1962/computed_o_24C",
         5.1e-6,
         (3243.9, 3266.8, 3302.6, 3330.3, 3422.0, 3507.0),
+    ),
+    # With the first pole at 0.0500 um, not the printed 0.500 (TC-1236).
+    (
+        "ramachandran_1947/sellmeier_o",
+        "ramachandran_1947/computed_o",
+        1e-5,
+        (1848.7, 2141.9),
+    ),
+    (
+        "ramachandran_1947/sellmeier_e",
+        "ramachandran_1947/computed_e",
+        1.4e-5,
+        (656.3,),
     ),
 ]
 
@@ -307,3 +323,60 @@ def test_shi_extraordinary_coefficient_at_140_c_is_misprinted():
     square = data.abscissa_values() ** 2
     corrected = np.sqrt(a + 0.107202 / (square - c) - d * square)
     assert corrected == pytest.approx(data.scaled_values(), abs=6e-5)
+
+
+def _calcite_residual(key):
+    """Return a calcite dataset minus the model as printed, and the wavelengths (m)."""
+    data = _dataset(key)
+    chosen = default_model("CaCO3", str(data.parameters["axis"]))
+    assert isinstance(chosen, FormulaModel)
+    wavelength = data.vacuum_wavelength()
+    index = dataclasses.replace(chosen, air=None).refractive_index(
+        wavelength, warn=False
+    )
+    return data.scaled_values() - np.real(index), wavelength
+
+
+@pytest.mark.parametrize("axis", ["o", "e"])
+def test_calcite_against_three_prisms(axis):
+    # The agreement the manual and the register state (TC-1241).
+    fitted, _ = _calcite_residual(f"martens_1901/n_{axis}")
+    assert np.max(np.abs(fitted)) < 1.4e-4
+    for source_id in ("gifford_1902", "carvallo_1900"):
+        residual, wavelength = _calcite_residual(f"{source_id}/n_{axis}")
+        assert np.max(np.abs(residual)) < 3e-4
+        assert np.max(np.abs(residual[wavelength > 300e-9])) < 1e-4
+        # Both prisms lie above the model in the ultraviolet, which follows Martens, but
+        # for Gifford's last o line, 209.9 nm.
+        assert np.all(residual[(wavelength > 214e-9) & (wavelength < 300e-9)] > 0)
+
+
+@pytest.mark.parametrize("axis", ["o", "e"])
+def test_calcite_lines_set_aside_do_not_fit_their_wavelengths(axis):
+    # The lines excluded for a wavelength that does not belong to the index are off by
+    # more than twice any other line (TC-1238, TC-1239).
+    gifford, _ = _calcite_residual(f"gifford_1902/n_{axis}_set_aside")
+    carvallo, _ = _calcite_residual(f"carvallo_1900/n_{axis}_set_aside")
+    # Carvallo's first set-aside line has an illegible digit instead, and the second o
+    # line (313 nm) an index that is probably misprinted, 2.8e-4 high.
+    if axis == "o":
+        assert carvallo[1] == pytest.approx(2.75e-4, abs=1e-6)
+        carvallo = np.delete(carvallo, 1)
+    assert np.all(np.abs([*gifford, *carvallo[1:]]) > 5.5e-4)
+
+
+def test_calcite_birefringence_against_a_direct_measurement():
+    # Smartt & Steel 1959, Table IV (p. 712), 20 C: retardation of plates, not prisms.
+    # Their lines H, Cd, He, Hg, H, Hg in angstroms, in air.
+    lines = np.array([6563, 6438, 5876, 5461, 4861, 4358]) * 1e-10
+    measured = [-0.169790, -0.170146, -0.172019, -0.173753, -0.177082, -0.181073]
+    n_o, n_e = (
+        np.real(
+            default_model("CaCO3", axis).refractive_index(
+                vacuum_wavelength_from_standard_air(lines)
+            )
+        )
+        for axis in ("o", "e")
+    )
+    # The air's index multiplies the difference too: 5e-5.
+    assert n_e - n_o == pytest.approx(np.multiply(measured, 1.000277), abs=3.5e-5)

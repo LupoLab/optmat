@@ -1,0 +1,106 @@
+citation = "J. W. Gifford, \"The refractive indices of fluorite, quartz, and calcite\", Proc. R. Soc. London 70, 329 (1902)"
+doi = "10.1098/rspl.1902.0033"
+library = "Gifford_1902_RefractiveIndicesFluorite"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Minimum deviation on a Hilger spectrometer with quartz optics, 60 degree \
+prisms, the mean of the deviations at the three angles (pp. 329-331), at 15 C. Calcite \
+from Iceland (p. 332), optic axis parallel to the prism's edge; n_o at 209.88 nm from a \
+special thin prism cut perpendicular to the axis (p. 337)."""
+notes = """Journal page = pdf page + 328. Calcite is negative uniaxial.
+
+AIR. The medium is not stated. At the sodium line and 15-18 C the indices agree with \
+Martens's (martens_1901), which are relative to air, within 1e-5; an index relative to \
+vacuum would be 4-5e-4 higher. The wavelengths are Rowland's, in air (p. 332).
+
+ONE LINE IS SET ASIDE, use = excluded (TC-1239): 2445.86 A (Ag). Its indices are 1.46e-3 \
+(o) and 5.6e-4 (e) above ramachandran_1947's formulas, where the neighbouring lines are \
+1.2-1.3e-4 above. Both rays fit a wavelength near 243.8 nm.
+
+ACCURACY. 'correct to the 5th decimal place; the 6th is only approximately correct, and \
+the 7th is of little value' (p. 334). Three angles of the calcite prism give n_o and n_e of \
+the sodium line within 3.3e-5 (p. 334).
+
+dn/dT. The foot of the table (p. 337) gives +0.00000479 (o) and +0.00001447 (e) per degree \
+at the sodium line, 2.4e-6 above micheli_1902's values relative to air. Not entered: the \
+library's copy of the table lacks that row.
+
+NOT ENTERED: fluorite and quartz."""
+
+[[datasets]]
+id = "n_o"
+material = "CaCO3"
+file = "CaCO3/gifford_1902__n_o.csv"
+table = "tbl_u4"
+quantity = "refractive_index"
+abscissa_unit = "angstrom"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "The table of pp. 336-337, 'Calcite, ordinary', 15 C, 20 lines. The last line, 2098.8 A, is from another prism (see the source notes)."
+[datasets.parameters]
+axis = "o"
+temperature_k = 288.15
+form = "bulk"
+technique = "minimum deviation"
+index_medium = "air"
+air_temperature_k = 288.15
+[datasets.uncertainty]
+absolute = 1e-5
+level = "not stated"
+
+[[datasets]]
+id = "n_e"
+material = "CaCO3"
+file = "CaCO3/gifford_1902__n_e.csv"
+table = "tbl_u4"
+quantity = "refractive_index"
+abscissa_unit = "angstrom"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "The table of pp. 336-337, 'Calcite, extraordinary', 15 C, 19 lines."
+[datasets.parameters]
+axis = "e"
+temperature_k = 288.15
+form = "bulk"
+technique = "minimum deviation"
+index_medium = "air"
+air_temperature_k = 288.15
+[datasets.uncertainty]
+absolute = 1e-5
+level = "not stated"
+
+[[datasets]]
+id = "n_o_set_aside"
+material = "CaCO3"
+file = "CaCO3/gifford_1902__n_o_set_aside.csv"
+table = "tbl_u4"
+quantity = "refractive_index"
+abscissa_unit = "angstrom"
+wavelength_medium = "standard_air"
+use = "excluded"
+notes = "The table of p. 336, 'Calcite, ordinary', at the line printed 2445.86 A, whose wavelength does not belong to the index. As printed; do not use (see the source notes, TC-1239)."
+[datasets.parameters]
+axis = "o"
+temperature_k = 288.15
+form = "bulk"
+technique = "minimum deviation"
+index_medium = "air"
+air_temperature_k = 288.15
+
+[[datasets]]
+id = "n_e_set_aside"
+material = "CaCO3"
+file = "CaCO3/gifford_1902__n_e_set_aside.csv"
+table = "tbl_u4"
+quantity = "refractive_index"
+abscissa_unit = "angstrom"
+wavelength_medium = "standard_air"
+use = "excluded"
+notes = "The table of p. 336, 'Calcite, extraordinary', at the line printed 2445.86 A, whose wavelength does not belong to the index. As printed; do not use (see the source notes, TC-1239)."
+[datasets.parameters]
+axis = "e"
+temperature_k = 288.15
+form = "bulk"
+technique = "minimum deviation"
+index_medium = "air"
+air_temperature_k = 288.15

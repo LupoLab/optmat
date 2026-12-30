@@ -3,9 +3,10 @@
 CaF2, MgF2, BaF2 and sapphire (`Al2O3`) are the window and substrate crystals of
 ultrafast optics, N-BK7 its commonest glass, BBO its commonest nonlinear crystal, and
 YAG a laser host and a bulk medium for supercontinuum generation. YVO4 is a strongly
-birefringent crystal for polarisers and beam displacers. Each recommended model is the
-Sellmeier formula of its source, made absolute (TC-545, TC-546, TC-651, TC-1095, TC-1212,
-TC-1234). This page explains the
+birefringent crystal for polarisers and beam displacers, and calcite (`CaCO3`) the classic
+crystal of polarising prisms. Each recommended model is the Sellmeier formula of its
+source, made absolute (TC-545, TC-546, TC-651, TC-1095, TC-1212, TC-1234, TC-1241). This
+page explains the
 reference-medium corrections, source agreement and temperature limits. Read
 {doc}`solid` for the common interface and {doc}`/quickstart` for a first calculation.
 
@@ -37,6 +38,8 @@ models("CaF2")  # every model of CaF2, by name
 | YAG |  | `zelmon_1998/sellmeier` | 403-5502 | 21 °C | room air (inferred) | 1.84244 | 1.81646 |
 | YVO4 | o | `zelmon_2010/sellmeier_o` | 400-5001 | room temperature (23 °C assumed) | room air (inferred) | 2.03108 | 1.96093 |
 | YVO4 | e | `zelmon_2010/sellmeier_e` | 400-5001 | room temperature (23 °C assumed) | room air (inferred) | 2.27102 | 2.17023 |
+| CaCO3 | o | `ramachandran_1947/sellmeier_o` | 200-2100 | 18 °C | air (inferred) | 1.66668 | 1.64407 |
+| CaCO3 | e | `ramachandran_1947/sellmeier_e` | 200-2100 | 18 °C | air (inferred) | 1.49041 | 1.48048 |
 <!-- crystals:end -->
 
 **Relative to a gas, made absolute.** A prism refractometer measures the index relative
@@ -78,13 +81,15 @@ print none, and YAG's is below):
 - Daimon's reproduces the 69 measured indices within 1.9e-6 (rms 6e-7).
 - Dodge's and Malitson's reproduce their computed columns to the printed digit, apart
   from a few printed values their authors do not explain (TC-546).
+- Ramachandran's reproduce his computed columns within 1.4e-5, apart from three printed
+  values (TC-1236).
 
 The papers state their accuracy as follows:
 - Daimon: 6e-7 (rms of the fit), with a stated uncertainty per wavelength;
 - Dodge: "better than 2e-5";
 - Malitson: 2e-5 to 3e-5.
 
-**Temperature.** Each model is at its paper's temperature, between 19 and 25 °C (BBO's, not stated,
+**Temperature.** Each model is at its paper's temperature, between 18 and 25 °C (BBO's, not stated,
 is taken as 20 °C; YVO4's, 'room temperature', as 23 °C). For
 CaF2 near room temperature, dn/dT is about −1.1e-5 per K: 4 K moves n by 4e-5, more
 than the formulas' uncertainty. `daimon_2002/sellmeier_25C` gives CaF2 at 25 °C, and
@@ -162,6 +167,29 @@ pair of formulas (TC-1230, TC-1234), fitted to minimum-deviation indices of one 
   use them.
 - **Not covered:** the index below 0.4 µm, and the absorption. The model is lossless, but
   DeShazer reports a weak intrinsic absorption, 1.4 cm⁻¹ at 4.1 µm (p. 11).
+
+**Calcite, for polarising prisms.** Calcite is negative uniaxial, with a large birefringence:
+n_e − n_o is −0.163 at 1064 nm and −0.236 at 250 nm. The model is Ramachandran's 1947 pair
+of Sellmeier formulas (TC-1236, TC-1241), fitted to prism indices of 1898-1901.
+- **A misprint.** The paper prints the first pole as 0.500 µm in both formulas. It is
+  0.0500 µm, as its text and its computed table show, and optmat uses that.
+- **How well the sources agree.** Against the model, as printed:
+  - Martens's prism (`martens_1901`, 18 °C), to which it was fitted: within 1.4e-4 at all
+    37 lines, 199-768 nm, and within 2e-5 for the o ray above 300 nm.
+  - Gifford's (`gifford_1902`, 15 °C) and Carvallo's (`carvallo_1900`, 20 °C): within 1e-4
+    above 300 nm. Below it both lie above the model, the more the shorter the wavelength:
+    by 0.5-1.1e-4 at 275 nm and 2.0-3.2e-4 at 214 nm, brought to 18 °C with Micheli's
+    dn/dT. Gifford's last o line, 209.9 nm, is 1.8e-4 below it.
+  - Smartt & Steel's directly measured birefringence (1959, 436-656 nm, 20 °C): within
+    3e-5. Their specimens differ by up to 6e-5.
+- **What to rely on.** 1e-4 in each index above 300 nm. Below, the sources spread by up to
+  3e-4, and the model is at their low edge because it follows Martens.
+- **Temperature.** `micheli_1902` gives the absolute dn/dT of both rays from 211 to
+  644 nm, mean of about 23-100 °C. At 589 nm it is +1.2e-6 (o) and +11.1e-6 per K (e), so
+  the birefringence falls in size by about 1e-5 per K. The model does not use it.
+- **Not covered:** beyond 2.1 µm, where no prism data are in hand, and the absorption. The
+  model is lossless; Gifford reports that calcite "rapidly loses transparency" below
+  214 nm (p. 337).
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.
