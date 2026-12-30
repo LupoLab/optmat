@@ -33059,6 +33059,886 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
 
+## TC-1200 BBO's setting: the mirror plane normal to X (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[frame]`; `optmat.solid.point_groups`
+  (group `3m`); OEP 9, sections 4.3 and 4.5 and Q1.
+- **Decision:** the maintainer's (Q1): Z along the three-fold axis, X along an a axis of
+  the hexagonal cell and normal to a mirror plane, Y in that plane. d22 is then allowed
+  and d11 is zero. The dielectric axes are the same axes: `setting = +x, +y, +z`.
+- **Checked:** read again for this entry: Boyd (2020, Table 1.5.2,
+  doi:10.1016/c2015-0-05510-1; the library's reading of the table is marked unresolved):
+  3m with the "mirror plane perpendicular to x", yyy = -yxx = -xxy = -xyx. Shoji et al.
+  (1999, pp. 622-623, Table 2, doi:10.1364/josab.16.000620) and Klein et al. (2003,
+  Eqs. 1 and 2, p. 164, doi:10.1016/s0925-3467(02)00360-9) state no mirror, but use d22
+  and d_eff = d31 sin(theta) - d22 cos(theta) sin(3 phi), the form this setting gives
+  (Shoji et al. with the walk-off added to theta).
+  Bache et al. (2013, pp. 362-363, doi:10.1364/ome.3.000357): the mirror is
+  perpendicular to X, and older work that took it parallel has d11 as the largest
+  coefficient. Read for OEP 9 and not again here: the standards on piezoelectric
+  crystals, which put X along an a axis, normal to a mirror (IRE 1949, section 1.8,
+  pp. 1383-1384, doi:10.1109/JRPROC.1949.229975; ANSI/IEEE 176-1987, section 3.2.5,
+  p. 16, doi:10.1109/IEEESTD.1988.79638).
+- **Doubt:** suppliers may state cuts in the other setting. Eimerl et al. (1987,
+  p. 1973, doi:10.1063/1.339536) place the mirror normal to y ("the mirror plane is the
+  two-axis") and so have d11; their values need a mapped frame.
+- **Status:** decided.
+
+## TC-1201 BBO's senses of +Y and +Z are fixed by its coefficients (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[[senses]]`; OEP 9, sections 4.3 and 4.5
+  and Q2.
+- **Decision:** the maintainer's (Q2): +Y is the sense for which d22 is positive, +Z the
+  sense for which d31 is positive, and +X completes a right-handed frame. Point group 3m
+  leaves these two senses free: 180 degrees about Z reverses d22 and keeps d31, 180
+  degrees about Y reverses d31 and keeps d22. Both signs are therefore conventions, not
+  measurements.
+- **Alternative not taken:** the piezoelectric standards (TC-1200) fix the senses by
+  positive piezoelectric d33 and d22. No source found ties an optical sign of BBO to
+  them, so every optical sign would be unknown.
+- **Checked:** the two rotations, by the tests of `optmat.solid.point_groups` and by the
+  frame's own check. Klein et al. (2003, p. 166) conclude that d31 and d22 have opposite
+  signs, from 1.76 +- 0.08 pm/V measured in the YZ plane against 2.04 (same signs) and
+  1.84 pm/V (opposite). Their pp. 164-166 do not say how the senses of their +Y and +Z
+  were fixed, so this says which of the two inequivalent YZ cuts the sample was, and does
+  not contradict the convention. Bache et al. (2013, p. 362) also state that d22 and d31
+  have opposite signs in BBO; that page does not say how the senses are fixed.
+- **Doubt:** the convention does not say which way a given sample's +Y and +Z point. The
+  sign of d31 relative to d22 changes d_eff between the cuts at phi = 90 and 270 degrees.
+  Only d22 and d31 of a measured tensor can carry the sign status `convention`: a
+  `CrystalBundle` refuses it for d33 and d15, whose signs are measured, chosen or unknown.
+  In a tensor derived by the permutation mean, d15 is joined to d31 and may take its status;
+  d33 may not.
+- **Status:** decided.
+
+## TC-1202 BBO's second-order coefficients are not curated yet (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[coefficients]`; OEP 9, phase 2.
+- **Open:** d22, d31, d33 and d15 are `unavailable` in the record. The crystal gives
+  BBO's axes and linear models, and refuses its tensor. Phase 2 enters the values with
+  their sources.
+- **Status:** open.
+
+## TC-1203 Sheik-Bahae & Ebrahimzadeh 1997: n2 of five crystals at 850 nm (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/sheik_bahae_1997.toml`;
+  `tools/extract/sheik_bahae_1997.py`.
+- **Extracted:** M. Sheik-Bahae and M. Ebrahimzadeh, Opt. Commun. 142, 294 (1997), Table
+  2 (group library `tbl_2`), the 'this work' column with its printed uncertainties, in
+  10^-16 cm^2/W at 850 nm, Kerr-lens autocorrelation, 120 fs: KTP 10.8 +- 2, KNbO3 18.7
+  +- 3.5, BBO 3.65 +- 0.6, LBO 1.91 +- 0.4, ZnS 67.0 +- 8. LBO and KNbO3 are registered
+  as materials for it.
+- **Checked:** the library marks no cell unresolved and agrees on the structure; the
+  header and the measured column were compared with the table's image, and the
+  geometries with Table 1's image and the text.
+- **Doubt:** (1) BBO's value (an extraordinary beam at 29.2 deg to the optic axis) is a
+  mixture of tensor components, and the paper subtracts no cascaded contribution; Bache
+  et al. 2013 estimate one comparable with the printed uncertainty (TC-1208). (2) For
+  KNbO3 the text (phase matching along x; pump polarised along z) and Table 1 (theta =
+  90 deg, phi = 90 deg; index n_x) do not agree on the geometry. (3) For LBO the text
+  prints n2 of about 1.1 x 10^-16 cm^2/W (p. 297) against the table's 1.91; the table's
+  value is recorded. (4) The printed uncertainties (16 to 21 %) sit at or below the
+  text's 20 %.
+- **Decision:** `nonlinear_index`, coefficient `self`, part `unknown`, all
+  `use = "primary"`. `axis = "z"` for KTP (Table 1 prints its index as n_z); no `axis`
+  for BBO and LBO (the field is along no principal axis) or for KNbO3 (doubt 2).
+- **Status:** open (second curator's review).
+
+## TC-1204 Li et al. 2001: n2 of five z-cut crystals at 780 nm, two polarizations (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/li_2001.toml`; `tools/extract/li_2001.py`.
+- **Extracted:** H. P. Li et al., Opt. Mater. 15, 237 (2001), Table 1 (group library <!-- codespell:ignore mater -->
+  `tbl_1`), the two measured values of each row ([1 0 0], [0 1 0]; 10^-15 cm^2/W, Z-scan,
+  150 fs, beam along z): LiNbO3:MgO 2.0 +- 0.3 and 2.0 +- 0.3, KTA 1.7 +- 0.3 and 1.7 +-
+  0.3, KTP 1.2 +- 0.16 and 0.94 +- 0.16, BBO 0.40 +- 0.05 and 0.32 +- 0.05, LBO 0.26 +-
+  0.03 and 0.19 +- 0.03. LiNbO3-MgO (6 mol% MgO) is registered as a material for it.
+- **Checked:** the library holds the table only as markup (no cells, structure
+  unchecked), so it is read with `archive_html_table`; every cell of the table was
+  compared with its image and agrees.
+- **Doubt:** BBO's two values differ by 20 % although both are ordinary waves along the
+  optic axis, for which the chi(3) self-action term of a 3m crystal does not depend on
+  the direction of the field; the paper reads it as anisotropy, Bache et al. 2013 leave
+  it unexplained. No cascaded contribution is subtracted. The text's 20 % error is above
+  the printed +- (12 and 16 %).
+  The paper does not define the frame of [1 0 0] and [0 1 0] for the biaxial crystals.
+- **Decision:** ten datasets, all `use = "primary"`, the direction of the field in each
+  dataset's notes. `axis = "o"` for both directions in BBO and LiNbO3:MgO; `x` and `y`
+  for KTP and KTA, taking [1 0 0] and [0 1 0] as the dielectric x and y (an assumption,
+  stated in the record); none for LBO, whose axis correspondence was not checked.
+- **Status:** open (second curator's review).
+
+## TC-1205 Rodriguez & Taylor 1998: cross-phase n2 of four materials, 800 nm pump, 400 nm probe (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/rodriguez_1998.toml`;
+  `tools/extract/rodriguez_1998.py`.
+- **Extracted:** G. Rodriguez and A. J. Taylor, Opt. Lett. 23, 858 (1998), Table 2 (group
+  library `tbl_2`), the measured column, in 10^-16 cm^2/W: fused silica 3.14 +- 0.42, BK-7
+  4.15 +- 1.0, beta-BBO o-ray 3.49 +- 0.75 and e-ray 5.15 +- 0.50, KD*P o-ray 4.35 +-
+  0.97 and e-ray 4.61 +- 0.72. BK-7 is recorded under BK7, KD*P under DKDP.
+- **Checked:** the library marks one cell unresolved, the row label 'KD*P' (row 6,
+  column 0); in the table's image it reads KD*P. Every cell of the table was compared
+  with the image. The script checks the first column row by row, so each ray is taken
+  under its own crystal.
+- **Doubt:** (1) the printed n2 has the cross-phase factor 2 divided out (the probe's
+  phase change is written with 2 n2, p. 858), so it is recorded with coefficient `self`
+  and the defining relation as a parameter; a reader taking it for the index a probe
+  sees would be a factor 2 low. (2) The cut and the angle of propagation are not
+  stated: the e ray's field direction is unknown, and a second-order contribution
+  (the probe is the pump's second harmonic) cannot be judged. (3) BBO's e-ray value is
+  1.5 times its o-ray value, without a stated reason.
+- **Decision:** abscissa the pump wavelength, `probe_nm = 400`; `axis = "o"` for the o
+  rays, none for the e rays. The printed +- is the standard deviation of 20 to 40
+  measurements: level `1 sigma`.
+- **Needs a decision:** whether a value defined with the factor 2 divided out is
+  `coefficient = "self"` (as recorded) or should be stored doubled as `probe`.
+- **Status:** open.
+
+## TC-1206 Hache et al. 1995: n2 of BBO and KTP at 800 nm, from the text (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/hache_1995.toml` (inline points).
+- **Transcribed:** F. Hache et al., Opt. Lett. 20, 1556 (1995), p. 1556: n2 = 0.45 +- 0.1
+  x 10^-15 cm^2/W for BBO and 2.4 +- 0.5 x 10^-15 cm^2/W for KTP, both 'far from SHG
+  phase-matching and cascaded effects', Z-scan, 100 fs (BBO: 1 mm crystal). The paper
+  prints no table.
+- **Checked:** the sentence was read in the group library's copy, whose readings of
+  that page agree (the library's unresolved blocks are the two propagation equations of
+  p. 1557).
+- **Doubt:** neither the angle nor the polarisation of these measurements is stated
+  (nor the KTP crystal), so the tensor component and the size of any cascaded
+  contribution are unknown.
+- **Decision:** both `use = "primary"`, no `axis`.
+- **Status:** open (second curator's review).
+
+## TC-1207 Moses et al. 2007: n2 of BBO at 800 nm from the mismatch of zero self-phase modulation (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/moses_2007.toml` (inline point).
+- **Transcribed:** J. Moses, B. A. Malomed and F. W. Wise, Phys. Rev. A 76, 021802(R)
+  (2007), pp. 021802-2 to 021802-3: n2 = (4.6 +- 0.8) x 10^-16 cm^2/W, from Delta k =
+  -31 +- 5 pi/mm, 'assuming d_eff = 1.8 pm/V'; 110 fs.
+- **Checked:** the sentence was read in the group library's copy.
+- **Doubt:** the value is the Kerr index that an assumed cascaded index cancels: it
+  scales as d_eff^2 and its printed uncertainty holds nothing for d_eff. Bache et al.
+  2013 recompute it with d_eff = 2.05 pm/V as 5.54 +- 0.98 x 10^-20 m^2/W (TC-1208).
+  The ordinary polarisation is inferred from type I phase matching and stated by Bache
+  et al., not by the paper's text as read.
+- **Decision:** recorded as printed, `axis = "o"`, the assumed d_eff as a parameter
+  (`assumed_d_eff_pm_v`, a free parameter). `use = "primary"` although the value is tied
+  to an assumed d_eff: decided by C. Brahms (2026-12-28), for this value and for Bache
+  et al.'s own (TC-1208); a fit that uses either carries the d_eff with it.
+- **Needs a decision:** the name of the parameter that carries the assumption.
+- **Status:** open.
+
+## TC-1208 Bache et al. 2013: n2 of BBO at 1032 nm, and the paper's evaluated value (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/bache_2013.toml` (inline points).
+- **Transcribed:** M. Bache et al., Opt. Mater. Express 3, 357 (2013): (a) Eq. 29 (p. <!-- codespell:ignore mater -->
+  370), the paper's own measurement, n2 = 4.87 +- 0.44 x 10^-20 m^2/W at 1.032 um, 46 fs,
+  by the method of TC-1207 with d_eff = 2.08 pm/V; (b) p. 371, the proposed value from
+  its evaluation of the literature, n2 = 5.1 x 10^-20 m^2/W at 800 nm (c11 = 5.0 x 10^-22
+  m^2/V^2, from Delta_1111 = 52.3 +- 7.7 x 10^-24 m^2/V^2, Eq. 31).
+- **Checked:** both passages were read in the group library's copy; Tables 1 and 2 were
+  compared with their images (not extracted, below). The convention is the record's:
+  n2 = 3 c11 / (4 n^2 eps0 c).
+- **Doubt (a finding):** Table 1 and Eq. 23 (p. 367) enter a value of Li et al., Opt.
+  Commun. 144, 75 (1997) as measured at 1064 nm along the optic axis and add the 1064 nm
+  cascade estimate. Li et al. 1997 measured at 532 nm only; the value is their Z-scan of
+  a crystal cut for phase-matched SHG of 1064 nm. The point enters the mean of Eq. 31
+  with the wrong wavelength, angle and correction. The value is dataset `n2_BBO_pm`
+  of `li_1997` (TC-1209).
+- **Decision:** (a) `use = "primary"`, `axis = "o"`; (b) `use = "check"`: an evaluation
+  of other sources' values, never fitted beside them.
+- **Needs a decision:** (1) Table 1 (literature chi(3)_eff as reported and as corrected
+  for the cascade), Table 2 (c11, c10, c16, c33 and their Miller's deltas) and Eq. 31
+  are not recorded: `nonlinear_susceptibility` has no convention entry for a crystal's
+  real-field tensor component and no parameter for the component, and there is no
+  quantity for a Miller's delta. (2) Resolved: Li et al. 1997 and Ganeev et al.
+  2004 are records now (TC-1209, TC-1210), the group library having labelled their
+  tables. (3) Tan et al. 1993 gives the intrinsic chi(3) of BBO as a ratio to
+  BK7 in another convention (P = eps0 chi |E|^2 E / 2): the same vocabulary question.
+  (4) Whether the propagation angle of a mixed-component value should be a parameter.
+- **Status:** open.
+
+## TC-1209 Li et al. 1997: n2 of five SHG crystals at 532 nm, z-cut and phase-matching cut (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/li_1997.toml`; `tools/extract/li_1997.py`.
+- **Extracted:** H. Li et al., Opt. Commun. 144, 75 (1997), every measured n2 (10^-16
+  cm^2/W, Z-scan, 25 ps, 532 nm). Table 1 (group library `tbl_1`; z-cut, field along
+  [100] and [010]): LBO 2.8 +- 0.5 and 1.8 +- 0.4, BBO 4.8 +- 0.9 and 4.0 +- 0.8, KTA
+  36 +- 7.2 and 36 +- 7.2, KTP 37 +- 7.4 and 30 +- 6, LiNbO3 53 +- 10 and 53 +- 10.
+  Table 2 (`tbl_2`; cut at the phase-matching angle for SHG of 1064 nm): LBO 2.1 +- 0.4,
+  BBO 5.0 +- 1.0, KTP 46 +- 9.2.
+- **Checked:** the library holds Table 1 only as markup (no cells, structure unchecked),
+  read with `archive_html_table`; Table 2 has cells, structure agreed, none marked.
+  Every cell of both tables was compared with its image and agrees. The text's KTP
+  value, (3.7 +- 0.7) x 10^-15 cm^2/W (p. 77), agrees with the table's 37 +- 7.4.
+- **Doubt:** Table 2 gives neither the angles nor the polarisation, so its values are
+  mixtures of tensor components that the paper does not specify. The paper does not
+  define the frame of [100] and [010] for the biaxial crystals. The two z-cut BBO values
+  differ although both are ordinary waves along the optic axis (as in TC-1204). No
+  cascaded contribution is subtracted. Bache et al. 2013 enter this paper's BBO value
+  of Table 2 as a 1064 nm, theta = 0 measurement (TC-1208).
+- **Decision:** thirteen datasets, all `use = "primary"`. Axes as in TC-1204: `o` for
+  both directions in BBO and LiNbO3, `x` and `y` for KTP and KTA (an assumption, stated
+  in the record), none for LBO and none for the three values of Table 2. The two-band
+  'theory' column, the two-photon absorption coefficients and the damage thresholds are
+  not extracted.
+- **Status:** open (second curator's review).
+
+## TC-1210 Ganeev et al. 2004: n2 of KDP, BBO and LiNbO3 at 1064 and 532 nm (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/ganeev_2004.toml`; `tools/extract/ganeev_2004.py`.
+- **Extracted:** R. A. Ganeev et al., Opt. Commun. 229, 403 (2004), the gamma column
+  (10^-20 m^2/W; Z-scan, 55 ps) of every measured row. Table 2 (group library `tbl_2`;
+  1064 nm), Gaussian decomposition then paraxial analysis: KDP theta = 59 deg, R_d =
+  0.6 cm, 3.5 and 4.6; KDP 59 deg, R_d = 1.6 cm, 4.6 and 4.6; KDP 78 deg 3.8 and 4.4;
+  KDP 90 deg 2.5 and 2.6; BBO 51 deg 7.4 and 7.4; LiNbO3 90 deg 5.4 and 6.0. Table 3
+  (`tbl_3`; 532 nm): KDP 41 deg 2.8, KDP 78 deg 2.5, BBO 51 deg 8.0.
+- **Checked:** the library holds Table 2 only as markup, the reading of a table printed
+  sideways: broken header cells, digits separated by spaces ('3 . 5'), each angle on a
+  row of its own with garbled symbols. The script removes the spaces and checks the
+  crystal, angle, L and R_d of every row against the rows expected. Table 3 has cells,
+  structure agreed, none marked. Every cell used was compared with the tables' images:
+  the numbers agree.
+- **Doubt:** the polarisation of the beam in the crystals is not given, so each value
+  is a mixture of tensor components fixed by theta and an unstated polarisation. Table 3
+  does not say which analysis gave its values. The text gives the KDP crystal of Fig. 2
+  as 2 mm long, the table and the caption as 2 cm. The stated error, 30 %, is given with
+  Table 2 only. The BBO values (7.4 and 8.0) are above every other measurement of BBO in
+  the catalogue.
+- **Decision:** fifteen datasets. The two analyses of a 1064 nm scan are two reductions
+  of one measurement: the paraxial value is `use = "primary"`, following the paper's own
+  judgement for samples that are not short beside R_d, the Gaussian decomposition value
+  `use = "check"`. The chi(3) and n2 (esu) columns are the same measurement in other
+  units and are not recorded. Relative uncertainty 0.3 for all, level not stated. No
+  axis is set.
+- **Needs a decision:** (1) whether the paraxial analysis is the one to take as primary
+  where the two differ (KDP 59 deg at R_d = 0.6 cm, KDP 78 deg, LiNbO3). (2) Table 1
+  (calculated from a single-oscillator empirical model) is not recorded; it would be a
+  record of kind calculation. (3) As TC-1208 (4): the propagation angle as a parameter.
+- **Status:** open.
+
+## TC-1211 zelmon_1998: the refractive index of undoped YAG (2026-12-28)
+
+- **Where:** `data/sources/zelmon_1998.toml` (`n_21C`, `sellmeier`),
+  `tools/extract/zelmon_1998.py`.
+- **Transcribed:** Table 1 (p. 4934): 46 wavelengths (0.403-1.200 and 2.300-5.500 µm) and
+  the measured index, four decimals, minimum deviation, one Czochralski-grown prism, 21 °C.
+  Table 2 (p. 4934): the four coefficients of n² − 1 = Aλ²/(λ² − B) + Cλ²/(λ² − D), λ in
+  µm. Uncertainty: the standard deviation over five runs, 'less than 2 x 10^-4' at any
+  wavelength (p. 4933), recorded as 2e-4 at 1 sigma, although the paper gives it as an
+  upper limit. No systematic uncertainty is stated.
+- **Checked:**
+  - Table 1: the library's readings of the page agree on every cell and on the structure,
+    and the cells agree with the table's image. Table 2: its structure was not confirmed
+    by the library; the four names and values agree with its image.
+  - The formula against Table 1, row by row, as printed (formula minus table): rms 8.6e-5,
+    at most 2.19e-4 in size (−2.19e-4 at 2.500 µm), the other 45 rows within 1.8e-4.
+  - The formula against Fig. 2 (Bond's indices minus the formula): refractiveindex.info's
+    copy of Bond's 24 indices (`main/Y3Al5O12/nk/Bond`, a secondary source, used for this
+    comparison only) minus the formula gives +4.17e-3 at 0.4 µm, 2.9-3.8e-3 at 0.45-1.0 µm
+    and 2.9-3.2e-3 at 1.1-4.0 µm, with the figure's jump at 0.9 and 1.0 µm (3.83e-3 and
+    3.73e-3). It is the figure, as read by eye; the coefficients are therefore the ones
+    the authors plotted.
+- **Finding:** the paper says that the data and the formula differ by 'less than 2 x
+  10^-4' at any wavelength (p. 4934). One row, 2.500 µm, exceeds it, by 1.9e-5, within the
+  half unit (5e-5) of the table's last printed digit. No erratum.
+- **Finding:** adair_1989's index of YAG at 1.06 µm, 1.822 (reproduced from a handbook), is
+  7.3e-3 above this formula, more than twice Bond's difference; dubietis_2019's 1.82 at
+  800 nm agrees with it (1.8214) to its printed digits. Both are reproduced values and are
+  left as printed.
+- **Doubt, the medium:** the paper states neither what the index is relative to nor
+  whether the wavelengths are in air. Its spectrometer was calibrated on a CaF2 prism, to
+  within 2e-5 of Malitson's published values (malitson_1963), which are read as relative
+  to room air (TC-546). An absolute scale would have differed from them by 3.9e-4, so the
+  index is read as relative to room air (21 °C, 101 325 Pa). The inference stands or falls
+  with that reading of malitson_1963. The wavelengths are read as air wavelengths, as for
+  the other prism papers; as vacuum wavelengths n would change by at most 7e-5
+  (at 5.5 µm; 3e-5 at 0.403 µm).
+- **Doubt, the scale:** the paper finds its indices about 0.003 below Bond's (1965) and
+  could not account for it (p. 4934): fifteen times the stated scatter. Bond's paper was
+  not at hand.
+- **Checked, the scale:** two later measurements of undoped YAG, used for comparison only
+  and not curated here. Each paper's Sellmeier formula is compared with this one, both as
+  printed, at equal wavelengths.
+  - Y. Sato and T. Taira, Optical Materials Express 4, 876 (2014), doi:10.1364/ome.4.000876:
+    a prism at minimum deviation, 420-1600 nm, 23 °C, ±0.0002 (Fig. 5); Eq. (7) and Table
+    2 (undoped). It minus this formula is −9e-5 to +1.4e-4 over 0.42-1.6 µm, −5e-5 at
+    1.064 µm. refractiveindex.info's copy of Bond is 2.9-3.9e-3 above it at 0.45-1.6 µm.
+  - J. Hrabovský et al., Optical Materials Express 11, 1218 (2021), doi:10.1364/ome.417670:
+    ellipsometry, 193-1700 nm; Eq. (1) and Table 1. It is within 6.5e-4 of this formula
+    over 0.403-1.69 µm (the paper gives at most 0.002 from the literature for YAG, p. 3).
+  - Bond is therefore the outlier.
+  - Caveat: Sato and Taira do not say whether their index is relative to air or to
+    vacuum. The two differ by about 5e-4, more than the agreement found, so the
+    comparison alone does not settle the medium of this paper.
+- **Doubt, the range:** the title and the text say 0.4-5.0 µm; Table 1 and Fig. 1 reach
+  5.500 µm. The table's range is used.
+- **Status:** decided by C. Brahms: the air reading and the table's range (2026-12-28);
+  the scale, uncertain by a few 1e-4 with Bond (1965) as the outlier (2026-12-30). Open:
+  the cause of Bond's difference.
+
+## TC-1212 YAG's recommended index model (2026-12-28)
+
+- **Where:** `data/solid/defaults.toml` (`[YAG]`), `docs/crystals.md`,
+  `tests/solid/test_crystals.py`.
+- **Decision:** `zelmon_1998/sellmeier`, made absolute with Edlén's air at 21 °C
+  and 101 325 Pa, over the wavelengths of the table it was fitted to, 0.403-5.500 µm in
+  air (403.113-5501.50 nm in vacuum). A first default for a registered material, added by
+  the recipe, as BBO's was (TC-1095). Reasons: it is the only primary measurement of YAG's
+  index that is curated, and it follows its own table within 2.2e-4. The published formula
+  is used, not a refit: its residuals are at the scatter of the data.
+- **Numbers:** n = 1.84244 at 500 nm, 1.81646 at 1 µm (absolute). The correction for the
+  air raises n by 4.5-5.1e-4 across the range.
+- **Limits:**
+  - No index was measured between 1.2 and 2.3 µm. The formula's zero of the
+    group-velocity dispersion, 1.605 µm, lies there; Sato and Taira's formula puts it at
+    1.63 µm and Hrabovský et al.'s at 1.53 µm (TC-1211).
+  - The absolute index is uncertain by a few 1e-4, with Bond (1965), 0.003 higher, as the
+    outlier: Sato and Taira (2014) agree within 1.4e-4 at 0.42-1.6 µm and Hrabovský et
+    al. (2021) within 6.5e-4 at 0.403-1.69 µm. The air reading, worth about 5e-4, is not
+    settled by this agreement, since Sato and Taira do not state their medium (TC-1211).
+  - Lossless; no dn/dT; nothing below 403 nm.
+- **Status:** decided by C. Brahms: the default, the air reading and the range
+  (2026-12-28); the uncertainty restated as a few 1e-4, with Bond as the outlier
+  (2026-12-30).
+
+## TC-1213 temnov_2006 (Temnov et al., Phys. Rev. Lett. 97, 237403 (2006)) (2026-12-28)
+
+- **Where:** `temnov_2006.toml`; `tools/extract/temnov_2006.py`; eight files of Al2O3
+  and SiO2 in `values/ionisation/` and `values/damage/`;
+  `tests/test_solid_carrier_measurements.py`.
+- **Transcribed:** Table I (p. 3), sapphire and fused silica, linear and circular, 800
+  nm, 50 fs: sigma_6 (s^-1 cm^9/W^6, scale 1e-47; primary) and the surface-breakdown
+  threshold intensity (TW/cm^2, with its +-, level not stated; primary). From the text:
+  the collision times 1.2 and 0.4 fs and sapphire's carrier lifetime 100 ps (primary);
+  silica's ~200 fs and the ratios 0.15 and 0.27 (check). 14 datasets.
+- **Checked:** the eight cells the library marks as unresolved (the four row labels and
+  the four sigma_6) against the table's image, a crop of the published page: all agree.
+  The four thresholds agree too.
+  The ratios are 3/20 and 2/7.5. sigma_6 I^6 over a Gaussian pulse of 50 fs FWHM at 12
+  TW/cm^2 (sapphire, linear) is 1.30e19 cm^-3, against the printed rho/m* = 1.4e19: the
+  unit is a rate per volume, and the values are consistent with m* = 1, which they do not
+  determine (Doubt). The library's two readings of p. 4's threshold scaling differ (square
+  or sixth root); the sixth root follows from I^6.
+- **Decision:** recorded as `multiphoton_ionization_cross_section` with the printed unit,
+  as lenzner_1998 and mero_2005 (TC-601, TC-603), whose sigma_k and beta_m are also rates
+  per volume. The quantity's own definition names only cm^2N s^(N-1).
+- **Doubt:** the m* behind sigma_6 is not stated; nor whether the peak intensity is
+  incident or internal, nor how circular intensity is defined. The uncertainty, 10^(+-0.5),
+  mainly systematic, is in the notes: the format has no sigma in an exponent (TC-380).
+  Fused silica was probed 150 fs after the pump, against a relaxation of about 200 fs: its
+  sigma_6 could be low by up to about a factor 2 if uncorrected; the paper does not say
+  (an inference). Read by eye: Fig. 3(a) shows about half the density that the text gives
+  at 12 TW/cm^2; at 10 TW/cm^2 Table I with m* = 1 gives 1.4 to 2.2 times the lines of
+  Fig. 3; and Fig. 2(a) gives sapphire a collision time of about 0.6 fs, not 1.2 fs.
+- **Status:** decided (2026-12-28) by C. Brahms: the coefficients per volume get a quantity of their own, in a
+  separate change that also moves the existing records; until then they stay here. OEP 13
+  (a draft) proposes the name `multiphoton_ionization_rate_coefficient`; the four sigma_6
+  of this record belong to that move, beside the records it lists. Open: the mass, and
+  silica's decay before the probe.
+
+## TC-1214 sun_2005 (Sun et al., Opt. Lett. 30, 320 (2005)) (2026-12-28)
+
+- **Where:** `sun_2005.toml`; `tests/test_solid_carrier_measurements.py`.
+- **Transcribed:** from the text (no table): the mean collision time 1.7 fs in fused
+  silica (primary) and the four values behind it, 1.4 +- 0.4 (400 fs delay), 1.3 +- 0.4,
+  1.7 +- 0.5 and 2.5 +- 0.7 fs (check); the plasma's lifetime 170 fs (primary). Formula
+  `collision_time_equation` (Eq. 5). jing_2012's `tau_c_sun` now names this source; it
+  agrees.
+- **Checked:** the mean of the four is 1.725 fs. Eq. (5) with the printed transmittance
+  0.445 and D = 0.16, and n0 = 1.453 (not printed), gives 1.40 fs.
+- **Finding:** Eq. (5) has a second root, 0.13 fs, which the paper does not mention, and
+  its phase (Eq. 4) leaves out collisions and 1/n0. The Drude relation that
+  temnov_2006 and nagar_2021 use gives 1.05 fs for the same transmittance and D. The
+  printed values stand: this is a difference of analysis, not a misprint.
+- **Doubt:** the density is printed as near 5e19 and as of the order of 1e19 cm^-3, for the
+  free-electron mass; the delays of three of the values are not printed.
+- **Status:** open (which analysis a model should follow).
+
+## TC-1215 nagar_2021 (Nagar, Dempsey & Shim, Commun. Phys. 4, 96 (2021)) (2026-12-28)
+
+- **Where:** `nagar_2021.toml`.
+- **Transcribed:** from the text (p. 4): the collision time in filaments in fused silica
+  falls from ~0.7 to ~0.4 fs as the pump goes from 1.2 to 2.3 um, felt by an 800 nm probe
+  (check, the pump wavelength in a column). 1 dataset.
+- **Checked:** the ends against the image of Fig. 2e: its first and last points round to
+  0.7 and 0.4 fs. The sentence does not name the two wavelengths.
+- **Not transcribed:** Fig. 2e's eleven points and error bars (a figure; not digitised);
+  the table of Fig. 1d (the pump's duration, radius and power: conditions). Its two
+  unresolved cells are row labels, w_0 and P/P_cr in the image.
+- **Doubt:** the Supplementary Information was not read; the value of the reduced mass
+  behind the densities is not in the main text.
+- **Status:** open (Fig. 2e's values are wanted).
+
+## TC-1216 shan_2003 (Shan et al., Phys. Rev. Lett. 90, 247401 (2003)) (2026-12-28)
+
+- **Where:** `shan_2003.toml`; `tests/test_solid_carrier_measurements.py`.
+- **Transcribed:** from the text: the scattering time of cooled conduction electrons in
+  sapphire, 95 fs at room temperature and 5 ps at 40 K (electron_collision_time, primary);
+  the band mass 0.25 m0 and the polaron mass 0.3 m0 (effective_mass, check). 4 datasets.
+- **Checked:** m* from m and Table I's couplings: 0.299 and 0.302 m0. The mobility e
+  tau/m*: 557 and 2.9e4 cm^2/(V s), printed ~600 and 30 000.
+- **Not transcribed:** Table I (LO-phonon energies and couplings, derived from Schubert et
+  al., Phys. Rev. B 61, 8187 (2000); no quantity), whose cells agree with the image; the
+  mobility (no quantity); the scattering rate against temperature (Fig. 3, not
+  digitised).
+- **Finding:** 95 fs is about 80 times temnov_2006's 1.2 fs in the same crystal: electrons
+  in equilibrium with the lattice at 1e12-1e14 cm^-3 against those of an intense pulse.
+  The records say so; a rate model must not take the first for the second.
+- **Doubt:** the masses are inferred through one polaron theory; two others need 0.44 and
+  0.38 m0 (p. 4).
+- **Status:** verified (2026-12-28), against the library's text and the table's image; the
+  scattering time under `electron_collision_time`, with `parameters.carriers`,
+  decided (2026-12-28) by C. Brahms.
+
+## TC-1217 mouskeftaras_2012 (Mouskeftaras et al., Appl. Phys. A 110, 709 (2012)) (2026-12-28)
+
+- **Where:** `mouskeftaras_2012.toml`.
+- **Transcribed:** from the text (p. 711): the self-trapping time of quartz, 150 fs
+  (electron_trapping_time of SiO2_quartz, check). 1 dataset.
+- **Not transcribed:** the double-pulse test itself, a qualitative result: no multiplication of the
+  carriers in sapphire, a signal about 50 % larger in quartz with a 300 fs second pulse.
+  The notes give its fluences and phase shifts, which depend on the overlap length. No
+  avalanche coefficient is printed and none is inferred.
+- **Checked:** the sum of sapphire's separate phase shifts, -0.27 and -0.42 rad, is -0.69
+  against -0.67 rad for the pair.
+- **Doubt:** whether the 150 fs was measured here or taken from the group's earlier work:
+  Martin et al., Phys. Rev. B 55, 5799 (1997), not yet curated, fit 150 fs in quartz (p.
+  5805). p. 714 equates the SiO2 lifetime with 300 fs, twice the recorded value; for Al2O3
+  p. 712 says 'several hundreds of ps', against temnov_2006's 100 ps. Also,
+  the material is quartz by p. 710 and Sec. 3.2, while the figure says SiO2.
+- **Status:** kept as a check, decided (2026-12-28) by C. Brahms; open: the origin of the 150 fs.
+
+## TC-1218 quere_2001 (Quéré, Guizard & Martin, Europhys. Lett. 56, 138 (2001)) (2026-12-28)
+
+- **Where:** `quere_2001.toml`.
+- **Transcribed:** no dataset. Formula `rate_equation` (Eqs. 3 and 4), with the set that
+  reproduces MgO at every pulse duration: n = 5, no avalanche, omega_c = 0.77 fs^-1.
+- **Not transcribed:** the excited densities against intensity (Fig. 2) and the breakdown
+  thresholds are figures only, and a carrier density in a solid against intensity has
+  no quantity. omega_c is an input of the model, of the expected order of magnitude, not a
+  measured collision time, so it is not an electron_collision_time.
+- **Checked:** 1/omega_c is 1.30 fs (0.70 fs for the comparison with an avalanche).
+- **Finding:** the model with beta = 0.33 cm^2/J, a twelfth of the ~4 cm^2/J of
+  lenzner_1998 (fused silica), departs from the MgO data as the pulse lengthens.
+- **Doubt:** SiO2 is not said to be quartz or fused silica; the text counts three pulse
+  durations and Fig. 3 four.
+- **Status:** open (whether a density quantity is wanted, and Fig. 2 digitised).
+
+## TC-1219 Measured six-photon coefficients and collision times of silica and sapphire compared (2026-12-28)
+
+- **Where:** `tests/test_solid_carrier_measurements.py`; `docs/silica.md`,
+  `docs/crystals.md`.
+- **Finding, sigma_6 of silica** (per volume, near 800 nm, linear or not stated):
+  temnov_2006 7.5e-47 s^-1 cm^9/W^6 (carrier density, around 10 TW/cm^2), mero_2005 9.9e-50 (a
+  sputtered film, from damage thresholds, with an avalanche), lenzner_1998 6.0e-52 (ablation
+  thresholds at 780 nm, with an avalanche). Temnov et al.'s is 760 and 1.25e5 times the
+  others: factors 3.0 and 7.1 in intensity, beyond the stated half decade (and
+  Lenzner's 0.9). The weak-field Keldysh limit that jing_2012 calculates, 2.2e-47, is
+  3.4 times below it. These are the three original determinations curated. The quoted copies
+  of a fourth, Li et al., Phys. Rev. Lett. 82, 2394 (1999), are left out: 3.0e-56 per
+  volume in jing_2012 and 1.5e-71 s^-1 cm^12/W^6 per atom in couairon_2005 differ by about
+  1e7 at 2.1e22 cm^-3.
+- **Finding, what separates them:** an avalanche term in the fit does not by itself explain
+  the two smaller values. Hu et al., Opt. Express 30, 8949 (2022)
+  (doi:10.1364/oe.449608, p. 8954) fit the transmission of bulk fused silica with one, of
+  the same 4 cm^2/J as lenzner_1998, and find 4e13 cm^-3 ps^-1 (cm^2/TW)^6 = 4e-47 for
+  linear light, 1.9 times below temnov_2006. That pair of coefficients is the one already
+  printed by Rajeev et al., Phys. Rev. Lett. 102, 083001 (2009)
+  (doi:10.1103/PhysRevLett.102.083001), so the two count as one determination. What the
+  smaller values share is that they come from damage thresholds, the larger from carrier
+  density or absorption: that this is the cause is an inference, not shown. OEP 13
+  compares further sources.
+- **Finding, collision time of silica's hot carriers:** 0.4 fs (temnov_2006, 400 nm probe),
+  1.7 fs (sun_2005, 800 nm probe; 1.05 fs with the relation the other two use, at the one
+  delay whose data are printed), ~0.7 to ~0.4 fs (nagar_2021, 800 nm probe, filaments). The
+  values assumed or quoted for silica in optmat's records of simulations run from 1.36 fs
+  (jing_2012) to 23.3 fs (liu_2005), and couairon_2005 gives 10 fs; sun_2005 (p. 320) and
+  nagar_2021 (p. 2) quote values down to 0.2 fs, so the measurements lie inside the range
+  in use. In sapphire 1.2 fs (temnov_2006), beside jukna_2018's assumed 1 fs.
+- **Decision:** no value is recommended and no model takes one: that is left to OEP 13, the
+  proposal for rate models of solids.
+- **Status:** open.
+
+## TC-1220 xu_2007 (Xu et al., Opt. Commun. 274, 163 (2007)) (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/xu_2007.toml`; `tools/extract/xu_2007.py`
+  (Table 1, pdf p. 4); `tests/solid/test_avalanche_and_gaps.py`.
+- **Transcribed:** YAG's single-shot surface ablation threshold at eight pulse lengths,
+  77 to 832 fs, 800 nm; the two ends of quartz's range from the text (3.7 J/cm2 at 70 fs,
+  15.2 at 912 fs); the fitted avalanche coefficients 0.7 (YAG), 1.4 (quartz) and 6.0
+  cm2/J (fused silica). Assumed, as checks: gaps 6.5 eV (YAG) and 9 eV (SiO2), 150 fs in
+  SiO2.
+- **Checked (the table):** its four unresolved cells are the row headings; the image
+  reads tau, F_th, gamma and N_e, and every number agrees with it. gamma/sqrt(tau/F_th)
+  is 0.340 in all eight columns, within gamma's rounding.
+- **Findings:** the paper has no fitted multiphoton coefficient, the photoionisation
+  being Keldysh's rate. YAG's 0.7 cm2/J describes pulses above about 200 fs: the fit runs
+  below the 77- and 145-fs points, where the paper holds photoionisation sufficient. The
+  fused-silica 6.0 is fitted to Jia et al.'s thresholds (2003), not to the paper's.
+- **Checked (the fluence):** its definition is not stated, but Fig. 4's fitted line (YAG,
+  297 fs; read by eye) gives 11.3 uJ at S = 0 and w0 = 12.9 um, so 2E/(pi w0^2) = 4.3
+  J/cm2 against 4.31 printed; Fig. 2 (quartz, 312 fs) gives 7.0 against about 6.9 plotted.
+  F_th is the peak incident fluence, an inference from the figures.
+- **Doubt:** not stated are the pulse length's definition, the level of the +-15 %, and
+  for YAG the mass, N_0 and tau_life of the fit. gamma and N_e are calculated and not
+  curated; N_0 (2.67e22 and 2.2e22 cm^-3) is not, for what it counts is not stated.
+- **Status:** open.
+
+## TC-1221 hu_2022 (Hu et al., Opt. Express 30, 8949 (2022)) (2026-12-28)
+
+- **Transcribed (text, pdf p. 6):** fitted coefficients of fused silica at 810 nm: alpha
+  4 cm2/J, the same for linear and circular polarisation, and sigma_6 4e13 (linear) and
+  2e13 (circular) cm^-3 ps^-1 (cm2/TW)^6. No uncertainties.
+- **Finding (a misprint):** the caption of Fig. 2 prints sigma_6 = 4e-13. The text's 4e13
+  is taken: at 12 TW/cm2 it gives 1.2e20 cm^-3 ps^-1, so 6e18 cm^-3 in 50 fs without the
+  avalanche, where Fig. 2(b) plots about 1e20 with it; the caption's gives 1e-6. The
+  dataset holds the text's value, so there is no erratum.
+- **Finding (a disagreement):** sigma_6 is 7e4 times lenzner_1998's 6e8 in the same unit
+  (780 nm, surface, same alpha), whose stated factor is 10^(+-0.9). The paper does not
+  discuss it. Fits of different observables, not to be averaged.
+- **Finding (not independent):** alpha 4 and sigma_6 4e13 are also Rajeev et al.'s, for the
+  same glass at 800 nm (Phys. Rev. Lett. 102, 083001 (2009), p. 2, from their Phys. Rev.
+  Lett. 97, 253001 (2006), not read). The paper notes the agreement of alpha only. The
+  linear values are not to be counted as a second determination. Rajeev et al. need alpha
+  2.2 at 1260 fs and find that no single value fits all lengths; this paper uses one from
+  50 fs to 1.6 ps.
+- **Units:** both sigma_6 are rates per unit volume, not cross sections per particle, filed
+  as lenzner_1998's is. They will need to move if the quantity that OEP 13 proposes for
+  such coefficients is accepted.
+- **Doubt:** the printed fluences do not follow one definition: 0.52 and 0.56 J/cm2 for 65
+  and 70 nJ are 0.79 of a Gaussian's peak at the stated 2.5 um, 5.5 J/cm2 for 600 nJ is
+  0.90 of it. The fit uses the intensity instead. The peak-intensity axis of Fig. 3, read
+  from its ticks, is 23.75 TW/cm2 per printed J/cm2 at 50 fs, where a Gaussian of 50 fs
+  full width at half maximum and the true peak fluence gives 23.9; that the pulse length
+  is that width is inferred from this. At 1.6 ps it is 0.416 against 0.75 by the same
+  conversion, unexplained: the intensity scale of that part of the fit is open.
+- **Not curated:** the transmission curves and absorption thresholds (figures only).
+- **Status:** open.
+
+## TC-1222 hrabovsky_2021 (Hrabovsky et al. (2021), doi 10.1364/ome.417670) (2026-12-28)
+
+- **Transcribed:** YAG's Sellmeier formula (Table 1, pdf p. 5; no unresolved cells), as a
+  record: its term - C_E lambda^2 has no form in the package's models. No dataset.
+- **Finding (the gap is not measured here):** 'estimated to be around 8 eV (according to
+  the VUV data [12,13])', from Tomiki et al. (1989) and Kucera et al. (1990); an exciton
+  'near 7 eV'; an absorption tail above about 6.4 eV. Quoted at second hand, so no
+  dataset. The 6.5 eV that silva_2012, cheng_2018, galinis_2015 and xu_2007 take as YAG's
+  gap lies at the absorption edge, 1.5 eV below this estimate.
+- **Finding (k not taken):** 'k = 1.5e-5 and 0.5e-5 at 4.8 and 6.4 eV, respectively' (pdf
+  p. 5) contradicts Fig. 4, where k rises with energy; read by eye, the pair are LuAG's
+  values with the energies exchanged. The crystal is not named.
+- **Checked:** the formula gives n = 2.1412 at 193 nm (printed about 2.142). The printed
+  Brewster angles give 2.134 (193 nm) and 1.843 (532 nm) against 2.141 and 1.838.
+- **Not curated:** LuAG (not a registered material); the supplement and data file of the
+  index are not held.
+- **Status:** open (a primary measurement of YAG's gap: TC-1229).
+
+## TC-1223 grojo_2013 (Grojo et al., Phys. Rev. B 88, 195135 (2013)), and a new quantity (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/grojo_2013.toml`; `tools/extract/grojo_2013.py`
+  (Table I, pdf p. 2); `src/optmat/vocabulary.py`.
+- **Transcribed:** the intensity at which fused silica begins to absorb a focused 110-fs
+  pulse, about 2e13 W/cm2 for 1200 to 2200 nm (pdf p. 3), one value for the interval.
+  Table I's 'known band gaps' of CaF2, fused silica, KBr, ZnS, ZnSe and Si, given without
+  source: assumed, checks. Their type, direct or indirect, is in the notes.
+- **Checked:** the three unresolved cells of Table I ('Band gap', 'CaF2', 'a-SiO2') and
+  every gap against the image. Photon numbers 9 (1200 nm) and 16 (2200 nm) from 9 eV, as
+  printed.
+- **Decision (vocabulary):** `nonlinear_absorption_threshold_intensity`, in
+  the ionisation family, is added. The paper measures the onset of absorption and no
+  modification of the material, so `damage_threshold_intensity` would misstate it.
+  schaffer_2001 files a transmission onset as a damage energy because that paper equates
+  the two.
+- **Doubt:** peak or average intensity is not stated, nor whether the entrance
+  reflection is taken off. The focal spot is computed from the aperture.
+- **Not curated:** silicon and the other solids' thresholds (Figs. 4 and 5 only).
+- **Status:** the new quantity decided (2026-12-28) by C. Brahms; open: the doubts above.
+
+## TC-1224 galinis_2015 (Galinis et al., Phys. Rev. A 92, 033857 (2015)) (2026-12-28)
+
+- **Transcribed (text, pdf p. 2):** simulation inputs for YAG at 1055 nm, all assumed and
+  unsourced: n0 1.74, n2 6.5e-16 cm2/W, sigma 5.6e-22 m2, tau_c 0.1 fs, 2.1e22
+  molecules/cm3, gap 6.5 eV, recombination 1 ps. 'm* = 1' is ambiguous: notes only, as
+  for jukna_2018 (TC-376).
+- **Finding (the input pulse):** 8.8 uJ, 1.3 ps and 25 um (both full widths, Gaussian)
+  give a peak of 9.0e11 W/cm2; the paper prints 600 GW/cm2. A 30.6-um spot would give it.
+- **Finding (the index):** n0 = 1.74 is 0.075 below hrabovsky_2021's formula (1.815).
+  The Drude cross section for 0.1 fs is 5.91e-22 m2 with 1.74 and 5.67e-22 with 1.815, so
+  the printed 5.6e-22 agrees better with the second.
+- **Finding (the collision time):** 0.1 fs, against 3 fs in silva_2012 and cheng_2018 for
+  the same crystal.
+- **Not curated:** the absence of damage at 8.8 uJ, a statement about one energy.
+- **Status:** open.
+
+## TC-1225 rolle_2014 (Rolle et al., Phys. Rev. A 90, 023834 (2014)) (2026-12-28)
+
+- **Read:** the arXiv preprint 1405.4171v1, the copy held; not compared with the
+  journal's version. `tools/extract/rolle_2014.py` (Table II, pdf p. 4).
+- **Transcribed:** simulation inputs at 800 nm, checks, none measured here. Silica: n0,
+  k'', n2, critical power, Raman fraction and decay time, gap 9 eV, tau_c 20 fs, sigma
+  6.57e-19 cm2, 150 fs. KDP (ordinary): n0, k'', n2, critical power, gap 7.7 eV, tau_c
+  about 100 fs, and the two rows of Table II that the paper fits itself, sigma_5 1.0e-59
+  s^-1 cm^10 W^-5 and tau_rec 9000 fs. These two (fitted) and KDP's tau_c (estimated), all
+  from Duchateau et al.'s data (2011), are not marked assumed; the other inputs are.
+- **Checked:** the critical powers, n and k'' of both formulas, the Drude cross section
+  and the photon number: all reproduced within the printed digits, but sigma (6.58e-19)
+  and n0 of silica (1.4533) by one unit of the last. Table II has no unresolved cells and
+  agrees with its image, which shows the exponents the text form flattens.
+- **Not curated:** the defect-state constants of Table II, Duchateau et al.'s (Phys. Rev.
+  B 83, 075114 (2011)), to be read there; silica's 'neutral density' 2.1e22 cm^-3, whose
+  counts are not stated.
+- **Status:** open.
+
+## TC-1226 okhrimchuk_2009 (Okhrimchuk et al., Laser Phys. 19, 1415 (2009)) (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/okhrimchuk_2009.toml`;
+  `tools/extract/okhrimchuk_2009.py` (Table 2, pdf p. 3); 20 files of YAG, SiO2 and BK7
+  in `values/third_order/` and `values/damage/`;
+  `tests/solid/test_yag_absorption_and_gap.py`.
+- **Transcribed:** at 800 nm, 115 fs, NA 0.55, inside the material: YAG's five-photon
+  absorption coefficient 3.1e-51 cm^7/W^4 (primary); the alternative orders of fused
+  silica (K = 5, 6) and BK7 (3, 4, 5), checks; the energy at which the index changes
+  permanently, for a spherical beam and for one made astigmatic by a cylindrical lens, of
+  YAG, YAG:Nd3+, YAG:Cr4+, silica and BK7 (primary), and the threshold intensities of all
+  but YAG:Cr4+ (checks). From the text (p. 7): the numerical fit's beta_5 = 3e-51 cm^7/W^4 (check) and collision time 1 fs
+  (primary). No uncertainties are stated. 22 datasets, two formulas.
+- **Checked (the table):** the library holds it as markup only, each column of the body run
+  together. The script divides the columns as the image shows and requires the pieces to
+  give the library's text back. Every value used agrees with the image. The two values of
+  p. 7 are the same in the library's readings of that page.
+- **Checked (the definition):** Eq. (1a) gives dI/dz = -beta_K I^K, and every unit is
+  cm^(2K-3)/W^(K-1): an absorption coefficient, not an ionisation rate. The
+  small-absorption limit of Eq. (2) is rederived with I the local intensity.
+- **Finding (which energy):** Eq. (2) with the printed beta_5, w0 = 0.6 um, 115 fs and n =
+  1.82 gives a transmittance of 0.702 at 40 nJ, where the fitted curve of Fig. 2(c) ends
+  near 0.755 (read from the image); with the energy left after the entrance reflection it
+  gives 0.748. At five points of the curve, 20 to 40 nJ, with T_0 free, the rms difference is
+  0.0008 with the energy inside and 0.015 with the incident energy (2026-12-30).
+  The coefficient seems to refer to the energy inside the crystal. The paper does not say;
+  the other reading is a factor 1.42.
+- **Finding (BK7):** the printed beta_3 and beta_4 absorb more than their curves in Fig.
+  2(e): transmittances of 0.65 and 0.73 at 45 nJ, the energy taken inside, where the curves
+  end near 0.80 and 0.78 (read from the image). beta_5 agrees with its curve (0.75 against
+  0.77), and so do silica's two at 50 nJ (0.76 and 0.77 against 0.78 and 0.77).
+- **Finding (the focus):** the paper prints a double Rayleigh length of 3 um inside a sample
+  (pdf p. 1); its waist gives 5.1 um in YAG, and 2.8 um for n = 1.
+- **Finding (the threshold intensities):** 0.54 to 0.57 of the Gaussian peak at the
+  threshold energy, and 2 to 6 % above E/(pi w0^2 tau), tau the full width at half maximum.
+  They seem to be such an average; their definition is not stated.
+- **Finding (a dispute):** Kononenko et al., Laser Phys. Lett. 14, 066002 (2017), doi
+  10.1088/1612-202x/aa6dd3 (not curated; Okhrimchuk is a co-author), take this beta_5 and
+  see no index change of the sign of free carriers in YAG (140 fs, 800 nm). It 'cannot in
+  itself prove' that free pairs are not formed first (pdf p. 5), but their estimate of the
+  density suggests that bound states are excited directly (p. 6). beta_5 stands as an
+  absorption coefficient; a carrier density drawn from it, and the collision time, rest on
+  the disputed plasma. OEP 13 treats the question as open.
+- **Decision:** the orders that fit silica and BK7 equally well are readings of one
+  measurement, so none is `primary`. A doped crystal is recorded under `YAG` with
+  `parameters.dopant`. The permanent index change is a damage threshold with its criterion
+  stated, as for schaffer_2001. Each threshold energy is two datasets, one for each beam
+  (`parameters.focusing`), so that no dataset holds two values for one condition; the size
+  of the astigmatic focus is not given.
+- **Doubt:** the fit neglects self-focusing and plasma; beta_5 goes as the sixth power of
+  a waist that is estimated, not measured (10 % is a factor 1.8), and the pulse length at
+  the focus is not measured. The collision time comes from a fit the authors call 'poor at
+  low energies'. Order of magnitude only.
+- **Status:** the `dopant` parameter and the collision time as `primary` decided (2026-12-28) by C. Brahms;
+  one threshold dataset for each focusing geometry decided (2026-12-30) by C. Brahms;
+  open: the energy scale, and whether the absorption frees carriers.
+
+## TC-1227 tomiki_1989 (Tomiki et al., J. Phys. Soc. Jpn. 58, 1801 (1989)) (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/tomiki_1989.toml`; no table, so no script;
+  `tests/solid/test_yag_absorption_and_gap.py`.
+- **Transcribed (text):** YAG's Urbach rule (Eqs. 1-3, pdf p. 3) as a formula: A_0
+  2.125e5 cm^-1, E_0 7.012 eV, sigma_s0 0.560, hbar omega 37.2 meV; and two `band_gap`
+  datasets, E_0 (kind `urbach`) and the exciton near 7.0 eV (kind `exciton`, p. 5). No
+  uncertainties are stated.
+- **Checked:** the four constants against the image of Eq. (3). 10^5.328 = 2.128e5, as
+  printed within rounding. The rule gives 1.02e3 cm^-1 at 6.73 eV and 292 K; Slack et al.,
+  Phys. Rev. 177, 1308 (1969), doi 10.1103/PhysRev.177.1308 (not curated), print 10^3 at
+  300 K.
+- **Decision:** the shoulder near 7.7 eV, which 'may' be the interband onset, is not
+  recorded: the authors make it a condition of an argument, not a result.
+- **Doubt:** the exciton is a shoulder that only the Kramers-Kronig analysis shows, and
+  that analysis was adjusted to the measured tail. E_0 is a fitted focus of the tails; that
+  it is filed as a band gap at all rests on the vocabulary's kind `urbach`.
+- **Use:** the exciton is a `check`, superseded by tomiki_1993's 7.00 eV, the same group's
+  repeat (TC-1228).
+- **Not curated:** the spectra (images only).
+- **Status:** decided (2026-12-28) by C. Brahms: E_0 stays under `band_gap`, kind `urbach`, with its note.
+
+## TC-1228 tomiki_1993 (Tomiki et al., J. Phys. Soc. Jpn. 62, 1388 (1993)) (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/tomiki_1993.toml`; `tools/extract/tomiki_1993.py`
+  (Table I, pdf p. 5); `tests/solid/test_yag_absorption_and_gap.py`.
+- **Transcribed:** the lowest maximum of epsilon_2, a weak shoulder at 7.00 eV at 297 K,
+  which the paper assigns to the exciton (p. 7): `band_gap`, kind `exciton`.
+- **Checked:** the library holds Table I as markup only; the entry agrees with the image.
+- **Decision:** 'If we take the gap energy E_g ~ 7 eV ~ 8 eV' (p. 7) is a supposition and
+  is not recorded. The other maxima and the plasma resonances (Tables I to III) have no
+  quantity, and none is added.
+- **Doubt:** the reflectivity itself shows no structure at 7 eV within its 2.2 %. The crystal
+  (YAG-K2) and the tail that the analysis is adjusted to are tomiki_1989's, so the agreement
+  of 7.00 eV with that paper's ~7.0 and 7.012 eV is no independent confirmation.
+- **Status:** verified (2026-12-28), against the table's image.
+
+## TC-1229 xu_1999 and the 6.5 eV taken as YAG's band gap (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/xu_1999.toml` (Xu and Ching, Phys. Rev. B 59, 10530
+  (1999)), a record without datasets; the model gaps of silva_2012, cheng_2018,
+  galinis_2015 and xu_2007 (values unchanged).
+- **Read:** the calculated gap is 4.71 eV, direct at Gamma, in the local-density
+  approximation (pdf p. 2), which the authors call an underestimate. It is a calculation
+  and not recorded as a gap.
+- **Finding:** the 'experimental value of 6.5 eV deduced from optical measurements' (pdf
+  pp. 2-3) is quoted from four references. The three read (Slack et al. 1969, tomiki_1989,
+  tomiki_1993) print no gap of 6.5 eV. They give an absorption edge that rises above 6.45
+  eV at 300 K, an exciton at 7.0 eV and an interband onset supposed between 7 and 8 eV. By
+  tomiki_1989's rule 6.5 eV is where the absorption constant is 13 cm^-1 at 292 K.
+- **Consequence:** no measured interband gap of YAG is curated. A model that takes 6.5 eV
+  starts the interband continuum about 0.5 eV below the exciton. At 800 nm (1.55 eV) five
+  photons, 7.75 eV, exceed the exciton energy and four, 6.20 eV, neither it nor 6.5 eV, so
+  okhrimchuk_2009's order 5 does not decide between them.
+- **Not read:** Y. Zhan and P. D. Coleman, Appl. Opt. 23, 548 (1984), and the further
+  papers of Tomiki et al. that Xu and Ching cite.
+- **Status:** open (a primary measurement of YAG's interband gap).
+
+## TC-1230 zelmon_2010: the index and dn/dT of Nd-doped YVO4 (2026-12-29)
+
+- **Where:** `data/sources/zelmon_2010.toml` (`sellmeier_o`, `sellmeier_e`, `dndt_o`,
+  `dndt_e`), `tools/extract/zelmon_2010.py`.
+- **Transcribed:** Table 1 (p. 645): five coefficients per ray of n² = A + Bλ²/(λ² − C) +
+  Dλ²/(λ² − E), λ in µm, 0.4-5.0 µm. Table 2 (p. 646): A (dn/dT at 23 °C, 1e-5 per K) at
+  ten wavelengths per ray; B, half the second derivative, has no quantity and is kept in
+  the files' printed column. Stated error of n: 1.5e-4; of the fit: below 2e-4 (p. 645).
+- **Checked:** Table 1: the library's readings agree on every cell and on the structure.
+  Table 2: they differ on the header's cells only; header and cells agree with the image.
+- **Checked:** the formulas against Liang et al. (2011, doi:10.1364/ol.36.003741, p. 3742),
+  who reprint the same ten coefficients and compute from them the group indices at 1064 nm,
+  1.9984 (o) and 2.2221 (e). optmat's terms give 1.99838 and 2.22210. They measured 1.9987
+  and 2.2222, ±1e-4, with a mode-locked laser on a 0.2 % Nd-doped crystal.
+- **Not checked:** the formulas against the paper's own indices, which are only plotted.
+- **Finding:** the other two curated determinations, minus these formulas, all as printed
+  (1e-4):
+
+  | | 488 nm | 632.8 nm | 1079.5 nm | 1341.4 nm |
+  |---|---|---|---|---|
+  | shi_2001 (20 °C), o | −3.9 | −1.0 | +0.3 | +2.0 |
+  | shi_2001 (20 °C), e | −9.3 | −0.8 | −0.8 | 0.0 |
+
+  sato_2014's formula of undoped YVO4 lies between −2.5e-4 and +1.33e-3 (o) and between
+  −7.8e-4 and +1.38e-3 (e) over 0.42-1.6 µm. Near 490 nm the two undoped crystals agree
+  with each other (2e-4), so there these formulas are high, by 8-9e-4 for the e ray. The 3 K
+  between the temperatures accounts for less than 1e-4. The doping (0.5 % Nd) or the fit
+  could account for the rest; neither can be tested here.
+- **Doubt, the medium:** not stated. The setup gave CaF2's indices within 1e-4 of
+  Malitson's (malitson_1963), read as relative to room air (TC-546); an absolute scale
+  would have differed by 3.9e-4. So n is read as relative to room air, and the wavelengths
+  as air wavelengths (as vacuum wavelengths, n would be lower by at most 1.9e-4, at 0.4 µm).
+- **Doubt, the temperature:** 'room temperature', read as 23 °C, the reference of the
+  paper's own temperature polynomial. One kelvin moves n by 1-3e-5.
+- **Doubt, dn/dT at 0.4046 µm:** 3.39e-5 is printed for both rays, where every other row
+  has o above e. The image is clear; as printed.
+- **Doubt, the sample:** 0.5 % Nd. sato_2014 finds undoped and 1.0 at.% doped crystals
+  equal within 2e-4 (p. 880), so the formulas are entered for YVO4.
+- **Status:** open: the difference near 490 nm, and the readings of the medium and the
+  temperature, for the maintainers' review.
+
+## TC-1231 shi_2001: indices and dn/dT of YVO4 at 20-140 °C (2026-12-29)
+
+- **Where:** `data/sources/shi_2001.toml`, `tools/extract/shi_2001.py`.
+- **Transcribed:** Table 1 (p. 87): n_o and n_e at 488, 632.8, 1079.5 and 1341.4 nm and at
+  20, 50, 80, 110 and 140 °C, four decimals, ±1e-4 at 95 % confidence (p. 86). Table 2:
+  the coefficients of n² = A + B/(λ² − C) − Dλ² at each temperature, documented and not
+  evaluated (optmat has no form with a −Dλ² term). Table 3: dn/dT.
+- **Checked:** Tables 1 and 2 are held by the library as markup only; every cell was
+  compared with the images. Table 3's cells agree with its image. Table 2 reproduces 36 of
+  Table 1's 40 values to half a unit of the fourth decimal. Table 4 (the birefringence) is
+  the difference of Table 1's columns. Straight lines through Table 1 give Table 3's dn/dT
+  within 6e-7 per K, which Table 1's rounding allows.
+- **Finding:** B of n_e at 140 °C is printed 0.017202, which puts n_e 0.012-0.111 too low.
+  0.107202 restores the four indices to half a unit of the fourth decimal and follows the
+  column (0.107499 at 110 °C). The formula is given as printed, with a note.
+- **Doubt:** the medium is not stated and is recorded so. The agreement with zelmon_2010 at
+  633-1341 nm (2e-4) favours air. No dopant is mentioned. The paper has no DOI: its
+  citation is taken from its first page and no registry confirms it.
+- **Status:** open: the citation is not confirmed by a registry.
+
+## TC-1232 loiko_2015: dn/dT of YVO4 (2026-12-29)
+
+- **Where:** `data/sources/loiko_2015.toml`.
+- **Transcribed:** from the text (p. 4820), dn/dT at 1.06 µm, 13.8 (o) and 8.0 (e) × 1e-6
+  per K; Table 1 (p. 4821), the coefficients of dn/dT = A0 + A1/λ² + A2/λ⁴ + A3/λ⁶,
+  0.4-2 µm. Uncertainty: the larger of the two statements, 1e-6 per K (p. 4822).
+- **Checked:** the library's cells of Table 1 run the two rays together; they were split by
+  its image. The formulas give 13.69 and 8.02 at 1.06 µm. For the same reason there is no
+  extraction script: the eight coefficients were entered by hand and are not machine-checked.
+- **Finding:** the paper is an erratum. It replaces the values of Appl. Opt. 52, 698 (2013),
+  3.1 and 0.6 × 1e-6 per K at 1.06 µm, which are too small and must not be curated.
+- **Finding:** dn/dT near 1.06 µm, 1e-6 per K, o and e: zelmon_2010 14.0 and 9.0 (1.1 µm),
+  loiko_2015 13.8 and 8.0, sato_2014 15.5 and 8.4, shi_2001 16.6 and 10.5 (1079.5 nm). The
+  spread is 20-30 %, beyond the stated errors. The samples' mean temperatures differ (23,
+  15, 40 and 80 °C); zelmon_2010's curvature gives at most 1.1e-6 for 57 K.
+- **Status:** open: the spread of dn/dT.
+
+## TC-1233 sato_2014: dn/dT and Sellmeier formulas of YVO4 (2026-12-29)
+
+- **Where:** `data/sources/sato_2014.toml`, `tools/extract/sato_2014.py`.
+- **Transcribed:** Table 1 (p. 883): dn/dT of 1.0 at.% Nd:YVO4 at 914, 1064 and 1342 nm,
+  with Table 5's errors (p. 886). Table 2 (p. 884): the coefficients for undoped and doped
+  YVO4, both rays, documented and not evaluated. YAG and GdVO4 are not entered.
+- **Checked:** the library holds these tables as markup only; the YVO4 cells agree with the
+  images.
+- **Finding:** Eq. (8) is misprinted. As printed, Bλ²/(λ² − C²), it gives n_o = 1.9575 and
+  n_e = 2.1654 at 1342 nm, against the paper's own 1.950 and 2.156 (Table 4, p. 886). With
+  B/(λ² − C) it gives 1.9504 and 2.1558, and at 914 and 1064 nm it agrees within 1e-3.
+- **Finding:** B of the doped e ray is printed 0.9782, which gives n_e = 2.35 at 1064 nm.
+  0.09782 agrees with the undoped crystal within 2.5e-4, as the paper says of the two.
+- **Finding:** read so, the index is 1.0e-3 (o) and 1.5e-3 (e) above shi_2001 at 1079.5 nm,
+  and as much above zelmon_2010, against a stated error of 3e-4.
+- **Status:** open: the disagreement in the index.
+
+## TC-1234 YVO4's recommended index models (2026-12-29)
+
+- **Where:** `data/solid/defaults.toml` (`[YVO4]`), `docs/crystals.md`,
+  `tests/solid/test_crystals.py`.
+- **Decision (proposed):** `zelmon_2010/sellmeier_o` and `sellmeier_e`, made absolute with
+  Edlén's air at 23 °C and 101 325 Pa, 0.4-5.0 µm in air (400.11-5001.36 nm in vacuum). A
+  first default for a registered material. Reasons: the only curated source beyond 1.6 µm;
+  both rays from one prism; and shi_2001 agrees with it, not with sato_2014, at 1.08 and
+  1.34 µm.
+- **Numbers:** absolute n_o and n_e of 2.03108 and 2.27102 at 500 nm, 1.96093 and 2.17023
+  at 1 µm; birefringence 0.2083 at 1064 nm (shi_2001's own formula gives 0.2082).
+- **Limits:** the absolute index is uncertain at the 1e-3 level (TC-1230, TC-1233). The
+  birefringence of the other two sources lies within 6e-4 of the model's: −5.4e-4 at
+  488 nm to +0.2e-4 at 633 nm for shi_2001, −5.8e-4 to +3.8e-4 over 0.42-1.6 µm for
+  sato_2014. Beyond 1.6 µm see TC-1235. The sample was doped. Lossless; no temperature dependence.
+- **Status:** open: proposed, for the maintainers' decision.
+
+## TC-1235 YVO4 beyond 1.6 µm: Luo et al. and DeShazer (2026-12-29)
+
+- **Where:** `docs/crystals.md`, `tests/solid/test_crystals.py`. Neither paper is curated.
+- **Finding:** Luo et al. (2006, doi:10.1364/ol.31.000616, Table 1, p. 618) measured the
+  birefringence from the channelled spectrum of a plate 737 ± 1 µm thick, 2.16-5.31 µm. As
+  printed it lies above TC-1234's model by 0.017 at 2.16 µm, 0.031 at 3.96 µm and 0.040 at
+  5.03 µm, against a claim of three correct decimals.
+- **Explanation (optmat's reading, not the paper's):** they set the fringe order M from the
+  spacing of two fringes, 1/[d(ν1 − ν2)] = 0.21956 at 3.96 µm (p. 617), taken as Δn. The
+  spacing gives the group birefringence, Δn − λ dΔn/dλ. The model's is 0.2205 there, and its
+  Δn is 0.1889, order 35.2 where they have 41.
+- **Checked:** with M lowered by 6, all 43 fringes from 2.16 to 5.03 µm lie below the model,
+  by 0.6e-3 to 1.1e-3 to 4.9 µm and by 1.4e-3 at 5.03 µm. Lowered by 5 or 7 they are off by
+  2-6e-3 and 4-8e-3, and the difference grows with wavelength. 1 µm of thickness is 2.6e-4.
+- **Doubt:** the remaining −0.8e-3 may be the thickness, the doping or the model.
+- **Finding:** DeShazer (2002, doi:10.1117/12.452881, p. 12) gives n² = 1 + Aλ²/(λ² − B),
+  488 nm to 3.4 µm: 1.9488 and 2.1545 at 1.55 µm, 3.5e-3 (o) and 5.5e-3 (e) above the model;
+  +0.031 and +0.041 at 3.4 µm. It has no infrared pole, no table and no stated error.
+- **Decision (proposed):** neither changes the default. Luo's birefringence has no quantity
+  yet (OEP 14).
+- **Status:** open: the re-ordering of Luo's fringes, for the maintainers' review.
+
 ## TC-1236 ramachandran_1947: Sellmeier formulas of calcite (2026-12-29)
 
 - **Where:** `data/sources/ramachandran_1947.toml` (`sellmeier_o`, `sellmeier_e`,

@@ -147,8 +147,8 @@ The pages {doc}`ionisation`, {doc}`ionisation_rates` and
 
 ## Solids
 
-Fused silica, the window crystals, N-BK7, BBO, calcite and the metals have recommended models. A
-solid's index is at its reference temperature, and needs no state:
+Fused silica, the window crystals, N-BK7, BBO, YVO4, calcite, YAG and the metals have
+recommended models. A solid's index is at its reference temperature, and needs no state:
 
 ```python
 from optmat.solid.kerr import kerr_models

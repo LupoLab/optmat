@@ -59,6 +59,7 @@ SURFACE_MODULES = (
     "optmat.gas.raman_response",
     "optmat.gas.transport",
     "optmat.solid.bundle",
+    "optmat.solid.crystal",
     "optmat.solid.films",
     "optmat.solid.kerr",
     "optmat.solid.models.base",
@@ -66,6 +67,8 @@ SURFACE_MODULES = (
     "optmat.solid.models.formulas",
     "optmat.solid.models.registry",
     "optmat.solid.models.tabulated",
+    "optmat.solid.point_groups",
+    "optmat.solid.quadratic",
     "optmat.solid.raman_response",
     "optmat.solid.udm",
 )
