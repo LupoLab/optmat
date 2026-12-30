@@ -63,8 +63,11 @@ A second-order coefficient (OEP 9) names its `component` as the source prints it
   `notes` gives), `convention` (the sign that defines the sense of an axis) or
   `unknown`. The value of an `unknown` sign is a magnitude;
 - `temperature_k`, or `"not stated"`;
-- `wavelengths_nm`, the interacting vacuum wavelengths, where there is no wavelength
-  abscissa. An abscissa is the fundamental wavelength of second-harmonic generation;
+- `wavelengths_nm`, the three vacuum wavelengths, where there is no wavelength abscissa:
+  the two inputs, then the wave they generate. For `shg` the first two are equal; for
+  `dfg` and `opa` the pump comes first. The loader checks this order and that energy is
+  conserved. An abscissa is the fundamental wavelength of `shg`, and only `shg` may have
+  one;
 - `reference_material`, `reference_component` and `reference_value`, all three, where
   the source scaled its value to another crystal's;
 - `esu_to_m_per_v`, the factor from the printed value to m/V, for a value printed in
