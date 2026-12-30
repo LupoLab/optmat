@@ -813,6 +813,7 @@
 "zhao_2026": {"size": 21755, "datasets": [["CH4", "molar_refractivity"], ["O2", "molar_refractivity"], ["CH4", "cauchy_moment"], ["O2", "cauchy_moment"], ["CO", "molar_refractivity"], ["CO", "cauchy_moment"]], "formulas": []},
 "zheltikov_2007": {"size": 6763, "datasets": [["N2", "rotational_constant"], ["O2", "rotational_constant"], ["N2", "raman_shift"], ["O2", "raman_shift"]], "formulas": []},
 "zhokhov_2014": {"size": 3382, "datasets": [], "formulas": [""]},
+"zhou_2000": {"size": 3872, "datasets": [["alpha-BBO", "refractive_index"]], "formulas": []},
 "zhu_2006": {"size": 5284, "datasets": [["NO2", "fragmentation_branching_ratio"]], "formulas": []},
 "zon_1972": {"size": 9602, "datasets": [["He", "level_polarizability"]], "formulas": []}
 }

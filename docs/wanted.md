@@ -304,6 +304,10 @@ TC-393, TC-325 onwards):
   - E. Carvallo, C. R. Acad. Sci. Paris 126, 950 (1898): both rays at 0.6-2.3 µm, the
     infrared data behind the recommended formulas; only a reprint is in hand;
   - any prism measurement beyond 2.3 µm.
+- **α-BBO's linear index** (TC-1246): any prism measurement of an undoped crystal that states
+  its temperature, medium and accuracy. A candidate: Zhou et al., J. Synth. Cryst. 29,
+  supplement (2000), on the crystal's growth and ultraviolet birefringence (in Chinese; known
+  from a citation and database entries only, not read).
 - **Silica's linear index:**
   - Popova et al. (1972), the IR data behind Kitamura's model;
   - the numbers behind Tan, Lemon & French's 2003 VUV constants (figures only);
