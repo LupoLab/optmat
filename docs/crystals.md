@@ -138,3 +138,35 @@ excites. `shan_2003` gives the scattering time of electrons that have cooled to 
 lattice, 95 fs at room temperature and 5 ps at 40 K: a different regime, which must not
 stand in for the collision time in an intense pulse (TC-1216). `quere_2001` records the
 rate equation that describes the excitation of MgO without an avalanche (TC-1218).
+
+## YAG's absorption edge and multiphoton absorption
+
+These are curated data, not models, and optmat recommends none of them (TC-1226 to
+TC-1229).
+
+- **The edge.** The lowest excitation of YAG is an exciton at 7.0 eV
+  (`tomiki_1989`, `tomiki_1993`), seen as a weak shoulder of ε₂ at room temperature.
+  Below it the absorption falls exponentially. `tomiki_1989/urbach_rule` gives this tail
+  against photon energy, fitted at 34, 78 and 292 K.
+- **The band gap.** No measured interband gap of YAG is curated. Tomiki et al. suppose 7 to
+  8 eV; `hrabovsky_2021` quotes an estimate of around 8 eV, from Tomiki et al. (1989) and
+  Kucera et al. (1990). The 6.5 eV that models take (`silva_2012`, `cheng_2018`,
+  `galinis_2015`, `xu_2007`) lies on the tail, where the absorption constant is 13 cm⁻¹
+  at 292 K, below the exciton.
+- **Multiphoton absorption at 800 nm.** `okhrimchuk_2009` fits a five-photon coefficient,
+  β₅ = 3.1 × 10⁻⁵¹ cm⁷/W⁴ (dI/dz = −β₅I⁵), to the transmittance of focused 115-fs pulses.
+  It rests on an estimated focus and neglects self-focusing: take it as an order of
+  magnitude.
+- **Whether that absorption frees carriers is disputed.** β₅ measures absorbed energy.
+  Kononenko et al. ([2017](https://doi.org/10.1088/1612-202x/aa6dd3)) see no sign of free
+  carriers in YAG after 140-fs, 800-nm pulses; their estimates suggest that bound states
+  are excited directly, though they say that the missing sign cannot by itself prove it.
+  A carrier density computed from β₅ is therefore uncertain (OEP 13 treats the question as
+  open).
+- **The collision time**, 1 fs, comes from a simulation fitted to the same measurement,
+  which the authors call poor at low energies, and presumes the free-carrier plasma that is
+  in dispute.
+- The same paper gives the pulse energies at which the index of YAG, YAG:Nd³⁺, YAG:Cr⁴⁺,
+  fused silica and BK7 changes permanently, each for a spherical and for an astigmatic beam
+  (`parameters.focusing`; the size of the astigmatic focus is not given), and coefficients
+  for silica and BK7 whose order it could not settle.

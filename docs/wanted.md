@@ -341,8 +341,12 @@ TC-393, TC-325 onwards):
   (TC-1217).
   - G. Duchateau et al., Phys. Rev. B 83, 075114 (2011): the constants of KDP's
     ionisation through defect states (TC-1225).
-- **YAG's band gap and nonlinear absorption** (its models assume 6.5 eV; TC-1222):
-  - values not yet curated, awaiting a verified copy: T. Tomiki et al., J. Phys. Soc.
-    Jpn. 58, 1801 (1989) and 62, 1388 (1993); Y.-N. Xu and W. Y. Ching, Phys. Rev. B 59,
-    10530 (1999); A. G. Okhrimchuk et al., Laser Phys. 19, 1415 (2009);
-  - M. Kucera et al., Phys. Status Solidi B 157, 745 (1990).
+- **YAG's band gap and absorption** (TC-1226 to TC-1229):
+  - a primary measurement of the interband gap; the exciton and the absorption tail are
+    curated (`tomiki_1989`, `tomiki_1993`);
+  - M. Kucera et al., Phys. Status Solidi B 157, 745 (1990), behind the estimate of 8 eV
+    that `hrabovsky_2021` quotes (TC-1222);
+  - as numbers rather than figures, the n and k that Tomiki et al. derived from their
+    reflectivity (6.7-116 eV);
+  - a multiphoton absorption coefficient at 800 nm with a measured focus and a stated
+    uncertainty, and an independent collision time.

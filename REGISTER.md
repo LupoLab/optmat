@@ -33632,7 +33632,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   Brewster angles give 2.134 (193 nm) and 1.843 (532 nm) against 2.141 and 1.838.
 - **Not curated:** LuAG (not a registered material); the supplement and data file of the
   index are not held.
-- **Status:** open (YAG's gap from its primary sources).
+- **Status:** open (a primary measurement of YAG's gap: TC-1229).
 
 ## TC-1223 grojo_2013 (Grojo et al., Phys. Rev. B 88, 195135 (2013)), and a new quantity (2026-12-28)
 
@@ -33689,3 +33689,118 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   B 83, 075114 (2011)), to be read there; silica's 'neutral density' 2.1e22 cm^-3, whose
   counts are not stated.
 - **Status:** open.
+
+## TC-1226 okhrimchuk_2009 (Okhrimchuk et al., Laser Phys. 19, 1415 (2009)) (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/okhrimchuk_2009.toml`;
+  `tools/extract/okhrimchuk_2009.py` (Table 2, pdf p. 3); 20 files of YAG, SiO2 and BK7
+  in `values/third_order/` and `values/damage/`;
+  `tests/solid/test_yag_absorption_and_gap.py`.
+- **Transcribed:** at 800 nm, 115 fs, NA 0.55, inside the material: YAG's five-photon
+  absorption coefficient 3.1e-51 cm^7/W^4 (primary); the alternative orders of fused
+  silica (K = 5, 6) and BK7 (3, 4, 5), checks; the energy at which the index changes
+  permanently, for a spherical beam and for one made astigmatic by a cylindrical lens, of
+  YAG, YAG:Nd3+, YAG:Cr4+, silica and BK7 (primary), and the threshold intensities of all
+  but YAG:Cr4+ (checks). From the text (p. 7): the numerical fit's beta_5 = 3e-51 cm^7/W^4 (check) and collision time 1 fs
+  (primary). No uncertainties are stated. 22 datasets, two formulas.
+- **Checked (the table):** the library holds it as markup only, each column of the body run
+  together. The script divides the columns as the image shows and requires the pieces to
+  give the library's text back. Every value used agrees with the image. The two values of
+  p. 7 are the same in the library's readings of that page.
+- **Checked (the definition):** Eq. (1a) gives dI/dz = -beta_K I^K, and every unit is
+  cm^(2K-3)/W^(K-1): an absorption coefficient, not an ionisation rate. The
+  small-absorption limit of Eq. (2) is rederived with I the local intensity.
+- **Finding (which energy):** Eq. (2) with the printed beta_5, w0 = 0.6 um, 115 fs and n =
+  1.82 gives a transmittance of 0.702 at 40 nJ, where the fitted curve of Fig. 2(c) ends
+  near 0.755 (read from the image); with the energy left after the entrance reflection it
+  gives 0.748. At five points of the curve, 20 to 40 nJ, with T_0 free, the rms difference is
+  0.0008 with the energy inside and 0.015 with the incident energy (2026-12-30).
+  The coefficient seems to refer to the energy inside the crystal. The paper does not say;
+  the other reading is a factor 1.42.
+- **Finding (BK7):** the printed beta_3 and beta_4 absorb more than their curves in Fig.
+  2(e): transmittances of 0.65 and 0.73 at 45 nJ, the energy taken inside, where the curves
+  end near 0.80 and 0.78 (read from the image). beta_5 agrees with its curve (0.75 against
+  0.77), and so do silica's two at 50 nJ (0.76 and 0.77 against 0.78 and 0.77).
+- **Finding (the focus):** the paper prints a double Rayleigh length of 3 um inside a sample
+  (pdf p. 1); its waist gives 5.1 um in YAG, and 2.8 um for n = 1.
+- **Finding (the threshold intensities):** 0.54 to 0.57 of the Gaussian peak at the
+  threshold energy, and 2 to 6 % above E/(pi w0^2 tau), tau the full width at half maximum.
+  They seem to be such an average; their definition is not stated.
+- **Finding (a dispute):** Kononenko et al., Laser Phys. Lett. 14, 066002 (2017), doi
+  10.1088/1612-202x/aa6dd3 (not curated; Okhrimchuk is a co-author), take this beta_5 and
+  see no index change of the sign of free carriers in YAG (140 fs, 800 nm). It 'cannot in
+  itself prove' that free pairs are not formed first (pdf p. 5), but their estimate of the
+  density suggests that bound states are excited directly (p. 6). beta_5 stands as an
+  absorption coefficient; a carrier density drawn from it, and the collision time, rest on
+  the disputed plasma. OEP 13 treats the question as open.
+- **Decision:** the orders that fit silica and BK7 equally well are readings of one
+  measurement, so none is `primary`. A doped crystal is recorded under `YAG` with
+  `parameters.dopant`. The permanent index change is a damage threshold with its criterion
+  stated, as for schaffer_2001. Each threshold energy is two datasets, one for each beam
+  (`parameters.focusing`), so that no dataset holds two values for one condition; the size
+  of the astigmatic focus is not given.
+- **Doubt:** the fit neglects self-focusing and plasma; beta_5 goes as the sixth power of
+  a waist that is estimated, not measured (10 % is a factor 1.8), and the pulse length at
+  the focus is not measured. The collision time comes from a fit the authors call 'poor at
+  low energies'. Order of magnitude only.
+- **Status:** the `dopant` parameter and the collision time as `primary` decided (2026-12-28) by C. Brahms;
+  one threshold dataset for each focusing geometry decided (2026-12-30) by C. Brahms;
+  open: the energy scale, and whether the absorption frees carriers.
+
+## TC-1227 tomiki_1989 (Tomiki et al., J. Phys. Soc. Jpn. 58, 1801 (1989)) (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/tomiki_1989.toml`; no table, so no script;
+  `tests/solid/test_yag_absorption_and_gap.py`.
+- **Transcribed (text):** YAG's Urbach rule (Eqs. 1-3, pdf p. 3) as a formula: A_0
+  2.125e5 cm^-1, E_0 7.012 eV, sigma_s0 0.560, hbar omega 37.2 meV; and two `band_gap`
+  datasets, E_0 (kind `urbach`) and the exciton near 7.0 eV (kind `exciton`, p. 5). No
+  uncertainties are stated.
+- **Checked:** the four constants against the image of Eq. (3). 10^5.328 = 2.128e5, as
+  printed within rounding. The rule gives 1.02e3 cm^-1 at 6.73 eV and 292 K; Slack et al.,
+  Phys. Rev. 177, 1308 (1969), doi 10.1103/PhysRev.177.1308 (not curated), print 10^3 at
+  300 K.
+- **Decision:** the shoulder near 7.7 eV, which 'may' be the interband onset, is not
+  recorded: the authors make it a condition of an argument, not a result.
+- **Doubt:** the exciton is a shoulder that only the Kramers-Kronig analysis shows, and
+  that analysis was adjusted to the measured tail. E_0 is a fitted focus of the tails; that
+  it is filed as a band gap at all rests on the vocabulary's kind `urbach`.
+- **Use:** the exciton is a `check`, superseded by tomiki_1993's 7.00 eV, the same group's
+  repeat (TC-1228).
+- **Not curated:** the spectra (images only).
+- **Status:** decided (2026-12-28) by C. Brahms: E_0 stays under `band_gap`, kind `urbach`, with its note.
+
+## TC-1228 tomiki_1993 (Tomiki et al., J. Phys. Soc. Jpn. 62, 1388 (1993)) (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/tomiki_1993.toml`; `tools/extract/tomiki_1993.py`
+  (Table I, pdf p. 5); `tests/solid/test_yag_absorption_and_gap.py`.
+- **Transcribed:** the lowest maximum of epsilon_2, a weak shoulder at 7.00 eV at 297 K,
+  which the paper assigns to the exciton (p. 7): `band_gap`, kind `exciton`.
+- **Checked:** the library holds Table I as markup only; the entry agrees with the image.
+- **Decision:** 'If we take the gap energy E_g ~ 7 eV ~ 8 eV' (p. 7) is a supposition and
+  is not recorded. The other maxima and the plasma resonances (Tables I to III) have no
+  quantity, and none is added.
+- **Doubt:** the reflectivity itself shows no structure at 7 eV within its 2.2 %. The crystal
+  (YAG-K2) and the tail that the analysis is adjusted to are tomiki_1989's, so the agreement
+  of 7.00 eV with that paper's ~7.0 and 7.012 eV is no independent confirmation.
+- **Status:** verified (2026-12-28), against the table's image.
+
+## TC-1229 xu_1999 and the 6.5 eV taken as YAG's band gap (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/xu_1999.toml` (Xu and Ching, Phys. Rev. B 59, 10530
+  (1999)), a record without datasets; the model gaps of silva_2012, cheng_2018,
+  galinis_2015 and xu_2007 (values unchanged).
+- **Read:** the calculated gap is 4.71 eV, direct at Gamma, in the local-density
+  approximation (pdf p. 2), which the authors call an underestimate. It is a calculation
+  and not recorded as a gap.
+- **Finding:** the 'experimental value of 6.5 eV deduced from optical measurements' (pdf
+  pp. 2-3) is quoted from four references. The three read (Slack et al. 1969, tomiki_1989,
+  tomiki_1993) print no gap of 6.5 eV. They give an absorption edge that rises above 6.45
+  eV at 300 K, an exciton at 7.0 eV and an interband onset supposed between 7 and 8 eV. By
+  tomiki_1989's rule 6.5 eV is where the absorption constant is 13 cm^-1 at 292 K.
+- **Consequence:** no measured interband gap of YAG is curated. A model that takes 6.5 eV
+  starts the interband continuum about 0.5 eV below the exciton. At 800 nm (1.55 eV) five
+  photons, 7.75 eV, exceed the exciton energy and four, 6.20 eV, neither it nor 6.5 eV, so
+  okhrimchuk_2009's order 5 does not decide between them.
+- **Not read:** Y. Zhan and P. D. Coleman, Appl. Opt. 23, 548 (1984), and the further
+  papers of Tomiki et al. that Xu and Ching cite.
+- **Status:** open (a primary measurement of YAG's interband gap).
