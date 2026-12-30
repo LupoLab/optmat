@@ -40,6 +40,7 @@ PAGES = (
     "docs/silica.md",
     "docs/crystals.md",
     "docs/metals.md",
+    "docs/second_order.md",
 )
 BLOCK = re.compile(r"^```python\n(.*?)^```", re.MULTILINE | re.DOTALL)
 
