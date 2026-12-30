@@ -1,0 +1,124 @@
+citation = "G. N. Ramachandran, \"Birefringence of crystals and its temperature-variation. Part I. Calcite and aragonite\", Proc. Indian Acad. Sci. A 26, 77 (1947)"
+doi = "10.1007/bf03170953"
+library = "Ramachandran_1947_BIREFRINGENCECRYSTALSITS"
+identity = "VALIDATED"
+kind = "fit"
+technique = """Dispersion formulas fitted by trial to published prism indices of calcite \
+(p. 80): Martens's (1901, martens_1901) at 13 lines from 0.19898 to 0.656278 um, 18 C, and \
+Carvallo's at 1.04-2.17 um, 20 C. Three ultraviolet poles, common to both rays, and one \
+infrared pole for each ray, placed at its nearest strong reflection band."""
+notes = """Journal pages 77-92 are pdf pages 1-16. Calcite is negative uniaxial.
+
+THE FORMULAS ARE MISPRINTED, both in the same place: Eqs. (6) and (7) (p. 80) print the \
+first pole as (0.500)^2, in um, where the text of the same page and of p. 79 puts it at \
+500 A = 0.0500 um. With 0.0500 the formulas give Table I's computed indices; a pole at \
+0.5 um would lie inside the fitted range. Eq. (7) also lacks the lambda^2 of its last \
+numerator, which Eq. (5) has and Table I needs (0.0500 is entered as a correction; the \
+lambda^2 cannot be, for a correction changes a number, not a formula's form). Tropf (Handbook of Optical Constants of \
+Solids, 1997, doi:10.1016/b978-012544415-6.50126-6, Table II, p. 714) reprints both \
+formulas with 0.0500 and the lambda^2 (TC-1236).
+
+AIR OR VACUUM. Not stated. The fitted indices and wavelengths are Martens's, measured in \
+air (martens_1901), so the formulas are relative to air at air wavelengths.
+
+TEMPERATURE. 'The present formulae are expected to hold for 18 C' (p. 80).
+
+ACCURACY. 'mostly less than 1 unit in the 4th decimal place' (p. 80). Table I's largest \
+difference is 1.3e-4 below 2.1 um, and 2.1e-4 (o) at its last line. That line is printed \
+2.1419 um; Carvallo's line is at 2.1719 um (Tropf 1997, Table I, p. 709), and the formula \
+gives the printed 1.62078 at 2.175 um, 1.62158 at 2.1419 um.
+
+NOT ENTERED: aragonite (Eq. 8 and Table II, p. 83, which print the same 0.500), and the \
+temperature-dependent theory of Section 5 (pp. 83-91)."""
+
+[[formulas]]
+id = "sellmeier_o"
+form = "n2_sellmeier_wavelength"
+terms = { B = ["0.43257", "0.82932", "0.43376", "0.61855"], L = ["0.500", "0.1000", "0.1535", "6.7"] }
+# Fitted to Martens's indices relative to air, at air wavelengths (see the source notes).
+wavelength_medium = "standard_air"
+index_medium = "air"
+air_temperature_k = 291.15
+# The vacuum wavelengths of 0.20006 and 2.0998 um in standard air: the first line
+# fitted for both rays, and the last below 2.1 um, beyond which n_o departs.
+range_nm = [200.125, 2100.37]
+material = "CaCO3"
+parameters = { axis = "o", temperature_k = 291.15 }
+equation = "Eq. (6), p. 80"
+printed = "n^2 - 1 = 0.43257 lambda^2/(lambda^2 - (0.500)^2) + 0.82932 lambda^2/(lambda^2 - (0.1000)^2) + 0.43376 lambda^2/(lambda^2 - (0.1535)^2) + 0.61855 lambda^2/(lambda^2 - (6.7)^2)"
+variable = "lambda: wavelength in um (Martens's air wavelengths, see the source notes)"
+range = "0.2 to 2 um (p. 79)"
+coefficients = { a1 = "0.43257", a2 = "0.82932", a3 = "0.43376", a4 = "0.61855", lambda1 = "0.500", lambda2 = "0.1000", lambda3 = "0.1535", lambda4 = "6.7" }
+check = "With the first pole at 0.0500 um, reproduces Table I's 16 computed indices within 1.0e-5, except at 1.8487 um (2.7e-5) and at the last line, printed 2.1419 um (8.0e-4; see the source notes). Against Martens's 36 measured indices, 0.20009-0.76824 um: -1.6e-5 to +1.39e-4, rms 4.3e-5; below 2e-5 beyond 0.3 um. Checked 2026-12-29 (TC-1236)."
+notes = "Ordinary ray of calcite. The poles L are wavelengths, in um. Lossless."
+[[formulas.corrections]]
+term = "L"
+index = 0
+printed = "0.500"
+corrected = "0.0500"
+reason = "Misprint: the text puts the first ultraviolet frequency at 500 A (pp. 79 and 80), which is 0.0500 um."
+evidence = "The image of Eqs. (6) and (7) prints (0.500)^2. With 0.0500 the formula reproduces Table I's computed column to about 1e-5; a pole at 0.500 um would lie inside the fitted range. Tropf 1997 (Table II) reprints 0.0500. Checked 2026-12-29 (TC-1236)."
+
+[[formulas]]
+id = "sellmeier_e"
+form = "n2_sellmeier_wavelength"
+terms = { B = ["0.45899", "0.69835", "0.02680", "0.30018"], L = ["0.500", "0.1000", "0.1535", "11.3"] }
+# Fitted to Martens's indices relative to air, at air wavelengths (see the source notes).
+wavelength_medium = "standard_air"
+index_medium = "air"
+air_temperature_k = 291.15
+# The vacuum wavelengths of 0.20006 and 2.0998 um in standard air: the first line
+# fitted for both rays, and the last below 2.1 um, beyond which n_o departs.
+range_nm = [200.125, 2100.37]
+material = "CaCO3"
+parameters = { axis = "e", temperature_k = 291.15 }
+equation = "Eq. (7), p. 80"
+printed = "n^2 - 1 = 0.45899 lambda^2/(lambda^2 - (0.500)^2) + 0.69835 lambda^2/(lambda^2 - (0.1000)^2) + 0.02680 lambda^2/(lambda^2 - (0.1535)^2) + 0.30018/(lambda^2 - (11.3)^2)"
+variable = "lambda: wavelength in um (Martens's air wavelengths, see the source notes)"
+range = "0.2 to 2 um (p. 79)"
+coefficients = { a1 = "0.45899", a2 = "0.69835", a3 = "0.02680", a4 = "0.30018", lambda1 = "0.500", lambda2 = "0.1000", lambda3 = "0.1535", lambda4 = "11.3" }
+check = "With the first pole at 0.0500 um and lambda^2 in the last numerator, reproduces Table I's 16 computed indices within 1.4e-5, except at 0.656278 um (3.8e-5). Against Martens's 37 measured indices, 0.19899-0.76824 um: -1.12e-4 to +9.8e-5, rms 4.4e-5. Checked 2026-12-29 (TC-1236)."
+notes = "Extraordinary ray of calcite (light polarised along the optic axis). The last term is entered with the lambda^2 that Eq. (7) lacks as printed. The poles L are wavelengths, in um. Lossless."
+[[formulas.corrections]]
+term = "L"
+index = 0
+printed = "0.500"
+corrected = "0.0500"
+reason = "Misprint: the text puts the first ultraviolet frequency at 500 A (pp. 79 and 80), which is 0.0500 um."
+evidence = "The image of Eqs. (6) and (7) prints (0.500)^2. With 0.0500 the formula reproduces Table I's computed column to about 1e-5; a pole at 0.500 um would lie inside the fitted range. Tropf 1997 (Table II) reprints 0.0500. Checked 2026-12-29 (TC-1236)."
+
+[[datasets]]
+id = "computed_o"
+material = "CaCO3"
+file = "CaCO3/ramachandran_1947__computed_o.csv"
+table = "tbl_I"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "check"
+notes = "Table I (p. 81), n_th of the ordinary ray: computed by the paper from its formula, at 16 wavelengths. For checking the formula; not a measurement. The 'printed' column holds the whole row, with the measured indices of Martens and Carvallo. The last wavelength, 2.1419 um, is probably a misprint of 2.1719 um (see the source notes)."
+[datasets.parameters]
+axis = "o"
+temperature_k = 291.15
+form = "bulk"
+technique = "computed from the formula"
+index_medium = "air"
+air_temperature_k = 291.15
+
+[[datasets]]
+id = "computed_e"
+material = "CaCO3"
+file = "CaCO3/ramachandran_1947__computed_e.csv"
+table = "tbl_I"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "check"
+notes = "Table I (p. 81), n_th of the extraordinary ray: computed by the paper from its formula, at 16 wavelengths. For checking the formula; not a measurement. The 'printed' column holds the whole row, with the measured indices of Martens and Carvallo."
+[datasets.parameters]
+axis = "e"
+temperature_k = 291.15
+form = "bulk"
+technique = "computed from the formula"
+index_medium = "air"
+air_temperature_k = 291.15
