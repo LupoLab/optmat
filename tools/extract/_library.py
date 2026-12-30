@@ -94,7 +94,7 @@ def archive_table(
     directory: str,
     table_id: str,
     *,
-    label: str | None,
+    label: str,
     checked: Collection[tuple[int, int]] = (),
     structure_checked: bool = False,
 ) -> list[list[str]]:
@@ -103,8 +103,7 @@ def archive_table(
     ``label`` is the table's label as the paper prints it ("Table 2"). The archive's
     ids are positional, so the label is compared with the archive's own and a
     mismatch raises: a script then never reads another table after the paper has
-    been processed again. A table that the archive holds without a label takes
-    ``None``; the script must then check that the layout is the table's it expects.
+    been processed again.
 
     The library marks the cells on which its independent readings of the page
     disagree, and a table whose row and column structure it could not confirm.
@@ -172,6 +171,10 @@ def archive_html_table(
     read with :func:`archive_table`, whose checks this function must not bypass. Each
     ``<tr>`` gives one list of its cells' text, spans ignored; the script picks the
     rows and columns it needs.
+
+    ``label`` is compared as in :func:`archive_table`. A table that the archive holds
+    without a label takes ``None``; the script must then check that the layout is that
+    of the table it expects.
     """
     archive = GROUP_LIBRARY / f"{directory}.zip"
     with zipfile.ZipFile(archive) as handle:

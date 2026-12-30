@@ -28,7 +28,7 @@ def _decimal(cell: str) -> str:
 
 def _lines() -> dict[str, str]:
     """Return Table 1's wavelengths (nm) by their whole-nanometre part."""
-    rows = archive_table(DIRECTORY, "tbl_u1", label=None, checked=LINES_CHECKED)[1:]
+    rows = archive_table(DIRECTORY, "tbl_1", label="Table 1", checked=LINES_CHECKED)[1:]
     printed = [_decimal(row[column]) for column in (2, 6) for row in rows]
     if len(printed) != 42 or printed.count("656.804") != 1:
         msg = f"unexpected Table 1 wavelengths {printed!r}"
@@ -40,7 +40,7 @@ def _lines() -> dict[str, str]:
 def extract() -> dict[str, list[Point]]:
     """Return Table 9's indices of both rays at Table 1's wavelengths."""
     lines = _lines()
-    rows = archive_table(DIRECTORY, "tbl_u13", label=None, checked=INDEX_CHECKED)[1:]
+    rows = archive_table(DIRECTORY, "tbl_9", label="Table 9", checked=INDEX_CHECKED)[1:]
     cells = [row[start : start + 3] for start in (0, 3) for row in rows]
     cells = [row for row in cells if row[0]]
     if len(cells) != 37:

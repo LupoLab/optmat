@@ -155,6 +155,29 @@ def test_a_markup_only_table_is_read_only_once_checked_against_its_image(
     assert rows == [["heading"], ["21.6", "0.160"], ["22", "0.155"]]
 
 
+def test_a_markup_only_table_without_a_label_is_named_as_such(tmp_path, monkeypatch):
+    # Some old papers' tables reach the library without a label. The script says so with
+    # None, which a labelled table refuses: it is not a way round the comparison.
+    markup = "<table><tr><td>21.6</td></tr></table>"
+    library = _group_library(tmp_path, monkeypatch, cells=None, html=markup, label=None)
+    with pytest.raises(ValueError, match="is None, not 'Table 2'"):
+        library.archive_html_table(
+            "Author_2000_Title", "tbl_2", label="Table 2", image_checked=True
+        )
+    rows = library.archive_html_table(
+        "Author_2000_Title", "tbl_2", label=None, image_checked=True
+    )
+    assert rows == [["21.6"]]
+
+
+def test_a_labelled_table_is_not_read_as_unlabelled(tmp_path, monkeypatch):
+    library = _group_library(tmp_path, monkeypatch, cells=None, html="<table></table>")
+    with pytest.raises(ValueError, match="is 'Table 2', not None"):
+        library.archive_html_table(
+            "Author_2000_Title", "tbl_2", label=None, image_checked=True
+        )
+
+
 def test_a_table_with_cells_is_not_read_as_markup(tmp_path, monkeypatch):
     # The markup reader must not bypass archive_table's checks of unresolved cells and
     # structure: a table with cells is refused, even when stated as checked.

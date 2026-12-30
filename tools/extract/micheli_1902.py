@@ -29,9 +29,11 @@ def _decimal(cell: str) -> str:
 
 def extract() -> dict[str, list[Point]]:
     """Return Table 9's absolute dn/dT of both rays at Table 1's wavelengths."""
-    table = archive_table(DIRECTORY, "tbl_u1", label=None, checked=LINES_CHECKED)
+    table = archive_table(DIRECTORY, "tbl_1", label="Table 1", checked=LINES_CHECKED)
     lines = {row[3].split(",")[0]: _decimal(row[3]) for row in table[1:]}
-    rows = archive_table(DIRECTORY, "tbl_u10", label=None, checked=SLOPES_CHECKED)[1:]
+    rows = archive_table(DIRECTORY, "tbl_9", label="Table 9", checked=SLOPES_CHECKED)[
+        1:
+    ]
     if len(lines) != 32 or len(rows) != 20:
         msg = f"unexpected layout: {len(lines)} lines, {len(rows)} rows"
         raise ValueError(msg)
