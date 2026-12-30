@@ -9,7 +9,7 @@
   wavelength.
 - **Table 2** (p. 4934): the four Sellmeier coefficients. They are the record's formula;
   this script checks the record's strings against the cells. The library had not
-  confirmed this table's structure: its image was compared with the cells (TC-1200).
+  confirmed this table's structure: its image was compared with the cells (TC-1211).
 """
 
 import tomllib

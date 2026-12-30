@@ -33059,7 +33059,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
 
-## TC-1200 zelmon_1998: the refractive index of undoped YAG (2026-12-28)
+## TC-1211 zelmon_1998: the refractive index of undoped YAG (2026-12-28)
 
 - **Where:** `data/sources/zelmon_1998.toml` (`n_21C`, `sellmeier`),
   `tools/extract/zelmon_1998.py`.
@@ -33119,7 +33119,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the scale, uncertain by a few 1e-4 with Bond (1965) as the outlier (2026-12-30). Open:
   the cause of Bond's difference.
 
-## TC-1201 YAG's recommended index model (2026-12-28)
+## TC-1212 YAG's recommended index model (2026-12-28)
 
 - **Where:** `data/solid/defaults.toml` (`[YAG]`), `docs/crystals.md`,
   `tests/solid/test_crystals.py`.
@@ -33134,11 +33134,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Limits:**
   - No index was measured between 1.2 and 2.3 µm. The formula's zero of the
     group-velocity dispersion, 1.605 µm, lies there; Sato and Taira's formula puts it at
-    1.63 µm and Hrabovský et al.'s at 1.53 µm (TC-1200).
+    1.63 µm and Hrabovský et al.'s at 1.53 µm (TC-1211).
   - The absolute index is uncertain by a few 1e-4, with Bond (1965), 0.003 higher, as the
     outlier: Sato and Taira (2014) agree within 1.4e-4 at 0.42-1.6 µm and Hrabovský et
     al. (2021) within 6.5e-4 at 0.403-1.69 µm. The air reading, worth about 5e-4, is not
-    settled by this agreement, since Sato and Taira do not state their medium (TC-1200).
+    settled by this agreement, since Sato and Taira do not state their medium (TC-1211).
   - Lossless; no dn/dT; nothing below 403 nm.
 - **Status:** decided by C. Brahms: the default, the air reading and the range
   (2026-12-28); the uncertainty restated as a few 1e-4, with Bond as the outlier

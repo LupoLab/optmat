@@ -4,7 +4,7 @@ CaF2, MgF2, BaF2 and sapphire (`Al2O3`) are the window and substrate crystals of
 ultrafast optics, N-BK7 its commonest glass, BBO its commonest nonlinear crystal, and
 YAG a laser host and a bulk medium for supercontinuum generation. Each recommended model
 is the Sellmeier formula of its source, made absolute (TC-545, TC-546, TC-651, TC-1095,
-TC-1201). This page explains the
+TC-1212). This page explains the
 reference-medium corrections, source agreement and temperature limits. Read
 {doc}`solid` for the common interface and {doc}`/quickstart` for a first calculation.
 
@@ -102,7 +102,7 @@ principal indices are curated; the extraordinary index at an angle θ to the opt
 axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
 
 **YAG, a laser host.** Undoped yttrium aluminium garnet (Y3Al5O12) is cubic, with one
-index. The model is Zelmon, Small & Page's 1998 formula (TC-1200, TC-1201), fitted to 46
+index. The model is Zelmon, Small & Page's 1998 formula (TC-1211, TC-1212), fitted to 46
 minimum-deviation indices of one Czochralski-grown prism at 21 °C.
 - **How well it holds.** The formula follows the table within 2.2e-4 (rms 9e-5). The
   paper gives the scatter of its five runs as below 2e-4.

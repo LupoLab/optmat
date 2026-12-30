@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The crystals' recommended models (TC-545, TC-546, TC-1095, TC-1201)."""
+"""The crystals' recommended models (TC-545, TC-546, TC-1095, TC-1212)."""
 
 import dataclasses
 import json
@@ -152,7 +152,7 @@ def _yag_residual():
 def test_yag_formula_follows_its_measured_table():
     # The paper states a difference below 2e-4 at any wavelength (p. 4934); one row,
     # 2.5 um, exceeds it, by less than half a unit of the table's last digit (5e-5).
-    # The pinned maximum and rms are TC-1200's, to their printed digits.
+    # The pinned maximum and rms are TC-1211's, to their printed digits.
     wavelength_um, residual = _yag_residual()
     assert residual.size == 46
     beyond = np.abs(residual) >= 2e-4
@@ -162,7 +162,7 @@ def test_yag_formula_follows_its_measured_table():
 
 
 def test_yag_is_absolute_over_its_measured_range():
-    # Relative to room air at the 21 C of the measurements (TC-1200): making it absolute
+    # Relative to room air at the 21 C of the measurements (TC-1211): making it absolute
     # raises n by the air's refractivity (2.67-2.77e-4) times n (1.70-1.86).
     chosen = default_model("YAG")
     assert isinstance(chosen, FormulaModel)
