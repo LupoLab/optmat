@@ -211,7 +211,7 @@ response itself, with this f_R and two literature forms, is on {doc}`raman_respo
     for crystalline quartz (`SiO2_quartz`), `mouskeftaras_2012` (150 fs) are checks only:
     the papers do not say whether they measured them.
 
-  They do not agree: the six-photon coefficients of the three original determinations
+  They do not agree: the six-photon coefficients of three original determinations
   curated here (`temnov_2006`, `mero_2005`, `lenzner_1998`) span five orders of magnitude
   (a factor 7 in intensity). optmat recommends none of them.
 

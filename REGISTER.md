@@ -33559,3 +33559,133 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Decision:** no value is recommended and no model takes one: that is left to OEP 13, the
   proposal for rate models of solids.
 - **Status:** open.
+
+## TC-1220 xu_2007 (Xu et al., Opt. Commun. 274, 163 (2007)) (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/xu_2007.toml`; `tools/extract/xu_2007.py`
+  (Table 1, pdf p. 4); `tests/solid/test_avalanche_and_gaps.py`.
+- **Transcribed:** YAG's single-shot surface ablation threshold at eight pulse lengths,
+  77 to 832 fs, 800 nm; the two ends of quartz's range from the text (3.7 J/cm2 at 70 fs,
+  15.2 at 912 fs); the fitted avalanche coefficients 0.7 (YAG), 1.4 (quartz) and 6.0
+  cm2/J (fused silica). Assumed, as checks: gaps 6.5 eV (YAG) and 9 eV (SiO2), 150 fs in
+  SiO2.
+- **Checked (the table):** its four unresolved cells are the row headings; the image
+  reads tau, F_th, gamma and N_e, and every number agrees with it. gamma/sqrt(tau/F_th)
+  is 0.340 in all eight columns, within gamma's rounding.
+- **Findings:** the paper has no fitted multiphoton coefficient, the photoionisation
+  being Keldysh's rate. YAG's 0.7 cm2/J describes pulses above about 200 fs: the fit runs
+  below the 77- and 145-fs points, where the paper holds photoionisation sufficient. The
+  fused-silica 6.0 is fitted to Jia et al.'s thresholds (2003), not to the paper's.
+- **Checked (the fluence):** its definition is not stated, but Fig. 4's fitted line (YAG,
+  297 fs; read by eye) gives 11.3 uJ at S = 0 and w0 = 12.9 um, so 2E/(pi w0^2) = 4.3
+  J/cm2 against 4.31 printed; Fig. 2 (quartz, 312 fs) gives 7.0 against about 6.9 plotted.
+  F_th is the peak incident fluence, an inference from the figures.
+- **Doubt:** not stated are the pulse length's definition, the level of the +-15 %, and
+  for YAG the mass, N_0 and tau_life of the fit. gamma and N_e are calculated and not
+  curated; N_0 (2.67e22 and 2.2e22 cm^-3) is not, for what it counts is not stated.
+- **Status:** open.
+
+## TC-1221 hu_2022 (Hu et al., Opt. Express 30, 8949 (2022)) (2026-12-28)
+
+- **Transcribed (text, pdf p. 6):** fitted coefficients of fused silica at 810 nm: alpha
+  4 cm2/J, the same for linear and circular polarisation, and sigma_6 4e13 (linear) and
+  2e13 (circular) cm^-3 ps^-1 (cm2/TW)^6. No uncertainties.
+- **Finding (a misprint):** the caption of Fig. 2 prints sigma_6 = 4e-13. The text's 4e13
+  is taken: at 12 TW/cm2 it gives 1.2e20 cm^-3 ps^-1, so 6e18 cm^-3 in 50 fs without the
+  avalanche, where Fig. 2(b) plots about 1e20 with it; the caption's gives 1e-6. The
+  dataset holds the text's value, so there is no erratum.
+- **Finding (a disagreement):** sigma_6 is 7e4 times lenzner_1998's 6e8 in the same unit
+  (780 nm, surface, same alpha), whose stated factor is 10^(+-0.9). The paper does not
+  discuss it. Fits of different observables, not to be averaged.
+- **Finding (not independent):** alpha 4 and sigma_6 4e13 are also Rajeev et al.'s, for the
+  same glass at 800 nm (Phys. Rev. Lett. 102, 083001 (2009), p. 2, from their Phys. Rev.
+  Lett. 97, 253001 (2006), not read). The paper notes the agreement of alpha only. The
+  linear values are not to be counted as a second determination. Rajeev et al. need alpha
+  2.2 at 1260 fs and find that no single value fits all lengths; this paper uses one from
+  50 fs to 1.6 ps.
+- **Units:** both sigma_6 are rates per unit volume, not cross sections per particle, filed
+  as lenzner_1998's is. They will need to move if the quantity that OEP 13 proposes for
+  such coefficients is accepted.
+- **Doubt:** the printed fluences do not follow one definition: 0.52 and 0.56 J/cm2 for 65
+  and 70 nJ are 0.79 of a Gaussian's peak at the stated 2.5 um, 5.5 J/cm2 for 600 nJ is
+  0.90 of it. The fit uses the intensity instead. The peak-intensity axis of Fig. 3, read
+  from its ticks, is 23.75 TW/cm2 per printed J/cm2 at 50 fs, where a Gaussian of 50 fs
+  full width at half maximum and the true peak fluence gives 23.9; that the pulse length
+  is that width is inferred from this. At 1.6 ps it is 0.416 against 0.75 by the same
+  conversion, unexplained: the intensity scale of that part of the fit is open.
+- **Not curated:** the transmission curves and absorption thresholds (figures only).
+- **Status:** open.
+
+## TC-1222 hrabovsky_2021 (Hrabovsky et al. (2021), doi 10.1364/ome.417670) (2026-12-28)
+
+- **Transcribed:** YAG's Sellmeier formula (Table 1, pdf p. 5; no unresolved cells), as a
+  record: its term - C_E lambda^2 has no form in the package's models. No dataset.
+- **Finding (the gap is not measured here):** 'estimated to be around 8 eV (according to
+  the VUV data [12,13])', from Tomiki et al. (1989) and Kucera et al. (1990); an exciton
+  'near 7 eV'; an absorption tail above about 6.4 eV. Quoted at second hand, so no
+  dataset. The 6.5 eV that silva_2012, cheng_2018, galinis_2015 and xu_2007 take as YAG's
+  gap lies at the absorption edge, 1.5 eV below this estimate.
+- **Finding (k not taken):** 'k = 1.5e-5 and 0.5e-5 at 4.8 and 6.4 eV, respectively' (pdf
+  p. 5) contradicts Fig. 4, where k rises with energy; read by eye, the pair are LuAG's
+  values with the energies exchanged. The crystal is not named.
+- **Checked:** the formula gives n = 2.1412 at 193 nm (printed about 2.142). The printed
+  Brewster angles give 2.134 (193 nm) and 1.843 (532 nm) against 2.141 and 1.838.
+- **Not curated:** LuAG (not a registered material); the supplement and data file of the
+  index are not held.
+- **Status:** open (YAG's gap from its primary sources).
+
+## TC-1223 grojo_2013 (Grojo et al., Phys. Rev. B 88, 195135 (2013)), and a new quantity (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/grojo_2013.toml`; `tools/extract/grojo_2013.py`
+  (Table I, pdf p. 2); `src/optmat/vocabulary.py`.
+- **Transcribed:** the intensity at which fused silica begins to absorb a focused 110-fs
+  pulse, about 2e13 W/cm2 for 1200 to 2200 nm (pdf p. 3), one value for the interval.
+  Table I's 'known band gaps' of CaF2, fused silica, KBr, ZnS, ZnSe and Si, given without
+  source: assumed, checks. Their type, direct or indirect, is in the notes.
+- **Checked:** the three unresolved cells of Table I ('Band gap', 'CaF2', 'a-SiO2') and
+  every gap against the image. Photon numbers 9 (1200 nm) and 16 (2200 nm) from 9 eV, as
+  printed.
+- **Decision (vocabulary):** `nonlinear_absorption_threshold_intensity`, in
+  the ionisation family, is added. The paper measures the onset of absorption and no
+  modification of the material, so `damage_threshold_intensity` would misstate it.
+  schaffer_2001 files a transmission onset as a damage energy because that paper equates
+  the two.
+- **Doubt:** peak or average intensity is not stated, nor whether the entrance
+  reflection is taken off. The focal spot is computed from the aperture.
+- **Not curated:** silicon and the other solids' thresholds (Figs. 4 and 5 only).
+- **Status:** the new quantity decided (2026-12-28) by C. Brahms; open: the doubts above.
+
+## TC-1224 galinis_2015 (Galinis et al., Phys. Rev. A 92, 033857 (2015)) (2026-12-28)
+
+- **Transcribed (text, pdf p. 2):** simulation inputs for YAG at 1055 nm, all assumed and
+  unsourced: n0 1.74, n2 6.5e-16 cm2/W, sigma 5.6e-22 m2, tau_c 0.1 fs, 2.1e22
+  molecules/cm3, gap 6.5 eV, recombination 1 ps. 'm* = 1' is ambiguous: notes only, as
+  for jukna_2018 (TC-376).
+- **Finding (the input pulse):** 8.8 uJ, 1.3 ps and 25 um (both full widths, Gaussian)
+  give a peak of 9.0e11 W/cm2; the paper prints 600 GW/cm2. A 30.6-um spot would give it.
+- **Finding (the index):** n0 = 1.74 is 0.075 below hrabovsky_2021's formula (1.815).
+  The Drude cross section for 0.1 fs is 5.91e-22 m2 with 1.74 and 5.67e-22 with 1.815, so
+  the printed 5.6e-22 agrees better with the second.
+- **Finding (the collision time):** 0.1 fs, against 3 fs in silva_2012 and cheng_2018 for
+  the same crystal.
+- **Not curated:** the absence of damage at 8.8 uJ, a statement about one energy.
+- **Status:** open.
+
+## TC-1225 rolle_2014 (Rolle et al., Phys. Rev. A 90, 023834 (2014)) (2026-12-28)
+
+- **Read:** the arXiv preprint 1405.4171v1, the copy held; not compared with the
+  journal's version. `tools/extract/rolle_2014.py` (Table II, pdf p. 4).
+- **Transcribed:** simulation inputs at 800 nm, checks, none measured here. Silica: n0,
+  k'', n2, critical power, Raman fraction and decay time, gap 9 eV, tau_c 20 fs, sigma
+  6.57e-19 cm2, 150 fs. KDP (ordinary): n0, k'', n2, critical power, gap 7.7 eV, tau_c
+  about 100 fs, and the two rows of Table II that the paper fits itself, sigma_5 1.0e-59
+  s^-1 cm^10 W^-5 and tau_rec 9000 fs. These two (fitted) and KDP's tau_c (estimated), all
+  from Duchateau et al.'s data (2011), are not marked assumed; the other inputs are.
+- **Checked:** the critical powers, n and k'' of both formulas, the Drude cross section
+  and the photon number: all reproduced within the printed digits, but sigma (6.58e-19)
+  and n0 of silica (1.4533) by one unit of the last. Table II has no unresolved cells and
+  agrees with its image, which shows the exponents the text form flattens.
+- **Not curated:** the defect-state constants of Table II, Duchateau et al.'s (Phys. Rev.
+  B 83, 075114 (2011)), to be read there; silica's 'neutral density' 2.1e22 cm^-3, whose
+  counts are not stated.
+- **Status:** open.
