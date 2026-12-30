@@ -4,7 +4,7 @@ CaF2, MgF2, BaF2 and sapphire (`Al2O3`) are the window and substrate crystals of
 ultrafast optics, N-BK7 its commonest glass, BBO its commonest nonlinear crystal, and
 calcite (`CaCO3`) the classic crystal of polarising prisms.
 Each recommended model is the Sellmeier formula of its source, made absolute (TC-545,
-TC-546, TC-651, TC-1095, TC-1205). This page explains the
+TC-546, TC-651, TC-1095, TC-1241). This page explains the
 reference-medium corrections, source agreement and temperature limits. Read
 {doc}`solid` for the common interface and {doc}`/quickstart` for a first calculation.
 
@@ -76,7 +76,7 @@ reproduces its paper's table (`tests/solid/test_crystals.py`; BBO's paper prints
 - Dodge's and Malitson's reproduce their computed columns to the printed digit, apart
   from a few printed values their authors do not explain (TC-546).
 - Ramachandran's reproduce his computed columns within 1.4e-5, apart from three printed
-  values (TC-1200).
+  values (TC-1236).
 
 The papers state their accuracy as follows:
 - Daimon: 6e-7 (rms of the fit), with a stated uncertainty per wavelength;
@@ -105,7 +105,7 @@ axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
 
 **Calcite, for polarising prisms.** Calcite is negative uniaxial, with a large birefringence:
 n_e − n_o is −0.163 at 1064 nm and −0.236 at 250 nm. The model is Ramachandran's 1947 pair
-of Sellmeier formulas (TC-1200, TC-1205), fitted to prism indices of 1898-1901.
+of Sellmeier formulas (TC-1236, TC-1241), fitted to prism indices of 1898-1901.
 - **A misprint.** The paper prints the first pole as 0.500 µm in both formulas. It is
   0.0500 µm, as its text and its computed table show, and optmat uses that.
 - **How well the sources agree.** Against the model, as printed:

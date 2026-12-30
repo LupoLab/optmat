@@ -13,7 +13,7 @@ AIR. The medium is not stated. At the sodium line and 15-18 C the indices agree 
 Martens's (martens_1901), which are relative to air, within 1e-5; an index relative to \
 vacuum would be 4-5e-4 higher. The wavelengths are Rowland's, in air (p. 332).
 
-ONE LINE IS SET ASIDE, use = excluded (TC-1203): 2445.86 A (Ag). Its indices are 1.46e-3 \
+ONE LINE IS SET ASIDE, use = excluded (TC-1239): 2445.86 A (Ag). Its indices are 1.46e-3 \
 (o) and 5.6e-4 (e) above ramachandran_1947's formulas, where the neighbouring lines are \
 1.2-1.3e-4 above. Both rays fit a wavelength near 243.8 nm.
 
@@ -78,7 +78,7 @@ quantity = "refractive_index"
 abscissa_unit = "angstrom"
 wavelength_medium = "standard_air"
 use = "excluded"
-notes = "The table of p. 336, 'Calcite, ordinary', at the line printed 2445.86 A, whose wavelength does not belong to the index. As printed; do not use (see the source notes, TC-1203)."
+notes = "The table of p. 336, 'Calcite, ordinary', at the line printed 2445.86 A, whose wavelength does not belong to the index. As printed; do not use (see the source notes, TC-1239)."
 [datasets.parameters]
 axis = "o"
 temperature_k = 288.15
@@ -96,7 +96,7 @@ quantity = "refractive_index"
 abscissa_unit = "angstrom"
 wavelength_medium = "standard_air"
 use = "excluded"
-notes = "The table of p. 336, 'Calcite, extraordinary', at the line printed 2445.86 A, whose wavelength does not belong to the index. As printed; do not use (see the source notes, TC-1203)."
+notes = "The table of p. 336, 'Calcite, extraordinary', at the line printed 2445.86 A, whose wavelength does not belong to the index. As printed; do not use (see the source notes, TC-1239)."
 [datasets.parameters]
 axis = "e"
 temperature_k = 288.15

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The crystals' recommended models (TC-545, TC-546, TC-1095, TC-1205)."""
+"""The crystals' recommended models (TC-545, TC-546, TC-1095, TC-1241)."""
 
 import dataclasses
 import json
@@ -37,7 +37,7 @@ _TABLES = [
         5.1e-6,
         (3243.9, 3266.8, 3302.6, 3330.3, 3422.0, 3507.0),
     ),
-    # With the first pole at 0.0500 um, not the printed 0.500 (TC-1200).
+    # With the first pole at 0.0500 um, not the printed 0.500 (TC-1236).
     (
         "ramachandran_1947/sellmeier_o",
         "ramachandran_1947/computed_o",
@@ -167,7 +167,7 @@ def _calcite_residual(key):
 
 @pytest.mark.parametrize("axis", ["o", "e"])
 def test_calcite_against_three_prisms(axis):
-    # The agreement the manual and the register state (TC-1205).
+    # The agreement the manual and the register state (TC-1241).
     fitted, _ = _calcite_residual(f"martens_1901/n_{axis}")
     assert np.max(np.abs(fitted)) < 1.4e-4
     for source_id in ("gifford_1902", "carvallo_1900"):
@@ -182,7 +182,7 @@ def test_calcite_against_three_prisms(axis):
 @pytest.mark.parametrize("axis", ["o", "e"])
 def test_calcite_lines_set_aside_do_not_fit_their_wavelengths(axis):
     # The lines excluded for a wavelength that does not belong to the index are off by
-    # more than twice any other line (TC-1202, TC-1203).
+    # more than twice any other line (TC-1238, TC-1239).
     gifford, _ = _calcite_residual(f"gifford_1902/n_{axis}_set_aside")
     carvallo, _ = _calcite_residual(f"carvallo_1900/n_{axis}_set_aside")
     # Carvallo's first set-aside line has an illegible digit instead, and the second o

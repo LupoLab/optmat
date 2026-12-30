@@ -33059,7 +33059,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
 
-## TC-1200 ramachandran_1947: Sellmeier formulas of calcite (2026-12-29)
+## TC-1236 ramachandran_1947: Sellmeier formulas of calcite (2026-12-29)
 
 - **Where:** `data/sources/ramachandran_1947.toml` (`sellmeier_o`, `sellmeier_e`,
   `computed_o`, `computed_e`), `tools/extract/ramachandran_1947.py`.
@@ -33079,10 +33079,10 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   curated, the 1898 paper is not in hand): −4.1e-5 to +7.4e-5 (o, 0.535-2.053 µm), +1.35e-4
   at 2.172 µm; −0.3e-5 to +9.3e-5 (e, 0.535-2.100 µm). The range therefore ends at the line
   at 2.0998 µm.
-- **Doubt:** the medium is not stated. The fitted indices are Martens's, in air (TC-1201).
+- **Doubt:** the medium is not stated. The fitted indices are Martens's, in air (TC-1237).
 - **Status:** corrected (2026-12-29); the infrared data are wanted.
 
-## TC-1201 martens_1901: prism indices of calcite (2026-12-29)
+## TC-1237 martens_1901: prism indices of calcite (2026-12-29)
 
 - **Where:** `data/sources/martens_1901.toml`, `tools/extract/martens_1901.py`.
 - **Transcribed:** Table 9 (p. 627): n_o at 36 lines and n_e at 37, 199-768 nm, 18 °C, five
@@ -33100,7 +33100,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   right is not known. As printed.
 - **Status:** verified (2026-12-29).
 
-## TC-1202 carvallo_1900: prism indices of calcite (2026-12-29)
+## TC-1238 carvallo_1900: prism indices of calcite (2026-12-29)
 
 - **Where:** `data/sources/carvallo_1900.toml`, `tools/extract/carvallo_1900.py`.
 - **Transcribed:** Table I (p. 468), Carvallo's columns: n_e at 25 lines and n_o at 17,
@@ -33120,7 +33120,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Medium:** not stated; read as air: n_e at the sodium line is 4e-5 above Martens's.
 - **Status:** open: the four wavelengths and line 13.
 
-## TC-1203 gifford_1902: prism indices of calcite (2026-12-29)
+## TC-1239 gifford_1902: prism indices of calcite (2026-12-29)
 
 - **Where:** `data/sources/gifford_1902.toml`, `tools/extract/gifford_1902.py`.
 - **Transcribed:** the table of pp. 336-337, the calcite columns: n_o at 21 lines and n_e at
@@ -33133,7 +33133,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   sodium line.
 - **Status:** open: the wavelength of that line.
 
-## TC-1204 micheli_1902: dn/dT of calcite (2026-12-29)
+## TC-1240 micheli_1902: dn/dT of calcite (2026-12-29)
 
 - **Where:** `data/sources/micheli_1902.toml`, `tools/extract/micheli_1902.py`.
 - **Transcribed:** Table 9 (p. 788): the absolute change per degree, 1e-5, at 19 (o) and 16
@@ -33149,7 +33149,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   0.81e-6 (Table 10); n_e's 11.06e-6 agrees with them (10.2-11.0e-6).
 - **Status:** open: the value at 214 nm.
 
-## TC-1205 Calcite's recommended index models (2026-12-29)
+## TC-1241 Calcite's recommended index models (2026-12-29)
 
 - **Where:** `data/solid/defaults.toml` (`[CaCO3]`), `docs/crystals.md`,
   `tests/solid/test_crystals.py`.

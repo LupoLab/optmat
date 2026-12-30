@@ -16,7 +16,7 @@ first pole as (0.500)^2, in um, where the text of the same page and of p. 79 put
 numerator, which Eq. (5) has and Table I needs (0.0500 is entered as a correction; the \
 lambda^2 cannot be, for a correction changes a number, not a formula's form). Tropf (Handbook of Optical Constants of \
 Solids, 1997, doi:10.1016/b978-012544415-6.50126-6, Table II, p. 714) reprints both \
-formulas with 0.0500 and the lambda^2 (TC-1200).
+formulas with 0.0500 and the lambda^2 (TC-1236).
 
 AIR OR VACUUM. Not stated. The fitted indices and wavelengths are Martens's, measured in \
 air (martens_1901), so the formulas are relative to air at air wavelengths.
@@ -49,7 +49,7 @@ printed = "n^2 - 1 = 0.43257 lambda^2/(lambda^2 - (0.500)^2) + 0.82932 lambda^2/
 variable = "lambda: wavelength in um (Martens's air wavelengths, see the source notes)"
 range = "0.2 to 2 um (p. 79)"
 coefficients = { a1 = "0.43257", a2 = "0.82932", a3 = "0.43376", a4 = "0.61855", lambda1 = "0.500", lambda2 = "0.1000", lambda3 = "0.1535", lambda4 = "6.7" }
-check = "With the first pole at 0.0500 um, reproduces Table I's 16 computed indices within 1.0e-5, except at 1.8487 um (2.7e-5) and at the last line, printed 2.1419 um (8.0e-4; see the source notes). Against Martens's 36 measured indices, 0.20009-0.76824 um: -1.6e-5 to +1.39e-4, rms 4.3e-5; below 2e-5 beyond 0.3 um. Checked 2026-12-29 (TC-1200)."
+check = "With the first pole at 0.0500 um, reproduces Table I's 16 computed indices within 1.0e-5, except at 1.8487 um (2.7e-5) and at the last line, printed 2.1419 um (8.0e-4; see the source notes). Against Martens's 36 measured indices, 0.20009-0.76824 um: -1.6e-5 to +1.39e-4, rms 4.3e-5; below 2e-5 beyond 0.3 um. Checked 2026-12-29 (TC-1236)."
 notes = "Ordinary ray of calcite. The poles L are wavelengths, in um. Lossless."
 [[formulas.corrections]]
 term = "L"
@@ -57,7 +57,7 @@ index = 0
 printed = "0.500"
 corrected = "0.0500"
 reason = "Misprint: the text puts the first ultraviolet frequency at 500 A (pp. 79 and 80), which is 0.0500 um."
-evidence = "The image of Eqs. (6) and (7) prints (0.500)^2. With 0.0500 the formula reproduces Table I's computed column to about 1e-5; a pole at 0.500 um would lie inside the fitted range. Tropf 1997 (Table II) reprints 0.0500. Checked 2026-12-29 (TC-1200)."
+evidence = "The image of Eqs. (6) and (7) prints (0.500)^2. With 0.0500 the formula reproduces Table I's computed column to about 1e-5; a pole at 0.500 um would lie inside the fitted range. Tropf 1997 (Table II) reprints 0.0500. Checked 2026-12-29 (TC-1236)."
 
 [[formulas]]
 id = "sellmeier_e"
@@ -77,7 +77,7 @@ printed = "n^2 - 1 = 0.45899 lambda^2/(lambda^2 - (0.500)^2) + 0.69835 lambda^2/
 variable = "lambda: wavelength in um (Martens's air wavelengths, see the source notes)"
 range = "0.2 to 2 um (p. 79)"
 coefficients = { a1 = "0.45899", a2 = "0.69835", a3 = "0.02680", a4 = "0.30018", lambda1 = "0.500", lambda2 = "0.1000", lambda3 = "0.1535", lambda4 = "11.3" }
-check = "With the first pole at 0.0500 um and lambda^2 in the last numerator, reproduces Table I's 16 computed indices within 1.4e-5, except at 0.656278 um (3.8e-5). Against Martens's 37 measured indices, 0.19899-0.76824 um: -1.12e-4 to +9.8e-5, rms 4.4e-5. Checked 2026-12-29 (TC-1200)."
+check = "With the first pole at 0.0500 um and lambda^2 in the last numerator, reproduces Table I's 16 computed indices within 1.4e-5, except at 0.656278 um (3.8e-5). Against Martens's 37 measured indices, 0.19899-0.76824 um: -1.12e-4 to +9.8e-5, rms 4.4e-5. Checked 2026-12-29 (TC-1236)."
 notes = "Extraordinary ray of calcite (light polarised along the optic axis). The last term is entered with the lambda^2 that Eq. (7) lacks as printed. The poles L are wavelengths, in um. Lossless."
 [[formulas.corrections]]
 term = "L"
@@ -85,7 +85,7 @@ index = 0
 printed = "0.500"
 corrected = "0.0500"
 reason = "Misprint: the text puts the first ultraviolet frequency at 500 A (pp. 79 and 80), which is 0.0500 um."
-evidence = "The image of Eqs. (6) and (7) prints (0.500)^2. With 0.0500 the formula reproduces Table I's computed column to about 1e-5; a pole at 0.500 um would lie inside the fitted range. Tropf 1997 (Table II) reprints 0.0500. Checked 2026-12-29 (TC-1200)."
+evidence = "The image of Eqs. (6) and (7) prints (0.500)^2. With 0.0500 the formula reproduces Table I's computed column to about 1e-5; a pole at 0.500 um would lie inside the fitted range. Tropf 1997 (Table II) reprints 0.0500. Checked 2026-12-29 (TC-1236)."
 
 [[datasets]]
 id = "computed_o"

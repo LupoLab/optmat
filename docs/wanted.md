@@ -285,7 +285,7 @@ TC-393, TC-325 onwards):
   - **the vacuum ultraviolet of silver and gold** (40-200 nm), where the curated sources
     spread by 20-50 % in k (TC-646): a modern measurement of both n and k;
   - **MgF2's temperature dependence:** A. Feldman et al., NBS Tech. Note 993 (1979);
-- **Calcite's linear index** (TC-1200, TC-1202, TC-1205):
+- **Calcite's linear index** (TC-1236, TC-1238, TC-1241):
   - E. Carvallo, C. R. Acad. Sci. Paris 126, 950 (1898): both rays at 0.6-2.3 µm, the
     infrared data behind the recommended formulas; only a reprint is in hand;
   - any prism measurement beyond 2.3 µm.

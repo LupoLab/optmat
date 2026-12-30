@@ -10,7 +10,7 @@
 
 The library leaves cells of both unresolved; they were compared with the images. It
 reads the hydrogen line of Table 1 as 656,804 without a mark, where the image prints
-656,304; the script corrects that reading (TC-1201).
+656,304; the script corrects that reading (TC-1237).
 """
 
 from _library import Point, archive_table, number, write

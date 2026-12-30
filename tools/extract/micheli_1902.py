@@ -11,7 +11,7 @@
   names the lines by their wavelength cut to whole nanometres.
 
 The library leaves cells of both unresolved; they were compared with the images
-(TC-1204).
+(TC-1240).
 """
 
 from _library import Point, archive_table, number, write

@@ -23,7 +23,7 @@ ONE DOUBTFUL VALUE: Delta N of the extraordinary ray at 214 nm, printed 2.434. T
 correction for the air, Delta n - Delta N, is there 0.165; at the other lines it goes \
 smoothly from 0.124 (219 nm) to 0.106 (643 nm). So 2.434 may be a misprint of 2.475, which \
 the values at longer wavelengths also favour, or Delta n may be the misprint. Entered as \
-printed (TC-1204).
+printed (TC-1240).
 
 CHECK. Table 10 (p. 789) compares other observers at the sodium line, absolute, 1e-5 per \
 degree: 0.072-0.081 (o) and 1.024-1.103 (e), against 0.121 and 1.106 here. For the ordinary \
@@ -78,4 +78,4 @@ column = "x"
 printed = "226.63"
 corrected = "226.51"
 reason = "Misprint in Table 1 (p. 781): the wavelength in air, 226.63 nm, is printed longer than that in vacuum, 226.58 nm. The air's refractivity printed beside them, 3.0322e-4, makes the air wavelength 0.07 nm shorter: 226.51 nm."
-evidence = "The table's image prints 226,63 (air) and 226,58 (vacuum); every other row's air wavelength is shorter by its refractivity. Gifford 1902 and Carvallo 1900 put this cadmium line at 226.513 and 226.507 nm. Checked 2026-12-29 (TC-1204)."
+evidence = "The table's image prints 226,63 (air) and 226,58 (vacuum); every other row's air wavelength is shorter by its refractivity. Gifford 1902 and Carvallo 1900 put this cadmium line at 226.513 and 226.507 nm. Checked 2026-12-29 (TC-1240)."

@@ -7,7 +7,7 @@
 **Table I** (p. 81): n_th of both rays, the values the paper computes from its formulas
 (6) and (7). The measured column n_exp is Martens's and Carvallo's and is not extracted.
 The library holds the table as markup only; every cell used was compared with the image
-(TC-1200).
+(TC-1236).
 """
 
 from _library import Point, archive_html_table, number, write

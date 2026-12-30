@@ -7,7 +7,7 @@
 **The table of refractive indices** (pp. 336-337): the two calcite columns, at 21
 (o) and 20 (e) lines. Fluorite and quartz are not extracted. The library holds the table
 as markup only; the calcite cells and the wavelengths were compared with the images
-(TC-1203).
+(TC-1239).
 
 The line printed 2445.86 (Ag) is written to files of its own, excluded from use: its
 wavelength does not belong to its indices.

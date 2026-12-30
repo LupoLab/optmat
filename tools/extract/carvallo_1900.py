@@ -10,7 +10,7 @@ printed beside them, are another paper's and are not extracted.
 The library holds the table as markup only, and its markup sets the indices one line too
 high from line 13 on. The columns themselves are complete and in order, so this script
 reads the wavelengths and the indices as two sequences and joins them line by line; the
-result was compared with the image, cell by cell (TC-1202). Two of the markup's indices
+result was compared with the image, cell by cell (TC-1238). Two of the markup's indices
 are misread, and corrected here: 1.511 18 (read 1.511 48) and 1.559 95 (read 1.559 93;
 p. 469 prints 1,55995 too).
 
