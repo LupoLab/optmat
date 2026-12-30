@@ -24,9 +24,14 @@ of Fig. 3 are Jia et al.'s, Appl. Phys. Lett. 82, 4382 (2003), not this paper's.
 UNCERTAINTY. 'The absolute error of the measurements is +-15%' (captions of Figs. 3 and 5); its \
 level is not stated. The fitted coefficients carry none.
 
-NOT STATED. Whether the fluence is the peak or an average one (the area method usually gives \
-the peak); whether it is the incident fluence or the one inside the sample; how the pulse \
-length is defined and measured; the crystal axis of the polarization; for the fit, the \
+FLUENCE. The definition is not stated in words, but Fig. 4 (YAG, 297 fs) fixes it. Its fitted \
+line, read by eye from the figure, reaches S = 0 at 11.3 uJ, and its slope gives w0 = 12.9 um as \
+printed; the peak fluence 2E/(pi w0^2) is then 4.3 J/cm^2, Table 1's 4.31, where the average \
+E/(pi w0^2) would be 2.15. Fig. 2 (quartz, 312 fs) gives 7.0 J/cm^2 by the same reading, against \
+about 6.9 plotted in Fig. 3. So F_th is the peak incident fluence: the energy is the pulse's, and \
+no reflection loss is needed to match. An inference from the figures, and a check, not data.
+
+NOT STATED. How the pulse length is defined and measured; the crystal axis of the polarization; for the fit, the \
 effective mass, and for YAG also N_0 and tau_life.
 
 MODEL (p. 2). dN_e/dt = (R_PI + R_II N_e)(1 - N_e/N_0) - N_e/tau_life, R_PI Keldysh's rate, \
@@ -55,7 +60,7 @@ unit = "J/cm2"
 abscissa = "duration"
 abscissa_unit = "fs"
 use = "primary"
-notes = "Table 1 (p. 4), row F_th, 'measured ablation threshold of YAG'. Peak or average, incident or internal fluence and the definition of the pulse length are not stated (source notes)."
+notes = "Table 1 (p. 4), row F_th, 'measured ablation threshold of YAG'. The peak incident fluence, by Fig. 4 (source notes); the definition of the pulse length is not stated."
 [datasets.uncertainty]
 relative = 0.15
 level = "not stated"

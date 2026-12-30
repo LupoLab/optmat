@@ -33075,8 +33075,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   being Keldysh's rate. YAG's 0.7 cm2/J describes pulses above about 200 fs: the fit runs
   below the 77- and 145-fs points, where the paper holds photoionisation sufficient. The
   fused-silica 6.0 is fitted to Jia et al.'s thresholds (2003), not to the paper's.
-- **Doubt:** not stated are peak or average fluence, incident or internal, the pulse
-  length's definition, the level of the +-15 %, and for YAG the mass, N_0 and tau_life
+- **Checked (the fluence):** its definition is not stated, but Fig. 4's fitted line (YAG,
+  297 fs; read by eye) gives 11.3 uJ at S = 0 and w0 = 12.9 um, so 2E/(pi w0^2) = 4.3
+  J/cm2 against 4.31 printed; Fig. 2 (quartz, 312 fs) gives 7.0 against about 6.9 plotted.
+  F_th is the peak incident fluence, an inference from the figures.
+- **Doubt:** not stated are the pulse length's definition, the level of the +-15 %, and for YAG the mass, N_0 and tau_life
   of the fit. gamma and N_e are calculated and not curated; N_0 (2.67e22 and 2.2e22
   cm^-3) is not, for what it counts is not stated.
 - **Status:** open.
@@ -33087,14 +33090,27 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   4 cm2/J, the same for linear and circular polarisation, and sigma_6 4e13 (linear) and
   2e13 (circular) cm^-3 ps^-1 (cm2/TW)^6. No uncertainties.
 - **Finding (a misprint):** the caption of Fig. 2 prints sigma_6 = 4e-13. The text's 4e13
-  is taken: at 12 TW/cm2 it gives 1.2e20 cm^-3 ps^-1, the densities of Fig. 2(b); the
-  caption's gives 1e-6. The dataset holds the text's value, so there is no erratum.
+  is taken: at 12 TW/cm2 it gives 1.2e20 cm^-3 ps^-1, so 6e18 cm^-3 in 50 fs without the
+  avalanche, where Fig. 2(b) plots about 1e20 with it; the caption's gives 1e-6. The dataset holds the text's value, so there is no erratum.
 - **Finding (a disagreement):** sigma_6 is 7e4 times lenzner_1998's 6e8 in the same unit
   (780 nm, surface, same alpha), whose stated factor is 10^(+-0.9). The paper does not
   discuss it. Fits of different observables, not to be averaged.
+- **Finding (not independent):** alpha 4 and sigma_6 4e13 are also Rajeev et al.'s, for the
+  same glass at 800 nm (Phys. Rev. Lett. 102, 083001 (2009), p. 2, from their Phys. Rev.
+  Lett. 97, 253001 (2006), not read). The paper notes the agreement of alpha only. The
+  linear values are not to be counted as a second determination. Rajeev et al. need alpha
+  2.2 at 1260 fs and find that no single value fits all lengths; this paper uses one from
+  50 fs to 1.6 ps.
+- **Units:** both sigma_6 are rates per unit volume, not cross sections per particle, filed
+  as lenzner_1998's is. They will need to move if the quantity that OEP 13 proposes for
+  such coefficients is accepted.
 - **Doubt:** the printed fluences do not follow one definition: 0.52 and 0.56 J/cm2 for 65
   and 70 nJ are 0.79 of a Gaussian's peak at the stated 2.5 um, 5.5 J/cm2 for 600 nJ is
-  0.90 of it. alpha inherits this scale.
+  0.90 of it. The fit uses the intensity instead. The peak-intensity axis of Fig. 3, read
+  from its ticks, is 23.75 TW/cm2 per printed J/cm2 at 50 fs, where a Gaussian of 50 fs
+  full width at half maximum and the true peak fluence gives 23.9; that the pulse length
+  is that width is inferred from this. At 1.6 ps it is 0.416 against 0.75 by the same
+  conversion, unexplained: the intensity scale of that part of the fit is open.
 - **Not curated:** the transmission curves and absorption thresholds (figures only).
 - **Status:** open.
 
@@ -33157,11 +33173,12 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 
 - **Read:** the arXiv preprint 1405.4171v1, the copy held; not compared with the
   journal's version. `tools/extract/rolle_2014.py` (Table II, pdf p. 4).
-- **Transcribed:** simulation inputs at 800 nm, checks. Silica: n0, k'', n2, critical
+- **Transcribed:** simulation inputs at 800 nm, checks, none measured here. Silica: n0, k'', n2, critical
   power, Raman fraction and decay time, gap 9 eV, tau_c 20 fs, sigma 6.57e-19 cm2, 150
   fs. KDP (ordinary): n0, k'', n2, critical power, gap 7.7 eV, tau_c about 100 fs, and the
   two rows of Table II that the paper fits itself, sigma_5 1.0e-59 s^-1 cm^10 W^-5 and
-  tau_rec 9000 fs.
+  tau_rec 9000 fs. These two (fitted) and KDP's tau_c (estimated), all from Duchateau et
+  al.'s data (2011), are not marked assumed; the other inputs are.
 - **Checked:** the critical powers, n and k'' of both formulas, the Drude cross section
   and the photon number: all reproduced within the printed digits, but sigma (6.58e-19)
   and n0 of silica (1.4533) by one unit of the last. Table II has no unresolved cells and

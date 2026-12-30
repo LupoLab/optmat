@@ -10,7 +10,10 @@ notes = """THE COPY READ IS THE arXiv PREPRINT, arXiv:1405.4171v1 (16 May 2014),
 journal's DOI; pages below are the preprint's, and the values are not compared with the \
 journal's version.
 
-EVERY VALUE IS A SIMULATION INPUT or follows from one (recorded use = check).
+NO VALUE IS MEASURED HERE (all recorded use = check). They are inputs of the simulations or \
+follow from them. Most are taken as given (assumed); three of KDP's are the paper's own, from the \
+data of Duchateau et al. (2011), and so are not marked assumed: sigma_5 and tau_rec are fitted, \
+tau_c is estimated.
 
 SILICA (p. 2), 'follows Ref. [13]' (Agrawal, Nonlinear Fiber Optics, 3rd ed., 2001): Table I is \
 malitson_1965's Sellmeier formula, digit for digit; n0 = 1.454, k'' = 362 fs^2/cm; n2 = \
@@ -268,7 +271,7 @@ abscissa = "none"
 use = "check"
 notes = "p. 3: 'we estimate the electron collision time tau_c ~ 100 fs from the experimental data of Ref. [8]' (Duchateau et al. 2011): an estimate used as an input."
 [datasets.parameters]
-assumed = true
+technique = "estimate from the experimental data of Duchateau et al. (2011); the method is not stated"
 
 [[datasets]]
 id = "model_sigma5_KDP"
@@ -282,7 +285,7 @@ use = "check"
 notes = "Table II (p. 4), sigma_5 of Eq. (6g), d rho/dt = sigma_5 I^5 rho_nt - rho/tau_rec with rho_nt = 2.1e22 cm^-3: a rate per neutral, five photons from the valence band. Fitted here to Duchateau et al.'s (2011) data within the multi-channel model of Eqs. (6) (p. 3); no uncertainty."
 [datasets.parameters]
 photons = 5
-assumed = true
+technique = "fit of the rate equations (6) to the experimental data of Duchateau et al. (2011), up to about 60 TW/cm^2"
 
 [[datasets]]
 id = "model_recombination_time_KDP"
@@ -295,7 +298,7 @@ abscissa = "none"
 use = "check"
 notes = "Table II (p. 4), tau_rec of the direct five-photon and avalanche channels (Eqs. 6g, 6h), fitted with sigma_5. The defect channels have their own times."
 [datasets.parameters]
-assumed = true
+technique = "fit of the rate equations (6) to the experimental data of Duchateau et al. (2011), up to about 60 TW/cm^2"
 
 [[formulas]]
 id = "silica_rate_equation"
