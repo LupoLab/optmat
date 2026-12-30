@@ -15,6 +15,7 @@ import pytest
 import optmat.solid.models.formulas as solid_formulas
 from optmat.constants import C
 from optmat.exceptions import DataError, ModelRangeWarning
+from optmat.solid.crystal import crystal_bundle
 from optmat.solid.models._defaults import curated, defaults
 from optmat.solid.models.registry import default_model, model, models
 from optmat.solid.models.thermo_optic import ThermoOpticModel
@@ -196,3 +197,39 @@ def test_a_base_without_a_temperature_is_refused():
         dataclasses.replace(m, base_model=bare)
     with pytest.raises(DataError, match="needs a base formula"):
         dataclasses.replace(m, base_model=None)
+
+
+def test_a_gap_of_the_base_is_not_bridged():
+    # The outer ends agree, but the base is not qualified from 0.8 to 1.2 um.
+    whole = model("kato_1994/index_x")
+    assert isinstance(whole, ThermoOpticModel)
+    assert whole.base_model is not None
+    low, high = whole.wavelength_range
+    gap = ((low, 0.8e-6), (1.2e-6, high))
+    base = whole.base_model.with_parameters(intervals=gap)
+    with pytest.raises(DataError, match="beyond its base formula's"):
+        dataclasses.replace(whole, base_model=base)
+    # The same gap, or a wider one, is accepted and warns like the base.
+    for intervals in (gap, ((0.3e-6, 0.7e-6), (1.3e-6, 1.8e-6))):
+        narrow = whole.with_parameters(intervals=intervals)
+        joined = dataclasses.replace(narrow, base_model=base)
+        for quantity in (joined.refractive_index, joined.dpermittivity_domega):
+            with pytest.warns(ModelRangeWarning, match="evaluated outside"):
+                quantity(1.064e-6)
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            joined.refractive_index(0.6e-6)
+            joined.dpermittivity_domega(1.5e-6)
+
+
+def test_a_crystal_shows_the_gap_of_its_base():
+    lbo = crystal_bundle("LBO")
+    whole = lbo.axis_models[0]
+    assert isinstance(whole, ThermoOpticModel)
+    assert whole.base_model is not None
+    low, high = whole.wavelength_range
+    gap = ((low, 0.8e-6), (1.2e-6, high))
+    base = whole.base_model.with_parameters(intervals=gap)
+    joined = dataclasses.replace(whole.with_parameters(intervals=gap), base_model=base)
+    crystal = lbo.with_parameters(axis_models=(joined, *lbo.axis_models[1:]))
+    assert crystal.validity.wavelength_intervals == gap

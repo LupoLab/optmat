@@ -68,8 +68,9 @@ class ThermoOpticModel(Model):
         ------
         DataError
             If the base formula is missing, is of another material or axis, states no
-            temperature or covers less than this model; if a term is missing or unknown;
-            or if the reference temperature is outside the temperature range.
+            temperature or does not cover every interval of this model; if a term is
+            missing or unknown; or if the reference temperature is outside the
+            temperature range.
         """
         super().__post_init__()
         base = self.base_model
@@ -82,9 +83,9 @@ class ThermoOpticModel(Model):
             problem = f"has the base {base.name}, of another material or axis"
         elif getattr(base, "temperature", None) is None:
             problem = f"has the base {base.name}, which states no temperature"
-        elif (
-            self.wavelength_range[0] < base.wavelength_range[0]
-            or self.wavelength_range[1] > base.wavelength_range[1]
+        elif not all(
+            any(b[0] <= own[0] and own[1] <= b[1] for b in base.intervals)
+            for own in self.intervals
         ):
             problem = "has wavelengths beyond its base formula's"
         elif (
