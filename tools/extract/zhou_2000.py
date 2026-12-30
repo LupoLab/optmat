@@ -5,7 +5,7 @@
 """Extract Zhou et al. (2000): the refractive indices of alpha-BaB2O4, 254-633 nm.
 
 **Table 1** (p. 87): n_e at eight lines and n_o at five. The library leaves two heading
-cells unresolved; they were compared with the image (TC-1200).
+cells unresolved; they were compared with the image (TC-1245).
 """
 
 from _library import Point, archive_table, number, write

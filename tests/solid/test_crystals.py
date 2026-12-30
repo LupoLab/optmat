@@ -140,7 +140,7 @@ def test_bbo_needs_its_axis():
 
 
 def test_alpha_bbo_has_data_but_no_recommended_model():
-    # One doubtful set of indices (TC-1200, TC-1201), 0.016-0.024 below beta-BBO's.
+    # One doubtful set of indices (TC-1245, TC-1246), 0.016-0.024 below beta-BBO's.
     with pytest.raises(OptmatError):
         default_model("alpha-BBO", "o")
     for axis, low, high in (("o", -0.018, -0.015), ("e", -0.024, -0.019)):
@@ -152,7 +152,7 @@ def test_alpha_bbo_has_data_but_no_recommended_model():
 
 def test_alpha_bbo_digits():
     # Liu et al. 2004, Table 1, print the differences n_o - n_e of the same indices at
-    # these lines (nm), to the fifth decimal (TC-1200); and dispersion is normal.
+    # these lines (nm), to the fifth decimal (TC-1245); and dispersion is normal.
     printed = {632.8: 0.12151, 546.1: 0.12345, 404.7: 0.12902, 365.0: 0.13242}
     index = {}
     for axis in ("o", "e"):
@@ -168,7 +168,7 @@ def test_alpha_bbo_digits():
 
 def test_alpha_bbo_text_indices_are_a_suppliers_formula():
     # Zhou et al.'s n at 532 nm (p. 87) against CASIX's formulas as Appel et al. 2002
-    # print them (Eqs. 15-16): equal to the last digit, so no measurement (TC-1200).
+    # print them (Eqs. 15-16): equal to the last digit, so no measurement (TC-1245).
     square = 0.532**2
     for (a, b, c, d), text in (
         ((2.7471, 0.01878, 0.01822, 0.01354), 1.67755),

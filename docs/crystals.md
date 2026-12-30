@@ -116,7 +116,7 @@ Do not use a supplier's formula without a check against a measurement. Three sha
 formula, 0.019-0.021 above Zhou's n_o; CASIX's n_e is within 5e-3 of his, but AG Optics' and
 Alfa Chemistry's are 0.018-0.023 above. A polariser built with CASIX's formulas (Appel et al.
 2002, doi:10.1364/ao.41.002470) rejected the o ray 0.6° away from the prediction, and its
-authors blame the formula (TC-1200, TC-1201).
+authors blame the formula (TC-1245, TC-1246).
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.

@@ -5,7 +5,7 @@ kind = "measurement"
 technique = """Autocollimation (p. 87); no further detail. Crystal grown by the Czochralski \
 method along the c axis at the Shanghai Institute of Optics and Fine Mechanics."""
 notes = """USE WITH CARE: the only tabulated indices of undoped alpha-BBO in hand, of unknown temperature, \
-medium and accuracy, and with the doubts below (TC-1200, TC-1201).
+medium and accuracy, and with the doubts below (TC-1245, TC-1246).
 
 Journal page = pdf page + 85. In Chinese, with an English abstract and captions. The paper has \
 no DOI, so no registry confirms its citation: it is taken from the paper's own first page \
@@ -31,7 +31,7 @@ doi:10.1016/s0022-0248(98)00162-6, p. 517), and lies above the indices at 632.8 
 normal dispersion excludes.
 
 ANOTHER MEASUREMENT DISAGREES: Martynyuk-Lototska et al. 2009 \
-(doi:10.3116/16091833/10/4/218/2009) by up to 0.015 (TC-1200).
+(doi:10.3116/16091833/10/4/218/2009) by up to 0.015 (TC-1245).
 
 SMOOTHNESS. One-pole Sellmeier curves fit n_o within 1.1e-4 and n_e within 2.8e-4 (404.7 nm): \
 the fifth decimal is not significant."""

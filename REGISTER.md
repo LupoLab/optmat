@@ -33059,7 +33059,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
 
-## TC-1200 zhou_2000: prism indices of α-BBO (2026-12-29)
+## TC-1245 zhou_2000: prism indices of α-BBO (2026-12-29)
 
 - **Where:** `data/sources/zhou_2000.toml`, `tools/extract/zhou_2000.py`; the new material
   `alpha-BBO` in `data/materials.toml`.
@@ -33089,7 +33089,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   (recorded as not stated) and the accuracy are not given. The paper has no DOI.
 - **Status:** open.
 
-## TC-1201 α-BBO: no recommended model (2026-12-29)
+## TC-1246 α-BBO: no recommended model (2026-12-29)
 
 - **Decision (proposed):** curate zhou_2000 as data, with its doubts, and recommend nothing.
 - **Why:** one set of unknown provenance, no value beyond 633 nm, no dn/dT, and n_o missing
