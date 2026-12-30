@@ -1,0 +1,109 @@
+citation = "Q. Sun, H. Jiang, Y. Liu, Z. Wu, H. Yang and Q. Gong, \"Measurement of the collision time of dense electronic plasma induced by a femtosecond laser in fused silica\", Opt. Lett. 30, 320 (2005)"
+doi = "10.1364/OL.30.000320"
+library = "Sun_2005_MeasurementCollisionTime"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Single-shot pump-probe shadowgraphy and Wollaston-prism interferometry of the \
+plasma a focused pulse leaves inside bulk fused silica: 130 fs, 800 nm pump, focused by an \
+objective of NA 0.16, about 7e13 W/cm^2 in the focal region; 800 nm probe crossing the \
+plasma at right angles. The probe's absorption (shadowgraph) and fringe shift D \
+(interferogram) at one point and delay give the collision time through Eq. (5)."""
+notes = """Journal pages 320-322 = pages 1-3 of the library copy.
+
+INTENSITY. About 7e13 W/cm^2 'in the focal region', inside the sample; how it was \
+estimated (self-focusing, the surface's reflection) is not stated.
+
+MASS. Eq. (2) uses 'the electron mass' m_e, and n_c = eps0 m_e omega^2/e^2 = 1.7e21 cm^-3 \
+at 800 nm (the free-electron value, 1.74e21). The density scales with the mass taken; the \
+collision time does not depend on it (it cancels in Eq. 5).
+
+DENSITY. 'near 5 x 10^19 cm^-3' (abstract), 'of the order of' that (p. 321) and 'of the \
+order of 10^19 cm^-3' (p. 322): an evaluation by Eq. (4), whose index change n_e/(2 n_c) \
+lacks the factors 1/n0 and 1/(1 + (omega tau)^-2) of a Drude plasma in a medium of index \
+n0.
+
+CHECKS (computed). Eq. (5) with the printed transmittance 0.445, D = 0.16 and n0 = 1.453 \
+(the paper prints no n0) gives tau = 1.40 fs, the printed value. Eq. (5) is quadratic in omega \
+tau, and its other root is 0.13 fs; the paper gives one root and does not discuss the \
+other. The four printed values average 1.725 fs (printed 1.7).
+
+FINDING. Eq. (4) neglects collisions in the phase and Eq. (2) keeps them in the \
+absorption. The Drude relation that treats both alike, tau = 2 dPhi/(omega ln(I0/I)) \
+(temnov_2006, p. 3; nagar_2021, Eq. 2, in field amplitudes), needs no n0 and has one root: \
+the same transmittance and D give 1.05 fs, not 1.4 fs. The values are recorded as printed.
+
+ODDITY. The interaction region is said to be 'approximately several hundred millimeters \
+from the front surface' (p. 320) of a sample 20 mm long: presumably micrometres.
+
+FIGURES ONLY: absorbance against delay (Fig. 4)."""
+
+[[formulas]]
+id = "collision_time_equation"
+material = "SiO2"
+equation = "Eq. (5), p. 321"
+printed = "\\frac{\\ln(I_{p0}/I_{pd})}{4\\pi n_0 D} \\frac{1 + (\\omega\\tau)^2}{\\omega\\tau} - 1 = 0"
+variable = "I_p0, I_pd: probe intensity without and with the plasma; D: fringe shift (fringes); n0: refractive index; omega: the 800 nm probe's angular frequency; tau: collision time"
+coefficients = { transmittance = "0.445", D = "0.16", D_error = "0.04" }
+check = "With n0 = 1.453 (not printed) the printed transmittance and D give tau = 1.40 fs (printed 1.4 +- 0.4 fs) or, the second root, 0.13 fs."
+notes = "From Eqs. (2) and (4), the second without collisions; the source notes give the Drude relation that includes them in both."
+
+[[datasets]]
+id = "collision_time_mean"
+material = "SiO2"
+table = "text"
+points = [["1", "", "1.7"]]
+quantity = "electron_collision_time"
+unit = "fs"
+abscissa = "none"
+use = "primary"
+notes = "p. 322: 'The average collision time' is 1.7 fs, the mean of the four values of collision_times, 'at an electron density near 5 x 10^19 cm^-3' (abstract). No uncertainty is stated for the mean; the four values spread from 1.3 to 2.5 fs, in part, the paper suggests, because the electrons cool with delay."
+[datasets.parameters]
+probe_wavelength_nm = 800
+pump_wavelength_nm = 800
+pulse_fs = 130
+intensity_w_cm2 = "~7e13 (focal region)"
+technique = "phase shift and absorption of a probe, Eq. (5)"
+form = "bulk"
+
+[[datasets]]
+id = "collision_times"
+material = "SiO2"
+table = "text"
+points = [
+    ["1", "400 fs", "1.4", "0.4"],
+    ["2", "delay not stated (first of the three others)", "1.3", "0.4"],
+    ["3", "delay not stated (second of the three others)", "1.7", "0.5"],
+    ["4", "delay not stated (third of the three others)", "2.5", "0.7"],
+]
+quantity = "electron_collision_time"
+unit = "fs"
+abscissa = "label"
+use = "check"
+notes = "pp. 321-322: 1.4 +- 0.4 fs at a delay of 400 fs, and, 'At different time delays, we measured three other values', 1.3 +- 0.4, 1.7 +- 0.5 and 2.5 +- 0.7 fs, in the printed order. Their delays are not printed; 'The larger tau value corresponds to a longer delay time'. The +- is the choice of the fringe shift, +-0.5 pixel (p. 322), a reading error; its level is not stated. The values behind collision_time_mean, so check."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+probe_wavelength_nm = 800
+pump_wavelength_nm = 800
+pulse_fs = 130
+intensity_w_cm2 = "~7e13 (focal region)"
+technique = "phase shift and absorption of a probe, Eq. (5)"
+form = "bulk"
+
+[[datasets]]
+id = "plasma_lifetime"
+material = "SiO2"
+table = "text"
+points = [["1", "", "170"]]
+quantity = "electron_trapping_time"
+unit = "fs"
+abscissa = "none"
+use = "primary"
+notes = "p. 322: exponential fit of the probe's absorbance against delay at z = 119 um (Fig. 4), without the first points and those beyond 1.2 ps; '~170 fs' in the abstract. No uncertainty stated. The paper compares it with the ~150 fs of Audebert et al., Phys. Rev. Lett. 73, 1990 (1994)."
+[datasets.parameters]
+probe_wavelength_nm = 800
+pump_wavelength_nm = 800
+pulse_fs = 130
+technique = "decay of a probe's absorption"
+form = "bulk"

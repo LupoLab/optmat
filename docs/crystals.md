@@ -130,3 +130,11 @@ minimum-deviation indices of one Czochralski-grown prism at 21 °C.
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.
+
+**Ionisation and carriers in sapphire: data, no model.** `temnov_2006` gives the
+six-photon coefficients for linear and circular light at 800 nm, the surface-breakdown
+thresholds, and the collision time (1.2 fs) and lifetime (100 ps) of the carriers a pulse
+excites. `shan_2003` gives the scattering time of electrons that have cooled to the
+lattice, 95 fs at room temperature and 5 ps at 40 K: a different regime, which must not
+stand in for the collision time in an intense pulse (TC-1216). `quere_2001` records the
+rate equation that describes the excitation of MgO without an avalanche (TC-1218).
