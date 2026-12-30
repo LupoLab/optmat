@@ -9,11 +9,11 @@ BBO's quadratic tensor and its Kleinman-symmetric form
 Left: the d tensor of BBO in the dielectric frame (pm/V), from Shoji et al. (1999) at
 1.064 um. Point group 3m forbids the empty entries. The signs of d22 and d31 define the
 senses of +Y and +Z (TC-1201); those of d33 and d15 are not measured, and are chosen
-(TC-1211, TC-1212).
+(TC-1255, TC-1256).
 
 Right: the small coefficients as measured, and in the Kleinman-symmetric tensor that a
 propagation code takes. The rule replaces d31 and d15 by one number, the mean over the
-permutations of the indices, and leaves d22 and d33 (TC-1209). The paper states no
+permutations of the indices, and leaves d22 and d33 (TC-1253). The paper states no
 uncertainty for the measured ratios.
 """
 

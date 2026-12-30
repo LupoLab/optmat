@@ -8,7 +8,7 @@ identity ({doc}`OEP 9 <oeps/oep-0009-quadratic-crystals>`).
 
 | Crystal | Point group | Axes and linear models | Quadratic tensor |
 | --- | --- | --- | --- |
-| BBO | 3m | curated (TC-1200, TC-1201) | curated at 1.064 µm, `provisional` (TC-1208 to TC-1213) |
+| BBO | 3m | curated (TC-1200, TC-1201) | curated at 1.064 µm, `provisional` (TC-1252 to TC-1257) |
 
 ```python
 from optmat.solid.crystal import crystal_bundle
@@ -104,8 +104,8 @@ stated uncertainty; otherwise it is `provisional`, and `status_reason` says why.
 | --- | --- | --- | --- |
 | $d_{22}$ | 2.2 | ±5 %, level not stated | convention: the sense of $+Y$ |
 | $d_{31}$ | 0.0396 | not stated | convention: the sense of $+Z$ |
-| $d_{33}$ | 0.0418 | not stated | chosen, as $d_{31}$ (TC-1211) |
-| $d_{15}$ | 0.0264 | not stated | chosen, as $d_{31}$ (TC-1212) |
+| $d_{33}$ | 0.0418 | not stated | chosen, as $d_{31}$ (TC-1255) |
+| $d_{15}$ | 0.0264 | not stated | chosen, as $d_{31}$ (TC-1256) |
 
 All four are from Shoji et al. (1999, pp. 622–623,
 [doi:10.1364/josab.16.000620](https://doi.org/10.1364/josab.16.000620)): $d_{22}$ measured
@@ -125,13 +125,13 @@ coefficients as measured, and in the Kleinman-symmetric tensor.
   An earlier paper of the same group (Klein et al. 2000, p. 268,
   [doi:10.1080/00150190008008792](https://doi.org/10.1080/00150190008008792)) derives
   −0.47 pm/V from the difference of two larger numbers, and allows anything from −0.92 to
-  −0.03. Shoji et al.'s is used (TC-1208).
+  −0.03. Shoji et al.'s is used (TC-1252).
 - **The signs of $d_{33}$ and $d_{15}$** relative to $d_{31}$ are not measured in any source
   found. $d_{33}$ enters only the `eee` interaction, where all three waves are
   extraordinary: at $\phi = 0$ and $\theta = 60°$, $d_\mathrm{eff}$ is 0.047 pm/V with the chosen
   sign and −0.007 pm/V with the other.
 - **Klein et al.'s effective coefficients** (p. 165) are not used by the tensor. One of the
-  three agrees with it, and two lie outside their uncertainties (TC-1213). The table gives
+  three agrees with it, and two lie outside their uncertainties (TC-1257). The table gives
   $d_\mathrm{eff}$ at the phase-matching angle $\theta$, as Klein et al. write it, and at
   $\theta + \rho$ with the walk-off angle $\rho$, as Shoji et al. do. A range in optmat's
   columns is not an uncertainty: it spans the two $YZ$ cuts, $\phi$ = 90° and 270°, and the
@@ -247,7 +247,7 @@ a bundle.
 - The tensor is constant: it holds near its reference wavelength, and there is no
   Miller-type scaling. Shoji et al.'s $d_{22}$ falls by 27 % from 0.532 to 1.313 µm (2.6 to
   1.9 pm/V), and they find that Miller's rule does not describe it (p. 622). BBO's tensor
-  is the one at 1.064 µm (TC-1210); the other three values are in the dataset
+  is the one at 1.064 µm (TC-1254); the other three values are in the dataset
   `shoji_1999/d22`.
 - BBO's linear models are for one temperature, so `at_temperature` refuses any other.
 - Monoclinic and triclinic crystals are refused, because their dielectric axes turn with

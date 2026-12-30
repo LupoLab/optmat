@@ -10,7 +10,7 @@ Only the d22 row is taken: the rest is derived from it.
 
 The group library holds the table only as its HTML reading (no cells), read with
 :func:`_library.archive_html_table`. The header and the d22 row were compared with the
-table's image (2026-12-29) and agree (TC-1203). The +-5 % of the text (p. 622) is in the
+table's image (2026-12-29) and agree (TC-1247). The +-5 % of the text (p. 622) is in the
 source record.
 """
 

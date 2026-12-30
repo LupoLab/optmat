@@ -25,7 +25,7 @@ SIGNS. 'absolute magnitudes' (p. 623): second-harmonic power gives no sign, and 
 discusses none.
 
 AXES. X, Y and Z are not defined. The effective coefficients of Table 2 are those of \
-the setting with the mirror normal to X (TC-1203).
+the setting with the mirror normal to X (TC-1247).
 
 TEMPERATURE. Not stated."""
 
@@ -36,7 +36,7 @@ axes = ["X", "Y", "Z"]
 setting = ["+X", "+Y", "+Z"]
 page = "Table 2, p. 623: not defined, read from the forms of d_eff"
 senses = "not stated"
-register = "TC-1203"
+register = "TC-1247"
 
 [[datasets]]
 id = "d22"

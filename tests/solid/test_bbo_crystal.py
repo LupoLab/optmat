@@ -542,7 +542,7 @@ def _d_eff(d, theta, phi, waves):
 @pytest.mark.parametrize("walk_off", [False, True])
 def test_kleins_effective_coefficients(which, mixed, walk_off):
     # Held out: no coefficient of BBO's comes from Klein et al. (2003). Their equations
-    # take theta alone, Shoji et al.'s theta + rho; TC-1213 states both.
+    # take theta alone, Shoji et al.'s theta + rho; TC-1257 states both.
     d = crystal_bundle("BBO").dielectric_d(which)
     rho = {"oo": 3.2, "oe": 3.95} if walk_off else {"oo": 0.0, "oe": 0.0}  # p. 164
 

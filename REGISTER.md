@@ -33117,10 +33117,10 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Open:** d22, d31, d33 and d15 are `unavailable` in the record. The crystal gives
   BBO's axes and linear models, and refuses its tensor. Phase 2 enters the values with
   their sources.
-- **Resolved (2026-12-29):** phase 2 curated them (TC-1203, TC-1208 to TC-1213).
+- **Resolved (2026-12-29):** phase 2 curated them (TC-1247, TC-1252 to TC-1257).
 - **Status:** resolved.
 
-## TC-1203 Shoji et al. 1999: BBO's d22 and three ratios to it (2026-12-29)
+## TC-1247 Shoji et al. 1999: BBO's d22 and three ratios to it (2026-12-29)
 
 - **Where:** `data/sources/shoji_1999.toml` (doi:10.1364/josab.16.000620), datasets `d22`,
   `d33_ratio`, `d31_ratio`, `d15_ratio`; `tools/extract/shoji_1999.py`.
@@ -33141,7 +33141,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   uncertainty.
 - **Status:** curated.
 
-## TC-1204 Klein et al. 2003: BBO's effective coefficients (2026-12-29)
+## TC-1248 Klein et al. 2003: BBO's effective coefficients (2026-12-29)
 
 - **Where:** `data/sources/klein_2003.toml` (doi:10.1016/s0925-3467(02)00360-9), datasets
   `deff_II_XZ`, `deff_I_YZ`, `deff_I_XZ`, and the checks `d22` and `d31`.
@@ -33161,7 +33161,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   degree would add as much from d22 (OEP 9, section 4.5).
 - **Status:** curated.
 
-## TC-1205 Eimerl et al. 1987: BBO's d11 and two bounds, as checks (2026-12-29)
+## TC-1249 Eimerl et al. 1987: BBO's d11 and two bounds, as checks (2026-12-29)
 
 - **Where:** `data/sources/eimerl_1987.toml` (doi:10.1063/1.339536), datasets `d11`,
   `d22_ratio`, `d31_ratio`; `bound` in `optmat.datasets`.
@@ -33176,7 +33176,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   al. (p. 1976) call it a measurement of their own. It is a check here either way.
 - **Status:** curated.
 
-## TC-1206 Eimerl et al. 1987, Eq. 17: the sign of d11 (2026-12-29)
+## TC-1250 Eimerl et al. 1987, Eq. 17: the sign of d11 (2026-12-29)
 
 - **Where:** `data/sources/eimerl_1987.toml`; `tests/solid/test_bbo_sources.py`.
 - **Finding:** Eq. 17 (p. 1977) prints d_eff = d31 sin(theta) - d11 cos(theta) cos(3 phi) for
@@ -33191,7 +33191,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   then change sign together. The paper does not state its senses.
 - **Status:** noted.
 
-## TC-1207 Eimerl et al. 1987: the mirror is normal to y (2026-12-29)
+## TC-1251 Eimerl et al. 1987: the mirror is normal to y (2026-12-29)
 
 - **Where:** `data/sources/eimerl_1987.toml`, `[[frames]]`.
 - **Finding:** p. 1973 has "the mirror plane is the two-axis", with d11, d31, d33 and d15
@@ -33205,7 +33205,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   of d11, which is unknown.
 - **Status:** decided.
 
-## TC-1208 BBO's d31: Shoji et al.'s value over Klein et al.'s (2026-12-29)
+## TC-1252 BBO's d31: Shoji et al.'s value over Klein et al.'s (2026-12-29)
 
 - **Where:** `data/solid/crystals/BBO.toml`, `[coefficients.d31]`; OEP 9, Q2.
 - **Decision:** the maintainer's (Q2): |d31| = 0.018 d22 (Shoji et al. 1999, p. 622), 0.0396
@@ -33213,8 +33213,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Reason:** it comes with the d22 of the same paper, and two of its authors kept it in
   their 2009 table of recommended standards (OEP 9, ref. 33; read then and not again here).
   Klein et al. derive theirs from one weak signal, 0.10 pm/V in one sample, that an azimuth
-  error of about 1 degree would account for (TC-1204). Eimerl et al.'s bound, |d31| < 0.05
-  d11 (TC-1205), admits the first and not the second.
+  error of about 1 degree would account for (TC-1248). Eimerl et al.'s bound, |d31| < 0.05
+  d11 (TC-1249), admits the first and not the second.
 - **Doubt:** the published magnitudes span 0.04 to 0.26 pm/V, and Shoji et al. state no
   uncertainty, so the spread, and not a number of theirs, is the measure of it. Klein et al.
   (2000, p. 268, doi:10.1080/00150190008008792) derive -0.47 pm/V, between -0.92 and -0.03,
@@ -33224,7 +33224,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   0.07 d22 +- 50 %.
 - **Status:** decided.
 
-## TC-1209 BBO's conservative tensor: the permutation mean (2026-12-29)
+## TC-1253 BBO's conservative tensor: the permutation mean (2026-12-29)
 
 - **Where:** `data/solid/crystals/BBO.toml`, `kleinman_rule`; `optmat.solid.quadratic`;
   OEP 9, section 4.4 and Q3.
@@ -33236,7 +33236,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   stated uncertainty, and is not established as a violation of Kleinman symmetry.
 - **Status:** decided.
 
-## TC-1210 BBO's tensor holds at 1.064 um (2026-12-29)
+## TC-1254 BBO's tensor holds at 1.064 um (2026-12-29)
 
 - **Where:** `data/solid/crystals/BBO.toml`, `wavelength_nm`; OEP 9, Q4.
 - **Decision:** the maintainer's (Q4): one constant tensor, from second-harmonic generation
@@ -33246,7 +33246,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   17 % at those wavelengths). The tensor is not scaled to other wavelengths or processes.
 - **Status:** decided.
 
-## TC-1211 BBO's d33: a chosen sign (2026-12-29)
+## TC-1255 BBO's d33: a chosen sign (2026-12-29)
 
 - **Where:** `data/solid/crystals/BBO.toml`, `[coefficients.d33]`; OEP 9, section 4.5 and Q2.
 - **Decision:** the maintainer's (Q2): d33 takes the sign of d31. In 3m their relative sign
@@ -33258,7 +33258,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   pm/V for equal signs and -0.007 pm/V for opposite ones.
 - **Status:** decided; provisional until the sign is measured.
 
-## TC-1212 BBO's d15: a chosen sign (2026-12-29)
+## TC-1256 BBO's d15: a chosen sign (2026-12-29)
 
 - **Where:** `data/solid/crystals/BBO.toml`, `[coefficients.d15]`; OEP 9, section 4.5 and Q2.
 - **Decision:** the maintainer's (Q2): d15 takes the sign of d31, which Kleinman symmetry
@@ -33267,7 +33267,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   -0.0044 pm/V instead of 0.0308.
 - **Status:** decided; provisional until the sign is measured.
 
-## TC-1213 BBO's tensor against Klein et al.'s effective coefficients (2026-12-29)
+## TC-1257 BBO's tensor against Klein et al.'s effective coefficients (2026-12-29)
 
 - **Where:** `tests/solid/test_bbo_crystal.py`, `test_kleins_effective_coefficients`.
 - **Checked:** no coefficient of the record comes from Klein et al. (2003), so their three
@@ -33286,7 +33286,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Type I, YZ:** ours is higher, by 3.1 to 3.5 (theta) or 2.5 to 2.9 (theta + rho) times
   Klein et al.'s uncertainty, and by 2.0 to 2.2 or 1.6 to 1.8 times the combined one. The d22
   term dominates. Klein et al.'s own d22 and d31 give 1.84 at best (p. 166).
-- **Type I, XZ:** d31 alone, 6 to 8 times too small: the conflict of TC-1208.
+- **Type I, XZ:** d31 alone, 6 to 8 times too small: the conflict of TC-1252.
 - **Another measurement:** Velsko et al. (1991, Table VI, p. 2187, doi:10.1109/3.135177)
   give |d_eff| = 2.04 pm/V for type I doubling of 1.064 um, on a 1.02 mm plate against KDP
   with |d36| = 0.39 pm/V. It agrees with ours and is 3.5 of Klein et al.'s uncertainties above

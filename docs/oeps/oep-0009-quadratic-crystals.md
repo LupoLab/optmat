@@ -1311,18 +1311,18 @@ part. None is curated yet.
 - **Deviations from the proposal:**
   - Section 12 asks for the $d_{\text{eff}}$ expressions of each source to be reproduced.
     Eimerl et al.'s Eq. 17 is, but for the sign of $d_{11}$: the tensor in the axes they
-    declare gives the opposite one (TC-1206).
+    declare gives the opposite one (TC-1250).
   - Klein et al.'s conclusion that $d_{31}$ and $d_{22}$ have opposite signs is not stored as
     a measured sign. The datasets say `unknown`, and the record's notes give the statement
-    and why (section 4.5; TC-1204).
+    and why (section 4.5; TC-1248).
   - Eimerl et al.'s $d_{22}$ is forbidden in $3m$ in their axes. They bound it for the
     alternative space group R3, and it is curated as that bound.
 - **Fixed from Phase 1:** a crystal given an integer temperature had another digest than
   with the same number as a float. A coefficient whose conventional sign the Kleinman rule
   reverses now takes the measured sign that outweighed it.
-- **Decisions:** those of Q2 ($|d_{31}|$, TC-1208; the chosen signs, TC-1211 and TC-1212), Q3
-  (TC-1209) and Q4 (TC-1210).
-- **Register entries:** TC-1203 to TC-1213; TC-1202 is resolved.
+- **Decisions:** those of Q2 ($|d_{31}|$, TC-1252; the chosen signs, TC-1255 and TC-1256), Q3
+  (TC-1253) and Q4 (TC-1254).
+- **Register entries:** TC-1247 to TC-1257; TC-1202 is resolved.
 - **Verification:** Shoji et al.'s eight effective coefficients follow from their $d_{22}$
   within rounding; Klein et al.'s and Shoji et al.'s forms of $d_{\text{eff}}$ are the
   tensor's in this setting; Klein et al.'s $d_{22}$ and $d_{31}$ follow from their effective
@@ -1330,7 +1330,7 @@ part. None is curated yet.
   al.'s. Held out, at the phase-matching angle without walk-off, as Klein et al. and section
   4.5 have it: their type II value agrees (1.56 against 1.50 ± 0.07 pm/V); the two type I
   values lie outside their uncertainties (2.01–2.04 against 1.76 ± 0.08, and 0.012–0.015
-  against 0.10 ± 0.02 pm/V). TC-1213 gives the values with walk-off, and the difference
+  against 0.10 ± 0.02 pm/V). TC-1257 gives the values with walk-off, and the difference
   against both papers' uncertainties. Section 4.5's $eee$ values, 0.047 and −0.007 pm/V, are reproduced. The
   handoff of section 6, run by hand against solprop's `main` (be7d997b6), gives a uniaxial
   medium that passes `symmetry_tolerance=1e-12`, with a `source` that ends with the
@@ -1344,7 +1344,7 @@ part. None is curated yet.
   the note on Klein et al.'s $YZ$ form, and asked for the walk-off in the comparison.
 - **Limitations:** the tensor is `provisional` and holds at 1.064 µm. Three of its four
   coefficients have no stated uncertainty.
-- **Open questions:** the two differences from Klein et al.'s type I values (TC-1213).
+- **Open questions:** the two differences from Klein et al.'s type I values (TC-1257).
 - **Handoff:** Phase 3 adds LBO, with KDP's $d_{36}$ as a reference.
 
 ## Part III — History

@@ -30,7 +30,7 @@ statement = "+Z is the sense for which d31 is positive"
 source = "TC-1201"
 
 # One wavelength for every coefficient, 1.064 um SHG: the ratios were measured nowhere else
-# (TC-1210).
+# (TC-1254).
 
 [coefficients.d22]
 state = "value"
@@ -47,7 +47,7 @@ times = "d22"
 wavelength_nm = 1064
 sign = "convention"
 sense = "+"
-register = "TC-1208"
+register = "TC-1252"
 notes = "Published magnitudes range from 0.04 (Shoji et al. 1999) to 0.26 pm/V (Klein et al. 2003); Klein et al. (2000) derive -0.47 pm/V, between -0.92 and -0.03"
 
 [coefficients.d33]
@@ -58,7 +58,7 @@ wavelength_nm = 1064
 sign = "chosen"
 sense = "+"
 reason = "no measurement of its sign relative to d31 was found, and calculations disagree; taken as d31's"
-register = "TC-1211"
+register = "TC-1255"
 
 [coefficients.d15]
 state = "value"
@@ -68,4 +68,4 @@ wavelength_nm = 1064
 sign = "chosen"
 sense = "+"
 reason = "no measurement of its sign relative to d31 was found; taken as d31's, which Kleinman symmetry would make it"
-register = "TC-1212"
+register = "TC-1256"
