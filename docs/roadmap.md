@@ -136,3 +136,10 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
   polarisation, electron accounting, plasma coupling and propagation energy balance
   (TC-1057). The internal atomic fixtures test material coefficients and conventions.
   Tracked in [#36](https://github.com/LupoLab/optmat/issues/36).
+- [OEP 14 — Measured birefringence, and crystal axes modelled as a
+  pair](oeps/oep-0014-birefringence.md) (Draft; In review). A curated quantity for the directly
+  measured difference of two principal indices, with its sign and reference medium
+  defined; a model that gives one axis as another's plus a fitted birefringence; and the
+  phase and group birefringence of any curated crystal. Crystalline quartz first.
+  Optical rotation is left to a later proposal.
+  Tracked in [#97](https://github.com/LupoLab/optmat/issues/97).
