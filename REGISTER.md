@@ -33059,7 +33059,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
 
-## TC-1207 okhrimchuk_2009 (Okhrimchuk et al., Laser Phys. 19, 1415 (2009)) (2026-12-28)
+## TC-1211 okhrimchuk_2009 (Okhrimchuk et al., Laser Phys. 19, 1415 (2009)) (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/okhrimchuk_2009.toml`;
   `tools/extract/okhrimchuk_2009.py` (Table 2, pdf p. 3); 20 files of YAG, SiO2 and BK7
@@ -33116,7 +33116,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   one threshold dataset for each focusing geometry decided (2026-12-30) by C. Brahms;
   open: the energy scale, and whether the absorption frees carriers.
 
-## TC-1208 tomiki_1989 (Tomiki et al., J. Phys. Soc. Jpn. 58, 1801 (1989)) (2026-12-28)
+## TC-1212 tomiki_1989 (Tomiki et al., J. Phys. Soc. Jpn. 58, 1801 (1989)) (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/tomiki_1989.toml`; no table, so no script;
   `tests/solid/test_yag_absorption_and_gap.py`.
@@ -33134,11 +33134,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   that analysis was adjusted to the measured tail. E_0 is a fitted focus of the tails; that
   it is filed as a band gap at all rests on the vocabulary's kind `urbach`.
 - **Use:** the exciton is a `check`, superseded by tomiki_1993's 7.00 eV, the same group's
-  repeat (TC-1209).
+  repeat (TC-1213).
 - **Not curated:** the spectra (images only).
 - **Status:** decided (2026-12-28) by C. Brahms: E_0 stays under `band_gap`, kind `urbach`, with its note.
 
-## TC-1209 tomiki_1993 (Tomiki et al., J. Phys. Soc. Jpn. 62, 1388 (1993)) (2026-12-28)
+## TC-1213 tomiki_1993 (Tomiki et al., J. Phys. Soc. Jpn. 62, 1388 (1993)) (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/tomiki_1993.toml`; `tools/extract/tomiki_1993.py`
   (Table I, pdf p. 5); `tests/solid/test_yag_absorption_and_gap.py`.
@@ -33153,7 +33153,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   of 7.00 eV with that paper's ~7.0 and 7.012 eV is no independent confirmation.
 - **Status:** verified (2026-12-28), against the table's image.
 
-## TC-1210 xu_1999 and the 6.5 eV taken as YAG's band gap (2026-12-28)
+## TC-1214 xu_1999 and the 6.5 eV taken as YAG's band gap (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/xu_1999.toml` (Xu and Ching, Phys. Rev. B 59, 10530
   (1999)), a record without datasets; silva_2012 and cheng_2018 (`model_band_gap`,

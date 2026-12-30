@@ -4,7 +4,7 @@
 
 """YAG's multiphoton absorption, collision time and absorption edge.
 
-TC-1207 to TC-1210. Each check compares curated values with another number that the same
+TC-1211 to TC-1214. Each check compares curated values with another number that the same
 or another paper prints, or pins what the register says a value is and is not. The
 extraction is reproduced in the library lane (``tests/test_extraction.py``).
 """
@@ -107,7 +107,7 @@ def test_only_yags_order_is_settled():
 
 def test_okhrimchuks_formula_gives_the_registers_transmittances():
     beta = _value("okhrimchuk_2009/beta5_YAG")
-    # The register's three digits (TC-1207), with the incident energy and with what the
+    # The register's three digits (TC-1211), with the incident energy and with what the
     # entrance face lets through; the curve drawn in Fig. 2(c) ends near 0.755.
     inside = 1 - ((1.82 - 1) / (1.82 + 1)) ** 2
     assert _transmittance(beta, 40e-9) == pytest.approx(0.702, rel=0.0, abs=5e-4)
@@ -149,7 +149,7 @@ def test_the_other_solids_coefficients_reproduce_their_curves(name, energy, draw
     ("name", "drawn"), [("beta3_BK7", 0.795), ("beta4_BK7", 0.782)]
 )
 def test_bk7s_lower_orders_absorb_more_than_their_curves(name, drawn):
-    # The register's finding (TC-1207), beyond the 0.03 that the check above allows.
+    # The register's finding (TC-1211), beyond the 0.03 that the check above allows.
     order = dataset(f"okhrimchuk_2009/{name}").parameters["photons"]
     assert isinstance(order, int)
     inside = 1 - ((INDICES["BK7"] - 1) / (INDICES["BK7"] + 1)) ** 2
@@ -207,7 +207,7 @@ def test_the_urbach_rule_meets_an_independent_measurement():
 def test_the_gap_that_simulations_assume_lies_on_the_tail_below_the_exciton():
     assumed = _value("silva_2012/model_band_gap")
     assert assumed == _value("cheng_2018/model_band_gap")
-    assert _urbach(assumed, 292.0) == pytest.approx(13.1, rel=0.01, abs=0.0)  # TC-1210
+    assert _urbach(assumed, 292.0) == pytest.approx(13.1, rel=0.01, abs=0.0)  # TC-1214
     exciton = dataset("tomiki_1993/exciton")
     assert exciton.parameters["kind"] == "exciton"
     assert assumed < float(exciton.scaled_values()[0])
@@ -218,7 +218,7 @@ def test_the_gap_that_simulations_assume_lies_on_the_tail_below_the_exciton():
 
 def test_yags_exciton_and_tail_energies_agree():
     # 7.012 (fitted), about 7.0 and 7.00 eV: within the last digit of the second. One
-    # group, one tail and a crystal in common: consistency, not confirmation (TC-1209).
+    # group, one tail and a crystal in common: consistency, not confirmation (TC-1213).
     energies = [
         _value(f"tomiki_{name}")
         for name in ("1989/urbach_energy", "1989/exciton", "1993/exciton")

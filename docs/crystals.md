@@ -103,8 +103,8 @@ axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
 
 ## YAG's absorption edge and multiphoton absorption
 
-These are curated data, not models, and optmat recommends none of them (TC-1207 to
-TC-1210).
+These are curated data, not models, and optmat recommends none of them (TC-1211 to
+TC-1214).
 
 - **The edge.** The lowest excitation of YAG is an exciton at 7.0 eV
   (`tomiki_1989`, `tomiki_1993`), seen as a weak shoulder of ε₂ at room temperature.

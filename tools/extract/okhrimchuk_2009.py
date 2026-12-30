@@ -8,7 +8,7 @@ The group library holds the table only as markup, with each column of the body r
 together in one cell ("61554610<sup>4</sup>Not reached4455"). :data:`ROWS` divides the
 columns as the table's image shows them, and the script refuses the table unless the
 pieces, put back together, are the library's cells. The multiphoton coefficients are
-separate in the markup and are read from it, in the image's order (TC-1207).
+separate in the markup and are read from it, in the image's order (TC-1211).
 """
 
 import re
