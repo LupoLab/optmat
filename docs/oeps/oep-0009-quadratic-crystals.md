@@ -6,7 +6,7 @@
 | **Title** | Second-order crystals: frames, the d tensor and one identity per crystal |
 | **Author** | Chris Brahms |
 | **Drafting agent** | Opus 5.5 (2026-12-01); Opus 5.6 (2026-12-28: magnitudes, LBO's frame and signs, SEP 8's final interface) |
-| **Status** | Accepted |
+| **Status** | In progress |
 | **Review status** | Reviewed |
 | **Reviewers** | Chris Brahms (human); Opus 5.5 (AI); Fable 5.2 (AI); Opus 5.6 (AI); GPT-6 (AI) |
 | **Type** | Feature |
@@ -15,8 +15,8 @@
 | **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests, overrides and the declared public surface |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | — |
-| **Manual pages** | — |
+| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 on `feature/oep-0009-framework` |
+| **Manual pages** | {doc}`../second_order`; {doc}`../crystals`; {doc}`../data` (*Frames*); {doc}`../propagation` (*Second-order crystals*) |
 
 ## Part I — Proposal
 
@@ -1211,6 +1211,87 @@ part. None is curated yet.
 
 ## Part II — Implementation record
 
+### Phase 1 — Framework and BBO's frame
+
+- **Scope:** Phase 1 of section 12, 2026-12-29, implemented by Opus 5.6 (AI) for Chris
+  Brahms, on `feature/oep-0009-framework`.
+- **Delivered:**
+  - The vocabulary: the family `second_order` with `second_order_coefficient`,
+    `second_order_coefficient_ratio`, `effective_second_order_coefficient` and
+    `phase_matching_temperature`, their processes, conventions and sign statuses
+    (`src/optmat/vocabulary.py`); `[[frames]]` in source records, as `Source.frames`
+    (`src/optmat/datasets.py`); the point group of a material, given for BBO
+    (`src/optmat/materials.py`, `data/materials.toml`).
+  - `src/optmat/solid/point_groups.py` (new): the 20 noncentrosymmetric groups that allow
+    a quadratic tensor, their invariant projector and their residual freedom.
+  - `src/optmat/solid/quadratic.py` (new): `Coefficient`, `QuadraticTensor`, its states,
+    and the Kleinman rule `permutation_mean`.
+  - `src/optmat/solid/crystal.py` (new): `Sense`, `CrystalFrame`, `CrystalBundle` (with
+    `from_parts`), `load_crystal` and `crystal_bundle`. The reader of a record's
+    coefficients is `solid/_crystal_records.py`.
+  - `data/solid/crystals/BBO.toml`: BBO's setting, senses and axis models; its four
+    coefficients `unavailable`.
+  - Tests: `tests/test_axes.py`, `tests/test_second_order_records.py`,
+    `tests/solid/test_point_groups.py`, `test_quadratic.py`, `test_crystal.py` and
+    `test_bbo_crystal.py`.
+  - The manual page {doc}`../second_order` with a figure of BBO's setting
+    (`docs/gallery/solids/plot_bbo_axes.py`); sections on {doc}`../data` and
+    {doc}`../propagation`; three modules added to the declared public surface.
+- **Deviations from the proposal:**
+  - The parameters are named `temperature_k` and `wavelengths_nm`, as in existing
+    records; section 5 writes `temperature` and `wavelengths`.
+  - `phase_matching_temperature` enters the vocabulary now, although its first data come
+    in Phase 3.
+  - Only the rule `permutation_mean` is built. LBO's rule comes with LBO.
+  - For the groups `4` and `6` only the 180° rotation about $X$ is a freedom. Section 4.3
+    also lists any rotation about $Z$, which changes none of their coefficients.
+  - A crystal record gives each value a `sense`, `+` or `-`, beside its sign status: a
+    source of unknown sign gives only a magnitude.
+  - Coefficients joined by the Kleinman rule take the least trusted sign status among
+    them, and one uncertainty: the weighted linear sum of theirs (they share a scale), in
+    quadrature with the largest departure in the joined set. Section 4.4 leaves this open.
+    A neglected coefficient enters only through that departure.
+  - A coefficient that fixes a sense must be named by the tensor, and cannot be
+    neglected; it may be unavailable. No other coefficient's sign may be called a
+    convention, except, in a tensor that a Kleinman rule derived, that of one joined to it.
+  - Axes of different names must have separate model objects. The digest does not record
+    which axes share an object, and a code may tell the optic class by it.
+  - `from_parts` takes a `temperature`, which section 6 does not list. Its bundle is named
+    `user/<material>`.
+- **Decisions:** Q1, the mirror normal to $X$ (TC-1200); Q2, the senses by $d_{22} > 0$ and
+  $d_{31} > 0$ (TC-1201). Made in this phase: an axis model that names no axis is accepted
+  on any axis, so that a user's own Sellmeier formula can be used, and an unlabelled model
+  on the wrong axis is therefore not caught; a model with a temperature of its own must
+  match the bundle's; `with_parameters` on a derived tensor clears its rule; a curated ratio
+  must refer to a coefficient of the same crystal, until Phase 3 needs KDP.
+- **Register entries:** TC-1200 to TC-1202.
+- **Verification:** what section 7 asks of Phase 1. The projector reproduces the
+  forbidden patterns and the counts of independent components of every group; named
+  coefficients determine the tensor, or it is refused; the states stay distinct, and `d`
+  raises on an unavailable coefficient; the Kleinman tensor is symmetric in all three
+  indices, and its departure is reported; an `mm2` tensor turned to a polar axis along $y$
+  is invariant under the turned group and has the entries and signs of section 4.5; each part
+  changes the bundle's digest, which is the same in a fresh interpreter; each rotation of
+  section 4.3 reverses exactly the coefficients it names. BBO's type I angle for 800 nm,
+  computed from the bundle, is the pinned 29.226° (a regression check, not an independent
+  one).
+- **Checked against the primary:** the pages cited in TC-1200 and TC-1201, read in the
+  library, except the two piezoelectric standards, which were read for this proposal and
+  not again.
+- **Review:** a fresh-context AI review (Opus 5.6) of the branch re-derived every group's
+  pattern and both frame maps with its own code and confirmed them. Its findings on the
+  record reader, the check of the senses, the messages of `crystal_bundle` and the
+  uncertainty of a joined coefficient were reproduced by failing tests and fixed. A second
+  AI review (GPT-6), of the pull request, found that an unmeasured sign could be called a
+  convention and so give a `validated` tensor, and that one digest could stand for a
+  uniaxial and a biaxial crystal; both were reproduced by failing tests and fixed.
+- **Limitations:** BBO has no tensor, so its bundle is `provisional` and its numbers
+  raise. Its linear models hold at one assumed temperature, 293.15 K. The handoff to
+  solprop is documented and not run here.
+- **Open questions:** none beyond section 13.
+- **Handoff:** Phase 2 curates Shoji et al.'s, Klein et al.'s and Eimerl et al.'s values
+  with their `[[frames]]`, fills `[coefficients]` in `BBO.toml` and closes TC-1202.
+
 ## Part III — History
 
 - 2026-12-01: Drafted. Tracking issue [#51](https://github.com/LupoLab/optmat/issues/51).
@@ -1282,3 +1363,4 @@ part. None is curated yet.
 - 2026-12-29: Reviewed by Chris Brahms (human) and accepted in
   [#96](https://github.com/LupoLab/optmat/pull/96). The proposals of Q1, Q2, Q4, Q5, Q7
   and Q8 recorded as decided; Q6 deferred to Phase 3. No value or interface changed.
+- 2026-12-29: Phase 1 implemented (Part II); status `In progress`.

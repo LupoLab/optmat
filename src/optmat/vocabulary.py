@@ -18,8 +18,10 @@ Every dataset states one *quantity* from :data:`QUANTITIES`. The quantity fixes:
 
 Third-order values also state their process (:data:`PROCESSES`), the contributions they
 contain (:data:`PARTS`) and, for a hyperpolarizability or susceptibility, the convention
-of its definition (:data:`CONVENTIONS`). The documentation page *The curated data*
-lists everything here.
+of its definition (:data:`CONVENTIONS`). Second-order values have their own processes
+(:data:`SECOND_ORDER_PROCESSES`) and conventions (:data:`SECOND_ORDER_CONVENTIONS`), and
+state what is known of their sign (:data:`SIGN_STATUSES`). The documentation page *The
+curated data* lists everything here.
 """
 
 from dataclasses import dataclass, field
@@ -35,12 +37,16 @@ __all__ = [
     "POLARIZABILITY_QUANTITIES",
     "PROCESSES",
     "QUANTITIES",
+    "SECOND_ORDER_CONVENTIONS",
+    "SECOND_ORDER_PROCESSES",
+    "SIGN_STATUSES",
     "Quantity",
 ]
 
 FAMILIES: Final = (
     "refractive",
     "absorption",
+    "second_order",
     "third_order",
     "raman",
     "ionisation",
@@ -649,6 +655,62 @@ QUANTITIES: Final = MappingProxyType(
             abscissae=_LINES,
             required=("kind",),
         ),
+        # The second-order response of a crystal (OEP 9).
+        "second_order_coefficient": Quantity(
+            "one coefficient of the second-order tensor, parameters.component in the "
+            "axes of the source's parameters.frame, as d or chi2 "
+            "(parameters.convention), with parameters.process and what is known of its "
+            "sign (parameters.sign); parameters.reference_material, "
+            ".reference_component and .reference_value where the source scaled it",
+            "second_order",
+            frozenset({"pm/V", "m/V", "esu"}),
+            frozenset({"wavelength", "none"}),
+            required=("component", "frame", "convention", "process", "sign"),
+        ),
+        "second_order_coefficient_ratio": Quantity(
+            "the coefficient parameters.component over parameters.reference_component "
+            "of parameters.reference_material, each in its frame; "
+            "parameters.reference_wavelength_nm where the reference was measured at "
+            "another wavelength",
+            "second_order",
+            _ONE,
+            frozenset({"wavelength", "none"}),
+            required=(
+                "component",
+                "frame",
+                "process",
+                "sign",
+                "reference_material",
+                "reference_component",
+                "reference_frame",
+            ),
+        ),
+        "effective_second_order_coefficient": Quantity(
+            "the effective coefficient d_eff measured in one phase-matched direction "
+            "(parameters.theta_deg and .phi_deg, or .plane and .angle_deg) for the "
+            "polarizations parameters.interaction; parameters.walk_off says whether "
+            "the direction includes the walk-off. A check of a tensor, never an input",
+            "second_order",
+            frozenset({"pm/V", "m/V"}),
+            frozenset({"none"}),
+            required=(
+                "process",
+                "wavelengths_nm",
+                "interaction",
+                "frame",
+                "temperature_k",
+                "walk_off",
+            ),
+        ),
+        "phase_matching_temperature": Quantity(
+            "the crystal temperature at which parameters.interaction is phase-matched "
+            "in the stated direction, whose angles and plane refer to the crystal's "
+            "dielectric axes. A check of the linear models, never an input",
+            "second_order",
+            frozenset({"K", "C"}),
+            frozenset({"none"}),
+            required=("process", "wavelengths_nm", "interaction"),
+        ),
         # The third-order response.
         "hyperpolarizability": Quantity(
             "second hyperpolarizability gamma per molecule (parameters.process, "
@@ -1139,6 +1201,16 @@ QUANTITIES: Final = MappingProxyType(
             abscissae=_SPECTRAL_OR_NONE,
             required=("definition",),
         ),
+        "nonlinear_absorption_threshold_intensity": Quantity(
+            "intensity at which a pulse focused inside a solid begins to be absorbed "
+            "nonlinearly, its transmission falling: not a damage threshold "
+            "(parameters.definition: how the source finds the onset; .pulse_fs; "
+            ".numerical_aperture, .shots, .polarization where stated)",
+            "ionisation",
+            frozenset({"W/cm2", "W/m2"}),
+            abscissae=frozenset({"wavelength"}),
+            required=("definition", "pulse_fs"),
+        ),
         "atom_density": Quantity(
             "density of the particles available for ionisation in a solid "
             "(parameters.counts: molecules, atoms or valence_electrons)",
@@ -1298,6 +1370,19 @@ PROCESSES: Final = frozenset(
 """Third-order processes: static, the intensity-dependent index gamma(-w; w, w, -w)
 ("kerr"), gamma(-2w; w, w, 0) ("eshg"), gamma(-w; w, 0, 0) ("dc_kerr"), gamma(-3w; w,
 w, w) ("thg"), coherent anti-Stokes Raman gamma(-w_as; w_p, w_p, -w_s) ("cars")."""
+
+SECOND_ORDER_PROCESSES: Final = frozenset({"shg", "sfg", "dfg", "opa"})
+"""Second-order processes: second-harmonic, sum-frequency and difference-frequency
+generation, and optical parametric amplification."""
+
+SECOND_ORDER_CONVENTIONS: Final = frozenset({"d", "chi2"})
+"""The definitions a second-order value may be printed in: ``d``, or ``chi2 = 2 d``
+(OEP 9, section 4.1)."""
+
+SIGN_STATUSES: Final = frozenset({"measured", "convention", "unknown"})
+"""What a source knows of a second-order coefficient's sign: ``measured`` relative to
+a named coefficient or a physical sense, ``convention`` (the sign that defines the
+sense of an axis), or ``unknown``: the value is then a magnitude."""
 
 PARTS: Final = frozenset(
     {

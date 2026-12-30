@@ -158,7 +158,7 @@ class _HtmlRows(html.parser.HTMLParser):
 
 
 def archive_html_table(
-    directory: str, table_id: str, *, label: str, image_checked: bool = False
+    directory: str, table_id: str, *, label: str | None, image_checked: bool = False
 ) -> list[list[str]]:
     """Return the rows of a group-library table that the library holds only as markup.
 
@@ -171,6 +171,10 @@ def archive_html_table(
     read with :func:`archive_table`, whose checks this function must not bypass. Each
     ``<tr>`` gives one list of its cells' text, spans ignored; the script picks the
     rows and columns it needs.
+
+    ``label`` is compared as in :func:`archive_table`. A table that the archive holds
+    without a label takes ``None``; the script must then check that the layout is that
+    of the table it expects.
     """
     archive = GROUP_LIBRARY / f"{directory}.zip"
     with zipfile.ZipFile(archive) as handle:

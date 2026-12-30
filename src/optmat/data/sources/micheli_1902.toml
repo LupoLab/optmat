@@ -1,0 +1,81 @@
+citation = "F. J. Micheli, \"Ueber den Einfluss der Temperatur auf die Dispersion ultravioletter Strahlen in Flussspat, Steinsalz, Quarz und Kalkspat\", Ann. Phys. (Leipzig) 312, 772 (1902) [4th series, 7, 772]"
+doi = "10.1002/andp.19023120404"
+library = "Micheli_1902_UeberDenEinfluss"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """The shift of the cadmium and gold lines on one photographic plate between a \
+prism at room temperature and the same prism heated by steam to about 100 C (pp. 773-775). \
+The calcite prism is Martens's (martens_1901; p. 788), and its indices calibrate the \
+plate."""
+notes = """Journal page = pdf page + 771. Calcite is negative uniaxial.
+
+WHAT dn/dT IS. The mean slope between the two temperatures, given at their mean, 61.5 C \
+(p. 777; Table 9, p. 788). Delta n is the change relative to air at the prism's \
+temperature; Delta N is the change of the absolute index, corrected for the air in the \
+paper (Eq. 5, p. 779). Delta N is the curated value; Delta n is kept in the 'printed' \
+column.
+
+WAVELENGTHS. Table 9 names each line by its wavelength cut to whole nanometres; the \
+abscissae are Table 1's wavelengths in air (p. 781). One of them is misprinted (see the \
+erratum).
+
+ONE DOUBTFUL VALUE: Delta N of the extraordinary ray at 214 nm, printed 2.434. The \
+correction for the air, Delta n - Delta N, is there 0.165; at the other lines it goes \
+smoothly from 0.124 (219 nm) to 0.106 (643 nm). So 2.434 may be a misprint of 2.475, which \
+the values at longer wavelengths also favour, or Delta n may be the misprint. Entered as \
+printed (TC-1240).
+
+CHECK. Table 10 (p. 789) compares other observers at the sodium line, absolute, 1e-5 per \
+degree: 0.072-0.081 (o) and 1.024-1.103 (e), against 0.121 and 1.106 here. For the ordinary \
+ray this paper is the highest, by 4-5e-7 per degree.
+
+ACCURACY. No uncertainty is stated for the results.
+
+NOT ENTERED: fluorite, rock salt and quartz."""
+
+[[datasets]]
+id = "dndt_o"
+material = "CaCO3"
+file = "CaCO3/micheli_1902__dndt_o.csv"
+table = "tbl_9"
+quantity = "thermo_optic_coefficient"
+unit = "1/K"
+scale = 1e-5
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 9 (p. 788), Delta N of the ordinary ray: the absolute dn/dT, mean of about 23-100 C, at 19 lines. The 'printed' column holds the row's name, Delta n (relative to air) and Delta N."
+[datasets.parameters]
+axis = "o"
+temperature_k = 334.65
+form = "bulk"
+technique = "line shift of a heated prism"
+index_medium = "vacuum"
+
+[[datasets]]
+id = "dndt_e"
+material = "CaCO3"
+file = "CaCO3/micheli_1902__dndt_e.csv"
+table = "tbl_9"
+quantity = "thermo_optic_coefficient"
+unit = "1/K"
+scale = 1e-5
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 9 (p. 788), Delta N of the extraordinary ray: the absolute dn/dT, mean of about 23-100 C, at 16 lines. The 'printed' column holds the row's name, Delta n (relative to air) and Delta N."
+[datasets.parameters]
+axis = "e"
+temperature_k = 334.65
+form = "bulk"
+technique = "line shift of a heated prism"
+index_medium = "vacuum"
+
+[[errata]]
+dataset = "dndt_e"
+row = "226"
+column = "x"
+printed = "226.63"
+corrected = "226.51"
+reason = "Misprint in Table 1 (p. 781): the wavelength in air, 226.63 nm, is printed longer than that in vacuum, 226.58 nm. The air's refractivity printed beside them, 3.0322e-4, makes the air wavelength 0.07 nm shorter: 226.51 nm."
+evidence = "The table's image prints 226,63 (air) and 226,58 (vacuum); every other row's air wavelength is shorter by its refractivity. Gifford 1902 and Carvallo 1900 put this cadmium line at 226.513 and 226.507 nm. Checked 2026-12-29 (TC-1240)."

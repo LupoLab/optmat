@@ -1,0 +1,500 @@
+citation = "A. G. Okhrimchuk, V. K. Mezentsev, H. Schmitz, M. Dubov and I. Bennion, \"Cascaded nonlinear absorption of femtosecond laser pulses in dielectrics\", Laser Phys. 19, 1415 (2009)"
+doi = "10.1134/s1054660x09070081"
+library = "Okhrimchuk_2009_CascadedNonlinearAbsorption"
+identity = "VALIDATED_WITH_WARNINGS"
+kind = "measurement"
+technique = """Transmitted against incident pulse energy of 800-nm, 1-kHz pulses focused by a \
+100x, NA 0.55 objective about n x 100 um inside polished plates 1-3 mm thick, without \
+moving the sample. Pulse 115 +- 3 fs (full width at half maximum of an assumed Gaussian) \
+before the objective; waist 0.6 um (2 w0 = 1.2 um) estimated for a Gaussian beam, M^2 = \
+1.15. The order K and the coefficient beta_K are fitted to the transmittance with an \
+analytical formula (Eq. 2). Threshold of permanent refractive-index change (PRICE): lasting \
+interference rings in a He-Ne beam passed through the focus."""
+notes = """Journal pages 1415-1422 = pdf pages 1-8; pages below are the pdf's.
+
+AN ABSORPTION COEFFICIENT. Eq. (1a) damps the field by (beta_K/2)|A|^(2K-2) A, so dI/dz = \
+-beta_K I^K with |A|^2 the intensity. The printed units, cm^(2K-3)/W^(K-1), agree. The \
+transmittance measures absorbed energy. That each K photons absorbed free one electron, at the \
+rate beta_K I^K/(K hbar omega) per volume, is the model's assumption (Eq. 1b).
+
+WHETHER YAG'S FIVE-PHOTON ABSORPTION FREES CARRIERS IS DISPUTED. Kononenko et al., Laser Phys. \
+Lett. 14, 066002 (2017), doi 10.1088/1612-202x/aa6dd3, with Okhrimchuk a co-author, take this \
+beta_5 and see only a positive index change in YAG after 140-fs, 800-nm pulses, and no negative \
+one as from free carriers. That 'cannot in itself prove' that free pairs are not formed first, \
+they say (p. 5 of the pdf), but their estimate of the carrier density suggests that bound states \
+are excited directly (p. 6). beta_5 stands as an absorption coefficient either way; the carrier \
+density drawn from it, and the collision time below, which rests on a plasma, do not. OEP 13 \
+treats the question as open.
+
+WHAT THE FIT HOLDS (p. 6). beta_K, K and the low-energy transmittance T_0 are free. The \
+formula neglects self-focusing (a peak power below critical), plasma absorption and \
+defocusing, and takes the beam as Gaussian throughout; it is fitted to the low energies \
+only. Linear absorption, below 2 cm^-1, is normalised out (p. 3). No uncertainty is stated. \
+The coefficient scales as w0^(2(K-2)), so the estimated waist matters: 10 % in w0 is a \
+factor 1.8 in beta_5. The pulse was not measured at the focus: the compressor was reset for \
+the least transmittance of YAG, to offset the objective's chirp (p. 2). The double Rayleigh \
+length printed for the focus inside a sample, 3 um (p. 1), is not that of the stated waist: 2 pi \
+w0^2 n/lambda is 5.1 um for n = 1.82, and 2.8 um for n = 1. Eq. (2) contains n, and so the longer.
+
+THE ORDER. K = 5 'gives the best fit' for YAG (p. 6). For fused silica 5 and 6 both fit, for \
+BK7 3, 4 and 5 (pp. 6-7): each set is alternative readings of one measurement, not to be \
+added or averaged, and is 'check' here.
+
+THE SECOND FIT (p. 7). Eqs. (1) solved numerically over the whole energy range for YAG, with \
+K = 5: 'The best fit was found for beta_5 = 3 x 10^-51 cm^7/W^4 and tau_e = 1 fs'. The \
+authors call the agreement 'poor at low energies' and blame aberrations; they conclude that \
+'More accurate determination of MPA and plasma absorption parameters requires numerical \
+simulations taking into account of aberrations' (p. 8). The gap E_g of the model is not \
+printed.
+
+CHECKS (2026-12-28). Eq. (2) is what a Gaussian pulse and beam give for the peak intensity I_0 \
+= 2 E/(pi w0^2) (2/pi)^(1/2)/tau_p, rederived: beta_K is defined on the local intensity. With \
+the printed values and n = 1.82 it gives YAG a transmittance of 0.702 at 40 nJ; the curve \
+drawn in Fig. 2(c) ends near 0.755 there (read from the image). With the energy reduced by the \
+entrance face's reflection (8.5 %) it gives 0.748. At five points of the curve from 20 to 40 nJ, \
+with T_0 free, the inside energy leaves an rms of 0.0008 and the incident energy 0.015 \
+(2026-12-30). So the fit seems to take the energy inside the crystal; the paper does not say. If \
+it took the incident energy, beta_5 would be 1.42 times larger on the inside scale. Silica's two curves and BK7's K = 5 also agree by eye; the \
+printed beta_3 and beta_4 of BK7 absorb more than their curves in Fig. 2(e).
+
+THE THRESHOLD INTENSITIES are printed without a definition. They are 0.54 to 0.57 of the \
+peak of the stated Gaussian pulse and focus at the threshold energy without the cylindrical \
+lens (8.8e13 W/cm2 for YAG's 61 nJ): not the incident peak intensity. They are 2 to 6 % above \
+E/(pi w0^2 tau), tau the full width at half maximum: 4.7, 4.2, 3.4 and 4.2 e13 W/cm2 for YAG, \
+YAG:Nd3+, silica and BK7. So they seem to be such an average, and are not on the scale of the \
+local intensity that defines beta_K.
+
+THE THRESHOLD ENERGIES are given for two beams, one dataset each (parameters.focusing): \
+spherical, and astigmatic, with a cylindrical lens (f = -34 cm) before the objective. The lens \
+increases the 'effective beam waist' (p. 7); the size of that focus is not given, so the two \
+cannot be put on one scale of fluence or intensity.
+
+LITERATURE VALUES QUOTED (p. 7), not datasets: silica's beta_5 = 3.4e-51 cm^7/W^4 (Tzortzakis \
+et al. 2001; K hbar omega sigma_K rho_at of tzortzakis_2001 gives 3.4e-51) and beta_6 = \
+3.0e-65 cm^9/W^5 (Sudrie et al. 2002). The paper calls the agreement good; its own beta_5 is \
+2.8 times smaller.
+
+NOT CURATED. The transmittances at the threshold (no quantity); YAG:Cr4+'s threshold \
+intensity, an interval '4-9'; ZnSe, whose order 2 has no printed coefficient, and ZnSe:Cr2+, \
+whose 10^4 nJ and 8.5e15 W/cm2 the authors find unexpected; RbPb2Cl5:Dy3+, not a registered \
+material; Table 1, whose indices, ultraviolet edges and nonlinear indices are other papers' \
+(YAG's edge, 0.21 um or 5.9 eV, is a handbook's). The curves of Figs. 2 to 4 are images and \
+are not digitised."""
+
+[[formulas]]
+id = "transmittance"
+material = "YAG"
+equation = "Eq. (2), p. 6"
+printed = "T(E_in) = T_0 (1 + (K-1) a(K) E^(K-1))^(-1/(K-1)); a(K) = beta_K (2/pi)^(3/2 (K-1)) (pi mu(K) n/(K^(3/2) lambda tau_p^(K-1))) (1/omega_0^(2(K-2))); mu(K) = pi {1, 1/2, 3/8, 5/16, 35/128} for K = {2, 3, 4, 5, 6}"
+variable = "E: pulse energy; n: index; lambda: central wavelength; 2 tau_p: pulse width at 1/e^2; omega_0: beam waist radius; T_0: fitted transmittance at low energy"
+coefficients = { K = "5", beta_5 = "3.1e-51 cm^7/W^4" }
+check = "The small-absorption limit is rederived (2026-12-28): the energy lost by a Gaussian pulse in a Gaussian focus, beta_K times the integral of I^K, is a(K) E^K. The page prints alpha(K) on the second line for a(K) on the first."
+notes = "The closed form assumes that the pulse stays Gaussian while it is absorbed."
+
+[[formulas]]
+id = "propagation_model"
+material = "YAG"
+equation = "Eqs. (1a) and (1b), p. 5"
+printed = "i dA/dz + (1/2k)(d^2/dx^2 + d^2/dy^2) A - (k''/2) d^2A/dt^2 + k_0 n_2 |A|^2 A = -(i sigma_bs/2)(1 + i omega tau_e) rho A - (i beta_K/2)|A|^(2K-2) A (1a); d rho/dt = (1/n^2)(sigma_bs/E_g) rho |A|^2 + (beta_K/(K hbar omega))|A|^(2K) (1b)"
+variable = "A: field envelope, |A|^2 an intensity; rho: electron density; sigma_bs: inverse-bremsstrahlung cross section; tau_e: electron collision time"
+coefficients = { K = "5", beta_5 = "3e-51 cm^7/W^4", tau_e = "1 fs" }
+notes = "The model of the second fit (source notes). sigma_bs, E_g and k'' are not printed; n_2 is quoted in Table 1."
+
+[[datasets]]
+id = "beta5_YAG"
+material = "YAG"
+file = "YAG/okhrimchuk_2009__beta5_YAG.csv"
+table = "tbl_2"
+quantity = "multiphoton_absorption_coefficient"
+unit = "cm7/W4"
+scale = 1e-51
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 3), undoped Czochralski YAG: a fit without self-focusing or plasma, no uncertainty stated; the energy scale and the waist are in the source notes. Crystal orientation and polarization not stated."
+[datasets.parameters]
+photons = 5
+pulse_fs = 115
+numerical_aperture = 0.55
+technique = "fit of Eq. (2) to the transmittance of focused pulses"
+form = "bulk"
+
+[[datasets]]
+id = "beta5_SiO2"
+material = "SiO2"
+file = "SiO2/okhrimchuk_2009__beta5_SiO2.csv"
+table = "tbl_2"
+quantity = "multiphoton_absorption_coefficient"
+unit = "cm7/W4"
+scale = 1e-51
+abscissa_unit = "nm"
+use = "check"
+notes = "Table 2 (p. 3), fused silica, grade not stated: one of the orders that fit the same data (source notes): an alternative, not an addition, to the others, so check. No uncertainty stated."
+[datasets.parameters]
+photons = 5
+pulse_fs = 115
+numerical_aperture = 0.55
+technique = "fit of Eq. (2) to the transmittance of focused pulses"
+form = "bulk"
+
+[[datasets]]
+id = "beta6_SiO2"
+material = "SiO2"
+file = "SiO2/okhrimchuk_2009__beta6_SiO2.csv"
+table = "tbl_2"
+quantity = "multiphoton_absorption_coefficient"
+unit = "cm9/W5"
+scale = 1e-65
+abscissa_unit = "nm"
+use = "check"
+notes = "Table 2 (p. 3), fused silica, grade not stated: one of the orders that fit the same data (source notes): an alternative, not an addition, to the others, so check. No uncertainty stated."
+[datasets.parameters]
+photons = 6
+pulse_fs = 115
+numerical_aperture = 0.55
+technique = "fit of Eq. (2) to the transmittance of focused pulses"
+form = "bulk"
+
+[[datasets]]
+id = "beta3_BK7"
+material = "BK7"
+file = "BK7/okhrimchuk_2009__beta3_BK7.csv"
+table = "tbl_2"
+quantity = "multiphoton_absorption_coefficient"
+unit = "cm3/W2"
+scale = 1e-24
+abscissa_unit = "nm"
+use = "check"
+notes = "Table 2 (p. 3), BK7: one of the orders that fit the same data (source notes): an alternative, not an addition, to the others, so check. No uncertainty stated. It absorbs more than the curve drawn for it in Fig. 2(e) (source notes)."
+[datasets.parameters]
+photons = 3
+pulse_fs = 115
+numerical_aperture = 0.55
+technique = "fit of Eq. (2) to the transmittance of focused pulses"
+form = "bulk"
+
+[[datasets]]
+id = "beta4_BK7"
+material = "BK7"
+file = "BK7/okhrimchuk_2009__beta4_BK7.csv"
+table = "tbl_2"
+quantity = "multiphoton_absorption_coefficient"
+unit = "cm5/W3"
+scale = 1e-38
+abscissa_unit = "nm"
+use = "check"
+notes = "Table 2 (p. 3), BK7: one of the orders that fit the same data (source notes): an alternative, not an addition, to the others, so check. No uncertainty stated. It absorbs more than the curve drawn for it in Fig. 2(e) (source notes)."
+[datasets.parameters]
+photons = 4
+pulse_fs = 115
+numerical_aperture = 0.55
+technique = "fit of Eq. (2) to the transmittance of focused pulses"
+form = "bulk"
+
+[[datasets]]
+id = "beta5_BK7"
+material = "BK7"
+file = "BK7/okhrimchuk_2009__beta5_BK7.csv"
+table = "tbl_2"
+quantity = "multiphoton_absorption_coefficient"
+unit = "cm7/W4"
+scale = 1e-51
+abscissa_unit = "nm"
+use = "check"
+notes = "Table 2 (p. 3), BK7: one of the orders that fit the same data (source notes): an alternative, not an addition, to the others, so check. No uncertainty stated."
+[datasets.parameters]
+photons = 5
+pulse_fs = 115
+numerical_aperture = 0.55
+technique = "fit of Eq. (2) to the transmittance of focused pulses"
+form = "bulk"
+
+[[datasets]]
+id = "beta5_numerical_YAG"
+material = "YAG"
+table = "text"
+points = [["800", "800", "3e-51"]]
+quantity = "multiphoton_absorption_coefficient"
+unit = "cm7/W4"
+abscissa_unit = "nm"
+use = "check"
+notes = "p. 7: the coefficient fitted together with collision_time_YAG by numerical solution of Eqs. (1) to the same measurement as beta5_YAG, so check. Agreement 'poor at low energies'."
+[datasets.parameters]
+photons = 5
+pulse_fs = 115
+numerical_aperture = 0.55
+technique = "numerical fit of Eqs. (1) to the absorbed energy"
+form = "bulk"
+
+[[datasets]]
+id = "collision_time_YAG"
+material = "YAG"
+table = "text"
+points = [["1", "", "1"]]
+quantity = "electron_collision_time"
+unit = "fs"
+abscissa = "none"
+use = "primary"
+notes = "p. 7: 'The best fit was found for beta_5 = 3 x 10^-51 cm^7/W^4 and tau_e = 1 fs': a parameter of the Drude model fitted to the absorbed energy, not a direct measurement. No uncertainty is stated and the fit is 'poor at low energies'; the simulations shown (Fig. 3) are for 0.3, 3 and 10 fs, and above 0.1 uJ the measurement lies between the first two. It presumes a free-carrier plasma, whose presence in YAG at 800 nm is disputed (source notes)."
+[datasets.parameters]
+wavelength_nm = 800
+pulse_fs = 115
+numerical_aperture = 0.55
+technique = "numerical fit of Eqs. (1) to the absorbed energy"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_energy_YAG_Nd_spherical"
+material = "YAG"
+file = "YAG/okhrimchuk_2009__threshold_energy_YAG_Nd_spherical.csv"
+table = "tbl_2"
+quantity = "damage_threshold_energy"
+unit = "nJ"
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 3), YAG:Nd3+: the pulse energy incident on the sample at which the index changes permanently, without the cylindrical lens. 1 kHz, sample at rest, number of pulses not stated; no uncertainty."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+focusing = "spherical: the objective alone"
+dopant = "Nd3+, 8e19 cm^-3"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_energy_YAG_Nd_astigmatic"
+material = "YAG"
+file = "YAG/okhrimchuk_2009__threshold_energy_YAG_Nd_astigmatic.csv"
+table = "tbl_2"
+quantity = "damage_threshold_energy"
+unit = "nJ"
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 3), YAG:Nd3+: the pulse energy incident on the sample at which the index changes permanently, with a cylindrical lens before the objective. The size of the astigmatic focus is not given. 1 kHz, sample at rest, number of pulses not stated; no uncertainty."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+focusing = "astigmatic: a cylindrical lens, f = -34 cm, before the objective"
+dopant = "Nd3+, 8e19 cm^-3"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_intensity_YAG_Nd"
+material = "YAG"
+file = "YAG/okhrimchuk_2009__threshold_intensity_YAG_Nd.csv"
+table = "tbl_2"
+quantity = "damage_threshold_intensity"
+unit = "W/cm2"
+scale = 1e13
+abscissa_unit = "nm"
+use = "check"
+notes = "Table 2 (p. 3), YAG:Nd3+: 'intensity threshold', its definition not stated. It is about 0.55 of the peak intensity of the stated pulse and focus at the threshold energy without the cylindrical lens (source notes) and seems to be computed from it, so check."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+dopant = "Nd3+, 8e19 cm^-3"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_energy_YAG_Cr_spherical"
+material = "YAG"
+file = "YAG/okhrimchuk_2009__threshold_energy_YAG_Cr_spherical.csv"
+table = "tbl_2"
+quantity = "damage_threshold_energy"
+unit = "nJ"
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 3), YAG:Cr4+: the pulse energy incident on the sample at which the index changes permanently, without the cylindrical lens. 1 kHz, sample at rest, number of pulses not stated; no uncertainty."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+focusing = "spherical: the objective alone"
+dopant = "Cr 2e19 cm^-3 and Mg 2e19 cm^-3 (YAG:Cr4+)"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_energy_YAG_Cr_astigmatic"
+material = "YAG"
+file = "YAG/okhrimchuk_2009__threshold_energy_YAG_Cr_astigmatic.csv"
+table = "tbl_2"
+quantity = "damage_threshold_energy"
+unit = "nJ"
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 3), YAG:Cr4+: the pulse energy incident on the sample at which the index changes permanently, with a cylindrical lens before the objective. The size of the astigmatic focus is not given. 1 kHz, sample at rest, number of pulses not stated; no uncertainty."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+focusing = "astigmatic: a cylindrical lens, f = -34 cm, before the objective"
+dopant = "Cr 2e19 cm^-3 and Mg 2e19 cm^-3 (YAG:Cr4+)"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_energy_YAG_spherical"
+material = "YAG"
+file = "YAG/okhrimchuk_2009__threshold_energy_YAG_spherical.csv"
+table = "tbl_2"
+quantity = "damage_threshold_energy"
+unit = "nJ"
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 3), undoped YAG: the pulse energy incident on the sample at which the index changes permanently, without the cylindrical lens. 1 kHz, sample at rest, number of pulses not stated; no uncertainty."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+focusing = "spherical: the objective alone"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_energy_YAG_astigmatic"
+material = "YAG"
+file = "YAG/okhrimchuk_2009__threshold_energy_YAG_astigmatic.csv"
+table = "tbl_2"
+quantity = "damage_threshold_energy"
+unit = "nJ"
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 3), undoped YAG: the pulse energy incident on the sample at which the index changes permanently, with a cylindrical lens before the objective. The size of the astigmatic focus is not given. 1 kHz, sample at rest, number of pulses not stated; no uncertainty."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+focusing = "astigmatic: a cylindrical lens, f = -34 cm, before the objective"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_intensity_YAG"
+material = "YAG"
+file = "YAG/okhrimchuk_2009__threshold_intensity_YAG.csv"
+table = "tbl_2"
+quantity = "damage_threshold_intensity"
+unit = "W/cm2"
+scale = 1e13
+abscissa_unit = "nm"
+use = "check"
+notes = "Table 2 (p. 3), undoped YAG: 'intensity threshold', its definition not stated. It is about 0.55 of the peak intensity of the stated pulse and focus at the threshold energy without the cylindrical lens (source notes) and seems to be computed from it, so check."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+form = "bulk"
+
+[[datasets]]
+id = "threshold_energy_SiO2_spherical"
+material = "SiO2"
+file = "SiO2/okhrimchuk_2009__threshold_energy_SiO2_spherical.csv"
+table = "tbl_2"
+quantity = "damage_threshold_energy"
+unit = "nJ"
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 3), fused silica, grade not stated: the pulse energy incident on the sample at which the index changes permanently, without the cylindrical lens. 1 kHz, sample at rest, number of pulses not stated; no uncertainty."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+focusing = "spherical: the objective alone"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_energy_SiO2_astigmatic"
+material = "SiO2"
+file = "SiO2/okhrimchuk_2009__threshold_energy_SiO2_astigmatic.csv"
+table = "tbl_2"
+quantity = "damage_threshold_energy"
+unit = "nJ"
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 3), fused silica, grade not stated: the pulse energy incident on the sample at which the index changes permanently, with a cylindrical lens before the objective. The size of the astigmatic focus is not given. 1 kHz, sample at rest, number of pulses not stated; no uncertainty."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+focusing = "astigmatic: a cylindrical lens, f = -34 cm, before the objective"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_intensity_SiO2"
+material = "SiO2"
+file = "SiO2/okhrimchuk_2009__threshold_intensity_SiO2.csv"
+table = "tbl_2"
+quantity = "damage_threshold_intensity"
+unit = "W/cm2"
+scale = 1e13
+abscissa_unit = "nm"
+use = "check"
+notes = "Table 2 (p. 3), fused silica, grade not stated: 'intensity threshold', its definition not stated. It is about 0.55 of the peak intensity of the stated pulse and focus at the threshold energy without the cylindrical lens (source notes) and seems to be computed from it, so check."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+form = "bulk"
+
+[[datasets]]
+id = "threshold_energy_BK7_spherical"
+material = "BK7"
+file = "BK7/okhrimchuk_2009__threshold_energy_BK7_spherical.csv"
+table = "tbl_2"
+quantity = "damage_threshold_energy"
+unit = "nJ"
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 3), BK7: the pulse energy incident on the sample at which the index changes permanently, without the cylindrical lens. 1 kHz, sample at rest, number of pulses not stated; no uncertainty."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+focusing = "spherical: the objective alone"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_energy_BK7_astigmatic"
+material = "BK7"
+file = "BK7/okhrimchuk_2009__threshold_energy_BK7_astigmatic.csv"
+table = "tbl_2"
+quantity = "damage_threshold_energy"
+unit = "nJ"
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 3), BK7: the pulse energy incident on the sample at which the index changes permanently, with a cylindrical lens before the objective. The size of the astigmatic focus is not given. 1 kHz, sample at rest, number of pulses not stated; no uncertainty."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+focusing = "astigmatic: a cylindrical lens, f = -34 cm, before the objective"
+form = "bulk"
+
+[[datasets]]
+id = "threshold_intensity_BK7"
+material = "BK7"
+file = "BK7/okhrimchuk_2009__threshold_intensity_BK7.csv"
+table = "tbl_2"
+quantity = "damage_threshold_intensity"
+unit = "W/cm2"
+scale = 1e13
+abscissa_unit = "nm"
+use = "check"
+notes = "Table 2 (p. 3), BK7: 'intensity threshold', its definition not stated. It is about 0.55 of the peak intensity of the stated pulse and focus at the threshold energy without the cylindrical lens (source notes) and seems to be computed from it, so check."
+[datasets.parameters]
+site = "bulk"
+criterion = "permanent refractive-index change: lasting interference rings of a He-Ne beam through the focus"
+pulse_fs = 115
+numerical_aperture = 0.55
+form = "bulk"
