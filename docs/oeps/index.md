@@ -35,6 +35,7 @@ Proposals that are active, in draft, accepted, in progress or deferred.
 | [11](oep-0011-rare-gas-ions.md) | Ions of helium, neon and argon: ionisation stages, rates and optical response | In progress | Feature |
 | [12](oep-0012-recombination-amplitudes.md) | Photorecombination amplitudes of the rare gases | In progress | Feature |
 | [13](oep-0013-solid-ionisation.md) | Ionisation of transparent solids: rates, avalanche laws and parameter sets | Draft | Feature |
+| [14](oep-0014-birefringence.md) | Measured birefringence, and crystal axes modelled as a pair | Draft | Feature |
 
 ## Archived
 
@@ -62,6 +63,7 @@ oep-0010-harmonic-band-index-and-thin-films
 oep-0011-rare-gas-ions
 oep-0012-recombination-amplitudes
 oep-0013-solid-ionisation
+oep-0014-birefringence
 template
 archive/index
 ```

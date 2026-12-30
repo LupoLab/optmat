@@ -147,3 +147,10 @@ The {doc}`OEP index <oeps/index>` lists every proposal and its current status.
 
   Carrier dynamics and the effect on the pulse stay with solprop. The default sets are
   open. Tracked in [#93](https://github.com/LupoLab/optmat/issues/93).
+- [OEP 14 — Measured birefringence, and crystal axes modelled as a
+  pair](oeps/oep-0014-birefringence.md) (Draft; In review). A curated quantity for the directly
+  measured difference of two principal indices, with its sign and reference medium
+  defined; a model that gives one axis as another's plus a fitted birefringence; and the
+  phase and group birefringence of any curated crystal. Crystalline quartz first.
+  Optical rotation is left to a later proposal.
+  Tracked in [#97](https://github.com/LupoLab/optmat/issues/97).
