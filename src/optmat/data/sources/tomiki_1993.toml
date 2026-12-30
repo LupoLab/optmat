@@ -1,0 +1,45 @@
+citation = "T. Tomiki, Y. Ganaha, T. Shikenbaru, T. Futemma, M. Yuri, Y. Aiura, H. Fukutani, H. Kato, J. Tamashiro, T. Miyahara and A. Yonesu, \"Optical Spectra of Y3Al5O12(YAG) Single Crystals in the Vacuum Ultraviolet Region. II\", J. Phys. Soc. Jpn. 62, 1388 (1993)"
+doi = "10.1143/jpsj.62.1388"
+library = "Tomiki_1993_OpticalSpectraY3Al5O12YAG"
+identity = "VALIDATED_WITH_WARNINGS"
+kind = "measurement"
+technique = """Reflectivity of {111} faces of YAG crystals (YAG-K2, polished and etched in hot \
+H3PO4) at 297 K from 6.74 to 116 eV with polarized synchrotron light, repeatable to 2.2 %; \
+Kramers-Kronig analysis, extrapolated above 116 eV so that the absorption constant meets the \
+tail of tomiki_1989."""
+notes = """Journal pages 1388-1400 = pdf pages 1-13; pages below are the pdf's. A scan: no \
+text layer. The sequel to tomiki_1989 ('I' in the paper), with a better signal.
+
+THE EXCITON. Table I lists a weak shoulder of epsilon_2 at 7.00 eV, which 'will represent the \
+exciton creation associated with the above interband transitions' (p. 7). The measured \
+reflectivity has 'no definite structure' near 7 eV within its 2.2 %: the shoulder appears \
+only after the Kramers-Kronig analysis, which was adjusted to the measured tail.
+
+NOT INDEPENDENT OF tomiki_1989: the crystal YAG-K2 and the tail the analysis is adjusted to are \
+the same, so 7.00 eV here, ~7.0 eV there and the tails' convergence point, 7.012 eV, do not \
+confirm one another.
+
+THE GAP IS NOT MEASURED. 'If we take the gap energy E_g ~ 7 eV ~ 8 eV in YAG (cf. Fig. 4)' \
+(p. 7) is a supposition for an argument about higher bands, so it is not a dataset. The next \
+shoulders of epsilon_2 are at 7.70 +- 0.06 and 8.20 +- 0.05 eV (Table I).
+
+NOT CURATED. The other maxima of Tables I and III, the plasma resonances of Table II (23.38 and \
+36.20 eV) and the effective electron numbers have no quantity in the vocabulary. The one-term \
+dispersion formula (Eq. 1) restates W. L. Bond's indices, J. Appl. Phys. 36, 1674 (1965). The \
+spectra of n, k and epsilon (Figs. 1-9) are images with no printed numbers."""
+
+[[datasets]]
+id = "exciton"
+material = "YAG"
+file = "YAG/tomiki_1993__exciton.csv"
+table = "tbl_I"
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "primary"
+notes = "Table I (p. 5), the lowest maximum of epsilon_2, 'ws' (weak shoulder), at 297 K; assigned to the exciton on p. 7. No uncertainty is printed for this entry (its neighbour at 7.70 eV has 0.06). The interband gap lies above it."
+[datasets.parameters]
+kind = "exciton"
+temperature_k = 297
+technique = "shoulder of epsilon_2 from the Kramers-Kronig analysis of the reflectivity"
+form = "bulk"

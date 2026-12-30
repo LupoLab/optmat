@@ -143,7 +143,7 @@ quantity = "band_gap"
 unit = "eV"
 abscissa = "none"
 use = "check"
-reproduced_from = ["G. A. Slack, D. W. Oliver, R. M. Chrenko and S. Roberts, Phys. Rev. 177, 1308 (1969)", "Y.-N. Xu and W. Y. Ching, Phys. Rev. B 59, 10530 (1999)"]
+reproduced_from = ["G. A. Slack, D. W. Oliver, R. M. Chrenko and S. Roberts, Phys. Rev. 177, 1308 (1969)", "xu_1999"]
 notes = "p. 1: a 'middle-band-gap of about 6.5 eV [19,20]'; that this is the gap of the Keldysh rate for YAG is implied, not said. Not a measurement of this paper."
 [datasets.parameters]
 kind = "assumed"
