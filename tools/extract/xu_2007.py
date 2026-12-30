@@ -2,13 +2,13 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Extract Xu et al. (2007), the table of p. 4: YAG's ablation threshold at 800 nm.
+"""Extract Xu et al. (2007), Table 1: YAG's ablation threshold at 800 nm.
 
 The table is laid out in rows: the pulse length (fs), the threshold F_th (J/cm2), and
-gamma and N_e, which are calculated and not taken. The group library recorded no label
-for it. Its four unresolved cells are the row headings in the first column, where the
-Greek letters and units are garbled: the table's image reads tau (fs), F_th (J/cm2),
-gamma and N_e (x10^21 cm^-3). Every value agrees with the image (TC-1200).
+gamma and N_e, which are calculated and not taken. Its four unresolved cells are the
+row headings in the first column, where the Greek letters and units are garbled: the
+table's image reads tau (fs), F_th (J/cm2), gamma and N_e (x10^21 cm^-3). Every value
+agrees with the image (TC-1200).
 """
 
 from _library import Point, archive_table, number, write
@@ -22,8 +22,8 @@ def extract() -> dict[str, list[Point]]:
     """Return the data file's points."""
     cells = archive_table(
         DIRECTORY,
-        "tbl_u1",
-        label=None,
+        "tbl_1",
+        label="Table 1",
         checked=[(0, 0), (1, 0), (2, 0), (3, 0)],
     )
     if [row[0] for row in cells[:2]] != HEADINGS:

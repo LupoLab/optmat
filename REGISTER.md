@@ -33061,8 +33061,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 
 ## TC-1200 xu_2007 (Xu et al., Opt. Commun. 274, 163 (2007)) (2026-12-28)
 
-- **Where:** `src/optmat/data/sources/xu_2007.toml`; `tools/extract/xu_2007.py` (the
-  unnumbered table of pdf p. 4); `tests/solid/test_avalanche_and_gaps.py`.
+- **Where:** `src/optmat/data/sources/xu_2007.toml`; `tools/extract/xu_2007.py`
+  (Table 1, pdf p. 4); `tests/solid/test_avalanche_and_gaps.py`.
 - **Transcribed:** YAG's single-shot surface ablation threshold at eight pulse lengths,
   77 to 832 fs, 800 nm; the two ends of quartz's range from the text (3.7 J/cm2 at 70 fs,
   15.2 at 912 fs); the fitted avalanche coefficients 0.7 (YAG), 1.4 (quartz) and 6.0
@@ -33071,9 +33071,6 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Checked (the table):** its four unresolved cells are the row headings; the image
   reads tau, F_th, gamma and N_e, and every number agrees with it. gamma/sqrt(tau/F_th)
   is 0.340 in all eight columns, within gamma's rounding.
-- **The table has no label in the group library.** `archive_table` takes `label=None` for
-  this: it matches only a table recorded without a label, and the script compares the
-  row headings instead.
 - **Findings:** the paper has no fitted multiphoton coefficient, the photoionisation
   being Keldysh's rate. YAG's 0.7 cm2/J describes pulses above about 200 fs: the fit runs
   below the 77- and 145-fs points, where the paper holds photoionisation sufficient. The

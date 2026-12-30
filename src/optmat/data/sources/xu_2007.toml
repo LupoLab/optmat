@@ -49,13 +49,13 @@ a constant: gamma/sqrt(tau/F_th) is 0.340 fs^-1/2 (J/cm2)^1/2 in all eight colum
 id = "damage_YAG"
 material = "YAG"
 file = "YAG/xu_2007__damage_YAG.csv"
-table = "tbl_u1"
+table = "tbl_1"
 quantity = "damage_threshold_fluence"
 unit = "J/cm2"
 abscissa = "duration"
 abscissa_unit = "fs"
 use = "primary"
-notes = "Table of p. 4, row F_th, 'measured ablation threshold of YAG'. Peak or average, incident or internal fluence and the definition of the pulse length are not stated (source notes)."
+notes = "Table 1 (p. 4), row F_th, 'measured ablation threshold of YAG'. Peak or average, incident or internal fluence and the definition of the pulse length are not stated (source notes)."
 [datasets.uncertainty]
 relative = 0.15
 level = "not stated"

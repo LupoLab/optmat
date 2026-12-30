@@ -108,21 +108,6 @@ def test_a_group_library_table_must_be_the_one_the_script_names(tmp_path, monkey
         library.archive_table("Author_2000_Title", "tbl_2", label="Table 3")
 
 
-def test_a_table_without_a_label_is_read_only_when_the_script_says_so(
-    tmp_path, monkeypatch
-):
-    library = _group_library(tmp_path, monkeypatch, label=None)
-    with pytest.raises(ValueError, match="is None, not 'Table 2'"):
-        library.archive_table("Author_2000_Title", "tbl_2", label="Table 2")
-    rows = library.archive_table("Author_2000_Title", "tbl_2", label=None)
-    assert rows[1] == ["21.6", "0.160"]
-    labelled = tmp_path / "labelled"
-    labelled.mkdir()
-    library = _group_library(labelled, monkeypatch)
-    with pytest.raises(ValueError, match="is 'Table 2', not None"):
-        library.archive_table("Author_2000_Title", "tbl_2", label=None)
-
-
 def test_unresolved_cells_are_refused_until_the_script_has_checked_them(
     tmp_path, monkeypatch
 ):
