@@ -117,13 +117,6 @@ def test_a_coefficient_and_its_frame_load(tmp_path):
         ({"component": "d27"}, "component 'd27'"),
         ({"component": "d_22"}, "component 'd_22'"),
         ({"component": 22}, "component 22"),
-        # Micrometres, one wavelength, and a set that does not conserve energy.
-        ({"wavelengths_nm": [1.064, 1.064, 0.532]}, "wavelengths_nm"),
-        ({"wavelengths_nm": 1064}, "wavelengths_nm"),
-        ({"wavelengths_nm": [1064]}, "wavelengths_nm"),
-        ({"wavelengths_nm": [1064, 1064, 523]}, "wavelengths_nm"),
-        ({"wavelengths_nm": [1064, 1064, "532"]}, "wavelengths_nm"),
-        ({"wavelengths_nm": [1064, 1064, 0]}, "wavelengths_nm"),
     ],
 )
 def test_a_malformed_coefficient_is_refused(tmp_path, change, message):
@@ -164,6 +157,24 @@ def test_three_waves_in_their_order_load(tmp_path, process, waves):
 def test_three_waves_out_of_order_are_refused(tmp_path, process, waves):
     record = _record(tmp_path, abscissa="none", process=process, wavelengths_nm=waves)
     with pytest.raises(DataError, match=f"wavelengths_nm.*{process}"):
+        load_source(record)
+
+
+@pytest.mark.parametrize(
+    "waves",
+    [
+        # Micrometres, one wavelength, and a set that does not conserve energy.
+        [1.064, 1.064, 0.532],
+        1064,
+        [1064],
+        [1064, 1064, 523],
+        [1064, 1064, "532"],
+        [1064, 1064, 0],
+    ],
+)
+def test_malformed_wavelengths_are_refused(tmp_path, waves):
+    record = _record(tmp_path, abscissa="none", wavelengths_nm=waves)
+    with pytest.raises(DataError, match="lists the inputs' wavelengths"):
         load_source(record)
 
 
