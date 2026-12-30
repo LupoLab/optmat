@@ -33317,6 +33317,91 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   record of kind calculation. (3) As TC-1208 (4): the propagation angle as a parameter.
 - **Status:** open.
 
+## TC-1211 zelmon_1998: the refractive index of undoped YAG (2026-12-28)
+
+- **Where:** `data/sources/zelmon_1998.toml` (`n_21C`, `sellmeier`),
+  `tools/extract/zelmon_1998.py`.
+- **Transcribed:** Table 1 (p. 4934): 46 wavelengths (0.403-1.200 and 2.300-5.500 µm) and
+  the measured index, four decimals, minimum deviation, one Czochralski-grown prism, 21 °C.
+  Table 2 (p. 4934): the four coefficients of n² − 1 = Aλ²/(λ² − B) + Cλ²/(λ² − D), λ in
+  µm. Uncertainty: the standard deviation over five runs, 'less than 2 x 10^-4' at any
+  wavelength (p. 4933), recorded as 2e-4 at 1 sigma, although the paper gives it as an
+  upper limit. No systematic uncertainty is stated.
+- **Checked:**
+  - Table 1: the library's readings of the page agree on every cell and on the structure,
+    and the cells agree with the table's image. Table 2: its structure was not confirmed
+    by the library; the four names and values agree with its image.
+  - The formula against Table 1, row by row, as printed (formula minus table): rms 8.6e-5,
+    at most 2.19e-4 in size (−2.19e-4 at 2.500 µm), the other 45 rows within 1.8e-4.
+  - The formula against Fig. 2 (Bond's indices minus the formula): refractiveindex.info's
+    copy of Bond's 24 indices (`main/Y3Al5O12/nk/Bond`, a secondary source, used for this
+    comparison only) minus the formula gives +4.17e-3 at 0.4 µm, 2.9-3.8e-3 at 0.45-1.0 µm
+    and 2.9-3.2e-3 at 1.1-4.0 µm, with the figure's jump at 0.9 and 1.0 µm (3.83e-3 and
+    3.73e-3). It is the figure, as read by eye; the coefficients are therefore the ones
+    the authors plotted.
+- **Finding:** the paper says that the data and the formula differ by 'less than 2 x
+  10^-4' at any wavelength (p. 4934). One row, 2.500 µm, exceeds it, by 1.9e-5, within the
+  half unit (5e-5) of the table's last printed digit. No erratum.
+- **Finding:** adair_1989's index of YAG at 1.06 µm, 1.822 (reproduced from a handbook), is
+  7.3e-3 above this formula, more than twice Bond's difference; dubietis_2019's 1.82 at
+  800 nm agrees with it (1.8214) to its printed digits. Both are reproduced values and are
+  left as printed.
+- **Doubt, the medium:** the paper states neither what the index is relative to nor
+  whether the wavelengths are in air. Its spectrometer was calibrated on a CaF2 prism, to
+  within 2e-5 of Malitson's published values (malitson_1963), which are read as relative
+  to room air (TC-546). An absolute scale would have differed from them by 3.9e-4, so the
+  index is read as relative to room air (21 °C, 101 325 Pa). The inference stands or falls
+  with that reading of malitson_1963. The wavelengths are read as air wavelengths, as for
+  the other prism papers; as vacuum wavelengths n would change by at most 7e-5
+  (at 5.5 µm; 3e-5 at 0.403 µm).
+- **Doubt, the scale:** the paper finds its indices about 0.003 below Bond's (1965) and
+  could not account for it (p. 4934): fifteen times the stated scatter. Bond's paper was
+  not at hand.
+- **Checked, the scale:** two later measurements of undoped YAG, used for comparison only
+  and not curated here. Each paper's Sellmeier formula is compared with this one, both as
+  printed, at equal wavelengths.
+  - Y. Sato and T. Taira, Optical Materials Express 4, 876 (2014), doi:10.1364/ome.4.000876:
+    a prism at minimum deviation, 420-1600 nm, 23 °C, ±0.0002 (Fig. 5); Eq. (7) and Table
+    2 (undoped). It minus this formula is −9e-5 to +1.4e-4 over 0.42-1.6 µm, −5e-5 at
+    1.064 µm. refractiveindex.info's copy of Bond is 2.9-3.9e-3 above it at 0.45-1.6 µm.
+  - J. Hrabovský et al., Optical Materials Express 11, 1218 (2021), doi:10.1364/ome.417670:
+    ellipsometry, 193-1700 nm; Eq. (1) and Table 1. It is within 6.5e-4 of this formula
+    over 0.403-1.69 µm (the paper gives at most 0.002 from the literature for YAG, p. 3).
+  - Bond is therefore the outlier.
+  - Caveat: Sato and Taira do not say whether their index is relative to air or to
+    vacuum. The two differ by about 5e-4, more than the agreement found, so the
+    comparison alone does not settle the medium of this paper.
+- **Doubt, the range:** the title and the text say 0.4-5.0 µm; Table 1 and Fig. 1 reach
+  5.500 µm. The table's range is used.
+- **Status:** decided by C. Brahms: the air reading and the table's range (2026-12-28);
+  the scale, uncertain by a few 1e-4 with Bond (1965) as the outlier (2026-12-30). Open:
+  the cause of Bond's difference.
+
+## TC-1212 YAG's recommended index model (2026-12-28)
+
+- **Where:** `data/solid/defaults.toml` (`[YAG]`), `docs/crystals.md`,
+  `tests/solid/test_crystals.py`.
+- **Decision:** `zelmon_1998/sellmeier`, made absolute with Edlén's air at 21 °C
+  and 101 325 Pa, over the wavelengths of the table it was fitted to, 0.403-5.500 µm in
+  air (403.113-5501.50 nm in vacuum). A first default for a registered material, added by
+  the recipe, as BBO's was (TC-1095). Reasons: it is the only primary measurement of YAG's
+  index that is curated, and it follows its own table within 2.2e-4. The published formula
+  is used, not a refit: its residuals are at the scatter of the data.
+- **Numbers:** n = 1.84244 at 500 nm, 1.81646 at 1 µm (absolute). The correction for the
+  air raises n by 4.5-5.1e-4 across the range.
+- **Limits:**
+  - No index was measured between 1.2 and 2.3 µm. The formula's zero of the
+    group-velocity dispersion, 1.605 µm, lies there; Sato and Taira's formula puts it at
+    1.63 µm and Hrabovský et al.'s at 1.53 µm (TC-1211).
+  - The absolute index is uncertain by a few 1e-4, with Bond (1965), 0.003 higher, as the
+    outlier: Sato and Taira (2014) agree within 1.4e-4 at 0.42-1.6 µm and Hrabovský et
+    al. (2021) within 6.5e-4 at 0.403-1.69 µm. The air reading, worth about 5e-4, is not
+    settled by this agreement, since Sato and Taira do not state their medium (TC-1211).
+  - Lossless; no dn/dT; nothing below 403 nm.
+- **Status:** decided by C. Brahms: the default, the air reading and the range
+  (2026-12-28); the uncertainty restated as a few 1e-4, with Bond as the outlier
+  (2026-12-30).
+
 ## TC-1213 temnov_2006 (Temnov et al., Phys. Rev. Lett. 97, 237403 (2006)) (2026-12-28)
 
 - **Where:** `temnov_2006.toml`; `tools/extract/temnov_2006.py`; eight files of Al2O3
