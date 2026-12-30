@@ -104,9 +104,10 @@ stated uncertainty; otherwise it is `provisional`, and `status_reason` says why.
 ## A tensor of your own
 
 `CrystalBundle.from_parts` builds a bundle from your own coefficients, and makes the same
-checks: the symmetry, the handedness of the frame, the senses and the materials. Axes of
-different names need separate model objects, even if the models are equal. Here
-BBO's curated axes take a tensor given by hand. The magnitudes are Shoji et al.'s at
+checks: the symmetry, the handedness of the frame, the senses, the materials and the
+temperature that a model or its published formula states. A model that states none (your
+own Sellmeier formula) holds at the `temperature` you give. Axes of different names need
+separate model objects, even if the models are equal. Here BBO's curated axes take a tensor given by hand. The magnitudes are Shoji et al.'s at
 1.064 µm ([doi:10.1364/josab.16.000620](https://doi.org/10.1364/josab.16.000620),
 p. 622), used here as an example and not as curated values; the signs of $d_{33}$ and
 $d_{15}$ are assumed.

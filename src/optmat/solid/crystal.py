@@ -26,7 +26,7 @@ import dataclasses
 import functools
 import math
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar, Final
@@ -217,7 +217,7 @@ class CrystalFrame:
         elif self.point_group in _ORTHORHOMBIC:
             if len(set(names)) != 3:
                 problem = "is biaxial: three different axis models"
-        elif names[0] != names[1] or names[1] == names[2]:
+        elif tuple(names) != ("o", "o", "e"):
             problem = "is uniaxial: the ordinary, ordinary, extraordinary axis models"
         elif tuple(self.setting) != ("+x", "+y", "+z"):
             problem = "is uniaxial: z is the optic axis Z, and x and y are X and Y"
@@ -345,6 +345,35 @@ def _moved(axis_model: Model, temperature: float) -> Model:
     return move(temperature)
 
 
+def _temperature(axis_model: Model) -> float | None:
+    """Return the temperature a linear model holds at, where it is stated.
+
+    Parameters
+    ----------
+    axis_model : Model
+        The model.
+
+    Returns
+    -------
+    float or None
+        The model's own temperature, K, or that of the curated formula it is named
+        after; None if neither states one.
+    """
+    own = getattr(axis_model, "temperature", None)
+    if own is not None:
+        return own
+    source_id, _, formula_id = axis_model.name.partition("/")
+    try:
+        formulas = {f["id"]: f for f in _catalogue.source(source_id).formulas}
+    except KeyError:  # a caller's own model
+        return None
+    parameters = formulas.get(formula_id, {}).get("parameters")
+    stated = (
+        parameters.get("temperature_k") if isinstance(parameters, Mapping) else None
+    )
+    return float(stated) if isinstance(stated, int | float) else None
+
+
 @dataclass(frozen=True)
 class CrystalBundle(Identified):
     """A crystal's linear models, frame and quadratic tensor, with one digest.
@@ -426,7 +455,7 @@ class CrystalBundle(Identified):
                 msg += f"{axis_model.name} ({axis_model.material}, "
                 msg += f"{axis_model.axis!r})"
                 raise DataError(msg)
-            own = getattr(axis_model, "temperature", None)
+            own = _temperature(axis_model)
             if own is not None and own != self.temperature:
                 msg = f"{self.name}: {axis_model.name} is at {own} K, the crystal at "
                 msg += f"{self.temperature} K"
@@ -521,7 +550,9 @@ class CrystalBundle(Identified):
             The rule for :attr:`conservative`, one of
             :data:`~optmat.solid.quadratic.KLEINMAN_RULES`.
         temperature : float
-            The temperature the models hold at, K.
+            The temperature the models hold at, K. It must be the one each model or its
+            source's formula states; for a model that states none (a caller's Sellmeier
+            formula, a table) it is the caller's own statement, which nothing checks.
 
         Returns
         -------
@@ -840,7 +871,7 @@ def load_crystal(path: Path) -> CrystalBundle:
         senses=tuple(Sense(**sense) for sense in record["senses"]),
         **fields,
     )
-    coefficients = read_coefficients(name, group, record["coefficients"])
+    coefficients = read_coefficients(name, record["coefficients"])
     status, reason = tensor_status(coefficients)
     data = QuadraticTensor(
         name,

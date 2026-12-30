@@ -126,6 +126,8 @@ def test_the_columns_of_the_frames_map_are_the_settings_axes():
     [
         (bbo_frame, {"axis_names": ("o", "e", "e")}, "ordinary, ordinary, extra"),
         (bbo_frame, {"axis_names": ("o", "o", "o")}, "ordinary, ordinary, extra"),
+        (bbo_frame, {"axis_names": ("e", "e", "o")}, "ordinary, ordinary, extra"),
+        (bbo_frame, {"axis_names": ("x", "x", "z")}, "ordinary, ordinary, extra"),
         (bbo_frame, {"setting": ("+x", "-z", "+y")}, "optic axis"),
         (bbo_frame, {"setting": ("-x", "-y", "+z")}, "optic axis"),
         (bbo_frame, {"senses": (HALF_Z,)}, "180 deg about Y"),
@@ -386,8 +388,12 @@ def test_every_part_enters_the_digest():
         bundle(
             frame=bbo_frame(senses=(HALF_Z, Sense("180 deg about Y", "d31", "d31 > 0")))
         ),
-        bundle(temperature=300.0),
     ]
+    # A caller's own model states no temperature, so the bundle's is the only one.
+    terms = {"B": (1.4,), "C": (0.01,)}
+    n = FormulaModel.sellmeier("BBO", terms, (300e-9, 2e-6), name="user/n")
+    own = (n, n, dataclasses.replace(n))
+    bundles += [bundle(axis_models=own, temperature=t) for t in (293.15, 300.0)]
     assert len({b.identity.digest for b in bundles}) == len(bundles)
     assert bundle().identity.sources == ("tamosauskas_2018",)
     assert bundle().identity.name == "user/BBO"
@@ -466,6 +472,16 @@ def test_a_bundle_stays_at_its_models_temperature():
     assert crystal.validity.wavelength_intervals == bbo_models()[0].intervals
 
 
+def test_a_fixed_formula_holds_only_at_the_temperature_of_its_source():
+    # The Sellmeier formulas of BBO state 293.15 K and have no temperature dependence.
+    with pytest.raises(DataError, match=r"sellmeier_o is at 293\.15 K.*400"):
+        bundle(temperature=400.0)
+    o, _, e = bbo_models()
+    narrow = o.with_parameters(intervals=((300e-9, 1e-6),))
+    with pytest.raises(DataError, match=r"is at 293\.15 K"):
+        bundle(axis_models=(narrow, narrow, e), temperature=400.0)
+
+
 def _thermal(axis, intervals):
     warm = model("leviton_2008/sellmeier")
     assert isinstance(warm, FormulaModel)
@@ -476,6 +492,9 @@ def _thermal(axis, intervals):
 def test_a_bundle_moves_with_models_that_depend_on_temperature():
     o = _thermal("o", ((400e-9, 1e-6), (1.2e-6, 2e-6)))
     e = _thermal("e", ((500e-9, 1.5e-6),))
+    # Neither range contains the other, so each bound comes from another axis.
+    o = dataclasses.replace(o, temperature_range=(100.0, 295.0))
+    e = dataclasses.replace(e, temperature_range=(150.0, 310.0))
     crystal = bundle(axis_models=(o, o, e), temperature=280.0)
     warm = crystal.at_temperature(290.0)
     assert warm.temperature == 290.0
@@ -485,7 +504,7 @@ def test_a_bundle_moves_with_models_that_depend_on_temperature():
     assert warm.identity.digest != crystal.identity.digest
     # Where both axes are qualified, and the temperatures both sources support.
     assert crystal.validity.wavelength_intervals == ((500e-9, 1e-6), (1.2e-6, 1.5e-6))
-    assert crystal.validity.temperature_range == o.temperature_range
+    assert crystal.validity.temperature_range == (150.0, 295.0)
     with pytest.raises(DataError, match="is at 280"):
         bundle(axis_models=(o, o, e), temperature=290.0)
 
