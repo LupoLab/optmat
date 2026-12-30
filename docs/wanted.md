@@ -290,10 +290,14 @@ TC-393, TC-325 onwards):
     one and above two later ones;
   - a refractometric measurement that spans 1.6-2.3 µm, where neither the curated one nor
     Sato & Taira's has points;
-  - in hand, not yet curated: Y. Sato and T. Taira, Optical Materials Express 4, 876 (2014),
+  - in hand, not yet curated for YAG: Y. Sato and T. Taira, Optical Materials Express 4, 876 (2014),
     doi:10.1364/ome.4.000876 (the index at 0.42-1.6 µm, and dn/dT at 0.9, 1.1 and 1.3 µm,
     measured on 1 at.% Nd:YAG); J. Hrabovský et al., Optical Materials Express 11, 1218 (2021),
     doi:10.1364/ome.417670 (0.193-1.7 µm, by ellipsometry).
+- **YVO4's linear index** (TC-1230, TC-1234): a tabulated minimum-deviation measurement of
+  both rays of an undoped crystal over 0.4-5 µm. The one curated source beyond 1.6 µm is of
+  a doped crystal, prints only its fit, and differs from others by up to 1.4e-3. A direct
+  birefringence measurement at 2-5 µm with a sure fringe order would test it (TC-1235).
 - **Silica's linear index:**
   - Popova et al. (1972), the IR data behind Kitamura's model;
   - the numbers behind Tan, Lemon & French's 2003 VUV constants (figures only);

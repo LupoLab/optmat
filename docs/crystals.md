@@ -2,9 +2,10 @@
 
 CaF2, MgF2, BaF2 and sapphire (`Al2O3`) are the window and substrate crystals of
 ultrafast optics, N-BK7 its commonest glass, BBO its commonest nonlinear crystal, and
-YAG a laser host and a bulk medium for supercontinuum generation. Each recommended model
-is the Sellmeier formula of its source, made absolute (TC-545, TC-546, TC-651, TC-1095,
-TC-1212). This page explains the
+YAG a laser host and a bulk medium for supercontinuum generation. YVO4 is a strongly
+birefringent crystal for polarisers and beam displacers. Each recommended model is the
+Sellmeier formula of its source, made absolute (TC-545, TC-546, TC-651, TC-1095, TC-1212,
+TC-1234). This page explains the
 reference-medium corrections, source agreement and temperature limits. Read
 {doc}`solid` for the common interface and {doc}`/quickstart` for a first calculation.
 
@@ -34,6 +35,8 @@ models("CaF2")  # every model of CaF2, by name
 | BBO | o | `tamosauskas_2018/sellmeier_o` | 188-5201 | not stated (20 °C assumed) | room air (inferred) | 1.67774 | 1.65604 |
 | BBO | e | `tamosauskas_2018/sellmeier_e` | 188-5201 | not stated (20 °C assumed) | room air (inferred) | 1.55735 | 1.54312 |
 | YAG |  | `zelmon_1998/sellmeier` | 403-5502 | 21 °C | room air (inferred) | 1.84244 | 1.81646 |
+| YVO4 | o | `zelmon_2010/sellmeier_o` | 400-5001 | room temperature (23 °C assumed) | room air (inferred) | 2.03108 | 1.96093 |
+| YVO4 | e | `zelmon_2010/sellmeier_e` | 400-5001 | room temperature (23 °C assumed) | room air (inferred) | 2.27102 | 2.17023 |
 <!-- crystals:end -->
 
 **Relative to a gas, made absolute.** A prism refractometer measures the index relative
@@ -70,8 +73,8 @@ reference-medium correction (TC-545, TC-546).
   transmittance. `BK7` (the older catalogue glass) and `N-BK7` are distinct materials.
 
 **How well each formula holds its paper.** With its reference gas removed, each formula
-reproduces its paper's table (`tests/solid/test_crystals.py`; BBO's paper prints none, and
-YAG's is below):
+reproduces its paper's table (`tests/solid/test_crystals.py`; the papers of BBO and YVO4
+print none, and YAG's is below):
 - Daimon's reproduces the 69 measured indices within 1.9e-6 (rms 6e-7).
 - Dodge's and Malitson's reproduce their computed columns to the printed digit, apart
   from a few printed values their authors do not explain (TC-546).
@@ -82,7 +85,7 @@ The papers state their accuracy as follows:
 - Malitson: 2e-5 to 3e-5.
 
 **Temperature.** Each model is at its paper's temperature, between 19 and 25 °C (BBO's, not stated,
-is taken as 20 °C). For
+is taken as 20 °C; YVO4's, 'room temperature', as 23 °C). For
 CaF2 near room temperature, dn/dT is about −1.1e-5 per K: 4 K moves n by 4e-5, more
 than the formulas' uncertainty. `daimon_2002/sellmeier_25C` gives CaF2 at 25 °C, and
 Daimon's measured dn/dT is `daimon_2002/dndt`.
@@ -117,7 +120,7 @@ minimum-deviation indices of one Czochralski-grown prism at 21 °C.
   to room air (above); so its indices are too.
 - **The absolute index is uncertain by a few 1e-4.** The paper finds its indices about
   0.003 below Bond's of 1965 and could not account for the difference. Two later
-  measurements, not curated, agree with it and leave Bond as the outlier:
+  measurements, whose YAG data are not curated, agree with it and leave Bond as the outlier:
   - Sato & Taira's prism ([2014](https://doi.org/10.1364/ome.4.000876)), within 1.4e-4 at
     0.42-1.6 µm;
   - Hrabovský et al.'s ellipsometry ([2021](https://doi.org/10.1364/ome.417670)), within
@@ -127,6 +130,38 @@ minimum-deviation indices of one Czochralski-grown prism at 21 °C.
   differ by about 5e-4, so their agreement does not settle the medium of Zelmon's.
 - **Not covered:** the ultraviolet below 403 nm, dn/dT, and the absorption. The model is
   lossless.
+
+**YVO4, for polarisers and beam displacers.** Yttrium orthovanadate is positive uniaxial,
+with a birefringence n_e − n_o of 0.208 at 1064 nm. The model is Zelmon et al.'s 2010
+pair of formulas (TC-1230, TC-1234), fitted to minimum-deviation indices of one prism.
+- **The prism was doped,** with 0.5 % Nd. Sato & Taira find undoped and 1 % Nd-doped YVO4
+  equal within 2e-4, so the formulas are used for the undoped crystal.
+- **How well the sources agree.** Three laboratories measured both rays. Against the
+  model, as printed:
+  - Shi et al.'s undoped crystal (`shi_2001`, 20 °C) agrees within 2e-4 at 633, 1080 and
+    1341 nm. At 488 nm it is 4e-4 lower for the o ray and 9e-4 lower for the e ray, and
+    Sato & Taira's e ray agrees with Shi's there.
+  - Sato & Taira's undoped crystal (`sato_2014`, 0.42-1.6 µm) is 1.0e-3 (o) and 1.4e-3
+    (e) higher near 1.06 µm.
+  - Liang et al. (2011, doi:10.1364/ol.36.003741) measured the group indices at 1064 nm,
+    1.9987 (o) and 2.2222 (e): 3e-4 and 1e-4 above the model's.
+- **What to rely on.** Treat the absolute index as uncertain at the 1e-3 level, and the
+  birefringence at 6e-4 from 0.49 to 1.6 µm.
+- **Beyond 1.6 µm the index stands on one paper.** The one other measurement there is of the
+  birefringence: Luo et al. (2006, doi:10.1364/ol.31.000616), 2.2-5.3 µm.
+  - As printed it is 0.017-0.040 above the model.
+  - Its fringe order was fixed from the fringes' spacing, which gives the group
+    birefringence. Read 6 orders lower, it is 0.6-1.1e-3 below the model to 4.9 µm and
+    1.4e-3 at 5.0 µm. This reading is optmat's, not the paper's (TC-1235).
+- **Another published formula.** DeShazer's (2002, doi:10.1117/12.452881) is 3.5e-3 (o) and
+  5.5e-3 (e) above the model at 1.55 µm, where Sato & Taira's is within 1.4e-3 of it. It has
+  no infrared pole, and by 3.4 µm it is 0.03-0.04 above (TC-1235).
+- **Temperature.** Four papers give dn/dT, all positive. At 1.06-1.1 µm they give 14-17
+  (o) and 8-10.5 (e) × 1e-6 per K: `zelmon_2010/dndt_o`, `shi_2001/dndt_o`,
+  `loiko_2015/dndt_o_1060nm`, `sato_2014/dndt_o`, and the same for e. The model does not
+  use them.
+- **Not covered:** the index below 0.4 µm, and the absorption. The model is lossless, but
+  DeShazer reports a weak intrinsic absorption, 1.4 cm⁻¹ at 4.1 µm (p. 11).
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.
