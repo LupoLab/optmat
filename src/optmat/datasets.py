@@ -304,28 +304,36 @@ def _is_number(value: object) -> TypeGuard[int | float]:
     )
 
 
-def _three_waves(stated: object) -> bool:
+def _three_waves(stated: object, process: str) -> bool:
     """Return whether a list gives the wavelengths of three interacting waves in nm.
 
     Parameters
     ----------
     stated : object
         The parameter ``wavelengths_nm``.
+    process : str
+        The second-order process, which gives the waves their order: the two inputs and
+        the wave they generate, the pump first where there is one.
 
     Returns
     -------
     bool
-        False unless it lists three numbers that conserve energy, the shortest at
-        least 100 nm: less is a wavelength given in micrometres.
+        False unless it lists three numbers in that order that conserve energy, the
+        shortest at least 100 nm: less is a wavelength given in micrometres.
     """
     if not isinstance(stated, Sequence) or isinstance(stated, str):
         return False
     waves = [w for w in stated if _is_number(w)]
     if len(stated) != 3 or len(waves) != 3 or min(waves) < 100:
         return False
-    short, middle, long = sorted(waves)
+    first, second, generated = waves
+    if process == "shg" and first != second:
+        return False
+    # The generated wave has the sum of the inputs' energies, or a pump has the others'.
+    parts = (first, second) if process in {"shg", "sfg"} else (second, generated)
+    whole = generated if process in {"shg", "sfg"} else first
     return math.isclose(
-        1 / short, 1 / middle + 1 / long, rel_tol=_ENERGY_TOLERANCE, abs_tol=0
+        1 / whole, 1 / parts[0] + 1 / parts[1], rel_tol=_ENERGY_TOLERANCE, abs_tol=0
     )
 
 
@@ -634,12 +642,23 @@ class Dataset:
             the temperature is not a number.
         """
         given = self.parameters
+        process = str(given["process"])
         if self.abscissa == "none" and "wavelengths_nm" not in given:
             msg = f"{self.key}: without a wavelength abscissa, state wavelengths_nm"
             raise DataError(msg)
-        if "wavelengths_nm" in given and not _three_waves(given["wavelengths_nm"]):
-            msg = f"{self.key}: wavelengths_nm lists the three waves' wavelengths in "
-            msg += f"nm, with 1/l3 = 1/l1 + 1/l2, not {given['wavelengths_nm']!r}"
+        if self.abscissa != "none" and process != "shg":
+            msg = f"{self.key}: {process} states wavelengths_nm and has no abscissa: "
+            msg += "one wavelength does not give the other two"
+            raise DataError(msg)
+        if self.abscissa != "none" and "wavelengths_nm" in given:
+            msg = f"{self.key}: both an abscissa and wavelengths_nm"
+            raise DataError(msg)
+        if "wavelengths_nm" in given and not _three_waves(
+            given["wavelengths_nm"], process
+        ):
+            msg = f"{self.key}: wavelengths_nm lists the inputs' wavelengths and the "
+            msg += "generated one, in nm, the pump first, and conserves energy; "
+            msg += f"{given['wavelengths_nm']!r} does not for {process}"
             raise DataError(msg)
         for name, pattern in (
             ("component", _COMPONENT),

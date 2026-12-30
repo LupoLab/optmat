@@ -131,6 +131,53 @@ def test_a_malformed_coefficient_is_refused(tmp_path, change, message):
         load_source(_record(tmp_path, **change))
 
 
+@pytest.mark.parametrize(
+    ("process", "waves"),
+    [
+        ("shg", [1064, 1064, 532]),
+        ("sfg", [1064, 532, 354.67]),
+        ("sfg", [532, 1064, 354.67]),
+        # The pump first, then the wave it is mixed with, then the generated one.
+        ("dfg", [532, 1550, 810]),
+        ("opa", [532, 1550, 810]),
+        ("opa", [532, 810, 1550]),
+    ],
+)
+def test_three_waves_in_their_order_load(tmp_path, process, waves):
+    record = _record(tmp_path, abscissa="none", process=process, wavelengths_nm=waves)
+    assert load_source(record).dataset("d22").parameters["wavelengths_nm"] == waves
+
+
+@pytest.mark.parametrize(
+    ("process", "waves"),
+    [
+        ("shg", [532, 1064, 1064]),
+        ("shg", [1064, 532, 1064]),
+        # Energy is conserved, but these are two different inputs.
+        ("shg", [800, 1200, 480]),
+        ("sfg", [354.67, 532, 1064]),
+        ("dfg", [1550, 810, 532]),
+        ("dfg", [1550, 532, 810]),
+        ("opa", [1550, 810, 532]),
+    ],
+)
+def test_three_waves_out_of_order_are_refused(tmp_path, process, waves):
+    record = _record(tmp_path, abscissa="none", process=process, wavelengths_nm=waves)
+    with pytest.raises(DataError, match=f"wavelengths_nm.*{process}"):
+        load_source(record)
+
+
+@pytest.mark.parametrize("process", ["sfg", "dfg", "opa"])
+def test_one_wavelength_describes_only_second_harmonic_generation(tmp_path, process):
+    with pytest.raises(DataError, match=f"{process} states wavelengths_nm"):
+        load_source(_record(tmp_path, process=process))
+
+
+def test_the_wavelengths_are_stated_once(tmp_path):
+    with pytest.raises(DataError, match="both an abscissa and wavelengths_nm"):
+        load_source(_record(tmp_path, wavelengths_nm=[1064, 1064, 532]))
+
+
 def test_a_scaled_coefficient_states_its_whole_reference(tmp_path):
     reference = {
         "reference_material": "KDP",
