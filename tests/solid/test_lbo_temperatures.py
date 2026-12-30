@@ -318,6 +318,40 @@ def test_wu_et_als_type_one_temperatures_disagree_with_the_other_laboratories():
         assert {nm for nm, (d, u) in rows.items() if abs(d) <= u} == {1200}
 
 
+def test_koch_et_al_against_both_relations():
+    # TC-1231: a 1341.72 nm laser and its second harmonic, type II along z.
+    key = "koch_2014/tpm_1342_671"
+    d = _catalogue.dataset(key)
+    assert (d.unit, d.scaled_values()[0], d.use) == ("C", 174.44, "check")
+    assert math.isnan(d.standard_uncertainty()[0])
+    # 0.1 C, as for the other residuals. The 2018 root is beyond its 200 C.
+    assert compared(key, "kato_1994")[0] == pytest.approx(8.13, rel=0.0, abs=0.1)
+    assert compared(key, "kato_2018")[0] == pytest.approx(31.97, rel=0.0, abs=0.1)
+    # The other way round, 1342 nm along y, is mismatched at every temperature.
+    for relation in ("kato_1994", "kato_2018"):
+        for celsius in (20.0, 110.0, 200.0):
+            wrong = mismatch(relation, "yxx", 1.34172, 0.67086, celsius + ZERO_C)
+            # 1/um; the FWHM of a 1 mm crystal is 8.9e-4.
+            assert abs(wrong) > 1e-2
+
+
+def test_an_ovens_reading_is_not_the_models_temperature():
+    # The manual's numbers for doubling 1.030 um along x: sinc^2 of the mismatch.
+    best = matching_temperature("kato_1994", "zzy", 1.030, 1.030)
+
+    def cycles(celsius, centimetres):
+        """Return the mismatch times the length, in cycles of the phase."""
+        per_um = mismatch("kato_1994", "zzy", 1.030, 1.030, celsius + ZERO_C)
+        return per_um * centimetres * 1e4
+
+    slope = (cycles(best + 1, 1.0) - cycles(best - 1, 1.0)) / 2
+    # sinc^2(x) falls to a half at x = 0.44295 cycles on either side.
+    assert 2 * 0.44295 / abs(slope) == pytest.approx(4.29, rel=0.0, abs=0.01)
+    for celsius, expected in ((190.0, (0.80, 0.53, 0.03)), (187.9, (0.60, 0.20, 0.04))):
+        found = [np.sinc(cycles(celsius, length)) ** 2 for length in (0.3, 0.5, 1.0)]
+        assert found == pytest.approx(expected, rel=0.0, abs=0.006)
+
+
 def tuning_curve(um):
     """Return Kato's fit to his own measured temperatures, C (1994, Eq. 1a, p. 2950)."""
     return 1e3 * np.polyval([-1.8933, 8.8866, -13.0198, 5.4015, 0.8639], um)

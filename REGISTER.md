@@ -33606,8 +33606,19 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Lin et al. (1993),** doi:10.1063/1.354084, and **Lin et al. (1991),** doi:10.1063/1.106276: the
   temperatures are in figures only. The 133 C that Kato quotes from the first is printed in
   Wu et al.'s table, from the same laboratory. Traced; not compared.
-- **Not obtained:** Lin, Montgomery and Kato (1990), doi:10.1016/0030-4018(90)90379-8, and Yang et
-  al. (1991), doi:10.1364/ol.16.001493. Kato (1994) quotes both, so neither is independent.
+- **Lin, Montgomery and Kato (1990),** doi:10.1016/0030-4018(90)90379-8, and **Yang et al. (1991),**
+  doi:10.1364/ol.16.001493: read on 2026-12-30. The first measured 149 C at 1.064 um (p. 161), the
+  second set a 6 mm crystal's oven to 149.5 C (p. 1493). Kato (1994) quotes both, so neither is
+  independent.
+- **Crystals may differ.** Lin, Montgomery and Kato (p. 162) ascribe their 149 C, against the 133 C
+  of Chen's laboratory, to slightly different indices, from different fluxes in the growth. They
+  cite a private communication and show no comparison. It is a candidate for the 133 C of Wu
+  et al., of whom Chen is one, and for the scatter near 1.030 um. It was not tested here.
+- **Koch et al. (2014),** doi:10.1364/oe.22.013648, pp. 13651-13653: 1341.72 nm and its second harmonic
+  mixed along z in a 20 mm crystal, maximum at 174.44 C, curated as `koch_2014`. Eq. 4 gives
+  182.6 C (+8.1 C), the 2018 relation 206.4 C (+32.0 C, beyond its 200 C). The curve is
+  asymmetric because the light heats the crystal, and no accuracy is stated, so no verdict.
+  The sign is the expected one, and the 2018 relation is much further off.
 - **Not traced:** the observations of Kato et al. (2018), Table 1, at 1.0470, 1.206, 1.252 and 1.46
   um, for type II at 1.30 and 1.342 um, and for 1.444 + 1.080 and 1.5880 + 0.8002 um.
 - **What follows at 1.030 um:** three laboratories report 187.9, about 190 and, at 1.029 um, about
@@ -33635,8 +33646,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 
 - **The disagreement:** the data tensor is 19 to 25 % above every plate, 3 to 4 of the plates'
   stated uncertainties. With the tensor's own uncertainty included, the type I plates differ by
-  about 2 combined uncertainties, and the type II plates by less than 1, because d15 and d24
-  are uncertain by 20 %. The ratios between the plates agree, so it is one scale, as a
+  about 2 combined uncertainties, and the type II plates by less than 1, because d15
+  is uncertain by 22 %. The conservative tensor, which has d15 = d31, is 33 and 27 % above the
+  type II plates, 2.4 and 2.2 combined uncertainties: it does not agree with them. The ratios between the plates agree, so it is one scale, as a
   different KDP plate or beam would give. That is an inference; the cause is not known.
 - **Nothing was adjusted.** Zhang et al. and Lin et al. agree with each other and with Alford and
   Smith.

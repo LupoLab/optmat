@@ -1402,13 +1402,14 @@ part. None is curated yet.
   - **Ukachi et al.** Neither relation passes at all four wavelengths. Model minus observed at
     1.025, 1.100, 1.150 and 1.200 µm: +10.9, −0.6, −0.4 and +2.4 °C for Eq. 4, and +20.8, −4.4,
     −4.2 and +1.5 °C for the 2018 relation, against about ±1.7 °C (TC-1229).
-  - **The candidates of section 5** (TC-1231). Six originals were sought and four obtained. None
+  - **The candidates of section 5** (TC-1231). Six originals were sought and obtained. None
     became an independent confirmation. The 195.5 °C at 1.029 µm that a review quotes from Hong
     et al. (2009) is their calculation with Eq. 4; they measured about 189.1 °C at the crystal's
     mount.
   - **The tensor** (TC-1232). It agrees with Alford and Smith's $d_{32}$, and is 19 to 25 % above
     Velsko et al.'s four plates in the data column, as section 5 expected: about 2 combined
-    uncertainties for type I, and less than 1 for type II.
+    uncertainties for type I, and less than 1 for type II. The Kleinman-symmetric tensor is 33 and
+    27 % above the type II plates, 2.4 and 2.2 combined uncertainties.
   - **The handoff** of section 6, run by hand against solprop's `main` (be7d997b6), gives a biaxial
     medium that passes `symmetry_tolerance=1e-12`, with the bundle's digest in its `source`, at
     20 °C and at 149 °C, and with the heated index.

@@ -44,7 +44,7 @@ wavelength_nm = 1064
 sign = "convention"
 sense = "+"
 register = "TC-1222"
-notes = "Published magnitudes range from 0.83 (Velsko et al. 1991) to 1.05 pm/V (Lin et al. 1990)"
+notes = "Published magnitudes range from 0.83 (Velsko et al. 1991) to 1.21 +- 0.18 pm/V (Chen et al. 1989, against BBO)"
 
 [coefficients.d33]
 state = "value"
@@ -55,6 +55,7 @@ sign = "chosen"
 sense = "+"
 reason = "Lin et al.'s, opposite to d31: the only direct measurement, which later calculations dispute"
 register = "TC-1224"
+notes = "The uncertainty is the printed one of the ratio and of KDP's d36, and is too small to be the whole: Zhang et al.'s own table rounds d33 to 0.06 +- 0.01 pm/V (TC-1218)"
 
 [coefficients.d15]
 state = "value"

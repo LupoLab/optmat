@@ -190,7 +190,8 @@ positive (TC-1221).
   at 1.079 µm.
 - **The reference** is KDP's $d_{36}$ = 0.39 pm/V ± 5 % (Shoji et al. 1997, pp. 2272 and 2279,
   [doi:10.1364/josab.14.002268](https://doi.org/10.1364/josab.14.002268); TC-1217). The 5 % is in
-  every uncertainty above.
+  every uncertainty above. The one of $d_{33}$ is too small to be the whole: the paper's own
+  table gives 0.06 ± 0.01 pm/V (TC-1218).
 - **The Kleinman tensor** keeps $d_{31}$ and $d_{32}$, which are known much better, and sets
   $d_{15} = d_{31}$ and $d_{24} = d_{32}$ (the rule `preferred:d31,d32`, TC-1226).
 
@@ -199,8 +200,9 @@ pm/V (2001, p. 532, [doi:10.1364/josab.18.000524](https://doi.org/10.1364/josab.
 agrees. Velsko et al.'s four plates (1991, Table VIIIa,
 [doi:10.1109/3.135177](https://doi.org/10.1109/3.135177)) are all lower: optmat's `data` tensor is 19
 to 25 % above each of them, on the same KDP reference. For the two type I plates that is about 2
-combined uncertainties. The two type II plates agree within the 20 % uncertainty of $d_{15}$ and
-$d_{24}$. For the doubling of 1.064 µm in the $xy$ plane they
+combined uncertainties. The two type II plates agree with the `data` tensor, but only within the
+22 % uncertainty of its $d_{15}$. They disagree with the `conservative` one, which sets
+$d_{15} = d_{31}$ and is 33 and 27 % above them, 2.4 and 2.2 combined uncertainties. For the doubling of 1.064 µm in the $xy$ plane they
 give 0.82 ± 0.06 pm/V, and optmat 1.02.
 
 ## LBO's temperature
@@ -258,9 +260,46 @@ report lower temperatures. Xuan et al. set their oven to 187.9 °C (2015, PDF p.
 °C (2020, PDF p. 3, [doi:10.1364/oe.395948](https://doi.org/10.1364/oe.395948)), with a laser centred at 1030.8 nm,
 where the default gives 193.0 °C. Hong et al. measured about 189.1 °C at 1.029 µm (2009, p. 16914,
 [doi:10.1364/oe.17.016911](https://doi.org/10.1364/oe.17.016911)), where the default gives
-195.6 °C; the 195.5 °C also quoted from them is calculated from Kato's relation. None of the
-three states an accuracy, and the temperature of an oven or a mount is not the crystal's. At 1.025 µm Ukachi et al.
+195.6 °C; the 195.5 °C also quoted from them is calculated from Kato's relation. They put the
+difference down to the calibration between the mount and the inside of the crystal, which
+favours the default, but did not test it. None of the
+three states an accuracy, and the temperature of an oven or a mount is not the crystal's.
+Crystals may also differ: Lin et al. (1990, p. 162,
+[doi:10.1016/0030-4018(90)90379-8](<https://doi.org/10.1016/0030-4018(90)90379-8>)) ascribe 149 °C
+in theirs and 133 °C in another laboratory's, both at 1.064 µm, to the fluxes they were grown from. At 1.025 µm Ukachi et al.
 measured 11 °C less than Kato.
+
+**In a simulation, do not enter the oven's reading.** The model phase-matches at its own
+temperature, 194.16 °C at 1.030 µm, and a few degrees away it does not. The temperature
+acceptance there is 4.3 °C·cm (full width at half maximum), so the conversion at the reported
+settings, relative to the model's best and without depletion or focusing, would be:
+
+| Crystal | at 190 °C | at 187.9 °C |
+| --- | --- | --- |
+| 3 mm | 0.80 | 0.60 |
+| 5 mm | 0.53 | 0.20 |
+| 10 mm | 0.03 | 0.04 |
+
+Find the model's phase-matching temperature first, as below, and set the bundle to that plus the
+offset of your oven from its own maximum. In the laboratory, scan from about 185 to 200 °C.
+
+```python
+from scipy.optimize import brentq
+
+
+def mismatch(kelvin, wavelength=1030e-9):
+    """n_z of the fundamental minus n_y of the harmonic: type I along x."""
+    crystal = lbo.at_temperature(kelvin)
+    n_z = crystal.axis_models[2].refractive_index(wavelength).real
+    n_y = crystal.axis_models[1].refractive_index(wavelength / 2).real
+    return float(n_z - n_y)
+
+
+optimum = brentq(mismatch, 440.0, 500.0)  # K
+assert abs(optimum - 273.15 - 194.16) < 0.01
+matched = lbo.at_temperature(optimum)
+detuned = lbo.at_temperature(optimum - 1.0)  # an oven 1 K below its own maximum
+```
 
 **How the relations compare with measurements,** model minus observed, for type I along $x$
 (TC-1227, TC-1229):
@@ -287,7 +326,10 @@ relation at 1.025, 1.100 and 1.150 µm.
 [doi:10.1063/1.352379](https://doi.org/10.1063/1.352379)). From 1.162 to 1.308 µm both relations
 agree with them within 4.6 °C; outside that range they differ by up to 16 °C (1994) and 19 °C
 (2018). Their type I temperatures are not used as evidence, because they give 133 °C at 1.064 µm,
-where five other measurements give 148.0 to 149.5 °C (TC-1231).
+where five other measurements give 148.0 to 149.5 °C (TC-1231). Koch et al. mixed 1.342 and
+0.671 µm along $z$ in an oven at 174.4 °C (2014, p. 13653,
+[doi:10.1364/oe.22.013648](https://doi.org/10.1364/oe.22.013648)). The default gives 8 °C more and the
+2018 relation 32 °C more; their crystal was heated by the light, so the oven was cooler than it.
 
 No independent measurement confirms either, so LBO's
 temperature dependence is `provisional`.

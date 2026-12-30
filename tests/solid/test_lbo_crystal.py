@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 
 from optmat import _catalogue
+from optmat.exceptions import ModelRangeWarning
 from optmat.materials import material
 from optmat.solid.crystal import crystal_bundle
 from optmat.solid.models.registry import model
@@ -155,6 +156,17 @@ def test_temperatures_in_range_do_not_warn(temperature):
         moved.principal_permittivity([1030e-9, 515e-9])
 
 
+@pytest.mark.parametrize(("relation", "top"), [("kato_1994", 320), ("kato_2018", 200)])
+def test_a_temperature_above_the_relations_range_warns(relation, top):
+    lbo = crystal_bundle("LBO").with_parameters(
+        axis_models=tuple(model(f"{relation}/index_{axis}") for axis in "xyz")
+    )
+    assert lbo.validity.temperature_range == (293.15, top + 273.15)
+    with pytest.warns(ModelRangeWarning, match=rf"outside 293\.15-{top + 273}\.15 K"):
+        hot = lbo.at_temperature(top + 273.15 + 1)
+        hot.principal_permittivity(1030e-9)
+
+
 @pytest.mark.parametrize(
     ("relation", "celsius"),
     [("kato_1994", (20, 110, 200, 320)), ("kato_2018", (20, 110, 200))],
@@ -253,3 +265,22 @@ def test_velskos_plates_are_registered_disagreements(plate, conservative, data, 
     (theirs,), (sigma,) = dataset.scaled_values(), dataset.standard_uncertainty()
     # One decimal, so that a change of either is noticed.
     assert (found["data"] - theirs) / sigma == pytest.approx(excess, rel=0.0, abs=0.1)
+
+
+@pytest.mark.parametrize(
+    ("which", "expected"), [("data", (0.8, 0.7)), ("conservative", (2.4, 2.2))]
+)
+def test_the_type_two_plates_agree_with_the_data_tensor_only(which, expected):
+    # In the yz plane only d15 enters, as d15 cos(theta): the data tensor's is 22 %
+    # uncertain, the conservative one's is d31 (TC-1226).
+    lbo = crystal_bundle("LBO")
+    tensor = lbo.data if which == "data" else lbo.conservative
+    (d15,) = (c for c in tensor.coefficients if c.component == "d15")
+    for plate, combined in zip(("deff_shg_II", "deff_thg_II"), expected, strict=True):
+        dataset = _catalogue.dataset(f"velsko_1991/{plate}")
+        factor = np.cos(np.radians(float(str(dataset.parameters["theta_deg"])))) / 1e-12
+        (theirs,), (sigma,) = dataset.scaled_values(), dataset.standard_uncertainty()
+        excess = (abs(d15.value) * factor - theirs) / np.hypot(
+            d15.uncertainty * factor, sigma
+        )
+        assert excess == pytest.approx(combined, rel=0.0, abs=0.05)
