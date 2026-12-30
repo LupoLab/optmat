@@ -21,6 +21,7 @@ A **source** is one paper, compilation, theory table or database. Its record,
 | `notes` | Everything else a reader needs: how the values were reduced, what the paper says about accuracy (quoted, with the page), what is odd. |
 | `[[datasets]]` | One entry per dataset (below). |
 | `[[errata]]` | One entry per corrected printed value (below). |
+| `[[frames]]` | One entry per set of crystal axes the source gives a tensor in (*Frames*, below). |
 | `[[formulas]]` | Recorded equations, coefficients, ranges, conventions, checks and any formula corrections. |
 
 The source id is the record's file stem, `<first author>_<year>` in lower-case ASCII
@@ -72,6 +73,8 @@ it are recorded. An entry gives:
 - `optics`: `isotropic` (the default), `uniaxial` or `biaxial`, and for an anisotropic
   crystal the `axes` a dataset's `parameters.axis` may name (`o` and `e`; `n_p`, `n_m`
   and `n_g`, or `x`, `y` and `z`, for a biaxial crystal);
+- `point_group`, for a crystal whose second-order response is curated: one of the 32
+  point groups, with `-` for the bar (`3m`, `-42m`);
 - `aliases`, other names {func}`optmat.materials.as_material` accepts ("fused silica").
   A record always uses the id.
 
@@ -81,6 +84,28 @@ differ in their impurities and thermal history, which the data record and the mo
 state. Crystalline quartz (`SiO2_quartz`) is a different material from silica glass
 (`SiO2`). A gas's state and density convention have no meaning for a solid, and the
 loader refuses them there (TC-318).
+
+## Frames
+
+Papers label a crystal's axes differently, so a coefficient's name means nothing without
+them. A source of second-order coefficients declares each set of axes it uses, and each
+of its datasets names one in `parameters.frame`:
+
+```toml
+[[frames]]
+id = "paper"
+point_group = "3m"
+axes = ["x", "y", "z"]
+setting = ["-Y", "+X", "+Z"]
+page = "p. 1973"
+senses = "not stated"
+register = "TC-..."
+```
+
+`axes` are the source's labels. `setting` gives, for each of them, the axis of optmat's
+setting (`X`, `Y`, `Z`) it lies along, with its sense; the three must form a
+right-handed set. `page` is where the source defines its axes, `senses` how it fixes
+their senses, or that it does not, and `register` the entry that settles the map.
 
 ## Data files
 

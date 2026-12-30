@@ -6,17 +6,17 @@
 | **Title** | Second-order crystals: frames, the d tensor and one identity per crystal |
 | **Author** | Chris Brahms |
 | **Drafting agent** | Opus 5.5 (2026-12-01); Opus 5.6 (2026-12-28: magnitudes, LBO's frame and signs, SEP 8's final interface) |
-| **Status** | Draft |
-| **Review status** | In review |
-| **Reviewers** | Opus 5.5 (AI); Fable 5.2 (AI); Opus 5.6 (AI); GPT-6 (AI) |
+| **Status** | In progress |
+| **Review status** | Reviewed |
+| **Reviewers** | Chris Brahms (human); Opus 5.5 (AI); Fable 5.2 (AI); Opus 5.6 (AI); GPT-6 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-01 |
-| **Resolution** | — |
+| **Resolution** | Accepted 2026-12-29 by Chris Brahms in [#96](https://github.com/LupoLab/optmat/pull/96). Q1–Q5, Q7 and Q8 are settled as section 13 records; Q9 was resolved on 2026-12-01. Q6 is deferred to Phase 3, which checks the index order over the curated model's whole range. |
 | **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests, overrides and the declared public surface |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | — |
-| **Manual pages** | — |
+| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 on `feature/oep-0009-framework` |
+| **Manual pages** | {doc}`../second_order`; {doc}`../crystals`; {doc}`../data` (*Frames*); {doc}`../propagation` (*Second-order crystals*) |
 
 ## Part I — Proposal
 
@@ -403,7 +403,7 @@ curated.
     - $d_{15}$ takes $d_{31}$'s sign in the conservative model, where Kleinman symmetry
       ties them. In the data tensor its sign is `chosen` to match.
     - $d_{33}$ therefore carries a `chosen` sign, which makes the tensor `provisional`
-      (Q2). The proposal is the same sign as $d_{31}$; the choice is stated, not
+      (Q2). It is the same sign as $d_{31}$; the choice is stated, not
       evidenced. It changes no phase-matched process. It does matter for $eee$
       interactions, whose $d_{\text{eff}} = d_{22}\cos^3\theta\sin 3\phi +
       3d_{31}\sin\theta\cos^2\theta + d_{33}\sin^3\theta$ (Banks et al. [17],
@@ -571,8 +571,8 @@ record, and the 0.39 pm/V the sources assume is their choice, not a curated meas
 | [13] | Riedel et al. 2014 | Library (not yet curated) | Pointer to thermo-optic sources, not a source of values |
 | [14] | Boyd 2020 | Library (not yet curated) | Convention, contraction, Kleinman symmetry, $3m$ pattern |
 | [15] | Armstrong et al. 1962 | Library (not yet curated) | Permutation symmetry and energy exchange |
-| [25] | Zhang et al. 2007 (not yet curated) | PDF; library copy in preparation | LBO $d_{31}, d_{32}, d_{33}$ relative to KDP. **The proposed LBO default** |
-| [26] | Shoji et al. 1997 (not yet curated) | PDF; library copy in preparation | $d_{36}$ of KDP and $d_{11}$ of quartz on an absolute scale. **The proposed reference** (Q7) |
+| [25] | Zhang et al. 2007 (not yet curated) | PDF; library copy in preparation | LBO $d_{31}, d_{32}, d_{33}$ relative to KDP. **The LBO default** (Q5) |
+| [26] | Shoji et al. 1997 (not yet curated) | PDF; library copy in preparation | $d_{36}$ of KDP and $d_{11}$ of quartz on an absolute scale. **The reference** (Q7) |
 | [27] | Jerphagnon and Kurtz 1970 (not yet curated) | PDF | KDP, ADP and quartz ratios; a check on the scale |
 | [28] | Miller and Nordland 1970 (not yet curated) | PDF | The definition of an absolute optical sign |
 | [29] | Etxebarria et al. 2007 (not yet curated) | PDF | LBO's absolute structure; a dipole model of its signs |
@@ -1044,7 +1044,7 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
 
 ### 13. Open questions
 
-- **Q1. BBO's setting** (Phase 1). The proposal is that the mirror is normal to $X$, so
+- **Q1. BBO's setting** (Phase 1). **Decided (2026-12-29, the author):** the mirror is normal to $X$, so
   $d_{22}$ is allowed (Boyd, Table 1.5.2; Shoji; Bache; Klein; Nikogosyan's traditional
   frame; the piezoelectric standards [18, 19], as Banks et al. note, p. 107). The
   sources' $d_{\text{eff}}$ form follows from it (4.5). Eimerl's $d_{11}$, whose p. 7
@@ -1062,9 +1062,8 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
     Shoji's, and its $YZ$ value is about 13 % below Shoji's prediction.
   - **Decided (2026-12-01, the author):** the physical signs of $d_{33}$ and $d_{15}$
     relative to $d_{31}$, unmeasured in any source found (4.5), are `chosen`, and the
-    tensor is `provisional`. A later measurement replaces the choice. The proposed
-    choice is equal to $d_{31}$'s sign for both (open for review; for $d_{15}$ it is
-    what Kleinman symmetry gives).
+    tensor is `provisional`. A later measurement replaces the choice. **Decided (2026-12-29, the author):**
+    both take $d_{31}$'s sign; for $d_{15}$ it is what Kleinman symmetry gives.
   - Which $|d_{31}|$ is the default, Shoji's or Klein's? A different $d_{31}$ moves the
     type I $d_{\text{eff}}$ by about 6 % at 800 nm SHG: with $d_{22}$ = 2.2 pm/V,
     1.90 against 1.79 pm/V for the cut in which the two terms subtract, and 1.94 against
@@ -1095,10 +1094,10 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
     0.92 pm/V and $d_{32}$ from 1.04 to 1.00 pm/V. SEP 8's `symmetrise=True` on the data
     tensor would give those lower values, so solprop is passed the conservative tensor.
 - **Q4. The constant model's reference wavelength** (Phase 2). Shoji's $d_{22}$ is 2.6 pm/V at
-  0.532 µm and 1.9 pm/V at 1.313 µm. The three ratios are at 1.064 µm only. The
-  proposal is 1.064 µm, stated on the model, until Miller scaling is curated
+  0.532 µm and 1.9 pm/V at 1.313 µm. The three ratios are at 1.064 µm only. **Decided (2026-12-29, the author):**
+  1.064 µm, stated on the model, until Miller scaling is curated
   (Alford and Smith 2001).
-- **Q5. LBO's setting map, values and signs** (Phase 3). **Proposed (2026-12-28)**, on the
+- **Q5. LBO's setting map, values and signs** (Phase 3). **Decided (2026-12-29, the author)**, on the
   evidence of 4.5:
   - the setting is $X, Y, Z = a, b, c$, with $X = a$ fixed by the cell lengths, and the
     dielectric frame $x = +a$, $y = +c$, $z = -b$;
@@ -1120,16 +1119,16 @@ Miller-type dispersion, d(T) and further crystals are later OEPs or recipes.
   experiment whose BBO control is right (4.5). The choice changes the type I
   $d_{\text{eff}}$ by 25 % and the low-depletion conversion efficiency by a factor of about
   1.6.
-- **Q6. Index order for a biaxial crystal** (Phase 3). $n_x < n_y < n_z$ holds for LBO at
+- **Q6. Index order for a biaxial crystal** (Phase 3). **Deferred to Phase 3.** $n_x < n_y < n_z$ holds for LBO at
   all 16 wavelengths of Chen 1989 (0.254–1.064 µm, room temperature). It is still to be
   checked over the curated model's whole wavelength and temperature range. If it fails
   somewhere, the labelling is fixed at one stated point and kept elsewhere.
-- **Q7. KDP's $d_{36}$** (Phase 3). **Proposed (2026-12-28):** Shoji et al. 1997 [26],
+- **Q7. KDP's $d_{36}$** (Phase 3). **Decided (2026-12-29, the author):** Shoji et al. 1997 [26],
   0.39 pm/V at 1.064 µm, on an absolute scale independent of the values assumed by Velsko
   and Eimerl. Eckardt's 0.38 pm/V, the quartz ratio of [27] and Eimerl's mean are checks
   (4.6). Its uncertainty is to be read from the library's copy when curated.
 - **Q8. The handoff to solprop** (before acceptance). SEP 8 is final and settles this.
-  **Proposed (2026-12-28):** solprop takes the bundle through its existing `CrystalMedium`,
+  **Decided (2026-12-29, the author):** solprop takes the bundle through its existing `CrystalMedium`,
   with each distinct axis model wrapped once and the bundle digest in `source` (section 6).
   A constructor that takes a `CrystalBundle` and
   records its digest is a convenience solprop can add later.
@@ -1212,6 +1211,87 @@ part. None is curated yet.
 
 ## Part II — Implementation record
 
+### Phase 1 — Framework and BBO's frame
+
+- **Scope:** Phase 1 of section 12, 2026-12-29, implemented by Opus 5.6 (AI) for Chris
+  Brahms, on `feature/oep-0009-framework`.
+- **Delivered:**
+  - The vocabulary: the family `second_order` with `second_order_coefficient`,
+    `second_order_coefficient_ratio`, `effective_second_order_coefficient` and
+    `phase_matching_temperature`, their processes, conventions and sign statuses
+    (`src/optmat/vocabulary.py`); `[[frames]]` in source records, as `Source.frames`
+    (`src/optmat/datasets.py`); the point group of a material, given for BBO
+    (`src/optmat/materials.py`, `data/materials.toml`).
+  - `src/optmat/solid/point_groups.py` (new): the 20 noncentrosymmetric groups that allow
+    a quadratic tensor, their invariant projector and their residual freedom.
+  - `src/optmat/solid/quadratic.py` (new): `Coefficient`, `QuadraticTensor`, its states,
+    and the Kleinman rule `permutation_mean`.
+  - `src/optmat/solid/crystal.py` (new): `Sense`, `CrystalFrame`, `CrystalBundle` (with
+    `from_parts`), `load_crystal` and `crystal_bundle`. The reader of a record's
+    coefficients is `solid/_crystal_records.py`.
+  - `data/solid/crystals/BBO.toml`: BBO's setting, senses and axis models; its four
+    coefficients `unavailable`.
+  - Tests: `tests/test_axes.py`, `tests/test_second_order_records.py`,
+    `tests/solid/test_point_groups.py`, `test_quadratic.py`, `test_crystal.py` and
+    `test_bbo_crystal.py`.
+  - The manual page {doc}`../second_order` with a figure of BBO's setting
+    (`docs/gallery/solids/plot_bbo_axes.py`); sections on {doc}`../data` and
+    {doc}`../propagation`; three modules added to the declared public surface.
+- **Deviations from the proposal:**
+  - The parameters are named `temperature_k` and `wavelengths_nm`, as in existing
+    records; section 5 writes `temperature` and `wavelengths`.
+  - `phase_matching_temperature` enters the vocabulary now, although its first data come
+    in Phase 3.
+  - Only the rule `permutation_mean` is built. LBO's rule comes with LBO.
+  - For the groups `4` and `6` only the 180° rotation about $X$ is a freedom. Section 4.3
+    also lists any rotation about $Z$, which changes none of their coefficients.
+  - A crystal record gives each value a `sense`, `+` or `-`, beside its sign status: a
+    source of unknown sign gives only a magnitude.
+  - Coefficients joined by the Kleinman rule take the least trusted sign status among
+    them, and one uncertainty: the weighted linear sum of theirs (they share a scale), in
+    quadrature with the largest departure in the joined set. Section 4.4 leaves this open.
+    A neglected coefficient enters only through that departure.
+  - A coefficient that fixes a sense must be named by the tensor, and cannot be
+    neglected; it may be unavailable. No other coefficient's sign may be called a
+    convention, except, in a tensor that a Kleinman rule derived, that of one joined to it.
+  - Axes of different names must have separate model objects. The digest does not record
+    which axes share an object, and a code may tell the optic class by it.
+  - `from_parts` takes a `temperature`, which section 6 does not list. Its bundle is named
+    `user/<material>`.
+- **Decisions:** Q1, the mirror normal to $X$ (TC-1200); Q2, the senses by $d_{22} > 0$ and
+  $d_{31} > 0$ (TC-1201). Made in this phase: an axis model that names no axis is accepted
+  on any axis, so that a user's own Sellmeier formula can be used, and an unlabelled model
+  on the wrong axis is therefore not caught; a model with a temperature of its own must
+  match the bundle's; `with_parameters` on a derived tensor clears its rule; a curated ratio
+  must refer to a coefficient of the same crystal, until Phase 3 needs KDP.
+- **Register entries:** TC-1200 to TC-1202.
+- **Verification:** what section 7 asks of Phase 1. The projector reproduces the
+  forbidden patterns and the counts of independent components of every group; named
+  coefficients determine the tensor, or it is refused; the states stay distinct, and `d`
+  raises on an unavailable coefficient; the Kleinman tensor is symmetric in all three
+  indices, and its departure is reported; an `mm2` tensor turned to a polar axis along $y$
+  is invariant under the turned group and has the entries and signs of section 4.5; each part
+  changes the bundle's digest, which is the same in a fresh interpreter; each rotation of
+  section 4.3 reverses exactly the coefficients it names. BBO's type I angle for 800 nm,
+  computed from the bundle, is the pinned 29.226° (a regression check, not an independent
+  one).
+- **Checked against the primary:** the pages cited in TC-1200 and TC-1201, read in the
+  library, except the two piezoelectric standards, which were read for this proposal and
+  not again.
+- **Review:** a fresh-context AI review (Opus 5.6) of the branch re-derived every group's
+  pattern and both frame maps with its own code and confirmed them. Its findings on the
+  record reader, the check of the senses, the messages of `crystal_bundle` and the
+  uncertainty of a joined coefficient were reproduced by failing tests and fixed. A second
+  AI review (GPT-6), of the pull request, found that an unmeasured sign could be called a
+  convention and so give a `validated` tensor, and that one digest could stand for a
+  uniaxial and a biaxial crystal; both were reproduced by failing tests and fixed.
+- **Limitations:** BBO has no tensor, so its bundle is `provisional` and its numbers
+  raise. Its linear models hold at one assumed temperature, 293.15 K. The handoff to
+  solprop is documented and not run here.
+- **Open questions:** none beyond section 13.
+- **Handoff:** Phase 2 curates Shoji et al.'s, Klein et al.'s and Eimerl et al.'s values
+  with their `[[frames]]`, fills `[coefficients]` in `BBO.toml` and closes TC-1202.
+
 ## Part III — History
 
 - 2026-12-01: Drafted. Tracking issue [#51](https://github.com/LupoLab/optmat/issues/51).
@@ -1280,3 +1360,7 @@ part. None is curated yet.
 - 2026-12-28: Scoped re-review by GPT-6 (AI). Revised accordingly: LBO's temperature check
   split into an implementation test and reported residuals against the published column,
   which its own formulas do not fully reproduce; the handoff example caches by object.
+- 2026-12-29: Reviewed by Chris Brahms (human) and accepted in
+  [#96](https://github.com/LupoLab/optmat/pull/96). The proposals of Q1, Q2, Q4, Q5, Q7
+  and Q8 recorded as decided; Q6 deferred to Phase 3. No value or interface changed.
+- 2026-12-29: Phase 1 implemented (Part II); status `In progress`.
