@@ -306,6 +306,19 @@ def test_an_override_of_a_derived_tensor_is_no_longer_derived():
     assert changed.rule == ""
 
 
+def test_an_integer_and_the_same_float_give_one_digest():
+    fields = {"component": "d22", "state": "value", "source": "synthetic/test"}
+    whole = Coefficient(
+        **fields, value=1, uncertainty=0, wavelengths=(1, 2), temperature=293
+    )
+    decimal = Coefficient(
+        **fields, value=1.0, uncertainty=0.0, wavelengths=(1.0, 2.0), temperature=293.0
+    )
+    assert whole == decimal
+    digests = {trigonal(d22=c).identity.digest for c in (whole, decimal)}
+    assert len(digests) == 1
+
+
 def test_the_digest_changes_with_a_value_a_state_and_a_sign():
     tensors = [
         trigonal(),

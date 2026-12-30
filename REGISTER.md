@@ -33171,7 +33171,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   = 0.12 does not. Shoji et al.'s 2.2 pm/V is 1.5 of the stated uncertainties above d11.
 - **Decision:** all three are `check`. A bound says so in its parameters, `bound = "upper"`,
   and a crystal record refuses it as a value.
-- **Doubt:** the method and the level of the uncertainty are not stated.
+- **Doubt:** the method and the level of the uncertainty are not stated. Klein et al. (2003,
+  p. 164) list the 1.6 +- 0.4 pm/V as Chen et al.'s (1985) value rescaled, whereas Eimerl et
+  al. (p. 1976) call it a measurement of their own. It is a check here either way.
 - **Status:** curated.
 
 ## TC-1206 Eimerl et al. 1987, Eq. 17: the sign of d11 (2026-12-29)
@@ -33214,7 +33216,10 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   error of about 1 degree would account for (TC-1204). Eimerl et al.'s bound, |d31| < 0.05
   d11 (TC-1205), admits the first and not the second.
 - **Doubt:** the published magnitudes span 0.04 to 0.26 pm/V, and Shoji et al. state no
-  uncertainty, so the spread, and not a number of theirs, is the measure of it. Chen et al.
+  uncertainty, so the spread, and not a number of theirs, is the measure of it. Klein et al.
+  (2000, p. 268, doi:10.1080/00150190008008792) derive -0.47 pm/V, between -0.92 and -0.03,
+  from the difference of a type I and a type II effective coefficient; it is not curated,
+  because the interval holds every other magnitude named here. Chen et al.
   1985 (Sci. Sin. B 28, 235, p. 240; read for OEP 9 and not again here) lie between, at
   0.07 d22 +- 50 %.
 - **Status:** decided.
@@ -33248,7 +33253,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   is a property of the crystal, not a convention, so the status is `chosen`.
 - **Evidence:** the search for OEP 9 (2026-12-01) found no measurement. Calculations
   disagree; section 4.5 lists them. They were read then and not again for this entry.
-- **Effect:** none on a phase-matched ooe or oeo process, which d33 does not enter. For eee,
+- **Effect:** only on eee; d33 enters no process with an ordinary wave. For eee,
   where the d22 term vanishes (phi = 0), it decides the result: at theta = 60 degrees, 0.047
   pm/V for equal signs and -0.007 pm/V for opposite ones.
 - **Status:** decided; provisional until the sign is measured.
@@ -33282,8 +33287,12 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   Klein et al.'s uncertainty, and by 2.0 to 2.2 or 1.6 to 1.8 times the combined one. The d22
   term dominates. Klein et al.'s own d22 and d31 give 1.84 at best (p. 166).
 - **Type I, XZ:** d31 alone, 6 to 8 times too small: the conflict of TC-1208.
-- **Doubt:** neither paper states the level of its uncertainty, so the multiples are
-  indicative only.
+- **Another measurement:** Velsko et al. (1991, Table VI, p. 2187, doi:10.1109/3.135177)
+  give |d_eff| = 2.04 pm/V for type I doubling of 1.064 um, on a 1.02 mm plate against KDP
+  with |d36| = 0.39 pm/V. It agrees with ours and is 3.5 of Klein et al.'s uncertainties above
+  theirs. No uncertainty and no plane are stated, so it is noted and not curated.
+- **Doubt:** neither Klein et al. nor Shoji et al. state the level of their uncertainty, so
+  the multiples are indicative only.
 - **Decision:** the tensor is kept, and the test fails if the comparison changes. Klein et
   al.'s values are not used to adjust it.
 - **Status:** open: no source found explains the two type I differences.

@@ -32,11 +32,12 @@ polarizability of their own; the fitting layer gives them forward models.
 import csv
 import functools
 import math
+import re
 import tomllib
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from pathlib import Path
-from typing import Final, Literal
+from typing import Final, Literal, TypeGuard
 
 import numpy as np
 from jaxtyping import Float
@@ -166,6 +167,16 @@ _SOLID_PARAMETERS: Final[dict[str, frozenset[object]]] = {
     "angle_from": frozenset({"grazing", "normal"}),
 }
 
+# What a second-order dataset's parameters look like (OEP 9): a contracted component,
+# the polarizations of three waves as rays or as dielectric axes, and a register entry.
+_COMPONENT: Final = re.compile(r"d[1-3][1-6]")
+_INTERACTION: Final = re.compile(r"[oe]{3}|[xyz]{3}")
+_REGISTER: Final = re.compile(r"TC-\d+")
+_PLANES: Final = frozenset({"XY", "YZ", "XZ"})
+_ENERGY_TOLERANCE: Final = 2e-3
+"""How far the printed wavelengths of three waves may miss 1/l3 = 1/l1 + 1/l2: a
+wavelength rounded to 1 nm near 355 nm is off by up to 1.4e-3."""
+
 _ANGLE_UNITS: Final = frozenset({"rad", "mrad", "deg"})
 """The units of the ``angle`` column of a reflectance or a transmittance."""
 
@@ -271,6 +282,51 @@ class Erratum:
     corrected: str
     reason: str
     evidence: str
+
+
+def _is_number(value: object) -> TypeGuard[int | float]:
+    """Return whether a record's value is a finite number.
+
+    Parameters
+    ----------
+    value : object
+        The value.
+
+    Returns
+    -------
+    bool
+        False also for a boolean, which Python counts as an integer.
+    """
+    return (
+        isinstance(value, int | float)
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+    )
+
+
+def _three_waves(stated: object) -> bool:
+    """Return whether a list gives the wavelengths of three interacting waves in nm.
+
+    Parameters
+    ----------
+    stated : object
+        The parameter ``wavelengths_nm``.
+
+    Returns
+    -------
+    bool
+        False unless it lists three numbers that conserve energy, the shortest at
+        least 100 nm: less is a wavelength given in micrometres.
+    """
+    if not isinstance(stated, Sequence) or isinstance(stated, str):
+        return False
+    waves = [w for w in stated if _is_number(w)]
+    if len(stated) != 3 or len(waves) != 3 or min(waves) < 100:
+        return False
+    short, middle, long = sorted(waves)
+    return math.isclose(
+        1 / short, 1 / middle + 1 / long, rel_tol=_ENERGY_TOLERANCE, abs_tol=0
+    )
 
 
 @dataclass(frozen=True)
@@ -573,46 +629,106 @@ class Dataset:
         ------
         DataError
             If the wavelengths, the direction, the conversion from esu or a part of the
-            reference is missing, a relative sign is incomplete, a bound is neither
-            upper nor lower, or the temperature is not a number.
+            reference is missing or malformed, a component or an interaction is not
+            one, a relative sign is incomplete, a bound is neither upper nor lower, or
+            the temperature is not a number.
         """
-        given = set(self.parameters)
+        given = self.parameters
         if self.abscissa == "none" and "wavelengths_nm" not in given:
             msg = f"{self.key}: without a wavelength abscissa, state wavelengths_nm"
             raise DataError(msg)
+        if "wavelengths_nm" in given and not _three_waves(given["wavelengths_nm"]):
+            msg = f"{self.key}: wavelengths_nm lists the three waves' wavelengths in "
+            msg += f"nm, with 1/l3 = 1/l1 + 1/l2, not {given['wavelengths_nm']!r}"
+            raise DataError(msg)
+        for name, pattern in (
+            ("component", _COMPONENT),
+            ("reference_component", _COMPONENT),
+            ("relative_to", _COMPONENT),
+            ("interaction", _INTERACTION),
+        ):
+            if name in given and not pattern.fullmatch(str(given[name])):
+                msg = f"{self.key}: unknown {name} {given[name]!r}"
+                raise DataError(msg)
         observable = self.quantity in {
             "effective_second_order_coefficient",
             "phase_matching_temperature",
         }
-        if observable and not (
-            {"theta_deg", "phi_deg"} <= given or {"plane", "angle_deg"} <= given
-        ):
-            msg = f"{self.key}: state the direction, as theta_deg and phi_deg or as "
-            msg += "plane and angle_deg"
-            raise DataError(msg)
+        if observable:
+            self._check_direction()
         if self.unit == "esu" and "esu_to_m_per_v" not in given:
             msg = f"{self.key}: a value in esu states its conversion, esu_to_m_per_v"
             raise DataError(msg)
-        reference = {"reference_material", "reference_component", "reference_value"}
-        ratio = self.quantity == "second_order_coefficient_ratio"
-        if not ratio and reference & given and not reference <= given:
-            msg = f"{self.key}: a scaled value states all of {sorted(reference)}"
+        factor = given.get("esu_to_m_per_v", 1.0)
+        if not _is_number(factor) or not factor > 0:
+            msg = f"{self.key}: esu_to_m_per_v is a positive number, not {factor!r}"
             raise DataError(msg)
-        relative = {"relative_to", "relative_sign"} & given
+        relative = {"relative_to", "relative_sign"} & set(given)
         if relative and (
-            observable
-            or len(relative) != 2
-            or self.parameters["relative_sign"] not in {"+", "-"}
+            observable or len(relative) != 2 or given["relative_sign"] not in {"+", "-"}
         ):
             msg = f"{self.key}: a coefficient's sign relative to another one is stated "
             msg += "with both relative_to and relative_sign, '+' or '-'"
             raise DataError(msg)
-        if self.parameters.get("bound", "upper") not in {"upper", "lower"}:
+        if given.get("bound", "upper") not in {"upper", "lower"}:
             msg = f"{self.key}: a bound is 'upper' or 'lower'"
             raise DataError(msg)
-        temperature = self.parameters.get("temperature_k", NOT_STATED)
-        if temperature != NOT_STATED and not isinstance(temperature, int | float):
+        self._check_reference()
+        temperature = given.get("temperature_k", NOT_STATED)
+        if temperature != NOT_STATED and not _is_number(temperature):
             msg = f"{self.key}: temperature_k is a number or {NOT_STATED!r}"
+            raise DataError(msg)
+
+    def _check_direction(self) -> None:
+        """Check the direction of a phase-matched observable.
+
+        Raises
+        ------
+        DataError
+            If it is missing, an angle is not a number or the plane is unknown.
+        """
+        given = self.parameters
+        if not (
+            {"theta_deg", "phi_deg"} <= set(given)
+            or {"plane", "angle_deg"} <= set(given)
+        ):
+            msg = f"{self.key}: state the direction, as theta_deg and phi_deg or as "
+            msg += "plane and angle_deg"
+            raise DataError(msg)
+        for name in ("theta_deg", "phi_deg", "angle_deg"):
+            if name in given and not _is_number(given[name]):
+                msg = f"{self.key}: {name} is a number, not {given[name]!r}"
+                raise DataError(msg)
+        if "plane" in given and given["plane"] not in _PLANES:
+            msg = f"{self.key}: unknown plane {given['plane']!r}"
+            raise DataError(msg)
+
+    def _check_reference(self) -> None:
+        """Check the crystal a second-order value was scaled to.
+
+        Raises
+        ------
+        DataError
+            If a part of it is missing, the material is not registered or the value
+            is not a number.
+        """
+        given = self.parameters
+        reference = {"reference_material", "reference_component", "reference_value"}
+        ratio = self.quantity == "second_order_coefficient_ratio"
+        if not ratio and reference & set(given) and not reference <= set(given):
+            msg = f"{self.key}: a scaled value states all of {sorted(reference)}"
+            raise DataError(msg)
+        if given.get("reference_material", self.material) not in materials():
+            msg = f"{self.key}: unknown reference_material "
+            msg += f"{given['reference_material']!r}"
+            raise DataError(msg)
+        try:
+            value = float(str(given.get("reference_value", "1")))
+        except ValueError:
+            value = math.nan
+        if not math.isfinite(value):
+            msg = f"{self.key}: reference_value is a number, not "
+            msg += f"{given['reference_value']!r}"
             raise DataError(msg)
 
     @property
@@ -812,8 +928,17 @@ class SourceFrame:
         ------
         DataError
             If the point group is unknown, or there are not three axes on a
-            right-handed set of the setting's.
+            right-handed set of the setting's; or if the page, the senses or the
+            register entry is not stated.
         """
+        for name in ("page", "senses"):
+            if not str(getattr(self, name)).strip():
+                msg = f"frame {self.id}: {name} is empty"
+                raise DataError(msg)
+        if not _REGISTER.fullmatch(str(self.register)):
+            msg = f"frame {self.id}: register names an entry, TC-n, not "
+            msg += f"{self.register!r}"
+            raise DataError(msg)
         if self.point_group not in POINT_GROUPS:
             msg = f"frame {self.id}: unknown point group {self.point_group!r}"
             raise DataError(msg)
@@ -1391,7 +1516,8 @@ def _frames(
     ------
     DataError
         If a frame lacks a key, has an unknown one or is declared twice, or a
-        second-order dataset names a frame that is not declared.
+        second-order dataset names a frame that is not declared or is of another
+        point group than the crystal.
     """
     known = {f.name for f in fields(SourceFrame)}
     frames: dict[str, SourceFrame] = {}
@@ -1419,9 +1545,21 @@ def _frames(
             or not isinstance(parameters, Mapping)
         ):
             continue
-        for name in ("frame", "reference_frame"):
-            if name in parameters and parameters[name] not in frames:
+        for name, crystal in (
+            ("frame", dataset.get("material")),
+            ("reference_frame", parameters.get("reference_material")),
+        ):
+            if name not in parameters:
+                continue
+            if parameters[name] not in frames:
                 msg = f"{where}/{dataset['id']}: undeclared frame {parameters[name]!r}"
+                raise DataError(msg)
+            entry = materials().get(str(crystal))
+            group = entry.point_group if entry is not None else ""
+            frame = frames[str(parameters[name])]
+            if group and frame.point_group != group:
+                msg = f"{where}/{dataset['id']}: the frame {frame.id!r} is of point "
+                msg += f"group {frame.point_group}, but {crystal} is {group}"
                 raise DataError(msg)
     return frames
 

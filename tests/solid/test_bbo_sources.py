@@ -137,6 +137,38 @@ def test_eimerl_eq_18_and_eq_17_up_to_the_sign_of_d11():
         assert same(ours, 0.3 * np.sin(t) + 1.6 * np.cos(t) * np.cos(3 * p))
 
 
+@pytest.mark.parametrize(
+    ("key", "values", "uncertainties"),
+    [
+        # Shoji et al. 1999, Table 2, p. 623, "accurate to +-5%" (p. 622).
+        ("shoji_1999/d22", (2.6, 2.3, 2.2, 1.9), (0.13, 0.115, 0.11, 0.095)),
+        ("shoji_1999/d33_ratio", (0.019,), None),
+        ("shoji_1999/d31_ratio", (0.018,), None),
+        ("shoji_1999/d15_ratio", (0.012,), None),
+        # Klein et al. 2003, pp. 165-166.
+        ("klein_2003/deff_II_XZ", (1.50,), (0.07,)),
+        ("klein_2003/deff_I_YZ", (1.76,), (0.08,)),
+        ("klein_2003/deff_I_XZ", (0.10,), (0.02,)),
+        ("klein_2003/d22", (2.11,), (0.1,)),
+        ("klein_2003/d31", (0.26,), (0.05,)),
+        # Eimerl et al. 1987, Eqs. 14-16, p. 1976.
+        ("eimerl_1987/d11", (1.6,), (0.4,)),
+        ("eimerl_1987/d22_ratio", (0.05,), None),
+        ("eimerl_1987/d31_ratio", (0.05,), None),
+    ],
+)
+def test_the_records_hold_what_the_papers_print(key, values, uncertainties):
+    dataset = curated(key)
+    # Decimal numbers through one multiplication: rounding only.
+    np.testing.assert_allclose(dataset.scaled_values(), values, rtol=1e-12, atol=0)
+    stated = np.full(len(values), np.nan) if uncertainties is None else uncertainties
+    np.testing.assert_allclose(
+        dataset.standard_uncertainty(), stated, rtol=1e-12, atol=0
+    )
+    if "sign" in dataset.parameters:  # second-harmonic power gives none
+        assert dataset.parameters["sign"] == "unknown"
+
+
 def test_eimerls_bound_holds_for_shoji_and_not_for_klein():
     bound = printed("eimerl_1987/d31_ratio")
     assert curated("eimerl_1987/d31_ratio").parameters["bound"] == "upper"
@@ -157,4 +189,4 @@ def test_a_bound_is_never_a_value(key):
     entry = {"state": "value", "dataset": key, "wavelength_nm": 1064}
     entry |= {"sign": "convention", "sense": "+", "times": "d22"}
     with pytest.raises(DataError, match="gives only an upper bound"):
-        read_coefficients("BBO", "3m", {"d31": entry})
+        read_coefficients("BBO", {"d31": entry})

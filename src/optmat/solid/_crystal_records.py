@@ -132,7 +132,7 @@ def number(value: object, what: str) -> float:
 
 
 def read_coefficients(
-    material: str, group: str, entries: Mapping[str, Any]
+    material: str, entries: Mapping[str, Any]
 ) -> tuple[Coefficient, ...]:
     """Return the coefficients of a crystal record.
 
@@ -140,10 +140,9 @@ def read_coefficients(
     ----------
     material : str
         The crystal's material id.
-    group : str
-        Its point group, whose setting the components refer to.
     entries : mapping
-        The record's ``[coefficients]`` tables, by component.
+        The record's ``[coefficients]`` tables, by component in the setting of the
+        crystal's point group.
 
     Returns
     -------
@@ -161,7 +160,7 @@ def read_coefficients(
         entries, key=lambda n: isinstance(entries[n], Mapping) and "times" in entries[n]
     ):
         try:
-            found[name] = _coefficient(material, group, name, entries[name], found)
+            found[name] = _coefficient(material, name, entries[name], found)
         except OptmatError as exc:
             msg = f"{material} {name}: {exc}"
             raise DataError(msg) from exc
@@ -169,7 +168,7 @@ def read_coefficients(
     for name in entries:
         if "sign_source" in entries[name]:
             try:
-                found[name] = _with_sign(material, group, entries[name], name, found)
+                found[name] = _with_sign(material, entries[name], name, found)
             except OptmatError as exc:
                 msg = f"{material} {name}: {exc}"
                 raise DataError(msg) from exc
@@ -178,7 +177,6 @@ def read_coefficients(
 
 def _coefficient(
     material: str,
-    group: str,
     name: str,
     entry: Any,
     found: Mapping[str, Coefficient],
@@ -189,8 +187,6 @@ def _coefficient(
     ----------
     material : str
         The crystal's material id.
-    group : str
-        Its point group.
     name : str
         The component, in the setting.
     entry : mapping
@@ -229,7 +225,7 @@ def _coefficient(
     parameters = dataset.parameters
     frames = _catalogue.source(dataset.source).frames
     component, turn = _in_setting(
-        str(parameters["component"]), frames[str(parameters["frame"])], group
+        str(parameters["component"]), frames[str(parameters["frame"])]
     )
     if component != name:
         msg = f"{dataset.key} gives {component} of the setting"
@@ -237,9 +233,7 @@ def _coefficient(
     value, uncertainty, method = turn * row.value, row.uncertainty, _method(parameters)
     sources = [dataset.key]
     if "times" in entry:
-        reference, reference_turn = _reference(
-            dataset, material, group, entry, found, frames
-        )
+        reference, reference_turn = _reference(dataset, material, entry, found, frames)
         # Absolute, not relative, so that a printed zero keeps its uncertainty.
         uncertainty = math.hypot(
             value * reference.uncertainty, reference.value * uncertainty
@@ -333,7 +327,6 @@ def _check_entry(entry: Any) -> None:
 
 def _with_sign(
     material: str,
-    group: str,
     entry: Mapping[str, Any],
     name: str,
     found: Mapping[str, Coefficient],
@@ -344,8 +337,6 @@ def _with_sign(
     ----------
     material : str
         The crystal's material id.
-    group : str
-        Its point group.
     entry : mapping
         The coefficient's entry, with a ``sign_source``.
     name : str
@@ -371,8 +362,8 @@ def _with_sign(
         msg = f"{dataset.key} states no relative sign"
         raise DataError(msg)
     frame = _catalogue.source(dataset.source).frames[str(parameters["frame"])]
-    component, turn = _in_setting(str(parameters["component"]), frame, group)
-    other, other_turn = _in_setting(str(parameters["relative_to"]), frame, group)
+    component, turn = _in_setting(str(parameters["component"]), frame)
+    other, other_turn = _in_setting(str(parameters["relative_to"]), frame)
     if component != name:
         msg = f"{dataset.key} gives the sign of {component}"
         raise DataError(msg)
@@ -473,9 +464,7 @@ def _row(dataset: Dataset, wavelength_nm: float) -> _Row:
     wavelength = wavelength_nm * 1e-9
     if dataset.abscissa == "none":
         stated = dataset.parameters["wavelengths_nm"]
-        if not isinstance(stated, Sequence) or isinstance(stated, str) or not stated:
-            msg = f"{dataset.key}: wavelengths_nm is a list, not {stated!r}"
-            raise DataError(msg)
+        assert isinstance(stated, Sequence)  # the loader checks it
         given = tuple(number(w, "wavelengths_nm") * 1e-9 for w in stated)
         at = np.full(len(dataset), given[0])
         # Second-harmonic generation is described by its fundamental alone.
@@ -500,7 +489,7 @@ def _row(dataset: Dataset, wavelength_nm: float) -> _Row:
     )
 
 
-def _in_setting(component: str, frame: SourceFrame, group: str) -> tuple[str, float]:
+def _in_setting(component: str, frame: SourceFrame) -> tuple[str, float]:
     """Return a source's component by its name in the setting.
 
     Parameters
@@ -508,9 +497,7 @@ def _in_setting(component: str, frame: SourceFrame, group: str) -> tuple[str, fl
     component : str
         The component, in the source's axes.
     frame : SourceFrame
-        Those axes.
-    group : str
-        The crystal's point group.
+        Those axes, of the crystal's point group (the loader checks it).
 
     Returns
     -------
@@ -518,16 +505,7 @@ def _in_setting(component: str, frame: SourceFrame, group: str) -> tuple[str, fl
         The component of the setting that it is.
     sign : float
         1, or -1 where the map reverses it.
-
-    Raises
-    ------
-    DataError
-        If the axes are mapped to another group's setting.
     """
-    if frame.point_group != group:
-        msg = f"the frame {frame.id!r} is of point group {frame.point_group}, "
-        msg += f"not {group}"
-        raise DataError(msg)
     unit = np.zeros((3, 6))
     unit[component_index(component)] = 1.0
     # The rows of the map are the source's axes in the setting, so its transpose takes
@@ -564,7 +542,6 @@ def _method(parameters: Mapping[str, object]) -> str:
 def _reference(
     dataset: Dataset,
     material: str,
-    group: str,
     entry: Mapping[str, Any],
     found: Mapping[str, Coefficient],
     frames: Mapping[str, SourceFrame],
@@ -577,8 +554,6 @@ def _reference(
         The ratio.
     material : str
         The crystal's material id.
-    group : str
-        Its point group.
     entry : mapping
         The ratio's entry in the crystal record.
     found : mapping
@@ -612,7 +587,9 @@ def _reference(
     frame = frames[str(parameters["reference_frame"])]
     if "/" in times:
         return _foreign_reference(dataset, times, stated, frame)
-    component, turn = _in_setting(str(parameters["reference_component"]), frame, group)
+    component, turn = str(parameters["reference_component"]), 1.0
+    if parameters["reference_material"] == material:
+        component, turn = _in_setting(component, frame)
     reference = found.get(times)
     if reference is None or reference.state != "value":
         msg = f"{times} has no value for {dataset.key} to multiply"
@@ -666,8 +643,11 @@ def _foreign_reference(
     """
     parameters = ratio.parameters
     crystal = str(parameters["reference_material"])
-    group = registered(crystal).point_group
-    component, turn = _in_setting(str(parameters["reference_component"]), frame, group)
+    if not registered(crystal).point_group:
+        # Without it the loader has not checked the frames that name the components.
+        msg = f"{crystal} has no point group in materials.toml"
+        raise DataError(msg)
+    component, turn = _in_setting(str(parameters["reference_component"]), frame)
     dataset = _dataset(key)
     if dataset.quantity == _RATIO:
         msg = f"{key} is a ratio, not the value of a reference"
@@ -676,7 +656,7 @@ def _foreign_reference(
     if dataset.material == crystal:
         _check_dataset(dataset, crystal)
         own = _catalogue.source(dataset.source).frames[str(dataset.parameters["frame"])]
-        found, own_turn = _in_setting(str(dataset.parameters["component"]), own, group)
+        found, own_turn = _in_setting(str(dataset.parameters["component"]), own)
         given = f"{crystal} {found}"
         turn *= own_turn
     if given != f"{crystal} {component}":

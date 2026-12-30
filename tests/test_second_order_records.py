@@ -5,6 +5,7 @@
 """Source records of second-order coefficients: their frames and parameters (OEP 9)."""
 
 import json
+from typing import Any
 
 import pytest
 
@@ -111,6 +112,18 @@ def test_a_coefficient_and_its_frame_load(tmp_path):
         ({"relative_to": "d31"}, "relative_to and relative_sign"),
         ({"relative_sign": "+"}, "relative_to and relative_sign"),
         ({"relative_to": "d31", "relative_sign": "same"}, "relative_sign"),
+        ({"relative_to": "31", "relative_sign": "+"}, "relative_to '31'"),
+        ({"temperature_k": True}, "temperature_k"),
+        ({"component": "d27"}, "component 'd27'"),
+        ({"component": "d_22"}, "component 'd_22'"),
+        ({"component": 22}, "component 22"),
+        # Micrometres, one wavelength, and a set that does not conserve energy.
+        ({"wavelengths_nm": [1.064, 1.064, 0.532]}, "wavelengths_nm"),
+        ({"wavelengths_nm": 1064}, "wavelengths_nm"),
+        ({"wavelengths_nm": [1064]}, "wavelengths_nm"),
+        ({"wavelengths_nm": [1064, 1064, 523]}, "wavelengths_nm"),
+        ({"wavelengths_nm": [1064, 1064, "532"]}, "wavelengths_nm"),
+        ({"wavelengths_nm": [1064, 1064, 0]}, "wavelengths_nm"),
     ],
 )
 def test_a_malformed_coefficient_is_refused(tmp_path, change, message):
@@ -126,6 +139,20 @@ def test_a_scaled_coefficient_states_its_whole_reference(tmp_path):
     }
     loaded = load_source(_record(tmp_path, **reference)).dataset("d22")
     assert loaded.parameters["reference_value"] == "0.39"
+    for change, message in (
+        ({"reference_material": "KTPP"}, "unknown reference_material 'KTPP'"),
+        ({"reference_component": "d63x"}, "reference_component 'd63x'"),
+        ({"reference_value": "about 0.4"}, "reference_value"),
+        ({"reference_value": "nan"}, "reference_value"),
+    ):
+        with pytest.raises(DataError, match=message):
+            load_source(_record(tmp_path, **(reference | change)))
+
+
+def test_a_reference_frame_has_its_own_crystals_point_group(tmp_path):
+    kdp = RATIO | {"reference_material": "KDP", "reference_component": "d36"}
+    with pytest.raises(DataError, match="point group 3m, but KDP is -42m"):
+        load_source(_record(tmp_path, kdp, "second_order_coefficient_ratio", unit="1"))
 
 
 def test_a_relative_sign_is_kept(tmp_path):
@@ -144,6 +171,9 @@ def test_an_observable_has_no_relative_sign(tmp_path):
 def test_esu_needs_its_conversion(tmp_path):
     with pytest.raises(DataError, match="esu_to_m_per_v"):
         load_source(_record(tmp_path, unit="esu"))
+    for factor in ("4.19e-4", 0, -4.19e-4, True):
+        with pytest.raises(DataError, match="esu_to_m_per_v"):
+            load_source(_record(tmp_path, unit="esu", esu_to_m_per_v=factor))
     record = _record(tmp_path, unit="esu", esu_to_m_per_v=4.19e-4)
     assert load_source(record).dataset("d22").unit == "esu"
 
@@ -174,8 +204,17 @@ def test_an_observable_states_its_direction(tmp_path, parameters, quantity, unit
     assert len(load_source(_record(tmp_path, parameters, **kind)).datasets) == 1
     in_plane = {"theta_deg": None, "phi_deg": None, "plane": "YZ", "angle_deg": 22.88}
     assert len(load_source(_record(tmp_path, parameters, **kind, **in_plane)).datasets)
-    with pytest.raises(DataError, match="direction"):
-        load_source(_record(tmp_path, parameters, **kind, phi_deg=None))
+    changes: tuple[tuple[dict[str, Any], str], ...] = (
+        ({"phi_deg": None}, "direction"),
+        ({"phi_deg": "90"}, "phi_deg"),
+        (in_plane | {"plane": "ZX'"}, "plane"),
+        ({"interaction": "qqq"}, "interaction 'qqq'"),
+        ({"interaction": "oo"}, "interaction 'oo'"),
+        ({"interaction": "oxe"}, "interaction 'oxe'"),
+    )
+    for change, message in changes:
+        with pytest.raises(DataError, match=message):
+            load_source(_record(tmp_path, parameters, **kind, **change))
 
 
 def test_an_effective_coefficient_states_its_whole_reference(tmp_path):
@@ -196,6 +235,11 @@ def test_an_effective_coefficient_states_its_whole_reference(tmp_path):
         ({"axes": ["x", "y"]}, "three axes"),
         ({"page": None}, "lacks"),
         ({"note": "x"}, "unknown keys"),
+        ({"page": " "}, "page"),
+        ({"senses": ""}, "senses"),
+        ({"register": "1201"}, "register"),
+        # BBO is 3m in the materials' registry.
+        ({"point_group": "mm2"}, "point group mm2.*3m"),
     ],
 )
 def test_a_malformed_frame_is_refused(tmp_path, change, message):

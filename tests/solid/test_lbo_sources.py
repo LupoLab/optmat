@@ -125,7 +125,7 @@ LBO_COEFFICIENTS = {
 def test_each_frame_maps_to_the_settings_component(key, component):
     d = _catalogue.dataset(key)
     frame = _catalogue.source(d.source).frames[str(d.parameters["frame"])]
-    found, _ = _in_setting(str(d.parameters["component"]), frame, "mm2")
+    found, _ = _in_setting(str(d.parameters["component"]), frame)
     assert found == component
 
 

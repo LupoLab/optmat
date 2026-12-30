@@ -24,7 +24,6 @@ import numpy as np
 
 from optmat.solid.point_groups import elements
 
-fig, (top, side) = plt.subplots(1, 2, figsize=(9, 4.6))
 arrow = {"arrowstyle": "-|>", "color": "k", "lw": 1.4}
 
 
@@ -38,6 +37,7 @@ def axes_arrows(panel, across, up):
 # %%
 # A mirror is an element with determinant -1 and trace 1; its normal is the eigenvector
 # of the eigenvalue -1.
+fig, (top, side) = plt.subplots(1, 2, figsize=(9, 4.6))
 mirrors = 0
 for element in elements("3m"):
     if np.linalg.det(element) < 0 and np.isclose(np.trace(element), 1):

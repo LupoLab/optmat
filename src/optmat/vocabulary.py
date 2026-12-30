@@ -704,7 +704,8 @@ QUANTITIES: Final = MappingProxyType(
         ),
         "phase_matching_temperature": Quantity(
             "the crystal temperature at which parameters.interaction is phase-matched "
-            "in the stated direction. A check of the linear models, never an input",
+            "in the stated direction, whose angles and plane refer to the crystal's "
+            "dielectric axes. A check of the linear models, never an input",
             "second_order",
             frozenset({"K", "C"}),
             frozenset({"none"}),

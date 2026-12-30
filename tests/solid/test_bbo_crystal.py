@@ -67,12 +67,18 @@ DATASETS = [
             "reference_value": "0.39",
         },
     ),
-    ("other", D, "pm/V", {"material": "KDP"}, {"component": "d22"}),
+    ("other", D, "pm/V", {"material": "KDP"}, {"component": "d22", "frame": "kdp"}),
     ("plain", D, "pm/V", {"abscissa": "none"}, {"component": "d22"}),
     ("mixed", D, "pm/V", {"abscissa": "none"}, {"component": "d22", "process": "sfg"}),
     ("r31", RATIO, "1", {}, {"component": "d31"}),
     ("r31_signed", RATIO, "1", {}, {"component": "d31", "sign": "measured"}),
-    ("r31_kdp", RATIO, "1", {}, {"component": "d31", "reference_material": "KDP"}),
+    (
+        "r31_kdp",
+        RATIO,
+        "1",
+        {},
+        {"component": "d31", "reference_material": "KDP", "reference_frame": "kdp"},
+    ),
     ("r31_852", RATIO, "1", {}, {"component": "d31", "reference_wavelength_nm": 852}),
     ("r31_chi", RATIO, "1", {}, {"component": "d31", "convention": "chi2"}),
     (
@@ -87,7 +93,6 @@ DATASETS = [
             "reference_frame": "turned",
         },
     ),
-    ("r31_foreign", RATIO, "1", {}, {"component": "d31", "reference_frame": "foreign"}),
     ("r31_text", RATIO, "1", {}, {"component": "d31", "reference_wavelength_nm": "x"}),
     ("r31_zero", RATIO, "1", {}, {"component": "d31"}),
     ("r33_signed", RATIO, "1", {}, {"component": "d33", "sign": "measured"}),
@@ -99,16 +104,7 @@ DATASETS = [
         {"component": "d33", "sign": "measured", "reference_component": "d15"},
     ),
     ("d15", D, "pm/V", {}, {"component": "d15"}),
-    ("foreign", D, "pm/V", {}, {"component": "d22", "frame": "foreign"}),
-    ("misnamed", D, "pm/V", {}, {"component": "d_22"}),
     ("zero", D, "pm/V", {}, {"component": "d33"}),
-    (
-        "scalar",
-        D,
-        "pm/V",
-        {"abscissa": "none"},
-        {"component": "d22", "wavelengths_nm": 1064},
-    ),
     (
         "deff",
         "effective_second_order_coefficient",
@@ -120,7 +116,6 @@ DATASETS = [
     # Another crystal's reference: KDP, of point group -42m.
     ("kdp", D, "pm/V", {"material": "KDP"}, {"component": "d36", "frame": "kdp"}),
     ("kdp_d14", D, "pm/V", {"material": "KDP"}, {"component": "d14", "frame": "kdp"}),
-    ("kdp_3m", D, "pm/V", {"material": "KDP"}, {"component": "d36"}),
     ("kdp_nan", D, "pm/V", {"material": "KDP"}, {"component": "d36", "frame": "kdp"}),
     (
         "kdp_bound",
@@ -138,11 +133,11 @@ DATASETS = [
         {"component": "d22", "reference_wavelength_nm": 1313} | TO_KDP,
     ),
     (
-        "to_kdp_3m",
+        "to_quartz",
         RATIO,
         "1",
         {},
-        {"component": "d22"} | TO_KDP | {"reference_frame": "paper"},
+        {"component": "d22"} | TO_KDP | {"reference_material": "SiO2_quartz"},
     ),
     # A sign relative to another coefficient.
     ("same", D, "pm/V", {}, {"component": "d33"} | relative("d31", "+")),
@@ -166,7 +161,7 @@ DATASETS = [
     ("of_d15", D, "pm/V", {}, {"component": "d15"} | relative("d31", "+")),
 ]
 VALUES = {"r31": "0.02", "r31_signed": "-0.02", "r31_kdp": "0.02", "r31_852": "0.02"}
-VALUES |= {"r31_chi": "0.02", "r31_turned": "-0.02", "r31_foreign": "0.02"}
+VALUES |= {"r31_chi": "0.02", "r31_turned": "-0.02"}
 VALUES |= {
     "r33_d15": "0.02",
     "r31_text": "0.02",
@@ -186,7 +181,6 @@ def _source(tmp_path):
     frames = [
         ("paper", "3m", ["+X", "+Y", "+Z"]),
         ("turned", "3m", ["-Y", "+X", "+Z"]),
-        ("foreign", "mm2", ["+X", "+Y", "+Z"]),
         ("kdp", "-42m", ["+X", "+Y", "+Z"]),
     ]
     text = 'citation = "A. Demo, J. Test 1, 1 (2000)"\nkind = "measurement"\n'
@@ -413,9 +407,6 @@ def test_a_known_sign_of_a_ratio_is_relative_to_its_reference(load):
         (value("r31"), "times"),
         (value("d22", colour="red"), "unknown keys"),
         (value("d22", **(CHOSEN | {"register": ""})), "TC-"),
-        (value("foreign"), "point group mm2, not 3m"),
-        (value("misnamed"), "d_22"),
-        (value("scalar"), "wavelengths_nm"),
         (value("absent"), "no dataset 'demo_2000/absent'"),
         (value("d22", wavelength_nm="1064a"), "wavelength_nm is a number"),
         ({"state": "neglected", "reason": "small", "register": "x"}, "TC-"),
@@ -436,7 +427,6 @@ def test_a_malformed_entry_is_refused(load, entry, message):
         (value("r31", times="d33"), "relative to BBO d22, not d33"),
         (value("r31_kdp", times="d22"), "relative to KDP d22"),
         (value("r31_852", times="d22"), "measured at 852 nm"),
-        (value("r31_foreign", times="d22"), "point group mm2, not 3m"),
         (value("r31_text", times="d22"), "reference_wavelength_nm is a number"),
     ],
 )
@@ -497,7 +487,7 @@ def test_a_malformed_table_is_refused(tmp_path, old, new, message):
 def test_an_entry_that_is_no_table_is_refused():
     entries: Any = {"d22": 3}
     with pytest.raises(DataError, match="BBO d22: an entry is a table"):
-        read_coefficients("BBO", "3m", entries)
+        read_coefficients("BBO", entries)
 
 
 def test_a_ratio_is_the_same_in_either_convention(load):
@@ -570,8 +560,7 @@ def test_a_reference_at_another_wavelength_is_a_registered_decision(load):
     [
         (value("to_kdp", times="demo_2000/kdp_d14"), "relative to KDP d36, not.*d14"),
         (value("to_kdp", times="demo_2000/d22"), "relative to KDP d36, not BBO d22"),
-        (value("to_kdp", times="demo_2000/kdp_3m"), "point group 3m, not -42m"),
-        (value("to_kdp_3m", times="demo_2000/kdp"), "point group 3m, not -42m"),
+        (value("to_quartz", times="demo_2000/kdp"), "SiO2_quartz has no point group"),
         (value("to_kdp", times="demo_2000/kdp_bound"), "gives only an upper bound"),
         (value("to_kdp", times="demo_2000/to_kdp"), "is a ratio"),
         (value("to_kdp", times="demo_2000/absent"), "no dataset"),

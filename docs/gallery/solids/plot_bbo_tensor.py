@@ -36,12 +36,12 @@ entries = {
 }
 colors = {"convention": "C0", "chosen": "C1"}
 
+# %%
+# The tensor, as a table: one coefficient is about 50 times the others. Beside it, what
+# the Kleinman rule changes.
 fig, (matrix, small) = plt.subplots(
     1, 2, figsize=(10, 3.6), gridspec_kw={"width_ratios": [1.7, 1]}
 )
-
-# %%
-# The tensor, as a table: one coefficient is about 50 times the others.
 for name, places in entries.items():
     for row, column in places:
         matrix.add_patch(
@@ -68,8 +68,6 @@ matrix.spines[:].set_visible(False)
 matrix.legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncols=2, frameon=False)
 matrix.set_title("d (pm/V), as measured")
 
-# %%
-# What the Kleinman rule changes.
 names = ["d31", "d15", "d33"]
 for y, name in enumerate(names):
     row, column = entries[name][0]
