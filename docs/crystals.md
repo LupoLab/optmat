@@ -96,7 +96,9 @@ above both rays, compared like for like, while the birefringence agrees within 2
 use these formulas for phase matching and dispersion, and treat the absolute index as
 uncertain at the 1e-3 level. Only the
 principal indices are curated; the extraordinary index at an angle θ to the optic
-axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
+axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e². BBO's point group is 3m;
+{doc}`second_order` gives its axes and its two rays as one crystal, and the state of its
+quadratic tensor.
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.
