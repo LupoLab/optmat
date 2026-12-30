@@ -10,6 +10,18 @@ All notable changes are recorded here, in the style of
 
 ### Added
 
+- Eight sources of the Kerr nonlinear index of BBO (beta-BaB2O4) and of the crystals and
+  glasses measured with it, 54 datasets (TC-1203 to TC-1210): Sheik-Bahae and Ebrahimzadeh
+  1997 (850 nm; KTP, KNbO3, BBO, LBO, ZnS), Li et al. 2001 (780 nm, two polarizations;
+  LiNbO3:MgO, KTA, KTP, BBO, LBO), Li et al. 1997 (532 nm; LBO, BBO, KTA, KTP and LiNbO3 cut
+  normal to z, two polarizations, and LBO, BBO and KTP cut for phase matching), Ganeev et
+  al. 2004 (1064 and 532 nm; KDP, BBO, LiNbO3), Rodriguez and Taylor 1998 (cross-phase
+  modulation, 800 nm pump and 400 nm probe; fused silica, BK7, BBO and DKDP), Hache et al.
+  1995 (800 nm; BBO, KTP), Moses et al. 2007 (800 nm; BBO), and Bache et al. 2013 (BBO at
+  1032 nm, and the paper's evaluated 800 nm value as a check). The values are as printed:
+  no cascaded chi(2) contribution is subtracted, and each record states its geometry and
+  convention. LBO, KNbO3 and LiNbO3-MgO are new materials. No recommended value or model
+  for a crystal's nonlinearity is added.
 - Second-order crystals (OEP 9, phase 1): `optmat.solid.crystal` joins a crystal's axes, its linear models and its quadratic tensor in one bundle with one digest, and `crystal_bundle("BBO")` gives BBO's axes and rays (TC-1200, TC-1201). Its tensor is not curated yet and raises (TC-1202); `CrystalBundle.from_parts` takes your own. `optmat.solid.quadratic` holds a tensor by its independent coefficients, keeps forbidden, neglected and unavailable entries apart, and derives the Kleinman-symmetric tensor; `optmat.solid.point_groups` holds the 20 point groups that allow one. New `second_order` family of quantities, `[[frames]]` in source records, and a material's `point_group`. See [Second-order crystals](docs/second_order.md). No existing model or value moved.
 - The noble gases' complex index above the first resonance as registry entries `euv/He`, `euv/Ne`, `euv/Ar`, `euv/Kr` and `euv/Xe` ([OEP 10](docs/oeps/oep-0010-harmonic-band-index-and-thin-films.md), phase 1; TC-1106): qualified intervals between `lines`, `series` and `averaged` gaps (`gaps`, TC-1112, TC-1113), `support(wavelength)`, `absorption_cross_section`, an analytic frequency derivative, and `optmat.gas.models.registry.spectral_structure(gas)`, a digested record of every line, threshold, singular point and gap ([the extreme ultraviolet](docs/euv.md)). The entries are `provisional` (their uncertainty is phase 2's) and never a default; no recommended value moved.
 - The uncertainty of the EUV entries' complex polarizability ([OEP 10](docs/oeps/oep-0010-harmonic-band-index-and-thin-films.md), phase 2; TC-1132 to TC-1139): `EUVModel.polarizability_uncertainty(wavelength, correlation_length=None)` returns the standard uncertainty of each part, their correlation, one signed component per ingredient and the known offset of the central value, and `EUVModel.dipole_sum(k)` returns S(k) with its uncertainty ({mod}`optmat.gas.models.euv_uncertainty`). The inputs are curated per gas in `data/gas/euv/<gas>.toml`; the manual states them per qualified interval for three correlation lengths, with the coverage against Liu's complex polarizability of helium, now curated with the new quantity `polarizability_real` (TC-1137), and the ab initio S(-4) and S(-6) ([the extreme ultraviolet](docs/euv.md)). The structure record gains `bound` singular points, the resonances counted only in the uncertainty (helium's second complex), and the line positions' uncertainties; helium's guard stays at 10 meV (TC-1139). The entries stay `provisional`, their values and every default are unchanged, and no recommended value moved. The entries' identity digests change with the new fields.
