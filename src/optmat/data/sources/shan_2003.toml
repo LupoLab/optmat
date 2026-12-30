@@ -1,0 +1,102 @@
+citation = "J. Shan, F. Wang, E. Knoesel, M. Bonn and T. F. Heinz, \"Measurement of the Frequency-Dependent Conductivity in Sapphire\", Phys. Rev. Lett. 90, 247401 (2003)"
+doi = "10.1103/PhysRevLett.90.247401"
+library = "Shan_2003_MeasurementFrequencyDependentConductivity"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Terahertz time-domain spectroscopy of photoexcited single-crystal sapphire \
+(0.5 mm, impurities < 30 ppm), 40 to 350 K: carriers made by two-photon absorption of the \
+third harmonic of a 810 nm, ~100 fs laser, probed several picoseconds later, once cooled. \
+The complex conductivity is fitted with the Drude form sigma = omega_p^2/(gamma_0 - i 2 pi \
+nu); most experiments with the THz field perpendicular to the c axis."""
+notes = """Journal pages 247401-1 to -4 = pages 1-4 of the library copy.
+
+WHAT THE SCATTERING TIME IS. 1/gamma_0 of conduction electrons in equilibrium with the \
+lattice, at THz frequencies and densities of 1e12 to 1e14 cm^-3, where scattering by other \
+carriers is negligible (p. 3). It is not the collision time of the hot, dense carriers \
+of an intense pulse, 1.2 fs in temnov_2006: do not use one for the other.
+
+ANISOTROPY. gamma_0 and omega_p are similar with the THz field perpendicular and parallel \
+to the c axis (p. 2).
+
+MASSES (p. 3). The fit of the temperature dependence with the electron-phonon theory of \
+Low and Pines has two free parameters: a deformation potential of 19 eV and a band mass \
+0.25 m0, equivalent to a polaron mass 0.3 m0. They are inferred through that model: \
+Kadanoff's needs 13 eV and 0.44 m0, Garcia-Moliner's 14 eV and 0.38 m0 (p. 4). The paper \
+asks for an independent measurement of the mass.
+
+CHECKS (computed). m* = (1 + sum alpha_s/6) m with Table I's couplings and m = 0.25 m0 \
+gives 0.299 and 0.302 m0 for the table's two directions. mu = e tau/m* with 0.3 m0 gives \
+557 cm^2/(V s) at 95 fs and 2.9e4 at 5 ps, printed about 600 and 30 000 (p. 4).
+
+TABLE I (p. 3) lists the LO phonons' energies and their couplings to the electrons, \
+'deduced from the infrared transmission data of Schubert et al.' (Phys. Rev. B 61, 8187 \
+(2000)): derived from another paper, with no quantity in the vocabulary, so no dataset. The \
+library holds the table as markup only; its cells agree with the image.
+
+NOT CURATED: the mobility (no quantity; it follows from the time and the mass).
+
+FIGURES ONLY: the scattering rate against temperature (Fig. 3)."""
+
+[[datasets]]
+id = "scattering_time_room"
+material = "Al2O3"
+table = "text"
+points = [["1", "", "95"]]
+quantity = "electron_collision_time"
+unit = "fs"
+abscissa = "none"
+use = "primary"
+notes = "pp. 2-3: gamma_0 = (95 fs)^-1 at room temperature, whose value is not stated (hence no temperature_k). No uncertainty stated. Cooled electrons at 1e12-1e14 cm^-3 (source notes)."
+[datasets.parameters]
+temperature = "room temperature (value not stated)"
+carriers = "in equilibrium with the lattice, 1e12-1e14 cm^-3"
+technique = "THz time-domain spectroscopy, Drude fit"
+form = "bulk"
+
+[[datasets]]
+id = "scattering_time_40K"
+material = "Al2O3"
+table = "text"
+points = [["1", "", "5"]]
+quantity = "electron_collision_time"
+unit = "ps"
+abscissa = "none"
+use = "primary"
+notes = "p. 3: the scattering rate drops to gamma_0 = (5 ps)^-1 at 40 K, 'a decrease by a factor of ~50'. No uncertainty stated. Cooled electrons at 1e12-1e14 cm^-3 (source notes)."
+[datasets.parameters]
+temperature_k = 40
+carriers = "in equilibrium with the lattice, 1e12-1e14 cm^-3"
+technique = "THz time-domain spectroscopy, Drude fit"
+form = "bulk"
+
+[[datasets]]
+id = "band_mass"
+material = "Al2O3"
+table = "text"
+points = [["1", "", "0.25"]]
+quantity = "effective_mass"
+unit = "m_e"
+abscissa = "none"
+use = "check"
+notes = "p. 3: the electron band mass m = 0.25 m0, a free parameter of the fit of the scattering rate against temperature with Low and Pines's theory. Inferred through that model: 0.44 m0 with Kadanoff's and 0.38 m0 with Garcia-Moliner's (p. 4)."
+[datasets.parameters]
+carrier = "electron"
+kind = "band mass"
+technique = "fit of the scattering rate against temperature, Low and Pines's theory"
+form = "bulk"
+
+[[datasets]]
+id = "polaron_mass"
+material = "Al2O3"
+table = "text"
+points = [["1", "", "0.3"]]
+quantity = "effective_mass"
+unit = "m_e"
+abscissa = "none"
+use = "check"
+notes = "p. 3: the polaron mass m* = 0.3 m0 equivalent to band_mass (the band mass dressed by the LO phonons); printed 0.30 m0 on p. 2. The mass that enters the paper's mobility."
+[datasets.parameters]
+carrier = "electron"
+kind = "polaron mass"
+technique = "fit of the scattering rate against temperature, Low and Pines's theory"
+form = "bulk"

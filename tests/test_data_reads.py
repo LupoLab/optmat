@@ -64,7 +64,8 @@ print(opened)
             20,
         ),
         ("from optmat.solid.bundle import silica_bundle\nsilica_bundle()", 20),
-        ("from optmat.datasets import sources\nsources()", 800),
+        # One file per source record (803 today), and none of the value files.
+        ("from optmat.datasets import sources\nsources()", 1000),
     ],
     ids=[
         "molecular_rate",

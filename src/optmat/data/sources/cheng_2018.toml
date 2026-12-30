@@ -65,7 +65,7 @@ quantity = "band_gap"
 unit = "eV"
 abscissa = "none"
 use = "check"
-reproduced_from = ["silva_2012", "Y.-N. Xu and W. Y. Ching, Phys. Rev. B 59, 10530 (1999)"]
+reproduced_from = ["silva_2012", "xu_1999"]
 notes = "p. 4330: 'for YAG with a bandgap energy of U_i = 6.5 eV [4,18]'."
 [datasets.parameters]
 kind = "assumed"

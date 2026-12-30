@@ -28,6 +28,11 @@ def test_aliases_resolve_to_their_id():
     assert material("quartz").id == "SiO2_quartz"
 
 
+def test_the_two_phases_of_barium_borate_are_distinct():
+    assert as_material("beta-BaB2O4") == "BBO"
+    assert as_material("alpha-BaB2O4") == "alpha-BBO"
+
+
 def test_an_unknown_name_is_refused():
     with pytest.raises(OptmatError, match="unknown material"):
         as_material("unobtainium")

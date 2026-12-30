@@ -1,0 +1,58 @@
+citation = "J. Moses, B. A. Malomed and F. W. Wise, \"Self-steepening of ultrashort optical pulses without self-phase-modulation\", Phys. Rev. A 76, 021802(R) (2007)"
+doi = "10.1103/physreva.76.021802"
+library = "Moses_2007_SelfsteepeningUltrashortOptical"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Cancellation of self-phase modulation: 110 fs pulses at about 800 nm from \
+a Ti:sapphire regenerative amplifier are sent through BBO tuned away from the SHG \
+phase-matching angle, on the self-defocusing side, until the power spectrum shows no \
+broadening; repeated at increasing intensity. The wave-vector mismatch found, \
+Delta k = -31 +- 5 pi/mm, is where the cascaded chi(2) index cancels the Kerr index, \
+and n2 follows from it and an assumed d_eff (pp. 021802-2 to 021802-3)."""
+notes = """Article 021802, four pages = PDF pages 1-4. Identity checked against the first page.
+
+One number is recorded, printed in the text (pp. 021802-2 to 021802-3): from the \
+mismatch of zero self-phase modulation, 'n2 = (4.6 +- 0.8) x 10^-16 cm^2/W (assuming \
+d_eff = 1.8 pm/V)'.
+
+WHAT THE VALUE IS. Not a measured phase shift: the Kerr index that the cascaded index \
+of a chosen d_eff cancels at the measured mismatch. It scales as d_eff^2 and is tied to \
+the d_eff = 1.8 pm/V assumed. Bache et al. 2013 (bache_2013) recompute it with \
+d_eff = 2.05 pm/V and obtain 5.54 +- 0.98 x 10^-20 m^2/W. Because the cascade is what \
+is balanced, the value is the intrinsic Kerr index, with no cascaded part to subtract. \
+It needs no absolute intensity.
+
+GEOMETRY. Tuned near type I phase matching at 800 nm, where the fundamental is an \
+ordinary wave (stated as o-polarized by Bache et al. 2013): axis 'o'. An 8 mm crystal \
+was used for the pulse measurements; the crystal of the mismatch measurement is not \
+described separately.
+
+PART. 110 fs pulses; not separated: part 'unknown'.
+
+UNCERTAINTY. +- 0.8 as printed, following the +- 5 pi/mm of the mismatch, whose largest \
+error is the uncertainty of the phase-matching angle (p. 021802-3). It holds nothing \
+for the uncertainty of d_eff. The level is not stated."""
+
+[[datasets]]
+id = "n2_BBO"
+material = "BBO"
+table = "text"
+points = [["1", "800", "4.6", "0.8"]]
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-16
+abscissa_unit = "nm"
+use = "primary"
+notes = "p. 021802-3, in the text, with its printed +-: the Kerr index that cancels the cascaded index at the measured mismatch of zero self-phase modulation, assuming d_eff = 1.8 pm/V (source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "cancellation of self-phase modulation by the cascaded chi(2) index"
+pulse_fs = 110
+assumed_d_eff_pm_v = 1.8
+polarization = "linear"
+form = "bulk"
+axis = "o"

@@ -1,0 +1,54 @@
+citation = "G. C. Nagar, D. Dempsey and B. Shim, \"Wavelength scaling of electron collision time in plasma for strong field laser-matter interactions in solids\", Commun. Phys. 4, 96 (2021)"
+doi = "10.1038/s42005-021-00600-9"
+library = "Nagar_2021_WavelengthScalingElectron"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Single-shot time-resolved interferometry of filaments in 2.5 cm of fused \
+silica: pump 1.2 to 2.3 um (0.1 um steps without 1.6 um), 60 to 134 fs, four to six \
+critical powers; 800 nm probe crossing the filament at right angles near zero delay, \
+near the onset of a stable filament. The probe's phase change and absorption give the \
+collision time, omega_pr tau_c = dphi/ln(E0/Ep) (Eq. 2; field amplitudes), and the \
+plasma density."""
+notes = """Article 96, pages 1-7 = pages 1-7 of the library copy. The Supplementary \
+Information (a second data set, Notes 5 to 7, on the analysis) was not read.
+
+WHAT IS PRINTED. The collision times at the eleven pump wavelengths are in Fig. 2e only, \
+with the standard deviation of 35 shots as error bars. The text gives the two ends of the \
+trend, about 0.7 and 0.4 fs: the dataset. Fig. 2e is not digitised here.
+
+PUMP AND PROBE. The collision time is that felt by the 800 nm probe, in the plasma left by \
+a pump of the stated wavelength; the probe's wavelength is fixed. The paper attributes the \
+decrease to two effects of longer pump wavelengths (p. 5): hotter electrons, through the \
+larger ponderomotive energy, and a larger excursion of the free electrons.
+
+INTENSITY. That of a filament, inside the glass; only calculated (Fig. 5a).
+
+MASS. The density assumes a reduced electron mass m_e* whose value the main text does not \
+print; the collision time does not depend on it. The densities (Figs. 1a and 3a) are \
+figures only, and rise when the finite collision time is taken into account (p. 4).
+
+TABLE. The one table (Fig. 1d, p. 3) lists the pump's duration, beam radius and power \
+over the critical power against wavelength: conditions, not properties, so no dataset. \
+The two cells the library marks as unresolved are its row labels w_0 and P/P_cr.
+
+MODEL INPUTS (not curated: other papers'): tau_c 1.7 fs (sun_2005) and 3 fs, U_i 9 eV, a \
+recombination time of 150 fs."""
+
+[[datasets]]
+id = "collision_time_ends"
+material = "SiO2"
+table = "text"
+points = [
+    ["1.2", "short-wavelength end of the trend", "0.7", "", "1.2"],
+    ["2.3", "long-wavelength end of the trend", "0.4", "", "2.3"],
+]
+quantity = "electron_collision_time"
+unit = "fs"
+abscissa = "label"
+columns = { pump_wavelength = "um" }
+use = "check"
+notes = "p. 4: the measured collision times are '<1 fs' and decrease 'from tau_c ~ 0.7 to tau_c ~ 0.4 fs with increasing wavelength'. Rounded by the paper. The pump wavelengths are the ends of the measured range, 1.2 and 2.3 um, to which Fig. 2e's first and last points correspond; the sentence does not name them. The figure's error bars (standard deviation of 35 shots) are not printed as numbers."
+[datasets.parameters]
+probe_wavelength_nm = 800
+technique = "phase shift and absorption of a probe, Drude model"
+form = "bulk"
