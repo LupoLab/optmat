@@ -34130,3 +34130,60 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   al. (2013, doi:10.1364/ao.52.008205) measured 4.189(39)e-3 at 121.57 nm. The
   measured birefringence itself is not curated: there is no quantity for it yet (OEP 14).
 - **Status:** open: a joint fit of both rays needs the birefringence data.
+
+## TC-1245 zhou_2000: prism indices of α-BBO (2026-12-29)
+
+- **Where:** `data/sources/zhou_2000.toml`, `tools/extract/zhou_2000.py`; the new material
+  `alpha-BBO` in `data/materials.toml`.
+- **Transcribed:** Table 1 (p. 87): n_e at eight lines, 253.7-632.8 nm, and n_o at five,
+  313.1-632.8 nm; every cell compared with the image.
+- **Finding:** the text gives n_o = 1.67755 and n_e = 1.53592 at 532 nm. A one-pole
+  Sellmeier curve through the table gives 1.6585 and 1.5348. The pair is not a second
+  measurement: CASIX's formulas, as Appel et al. (2002, doi:10.1364/ao.41.002470,
+  Eqs. 15-16) print them, give 1.677554 and 1.535924. Not entered.
+- **Finding:** Liu et al. (2004, doi:10.1016/j.jcrysgro.2003.09.038, Table 1) print the same
+  13 values for a crystal doped with 0.5 mol% Sr, and list birefringences of the pure
+  crystal 3-4.5e-3 smaller (0.1172 against 0.12151 at 632.8 nm). Not entered: their three
+  further n_o below 313 nm, and a pair at 1064 nm that lies above the values at 632.8 nm: it
+  is the 'about' 1.655 and 1.539 of the institute's 1998 paper
+  (doi:10.1016/s0022-0248(98)00162-6, p. 517). Their difference at 313.1 nm is misprinted,
+  0.13541 for 0.13841.
+- **Finding, a disagreement:** Martynyuk-Lototska et al. (2009,
+  doi:10.3116/16091833/10/4/218/2009, pp. 218-219) measured α-BBO in the visible with
+  index-matching liquids, 'not worse than ±1e-3', and print a fit, n² = A + B1 λ²/(λ² − λ0²) +
+  B2 λ²/(λ² − λ1²), λ0 = 183 nm, λ1 = 3500 nm: A, B1, B2 = 2.53281, 0.23664, 0.34332 (o) and
+  2.16808, 0.17764, −0.02069 (e). Minus zhou_2000: +0.015 and +0.007 at 632.8 nm, +0.013 and
+  +0.005 at 546.1 nm, +0.005 and −0.4e-3 at 404.7 nm.
+- **Decision (proposed):** their fit is not entered: the measured points are only plotted, the
+  crystal's doping is not stated, and its n_o falls by 0.010 from 442 to 633 nm where
+  zhou_2000's and β-BBO's fall by 0.017-0.018. It is not shown to be wrong.
+- **Doubt:** which crystal was measured; the temperature (293.15 K is assumed), the medium
+  (recorded as not stated) and the accuracy are not given. The paper has no DOI.
+- **Status:** open.
+
+## TC-1246 α-BBO: no recommended model (2026-12-29)
+
+- **Decision (proposed):** curate zhou_2000 as data, with its doubts, and recommend nothing.
+- **Why:** one set of unknown provenance, no value beyond 633 nm, no dn/dT, and n_o missing
+  in the ultraviolet, where the crystal is used.
+- **Rejected:** suppliers' Sellmeier formulas, n² = A + B/(λ² − C) − Dλ², λ in µm, which name
+  no source. Web pages read on 2026-12-29. Minus zhou_2000:
+
+  | | A, B, C, D | difference |
+  |---|---|---|
+  | o: CASIX (Appel 2002, Eq. 15), AG Optics, Alfa Chemistry | 2.7471, 0.01878, 0.01822, 0.01354 | +0.019 to +0.021 |
+  | e: CASIX (Appel 2002, Eq. 16) | 2.3174, 0.01224, 0.01667, 0.01516 | +0.0005 to +0.005 |
+  | e: AG Optics (agoptics.com/Alpha-BBO.html) | 2.3753, then as CASIX | +0.019 to +0.023 |
+  | e: Alfa Chemistry | 2.37153, then as CASIX | +0.018 to +0.022 |
+
+  AG Optics' e formula is the one a data sheet of Laser Components gives for β-BBO.
+- **Evidence against the suppliers' n_o:** Appel et al. built a Glan-Taylor polariser with
+  CASIX's formulas. The limit set by n_e agreed with the prediction; the one set by n_o was
+  about 0.6° off, and they think the formula is the likely cause (p. 2479). A 0.7° wedge
+  between the prisms is the other candidate.
+- **Uncertainty:** both indices and the birefringence by about 5e-3, from Liu's birefringences
+  and CASIX's n_e; the disagreement with Martynyuk-Lototska et al. is larger.
+- **Not entered:** Huang et al. (2011, doi:10.1016/j.jcrysgro.2011.03.039), a crystal with
+  10 % of the barium replaced by strontium, 473-1338 nm; it prints the same n_e at 1064 and
+  1338 nm.
+- **Status:** open: a sound measurement is wanted.

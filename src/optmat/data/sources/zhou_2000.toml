@@ -1,0 +1,71 @@
+citation = "Zhou G., Xu J., Chen X., Chen W., Li H., Xu K. and Gan F., \"Synthesis of a novel birefringent high temperature phase barium metaborate alpha-BaB2O4 crystal\", Chinese Journal of Materials Research 14, 86 (2000) (in Chinese)"
+library = "Zhou_2000_SynthesisNovelBirefringent"
+identity = "ASSERTED"
+kind = "measurement"
+technique = """Autocollimation (p. 87); no further detail. Crystal grown by the Czochralski \
+method along the c axis at the Shanghai Institute of Optics and Fine Mechanics."""
+notes = """USE WITH CARE: the only tabulated indices of undoped alpha-BBO in hand, of unknown temperature, \
+medium and accuracy, and with the doubts below (TC-1245, TC-1246).
+
+Journal page = pdf page + 85. In Chinese, with an English abstract and captions. The paper has \
+no DOI, so no registry confirms its citation: it is taken from the paper's own first page \
+(article number 1005-3093(2000)01-0086-02). Alpha-BBO is negative uniaxial. No dopant is \
+mentioned.
+
+NOT STATED: the temperature (293.15 K is assumed), the medium, and the uncertainty.
+
+THE TEXT'S PAIR AT 532 nm IS A SUPPLIER'S FORMULA. The text (p. 87) gives n_o = 1.67755 and \
+n_e = 1.53592 at 532 nm, a birefringence of 'about 0.14'. A smooth curve through the table \
+gives 1.6585 and 1.5348, 0.124. The pair is, to the last digit, what CASIX's formulas give, as \
+Appel et al. print them (Appl. Opt. 41, 2470 (2002), doi:10.1364/ao.41.002470, Eqs. 15-16): \
+1.677554 and 1.535924. So it is not a second measurement, and it is not entered.
+
+THE SAME NUMBERS ELSEWHERE. Liu et al. (J. Cryst. Growth 260, 486 (2004), \
+doi:10.1016/j.jcrysgro.2003.09.038, Table 1, p. 3 of the pdf), of the same institute, print \
+all 13 values, to the last digit, as those of a crystal doped with 0.5 mol% Sr. Both cannot be \
+independent measurements, and which crystal was measured is not known. The same table lists \
+birefringences of 'pure alpha-BBO' that are 3-4.5e-3 smaller than this paper's. Liu et al. add \
+n_o at 275.2, 265.2 and 253.7 nm and a pair at 1064 nm, 1.655 and 1.539; they are not entered. \
+The pair is the 'about' values of the same institute's 1998 paper (J. Cryst. Growth 191, 517, \
+doi:10.1016/s0022-0248(98)00162-6, p. 517), and lies above the indices at 632.8 nm, which \
+normal dispersion excludes.
+
+ANOTHER MEASUREMENT DISAGREES: Martynyuk-Lototska et al. 2009 \
+(doi:10.3116/16091833/10/4/218/2009) by up to 0.015 (TC-1245).
+
+SMOOTHNESS. One-pole Sellmeier curves fit n_o within 1.1e-4 and n_e within 2.8e-4 (404.7 nm): \
+the fifth decimal is not significant."""
+
+[[datasets]]
+id = "n_o"
+material = "alpha-BBO"
+file = "alpha-BBO/zhou_2000__n_o.csv"
+table = "tbl_1"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 87), the ordinary index at five lines, 313.1-632.8 nm. The temperature is not stated: 293.15 K is assumed. What the index is relative to is not stated; the wavelengths are the lamp and laser lines', read as in air. The same values are printed elsewhere for a Sr-doped crystal (see the source notes)."
+[datasets.parameters]
+axis = "o"
+temperature_k = 293.15
+form = "bulk"
+technique = "autocollimation"
+index_medium = "not stated"
+
+[[datasets]]
+id = "n_e"
+material = "alpha-BBO"
+file = "alpha-BBO/zhou_2000__n_e.csv"
+table = "tbl_1"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 87), the extraordinary index at eight lines, 253.7-632.8 nm. The temperature is not stated: 293.15 K is assumed. What the index is relative to is not stated; the wavelengths are the lamp and laser lines', read as in air. The same values are printed elsewhere for a Sr-doped crystal (see the source notes)."
+[datasets.parameters]
+axis = "e"
+temperature_k = 293.15
+form = "bulk"
+technique = "autocollimation"
+index_medium = "not stated"
