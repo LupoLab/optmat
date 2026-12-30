@@ -1367,7 +1367,7 @@ part. None is curated yet.
   - Source records for the coefficients (`zhang_2007`, `lin_1990`, `velsko_1991`,
     `alford_2001`), for KDP's reference (`shoji_1997`, `eckardt_1990`, `jerphagnon_1970`,
     `eimerl_1987b`) and for phase-matching temperatures (`ukachi_1992`, `gontijo_1994`,
-    `xuan_2015`, `liu_2020`, and Table II of `kato_1994`).
+    `xuan_2015`, `liu_2020`, `hong_2009`, `wu_1993`, and Table II of `kato_1994`).
   - The manual's sections ({doc}`../second_order`, {doc}`../crystals`) and a figure
     (`docs/gallery/solids/plot_lbo_phase_matching.py`).
 - **Deviations from the proposal:**
@@ -1414,8 +1414,9 @@ part. None is curated yet.
     20 °C and at 149 °C, and with the heated index.
 - **Checked against the primary:** every transcribed number, on its page in the library, and the
   tables of Shoji et al. 1997, Ukachi et al. and Kato et al. 2018 also against their images. The
-  papers of TC-1231 are not in the library: two were read from their PDFs, and two from the text
-  of the PDFs only. No value of theirs is curated.
+  papers of TC-1231 were added to the library afterwards. Hong et al. (2009) and Wu et al. (1993)
+  are curated, the second against its table's image; Lin et al. (1991, 1993) print their
+  temperatures in figures only and are not.
 - **Review:** one independent review of the branch by a second AI reader (Opus 5.6), which compared
   the source records with their pages and recomputed the tensor and the temperatures. It found no
   wrong value. It found that the text left out Kato's own measurements near 1.030 µm, that

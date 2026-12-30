@@ -247,8 +247,10 @@ built: his fit to them gives 194.4 °C, within 2 °C of his points (1994, Eq. 1a
 report lower temperatures. Xuan et al. set their oven to 187.9 °C (2015, PDF p. 5,
 [doi:10.1364/oe.23.010564](https://doi.org/10.1364/oe.23.010564)), and Liu et al. give about 190
 °C (2020, PDF p. 3, [doi:10.1364/oe.395948](https://doi.org/10.1364/oe.395948)), with a laser centred at 1030.8 nm,
-where the default gives 193.0 °C. Neither states an
-uncertainty, and an oven's reading is not the crystal's temperature. At 1.025 µm Ukachi et al.
+where the default gives 193.0 °C. Hong et al. measured about 189.1 °C at 1.029 µm (2009, p. 16914,
+[doi:10.1364/oe.17.016911](https://doi.org/10.1364/oe.17.016911)), where the default gives
+195.6 °C; the 195.5 °C also quoted from them is calculated from Kato's relation. None of the
+three states an accuracy, and the temperature of an oven or a mount is not the crystal's. At 1.025 µm Ukachi et al.
 measured 11 °C less than Kato.
 
 **How the relations compare with measurements,** model minus observed, for type I along $x$
@@ -263,13 +265,22 @@ measured 11 °C less than Kato.
 | 1.064 µm, 148.0 °C (Ukachi et al.) | repeats a point of both fits | +1.2 | +1.2 |
 | 1.064 µm, 148.5 °C (Gontijo) | repeats a point of both fits | +0.7 | +0.7 |
 | 1.030 µm, 187.9 and ~190 °C | reported settings | +6.3, +4.2 | +14.5, +12.4 |
+| 1.029 µm, ~189.1 °C (Hong et al.) | measured at the crystal's mount | +6.5 | +15.0 |
 
 Ukachi et al. (1992, Table 1,
 [doi:10.1364/josab.9.001128](https://doi.org/10.1364/josab.9.001128)) and Gontijo (1994,
 [doi:10.1016/0030-4018(94)90670-x](<https://doi.org/10.1016/0030-4018(94)90670-x>)) state ±0.5 °C. By the
 criterion written before the comparison, about ±1.7 °C here, neither relation passes at all
 four of Ukachi et al.'s other wavelengths: the default fails at 1.025 and 1.200 µm, the 2018
-relation at 1.025, 1.100 and 1.150 µm. No independent measurement confirms either, so LBO's
+relation at 1.025, 1.100 and 1.150 µm.
+
+**Type II along $z$** was measured by Wu et al. from 1.145 to 1.346 µm (1993, Table I,
+[doi:10.1063/1.352379](https://doi.org/10.1063/1.352379)). From 1.162 to 1.308 µm both relations
+agree with them within 4.6 °C; outside that range they differ by up to 16 °C (1994) and 19 °C
+(2018). Their type I temperatures are not used as evidence, because they give 133 °C at 1.064 µm,
+where five other measurements give 148.0 to 149.5 °C (TC-1231).
+
+No independent measurement confirms either, so LBO's
 temperature dependence is `provisional`.
 
 (second-order-from-parts)=

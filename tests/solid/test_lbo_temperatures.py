@@ -111,6 +111,7 @@ PRINTED = {
     "gontijo_1994/tpm_1064": (148.5, 0.5),
     "xuan_2015/tpm_1030": (187.9, None),
     "liu_2020/tpm_1030": (190.0, None),
+    "hong_2009/tpm_1029": (189.1, None),
     "kato_1994/tpm_1064_ref2": (148.5, 0.5),
     "kato_1994/tpm_1064_ref3": (149.5, None),
     "kato_1994/tpm_1064_ref5": (149.5, None),
@@ -167,6 +168,7 @@ COMPARED = {
     "ukachi_1992/tpm_1253": ("outside", 8.16, 10.59),
     "xuan_2015/tpm_1030": ("reported setting", 6.26, 14.45),
     "liu_2020/tpm_1030": ("reported setting", 4.16, 12.35),
+    "hong_2009/tpm_1029": ("measured at the mount", 6.46, 14.98),
     "kato_1994/tpm_1064_ref2": ("calibration", 0.40, 0.43),
     "kato_1994/tpm_1064_ref3": ("calibration", -0.60, -0.57),
     "kato_1994/tpm_1064_ref5": ("calibration", -0.60, -0.57),
@@ -189,7 +191,8 @@ def compared(key, relation):
     waves = d.parameters["wavelengths_nm"]
     assert isinstance(waves, list | tuple)
     first, second = (float(w) * 1e-3 for w in waves[:2])
-    model_c = matching_temperature(relation, "zzy", first, second)
+    process = d.parameters["interaction"]
+    model_c = matching_temperature(relation, process, first, second)
     return model_c - float(d.scaled_values()[0]), first, second
 
 
@@ -228,6 +231,93 @@ def test_neither_relation_meets_the_criterion_everywhere(relation, passes):
     assert tuple(found) == passes
 
 
+# Wu et al. (1993), Table I: fundamental, nm; temperature, C.
+WU = {
+    "type1": (
+        (950, 273),
+        (1042, 150),
+        (1053, 148),
+        (1064, 133),
+        (1079, 113),
+        (1140, 61),
+        (1200, 25),
+        (1340, -9),
+    ),
+    "type2": (
+        (1145, -30),
+        (1150, -20),
+        (1155, -10),
+        (1162, 0),
+        (1170, 10),
+        (1185, 20),
+        (1200, 26),
+        (1226, 34),
+        (1244, 36),
+        (1254, 41.4),
+        (1262, 43),
+        (1275, 43.8),
+        (1308, 46),
+        (1340, 45.5),
+        (1346, 45.5),
+    ),
+}
+
+
+def wu_residuals(kind, relation):
+    """Return {nm: (model minus observed, twice its uncertainty)}, C, for Wu et al."""
+    found = {}
+    for nm, _ in WU[kind]:
+        key = f"wu_1993/tpm_{kind}_{nm}"
+        d = _catalogue.dataset(key)
+        residual, first, _ = compared(key, relation)
+        step = 1e-4  # um
+        high, low = (
+            matching_temperature(relation, d.parameters["interaction"], w, w)
+            for w in (first + step, first - step)
+        )
+        slope = (high - low) / (2 * step * 1e3)  # C/nm
+        # TC-1229: the stated 1 C and the rounding of the printed wavelength.
+        u = math.sqrt(d.standard_uncertainty()[0] ** 2 + (slope * 0.5) ** 2 / 3)
+        found[nm] = (residual, 2 * u)
+    return found
+
+
+@pytest.mark.parametrize("kind", WU)
+def test_wu_et_al_are_as_printed(kind):
+    process, theta = {"type1": ("zzy", 90), "type2": ("xyx", 0)}[kind]
+    for nm, celsius in WU[kind]:
+        d = _catalogue.dataset(f"wu_1993/tpm_{kind}_{nm}")
+        assert (d.unit, d.scaled_values()[0]) == ("C", celsius)
+        assert d.standard_uncertainty()[0] == 1.0
+        assert d.parameters["interaction"] == process
+        assert (d.parameters["theta_deg"], d.parameters["phi_deg"]) == (theta, 0)
+        assert d.parameters["wavelengths_nm"] == [nm, nm, nm / 2]
+        assert d.use == "check"
+
+
+def test_type_two_doubling_follows_both_relations_from_1162_to_1308_nm():
+    # TC-1231. Both relations share the Sellmeier formula, and differ here by the
+    # temperature terms only.
+    passed = {}
+    for relation in ("kato_1994", "kato_2018"):
+        rows = wu_residuals("type2", relation)
+        inside = {nm: row for nm, row in rows.items() if 1162 <= nm <= 1308}
+        # 4.6 C: the largest residual as registered, to its printed decimal.
+        assert max(abs(residual) for residual, _ in inside.values()) < 4.65
+        passed[relation] = {nm for nm, (d, u) in inside.items() if abs(d) <= u}
+    both = {1162, 1226, 1254, 1262, 1275}
+    assert passed == {"kato_1994": both, "kato_2018": both | {1308}}
+
+
+def test_wu_et_als_type_one_temperatures_disagree_with_the_other_laboratories():
+    # At 1.064 um five others give 148.0 to 149.5 C, so these are not evidence about
+    # the relations (TC-1231).
+    assert _catalogue.dataset("wu_1993/tpm_type1_1064").scaled_values()[0] == 133
+    for relation in ("kato_1994", "kato_2018"):
+        rows = wu_residuals("type1", relation)
+        assert {nm for nm, (d, u) in rows.items() if abs(d) <= u} == {1200}
+
+
 def tuning_curve(um):
     """Return Kato's fit to his own measured temperatures, C (1994, Eq. 1a, p. 2950)."""
     return 1e3 * np.polyval([-1.8933, 8.8866, -13.0198, 5.4015, 0.8639], um)
@@ -244,5 +334,8 @@ def test_the_default_follows_katos_own_measurements(um):
 def test_katos_own_measurements_contradict_the_lower_values_near_1030_nm():
     # 194.4 C from his curve, which he states to 2 C; the others report 188 to 190 C.
     assert tuning_curve(1.030) == pytest.approx(194.4, abs=0.05, rel=0)
-    for key in ("xuan_2015/tpm_1030", "liu_2020/tpm_1030"):
-        assert tuning_curve(1.030) - _catalogue.dataset(key).scaled_values()[0] > 2.0
+    for key in ("xuan_2015/tpm_1030", "liu_2020/tpm_1030", "hong_2009/tpm_1029"):
+        d = _catalogue.dataset(key)
+        waves = d.parameters["wavelengths_nm"]
+        assert isinstance(waves, list | tuple)
+        assert tuning_curve(waves[0] * 1e-3) - d.scaled_values()[0] > 2.0

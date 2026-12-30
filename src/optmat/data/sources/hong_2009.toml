@@ -1,0 +1,41 @@
+citation = "K.-H. Hong, C.-J. Lai, A. Siddiqui and F. X. Kärtner, \"130-W picosecond green laser based on a frequency-doubled hybrid cryogenic Yb:YAG amplifier\", Opt. Express 17, 16911 (2009)"
+doi = "10.1364/oe.17.016911"
+library = "Hong_2009_130WPicosecondGreen"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Second-harmonic power at low power (below 3.6 W) against the temperature of the mount of a \
+15 mm crystal in an oven, doubling 8 ps pulses at 1029 nm (p. 16914)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+Library page n is journal page 16910 + n. Read in full for OEP 9, phase 3.
+
+MEASURED AND CALCULATED. The measured maximum is at 'around 189.1 C' (p. 16914; Fig. 2(c), \
+p. 16915). The 195.5 C that the abstract of the method and later reviews give is calculated \
+from the relation of Kato (1994), and is not curated.
+
+THE TEMPERATURE IS THE MOUNT'S. The authors explain the difference of 6.4 C by the \
+calibration between the mount and the inside of the crystal, assuming that the calculation \
+is right. They do not test this. No accuracy is stated. The maximum moved within about 0.5 C \
+with the alignment of the beam, which is not the accuracy of the temperature, so no \
+uncertainty is recorded.
+
+AXES. x, y and z are the principal dielectric axes, n_x < n_y < n_z, with x = a, y = c and \
+z = b (TC-1216). The paper states type I matching at theta = 90 and phi = 0 degrees. The \
+interaction zzy names the polarisations, longest wavelength first: both fundamentals along \
+z, the harmonic along y."""
+
+[[datasets]]
+id = "tpm_1029"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "189.1"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "p. 16914: 'around 189.1 C', at the crystal's mount."
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1029, 1029, 514.5]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0

@@ -33575,13 +33575,14 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 
 - **Where:** the candidates of OEP 9, section 5; the rule is TC-1227, extended by TC-1229
   before these papers were opened.
-- **How read:** the first two below from their PDFs, the numbers compared with the page images,
-  and the next two from the PDFs' text. None is in the group library, so none is curated and
-  no test uses them.
+- **How read:** first from their PDFs, and since 2026-12-30 in the group library. The first two
+  below are curated (`hong_2009`, `wu_1993`) and compared in
+  `tests/solid/test_lbo_temperatures.py`; Wu et al.'s table and Hong et al.'s curve were checked
+  against their images.
 - **Hong et al. (2009),** doi:10.1364/oe.17.016911, p. 16914. Quoted elsewhere as phase matched at
   195.5 C for 1029 nm (doi:10.1002/9783527646388.ch3, PDF p. 30). That number is their
   calculation, with Kato's relation of 1994, not a measurement. They measured the maximum at
-  about 189.1 C at the crystal's mount, changing within about 0.5 C with the alignment, and
+  about 189.1 C at the crystal's mount (Fig. 2(c)), changing within about 0.5 C with the alignment, and
   explain the 6.4 C by the calibration, on the assumption that the calculation is right.
   Eq. 4 gives 195.6 C here (+6.5 C), and the 2018 relation 204.1 C (+15.0 C). Traced; no
   accuracy is stated, so no verdict.
