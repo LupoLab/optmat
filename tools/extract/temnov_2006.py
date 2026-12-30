@@ -14,7 +14,7 @@ intensity of surface breakdown (TW/cm^2).
 - A threshold cell is ``I \pm dI``: the value and its sigma.
 
 The library marks eight cells as unresolved: the four row labels and the four sigma_6
-cells. Each was compared with the table's image and agrees (TC-1200).
+cells. Each was compared with the table's image and agrees (TC-1211).
 """
 
 import re

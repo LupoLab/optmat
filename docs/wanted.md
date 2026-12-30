@@ -325,8 +325,8 @@ TC-393, TC-325 onwards):
 - **Damage and ionisation:** B. C. Stuart et al., J. Opt. Soc. Am. B 13, 459 (1996);
   L. Sudrie et al., Phys. Rev. Lett. 89, 186601 (2002); Keldysh, Sov. Phys. JETP 20,
   1307 (1965). As numbers rather than figures: the collision time of silica against pump
-  wavelength (`nagar_2021`, Fig. 2e; TC-1202), the scattering rate of sapphire against
-  temperature (`shan_2003`, Fig. 3; TC-1203) and the excited densities against intensity
-  in SiO2, Al2O3 and MgO (`quere_2001`, Fig. 2; TC-1205). In hand and not yet curated:
+  wavelength (`nagar_2021`, Fig. 2e; TC-1213), the scattering rate of sapphire against
+  temperature (`shan_2003`, Fig. 3; TC-1214) and the excited densities against intensity
+  in SiO2, Al2O3 and MgO (`quere_2001`, Fig. 2; TC-1216). In hand and not yet curated:
   P. Martin et al., Phys. Rev. B 55, 5799 (1997), the 150 fs trapping time of quartz
-  (TC-1204).
+  (TC-1215).
