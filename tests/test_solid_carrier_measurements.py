@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Measured ionisation and carrier dynamics of silica and sapphire (TC-1211 to TC-1217).
+"""Measured ionisation and carrier dynamics of silica and sapphire (TC-1213 to TC-1219).
 
 Each check compares curated values with another number the same paper prints, or pins a
 comparison the register states. The extraction is reproduced in the library lane
@@ -99,11 +99,11 @@ def test_suns_equation_gives_the_printed_value_and_a_second_root():
     roots = [(half + sign * math.sqrt(half**2 - 1)) / omega * 1e15 for sign in (1, -1)]
     printed = dataset("sun_2005/collision_times").scaled_values()[0]
     assert roots[0] == pytest.approx(printed, abs=0.05)  # printed to 0.1 fs
-    assert roots[1] == pytest.approx(0.13, abs=0.005)  # TC-1212's two digits
+    assert roots[1] == pytest.approx(0.13, abs=0.005)  # TC-1214's two digits
     # The Drude relation of temnov_2006 (p. 3), with collisions in phase and
     # absorption alike: tau = 2 dPhi / (omega ln(I0/I)), dPhi = 2 pi D.
     drude = 4 * math.pi * shift / (omega * absorbance) * 1e15
-    assert drude == pytest.approx(1.05, abs=0.005)  # TC-1212's three digits
+    assert drude == pytest.approx(1.05, abs=0.005)  # TC-1214's three digits
 
 
 def test_the_quoted_copy_of_suns_value_agrees_with_the_original():
@@ -122,7 +122,7 @@ def test_shans_times_and_mass_give_the_printed_mobilities():
 
 
 def test_the_cooled_electrons_of_sapphire_are_not_the_plasmas():
-    # TC-1214: 95 fs in equilibrium with the lattice, 1.2 fs after an intense pulse.
+    # TC-1216: 95 fs in equilibrium with the lattice, 1.2 fs after an intense pulse.
     cooled = _value("shan_2003/scattering_time_room")
     hot = _value("temnov_2006/collision_time_Al2O3")
     assert cooled / hot == pytest.approx(80, abs=1)
@@ -130,7 +130,7 @@ def test_the_cooled_electrons_of_sapphire_are_not_the_plasmas():
 
 
 def test_silicas_six_photon_coefficients_differ_as_the_register_says():
-    # TC-1217, per unit volume in s^-1 cm^9/W^6. Lenzner prints cm^-3 ps^-1
+    # TC-1219, per unit volume in s^-1 cm^9/W^6. Lenzner prints cm^-3 ps^-1
     # (cm^2/TW)^6: 1e12 per second, 1e-72 per W^6. Mero prints cm^9 fs^5/J^6, and
     # s^5/J^6 is s^-1/W^6: 1e-75.
     temnov = _value("temnov_2006/sigma6_lin_SiO2")
@@ -144,7 +144,7 @@ def test_silicas_six_photon_coefficients_differ_as_the_register_says():
 
 
 def test_the_quoted_copies_of_li_et_al_disagree_as_the_register_says():
-    # TC-1217: per atom in couairon_2005, per volume in jing_2012; 2.1e22 cm^-3.
+    # TC-1219: per atom in couairon_2005, per volume in jing_2012; 2.1e22 cm^-3.
     per_volume = _value("couairon_2005/sigma6_li") * 2.1e22
     assert per_volume / _value("jing_2012/sigma6_li") == pytest.approx(
         1e7, rel=0.1, abs=0.0
@@ -161,6 +161,6 @@ def test_queres_record_holds_a_model_and_no_dataset():
     assert record.datasets == ()
     (formula,) = record.formulas
     assert formula["material"] == "MgO"
-    # TC-1216: the model's collision rate, 0.77 fs^-1, is a time of 1.30 fs.
+    # TC-1218: the model's collision rate, 0.77 fs^-1, is a time of 1.30 fs.
     rate = _coefficients("quere_2001")["omega_c"]
     assert 1 / rate == pytest.approx(1.30, abs=0.005)
