@@ -22,7 +22,8 @@ transitions' (p. 5): the authors' onset of interband transitions is conditional 
 onset ... is located at ~7.7 eV'), so it is not a dataset. Their earlier papers took the \
 7.7 eV structure as the exciton; this one prefers 7.0 eV.
 
-THE 6.5 eV THAT SIMULATIONS TAKE AS YAG'S GAP (silva_2012, cheng_2018) is not printed here. \
+THE 6.5 eV THAT MODELS TAKE AS YAG'S GAP (silva_2012, cheng_2018, galinis_2015, xu_2007) is \
+not printed here. \
 By Eqs. (1)-(3) the absorption constant at 6.5 eV is 13 cm^-1 at 292 K, as in Fig. 1: a place \
 on the tail, below the exciton. At 78 K the rule extrapolates to 0.05 cm^-1, outside its range; \
 the curve drawn there is near 10 cm^-1 (by eye), a background and not the tail.
