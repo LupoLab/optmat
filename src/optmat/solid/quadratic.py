@@ -162,12 +162,17 @@ class Coefficient:
     def __post_init__(self) -> None:
         """Check the state, the sign and what each of them must state.
 
+        Numbers become floats, so that 293 and 293.0 give one digest.
+
         Raises
         ------
         DataError
             If any of them is unknown or lacks its source or reason, or the numbers
             are not meaningful.
         """
+        for name in ("value", "uncertainty", "temperature"):
+            object.__setattr__(self, name, float(getattr(self, name)))
+        object.__setattr__(self, "wavelengths", tuple(map(float, self.wavelengths)))
         component_index(self.component)
         problem = ""
         if self.state not in COEFFICIENT_STATES:

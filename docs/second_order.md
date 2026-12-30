@@ -122,15 +122,20 @@ coefficients as measured, and in the Kleinman-symmetric tensor.
 
 - **$d_{31}$.** Published magnitudes run from 0.04 (Shoji et al.) to 0.26 pm/V (Klein et
   al. 2003, p. 166, [doi:10.1016/s0925-3467(02)00360-9](<https://doi.org/10.1016/s0925-3467(02)00360-9>)).
-  The first is used (TC-1208).
+  An earlier paper of the same group (Klein et al. 2000, p. 268,
+  [doi:10.1080/00150190008008792](https://doi.org/10.1080/00150190008008792)) derives
+  −0.47 pm/V from the difference of two larger numbers, and allows anything from −0.92 to
+  −0.03. Shoji et al.'s is used (TC-1208).
 - **The signs of $d_{33}$ and $d_{15}$** relative to $d_{31}$ are not measured in any source
-  found. $d_{33}$ enters no `ooe` or `oeo` interaction. It matters where all three waves are
+  found. $d_{33}$ enters only the `eee` interaction, where all three waves are
   extraordinary: at $\phi = 0$ and $\theta = 60°$, $d_\mathrm{eff}$ is 0.047 pm/V with the chosen
   sign and −0.007 pm/V with the other.
 - **Klein et al.'s effective coefficients** (p. 165) are not used by the tensor. One of the
   three agrees with it, and two lie outside their uncertainties (TC-1213). The table gives
   $d_\mathrm{eff}$ at the phase-matching angle $\theta$, as Klein et al. write it, and at
-  $\theta + \rho$ with the walk-off angle $\rho$, as Shoji et al. do:
+  $\theta + \rho$ with the walk-off angle $\rho$, as Shoji et al. do. A range in optmat's
+  columns is not an uncertainty: it spans the two $YZ$ cuts, $\phi$ = 90° and 270°, and the
+  measured and the Kleinman-symmetric tensor:
 
   | Second harmonic of 1.064 µm | Klein et al. (pm/V) | optmat, $\theta$ | optmat, $\theta + \rho$ |
   | --- | --- | --- | --- |
@@ -140,6 +145,10 @@ coefficients as measured, and in the Kleinman-symmetric tensor.
 
   With the ±5 % of $d_{22}$ added in quadrature, the difference in the $YZ$ plane is about 2 combined
   uncertainties. The one in the $XZ$ plane is the conflict in $d_{31}$.
+- **Another measurement of type I** agrees with the tensor and not with Klein et al.: Velsko
+  et al. (1991, Table VI, p. 2187, [doi:10.1109/3.135177](https://doi.org/10.1109/3.135177))
+  found 2.04 pm/V for the second harmonic of 1.064 µm, on a polished plate against KDP with
+  $d_{36}$ = 0.39 pm/V. They state no uncertainty for it and no plane.
 
 (second-order-from-parts)=
 ## A tensor of your own

@@ -48,7 +48,7 @@ wavelength_nm = 1064
 sign = "convention"
 sense = "+"
 register = "TC-1208"
-notes = "Published magnitudes range from 0.04 (Shoji et al. 1999) to 0.26 pm/V (Klein et al. 2003)"
+notes = "Published magnitudes range from 0.04 (Shoji et al. 1999) to 0.26 pm/V (Klein et al. 2003); Klein et al. (2000) derive -0.47 pm/V, between -0.92 and -0.03"
 
 [coefficients.d33]
 state = "value"
