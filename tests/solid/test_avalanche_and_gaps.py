@@ -4,7 +4,7 @@
 
 """Avalanche coefficients, damage thresholds and gaps of YAG, silica, quartz and KDP.
 
-The curated values against what can be recomputed from them (TC-1200 to TC-1205).
+The curated values against what can be recomputed from them (TC-1211 to TC-1216).
 """
 
 import math
@@ -142,7 +142,7 @@ def test_galinis_cross_section_is_the_drude_value_of_the_collision_time():
     tau = _value("galinis_2015/model_collision_time") * 1e-15
     index = _value("galinis_2015/model_refractive_index")
     # 5.6e-22 printed; 5.91e-22 with the printed index 1.74 (5.3 % low) and 5.67e-22
-    # with YAG's index 1.815 (1.2 % low, the digits dropped): TC-1204.
+    # with YAG's index 1.815 (1.2 % low, the digits dropped): TC-1215.
     assert sigma / _drude_cross_section(tau, index, 1055e-9) == pytest.approx(
         0.947, rel=0.0, abs=2e-3
     )

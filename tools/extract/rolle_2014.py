@@ -6,7 +6,7 @@
 
 Only the two rows the paper fits itself are taken; the others are Duchateau et al.'s
 (2011). The library writes powers of ten without a caret ("10-59"); the table's image
-shows 1.0 x 10^-59 s^-1 cm^10 W^-5 and 9000 fs (TC-1205).
+shows 1.0 x 10^-59 s^-1 cm^10 W^-5 and 9000 fs (TC-1216).
 """
 
 import re

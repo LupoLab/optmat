@@ -326,8 +326,8 @@ TC-393, TC-325 onwards):
   L. Sudrie et al., Phys. Rev. Lett. 89, 186601 (2002); Keldysh, Sov. Phys. JETP 20,
   1307 (1965).
   - G. Duchateau et al., Phys. Rev. B 83, 075114 (2011): the constants of KDP's
-    ionisation through defect states (TC-1205).
-- **YAG's band gap and nonlinear absorption** (its models assume 6.5 eV; TC-1202):
+    ionisation through defect states (TC-1216).
+- **YAG's band gap and nonlinear absorption** (its models assume 6.5 eV; TC-1213):
   - values not yet curated, awaiting a verified copy: T. Tomiki et al., J. Phys. Soc.
     Jpn. 58, 1801 (1989) and 62, 1388 (1993); Y.-N. Xu and W. Y. Ching, Phys. Rev. B 59,
     10530 (1999); A. G. Okhrimchuk et al., Laser Phys. 19, 1415 (2009);

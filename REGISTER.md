@@ -33059,7 +33059,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
 
-## TC-1200 xu_2007 (Xu et al., Opt. Commun. 274, 163 (2007)) (2026-12-28)
+## TC-1211 xu_2007 (Xu et al., Opt. Commun. 274, 163 (2007)) (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/xu_2007.toml`; `tools/extract/xu_2007.py`
   (Table 1, pdf p. 4); `tests/solid/test_avalanche_and_gaps.py`.
@@ -33084,7 +33084,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   curated; N_0 (2.67e22 and 2.2e22 cm^-3) is not, for what it counts is not stated.
 - **Status:** open.
 
-## TC-1201 hu_2022 (Hu et al., Opt. Express 30, 8949 (2022)) (2026-12-28)
+## TC-1212 hu_2022 (Hu et al., Opt. Express 30, 8949 (2022)) (2026-12-28)
 
 - **Transcribed (text, pdf p. 6):** fitted coefficients of fused silica at 810 nm: alpha
   4 cm2/J, the same for linear and circular polarisation, and sigma_6 4e13 (linear) and
@@ -33115,7 +33115,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Not curated:** the transmission curves and absorption thresholds (figures only).
 - **Status:** open.
 
-## TC-1202 hrabovsky_2021 (Hrabovsky et al. (2021), doi 10.1364/ome.417670) (2026-12-28)
+## TC-1213 hrabovsky_2021 (Hrabovsky et al. (2021), doi 10.1364/ome.417670) (2026-12-28)
 
 - **Transcribed:** YAG's Sellmeier formula (Table 1, pdf p. 5; no unresolved cells), as a
   record: its term - C_E lambda^2 has no form in the package's models. No dataset.
@@ -33133,7 +33133,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   index are not held.
 - **Status:** open (YAG's gap from its primary sources).
 
-## TC-1203 grojo_2013 (Grojo et al., Phys. Rev. B 88, 195135 (2013)), and a new quantity (2026-12-28)
+## TC-1214 grojo_2013 (Grojo et al., Phys. Rev. B 88, 195135 (2013)), and a new quantity (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/grojo_2013.toml`; `tools/extract/grojo_2013.py`
   (Table I, pdf p. 2); `src/optmat/vocabulary.py`.
@@ -33154,7 +33154,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Not curated:** silicon and the other solids' thresholds (Figs. 4 and 5 only).
 - **Status:** the new quantity decided (2026-12-28) by C. Brahms; open: the doubts above.
 
-## TC-1204 galinis_2015 (Galinis et al., Phys. Rev. A 92, 033857 (2015)) (2026-12-28)
+## TC-1215 galinis_2015 (Galinis et al., Phys. Rev. A 92, 033857 (2015)) (2026-12-28)
 
 - **Transcribed (text, pdf p. 2):** simulation inputs for YAG at 1055 nm, all assumed and
   unsourced: n0 1.74, n2 6.5e-16 cm2/W, sigma 5.6e-22 m2, tau_c 0.1 fs, 2.1e22
@@ -33170,7 +33170,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Not curated:** the absence of damage at 8.8 uJ, a statement about one energy.
 - **Status:** open.
 
-## TC-1205 rolle_2014 (Rolle et al., Phys. Rev. A 90, 023834 (2014)) (2026-12-28)
+## TC-1216 rolle_2014 (Rolle et al., Phys. Rev. A 90, 023834 (2014)) (2026-12-28)
 
 - **Read:** the arXiv preprint 1405.4171v1, the copy held; not compared with the
   journal's version. `tools/extract/rolle_2014.py` (Table II, pdf p. 4).
