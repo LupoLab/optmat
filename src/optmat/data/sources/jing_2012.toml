@@ -284,8 +284,8 @@ quantity = "electron_collision_time"
 unit = "fs"
 abscissa = "none"
 use = "reproduced"
-reproduced_from = ["Q. Sun, H. Jiang, Y. Liu, Z. Wu, H. Yang and Q. Gong, Opt. Lett. 30, 320 (2005)"]
-notes = "p. 4744: 'it agrees well with the measured collision time of 1.7 fs at the electron density near 5 x 10^19 cm^-3 [39]'."
+reproduced_from = ["sun_2005"]
+notes = "p. 4744: 'it agrees well with the measured collision time of 1.7 fs at the electron density near 5 x 10^19 cm^-3 [39]'. The original, sun_2005, prints the same mean and density: agrees."
 
 [[datasets]]
 id = "lidt_model"
