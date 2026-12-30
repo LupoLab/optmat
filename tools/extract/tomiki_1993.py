@@ -7,7 +7,7 @@
 The table lists the maxima of three spectra side by side, each as a mark ("ws", a weak
 shoulder) and an energy. Only the lowest entry of epsilon_2, which the paper assigns to
 the exciton, is a curated quantity. The library holds the table only as markup; the
-entry was compared with the table's image (TC-1213).
+entry was compared with the table's image (TC-1228).
 """
 
 from _library import Point, archive_html_table, number, write
