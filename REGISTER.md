@@ -33059,6 +33059,264 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
 
+## TC-1200 BBO's setting: the mirror plane normal to X (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[frame]`; `optmat.solid.point_groups`
+  (group `3m`); OEP 9, sections 4.3 and 4.5 and Q1.
+- **Decision:** the maintainer's (Q1): Z along the three-fold axis, X along an a axis of
+  the hexagonal cell and normal to a mirror plane, Y in that plane. d22 is then allowed
+  and d11 is zero. The dielectric axes are the same axes: `setting = +x, +y, +z`.
+- **Checked:** read again for this entry: Boyd (2020, Table 1.5.2,
+  doi:10.1016/c2015-0-05510-1; the library's reading of the table is marked unresolved):
+  3m with the "mirror plane perpendicular to x", yyy = -yxx = -xxy = -xyx. Shoji et al.
+  (1999, pp. 622-623, Table 2, doi:10.1364/josab.16.000620) and Klein et al. (2003,
+  Eqs. 1 and 2, p. 164, doi:10.1016/s0925-3467(02)00360-9) state no mirror, but use d22
+  and d_eff = d31 sin(theta) - d22 cos(theta) sin(3 phi), the form this setting gives
+  (Shoji et al. with the walk-off added to theta).
+  Bache et al. (2013, pp. 362-363, doi:10.1364/ome.3.000357): the mirror is
+  perpendicular to X, and older work that took it parallel has d11 as the largest
+  coefficient. Read for OEP 9 and not again here: the standards on piezoelectric
+  crystals, which put X along an a axis, normal to a mirror (IRE 1949, section 1.8,
+  pp. 1383-1384, doi:10.1109/JRPROC.1949.229975; ANSI/IEEE 176-1987, section 3.2.5,
+  p. 16, doi:10.1109/IEEESTD.1988.79638).
+- **Doubt:** suppliers may state cuts in the other setting. Eimerl et al. (1987,
+  p. 1973, doi:10.1063/1.339536) place the mirror normal to y ("the mirror plane is the
+  two-axis") and so have d11; their values need a mapped frame.
+- **Status:** decided.
+
+## TC-1201 BBO's senses of +Y and +Z are fixed by its coefficients (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[[senses]]`; OEP 9, sections 4.3 and 4.5
+  and Q2.
+- **Decision:** the maintainer's (Q2): +Y is the sense for which d22 is positive, +Z the
+  sense for which d31 is positive, and +X completes a right-handed frame. Point group 3m
+  leaves these two senses free: 180 degrees about Z reverses d22 and keeps d31, 180
+  degrees about Y reverses d31 and keeps d22. Both signs are therefore conventions, not
+  measurements.
+- **Alternative not taken:** the piezoelectric standards (TC-1200) fix the senses by
+  positive piezoelectric d33 and d22. No source found ties an optical sign of BBO to
+  them, so every optical sign would be unknown.
+- **Checked:** the two rotations, by the tests of `optmat.solid.point_groups` and by the
+  frame's own check. Klein et al. (2003, p. 166) conclude that d31 and d22 have opposite
+  signs, from 1.76 +- 0.08 pm/V measured in the YZ plane against 2.04 (same signs) and
+  1.84 pm/V (opposite). Their pp. 164-166 do not say how the senses of their +Y and +Z
+  were fixed, so this says which of the two inequivalent YZ cuts the sample was, and does
+  not contradict the convention. Bache et al. (2013, p. 362) also state that d22 and d31
+  have opposite signs in BBO; that page does not say how the senses are fixed.
+- **Doubt:** the convention does not say which way a given sample's +Y and +Z point. The
+  sign of d31 relative to d22 changes d_eff between the cuts at phi = 90 and 270 degrees.
+  Only d22 and d31 of a measured tensor can carry the sign status `convention`: a
+  `CrystalBundle` refuses it for d33 and d15, whose signs are measured, chosen or unknown.
+  In a tensor derived by the permutation mean, d15 is joined to d31 and may take its status;
+  d33 may not.
+- **Status:** decided.
+
+## TC-1202 BBO's second-order coefficients are not curated yet (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[coefficients]`; OEP 9, phase 2.
+- **Open:** d22, d31, d33 and d15 are `unavailable` in the record. The crystal gives
+  BBO's axes and linear models, and refuses its tensor. Phase 2 enters the values with
+  their sources.
+- **Status:** open.
+
+## TC-1203 Sheik-Bahae & Ebrahimzadeh 1997: n2 of five crystals at 850 nm (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/sheik_bahae_1997.toml`;
+  `tools/extract/sheik_bahae_1997.py`.
+- **Extracted:** M. Sheik-Bahae and M. Ebrahimzadeh, Opt. Commun. 142, 294 (1997), Table
+  2 (group library `tbl_2`), the 'this work' column with its printed uncertainties, in
+  10^-16 cm^2/W at 850 nm, Kerr-lens autocorrelation, 120 fs: KTP 10.8 +- 2, KNbO3 18.7
+  +- 3.5, BBO 3.65 +- 0.6, LBO 1.91 +- 0.4, ZnS 67.0 +- 8. LBO and KNbO3 are registered
+  as materials for it.
+- **Checked:** the library marks no cell unresolved and agrees on the structure; the
+  header and the measured column were compared with the table's image, and the
+  geometries with Table 1's image and the text.
+- **Doubt:** (1) BBO's value (an extraordinary beam at 29.2 deg to the optic axis) is a
+  mixture of tensor components, and the paper subtracts no cascaded contribution; Bache
+  et al. 2013 estimate one comparable with the printed uncertainty (TC-1208). (2) For
+  KNbO3 the text (phase matching along x; pump polarised along z) and Table 1 (theta =
+  90 deg, phi = 90 deg; index n_x) do not agree on the geometry. (3) For LBO the text
+  prints n2 of about 1.1 x 10^-16 cm^2/W (p. 297) against the table's 1.91; the table's
+  value is recorded. (4) The printed uncertainties (16 to 21 %) sit at or below the
+  text's 20 %.
+- **Decision:** `nonlinear_index`, coefficient `self`, part `unknown`, all
+  `use = "primary"`. `axis = "z"` for KTP (Table 1 prints its index as n_z); no `axis`
+  for BBO and LBO (the field is along no principal axis) or for KNbO3 (doubt 2).
+- **Status:** open (second curator's review).
+
+## TC-1204 Li et al. 2001: n2 of five z-cut crystals at 780 nm, two polarizations (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/li_2001.toml`; `tools/extract/li_2001.py`.
+- **Extracted:** H. P. Li et al., Opt. Mater. 15, 237 (2001), Table 1 (group library <!-- codespell:ignore mater -->
+  `tbl_1`), the two measured values of each row ([1 0 0], [0 1 0]; 10^-15 cm^2/W, Z-scan,
+  150 fs, beam along z): LiNbO3:MgO 2.0 +- 0.3 and 2.0 +- 0.3, KTA 1.7 +- 0.3 and 1.7 +-
+  0.3, KTP 1.2 +- 0.16 and 0.94 +- 0.16, BBO 0.40 +- 0.05 and 0.32 +- 0.05, LBO 0.26 +-
+  0.03 and 0.19 +- 0.03. LiNbO3-MgO (6 mol% MgO) is registered as a material for it.
+- **Checked:** the library holds the table only as markup (no cells, structure
+  unchecked), so it is read with `archive_html_table`; every cell of the table was
+  compared with its image and agrees.
+- **Doubt:** BBO's two values differ by 20 % although both are ordinary waves along the
+  optic axis, for which the chi(3) self-action term of a 3m crystal does not depend on
+  the direction of the field; the paper reads it as anisotropy, Bache et al. 2013 leave
+  it unexplained. No cascaded contribution is subtracted. The text's 20 % error is above
+  the printed +- (12 and 16 %).
+  The paper does not define the frame of [1 0 0] and [0 1 0] for the biaxial crystals.
+- **Decision:** ten datasets, all `use = "primary"`, the direction of the field in each
+  dataset's notes. `axis = "o"` for both directions in BBO and LiNbO3:MgO; `x` and `y`
+  for KTP and KTA, taking [1 0 0] and [0 1 0] as the dielectric x and y (an assumption,
+  stated in the record); none for LBO, whose axis correspondence was not checked.
+- **Status:** open (second curator's review).
+
+## TC-1205 Rodriguez & Taylor 1998: cross-phase n2 of four materials, 800 nm pump, 400 nm probe (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/rodriguez_1998.toml`;
+  `tools/extract/rodriguez_1998.py`.
+- **Extracted:** G. Rodriguez and A. J. Taylor, Opt. Lett. 23, 858 (1998), Table 2 (group
+  library `tbl_2`), the measured column, in 10^-16 cm^2/W: fused silica 3.14 +- 0.42, BK-7
+  4.15 +- 1.0, beta-BBO o-ray 3.49 +- 0.75 and e-ray 5.15 +- 0.50, KD*P o-ray 4.35 +-
+  0.97 and e-ray 4.61 +- 0.72. BK-7 is recorded under BK7, KD*P under DKDP.
+- **Checked:** the library marks one cell unresolved, the row label 'KD*P' (row 6,
+  column 0); in the table's image it reads KD*P. Every cell of the table was compared
+  with the image. The script checks the first column row by row, so each ray is taken
+  under its own crystal.
+- **Doubt:** (1) the printed n2 has the cross-phase factor 2 divided out (the probe's
+  phase change is written with 2 n2, p. 858), so it is recorded with coefficient `self`
+  and the defining relation as a parameter; a reader taking it for the index a probe
+  sees would be a factor 2 low. (2) The cut and the angle of propagation are not
+  stated: the e ray's field direction is unknown, and a second-order contribution
+  (the probe is the pump's second harmonic) cannot be judged. (3) BBO's e-ray value is
+  1.5 times its o-ray value, without a stated reason.
+- **Decision:** abscissa the pump wavelength, `probe_nm = 400`; `axis = "o"` for the o
+  rays, none for the e rays. The printed +- is the standard deviation of 20 to 40
+  measurements: level `1 sigma`.
+- **Needs a decision:** whether a value defined with the factor 2 divided out is
+  `coefficient = "self"` (as recorded) or should be stored doubled as `probe`.
+- **Status:** open.
+
+## TC-1206 Hache et al. 1995: n2 of BBO and KTP at 800 nm, from the text (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/hache_1995.toml` (inline points).
+- **Transcribed:** F. Hache et al., Opt. Lett. 20, 1556 (1995), p. 1556: n2 = 0.45 +- 0.1
+  x 10^-15 cm^2/W for BBO and 2.4 +- 0.5 x 10^-15 cm^2/W for KTP, both 'far from SHG
+  phase-matching and cascaded effects', Z-scan, 100 fs (BBO: 1 mm crystal). The paper
+  prints no table.
+- **Checked:** the sentence was read in the group library's copy, whose readings of
+  that page agree (the library's unresolved blocks are the two propagation equations of
+  p. 1557).
+- **Doubt:** neither the angle nor the polarisation of these measurements is stated
+  (nor the KTP crystal), so the tensor component and the size of any cascaded
+  contribution are unknown.
+- **Decision:** both `use = "primary"`, no `axis`.
+- **Status:** open (second curator's review).
+
+## TC-1207 Moses et al. 2007: n2 of BBO at 800 nm from the mismatch of zero self-phase modulation (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/moses_2007.toml` (inline point).
+- **Transcribed:** J. Moses, B. A. Malomed and F. W. Wise, Phys. Rev. A 76, 021802(R)
+  (2007), pp. 021802-2 to 021802-3: n2 = (4.6 +- 0.8) x 10^-16 cm^2/W, from Delta k =
+  -31 +- 5 pi/mm, 'assuming d_eff = 1.8 pm/V'; 110 fs.
+- **Checked:** the sentence was read in the group library's copy.
+- **Doubt:** the value is the Kerr index that an assumed cascaded index cancels: it
+  scales as d_eff^2 and its printed uncertainty holds nothing for d_eff. Bache et al.
+  2013 recompute it with d_eff = 2.05 pm/V as 5.54 +- 0.98 x 10^-20 m^2/W (TC-1208).
+  The ordinary polarisation is inferred from type I phase matching and stated by Bache
+  et al., not by the paper's text as read.
+- **Decision:** recorded as printed, `axis = "o"`, the assumed d_eff as a parameter
+  (`assumed_d_eff_pm_v`, a free parameter). `use = "primary"` although the value is tied
+  to an assumed d_eff: decided by C. Brahms (2026-12-28), for this value and for Bache
+  et al.'s own (TC-1208); a fit that uses either carries the d_eff with it.
+- **Needs a decision:** the name of the parameter that carries the assumption.
+- **Status:** open.
+
+## TC-1208 Bache et al. 2013: n2 of BBO at 1032 nm, and the paper's evaluated value (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/bache_2013.toml` (inline points).
+- **Transcribed:** M. Bache et al., Opt. Mater. Express 3, 357 (2013): (a) Eq. 29 (p. <!-- codespell:ignore mater -->
+  370), the paper's own measurement, n2 = 4.87 +- 0.44 x 10^-20 m^2/W at 1.032 um, 46 fs,
+  by the method of TC-1207 with d_eff = 2.08 pm/V; (b) p. 371, the proposed value from
+  its evaluation of the literature, n2 = 5.1 x 10^-20 m^2/W at 800 nm (c11 = 5.0 x 10^-22
+  m^2/V^2, from Delta_1111 = 52.3 +- 7.7 x 10^-24 m^2/V^2, Eq. 31).
+- **Checked:** both passages were read in the group library's copy; Tables 1 and 2 were
+  compared with their images (not extracted, below). The convention is the record's:
+  n2 = 3 c11 / (4 n^2 eps0 c).
+- **Doubt (a finding):** Table 1 and Eq. 23 (p. 367) enter a value of Li et al., Opt.
+  Commun. 144, 75 (1997) as measured at 1064 nm along the optic axis and add the 1064 nm
+  cascade estimate. Li et al. 1997 measured at 532 nm only; the value is their Z-scan of
+  a crystal cut for phase-matched SHG of 1064 nm. The point enters the mean of Eq. 31
+  with the wrong wavelength, angle and correction. The value is dataset `n2_BBO_pm`
+  of `li_1997` (TC-1209).
+- **Decision:** (a) `use = "primary"`, `axis = "o"`; (b) `use = "check"`: an evaluation
+  of other sources' values, never fitted beside them.
+- **Needs a decision:** (1) Table 1 (literature chi(3)_eff as reported and as corrected
+  for the cascade), Table 2 (c11, c10, c16, c33 and their Miller's deltas) and Eq. 31
+  are not recorded: `nonlinear_susceptibility` has no convention entry for a crystal's
+  real-field tensor component and no parameter for the component, and there is no
+  quantity for a Miller's delta. (2) Resolved: Li et al. 1997 and Ganeev et al.
+  2004 are records now (TC-1209, TC-1210), the group library having labelled their
+  tables. (3) Tan et al. 1993 gives the intrinsic chi(3) of BBO as a ratio to
+  BK7 in another convention (P = eps0 chi |E|^2 E / 2): the same vocabulary question.
+  (4) Whether the propagation angle of a mixed-component value should be a parameter.
+- **Status:** open.
+
+## TC-1209 Li et al. 1997: n2 of five SHG crystals at 532 nm, z-cut and phase-matching cut (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/li_1997.toml`; `tools/extract/li_1997.py`.
+- **Extracted:** H. Li et al., Opt. Commun. 144, 75 (1997), every measured n2 (10^-16
+  cm^2/W, Z-scan, 25 ps, 532 nm). Table 1 (group library `tbl_1`; z-cut, field along
+  [100] and [010]): LBO 2.8 +- 0.5 and 1.8 +- 0.4, BBO 4.8 +- 0.9 and 4.0 +- 0.8, KTA
+  36 +- 7.2 and 36 +- 7.2, KTP 37 +- 7.4 and 30 +- 6, LiNbO3 53 +- 10 and 53 +- 10.
+  Table 2 (`tbl_2`; cut at the phase-matching angle for SHG of 1064 nm): LBO 2.1 +- 0.4,
+  BBO 5.0 +- 1.0, KTP 46 +- 9.2.
+- **Checked:** the library holds Table 1 only as markup (no cells, structure unchecked),
+  read with `archive_html_table`; Table 2 has cells, structure agreed, none marked.
+  Every cell of both tables was compared with its image and agrees. The text's KTP
+  value, (3.7 +- 0.7) x 10^-15 cm^2/W (p. 77), agrees with the table's 37 +- 7.4.
+- **Doubt:** Table 2 gives neither the angles nor the polarisation, so its values are
+  mixtures of tensor components that the paper does not specify. The paper does not
+  define the frame of [100] and [010] for the biaxial crystals. The two z-cut BBO values
+  differ although both are ordinary waves along the optic axis (as in TC-1204). No
+  cascaded contribution is subtracted. Bache et al. 2013 enter this paper's BBO value
+  of Table 2 as a 1064 nm, theta = 0 measurement (TC-1208).
+- **Decision:** thirteen datasets, all `use = "primary"`. Axes as in TC-1204: `o` for
+  both directions in BBO and LiNbO3, `x` and `y` for KTP and KTA (an assumption, stated
+  in the record), none for LBO and none for the three values of Table 2. The two-band
+  'theory' column, the two-photon absorption coefficients and the damage thresholds are
+  not extracted.
+- **Status:** open (second curator's review).
+
+## TC-1210 Ganeev et al. 2004: n2 of KDP, BBO and LiNbO3 at 1064 and 532 nm (2026-12-28)
+
+- **Where:** `src/optmat/data/sources/ganeev_2004.toml`; `tools/extract/ganeev_2004.py`.
+- **Extracted:** R. A. Ganeev et al., Opt. Commun. 229, 403 (2004), the gamma column
+  (10^-20 m^2/W; Z-scan, 55 ps) of every measured row. Table 2 (group library `tbl_2`;
+  1064 nm), Gaussian decomposition then paraxial analysis: KDP theta = 59 deg, R_d =
+  0.6 cm, 3.5 and 4.6; KDP 59 deg, R_d = 1.6 cm, 4.6 and 4.6; KDP 78 deg 3.8 and 4.4;
+  KDP 90 deg 2.5 and 2.6; BBO 51 deg 7.4 and 7.4; LiNbO3 90 deg 5.4 and 6.0. Table 3
+  (`tbl_3`; 532 nm): KDP 41 deg 2.8, KDP 78 deg 2.5, BBO 51 deg 8.0.
+- **Checked:** the library holds Table 2 only as markup, the reading of a table printed
+  sideways: broken header cells, digits separated by spaces ('3 . 5'), each angle on a
+  row of its own with garbled symbols. The script removes the spaces and checks the
+  crystal, angle, L and R_d of every row against the rows expected. Table 3 has cells,
+  structure agreed, none marked. Every cell used was compared with the tables' images:
+  the numbers agree.
+- **Doubt:** the polarisation of the beam in the crystals is not given, so each value
+  is a mixture of tensor components fixed by theta and an unstated polarisation. Table 3
+  does not say which analysis gave its values. The text gives the KDP crystal of Fig. 2
+  as 2 mm long, the table and the caption as 2 cm. The stated error, 30 %, is given with
+  Table 2 only. The BBO values (7.4 and 8.0) are above every other measurement of BBO in
+  the catalogue.
+- **Decision:** fifteen datasets. The two analyses of a 1064 nm scan are two reductions
+  of one measurement: the paraxial value is `use = "primary"`, following the paper's own
+  judgement for samples that are not short beside R_d, the Gaussian decomposition value
+  `use = "check"`. The chi(3) and n2 (esu) columns are the same measurement in other
+  units and are not recorded. Relative uncertainty 0.3 for all, level not stated. No
+  axis is set.
+- **Needs a decision:** (1) whether the paraxial analysis is the one to take as primary
+  where the two differ (KDP 59 deg at R_d = 0.6 cm, KDP 78 deg, LiNbO3). (2) Table 1
+  (calculated from a single-oscillator empirical model) is not recorded; it would be a
+  record of kind calculation. (3) As TC-1208 (4): the propagation angle as a parameter.
+- **Status:** open.
+
 ## TC-1211 zelmon_1998: the refractive index of undoped YAG (2026-12-28)
 
 - **Where:** `data/sources/zelmon_1998.toml` (`n_21C`, `sellmeier`),
