@@ -33,6 +33,15 @@ def test_xu_yag_threshold_agrees_with_the_printed_keldysh_parameters():
     assert constant == pytest.approx(constant.mean(), rel=4e-3, abs=0.0)
     assert d.parameters["site"] == "surface"
     assert d.parameters["shots"] == 1
+    assert d.uncertainty.relative == pytest.approx(0.15, rel=1e-12, abs=0.0)
+
+
+def test_xu_quartz_thresholds_are_the_printed_ends_of_the_range():
+    # "grows from 3.7 to 15.2 J/cm2, when the pulse width increases from 70 to 912 fs"
+    d = _catalogue.dataset("xu_2007/damage_SiO2_quartz")
+    assert d.abscissa_values() == pytest.approx([70e-15, 912e-15], rel=1e-12, abs=0.0)
+    assert d.scaled_values() == pytest.approx([3.7, 15.2], rel=1e-12, abs=0.0)
+    assert d.uncertainty.relative == pytest.approx(0.15, rel=1e-12, abs=0.0)
 
 
 def test_xu_avalanche_coefficients_are_fits_and_the_gaps_are_not_measurements():
@@ -54,10 +63,21 @@ def test_hu_six_photon_coefficient_is_the_text_s_not_the_caption_s():
     linear = _value("hu_2022/sigma6_linear")
     density = linear * 12.0**6 * 0.05
     assert 1e18 < density < 2e22
-    assert linear / _value("hu_2022/sigma6_circular") == pytest.approx(
-        2.0, rel=1e-12, abs=0.0
-    )
-    assert _value("hu_2022/avalanche_linear") == _value("hu_2022/avalanche_circular")
+
+
+@pytest.mark.parametrize(
+    ("dataset", "printed", "unit"),
+    [
+        ("avalanche_linear", 4.0, "cm2/J"),
+        ("avalanche_circular", 4.0, "cm2/J"),
+        ("sigma6_linear", 4e13, "cm-3 ps-1 (cm2/TW)6"),
+        ("sigma6_circular", 2e13, "cm-3 ps-1 (cm2/TW)6"),
+    ],
+)
+def test_hu_coefficients_are_as_printed(dataset, printed, unit):
+    d = _catalogue.dataset(f"hu_2022/{dataset}")
+    assert d.unit == unit
+    assert d.scaled_values() == pytest.approx([printed], rel=1e-12, abs=0.0)
 
 
 def test_hrabovsky_yag_formula_gives_the_printed_index():
@@ -83,6 +103,22 @@ def test_grojo_absorption_threshold_is_not_a_damage_threshold():
     assert "damage_threshold_intensity" not in {
         s.quantity for s in sources()["grojo_2013"].datasets
     }
+
+
+@pytest.mark.parametrize(
+    ("material", "printed"),
+    [
+        ("CaF2", 11.8),
+        ("SiO2", 9.0),
+        ("KBr", 7.6),
+        ("ZnS", 3.6),
+        ("ZnSe", 2.7),
+        ("Si", 1.1),
+    ],
+)
+def test_grojo_gaps_are_as_printed(material, printed):
+    gap = _value(f"grojo_2013/band_gap_{material}")  # eV
+    assert gap == pytest.approx(printed, rel=1e-12, abs=0.0)
 
 
 def test_grojo_gap_gives_the_printed_photon_numbers():
@@ -113,6 +149,21 @@ def test_galinis_cross_section_is_the_drude_value_of_the_collision_time():
     assert sigma / _drude_cross_section(tau, 1.815, 1055e-9) == pytest.approx(
         0.988, rel=0.0, abs=2e-3
     )
+
+
+@pytest.mark.parametrize(
+    ("dataset", "printed", "unit"),
+    [
+        ("model_n2", 6.5e-16, "cm2/W"),
+        ("model_molecule_density", 2.1e22, "cm-3"),
+        ("model_band_gap", 6.5, "eV"),
+        ("model_recombination_time", 1.0, "ps"),
+    ],
+)
+def test_galinis_inputs_are_as_printed(dataset, printed, unit):
+    d = _catalogue.dataset(f"galinis_2015/{dataset}")
+    assert d.unit == unit
+    assert d.scaled_values() == pytest.approx([printed], rel=1e-12, abs=0.0)
 
 
 def test_every_galinis_value_is_an_assumed_input():
@@ -148,3 +199,17 @@ def test_rolle_kdp_rates_are_the_five_photon_channel_s():
     assert sigma5.parameters["photons"] == math.ceil(gap / (1239.84198 / 800.0))
     tau = _value("rolle_2014/model_recombination_time_KDP")
     assert tau == pytest.approx(9000.0, rel=1e-12, abs=0.0)
+
+
+def test_rolle_kdp_values_from_others_data_are_not_marked_assumed():
+    # sigma_5 and tau_rec are fitted, tau_c is estimated (p. 3); the other inputs are
+    # taken as given. The critical powers follow from n0 and n2.
+    derived = {"model_sigma5_KDP", "model_recombination_time_KDP"}
+    derived |= {"model_collision_time_KDP"}
+    for d in sources()["rolle_2014"].datasets:
+        assert d.use == "check"
+        own = d.id.rpartition("/")[2] in derived
+        if own:
+            assert "Duchateau et al. (2011)" in str(d.parameters["technique"])
+        expected = not own and d.quantity != "critical_power"
+        assert d.parameters.get("assumed", False) is expected
