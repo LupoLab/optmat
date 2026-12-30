@@ -763,7 +763,7 @@
 "zahedpour_2019": {"size": 16126, "datasets": [["N2", "nonlinear_index"], ["O2", "nonlinear_index"], ["Ar", "nonlinear_index"]], "formulas": []},
 "zeiss_1977": {"size": 5943, "datasets": [["H2", "cauchy_moment"], ["N2", "cauchy_moment"], ["O2", "cauchy_moment"], ["N2O", "cauchy_moment"]], "formulas": []},
 "zelikoff_1953": {"size": 7288, "datasets": [["N2O", "absorption_cross_section"], ["N2O", "oscillator_strength"]], "formulas": []},
-"zelmon_1998": {"size": 5481, "datasets": [["YAG", "refractive_index"]], "formulas": ["YAG"]},
+"zelmon_1998": {"size": 5886, "datasets": [["YAG", "refractive_index"]], "formulas": ["YAG"]},
 "zhang_2008": {"size": 19663, "datasets": [["N2", "refractivity"], ["O2", "refractivity"], ["Ar", "refractivity"], ["CO2", "refractivity"]], "formulas": ["N2", "O2", "Ar", "CO2"]},
 "zhang_2011": {"size": 1388, "datasets": [], "formulas": []},
 "zhang_2014": {"size": 37914, "datasets": [["He", "ionization_model_parameter"], ["Ne", "ionization_model_parameter"], ["Ar", "ionization_model_parameter"], ["Kr", "ionization_model_parameter"], ["Xe", "ionization_model_parameter"], ["Ar+", "ionization_model_parameter"], ["Ar", "ionization_rate"], ["Ar+", "ionization_rate"], ["Ne+", "ionization_model_parameter"]], "formulas": ["Ar"]},

@@ -22,8 +22,8 @@ would have differed from them by about 3.9e-4, twenty times the stated agreement
 an inference, resting on the reading of malitson_1963, not a statement of the paper. The \
 air is taken at the 21 C of the measurements and 101 325 Pa (the pressure is not stated). \
 The wavelengths are read as air wavelengths, as for the other prism papers; read as vacuum \
-wavelengths, n would change by at most 3e-5 (at 0.403 um), a third of the last printed \
-digit (TC-1200).
+wavelengths, n would change by at most 7e-5 (at 5.5 um; 3e-5 at 0.403 um), below the \
+last printed digit (TC-1200).
 
 ACCURACY. '... the standard deviation of the data at any wavelength was less than 2 x \
 10^-4' (p. 4933), over the five runs: the scatter, given as an upper limit. No systematic \
@@ -34,7 +34,11 @@ Bond, 'Measurement of the refractive indices of several crystals', 1965; the ref
 list prints volume 46 of J. Appl. Phys., refractiveindex.info gives volume 36, \
 doi:10.1063/1.1703106) 'by approximately 0.003 throughout the entire spectral range', \
 more in the visible, and 'we were unable to account for the differences' (p. 4934). That \
-is fifteen times the stated scatter. Bond's paper was not at hand.
+is fifteen times the stated scatter. Bond's paper was not at hand. Two later measurements \
+agree with this paper and not with Bond: Y. Sato and T. Taira, Optical Materials Express 4, 876 \
+(2014), doi:10.1364/ome.4.000876, within 1.4e-4 at 0.42-1.6 um, and J. Hrabovsky et al., \
+Optical Materials Express 11, 1218 (2021), doi:10.1364/ome.417670, within 6.5e-4 at 0.403-1.69 um \
+(their formulas against this one; comparisons only, not curated here; TC-1200).
 
 RANGE. The title, the abstract and the text say 0.4-5.0 um; Table 1 and Fig. 1 run from \
 0.403 to 5.500 um. No index was measured between 1.2 and 2.3 um (Table 1, Fig. 1).

@@ -108,14 +108,21 @@ minimum-deviation indices of one Czochralski-grown prism at 21 °C.
   paper gives the scatter of its five runs as below 2e-4.
 - **The gap.** No index was measured between 1.2 and 2.3 µm: there the formula
   interpolates. The zero of the group-velocity dispersion that it gives, 1.605 µm, lies
-  in this gap.
+  in this gap. The two later formulas below put it at 1.63 µm (Sato & Taira) and 1.53 µm
+  (Hrabovský et al.).
 - **Relative to air.** The paper does not state the medium. It calibrated its
   spectrometer on CaF2, to within 2e-5 of Malitson's values, which are read as relative
   to room air (above); so its indices are too.
-- **The absolute index is less certain than the scatter.** The paper finds its indices
-  about 0.003 below Bond's of 1965 and could not account for the difference. Treat the
-  absolute index as uncertain at that level. The difference is nearly constant from 1.1
-  to 4 µm, so it bears less on the dispersion there.
+- **The absolute index is uncertain by a few 1e-4.** The paper finds its indices about
+  0.003 below Bond's of 1965 and could not account for the difference. Two later
+  measurements, not curated, agree with it and leave Bond as the outlier:
+  - Sato & Taira's prism ([2014](https://doi.org/10.1364/ome.4.000876)), within 1.4e-4 at
+    0.42-1.6 µm;
+  - Hrabovský et al.'s ellipsometry ([2021](https://doi.org/10.1364/ome.417670)), within
+    6.5e-4 at 0.403-1.69 µm.
+
+  Sato & Taira do not say whether their index is relative to air or to vacuum. The two
+  differ by about 5e-4, so their agreement does not settle the medium of Zelmon's.
 - **Not covered:** the ultraviolet below 403 nm, dn/dT, and the absorption. The model is
   lossless.
 

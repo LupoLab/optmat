@@ -33094,14 +33094,30 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   to room air (TC-546). An absolute scale would have differed from them by 3.9e-4, so the
   index is read as relative to room air (21 °C, 101 325 Pa). The inference stands or falls
   with that reading of malitson_1963. The wavelengths are read as air wavelengths, as for
-  the other prism papers; as vacuum wavelengths n would change by at most 3e-5.
+  the other prism papers; as vacuum wavelengths n would change by at most 7e-5
+  (at 5.5 µm; 3e-5 at 0.403 µm).
 - **Doubt, the scale:** the paper finds its indices about 0.003 below Bond's (1965) and
   could not account for it (p. 4934): fifteen times the stated scatter. Bond's paper was
   not at hand.
+- **Checked, the scale:** two later measurements of undoped YAG, used for comparison only
+  and not curated here. Each paper's Sellmeier formula is compared with this one, both as
+  printed, at equal wavelengths.
+  - Y. Sato and T. Taira, Optical Materials Express 4, 876 (2014), doi:10.1364/ome.4.000876:
+    a prism at minimum deviation, 420-1600 nm, 23 °C, ±0.0002 (Fig. 5); Eq. (7) and Table
+    2 (undoped). It minus this formula is −9e-5 to +1.4e-4 over 0.42-1.6 µm, −5e-5 at
+    1.064 µm. refractiveindex.info's copy of Bond is 2.9-3.9e-3 above it at 0.45-1.6 µm.
+  - J. Hrabovský et al., Optical Materials Express 11, 1218 (2021), doi:10.1364/ome.417670:
+    ellipsometry, 193-1700 nm; Eq. (1) and Table 1. It is within 6.5e-4 of this formula
+    over 0.403-1.69 µm (the paper gives at most 0.002 from the literature for YAG, p. 3).
+  - Bond is therefore the outlier.
+  - Caveat: Sato and Taira do not say whether their index is relative to air or to
+    vacuum. The two differ by about 5e-4, more than the agreement found, so the
+    comparison alone does not settle the medium of this paper.
 - **Doubt, the range:** the title and the text say 0.4-5.0 µm; Table 1 and Fig. 1 reach
   5.500 µm. The table's range is used.
-- **Status:** the air reading and the table's range decided (2026-12-28) by C. Brahms; open: the 0.003 difference
-  from Bond.
+- **Status:** decided by C. Brahms: the air reading and the table's range (2026-12-28);
+  the scale, uncertain by a few 1e-4 with Bond (1965) as the outlier (2026-12-30). Open:
+  the cause of Bond's difference.
 
 ## TC-1201 YAG's recommended index model (2026-12-28)
 
@@ -33117,9 +33133,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   air raises n by 4.5-5.1e-4 across the range.
 - **Limits:**
   - No index was measured between 1.2 and 2.3 µm. The formula's zero of the
-    group-velocity dispersion, 1.605 µm, lies there.
-  - The absolute index is uncertain at the 3e-3 level, the unexplained difference from
-    Bond (TC-1200), not at the 2e-4 of the scatter. The difference is constant within
-    2.5e-4 from 1.1 to 4 µm, so it bears less on the dispersion there.
+    group-velocity dispersion, 1.605 µm, lies there; Sato and Taira's formula puts it at
+    1.63 µm and Hrabovský et al.'s at 1.53 µm (TC-1200).
+  - The absolute index is uncertain by a few 1e-4, with Bond (1965), 0.003 higher, as the
+    outlier: Sato and Taira (2014) agree within 1.4e-4 at 0.42-1.6 µm and Hrabovský et
+    al. (2021) within 6.5e-4 at 0.403-1.69 µm. The air reading, worth about 5e-4, is not
+    settled by this agreement, since Sato and Taira do not state their medium (TC-1200).
   - Lossless; no dn/dT; nothing below 403 nm.
-- **Status:** decided (2026-12-28) by C. Brahms: the default, the air reading and the range.
+- **Status:** decided by C. Brahms: the default, the air reading and the range
+  (2026-12-28); the uncertainty restated as a few 1e-4, with Bond as the outlier
+  (2026-12-30).
