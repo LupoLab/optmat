@@ -33059,7 +33059,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
 
-## TC-1200 Sheik-Bahae & Ebrahimzadeh 1997: n2 of five crystals at 850 nm (2026-12-28)
+## TC-1203 Sheik-Bahae & Ebrahimzadeh 1997: n2 of five crystals at 850 nm (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/sheik_bahae_1997.toml`;
   `tools/extract/sheik_bahae_1997.py`.
@@ -33073,7 +33073,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   geometries with Table 1's image and the text.
 - **Doubt:** (1) BBO's value (an extraordinary beam at 29.2 deg to the optic axis) is a
   mixture of tensor components, and the paper subtracts no cascaded contribution; Bache
-  et al. 2013 estimate one comparable with the printed uncertainty (TC-1205). (2) For
+  et al. 2013 estimate one comparable with the printed uncertainty (TC-1208). (2) For
   KNbO3 the text (phase matching along x; pump polarised along z) and Table 1 (theta =
   90 deg, phi = 90 deg; index n_x) do not agree on the geometry. (3) For LBO the text
   prints n2 of about 1.1 x 10^-16 cm^2/W (p. 297) against the table's 1.91; the table's
@@ -33084,7 +33084,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   for BBO and LBO (the field is along no principal axis) or for KNbO3 (doubt 2).
 - **Status:** open (second curator's review).
 
-## TC-1201 Li et al. 2001: n2 of five z-cut crystals at 780 nm, two polarizations (2026-12-28)
+## TC-1204 Li et al. 2001: n2 of five z-cut crystals at 780 nm, two polarizations (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/li_2001.toml`; `tools/extract/li_2001.py`.
 - **Extracted:** H. P. Li et al., Opt. Mater. 15, 237 (2001), Table 1 (group library <!-- codespell:ignore mater -->
@@ -33107,7 +33107,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   stated in the record); none for LBO, whose axis correspondence was not checked.
 - **Status:** open (second curator's review).
 
-## TC-1202 Rodriguez & Taylor 1998: cross-phase n2 of four materials, 800 nm pump, 400 nm probe (2026-12-28)
+## TC-1205 Rodriguez & Taylor 1998: cross-phase n2 of four materials, 800 nm pump, 400 nm probe (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/rodriguez_1998.toml`;
   `tools/extract/rodriguez_1998.py`.
@@ -33133,7 +33133,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   `coefficient = "self"` (as recorded) or should be stored doubled as `probe`.
 - **Status:** open.
 
-## TC-1203 Hache et al. 1995: n2 of BBO and KTP at 800 nm, from the text (2026-12-28)
+## TC-1206 Hache et al. 1995: n2 of BBO and KTP at 800 nm, from the text (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/hache_1995.toml` (inline points).
 - **Transcribed:** F. Hache et al., Opt. Lett. 20, 1556 (1995), p. 1556: n2 = 0.45 +- 0.1
@@ -33149,7 +33149,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Decision:** both `use = "primary"`, no `axis`.
 - **Status:** open (second curator's review).
 
-## TC-1204 Moses et al. 2007: n2 of BBO at 800 nm from the mismatch of zero self-phase modulation (2026-12-28)
+## TC-1207 Moses et al. 2007: n2 of BBO at 800 nm from the mismatch of zero self-phase modulation (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/moses_2007.toml` (inline point).
 - **Transcribed:** J. Moses, B. A. Malomed and F. W. Wise, Phys. Rev. A 76, 021802(R)
@@ -33158,22 +33158,22 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Checked:** the sentence was read in the group library's copy.
 - **Doubt:** the value is the Kerr index that an assumed cascaded index cancels: it
   scales as d_eff^2 and its printed uncertainty holds nothing for d_eff. Bache et al.
-  2013 recompute it with d_eff = 2.05 pm/V as 5.54 +- 0.98 x 10^-20 m^2/W (TC-1205).
+  2013 recompute it with d_eff = 2.05 pm/V as 5.54 +- 0.98 x 10^-20 m^2/W (TC-1208).
   The ordinary polarisation is inferred from type I phase matching and stated by Bache
   et al., not by the paper's text as read.
 - **Decision:** recorded as printed, `axis = "o"`, the assumed d_eff as a parameter
   (`assumed_d_eff_pm_v`, a free parameter). `use = "primary"` although the value is tied
   to an assumed d_eff: decided by C. Brahms (2026-12-28), for this value and for Bache
-  et al.'s own (TC-1205); a fit that uses either carries the d_eff with it.
+  et al.'s own (TC-1208); a fit that uses either carries the d_eff with it.
 - **Needs a decision:** the name of the parameter that carries the assumption.
 - **Status:** open.
 
-## TC-1205 Bache et al. 2013: n2 of BBO at 1032 nm, and the paper's evaluated value (2026-12-28)
+## TC-1208 Bache et al. 2013: n2 of BBO at 1032 nm, and the paper's evaluated value (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/bache_2013.toml` (inline points).
 - **Transcribed:** M. Bache et al., Opt. Mater. Express 3, 357 (2013): (a) Eq. 29 (p. <!-- codespell:ignore mater -->
   370), the paper's own measurement, n2 = 4.87 +- 0.44 x 10^-20 m^2/W at 1.032 um, 46 fs,
-  by the method of TC-1204 with d_eff = 2.08 pm/V; (b) p. 371, the proposed value from
+  by the method of TC-1207 with d_eff = 2.08 pm/V; (b) p. 371, the proposed value from
   its evaluation of the literature, n2 = 5.1 x 10^-20 m^2/W at 800 nm (c11 = 5.0 x 10^-22
   m^2/V^2, from Delta_1111 = 52.3 +- 7.7 x 10^-24 m^2/V^2, Eq. 31).
 - **Checked:** both passages were read in the group library's copy; Tables 1 and 2 were
@@ -33184,7 +33184,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   cascade estimate. Li et al. 1997 measured at 532 nm only; the value is their Z-scan of
   a crystal cut for phase-matched SHG of 1064 nm. The point enters the mean of Eq. 31
   with the wrong wavelength, angle and correction. The value is dataset `n2_BBO_pm`
-  of `li_1997` (TC-1206).
+  of `li_1997` (TC-1209).
 - **Decision:** (a) `use = "primary"`, `axis = "o"`; (b) `use = "check"`: an evaluation
   of other sources' values, never fitted beside them.
 - **Needs a decision:** (1) Table 1 (literature chi(3)_eff as reported and as corrected
@@ -33192,13 +33192,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   are not recorded: `nonlinear_susceptibility` has no convention entry for a crystal's
   real-field tensor component and no parameter for the component, and there is no
   quantity for a Miller's delta. (2) Resolved: Li et al. 1997 and Ganeev et al.
-  2004 are records now (TC-1206, TC-1207), the group library having labelled their
+  2004 are records now (TC-1209, TC-1210), the group library having labelled their
   tables. (3) Tan et al. 1993 gives the intrinsic chi(3) of BBO as a ratio to
   BK7 in another convention (P = eps0 chi |E|^2 E / 2): the same vocabulary question.
   (4) Whether the propagation angle of a mixed-component value should be a parameter.
 - **Status:** open.
 
-## TC-1206 Li et al. 1997: n2 of five SHG crystals at 532 nm, z-cut and phase-matching cut (2026-12-28)
+## TC-1209 Li et al. 1997: n2 of five SHG crystals at 532 nm, z-cut and phase-matching cut (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/li_1997.toml`; `tools/extract/li_1997.py`.
 - **Extracted:** H. Li et al., Opt. Commun. 144, 75 (1997), every measured n2 (10^-16
@@ -33214,17 +33214,17 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Doubt:** Table 2 gives neither the angles nor the polarisation, so its values are
   mixtures of tensor components that the paper does not specify. The paper does not
   define the frame of [100] and [010] for the biaxial crystals. The two z-cut BBO values
-  differ although both are ordinary waves along the optic axis (as in TC-1201). No
+  differ although both are ordinary waves along the optic axis (as in TC-1204). No
   cascaded contribution is subtracted. Bache et al. 2013 enter this paper's BBO value
-  of Table 2 as a 1064 nm, theta = 0 measurement (TC-1205).
-- **Decision:** thirteen datasets, all `use = "primary"`. Axes as in TC-1201: `o` for
+  of Table 2 as a 1064 nm, theta = 0 measurement (TC-1208).
+- **Decision:** thirteen datasets, all `use = "primary"`. Axes as in TC-1204: `o` for
   both directions in BBO and LiNbO3, `x` and `y` for KTP and KTA (an assumption, stated
   in the record), none for LBO and none for the three values of Table 2. The two-band
   'theory' column, the two-photon absorption coefficients and the damage thresholds are
   not extracted.
 - **Status:** open (second curator's review).
 
-## TC-1207 Ganeev et al. 2004: n2 of KDP, BBO and LiNbO3 at 1064 and 532 nm (2026-12-28)
+## TC-1210 Ganeev et al. 2004: n2 of KDP, BBO and LiNbO3 at 1064 and 532 nm (2026-12-28)
 
 - **Where:** `src/optmat/data/sources/ganeev_2004.toml`; `tools/extract/ganeev_2004.py`.
 - **Extracted:** R. A. Ganeev et al., Opt. Commun. 229, 403 (2004), the gamma column
@@ -33254,5 +33254,5 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Needs a decision:** (1) whether the paraxial analysis is the one to take as primary
   where the two differ (KDP 59 deg at R_d = 0.6 cm, KDP 78 deg, LiNbO3). (2) Table 1
   (calculated from a single-oscillator empirical model) is not recorded; it would be a
-  record of kind calculation. (3) As TC-1205 (4): the propagation angle as a parameter.
+  record of kind calculation. (3) As TC-1208 (4): the propagation angle as a parameter.
 - **Status:** open.

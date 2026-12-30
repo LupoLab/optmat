@@ -1,5 +1,5 @@
 Eight sources of the Kerr nonlinear index of BBO (beta-BaB2O4) and of the crystals and
-glasses measured with it, 54 datasets (TC-1200 to TC-1207): Sheik-Bahae and Ebrahimzadeh
+glasses measured with it, 54 datasets (TC-1203 to TC-1210): Sheik-Bahae and Ebrahimzadeh
 1997 (850 nm; KTP, KNbO3, BBO, LBO, ZnS), Li et al. 2001 (780 nm, two polarizations;
 LiNbO3:MgO, KTA, KTP, BBO, LBO), Li et al. 1997 (532 nm; LBO, BBO, KTA, KTP and LiNbO3 cut
 normal to z, two polarizations, and LBO, BBO and KTP cut for phase matching), Ganeev et
