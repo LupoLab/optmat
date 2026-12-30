@@ -327,4 +327,6 @@ TC-393, TC-325 onwards):
   1307 (1965). As numbers rather than figures: the collision time of silica against pump
   wavelength (`nagar_2021`, Fig. 2e; TC-1202), the scattering rate of sapphire against
   temperature (`shan_2003`, Fig. 3; TC-1203) and the excited densities against intensity
-  in SiO2, Al2O3 and MgO (`quere_2001`, Fig. 2; TC-1205).
+  in SiO2, Al2O3 and MgO (`quere_2001`, Fig. 2; TC-1205). In hand and not yet curated:
+  P. Martin et al., Phys. Rev. B 55, 5799 (1997), the 150 fs trapping time of quartz
+  (TC-1204).

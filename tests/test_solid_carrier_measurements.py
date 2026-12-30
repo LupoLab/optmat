@@ -143,6 +143,12 @@ def test_silicas_six_photon_coefficients_differ_as_the_register_says():
     assert temnov / keldysh == pytest.approx(3.4, abs=0.05)
 
 
+def test_the_quoted_copies_of_li_et_al_disagree_as_the_register_says():
+    # TC-1206: per atom in couairon_2005, per volume in jing_2012; 2.1e22 cm^-3.
+    per_volume = _value("couairon_2005/sigma6_li") * 2.1e22
+    assert per_volume / _value("jing_2012/sigma6_li") == pytest.approx(1e7, rel=0.1)
+
+
 def test_quartz_and_fused_silica_are_kept_apart():
     assert dataset("mouskeftaras_2012/self_trapping_time").material == "SiO2_quartz"
     assert dataset("temnov_2006/carrier_lifetime_SiO2").material == "SiO2"

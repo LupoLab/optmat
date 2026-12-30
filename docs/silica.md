@@ -201,17 +201,19 @@ response itself, with this f_R and two literature forms, is on {doc}`raman_respo
   DeSalvo et al.'s 266 nm value is twice this dispersion's extrapolation, and the model
   warns there.
 - **Two-photon absorption, multiphoton and field ionisation, and laser damage:** their
-  data are curated (TC-325 onwards). Their models are next. The primary measurements of
-  the carriers that a pulse excites (TC-1200 to TC-1206):
+  data are curated (TC-325 onwards). Their models are next. Measurements of the
+  carriers that a pulse excites (TC-1200 to TC-1206):
   - `temnov_2006`: six-photon ionisation coefficients for linear and circular light at
     800 nm, as a rate per unit volume, and surface-breakdown thresholds;
   - collision times of the hot carriers: `temnov_2006` (0.4 fs), `sun_2005` (1.7 fs) and
     `nagar_2021` (about 0.7 to 0.4 fs for pumps from 1.2 to 2.3 µm);
-  - carrier lifetimes: `temnov_2006` and `sun_2005`; `mouskeftaras_2012` for crystalline
-    quartz (`SiO2_quartz`).
+  - carrier lifetimes: `sun_2005` (170 fs). Those of `temnov_2006` (about 200 fs) and,
+    for crystalline quartz (`SiO2_quartz`), `mouskeftaras_2012` (150 fs) are checks only:
+    the papers do not say whether they measured them.
 
-  They do not agree: the measured six-photon coefficients of silica span five orders of
-  magnitude (a factor 7 in intensity). optmat recommends none of them.
+  They do not agree: the six-photon coefficients of the three original determinations
+  curated here (`temnov_2006`, `mero_2005`, `lenzner_1998`) span five orders of magnitude
+  (a factor 7 in intensity). optmat recommends none of them.
 
 ## The nonlinear bundle
 

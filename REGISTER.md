@@ -33070,22 +33070,29 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the collision times 1.2 and 0.4 fs and sapphire's carrier lifetime 100 ps (primary);
   silica's ~200 fs and the ratios 0.15 and 0.27 (check). 14 datasets.
 - **Checked:** the eight cells the library marks as unresolved (the four row labels and
-  the four sigma_6) against the table's image: all agree. The four thresholds agree too.
+  the four sigma_6) against the table's image, a crop of the published page: all agree.
+  The four thresholds agree too.
   The ratios are 3/20 and 2/7.5. sigma_6 I^6 over a Gaussian pulse of 50 fs FWHM at 12
   TW/cm^2 (sapphire, linear) is 1.30e19 cm^-3, against the printed rho/m* = 1.4e19: the
-  unit is a rate per volume, and the values are consistent with m* = 1. The library's two
-  readings of p. 4's threshold scaling differ (square or sixth root); the sixth root
-  follows from I^6.
+  unit is a rate per volume, and the values are consistent with m* = 1, which they do not
+  determine (Doubt). The library's two readings of p. 4's threshold scaling differ (square
+  or sixth root); the sixth root follows from I^6.
 - **Decision:** recorded as `multiphoton_ionization_cross_section` with the printed unit,
   as lenzner_1998 and mero_2005 (TC-601, TC-603), whose sigma_k and beta_m are also rates
   per volume. The quantity's own definition names only cm^2N s^(N-1).
 - **Doubt:** the m* behind sigma_6 is not stated; nor whether the peak intensity is
   incident or internal, nor how circular intensity is defined. The uncertainty, 10^(+-0.5),
   mainly systematic, is in the notes: the format has no sigma in an exponent (TC-380).
-  Fig. 3(a) shows about half the density that the text gives at 12 TW/cm^2 (by eye).
+  Fused silica was probed 150 fs after the pump, against a relaxation of about 200 fs: its
+  sigma_6 could be low by up to about a factor 2 if uncorrected; the paper does not say
+  (an inference). Read by eye: Fig. 3(a) shows about half the density that the text gives
+  at 12 TW/cm^2; at 10 TW/cm^2 Table I with m* = 1 gives 1.4 to 2.2 times the lines of
+  Fig. 3; and Fig. 2(a) gives sapphire a collision time of about 0.6 fs, not 1.2 fs.
 - **Status:** decided (2026-12-28) by C. Brahms: the coefficients per volume get a quantity of their own, in a
-  separate change that also moves the existing records; until then they stay here. Open:
-  the mass.
+  separate change that also moves the existing records; until then they stay here. OEP 13
+  (a draft) proposes the name `multiphoton_ionization_rate_coefficient`; the four sigma_6
+  of this record belong to that move, beside the records it lists. Open: the mass, and
+  silica's decay before the probe.
 
 ## TC-1201 sun_2005 (Sun et al., Opt. Lett. 30, 320 (2005)) (2026-12-28)
 
@@ -33152,7 +33159,10 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   avalanche coefficient is printed and none is inferred.
 - **Checked:** the sum of sapphire's separate phase shifts, -0.27 and -0.42 rad, is -0.69
   against -0.67 rad for the pair.
-- **Doubt:** whether the 150 fs was measured here or taken from the group's earlier work;
+- **Doubt:** whether the 150 fs was measured here or taken from the group's earlier work:
+  Martin et al., Phys. Rev. B 55, 5799 (1997), not yet curated, fit 150 fs in quartz (p.
+  5805). p. 714 equates the SiO2 lifetime with 300 fs, twice the recorded value; for Al2O3
+  p. 712 says 'several hundreds of ps', against temnov_2006's 100 ps. Also,
   the material is quartz by p. 710 and Sec. 3.2, while the figure says SiO2.
 - **Status:** kept as a check, decided (2026-12-28) by C. Brahms; open: the origin of the 150 fs.
 
@@ -33182,15 +33192,27 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   thresholds at 780 nm, with an avalanche). Temnov et al.'s is 760 and 1.25e5 times the
   others: factors 3.0 and 7.1 in intensity, beyond the stated half decade (and
   Lenzner's 0.9). The weak-field Keldysh limit that jing_2012 calculates, 2.2e-47, is
-  3.4 times below it. The two smaller values come from fits of a rate equation to
-  thresholds with an avalanche term; that this explains the difference is an inference,
-  not shown.
+  3.4 times below it. These are the three original determinations curated. The quoted copies
+  of a fourth, Li et al., Phys. Rev. Lett. 82, 2394 (1999), are left out: 3.0e-56 per
+  volume in jing_2012 and 1.5e-71 s^-1 cm^12/W^6 per atom in couairon_2005 differ by about
+  1e7 at 2.1e22 cm^-3.
+- **Finding, what separates them:** an avalanche term in the fit does not by itself explain
+  the two smaller values. Hu et al., Opt. Express 30, 8949 (2022)
+  (doi:10.1364/oe.449608, p. 8954) fit the transmission of bulk fused silica with one, of
+  the same 4 cm^2/J as lenzner_1998, and find 4e13 cm^-3 ps^-1 (cm^2/TW)^6 = 4e-47 for
+  linear light, 1.9 times below temnov_2006. That pair of coefficients is the one already
+  printed by Rajeev et al., Phys. Rev. Lett. 102, 083001 (2009)
+  (doi:10.1103/PhysRevLett.102.083001), so the two count as one determination. What the
+  smaller values share is that they come from damage thresholds, the larger from carrier
+  density or absorption: that this is the cause is an inference, not shown. OEP 13
+  compares further sources.
 - **Finding, collision time of silica's hot carriers:** 0.4 fs (temnov_2006, 400 nm probe),
   1.7 fs (sun_2005, 800 nm probe; 1.05 fs with the relation the other two use, at the one
   delay whose data are printed), ~0.7 to ~0.4 fs (nagar_2021, 800 nm probe, filaments). The
-  values that simulation papers assume or quote for silica run from 1.36 fs (jing_2012) to
-  23.3 fs (liu_2005), and couairon_2005 gives 10 fs. In sapphire 1.2 fs
-  (temnov_2006), beside jukna_2018's assumed 1 fs.
-- **Decision:** no value is recommended and no model takes one: that is left to a proposal
-  for rate models of solids.
+  values assumed or quoted for silica in optmat's records of simulations run from 1.36 fs
+  (jing_2012) to 23.3 fs (liu_2005), and couairon_2005 gives 10 fs; sun_2005 (p. 320) and
+  nagar_2021 (p. 2) quote values down to 0.2 fs, so the measurements lie inside the range
+  in use. In sapphire 1.2 fs (temnov_2006), beside jukna_2018's assumed 1 fs.
+- **Decision:** no value is recommended and no model takes one: that is left to OEP 13, the
+  proposal for rate models of solids.
 - **Status:** open.
