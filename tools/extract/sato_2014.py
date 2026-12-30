@@ -11,7 +11,7 @@
   the record's formulas; this script checks the record's strings against the cells.
 
 The library holds the three tables as markup only; the cells used were compared with
-the images (TC-1203).
+the images (TC-1233).
 """
 
 import tomllib

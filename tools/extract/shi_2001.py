@@ -5,7 +5,7 @@
 """Extract Shi, Zhang and Shen (2001): the indices and dn/dT of YVO4, 20-140 degrees C.
 
 - **Table 1** (p. 87): n_o and n_e at four laser wavelengths and five temperatures.
-  The library holds it as markup only; every cell was compared with the image (TC-1201).
+  The library holds it as markup only; every cell was compared with the image (TC-1231).
 - **Table 2** (p. 87): the Sellmeier coefficients at each temperature. They are the
   record's formulas; this script checks the record's strings against the cells.
 - **Table 3** (p. 87): dn/dT of both rays. The library marks the header's cells only.

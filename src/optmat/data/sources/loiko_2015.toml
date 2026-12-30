@@ -35,7 +35,7 @@ printed = "dn/dT = [A0 + A1/lambda^2 + A2/lambda^4 + A3/lambda^6] x 10^-6 K^-1"
 variable = "lambda: wavelength in um (the medium is not stated)"
 range = "0.4-2 um (p. 4821)"
 coefficients = { A0 = "11.86", A1 = "1.952", A2 = "0.0780", A3 = "0.0391" }
-check = "Gives 13.69e-6 per K at 1.06 um, against the measured 13.8e-6 of the text (p. 4820), within the 0.2e-6 to which Eq. (2) stands for the fitted Eq. (1) (p. 4821). Checked 2026-12-29 (TC-1202)."
+check = "Gives 13.69e-6 per K at 1.06 um, against the measured 13.8e-6 of the text (p. 4820), within the 0.2e-6 to which Eq. (2) stands for the fitted Eq. (1) (p. 4821). Checked 2026-12-29 (TC-1232)."
 notes = "An expansion of the authors' physical fit, Eq. (1), to their measured points, which are only plotted (Fig. 1)."
 
 [[formulas]]
@@ -47,7 +47,7 @@ printed = "dn/dT = [A0 + A1/lambda^2 + A2/lambda^4 + A3/lambda^6] x 10^-6 K^-1"
 variable = "lambda: wavelength in um (the medium is not stated)"
 range = "0.4-2 um (p. 4821)"
 coefficients = { A0 = "6.34", A1 = "1.872", A2 = "-0.0418", A3 = "0.0693" }
-check = "Gives 8.02e-6 per K at 1.06 um, against the measured 8.0e-6 of the text (p. 4820), within the 0.2e-6 to which Eq. (2) stands for the fitted Eq. (1) (p. 4821). Checked 2026-12-29 (TC-1202)."
+check = "Gives 8.02e-6 per K at 1.06 um, against the measured 8.0e-6 of the text (p. 4820), within the 0.2e-6 to which Eq. (2) stands for the fitted Eq. (1) (p. 4821). Checked 2026-12-29 (TC-1232)."
 notes = "An expansion of the authors' physical fit, Eq. (1), to their measured points, which are only plotted (Fig. 1)."
 
 [[datasets]]

@@ -39,7 +39,7 @@ printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 3.77879, B = 0.070479, C
 variable = "lambda: wavelength in um (the medium is not stated)"
 range = "fitted to four wavelengths, 0.488-1.3414 um"
 coefficients = { A = "3.77879", B = "0.070479", C = "0.045731", D = "0.009701" }
-check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1201)."
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
 notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
 
 [[formulas]]
@@ -51,7 +51,7 @@ printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 3.780527, B = 0.070594, 
 variable = "lambda: wavelength in um (the medium is not stated)"
 range = "fitted to four wavelengths, 0.488-1.3414 um"
 coefficients = { A = "3.780527", B = "0.070594", C = "0.046270", D = "0.009625" }
-check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1201)."
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
 notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
 
 [[formulas]]
@@ -63,7 +63,7 @@ printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 3.782355, B = 0.070636, 
 variable = "lambda: wavelength in um (the medium is not stated)"
 range = "fitted to four wavelengths, 0.488-1.3414 um"
 coefficients = { A = "3.782355", B = "0.070636", C = "0.046955", D = "0.009580" }
-check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1201)."
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
 notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
 
 [[formulas]]
@@ -75,7 +75,7 @@ printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 3.784201, B = 0.070662, 
 variable = "lambda: wavelength in um (the medium is not stated)"
 range = "fitted to four wavelengths, 0.488-1.3414 um"
 coefficients = { A = "3.784201", B = "0.070662", C = "0.047693", D = "0.009539" }
-check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1201)."
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
 notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
 
 [[formulas]]
@@ -87,7 +87,7 @@ printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 3.785769, B = 0.070820, 
 variable = "lambda: wavelength in um (the medium is not stated)"
 range = "fitted to four wavelengths, 0.488-1.3414 um"
 coefficients = { A = "3.785769", B = "0.070820", C = "0.048179", D = "0.009382" }
-check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1201)."
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
 notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
 
 [[formulas]]
@@ -99,7 +99,7 @@ printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 4.607200, B = 0.108087, 
 variable = "lambda: wavelength in um (the medium is not stated)"
 range = "fitted to four wavelengths, 0.488-1.3414 um"
 coefficients = { A = "4.607200", B = "0.108087", C = "0.052495", D = "0.014305" }
-check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1201)."
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
 notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
 
 [[formulas]]
@@ -111,7 +111,7 @@ printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 4.608590, B = 0.107970, 
 variable = "lambda: wavelength in um (the medium is not stated)"
 range = "fitted to four wavelengths, 0.488-1.3414 um"
 coefficients = { A = "4.608590", B = "0.107970", C = "0.053254", D = "0.014313" }
-check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1201)."
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
 notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
 
 [[formulas]]
@@ -123,7 +123,7 @@ printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 4.610330, B = 0.107681, 
 variable = "lambda: wavelength in um (the medium is not stated)"
 range = "fitted to four wavelengths, 0.488-1.3414 um"
 coefficients = { A = "4.610330", B = "0.107681", C = "0.054187", D = "0.014464" }
-check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1201)."
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
 notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
 
 [[formulas]]
@@ -135,7 +135,7 @@ printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 4.611804, B = 0.107499, 
 variable = "lambda: wavelength in um (the medium is not stated)"
 range = "fitted to four wavelengths, 0.488-1.3414 um"
 coefficients = { A = "4.611804", B = "0.107499", C = "0.055024", D = "0.014498" }
-check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1201)."
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
 notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
 
 [[formulas]]
@@ -147,7 +147,7 @@ printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 4.613554, B = 0.017202, 
 variable = "lambda: wavelength in um (the medium is not stated)"
 range = "fitted to four wavelengths, 0.488-1.3414 um"
 coefficients = { A = "4.613554", B = "0.017202", C = "0.055974", D = "0.014652" }
-check = "As printed it gives n_e 0.012-0.111 below Table 1. With B = 0.107202, two digits transposed, it reproduces the four indices to half a unit of the fourth decimal, and B continues the column's trend (0.107499 at 110 C). Checked 2026-12-29 (TC-1201)."
+check = "As printed it gives n_e 0.012-0.111 below Table 1. With B = 0.107202, two digits transposed, it reproduces the four indices to half a unit of the fourth decimal, and B continues the column's trend (0.107499 at 110 C). Checked 2026-12-29 (TC-1231)."
 notes = "MISPRINT: B is printed 0.017202 and should read 0.107202 (see check). The coefficients are given as printed. No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
 
 [[datasets]]

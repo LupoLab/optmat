@@ -33059,7 +33059,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   equal (TC-1197). This decision does not change them.
 - **Status:** done (no change of code, configuration or numbers).
 
-## TC-1200 zelmon_2010: the index and dn/dT of Nd-doped YVO4 (2026-12-29)
+## TC-1230 zelmon_2010: the index and dn/dT of Nd-doped YVO4 (2026-12-29)
 
 - **Where:** `data/sources/zelmon_2010.toml` (`sellmeier_o`, `sellmeier_e`, `dndt_o`,
   `dndt_e`), `tools/extract/zelmon_2010.py`.
@@ -33100,7 +33100,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Status:** open: the difference near 490 nm, and the readings of the medium and the
   temperature, for the maintainers' review.
 
-## TC-1201 shi_2001: indices and dn/dT of YVO4 at 20-140 °C (2026-12-29)
+## TC-1231 shi_2001: indices and dn/dT of YVO4 at 20-140 °C (2026-12-29)
 
 - **Where:** `data/sources/shi_2001.toml`, `tools/extract/shi_2001.py`.
 - **Transcribed:** Table 1 (p. 87): n_o and n_e at 488, 632.8, 1079.5 and 1341.4 nm and at
@@ -33120,7 +33120,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   citation is taken from its first page and no registry confirms it.
 - **Status:** open: the citation is not confirmed by a registry.
 
-## TC-1202 loiko_2015: dn/dT of YVO4 (2026-12-29)
+## TC-1232 loiko_2015: dn/dT of YVO4 (2026-12-29)
 
 - **Where:** `data/sources/loiko_2015.toml`.
 - **Transcribed:** from the text (p. 4820), dn/dT at 1.06 µm, 13.8 (o) and 8.0 (e) × 1e-6
@@ -33137,7 +33137,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   15, 40 and 80 °C); zelmon_2010's curvature gives at most 1.1e-6 for 57 K.
 - **Status:** open: the spread of dn/dT.
 
-## TC-1203 sato_2014: dn/dT and Sellmeier formulas of YVO4 (2026-12-29)
+## TC-1233 sato_2014: dn/dT and Sellmeier formulas of YVO4 (2026-12-29)
 
 - **Where:** `data/sources/sato_2014.toml`, `tools/extract/sato_2014.py`.
 - **Transcribed:** Table 1 (p. 883): dn/dT of 1.0 at.% Nd:YVO4 at 914, 1064 and 1342 nm,
@@ -33154,7 +33154,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   and as much above zelmon_2010, against a stated error of 3e-4.
 - **Status:** open: the disagreement in the index.
 
-## TC-1204 YVO4's recommended index models (2026-12-29)
+## TC-1234 YVO4's recommended index models (2026-12-29)
 
 - **Where:** `data/solid/defaults.toml` (`[YVO4]`), `docs/crystals.md`,
   `tests/solid/test_crystals.py`.
@@ -33165,18 +33165,18 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   1.34 µm.
 - **Numbers:** absolute n_o and n_e of 2.03108 and 2.27102 at 500 nm, 1.96093 and 2.17023
   at 1 µm; birefringence 0.2083 at 1064 nm (shi_2001's own formula gives 0.2082).
-- **Limits:** the absolute index is uncertain at the 1e-3 level (TC-1200, TC-1203). The
+- **Limits:** the absolute index is uncertain at the 1e-3 level (TC-1230, TC-1233). The
   birefringence of the other two sources lies within 6e-4 of the model's: −5.4e-4 at
   488 nm to +0.2e-4 at 633 nm for shi_2001, −5.8e-4 to +3.8e-4 over 0.42-1.6 µm for
-  sato_2014. Beyond 1.6 µm see TC-1205. The sample was doped. Lossless; no temperature dependence.
+  sato_2014. Beyond 1.6 µm see TC-1235. The sample was doped. Lossless; no temperature dependence.
 - **Status:** open: proposed, for the maintainers' decision.
 
-## TC-1205 YVO4 beyond 1.6 µm: Luo et al. and DeShazer (2026-12-29)
+## TC-1235 YVO4 beyond 1.6 µm: Luo et al. and DeShazer (2026-12-29)
 
 - **Where:** `docs/crystals.md`, `tests/solid/test_crystals.py`. Neither paper is curated.
 - **Finding:** Luo et al. (2006, doi:10.1364/ol.31.000616, Table 1, p. 618) measured the
   birefringence from the channelled spectrum of a plate 737 ± 1 µm thick, 2.16-5.31 µm. As
-  printed it lies above TC-1204's model by 0.017 at 2.16 µm, 0.031 at 3.96 µm and 0.040 at
+  printed it lies above TC-1234's model by 0.017 at 2.16 µm, 0.031 at 3.96 µm and 0.040 at
   5.03 µm, against a claim of three correct decimals.
 - **Explanation (optmat's reading, not the paper's):** they set the fringe order M from the
   spacing of two fringes, 1/[d(ν1 − ν2)] = 0.21956 at 3.96 µm (p. 617), taken as Δn. The

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The crystals' recommended models (TC-545, TC-546, TC-1095, TC-1204)."""
+"""The crystals' recommended models (TC-545, TC-546, TC-1095, TC-1234)."""
 
 import dataclasses
 import json
@@ -153,7 +153,7 @@ def _yvo4_as_printed(axis):
 )
 def test_yvo4_against_an_undoped_crystal(axis, expected):
     # Shi et al.'s four laser lines at 20 C minus Zelmon et al.'s formula, as printed:
-    # the differences the register and the manual state, to their last digit (TC-1200).
+    # the differences the register and the manual state, to their last digit (TC-1230).
     data = _dataset(f"shi_2001/n_{axis}_20C")
     index = _yvo4_as_printed(axis).refractive_index(data.vacuum_wavelength())
     difference = data.scaled_values() - np.real(index)
@@ -167,7 +167,7 @@ def test_yvo4_birefringence_is_positive_and_agrees_with_the_undoped_crystal():
         for axis in ("o", "e")
     )
     assert np.all(n_e > n_o)
-    # Shi et al.'s birefringence within the 6e-4 the manual states (TC-1204).
+    # Shi et al.'s birefringence within the 6e-4 the manual states (TC-1234).
     rays = [_dataset(f"shi_2001/n_{axis}_20C") for axis in ("o", "e")]
     measured = rays[1].scaled_values() - rays[0].scaled_values()
     printed = [
@@ -179,14 +179,14 @@ def test_yvo4_birefringence_is_positive_and_agrees_with_the_undoped_crystal():
 
 def test_yvo4_group_index_at_1064_nm():
     # Liang et al. 2011 (p. 3742) print the group indices that Zelmon et al.'s formulas
-    # give, to 4 decimals: an independent evaluation of the coefficients (TC-1200).
+    # give, to 4 decimals: an independent evaluation of the coefficients (TC-1230).
     for axis, printed in (("o", 1.9984), ("e", 2.2221)):
         group = _yvo4_as_printed(axis).group_index(1064e-9)
         assert group == pytest.approx(printed, abs=5e-5)
 
 
 def test_yvo4_infrared_index():
-    # The printed formulas worked out by hand (TC-1200), at 4 and 5 um in air: they pin
+    # The printed formulas worked out by hand (TC-1230), at 4 and 5 um in air: they pin
     # the infrared term, which the comparisons below 1.6 um do not. Rounded to 1e-5.
     # 5 um is the end of the range, whose rounding (5001.36 nm) it can pass: no warning.
     wavelength = vacuum_wavelength_from_standard_air(np.array([4e-6, 5e-6]))
@@ -199,7 +199,7 @@ def test_yvo4_infrared_index():
 def test_yvo4_infrared_birefringence_against_a_channelled_spectrum():
     # Luo et al. 2006, Table 1 (p. 618): fringe orders and wavelengths (um) of a 737 um
     # plate. As printed they contradict the model; 6 orders lower they agree to 1e-3
-    # (TC-1205).
+    # (TC-1235).
     order = np.array([74, 60, 50, 41, 35])
     wavelength = np.array([2.16291, 2.68263, 3.23633, 3.95938, 4.62903])
     n_o, n_e = (
@@ -211,7 +211,7 @@ def test_yvo4_infrared_birefringence_against_a_channelled_spectrum():
 
 
 def test_yvo4_is_absolute():
-    # Relative to room air at 23 C (inferred, TC-1200): making it absolute raises n by
+    # Relative to room air at 23 C (inferred, TC-1230): making it absolute raises n by
     # the air's refractivity (2.65-2.76e-4) times n (1.86-2.38).
     for axis in ("o", "e"):
         chosen = default_model("YVO4", axis)
@@ -230,7 +230,7 @@ def test_yvo4_is_absolute():
 def test_sato_equation_8_is_misprinted():
     # The paper's own indices at 1.1 and 1.3 um (Table 4, printed to 3 decimals) decide
     # the form of Eq. (8): B/(L - C), not the printed B L/(L - C^2), L = lambda^2
-    # (TC-1203). 1e-3 is one unit of Table 4's last digit.
+    # (TC-1233). 1e-3 is one unit of Table 4's last digit.
     formulas = {f["id"]: f for f in source("sato_2014").formulas}
     square = np.array([1.064, 1.342]) ** 2
     for axis, table in (("o", (1.958, 1.950)), ("e", (2.167, 2.156))):
@@ -244,7 +244,7 @@ def test_sato_equation_8_is_misprinted():
 
 
 def test_shi_extraordinary_coefficient_at_140_c_is_misprinted():
-    # 0.017202 for 0.107202 (TC-1201): only the latter gives Table 1's indices, to half
+    # 0.017202 for 0.107202 (TC-1231): only the latter gives Table 1's indices, to half
     # a unit of their fourth decimal (6e-5 with the coefficients' own rounding).
     (formula,) = (
         f for f in source("shi_2001").formulas if f["id"] == "sellmeier_e_140C"

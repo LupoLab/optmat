@@ -4,7 +4,7 @@ CaF2, MgF2, BaF2 and sapphire (`Al2O3`) are the window and substrate crystals of
 ultrafast optics, N-BK7 its commonest glass, BBO its commonest nonlinear crystal, and
 YVO4 a strongly birefringent crystal for polarisers and beam displacers.
 Each recommended model is the Sellmeier formula of its source, made absolute (TC-545,
-TC-546, TC-651, TC-1095, TC-1204). This page explains the
+TC-546, TC-651, TC-1095, TC-1234). This page explains the
 reference-medium corrections, source agreement and temperature limits. Read
 {doc}`solid` for the common interface and {doc}`/quickstart` for a first calculation.
 
@@ -104,7 +104,7 @@ axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
 
 **YVO4, for polarisers and beam displacers.** Yttrium orthovanadate is positive uniaxial,
 with a birefringence n_e − n_o of 0.208 at 1064 nm. The model is Zelmon et al.'s 2010
-pair of formulas (TC-1200, TC-1204), fitted to minimum-deviation indices of one prism.
+pair of formulas (TC-1230, TC-1234), fitted to minimum-deviation indices of one prism.
 - **The prism was doped,** with 0.5 % Nd. Sato & Taira find undoped and 1 % Nd-doped YVO4
   equal within 2e-4, so the formulas are used for the undoped crystal.
 - **How well the sources agree.** Three laboratories measured both rays. Against the
@@ -123,10 +123,10 @@ pair of formulas (TC-1200, TC-1204), fitted to minimum-deviation indices of one 
   - As printed it is 0.017-0.040 above the model.
   - Its fringe order was fixed from the fringes' spacing, which gives the group
     birefringence. Read 6 orders lower, it is 0.6-1.1e-3 below the model to 4.9 µm and
-    1.4e-3 at 5.0 µm. This reading is optmat's, not the paper's (TC-1205).
+    1.4e-3 at 5.0 µm. This reading is optmat's, not the paper's (TC-1235).
 - **Another published formula.** DeShazer's (2002, doi:10.1117/12.452881) is 3.5e-3 (o) and
   5.5e-3 (e) above the model at 1.55 µm, where Sato & Taira's is within 1.4e-3 of it. It has
-  no infrared pole, and by 3.4 µm it is 0.03-0.04 above (TC-1205).
+  no infrared pole, and by 3.4 µm it is 0.03-0.04 above (TC-1235).
 - **Temperature.** Four papers give dn/dT, all positive. At 1.06-1.1 µm they give 14-17
   (o) and 8-10.5 (e) × 1e-6 per K: `zelmon_2010/dndt_o`, `shi_2001/dndt_o`,
   `loiko_2015/dndt_o_1060nm`, `sato_2014/dndt_o`, and the same for e. The model does not
