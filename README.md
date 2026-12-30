@@ -105,7 +105,7 @@ simulations.
 
 ## What is there now
 
-- **792 source records:** 8806 datasets and 202,853 values, 259 errata and 791
+- **799 source records:** 8830 datasets and 202,926 values, 259 errata and 794
   published formulas.
 - **15 gases:** He, Ne, Ar, Kr, Xe, H2, D2, N2, O2, CO, CO2, CH4, SF6, N2O and O3.
   - **A fitted model of the refractive index for every gas:**
@@ -127,7 +127,7 @@ simulations.
     - validated rates of the noble gases, with their accuracy stated;
     - a rate for the molecules, set by all-electron calculations of H2 and N2, with
       the forms of the literature beside it.
-- **Solids:** 111 of the records hold data of glasses, crystals and metals: 2154
+- **Solids:** 117 of the records hold data of glasses, crystals and metals: 2178
   datasets for 176 materials:
   - the linear index and the band gap;
   - n2 and the Raman response;
@@ -143,10 +143,11 @@ simulations.
 - **Crystalline silicon:** its complex index from 31 nm to 143 µm at 20 °C, Franta
   et al.'s universal dispersion model refitted to the absolute refractometry (to
   1.4e-4 from 1.2 to 5.5 µm) and the measured absorption edge.
-- **The window crystals, N-BK7 and BBO:** CaF2, MgF2 and sapphire (both rays), BaF2,
-  SCHOTT's N-BK7 and the nonlinear crystal BBO (both rays), each its source's
-  Sellmeier formula made absolute (the prism and catalogue indices are relative to air
-  or nitrogen, which the formulas in common use ignore: about 4e-4 in n).
+- **The window crystals, N-BK7, BBO and YAG:** CaF2, MgF2 and sapphire (both rays), BaF2,
+  SCHOTT's N-BK7, the nonlinear crystal BBO (both rays) and the laser host YAG, each
+  its source's Sellmeier formula made absolute (the prism and catalogue indices are
+  relative to air or nitrogen, which the formulas in common use ignore: about 4e-4 in
+  n).
 - **The metals:** silver, gold and copper from the soft x-ray range (3-4 nm) to
   12.4 µm (copper to 56 µm), aluminium from 0.8 nm to 200 µm, as curated tables joined
   by range.
