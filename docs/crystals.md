@@ -117,8 +117,16 @@ TC-1210).
   β₅ = 3.1 × 10⁻⁵¹ cm⁷/W⁴ (dI/dz = −β₅I⁵), to the transmittance of focused 115-fs pulses.
   It rests on an estimated focus and neglects self-focusing: take it as an order of
   magnitude.
+- **Whether that absorption frees carriers is disputed.** β₅ measures absorbed energy.
+  Kononenko et al. ([2017](https://doi.org/10.1088/1612-202x/aa6dd3)) see no sign of free
+  carriers in YAG after 140-fs, 800-nm pulses; their estimates suggest that bound states
+  are excited directly, though they say that the missing sign cannot by itself prove it.
+  A carrier density computed from β₅ is therefore uncertain (OEP 13 treats the question as
+  open).
 - **The collision time**, 1 fs, comes from a simulation fitted to the same measurement,
-  which the authors call poor at low energies.
+  which the authors call poor at low energies, and presumes the free-carrier plasma that is
+  in dispute.
 - The same paper gives the pulse energies at which the index of YAG, YAG:Nd³⁺, YAG:Cr⁴⁺,
-  fused silica and BK7 changes permanently, and coefficients for silica and BK7 whose
-  order it could not settle.
+  fused silica and BK7 changes permanently, each for a spherical and for an astigmatic beam
+  (`parameters.focusing`; the size of the astigmatic focus is not given), and coefficients
+  for silica and BK7 whose order it could not settle.

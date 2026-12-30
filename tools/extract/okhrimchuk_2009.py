@@ -100,10 +100,15 @@ def extract() -> dict[str, list[Point]]:
         if row.material not in DATASETS:
             continue
         material, ending = DATASETS[row.material]
-        files[f"{material}/okhrimchuk_2009__threshold_energy_{ending}.csv"] = [
-            Point("without lens", "800", number(row.without), printed=row.without),
-            Point("with lens", "800", number(row.with_lens), printed=row.with_lens),
-        ]
+        # One dataset for each beam: the cylindrical lens makes it astigmatic.
+        for focusing, energy in (
+            ("spherical", row.without),
+            ("astigmatic", row.with_lens),
+        ):
+            name = f"okhrimchuk_2009__threshold_energy_{ending}_{focusing}.csv"
+            files[f"{material}/{name}"] = [
+                Point("800", "800", number(energy), printed=energy)
+            ]
         if row.material != "YAG:Cr4+":  # an interval, "4-9"
             files[f"{material}/okhrimchuk_2009__threshold_intensity_{ending}.csv"] = [
                 Point("800", "800", number(row.intensity), printed=row.intensity)

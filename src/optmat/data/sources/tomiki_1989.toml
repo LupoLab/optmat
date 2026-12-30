@@ -23,8 +23,9 @@ onset ... is located at ~7.7 eV'), so it is not a dataset. Their earlier papers 
 7.7 eV structure as the exciton; this one prefers 7.0 eV.
 
 THE 6.5 eV THAT SIMULATIONS TAKE AS YAG'S GAP (silva_2012, cheng_2018) is not printed here. \
-By Eqs. (1)-(3) the absorption constant at 6.5 eV is 13 cm^-1 at 292 K and below 0.1 cm^-1 \
-at 78 K: a place on the tail, below the exciton.
+By Eqs. (1)-(3) the absorption constant at 6.5 eV is 13 cm^-1 at 292 K, as in Fig. 1: a place \
+on the tail, below the exciton. At 78 K the rule extrapolates to 0.05 cm^-1, outside its range; \
+the curve drawn there is near 10 cm^-1 (by eye), a background and not the tail.
 
 CHECKS (2026-12-28). 10^5.328 = 2.128e5, printed 2.125e5: agrees within the rounding of the \
 exponent. The rule reproduces the lines of Fig. 1 by eye (log10 A = 3 at 6.73 eV, 292 K). It \
@@ -43,7 +44,7 @@ material = "YAG"
 equation = "Eqs. (1)-(3), p. 3"
 printed = "A(E, T) = A_0 exp[-sigma_s(T)(E_0 - E)/(kT)] (1); sigma_s(T) = sigma_s0 (2kT/(hbar omega)) tanh(hbar omega/(2kT)) (2)"
 variable = "A: absorption constant (cm^-1, base e: T_r contains exp(-A d)); E: photon energy; T: temperature"
-range = "fitted to the tails of 34, 78 and 292 K, about 10 to 1e3 cm^-1; above it the absorption bends below the rule (Fig. 1), and below it impurities dominate"
+range = "fitted to the tails of 34, 78 and 292 K, about 10 to 1e3 cm^-1. At 292 K the constant derived from the reflectivity follows the rule to about 1e4 cm^-1 and bends below it above that (Fig. 1, by eye); below 10 cm^-1 a background dominates"
 coefficients = { A_0 = "2.125e5 cm^-1", log10_A_0 = "5.328", E_0 = "7.012 eV", sigma_s0 = "0.560", hbar_omega = "37.2 meV" }
 check = "1.02e3 cm^-1 at 6.73 eV and 292 K, against Slack et al.'s measured 1e3 at 300 K (source notes)."
 notes = "No uncertainties are stated. hbar omega is the mean energy of the phonons that interact with the exciton (p. 6)."
@@ -71,8 +72,8 @@ points = [["1", "", "7.0"]]
 quantity = "band_gap"
 unit = "eV"
 abscissa = "none"
-use = "primary"
-notes = "p. 5: 'the shoulder of epsilon_2(E) at ~7.0 eV will be identified with the exciton absorption', at room temperature; an approximate value and the authors' preferred reading, not a resolved peak (source notes). The interband gap lies above it."
+use = "check"
+notes = "p. 5: 'the shoulder of epsilon_2(E) at ~7.0 eV will be identified with the exciton absorption', at room temperature; an approximate value and the authors' preferred reading, not a resolved peak (source notes). Superseded by tomiki_1993/exciton, the same group's repeat with a better signal, so check. The interband gap lies above it."
 [datasets.parameters]
 kind = "exciton"
 technique = "shoulder of epsilon_2 from the Kramers-Kronig analysis of the reflectivity"
