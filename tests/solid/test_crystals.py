@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The crystals' recommended models (TC-545, TC-546, TC-1095)."""
+"""The crystals' recommended models (TC-545, TC-546, TC-1095, TC-1212)."""
 
 import dataclasses
 import json
@@ -137,3 +137,53 @@ def test_bbo_loses_its_birefringence_at_4_62_um():
 def test_bbo_needs_its_axis():
     with pytest.raises(OptmatError, match="give the axis"):
         default_model("BBO")
+
+
+def _yag_residual():
+    # Zelmon's formula as printed (the reference air removed) minus his Table 1.
+    chosen = model("zelmon_1998/sellmeier")
+    assert isinstance(chosen, FormulaModel)
+    data = _dataset("zelmon_1998/n_21C")
+    relative = dataclasses.replace(chosen, air=None)
+    index = np.real(relative.refractive_index(data.vacuum_wavelength(), warn=False))
+    return data.abscissa_values(), index - data.scaled_values()
+
+
+def test_yag_formula_follows_its_measured_table():
+    # The paper states a difference below 2e-4 at any wavelength (p. 4934); one row,
+    # 2.5 um, exceeds it, by less than half a unit of the table's last digit (5e-5).
+    # The pinned maximum and rms are TC-1211's, to their printed digits.
+    wavelength_um, residual = _yag_residual()
+    assert residual.size == 46
+    beyond = np.abs(residual) >= 2e-4
+    assert wavelength_um[beyond].tolist() == [2.5]
+    assert residual[beyond][0] == pytest.approx(-2.19e-4, abs=5e-7)
+    assert np.sqrt(np.mean(residual**2)) == pytest.approx(8.6e-5, abs=5e-7)
+
+
+def test_yag_is_absolute_over_its_measured_range():
+    # Relative to room air at the 21 C of the measurements (TC-1211): making it absolute
+    # raises n by the air's refractivity (2.67-2.77e-4) times n (1.70-1.86).
+    chosen = default_model("YAG")
+    assert isinstance(chosen, FormulaModel)
+    assert chosen.name == "zelmon_1998/sellmeier"
+    assert chosen.reference_gas == "air"
+    assert chosen.air is not None
+    assert chosen.air.temperature == pytest.approx(294.15)
+    measured = _dataset("zelmon_1998/n_21C").vacuum_wavelength()
+    # The range is written to six digits, just outside the first and last rows.
+    assert chosen.wavelength_range == pytest.approx(
+        (measured.min(), measured.max()), rel=3e-6, abs=0
+    )
+    relative = dataclasses.replace(chosen, air=None)
+    raised = np.real(
+        chosen.refractive_index(measured, warn=False)
+        - relative.refractive_index(measured, warn=False)
+    )
+    assert raised.min() > 4.5e-4 and raised.max() < 5.2e-4
+
+
+def test_yag_dispersion_zero_lies_in_the_measurements_gap():
+    # The manual states 1.605 um, between the table's points at 1.2 and 2.3 um.
+    chosen = default_model("YAG")
+    assert chosen.gvd(1.604e-6) > 0 > chosen.gvd(1.606e-6)

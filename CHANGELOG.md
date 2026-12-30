@@ -145,6 +145,7 @@ All notable changes are recorded here, in the style of
   that keeps its own complex amplitude can scale it by a real factor to the measured
   modulus; the phase is then its own (see the [manual page](docs/photorecombination.md)).
   No existing recommended value moved; helium's recommended table is unchanged.
+- YAG's refractive index: Zelmon, Small & Page's (1998) 46 measured indices of undoped YAG at 21 °C, 0.403-5.5 µm, and their Sellmeier formula made absolute, `zelmon_1998/sellmeier`, the new recommended model of `YAG` (TC-1211, TC-1212). It is lossless, has no measured point between 1.2 and 2.3 µm, and its absolute value is uncertain by a few 1e-4: two later measurements (Sato & Taira 2014, Hrabovský et al. 2021) agree with it, and Bond's 1965 indices, 0.003 higher, are the outlier. See [the crystals page](docs/crystals.md). No existing recommended value moved.
 
 ### Changed
 
