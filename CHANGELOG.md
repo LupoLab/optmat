@@ -145,6 +145,7 @@ All notable changes are recorded here, in the style of
   that keeps its own complex amplitude can scale it by a real factor to the measured
   modulus; the phase is then its own (see the [manual page](docs/photorecombination.md)).
   No existing recommended value moved; helium's recommended table is unchanged.
+- Avalanche coefficients, damage thresholds and band gaps of solids from six papers (TC-1220 to TC-1225): Xu et al.'s (2007) single-shot surface thresholds of YAG and quartz at 800 nm and the avalanche coefficients fitted to them for YAG, quartz and fused silica; Hu et al.'s (2022) avalanche and six-photon coefficients of fused silica for linear and circular polarisation; Grojo et al.'s (2013) onset of nonlinear absorption in fused silica from 1200 to 2200 nm, with the new quantity `nonlinear_absorption_threshold_intensity` (TC-1223); and, as checks, the inputs of the simulations of Galinis et al. (2015, YAG) and Rolle et al. (2014, fused silica and KDP), assumed except for three of KDP's that Rolle et al. fit or estimate from others' data. Hrabovsky et al.'s (2021) Sellmeier formula of YAG is recorded as published. No recommended value moved.
 - Measurements of strong-field ionisation and carrier dynamics in solids (TC-1213 to
   TC-1219): six-photon ionisation coefficients, breakdown thresholds and collision times of
   fused silica and sapphire (`temnov_2006`), collision times of fused silica (`sun_2005`,
