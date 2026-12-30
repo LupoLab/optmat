@@ -27,6 +27,11 @@ p. 712 is cited).
 MATERIAL. The samples are 'crystalline cubes' or wafers (p. 710) and Sec. 3.2 calls the \
 SiO2 'quartz': recorded as SiO2_quartz, not fused silica. Fig. 3's panel says only SiO2.
 
+LIFETIMES. Besides the 150 fs (pp. 711 and 712), p. 714 says that the 300 fs of the heating \
+pulse corresponds to the free-electron lifetime in the conduction band of SiO2, twice as \
+long; the paper does not reconcile the two. For Al2O3 it gives only an order, 'several \
+hundreds of ps' (p. 712), against the 100 ps of temnov_2006.
+
 INTENSITY. Fluences and one intensity are printed; whether incident or internal is not \
 stated."""
 
@@ -39,7 +44,7 @@ quantity = "electron_trapping_time"
 unit = "fs"
 abscissa = "none"
 use = "check"
-notes = "p. 711: 'The self-trapping rate is 150 fs and, after about 700 fs, all carriers have been trapped in the band gap' (a time, though called a rate), of the paper's Fig. 3, below the damage threshold. No fit or uncertainty is given, and 150 fs is also what mao_2004 takes from Martin et al., Phys. Rev. B 55, 5799 (1997), of the same group: whether it was measured anew is not said, hence check."
+notes = "p. 711: 'The self-trapping rate is 150 fs and, after about 700 fs, all carriers have been trapped in the band gap' (a time, though called a rate), of the paper's Fig. 3, below the damage threshold. No fit or uncertainty is given, and 150 fs is also what mao_2004 takes from Martin et al., Phys. Rev. B 55, 5799 (1997), of the same group, who fit a decay time of 150 fs in quartz (p. 5805): whether it was measured anew is not said, hence check. p. 714 gives 300 fs (source notes)."
 [datasets.parameters]
 probe_wavelength_nm = 800
 technique = "recovery of a probe's phase shift"
