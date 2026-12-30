@@ -8,7 +8,7 @@ The table is laid out in rows: the pulse length (fs), the threshold F_th (J/cm2)
 gamma and N_e, which are calculated and not taken. Its four unresolved cells are the
 row headings in the first column, where the Greek letters and units are garbled: the
 table's image reads tau (fs), F_th (J/cm2), gamma and N_e (x10^21 cm^-3). Every value
-agrees with the image (TC-1211).
+agrees with the image (TC-1220).
 """
 
 from _library import Point, archive_table, number, write
