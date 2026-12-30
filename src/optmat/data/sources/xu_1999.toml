@@ -1,0 +1,29 @@
+citation = "Y.-N. Xu and W. Y. Ching, \"Electronic structure of yttrium aluminum garnet (Y3Al5O12)\", Phys. Rev. B 59, 10530 (1999)"
+doi = "10.1103/physrevb.59.10530"
+library = "Xu_1999_ElectronicStructureYttrium"
+identity = "VALIDATED_WITH_WARNINGS"
+kind = "theory"
+technique = """Band structure of YAG in the local-density approximation of density-functional \
+theory, with orthogonalised linear combinations of atomic orbitals, at the measured lattice \
+constant, 12.000 angstrom."""
+notes = """Journal pages 10530-10535 = pdf pages 1-6; pages below are the pdf's. NOTHING IS \
+TRANSCRIBED AS DATA: the paper measures nothing. It is recorded because simulations cite it \
+for YAG's band gap (cheng_2018).
+
+THE CALCULATED GAP is 4.71 eV, direct at Gamma (p. 2). The authors call it 28 % below \
+experiment and 'typical of the LDA calculations' (p. 3): a theory value, not the gap of the \
+crystal. Its calculated pressure coefficient is 0.025 eV/GPa (p. 2).
+
+THE 'EXPERIMENTAL VALUE of 6.5 eV deduced from optical measurements' (pp. 2-3) is a quotation, \
+of the paper's Refs. 6-9, and none of the three of them that could be read prints it as a gap:
+- Ref. 6, Slack et al., Phys. Rev. 177, 1308 (1969), doi 10.1103/PhysRev.177.1308: an \
+absorption edge that rises rapidly above 52 000 cm^-1 (6.45 eV) and reaches 10^3 cm^-1 at \
+6.73 eV, 300 K; no gap is stated.
+- Ref. 8, tomiki_1989: the exciton near 7.0 eV, the tails' convergence point 7.012 eV and a \
+conditional interband onset near 7.7 eV.
+- Ref. 9, tomiki_1993: the exciton at 7.00 eV and a supposed gap of 7 to 8 eV.
+Ref. 7 (Y. Zhan and P. D. Coleman, Appl. Opt. 23, 548 (1984)) and the further papers that Refs. \
+8 and 9 name were not read. 6.5 eV is thus the foot of the absorption edge at room \
+temperature, where tomiki_1989's rule gives 13 cm^-1, and not a measured band gap.
+
+NOT CURATED: the bulk modulus, charges and bond orders (Tables I-III)."""

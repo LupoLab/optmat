@@ -1,0 +1,48 @@
+citation = "F. Quéré, S. Guizard and Ph. Martin, \"Time-resolved study of laser-induced breakdown in dielectrics\", Europhys. Lett. 56, 138 (2001)"
+doi = "10.1209/epl/i2001-00499-9"
+library = "Quere_2001_TimeresolvedStudyLaserinduced"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Frequency-domain interferometry: a 790 nm pump (60 fs; 85 fs to 2.5 ps in \
+MgO) on the surface of SiO2, Al2O3 and MgO, and two 400 nm, 60 fs probe pulses, one before \
+and one after it, over a probed length of typically 5 um. The late phase shift of the \
+probe is proportional to the excited density averaged over that length. One shot per site; \
+breakdown is taken as visible plasma emission."""
+notes = """Journal pages 138-144 = pages 2-8 of the library copy (page 1 is a cover sheet).
+
+NO DATASET. The paper prints no table and no measured number of a curated quantity: the \
+excited densities (right-hand scale of Fig. 2, average over the probed length) and the \
+breakdown thresholds (open circles) against incident peak intensity are figures only, and \
+the vocabulary has no quantity for a carrier density in a solid against intensity. They \
+are not digitised here. The multiphoton coefficients sigma_n of Eq. (3) are not printed.
+
+THE FINDINGS, in the text.
+- At low intensity the density follows I^6 in SiO2 and Al2O3 and I^5 in MgO, the least \
+number of 1.57 eV photons that spans the gaps the paper takes (about 9, 8.8 and 7.7 eV; \
+no source given) (pp. 140-141).
+- It saturates below and through the breakdown threshold, which Eqs. (1)-(4) reproduce in MgO by \
+the pump's absorption with depth, without an avalanche: the formula rate_equation.
+- With beta = 0.33 cm^2/J instead of zero, a twelfth of the ~4 cm^2/J the paper quotes \
+from lenzner_1998, the model fits at 85 fs only if omega_c is nearly doubled, and departs \
+from the data as the pulse lengthens (pp. 142-143).
+- The thresholds are higher than all published values, because plasma emission 'is not a \
+very sensitive diagnostic' (p. 140): not to be used as damage thresholds.
+
+INTENSITY. 'Incident peak intensity' (Fig. 2): outside the sample.
+
+MATERIAL. Whether the SiO2 is crystalline quartz or fused silica is not stated.
+
+ODDITY. The text speaks of three pulse durations in MgO, 85 fs to 1.3 ps (p. 142); Fig. \
+3's caption of four, and it shows a fourth panel, 2.5 ps."""
+
+[[formulas]]
+id = "rate_equation"
+material = "MgO"
+equation = "Eqs. (3) and (4), p. 142"
+printed = "\\partial N/\\partial t = \\tilde N_V \\sigma_n I^n + \\gamma(I) N \\tilde N_V/N_V, \\partial I/\\partial z = -n \\hbar\\omega_p \\tilde N_V \\sigma_n I^n - \\alpha(N) I"
+variable = "N: excited density; N_V: valence electron density, \\tilde N_V = N_V - N; I: pump intensity in the solid; sigma_n: n-photon cross section (not printed); gamma(I) = beta I: avalanche rate; alpha(N) = 2 omega_p Im[n(omega_p)]/c with the Drude index, collision rate omega_c"
+range = "MgO, 790 nm, 85 fs to 2.5 ps, below and above the breakdown threshold (Fig. 3)"
+coefficients = { n = "5", beta = "0", omega_c = "0.77" }
+coefficient_units = { n = "1", beta = "cm2/J", omega_c = "fs-1" }
+check = "omega_c = 0.77 fs^-1 is a collision time of 1.30 fs, and the 1.42 fs^-1 of the comparison with an avalanche 0.70 fs (computed; the paper prints rates). The curves are figures only and sigma_n is not printed, so the model cannot be re-run."
+notes = "The set that the paper finds to reproduce the density against intensity at every duration (full lines of Fig. 3): no avalanche. omega_c is an input chosen at 'the typical order of magnitude expected for the electron-phonon collision rate in dielectrics' (p. 142), with no uncertainty, not a measured collision time: hence no dataset. The comparison (dashed lines) has beta = 0.33 cm^2/J and omega_c = 1.42 fs^-1."

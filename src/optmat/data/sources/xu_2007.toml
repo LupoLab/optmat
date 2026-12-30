@@ -1,0 +1,190 @@
+citation = "S. Xu, J. Qiu, T. Jia, C. Li, H. Sun and Z. Xu, \"Femtosecond laser ablation of crystals SiO2 and YAG\", Opt. Commun. 274, 163 (2007)"
+doi = "10.1016/j.optcom.2007.01.079"
+library = "Xu_2007_FemtosecondLaserAblation"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Single-shot front-surface ablation thresholds of crystalline quartz ((100) face, \
+10 x 10 x 1 mm^3, roughness below 10 nm) and of YAG (polished, 10.4 x 10.4 x 2 mm^3) at 800 nm, \
+from an amplified Ti:sapphire laser (40 fs, 0.7 mJ, 1 kHz) whose pulse was stretched by the \
+compressor's grating separation; linearly polarized Gaussian beam, 150-mm lens, normal \
+incidence, every pulse on a fresh area. The threshold is the pulse energy at which the ablated \
+area S seen in a scanning electron microscope, linear in the logarithm of the pulse energy, \
+extrapolates to S = 0; the slope gives the beam radius, 7.88 +- 1.59 um on quartz and 12.9 +- \
+0.5 um on YAG (pp. 2-3 of the pdf). The thresholds against pulse length are then fitted with a \
+rate equation, Eq. (1), whose avalanche coefficient is the fitted parameter."""
+notes = """Journal pages 163-166 = pdf pages 1-4; pages below are the pdf's.
+
+WHAT IS PRINTED. The table of p. 4 gives YAG's threshold at eight pulse lengths; its two other \
+rows, the Keldysh parameter gamma and the electron density N_e, are calculated from those \
+thresholds with photoionization alone and are not curated. For quartz the text prints the two \
+ends of the measured range only ('grows from 3.7 to 15.2 J/cm2, when the pulse width increases \
+from 70 to 912 fs', p. 2); Fig. 3 plots further points, not digitised. The fused-silica points \
+of Fig. 3 are Jia et al.'s, Appl. Phys. Lett. 82, 4382 (2003), not this paper's.
+
+UNCERTAINTY. 'The absolute error of the measurements is +-15%' (captions of Figs. 3 and 5); its \
+level is not stated. The fitted coefficients carry none.
+
+FLUENCE. The definition is not stated in words, but Fig. 4 (YAG, 297 fs) fixes it. Its fitted \
+line, read by eye from the figure, reaches S = 0 at 11.3 uJ, and its slope gives w0 = 12.9 um as \
+printed; the peak fluence 2E/(pi w0^2) is then 4.3 J/cm^2, Table 1's 4.31, where the average \
+E/(pi w0^2) would be 2.15. Fig. 2 (quartz, 312 fs) gives 7.0 J/cm^2 by the same reading, against \
+about 6.9 plotted in Fig. 3. So F_th is the peak incident fluence: the energy is the pulse's, and \
+no reflection loss is needed to match. An inference from the figures, and a check, not data.
+
+NOT STATED. How the pulse length is defined and measured; the crystal axis of the polarization; for the fit, the \
+effective mass, and for YAG also N_0 and tau_life.
+
+MODEL (p. 2). dN_e/dt = (R_PI + R_II N_e)(1 - N_e/N_0) - N_e/tau_life, R_PI Keldysh's rate, \
+R_II = sigma I 'according to double-flux model' (stuart_1996), so sigma in cm^2/J is the \
+avalanche coefficient that other sources call alpha. For SiO2, tau_life = 150 fs (Audebert et \
+al. 1994), E_g = 9 eV, damage at N_cr = 1.5e21 cm^-3, and N_0 = 2.67e22 cm^-3 (quartz) or \
+2.2e22 cm^-3 (fused silica), 'the initial electron density': no dataset, for what is counted \
+is not said (as for cheng_2018, TC-378).
+
+VALIDITY OF THE YAG COEFFICIENT. Below 150 fs 'only photoionization can produce enough \
+conduction band electrons to cause damage in YAG', above 200 fs impact ionization matters \
+(p. 4); in Fig. 5 the fitted curve passes below the 77- and 145-fs points. The coefficient so \
+describes the longer pulses.
+
+CHECK (2026-12-28). gamma is proportional to sqrt(tau/F_th) if the intensity is F_th/tau times \
+a constant: gamma/sqrt(tau/F_th) is 0.340 fs^-1/2 (J/cm2)^1/2 in all eight columns (0.3395 to \
+0.3409, within the rounding of gamma), so the table's rows agree with one another."""
+
+[[datasets]]
+id = "damage_YAG"
+material = "YAG"
+file = "YAG/xu_2007__damage_YAG.csv"
+table = "tbl_1"
+quantity = "damage_threshold_fluence"
+unit = "J/cm2"
+abscissa = "duration"
+abscissa_unit = "fs"
+use = "primary"
+notes = "Table 1 (p. 4), row F_th, 'measured ablation threshold of YAG'. The peak incident fluence, by Fig. 4 (source notes); the definition of the pulse length is not stated."
+[datasets.uncertainty]
+relative = 0.15
+level = "not stated"
+[datasets.parameters]
+site = "surface"
+criterion = "ablated area (scanning electron microscope) extrapolated to zero against the logarithm of the pulse energy"
+shots = 1
+wavelength_nm = 800
+polarization = "linear"
+
+[[datasets]]
+id = "damage_SiO2_quartz"
+material = "SiO2_quartz"
+table = "text"
+points = [["70", "70", "3.7"], ["912", "912", "15.2"]]
+quantity = "damage_threshold_fluence"
+unit = "J/cm2"
+abscissa = "duration"
+abscissa_unit = "fs"
+use = "primary"
+notes = "p. 2: 'The measured F_th grows from 3.7 to 15.2 J/cm2, when the pulse width increases from 70 to 912 fs', the ends of the range; the points between are in Fig. 3 only. (100) surface; the axis of the polarization is not stated."
+[datasets.uncertainty]
+relative = 0.15
+level = "not stated"
+[datasets.parameters]
+site = "surface"
+criterion = "ablated area (scanning electron microscope) extrapolated to zero against the logarithm of the pulse energy"
+shots = 1
+wavelength_nm = 800
+polarization = "linear"
+
+[[datasets]]
+id = "avalanche_YAG"
+material = "YAG"
+table = "text"
+points = [["800", "800", "0.7"]]
+quantity = "avalanche_coefficient"
+unit = "cm2/J"
+abscissa_unit = "nm"
+use = "primary"
+notes = "p. 3 and Fig. 5: 'Solid line is avalanche fitting results with avalanche coefficients of 0.7 cm2/J'. A fitted parameter of the rate equation, no uncertainty; it describes pulses above about 200 fs, and the N_0, tau_life and mass used for YAG are not stated (source notes)."
+[datasets.parameters]
+definition = "sigma in R_II = sigma I of dN_e/dt = (R_PI + R_II N_e)(1 - N_e/N_0) - N_e/tau_life (Eq. 1), R_PI Keldysh's rate"
+technique = "fit of Eq. (1) to the single-shot surface thresholds of YAG against pulse duration (77-832 fs, 800 nm)"
+
+[[datasets]]
+id = "avalanche_SiO2_quartz"
+material = "SiO2_quartz"
+table = "text"
+points = [["800", "800", "1.4"]]
+quantity = "avalanche_coefficient"
+unit = "cm2/J"
+abscissa_unit = "nm"
+use = "primary"
+notes = "p. 3 (and Fig. 3): 'we obtain the fit avalanche coefficients sigma = 1.4 and 6.0 cm2/J of crystalline and fused silica, respectively'. A fitted parameter of the rate equation, no uncertainty."
+[datasets.parameters]
+definition = "sigma in R_II = sigma I of dN_e/dt = (R_PI + R_II N_e)(1 - N_e/N_0) - N_e/tau_life (Eq. 1), R_PI Keldysh's rate; damage at N_cr = 1.5e21 cm^-3"
+technique = "fit of Eq. (1) to the single-shot surface thresholds of quartz against pulse duration (70-912 fs, 800 nm)"
+
+[[datasets]]
+id = "avalanche_SiO2"
+material = "SiO2"
+table = "text"
+points = [["800", "800", "6.0"]]
+quantity = "avalanche_coefficient"
+unit = "cm2/J"
+abscissa_unit = "nm"
+use = "primary"
+notes = "p. 3 (and Fig. 3), fused silica: this paper's fit, but to the thresholds of Jia et al., Appl. Phys. Lett. 82, 4382 (2003), not to its own. The paper compares it with '4-11 cm2/J' of earlier work (stuart_1996, lenzner_1998 and Jia et al. 2002). No uncertainty."
+[datasets.parameters]
+definition = "sigma in R_II = sigma I of dN_e/dt = (R_PI + R_II N_e)(1 - N_e/N_0) - N_e/tau_life (Eq. 1), R_PI Keldysh's rate; damage at N_cr = 1.5e21 cm^-3"
+technique = "fit of Eq. (1) to Jia et al.'s (2003) surface thresholds of fused silica against pulse duration (800 nm)"
+
+[[datasets]]
+id = "model_band_gap_YAG"
+material = "YAG"
+table = "text"
+points = [["1", "", "6.5"]]
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "check"
+reproduced_from = ["G. A. Slack, D. W. Oliver, R. M. Chrenko and S. Roberts, Phys. Rev. 177, 1308 (1969)", "xu_1999"]
+notes = "p. 1: a 'middle-band-gap of about 6.5 eV [19,20]'; that this is the gap of the Keldysh rate for YAG is implied, not said. Not a measurement of this paper."
+[datasets.parameters]
+kind = "assumed"
+assumed = true
+
+[[datasets]]
+id = "model_band_gap_SiO2"
+material = "SiO2"
+table = "text"
+points = [["1", "", "9"]]
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "check"
+reproduced_from = ["E. Cartier and F. R. McFeely, Phys. Rev. B 44, 10689 (1991)", "D. Arnold, E. Cartier and D. J. DiMaria, Phys. Rev. B 49, 10278 (1994)"]
+notes = "p. 2: 'the band-gap of SiO2 is E_g = 9 eV [27,28]', used for fused silica and for quartz alike."
+[datasets.parameters]
+kind = "assumed"
+assumed = true
+
+[[datasets]]
+id = "model_trapping_time_SiO2"
+material = "SiO2"
+table = "text"
+points = [["1", "", "150"]]
+quantity = "electron_trapping_time"
+unit = "fs"
+abscissa = "none"
+use = "check"
+reproduced_from = ["P. Audebert et al., Phys. Rev. Lett. 73, 1990 (1994)"]
+notes = "p. 2: 'electron recombination with a characteristic time tau_life = 150 fs in SiO2 [26]'. The value used for YAG is not stated."
+[datasets.parameters]
+assumed = true
+
+[[formulas]]
+id = "rate_equation"
+material = "YAG"
+equation = "Eq. (1), p. 2"
+printed = "dN_e/dt = (R_PI + R_II N_e)(1 - N_e/N_0) - N_e/tau_life; R_II = sigma I"
+variable = "N_e: conduction-band electron density; R_PI: Keldysh's photoionization rate; I: the laser intensity"
+coefficients = { sigma_YAG = "0.7 cm^2/J", sigma_quartz = "1.4 cm^2/J", sigma_fused_silica = "6.0 cm^2/J", tau_life_SiO2 = "150 fs", N_0_quartz = "2.67e22 cm^-3", N_0_fused_silica = "2.2e22 cm^-3", N_cr_SiO2 = "1.5e21 cm^-3" }
+reproduced_from = ["couairon_2005"]
+check = "Not recomputed: the effective mass of the Keldysh rate is not stated, nor N_0 and tau_life for YAG."
+notes = "The model of all three fits; filed under YAG."

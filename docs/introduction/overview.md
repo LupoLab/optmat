@@ -99,8 +99,8 @@ against measured gains ({doc}`/raman`).
 
 ## Available data and models
 
-- **The curated records:** 782 source records: 8726 datasets and 202,823 values, 259
-  errata and 802 published formulas.
+- **The curated records:** 807 source records: 8873 datasets and 203,027 values, 259
+  errata and 815 published formulas.
 - **15 gases:** He, Ne, Ar, Kr, Xe, H2, D2, N2, O2, CO, CO2, CH4, SF6, N2O and O3.
   - A fitted refractive-index model for every gas:
     - helium and argon at the accuracy of ab initio theory;
@@ -121,8 +121,8 @@ against measured gains ({doc}`/raman`).
       ({doc}`/molecular_ionisation_rates`);
     - two-photon ionisation cross sections and curated bound-level information for
       the noble gases ({doc}`/two_photon`).
-- **Solids:** 102 of the records hold data of glasses, crystals and metals: 2074
-  datasets for 173 materials:
+- **Solids:** 124 of the records hold data of glasses, crystals and metals: 2221
+  datasets for 176 materials:
   - the linear index and the band gap;
   - n2 and the Raman response;
   - two-photon and multiphoton absorption;
@@ -137,10 +137,9 @@ against measured gains ({doc}`/raman`).
 - **Crystalline silicon** ({doc}`/silicon`): its complex index from 31 nm to 143 µm at
   20 °C, Franta et al.'s universal dispersion model refitted to the absolute
   refractometry and the measured absorption edge.
-- **The window crystals, N-BK7, BBO and YVO4** ({doc}`/crystals`): CaF2, MgF2, BaF2,
-  sapphire, SCHOTT's N-BK7, the nonlinear crystal BBO and the polariser crystal YVO4,
-  each its source's Sellmeier
-  formula made absolute.
+- **The window crystals, N-BK7, BBO, YVO4 and YAG** ({doc}`/crystals`): CaF2, MgF2, BaF2,
+  sapphire, SCHOTT's N-BK7, the nonlinear crystal BBO, the polariser crystal YVO4 and the
+  laser host YAG, each its source's Sellmeier formula made absolute.
 - **The metals** ({doc}`/metals`): silver, gold and copper from 3-4 nm to 12.4 µm
   (copper to 56 µm), aluminium from 0.8 nm to 200 µm, as curated tables joined by
   range.

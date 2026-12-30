@@ -13467,6 +13467,80 @@
   "digest": "a496b8ea347f6048fb452dffabe5e8f6ef43712e224a89668cbfcc0ee344cde6"
  },
  {
+  "id": "solid/zelmon_1998/sellmeier",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "permittivity",
+  "arguments": {
+   "wavelength": [
+    4.03516113e-07,
+    7.751884842307661e-07,
+    1.4892024549314397e-06,
+    2.8608835101240176e-06,
+    5.4959985000000005e-06
+   ]
+  },
+  "values": [
+   [
+    3.4612509586937636,
+    0.0
+   ],
+   [
+    3.3227477647047086,
+    0.0
+   ],
+   [
+    3.2701270764201116,
+    0.0
+   ],
+   [
+    3.189394543709519,
+    0.0
+   ],
+   [
+    2.892770278689777,
+    0.0
+   ]
+  ],
+  "digest": "8525c3a35bf39619c007de217f43f8c6081692499b32b35736850e46e6d7338f"
+ },
+ {
+  "id": "solid/zelmon_1998/sellmeier",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "dpermittivity_domega",
+  "arguments": {
+   "wavelength": [
+    4.03516113e-07,
+    7.751884842307661e-07,
+    1.4892024549314397e-06,
+    2.8608835101240176e-06,
+    5.4959985000000005e-06
+   ]
+  },
+  "values": [
+   [
+    8.370439209303935e-17,
+    0.0
+   ],
+   [
+    4.43570107569135e-17,
+    0.0
+   ],
+   [
+    6.079677145854773e-17,
+    0.0
+   ],
+   [
+    3.1560732064375404e-16,
+    0.0
+   ],
+   [
+    2.5654066608171812e-15,
+    0.0
+   ]
+  ],
+  "digest": "8525c3a35bf39619c007de217f43f8c6081692499b32b35736850e46e6d7338f"
+ },
+ {
   "id": "solid/zelmon_2010/sellmeier_e",
   "class": "optmat.solid.models.formulas.FormulaModel",
   "quantity": "permittivity",

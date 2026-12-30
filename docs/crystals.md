@@ -2,9 +2,10 @@
 
 CaF2, MgF2, BaF2 and sapphire (`Al2O3`) are the window and substrate crystals of
 ultrafast optics, N-BK7 its commonest glass, BBO its commonest nonlinear crystal, and
-YVO4 a strongly birefringent crystal for polarisers and beam displacers.
-Each recommended model is the Sellmeier formula of its source, made absolute (TC-545,
-TC-546, TC-651, TC-1095, TC-1234). This page explains the
+YAG a laser host and a bulk medium for supercontinuum generation. YVO4 is a strongly
+birefringent crystal for polarisers and beam displacers. Each recommended model is the
+Sellmeier formula of its source, made absolute (TC-545, TC-546, TC-651, TC-1095, TC-1212,
+TC-1234). This page explains the
 reference-medium corrections, source agreement and temperature limits. Read
 {doc}`solid` for the common interface and {doc}`/quickstart` for a first calculation.
 
@@ -33,6 +34,7 @@ models("CaF2")  # every model of CaF2, by name
 | N-BK7 |  | `schott_2023/sellmeier` | 313-2326 | 20 °C, catalogue | air, 1013.3 hPa | 1.52184 | 1.50791 |
 | BBO | o | `tamosauskas_2018/sellmeier_o` | 188-5201 | not stated (20 °C assumed) | room air (inferred) | 1.67774 | 1.65604 |
 | BBO | e | `tamosauskas_2018/sellmeier_e` | 188-5201 | not stated (20 °C assumed) | room air (inferred) | 1.55735 | 1.54312 |
+| YAG |  | `zelmon_1998/sellmeier` | 403-5502 | 21 °C | room air (inferred) | 1.84244 | 1.81646 |
 | YVO4 | o | `zelmon_2010/sellmeier_o` | 400-5001 | room temperature (23 °C assumed) | room air (inferred) | 2.03108 | 1.96093 |
 | YVO4 | e | `zelmon_2010/sellmeier_e` | 400-5001 | room temperature (23 °C assumed) | room air (inferred) | 2.27102 | 2.17023 |
 <!-- crystals:end -->
@@ -71,8 +73,8 @@ reference-medium correction (TC-545, TC-546).
   transmittance. `BK7` (the older catalogue glass) and `N-BK7` are distinct materials.
 
 **How well each formula holds its paper.** With its reference gas removed, each formula
-reproduces its paper's table (`tests/solid/test_crystals.py`; the papers of BBO and
-YVO4 print none):
+reproduces its paper's table (`tests/solid/test_crystals.py`; the papers of BBO and YVO4
+print none, and YAG's is below):
 - Daimon's reproduces the 69 measured indices within 1.9e-6 (rms 6e-7).
 - Dodge's and Malitson's reproduce their computed columns to the printed digit, apart
   from a few printed values their authors do not explain (TC-546).
@@ -100,7 +102,34 @@ above both rays, compared like for like, while the birefringence agrees within 2
 use these formulas for phase matching and dispersion, and treat the absolute index as
 uncertain at the 1e-3 level. Only the
 principal indices are curated; the extraordinary index at an angle θ to the optic
-axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e².
+axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e². BBO's point group is 3m;
+{doc}`second_order` gives its axes and its two rays as one crystal, and the state of its
+quadratic tensor.
+
+**YAG, a laser host.** Undoped yttrium aluminium garnet (Y3Al5O12) is cubic, with one
+index. The model is Zelmon, Small & Page's 1998 formula (TC-1211, TC-1212), fitted to 46
+minimum-deviation indices of one Czochralski-grown prism at 21 °C.
+- **How well it holds.** The formula follows the table within 2.2e-4 (rms 9e-5). The
+  paper gives the scatter of its five runs as below 2e-4.
+- **The gap.** No index was measured between 1.2 and 2.3 µm: there the formula
+  interpolates. The zero of the group-velocity dispersion that it gives, 1.605 µm, lies
+  in this gap. The two later formulas below put it at 1.63 µm (Sato & Taira) and 1.53 µm
+  (Hrabovský et al.).
+- **Relative to air.** The paper does not state the medium. It calibrated its
+  spectrometer on CaF2, to within 2e-5 of Malitson's values, which are read as relative
+  to room air (above); so its indices are too.
+- **The absolute index is uncertain by a few 1e-4.** The paper finds its indices about
+  0.003 below Bond's of 1965 and could not account for the difference. Two later
+  measurements, whose YAG data are not curated, agree with it and leave Bond as the outlier:
+  - Sato & Taira's prism ([2014](https://doi.org/10.1364/ome.4.000876)), within 1.4e-4 at
+    0.42-1.6 µm;
+  - Hrabovský et al.'s ellipsometry ([2021](https://doi.org/10.1364/ome.417670)), within
+    6.5e-4 at 0.403-1.69 µm.
+
+  Sato & Taira do not say whether their index is relative to air or to vacuum. The two
+  differ by about 5e-4, so their agreement does not settle the medium of Zelmon's.
+- **Not covered:** the ultraviolet below 403 nm, dn/dT, and the absorption. The model is
+  lossless.
 
 **YVO4, for polarisers and beam displacers.** Yttrium orthovanadate is positive uniaxial,
 with a birefringence n_e − n_o of 0.208 at 1064 nm. The model is Zelmon et al.'s 2010
@@ -136,3 +165,43 @@ pair of formulas (TC-1230, TC-1234), fitted to minimum-deviation indices of one 
 
 **Not yet recommended:** CaF2 beyond 2.33 µm. Use `malitson_1963/sellmeier` (to
 9.7 µm); Daimon's infrared term is weakly determined.
+
+**Ionisation and carriers in sapphire: data, no model.** `temnov_2006` gives the
+six-photon coefficients for linear and circular light at 800 nm, the surface-breakdown
+thresholds, and the collision time (1.2 fs) and lifetime (100 ps) of the carriers a pulse
+excites. `shan_2003` gives the scattering time of electrons that have cooled to the
+lattice, 95 fs at room temperature and 5 ps at 40 K: a different regime, which must not
+stand in for the collision time in an intense pulse (TC-1216). `quere_2001` records the
+rate equation that describes the excitation of MgO without an avalanche (TC-1218).
+
+## YAG's absorption edge and multiphoton absorption
+
+These are curated data, not models, and optmat recommends none of them (TC-1226 to
+TC-1229).
+
+- **The edge.** The lowest excitation of YAG is an exciton at 7.0 eV
+  (`tomiki_1989`, `tomiki_1993`), seen as a weak shoulder of ε₂ at room temperature.
+  Below it the absorption falls exponentially. `tomiki_1989/urbach_rule` gives this tail
+  against photon energy, fitted at 34, 78 and 292 K.
+- **The band gap.** No measured interband gap of YAG is curated. Tomiki et al. suppose 7 to
+  8 eV; `hrabovsky_2021` quotes an estimate of around 8 eV, from Tomiki et al. (1989) and
+  Kucera et al. (1990). The 6.5 eV that models take (`silva_2012`, `cheng_2018`,
+  `galinis_2015`, `xu_2007`) lies on the tail, where the absorption constant is 13 cm⁻¹
+  at 292 K, below the exciton.
+- **Multiphoton absorption at 800 nm.** `okhrimchuk_2009` fits a five-photon coefficient,
+  β₅ = 3.1 × 10⁻⁵¹ cm⁷/W⁴ (dI/dz = −β₅I⁵), to the transmittance of focused 115-fs pulses.
+  It rests on an estimated focus and neglects self-focusing: take it as an order of
+  magnitude.
+- **Whether that absorption frees carriers is disputed.** β₅ measures absorbed energy.
+  Kononenko et al. ([2017](https://doi.org/10.1088/1612-202x/aa6dd3)) see no sign of free
+  carriers in YAG after 140-fs, 800-nm pulses; their estimates suggest that bound states
+  are excited directly, though they say that the missing sign cannot by itself prove it.
+  A carrier density computed from β₅ is therefore uncertain (OEP 13 treats the question as
+  open).
+- **The collision time**, 1 fs, comes from a simulation fitted to the same measurement,
+  which the authors call poor at low energies, and presumes the free-carrier plasma that is
+  in dispute.
+- The same paper gives the pulse energies at which the index of YAG, YAG:Nd³⁺, YAG:Cr⁴⁺,
+  fused silica and BK7 changes permanently, each for a spherical and for an astigmatic beam
+  (`parameters.focusing`; the size of the astigmatic focus is not given), and coefficients
+  for silica and BK7 whose order it could not settle.

@@ -1,0 +1,201 @@
+# Second-order crystals
+
+A crystal without inversion symmetry can have a quadratic response, described by a
+tensor. (The cubic group 432 has no inversion centre and still allows none.)
+Its numbers mean nothing without the axes they refer to, so optmat gives a crystal's
+axes, its linear models and its tensor together, as one **crystal bundle** with one
+identity ({doc}`OEP 9 <oeps/oep-0009-quadratic-crystals>`).
+
+| Crystal | Point group | Axes and linear models | Quadratic tensor |
+| --- | --- | --- | --- |
+| BBO | 3m | curated (TC-1200, TC-1201) | not curated yet (TC-1202) |
+
+```python
+from optmat.solid.crystal import crystal_bundle
+
+bbo = crystal_bundle("BBO")
+bbo.axis_models  # the linear models along x, y and z: o, o, e
+epsilon = bbo.principal_permittivity(800e-9)  # along x, y and z
+bbo.validity  # the wavelengths (m) and temperatures (K) they all support
+assert bbo.frame.axis_names == ("o", "o", "e")
+assert epsilon.shape == (3,) and bbo.status == "provisional"
+```
+
+## The convention
+
+For a real field and a response without dispersion,
+
+$$P_i = \varepsilon_0 \sum_{jk} \chi^{(2)}_{ijk} E_j E_k, \qquad
+\chi^{(2)}_{ijk} = 2 d_{ijk}.$$
+
+- `d` is the contracted 3×6 matrix $d_{il}$ in m/V, its columns in the order
+  $(xx, yy, zz, yz, xz, xy)$. `chi2` is the full 3×3×3 array, $2d$.
+- A field $E$ along $Y$ in a crystal of point group 3m gives
+  $P_Y = 2\varepsilon_0 d_{22} E^2$.
+- Papers print either, and they differ by a factor of 2. A curated value states which
+  of the two its paper prints ({doc}`data`), and is converted once, when it is read.
+
+## The three frames
+
+- **The setting** $(X, Y, Z)$: the axes to which the names $d_{22}$, $d_{31}$, … refer.
+  {mod}`optmat.solid.point_groups` fixes one for each point group.
+- **The dielectric frame** $(x, y, z)$: the principal axes of the permittivity, which a
+  propagation code uses. `frame.setting_to_dielectric` is the rotation between the two:
+  its columns are $X, Y, Z$ in the dielectric frame. For a uniaxial crystal the two
+  frames are the same, with $z$ the optic axis.
+- **The crystallographic axes** $(a, b, c)$, to which a crystal is cut. The frame gives
+  them as a signed map or, where they are not orthogonal, in words
+  (`frame.crystallographic_note`).
+
+```{figure} /auto_gallery/solids/images/sphx_glr_plot_bbo_axes_001.*
+:alt: BBO seen along its optic axis, with three mirror planes 60 degrees apart, one of them containing Y; and the plane of Y and Z with the wave vector at the angle theta from Z.
+
+BBO's setting. Left: seen from +Z, with the mirror planes of 3m; X is normal to one of
+them. The shaded azimuths have the largest $d_{22}$ term in type I interactions. Right:
+the mirror plane of $Y$ and $Z$.
+```
+
+**The mirror is normal to X** (TC-1200). Some papers and suppliers put it normal to $Y$.
+The largest coefficient is then called $d_{11}$, and the azimuths of a cut differ by 90°.
+
+**Which way the axes point.** Point group 3m does not tell $+Y$ from $-Y$, nor $+Z$ from
+$-Z$: a rotation of 180° about $Z$ reverses $d_{22}$, and one about $Y$ reverses
+$d_{31}$. optmat takes the senses for which $d_{22}$ and $d_{31}$ are positive (TC-1201).
+Those two signs are conventions, not measurements, and the choice does not say which way
+a given sample points. `frame.senses` holds how each is settled:
+
+```python
+for sense in bbo.frame.senses:
+    print(sense.freedom, "is settled by", sense.fixed_by)
+```
+
+## What is known of each coefficient
+
+`data.states` marks every entry of the 3×6 matrix as one of:
+
+- `forbidden`: zero by symmetry;
+- `value`: curated, with its uncertainty, sign status and source;
+- `neglected`: allowed, and set to zero for a stated reason;
+- `unavailable`: allowed, and not known here.
+
+The numbers (`d`, `chi2`) raise {class}`~optmat.exceptions.DataError` while a
+coefficient is unavailable or its sign is unknown. A missing coefficient is never
+returned as zero. BBO's four coefficients are all unavailable so far:
+
+```python
+from optmat.exceptions import DataError
+
+print(bbo.data.states[1])  # the row of d_2l
+try:
+    bbo.data.d
+except DataError as error:
+    print(error)
+```
+
+A value's `sign` is `measured`, `convention` (it defines the sense of an axis),
+`chosen` (adopted without a measurement, for a stated reason) or `unknown` (the value is
+then a magnitude). In measured data only a coefficient that settles one of the frame's senses
+can be a `convention`; for BBO these are $d_{22}$ and $d_{31}$. In the Kleinman tensor below,
+a coefficient joined to one of them can take its status. A curated
+tensor is `validated` only when each value has a measured or conventional sign and a
+stated uncertainty; otherwise it is `provisional`, and `status_reason` says why.
+
+(second-order-from-parts)=
+## A tensor of your own
+
+`CrystalBundle.from_parts` builds a bundle from your own coefficients, and makes the same
+checks: the symmetry, the handedness of the frame, the senses, the materials and the
+temperature that a model or its published formula states. A model that states none (your
+own Sellmeier formula) holds at the `temperature` you give. Axes of different names need
+separate model objects, even if the models are equal. Here BBO's curated axes take a tensor given by hand. The magnitudes are Shoji et al.'s at
+1.064 µm ([doi:10.1364/josab.16.000620](https://doi.org/10.1364/josab.16.000620),
+p. 622), used here as an example and not as curated values; the signs of $d_{33}$ and
+$d_{15}$ are assumed.
+
+```python
+from optmat.solid.crystal import CrystalBundle
+from optmat.solid.quadratic import Coefficient, QuadraticTensor
+
+paper = "Shoji et al. 1999"
+assumed = {"sign": "chosen", "reason": "assumed: the sign of d31", "source": paper}
+tensor = QuadraticTensor(
+    material="BBO",
+    name="shoji by hand",
+    point_group="3m",
+    coefficients=(
+        Coefficient("d22", "value", 2.2e-12, sign="convention", source=paper),
+        Coefficient("d31", "value", 0.04e-12, sign="convention", source=paper),
+        Coefficient("d33", "value", 0.04e-12, **assumed),
+        Coefficient("d15", "value", 0.03e-12, **assumed),
+    ),
+)
+mine = CrystalBundle.from_parts(
+    frame=bbo.frame,
+    axis_models=bbo.axis_models,
+    data=tensor,
+    rule="permutation_mean",
+    temperature=bbo.temperature,
+)
+assert mine.status == "user"
+```
+
+The effective coefficient of a direction follows from the tensor and the polarisations.
+For type I interactions (two ordinary waves, one extraordinary) in point group 3m it is
+$d_\mathrm{eff} = d_{31}\sin\theta - d_{22}\cos\theta\sin 3\phi$, without walk-off
+(Klein et al. 2003, Eq. 1, p. 164,
+[doi:10.1016/s0925-3467(02)00360-9](<https://doi.org/10.1016/s0925-3467(02)00360-9>)):
+
+```python
+import numpy as np
+
+theta, phi = np.radians(22.9), np.radians(90.0)
+o = np.array([np.sin(phi), -np.cos(phi), 0.0])
+e = np.array(
+    [-np.cos(theta) * np.cos(phi), -np.cos(theta) * np.sin(phi), np.sin(theta)]
+)
+d_eff = np.einsum("i,ijk,j,k", e, mine.dielectric_chi2("data"), o, o) / 2
+formula = 0.04e-12 * np.sin(theta) - 2.2e-12 * np.cos(theta) * np.sin(3 * phi)
+assert np.isclose(d_eff, formula, rtol=1e-12, atol=0)
+```
+
+At $\phi = 270°$ the two terms subtract instead: the cuts along $+Y$ and $-Y$ differ.
+
+## The Kleinman tensor
+
+A propagation code that conserves energy needs a constant tensor that is symmetric in all
+three indices (Kleinman's condition). Measured coefficients need not be: here $d_{31}$ and
+$d_{15}$ differ. `conservative` is a separate model, derived by a named rule, and
+`departure` is what the derivation changed.
+
+- The rule `permutation_mean` averages $d_{ijk}$ over the permutations of its indices. In
+  3m it gives $d_{31} = d_{15} = (d_{31} + 2d_{15})/3$ and leaves $d_{22}$ and $d_{33}$.
+- A joined coefficient takes the least trusted sign status of those it was derived from,
+  and an uncertainty that includes the largest departure.
+
+```python
+joined = (0.04e-12 + 2 * 0.03e-12) / 3
+assert np.isclose(mine.conservative.d[2, 0], joined, rtol=1e-12, atol=0)
+assert np.isclose(mine.departure[2, 0], 0.04e-12 - joined, rtol=1e-9, atol=0)
+```
+
+## Identity and overrides
+
+One digest covers the frame, the linear models, the tensor and the rule ({doc}`identity`).
+`with_parameters(axis_models=..., data=...)` gives a `user` bundle that records the digest
+it came from. `source(which)` is one line for a run's record, and ends with the bundle's
+digest:
+
+```python
+assert mine.source("conservative").endswith(mine.identity.digest)
+```
+
+{ref}`Using optmat from a propagation code <second-order-handoff>` shows how solprop takes
+a bundle.
+
+## What is not covered
+
+- The tensor is constant: it holds near its reference wavelength, and there is no
+  Miller-type scaling.
+- BBO's linear models are for one temperature, so `at_temperature` refuses any other.
+- Monoclinic and triclinic crystals are refused, because their dielectric axes turn with
+  the wavelength.

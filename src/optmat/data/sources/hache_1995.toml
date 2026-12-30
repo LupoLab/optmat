@@ -1,0 +1,75 @@
+citation = "F. Hache, A. Zéboulon, G. Gallot and G. M. Gale, \"Cascaded second-order effects in the femtosecond regime in beta-barium borate: self-compression in a visible femtosecond optical parametric oscillator\", Opt. Lett. 20, 1556 (1995)"
+doi = "10.1364/ol.20.001556"
+library = "Hache_1995_CascadedSecondorderEffects"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Z-scan with a mode-locked Ti:sapphire laser at 800 nm, 100 fs, focused by \
+a 40 mm lens into a 1 mm BBO crystal; far-field transmission at 250 mm through a 1 mm \
+circular aperture. The absolute scale was checked by measuring n2 of KTP and of BBO far \
+from SHG phase matching (p. 1556)."""
+notes = """Journal pages 1556-1558 = PDF pages 1-3. Identity checked against the first page.
+
+The paper's subject is the cascaded phase shift near phase matching (Fig. 1, not \
+extracted). The one number recorded is its check value of the intrinsic n2 of BBO, \
+printed in the text (p. 1556): n2 = 0.45 +- 0.1 x 10^-15 cm^2/W, measured 'far from SHG \
+phase-matching and cascaded effects'.
+
+DEFINING RELATION (p. 1556): n = n0 + n2 I: coefficient 'self'.
+
+GEOMETRY. Neither the angle of propagation nor the polarisation of this measurement is \
+stated: no axis is set. The crystal of the cascade measurement is tuned about the type I \
+phase-matching angle, 29 deg internal (p. 1557). How far from phase matching the check \
+was made is not stated, so a cascaded contribution cannot be estimated (the remark of \
+Bache et al. 2013, bache_2013, who enter the value as a c11, ordinary-wave, value).
+
+PART. 100 fs pulses; not separated: part 'unknown'.
+
+UNCERTAINTY. +- 0.1 as printed (22 %); 'the main error comes from the value of the \
+intensity in the crystal' (p. 1556). The level is not stated.
+
+The same sentence gives n2 = 2.4 +- 0.5 x 10^-15 cm^2/W for KTP, recorded as n2_KTP \
+under the same conditions and with the same unknowns (the KTP crystal's thickness and \
+orientation are not stated), and compares the BBO value with 0.5 x 10^-15 cm^2/W 'reported by Danielius et al.' (its Ref. \
+6), not recorded."""
+
+[[datasets]]
+id = "n2_BBO"
+material = "BBO"
+table = "text"
+points = [["1", "800", "0.45", "0.1"]]
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-15
+abscissa_unit = "nm"
+use = "primary"
+notes = "p. 1556, in the text: n2 of BBO 'far from SHG phase-matching and cascaded effects', with its printed +-. 1 mm crystal; angle and polarisation not stated (source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "z-scan"
+pulse_fs = 100
+form = "bulk"
+
+[[datasets]]
+id = "n2_KTP"
+material = "KTP"
+table = "text"
+points = [["1", "800", "2.4", "0.5"]]
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-15
+abscissa_unit = "nm"
+use = "primary"
+notes = "p. 1556, in the text: n2 of KTP 'far from SHG phase-matching and cascaded effects', with its printed +-. Crystal, angle and polarisation not stated (source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "z-scan"
+pulse_fs = 100
+form = "bulk"

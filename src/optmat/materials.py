@@ -24,8 +24,10 @@ from typing import Final, Literal
 from optmat.exceptions import OptmatError
 
 __all__ = [
+    "CENTROSYMMETRIC_POINT_GROUPS",
     "KINDS",
     "MATERIALS_FILE",
+    "POINT_GROUPS",
     "Material",
     "as_material",
     "material",
@@ -37,6 +39,18 @@ MATERIALS_FILE: Final = Path(__file__).parent / "data" / "materials.toml"
 
 KINDS: Final[tuple[str, ...]] = ("gas", "ion", "glass", "crystal", "metal")
 """The kinds of material."""
+
+CENTROSYMMETRIC_POINT_GROUPS: Final = frozenset(
+    {"-1", "2/m", "mmm", "4/m", "4/mmm", "-3", "-3m", "6/m", "6/mmm", "m-3", "m-3m"}
+)
+"""The crystallographic point groups with an inversion centre, whose crystals have no
+second-order response in the electric-dipole approximation."""
+
+POINT_GROUPS: Final = CENTROSYMMETRIC_POINT_GROUPS | {
+    *("1", "2", "m", "222", "mm2", "4", "-4", "422", "4mm", "-42m", "3", "32", "3m"),
+    *("6", "-6", "622", "6mm", "-6m2", "23", "432", "-43m"),
+}
+"""The 32 crystallographic point groups, with ``-`` for the bar."""
 
 _AXES: Final[dict[str, int]] = {"isotropic": 0, "uniaxial": 2, "biaxial": 3}
 
@@ -63,6 +77,9 @@ class Material:
         The axes a dataset's ``parameters.axis`` may name; empty when isotropic.
     aliases : tuple of str
         Other names that :func:`as_material` accepts.
+    point_group : str
+        A crystal's point group, one of :data:`POINT_GROUPS`; empty where it has not
+        been curated.
     """
 
     id: str
@@ -72,14 +89,16 @@ class Material:
     optics: Literal["isotropic", "uniaxial", "biaxial"]
     axes: tuple[str, ...]
     aliases: tuple[str, ...]
+    point_group: str = ""
 
     def __post_init__(self) -> None:
-        """Check the kind, the symmetry and the axes.
+        """Check the kind, the symmetry, the axes and the point group.
 
         Raises
         ------
         OptmatError
-            If the kind or symmetry is unknown, or the axes do not match the symmetry.
+            If the kind, symmetry or point group is unknown, or the axes do not match
+            the symmetry.
         """
         if self.kind not in KINDS:
             msg = f"material {self.id}: unknown kind {self.kind!r}"
@@ -90,6 +109,9 @@ class Material:
         if len(self.axes) != _AXES[self.optics]:
             msg = f"material {self.id}: a {self.optics} material has "
             msg += f"{_AXES[self.optics]} axes, not {len(self.axes)}"
+            raise OptmatError(msg)
+        if self.point_group and self.point_group not in POINT_GROUPS:
+            msg = f"material {self.id}: unknown point group {self.point_group!r}"
             raise OptmatError(msg)
 
     @property
@@ -124,7 +146,8 @@ def _material(material_id: str, entry: Mapping[str, object]) -> Material:
     OptmatError
         If the entry has unknown keys.
     """
-    unknown = set(entry) - {"name", "kind", "formula", "optics", "axes", "aliases"}
+    known = {"name", "kind", "formula", "optics", "axes", "aliases", "point_group"}
+    unknown = set(entry) - known
     if unknown:
         msg = f"material {material_id}: unknown keys {sorted(unknown)}"
         raise OptmatError(msg)
@@ -140,6 +163,7 @@ def _material(material_id: str, entry: Mapping[str, object]) -> Material:
         optics=str(entry.get("optics", "isotropic")),  # pyright: ignore[reportArgumentType]
         axes=tuple(str(a) for a in axes),  # pyright: ignore[reportGeneralTypeIssues]
         aliases=tuple(str(a) for a in aliases),  # pyright: ignore[reportGeneralTypeIssues]
+        point_group=str(entry.get("point_group", "")),
     )
 
 
