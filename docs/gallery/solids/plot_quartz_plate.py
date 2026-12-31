@@ -39,7 +39,6 @@ top.plot(wavelength * 1e6, 1e3 * group, label="group")
 top.set_ylabel(r"birefringence ($10^{-3}$)")
 top.legend()
 
-# %%
 fit, specimen = extraordinary.birefringence_sigma(wavelength)
 for sigma, colour, label in (
     (np.hypot(fit, specimen), "0.9", "another crystal"),
@@ -80,7 +79,6 @@ for number, (key, fitted, label) in enumerate(
 middle.set_ylabel(r"measured less model ($10^{-6}$)")
 middle.legend(fontsize=8, ncols=2)
 
-# %%
 thickness = 1e-3  # m
 bottom.plot(wavelength * 1e6, phase * thickness / wavelength, "C0")
 bottom.set_ylabel("retardation (waves)", color="C0")
