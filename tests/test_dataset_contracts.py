@@ -75,6 +75,62 @@ def test_inconsistent_dataset_metadata_is_rejected(sample, changes, message):
         dataclasses.replace(sample, **changes)
 
 
+BIREFRINGENCE = {
+    "axes": ["e", "o"],
+    "index_medium": "air",
+    "air_temperature_k": 293.15,
+}
+
+
+def _birefringence(sample, parameters, material="MgF2"):
+    return dataclasses.replace(
+        sample,
+        material=material,
+        quantity="birefringence",
+        unit="1",
+        parameters=parameters,
+    )
+
+
+def test_a_birefringence_states_its_axes_and_medium(sample):
+    data = _birefringence(sample, BIREFRINGENCE)
+    assert data.parameters["axes"] == ["e", "o"]
+    # The sample's temperature stands in for the air's; no other medium needs one.
+    for changes in (
+        {"index_medium": "air", "temperature_k": 293.15},
+        {"index_medium": "vacuum"},
+        {"index_medium": "not stated"},
+    ):
+        _birefringence(sample, {"axes": ["o", "e"]} | changes)
+    _birefringence(sample, BIREFRINGENCE | {"axes": ["z", "x"]}, material="LBO")
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"axes": None}, r"must state parameters \['axes'\]"),
+        ({"index_medium": None}, r"must state parameters \['index_medium'\]"),
+        ({"index_medium": "nitrogen"}, "index_medium 'nitrogen'"),
+        ({"axes": ["e", "e"]}, "not two different ones"),
+        ({"axes": ["e"]}, "not two different ones"),
+        ({"axes": ["e", "x"]}, r"not two different ones of MgF2's \['o', 'e'\]"),
+        ({"axes": "eo"}, "not two different ones"),
+        ({"air_temperature_k": None}, "states air_temperature_k or temperature_k"),
+        ({"air_temperature_k": "room"}, "air_temperature_k is a number"),
+        ({"temperature_k": "not stated"}, "temperature_k is a number"),
+    ],
+)
+def test_a_malformed_birefringence_is_rejected(sample, changes, message):
+    given = {k: v for k, v in (BIREFRINGENCE | changes).items() if v is not None}
+    with pytest.raises(DataError, match=message):
+        _birefringence(sample, given)
+
+
+def test_only_an_anisotropic_material_has_a_birefringence(sample):
+    with pytest.raises(DataError, match="not two different ones of CaF2's"):
+        _birefringence(sample, BIREFRINGENCE, material="CaF2")
+
+
 def test_reproduced_values_retain_their_origin(sample):
     copied = dataclasses.replace(
         sample, use="reproduced", reproduced_from=("original",)

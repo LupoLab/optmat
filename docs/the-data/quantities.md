@@ -44,6 +44,26 @@ A solid's datasets also state, in `parameters`, whenever the source does (TC-319
 `form`, `site` (`bulk` or `surface`), `index_medium` and an absorption coefficient's
 `base` (`"e"` or `"10"`) take only the values listed.
 
+A `birefringence` (OEP 14) is $\Delta n = n_a - n_b$ for the ordered pair
+`parameters.axes = ["a", "b"]`, two different axes of the material by their registered
+names; for a uniaxial crystal optmat uses `["e", "o"]`. The order is recorded because
+printed signs cannot be relied on: a value whose sign contradicts its axes is corrected by
+an erratum. `index_medium` is required, because the medium changes the value:
+
+- From two prism indices relative to air, $\Delta n_\text{printed} = n_a/n_\text{air} -
+  n_b/n_\text{air}$.
+- From the retardation of a plate, $m\lambda_\text{vac} = \Delta n\,L$. An author who
+  inserts the wavelength in air, $\lambda_\text{vac}/n_\text{air}$, again prints
+  $\Delta n/n_\text{air}$.
+
+Both are `air`, and in both the absolute birefringence is $n_\text{air}\,\Delta
+n_\text{printed}$, larger in size by 2.7e-4 of itself. The loader therefore requires
+`air_temperature_k` or `temperature_k` with `air`. A medium inferred by the curator is
+recorded as `air`, with the inference in the notes and the register. The medium of the
+tabulated wavelengths is separate: it is the dataset's `wavelength_medium`. A group
+birefringence, and a change of retardation with temperature (which includes the plate's
+expansion), are not this quantity.
+
 A `reflectance` or a `transmittance` (OEP 10; TC-1116, deciding TC-385) is a fraction of
 the incident power, for a stated polarization (`s`, `p` or `unpolarized`). Each row's
 angle is in the extra column `angle`, whose unit is `rad`, `mrad` or `deg`, and
@@ -131,6 +151,7 @@ A gas's datasets may also state, in free form:
 | `refractive_index_decrement` | refractive | delta = 1 - n, the decrement of the real part of a solid's complex index below 1, as x-ray tables print it (parameters as for refractive_index) | `1` | `wavelength` | no |  |  |
 | `permittivity_decrement` | refractive | 1 - epsilon_1, the decrement of the real part of a solid's relative permittivity below 1, as soft x-ray tables print it (parameters as for refractive_index) | `1` | `wavelength` | no |  |  |
 | `refractive_index_deviation` | refractive | a solid's measured n minus the value of the formula parameters.reference (a formula id, source/formula) at the same wavelength | `1` | `wavelength` | no | `reference` |  |
+| `birefringence` | refractive | the phase birefringence n_a - n_b of two principal axes of a solid, parameters.axes the ordered pair [a, b] (for a uniaxial crystal [e, o]); parameters.index_medium: what the two indices (and the wavelength in a retardation) are relative to, vacuum, air or not stated, with .air_temperature_k or .temperature_k for air; .temperature_k where stated | `1` | `wavelength` | no | `axes`, `index_medium` |  |
 | `thermo_optic_coefficient` | refractive | dn/dT of a solid (parameters.temperature_k) | `1/K` | `wavelength` | no |  |  |
 | `absorption_cross_section` | absorption | total photoabsorption cross section per particle, below or above the ionisation threshold (parameters.temperature_k) | `Mb`, `cm2` | `wavelength` | no |  |  |
 | `photoionization_cross_section` | absorption | photoionisation cross section per particle, above the ionisation threshold | `Mb`, `cm2` | `wavelength` | no |  |  |

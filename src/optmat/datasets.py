@@ -610,6 +610,8 @@ class Dataset:
                 raise DataError(msg)
         if second:
             self._check_second_order()
+        if self.quantity == "birefringence":
+            self._check_birefringence()
         if "part" in required:
             parts = (
                 POLARIZABILITY_CORRECTIONS
@@ -629,6 +631,40 @@ class Dataset:
                 msg = f"{self.key}: {name} {self.parameters[name]!r} is not one of "
                 msg += f"{sorted(values, key=str)}"
                 raise DataError(msg)
+
+    def _check_birefringence(self) -> None:
+        """Check the pair of axes and the temperatures of a birefringence (OEP 14).
+
+        Raises
+        ------
+        DataError
+            If the axes are not two different ones of the material, a temperature is
+            not a number, or a value relative to air has none.
+        """
+        given = self.parameters
+        pair = given["axes"]
+        known = materials()[self.material].axes
+        if (
+            not isinstance(pair, list | tuple)
+            or len(pair) != 2
+            or pair[0] == pair[1]
+            or any(axis not in known for axis in pair)
+        ):
+            msg = f"{self.key}: axes {pair!r} are not two different ones of "
+            msg += f"{self.material}'s {list(known)}"
+            raise DataError(msg)
+        temperatures = [
+            name for name in ("air_temperature_k", "temperature_k") if name in given
+        ]
+        for name in temperatures:
+            if not _is_number(given[name]):
+                msg = f"{self.key}: {name} is a number, not {given[name]!r}"
+                raise DataError(msg)
+        # The factor n_air that makes the value absolute needs the air's temperature.
+        if given["index_medium"] == "air" and not temperatures:
+            msg = f"{self.key}: a birefringence relative to air states "
+            msg += "air_temperature_k or temperature_k"
+            raise DataError(msg)
 
     def _check_second_order(self) -> None:
         """Check what only a second-order quantity states (OEP 9, section 5).

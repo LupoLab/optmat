@@ -12,8 +12,9 @@ coefficient and Raman response (:mod:`optmat.solid.kerr`,
 (:mod:`optmat.solid.films`). The point groups of crystals and what they allow of a
 quadratic tensor are in :mod:`optmat.solid.point_groups`, that tensor in
 :mod:`optmat.solid.quadratic`, and a crystal's axes, linear models and tensor together
-in :mod:`optmat.solid.crystal`. The solid models' configurations and stored fits are in
-:data:`SOLID_DATA_DIRECTORY`.
+in :mod:`optmat.solid.crystal`. The difference of two axes' indices is in
+:mod:`optmat.solid.birefringence`. The solid models' configurations and stored fits are
+in :data:`SOLID_DATA_DIRECTORY`.
 """
 
 import importlib
@@ -27,6 +28,7 @@ SOLID_DATA_DIRECTORY: Final = Path(__file__).parents[1] / "data" / "solid"
 """The solid models' configurations and stored fits (the curated records are shared)."""
 
 _SUBMODULES: Final = (
+    "birefringence",
     "bundle",
     "crystal",
     "films",

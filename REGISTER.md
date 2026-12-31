@@ -34722,3 +34722,26 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Nothing was adjusted.** Zhang et al. and Lin et al. agree with each other and with Alford and
   Smith.
 - **Status:** a registered disagreement.
+
+## TC-1277 dodge_1984: the birefringence column of MgF2 (2026-12-31)
+
+- **Where:** `data/sources/dodge_1984.toml`, `tools/extract/dodge_1984.py`; the quantity
+  `birefringence` in `optmat.vocabulary` (OEP 14, phase 1).
+- **Transcribed:** Table II's fourth column, beta(n_E - n_O), 36 wavelengths, 0.20-7.00 um,
+  19 C, as `birefringence_19C` with the axes (e, o). It was in the record's notes until now.
+- **Checked:** every cell against the image of the table. The extraction script checks that
+  each value is the difference of the two printed indices, to the last digit.
+- **Decision:** `use = "check"`, with no uncertainty: the column is computed from the Table I
+  formulas, not measured, and the paper states no accuracy for it.
+- **Decision:** relative to air at 19 C, the same inference as for the indices (TC-546): a
+  difference of two indices relative to air is itself relative to air. The factor of the
+  air, 2.7-3.2e-4, moves the column by less than 5e-6, half its last digit, so the column
+  neither supports nor contradicts the inference.
+- **Against the models:** the recommended pair gives the column, made absolute, within 1e-5 at
+  the 35 wavelengths in its range (`tests/solid/test_birefringence.py`).
+- **The library:** the script now reads the group's paper library, not the earlier one. The two
+  index files it writes are unchanged, byte for byte. Table I, which that library holds as
+  markup only, was compared with its image.
+- **Bears on:** TC-1244, which says that there is no quantity for a measured birefringence.
+  There is one now; the measurements it names are not curated yet.
+- **Status:** verified (2026-12-31).
