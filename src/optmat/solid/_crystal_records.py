@@ -8,12 +8,17 @@ A record's ``[coefficients.<component>]`` entry names a dataset, a wavelength an
 is known of the sign. This is the one place where a printed value becomes SI, where
 ``chi2`` becomes ``d``, where a ratio is multiplied by its reference and where a
 source's axis labels are mapped to the setting's.
+
+A ratio's reference, ``times``, is a coefficient of the same crystal, or the dataset of
+another crystal's (its key contains ``/``). A magnitude may take its sign from another
+paper, ``sign_source``: a dataset that states the sign of the component relative to a
+coefficient whose own sign is the frame's convention.
 """
 
 import math
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Final
 
 import numpy as np
@@ -22,6 +27,7 @@ from optmat import _catalogue
 from optmat._axes import signed_axes
 from optmat.datasets import Dataset, SourceFrame
 from optmat.exceptions import DataError, OptmatError
+from optmat.materials import material as registered
 from optmat.solid import point_groups
 from optmat.solid.quadratic import Coefficient, component_index
 
@@ -29,7 +35,17 @@ __all__ = ["check_table", "number", "read_coefficients"]
 
 _REASONED: Final = frozenset({"state", "reason", "register"})
 _REQUIRED: Final = frozenset({"state", "dataset", "wavelength_nm", "sign", "sense"})
-_OPTIONAL: Final = frozenset({"times", "reason", "register", "notes"})
+_OPTIONAL: Final = frozenset(
+    {
+        "times",
+        "times_wavelength_nm",
+        "times_register",
+        "sign_source",
+        "reason",
+        "register",
+        "notes",
+    }
+)
 _UNITS: Final[dict[str, float]] = {"pm/V": 1e-12, "m/V": 1.0, "1": 1.0}
 _COEFFICIENT: Final = "second_order_coefficient"
 _RATIO: Final = "second_order_coefficient_ratio"
@@ -148,6 +164,14 @@ def read_coefficients(
         except OptmatError as exc:
             msg = f"{material} {name}: {exc}"
             raise DataError(msg) from exc
+    # The evidence for a sign may be relative to any coefficient, so it comes last.
+    for name in entries:
+        if "sign_source" in entries[name]:
+            try:
+                found[name] = _with_sign(material, entries[name], name, found)
+            except OptmatError as exc:
+                msg = f"{material} {name}: {exc}"
+                raise DataError(msg) from exc
     return tuple(found[name] for name in entries)
 
 
@@ -187,7 +211,15 @@ def _coefficient(
             name, str(entry["state"]), reason=str(entry["reason"]), register=register
         )
     dataset = _dataset(str(entry["dataset"]))
-    _check_dataset(dataset, material, ratio="times" in entry)
+    _check_dataset(dataset, material)
+    if ("times" in entry) != (dataset.quantity == _RATIO):
+        msg = f"{dataset.key} "
+        msg += (
+            "is a ratio: name the coefficient it multiplies with 'times'"
+            if dataset.quantity == _RATIO
+            else "is not a ratio, so nothing multiplies it"
+        )
+        raise DataError(msg)
     wavelength_nm = number(entry["wavelength_nm"], "wavelength_nm")
     row = _row(dataset, wavelength_nm)
     parameters = dataset.parameters
@@ -207,7 +239,10 @@ def _coefficient(
             value * reference.uncertainty, reference.value * uncertainty
         )
         value *= reference.value * reference_turn
-        method = f"relative to {entry['times']}"
+        method = f"relative to {reference.method or entry['times']}"
+        if "times_wavelength_nm" in entry:
+            method += f" at {entry['times_wavelength_nm']:g} nm"
+            method += f" ({entry['times_register']})"
         sources.append(reference.source)
     sense = 1.0 if entry["sense"] == "+" else -1.0
     if parameters["sign"] == "unknown":
@@ -216,7 +251,11 @@ def _coefficient(
     elif value * sense < 0:
         msg = f"the sense {entry['sense']!r} contradicts the sign {dataset.key} states"
         raise DataError(msg)
-    if entry["sign"] == "measured" and parameters["sign"] != "measured":
+    if (
+        entry["sign"] == "measured"
+        and parameters["sign"] != "measured"
+        and "sign_source" not in entry
+    ):
         msg = f"the source does not measure the sign of {dataset.key}"
         raise DataError(msg)
     temperature = parameters.get("temperature_k")
@@ -250,8 +289,8 @@ def _check_entry(entry: Any) -> None:
     Raises
     ------
     DataError
-        If a key is missing or unknown, the sense is not a sign, or a decision has no
-        register entry.
+        If a key is missing or unknown, the sense is not a sign, a decision has no
+        register entry, or a key is given without the one it belongs to.
     """
     if not isinstance(entry, Mapping) or "state" not in entry:
         msg = f"an entry is a table with its state, not {entry!r}"
@@ -270,6 +309,81 @@ def _check_entry(entry: Any) -> None:
     if decided and not _ENTRY.fullmatch(str(entry.get("register", ""))):
         msg = "a decision names its register entry, TC-n"
         raise DataError(msg)
+    elsewhere = {"times_wavelength_nm", "times_register"} & set(entry)
+    if elsewhere and len(elsewhere) != 2:
+        msg = "a reference at another wavelength has both times_wavelength_nm and "
+        msg += "times_register"
+        raise DataError(msg)
+    if elsewhere and "times" not in entry:
+        msg = "times_wavelength_nm is given without 'times'"
+        raise DataError(msg)
+    if elsewhere and not _ENTRY.fullmatch(str(entry["times_register"])):
+        msg = "times_register is a register entry, TC-n"
+        raise DataError(msg)
+    if "sign_source" in entry and entry["sign"] != "measured":
+        msg = "a sign_source is the evidence for a sign that is 'measured'"
+        raise DataError(msg)
+
+
+def _with_sign(
+    material: str,
+    entry: Mapping[str, Any],
+    name: str,
+    found: Mapping[str, Coefficient],
+) -> Coefficient:
+    """Return a coefficient with the source that measured its sign.
+
+    Parameters
+    ----------
+    material : str
+        The crystal's material id.
+    entry : mapping
+        The coefficient's entry, with a ``sign_source``.
+    name : str
+        The component, in the setting.
+    found : mapping
+        All the coefficients.
+
+    Returns
+    -------
+    Coefficient
+        The coefficient, with that source beside its own.
+
+    Raises
+    ------
+    DataError
+        If the evidence is for another coefficient, is relative to one whose sign is
+        not the frame's convention, or contradicts the entry's sense.
+    """
+    dataset = _dataset(str(entry["sign_source"]))
+    _check_dataset(dataset, material)
+    parameters = dataset.parameters
+    if "relative_to" not in parameters:
+        msg = f"{dataset.key} states no relative sign"
+        raise DataError(msg)
+    frame = _catalogue.source(dataset.source).frames[str(parameters["frame"])]
+    component, turn = _in_setting(str(parameters["component"]), frame)
+    other, other_turn = _in_setting(str(parameters["relative_to"]), frame)
+    if component != name:
+        msg = f"{dataset.key} gives the sign of {component}"
+        raise DataError(msg)
+    reference = found.get(other)
+    if reference is None or reference.state != "value" or reference.value == 0:
+        msg = f"{other} has no value for the sign in {dataset.key} to be relative to"
+        raise DataError(msg)
+    # A sign that is itself measured or chosen could rest on this one.
+    if reference.sign != "convention":
+        msg = f"the sign of {other} is {reference.sign}, not a convention, so "
+        msg += f"{dataset.key} does not settle this one"
+        raise DataError(msg)
+    measured = 1.0 if parameters["relative_sign"] == "+" else -1.0
+    measured *= turn * other_turn * math.copysign(1.0, reference.value)
+    if measured != (1.0 if entry["sense"] == "+" else -1.0):
+        msg = f"the sense {entry['sense']!r} contradicts the sign {dataset.key} "
+        msg += f"measures relative to {other}"
+        raise DataError(msg)
+    coefficient = found[name]
+    return replace(coefficient, source=f"{coefficient.source}; {dataset.key}")
 
 
 def _dataset(key: str) -> Dataset:
@@ -297,7 +411,7 @@ def _dataset(key: str) -> Dataset:
         raise DataError(msg) from exc
 
 
-def _check_dataset(dataset: Dataset, material: str, *, ratio: bool) -> None:
+def _check_dataset(dataset: Dataset, material: str) -> None:
     """Check that a dataset can give a coefficient.
 
     Parameters
@@ -305,9 +419,7 @@ def _check_dataset(dataset: Dataset, material: str, *, ratio: bool) -> None:
     dataset : Dataset
         The dataset.
     material : str
-        The crystal's material id.
-    ratio : bool
-        Whether the entry multiplies it by a reference.
+        The material it must be for.
 
     Raises
     ------
@@ -324,10 +436,6 @@ def _check_dataset(dataset: Dataset, material: str, *, ratio: bool) -> None:
         problem = f"gives only {article} {dataset.parameters['bound']} bound"
     elif dataset.unit not in _UNITS:
         problem = f"is in {dataset.unit}, which is not converted"
-    elif ratio and dataset.quantity != _RATIO:
-        problem = "is not a ratio, so nothing multiplies it"
-    elif not ratio and dataset.quantity == _RATIO:
-        problem = "is a ratio: name the coefficient it multiplies with 'times'"
     if problem:
         msg = f"{dataset.key} {problem}"
         raise DataError(msg)
@@ -456,7 +564,8 @@ def _reference(
     Returns
     -------
     reference : Coefficient
-        The reference.
+        The reference. The ``method`` of one in another crystal is its name there; it is
+        empty for one of the same crystal.
     turn : float
         -1 where the source's label of it is reversed in the setting, else 1.
 
@@ -468,11 +577,19 @@ def _reference(
         while the reference's is not known.
     """
     times, parameters = str(entry["times"]), dataset.parameters
+    stated = number(
+        entry.get(
+            "times_wavelength_nm",
+            parameters.get("reference_wavelength_nm", entry["wavelength_nm"]),
+        ),
+        "reference_wavelength_nm",
+    )
+    frame = frames[str(parameters["reference_frame"])]
+    if "/" in times:
+        return _foreign_reference(dataset, times, stated, frame)
     component, turn = str(parameters["reference_component"]), 1.0
     if parameters["reference_material"] == material:
-        component, turn = _in_setting(
-            component, frames[str(parameters["reference_frame"])]
-        )
+        component, turn = _in_setting(component, frame)
     reference = found.get(times)
     if reference is None or reference.state != "value":
         msg = f"{times} has no value for {dataset.key} to multiply"
@@ -481,16 +598,78 @@ def _reference(
         msg = f"{dataset.key} is relative to {parameters['reference_material']} "
         msg += f"{component}, not {times}"
         raise DataError(msg)
-    if entry["sign"] == "measured" and reference.sign not in {"measured", "convention"}:
+    if (
+        entry["sign"] == "measured"
+        and "sign_source" not in entry
+        and reference.sign not in {"measured", "convention"}
+    ):
         msg = f"the sign of {times} is only {reference.sign}, so a sign relative to it "
         msg += "is not measured"
         raise DataError(msg)
-    stated = number(
-        parameters.get("reference_wavelength_nm", entry["wavelength_nm"]),
-        "reference_wavelength_nm",
-    )
     if not math.isclose(reference.wavelengths[0], stated * 1e-9, rel_tol=1e-6):
         msg = f"the reference of {dataset.key} was measured at {stated:g} nm, "
         msg += f"{times} is at {reference.wavelengths[0] * 1e9:g} nm"
         raise DataError(msg)
-    return reference, turn
+    return replace(reference, method=""), turn
+
+
+def _foreign_reference(
+    ratio: Dataset, key: str, wavelength_nm: float, frame: SourceFrame
+) -> tuple[Coefficient, float]:
+    """Return the coefficient of another crystal that a ratio multiplies.
+
+    Parameters
+    ----------
+    ratio : Dataset
+        The ratio.
+    key : str
+        The reference's dataset.
+    wavelength_nm : float
+        The vacuum wavelength to take it at, nm.
+    frame : SourceFrame
+        The axes in which the ratio's source names it.
+
+    Returns
+    -------
+    reference : Coefficient
+        The reference, with its name in ``method``.
+    turn : float
+        -1 where the two sources' labels of it are opposite, else 1.
+
+    Raises
+    ------
+    DataError
+        If the dataset is not of the ratio's reference, or cannot give a coefficient.
+    """
+    parameters = ratio.parameters
+    crystal = str(parameters["reference_material"])
+    if not registered(crystal).point_group:
+        # Without it the loader has not checked the frames that name the components.
+        msg = f"{crystal} has no point group in materials.toml"
+        raise DataError(msg)
+    component, turn = _in_setting(str(parameters["reference_component"]), frame)
+    dataset = _dataset(key)
+    if dataset.quantity == _RATIO:
+        msg = f"{key} is a ratio, not the value of a reference"
+        raise DataError(msg)
+    given = f"{dataset.material} {dataset.parameters.get('component')}"
+    if dataset.material == crystal:
+        _check_dataset(dataset, crystal)
+        own = _catalogue.source(dataset.source).frames[str(dataset.parameters["frame"])]
+        found, own_turn = _in_setting(str(dataset.parameters["component"]), own)
+        given = f"{crystal} {found}"
+        turn *= own_turn
+    if given != f"{crystal} {component}":
+        msg = f"{ratio.key} is relative to {crystal} {component}, not {given}"
+        raise DataError(msg)
+    row = _row(dataset, wavelength_nm)
+    reference = Coefficient(
+        component,
+        "value",
+        abs(row.value),
+        uncertainty=row.uncertainty,
+        wavelengths=row.wavelengths,
+        method=given,
+        source=key,
+    )
+    return reference, turn * math.copysign(1.0, row.value)

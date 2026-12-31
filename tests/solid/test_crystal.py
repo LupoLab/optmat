@@ -268,6 +268,7 @@ def test_an_override_records_the_parts_own_digest():
         ({"axis_models": lbo_models()}, "needs a BBO model"),
         ({"axis_models": bbo_models()[1:]}, "three axis models"),
         ({"rule": "mean"}, "unknown Kleinman rule"),
+        ({"rule": "preferred:d31,d32"}, "user/BBO: .*no coefficient d32"),
         ({"temperature": 0.0}, "temperature"),
         (
             {"data": tensor("BBO", "3m", d22=-2.0, d31=0.04, d33=0.05, d15=0.03)},

@@ -109,6 +109,10 @@ def test_a_coefficient_and_its_frame_load(tmp_path):
         ({"sign": None}, "must state"),
         ({"temperature_k": "room"}, "temperature_k"),
         ({"bound": "about"}, "upper"),
+        ({"relative_to": "d31"}, "relative_to and relative_sign"),
+        ({"relative_sign": "+"}, "relative_to and relative_sign"),
+        ({"relative_to": "d31", "relative_sign": "same"}, "relative_sign"),
+        ({"relative_to": "31", "relative_sign": "+"}, "relative_to '31'"),
         ({"temperature_k": True}, "temperature_k"),
         ({"component": "d27"}, "component 'd27'"),
         ({"component": "d_22"}, "component 'd_22'"),
@@ -201,6 +205,25 @@ def test_a_scaled_coefficient_states_its_whole_reference(tmp_path):
     ):
         with pytest.raises(DataError, match=message):
             load_source(_record(tmp_path, **(reference | change)))
+
+
+def test_a_reference_frame_has_its_own_crystals_point_group(tmp_path):
+    kdp = RATIO | {"reference_material": "KDP", "reference_component": "d36"}
+    with pytest.raises(DataError, match="point group 3m, but KDP is -42m"):
+        load_source(_record(tmp_path, kdp, "second_order_coefficient_ratio", unit="1"))
+
+
+def test_a_relative_sign_is_kept(tmp_path):
+    relative = {"relative_to": "d31", "relative_sign": "-"}
+    loaded = load_source(_record(tmp_path, **relative)).dataset("d22")
+    assert loaded.parameters["relative_sign"] == "-"
+
+
+def test_an_observable_has_no_relative_sign(tmp_path):
+    kind = {"quantity": "effective_second_order_coefficient", "abscissa": "none"}
+    relative = {"relative_to": "d31", "relative_sign": "-"}
+    with pytest.raises(DataError, match="relative_sign"):
+        load_source(_record(tmp_path, EFFECTIVE, **kind, **relative))
 
 
 def test_esu_needs_its_conversion(tmp_path):

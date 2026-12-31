@@ -391,7 +391,9 @@ assert he_ne.status == "validated" and float(chi.real) > 0
 
 `crystal_bundle(material)` gives a crystal's axes, its three linear models and its
 quadratic tensor with one digest ({doc}`second_order`). BBO's tensor holds at 1.064 µm and is
-`provisional`: two of its signs are chosen, not measured.
+`provisional`: two of its signs are chosen, not measured. LBO's is too, and so are its linear
+models, which take a temperature: `crystal_bundle("LBO").at_temperature(T)`. LBO's polar axis
+is the dielectric $y$.
 
 ```python
 from optmat.solid.crystal import crystal_bundle

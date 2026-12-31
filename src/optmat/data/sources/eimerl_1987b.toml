@@ -1,0 +1,52 @@
+citation = "D. Eimerl, \"Electro-optic, linear, and nonlinear optical properties of KDP and its isomorphs\", Ferroelectrics 72, 95-139 (1987)"
+doi = "10.1080/00150198708017942"
+library = "Eimerl_1987_ElectroopticLinearNonlinear"
+identity = "VALIDATED"
+kind = "compilation"
+technique = """A review. The value is a mean of conversion efficiencies measured by others with large, \
+collimated beams (pp. 110-111)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+The library's page 1 is a cover: its page n is journal page 93 + n. Read in part for OEP 9: \
+pages 110-111.
+
+WHAT IS CURATED. d36 of KDP, a check of the reference scale (TC-1261). Nothing else of the \
+review is.
+
+UNCERTAINTY. +-0.01 pm/V; the level is not stated.
+
+CONVENTION. The paper warns that some others differ from it by a factor of 2 (p. 111) and \
+defines its own in an appendix, not read. Its 0.39 pm/V is taken as d: it is the value \
+that Eckardt et al. (1990, p. 928) give for high-power doubling in their notation, where \
+the other convention has 0.78.
+
+AXES. Not defined on the pages read; the conventional ones are assumed."""
+
+[[frames]]
+id = "kdp"
+point_group = "-42m"
+axes = ["x", "y", "z"]
+setting = ["+X", "+Y", "+Z"]
+page = "p. 111: not defined, the conventional tetragonal axes"
+senses = "not stated"
+register = "TC-1261"
+
+[[datasets]]
+id = "d36"
+material = "KDP"
+table = "text"
+points = [["d36", "1.064", "0.39"]]
+quantity = "second_order_coefficient"
+unit = "pm/V"
+abscissa_unit = "um"
+use = "check"
+notes = "Eq. 5, p. 111, doubling of 1064 nm."
+[datasets.uncertainty]
+absolute = 0.01
+level = "not stated"
+[datasets.parameters]
+component = "d36"
+frame = "kdp"
+convention = "d"
+process = "shg"
+sign = "unknown"
+temperature_k = "not stated"

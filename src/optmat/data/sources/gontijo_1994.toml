@@ -1,0 +1,40 @@
+citation = "I. Gontijo, \"Determination of important parameters for second harmonic generation in LBO\", Opt. Commun. 108, 324 (1994)"
+doi = "10.1016/0030-4018(94)90670-x"
+library = "Gontijo_1994_DeterminationImportantParameters"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Second-harmonic power of a mode-locked Nd:YAG laser (1.064 um) against the temperature of a \
+12 mm crystal cut for propagation along x."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+Library page n is journal page 323 + n. Read in full for OEP 9, phase 3.
+
+WHAT IS CURATED. The phase-matching temperature, 148.5 C (pp. 324 and 327).
+
+UNCERTAINTY. The thermocouple is accurate to 0.5 C (p. 325); the level is not stated.
+
+EARLIER VALUES. The paper explains the 112 C of Chen et al. (1989), often quoted for 1.064 \
+um, as measured at 1.079 um.
+
+AXES. x, y and z are the principal dielectric axes, n_x < n_y < n_z, with x = a, y = c and \
+z = b (TC-1260). The interaction zzy names the polarisations, longest wavelength first: both \
+fundamentals along z, the harmonic along y."""
+
+[[datasets]]
+id = "tpm_1064"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "148.5"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "primary"
+notes = "pp. 324 and 327."
+[datasets.uncertainty]
+absolute = 0.5
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1064, 1064, 532]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0

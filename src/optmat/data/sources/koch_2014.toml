@@ -1,0 +1,40 @@
+citation = "P. Koch, J. Bartschke and J. A. L'huillier, \"All solid-state 191.7 nm deep-UV light source by seventh harmonic generation of an 888 nm pumped, Q-switched 1342 nm Nd:YVO4 laser with excellent beam quality\", Opt. Express 22, 13648 (2014)"
+doi = "10.1364/oe.22.013648"
+library = "Koch_2014_AllSolidstate1917"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Power at 447 nm against the temperature of a 20 mm crystal, cut at theta = 0 and phi = 0 \
+degrees, that mixes a Q-switched 1341.72 nm Nd:YVO4 laser with its second harmonic (p. 13651; \
+Fig. 4(b), p. 13653)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+Library page n is journal page 13647 + n. Read in part for OEP 9, phase 3: library pages 2-7.
+
+NOT THE LOW-POWER TEMPERATURE. The curve is asymmetric, which the authors put down to heating \
+at high power (pp. 13652-13653). The crystal is then warmer than its oven, so the oven's \
+temperature at the maximum is below the phase-matching temperature. The size is not given. \
+Neither an accuracy nor a calibration is stated.
+
+WAVELENGTHS. 1341.72 nm is the measured emission wavelength (p. 13652); the other two are its \
+half and its third.
+
+AXES. The paper states theta = 0 and phi = 0 degrees and type II, so propagation along z, with one \
+input along x and one along y. It does not say which. With x, y and z the principal \
+dielectric axes (TC-1260), only 1342 nm along x and 671 nm along y phase-match at any \
+temperature of optmat's models: xyx, longest wavelength first."""
+
+[[datasets]]
+id = "tpm_1342_671"
+material = "LBO"
+table = "text"
+points = [["type II, z", "", "174.44"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "p. 13653, text, and Fig. 4(b): the maximum, 0.8 C wide (full width at half maximum), at high power."
+[datasets.parameters]
+process = "sfg"
+wavelengths_nm = [1341.72, 670.86, 447.24]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
