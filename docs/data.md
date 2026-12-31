@@ -107,6 +107,9 @@ setting (`X`, `Y`, `Z`) it lies along, with its sense; the three must form a
 right-handed set. `page` is where the source defines its axes, `senses` how it fixes
 their senses, or that it does not, and `register` the entry that settles the map.
 
+A second-order value that is a limit says so with `bound = "upper"` or `"lower"` in its
+parameters; a crystal record cannot use it as a value.
+
 ## Data files
 
 The curators' paper library keeps structured tables, equations and figures linked to

@@ -638,7 +638,7 @@ class Dataset:
         DataError
             If the wavelengths, the direction, the conversion from esu or a part of the
             reference is missing or malformed, a component or an interaction is not
-            one, or the temperature is not a number.
+            one, a bound is neither upper nor lower, or the temperature is not a number.
         """
         given = self.parameters
         process = str(given["process"])
@@ -678,6 +678,9 @@ class Dataset:
         factor = given.get("esu_to_m_per_v", 1.0)
         if not _is_number(factor) or not factor > 0:
             msg = f"{self.key}: esu_to_m_per_v is a positive number, not {factor!r}"
+            raise DataError(msg)
+        if given.get("bound", "upper") not in {"upper", "lower"}:
+            msg = f"{self.key}: a bound is 'upper' or 'lower'"
             raise DataError(msg)
         self._check_reference()
         temperature = given.get("temperature_k", NOT_STATED)

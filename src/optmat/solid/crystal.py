@@ -425,6 +425,8 @@ class CrystalBundle(Identified):
             or the temperature is not positive.
         """
         super().__post_init__()
+        # An integer temperature is the same crystal, so it must have the same digest.
+        object.__setattr__(self, "temperature", float(self.temperature))
         if not (math.isfinite(self.temperature) and self.temperature > 0):
             msg = f"{self.name}: the temperature must be positive, in K"
             raise DataError(msg)

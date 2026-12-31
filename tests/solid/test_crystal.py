@@ -463,6 +463,16 @@ def test_a_shared_model_is_evaluated_once(monkeypatch):
     assert calls == [crystal.axis_models[0].name, crystal.axis_models[2].name]
 
 
+def test_an_integer_temperature_is_the_same_crystal():
+    # A caller's own formula states no temperature, so any is accepted.
+    terms = {"B": (1.4,), "C": (0.01,)}
+    n = FormulaModel.sellmeier("BBO", terms, (300e-9, 2e-6), name="user/n")
+    own = (n, n, dataclasses.replace(n))
+    whole, real = (bundle(axis_models=own, temperature=t) for t in (293, 293.0))
+    assert isinstance(whole.temperature, float)
+    assert whole.identity.digest == real.identity.digest
+
+
 def test_a_bundle_stays_at_its_models_temperature():
     crystal = bundle()
     assert crystal.at_temperature(293.15) is crystal

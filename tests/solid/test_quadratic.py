@@ -188,6 +188,14 @@ def test_a_neglected_coefficient_has_no_uncertainty_to_miss():
     assert found["d15"] == close(expected)
 
 
+def test_a_convention_that_the_rule_reverses_gives_way_to_the_measured_sign():
+    # d31 = d15 = (0.01 - 2 x 0.03) / 3 pm/V: d15's measured sign decides.
+    data = trigonal(d31=value("d31", 0.01, "convention"), d15=value("d15", -0.03))
+    joined = data.kleinman("permutation_mean")
+    signs = {c.component: c.sign for c in joined.coefficients}
+    assert signs["d31"] == signs["d15"] == "measured"
+
+
 def test_a_coefficient_kleinman_symmetry_forbids_becomes_zero():
     # In 422, d14 = -d25 and d36 = 0: the mean over the permutations of xyz is zero.
     data = QuadraticTensor("X", "demo", "422", (value("d14", 1.5, uncertainty=0.0),))
@@ -296,6 +304,19 @@ def test_an_override_of_a_derived_tensor_is_no_longer_derived():
     derived = trigonal().kleinman("permutation_mean")
     changed = derived.with_parameters(coefficients=trigonal().coefficients)
     assert changed.rule == ""
+
+
+def test_an_integer_and_the_same_float_give_one_digest():
+    fields = {"component": "d22", "state": "value", "source": "synthetic/test"}
+    whole = Coefficient(
+        **fields, value=1, uncertainty=0, wavelengths=(1, 2), temperature=293
+    )
+    decimal = Coefficient(
+        **fields, value=1.0, uncertainty=0.0, wavelengths=(1.0, 2.0), temperature=293.0
+    )
+    assert whole == decimal
+    digests = {trigonal(d22=c).identity.digest for c in (whole, decimal)}
+    assert len(digests) == 1
 
 
 def test_the_digest_changes_with_a_value_a_state_and_a_sign():

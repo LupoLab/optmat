@@ -108,8 +108,7 @@ use these formulas for phase matching and dispersion, and treat the absolute ind
 uncertain at the 1e-3 level. Only the
 principal indices are curated; the extraordinary index at an angle θ to the optic
 axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e². BBO's point group is 3m;
-{doc}`second_order` gives its axes and its two rays as one crystal, and the state of its
-quadratic tensor.
+{doc}`second_order` gives its axes, its two rays and its quadratic tensor as one crystal.
 
 **YAG, a laser host.** Undoped yttrium aluminium garnet (Y3Al5O12) is cubic, with one
 index. The model is Zelmon, Small & Page's 1998 formula (TC-1211, TC-1212), fitted to 46
