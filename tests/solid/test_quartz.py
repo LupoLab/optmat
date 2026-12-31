@@ -17,7 +17,6 @@ import pytest
 from optmat import _catalogue
 from optmat.datasets import VALUES_DIRECTORY
 from optmat.solid.birefringence import birefringence, group_birefringence
-from optmat.solid.fitting import air_index
 from optmat.solid.models._temperature import stated_temperature
 from optmat.solid.models.formulas import FormulaModel, published_model
 from optmat.solid.models.paired import birefringence_formula, from_record
@@ -307,6 +306,9 @@ def test_sapphire_and_mgf2_against_their_recommended_pairs(material, limit):
 
 def test_smartt_and_steels_calcite_is_relative_to_air():
     data = _dataset("smartt_1959/birefringence_CaCO3")
-    factor = air_index(data, data.vacuum_wavelength())
-    np.testing.assert_allclose(absolute(data), data.scaled_values() * factor)
+    assert data.parameters["index_medium"] == "air"
+    # The air at 20 C: 1.000272-1.000276 from 656 to 436 nm.
+    np.testing.assert_allclose(
+        absolute(data) / data.scaled_values(), 1.000274, atol=4e-6
+    )
     assert np.all(data.scaled_values() < 0)

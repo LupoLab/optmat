@@ -16,8 +16,8 @@ paper (Eq. 5, p. 779). Delta N is the curated value; Delta n is kept in the 'pri
 column.
 
 WAVELENGTHS. Tables 7 and 9 name each line by its wavelength cut to whole nanometres; the \
-abscissae are Table 1's wavelengths in air (p. 781). One of them is misprinted (see the \
-erratum).
+abscissae are Table 1's wavelengths in air (p. 781). One of them, 226 nm, is misprinted (see \
+the errata).
 
 ONE DOUBTFUL VALUE: Delta N of the extraordinary ray at 214 nm, printed 2.434. The \
 correction for the air, Delta n - Delta N, is there 0.165; at the other lines it goes \
@@ -115,6 +115,24 @@ index_medium = "vacuum"
 
 [[errata]]
 dataset = "dndt_e"
+row = "226"
+column = "x"
+printed = "226.63"
+corrected = "226.51"
+reason = "Misprint in Table 1 (p. 781): the wavelength in air, 226.63 nm, is printed longer than that in vacuum, 226.58 nm. The air's refractivity printed beside them, 3.0322e-4, makes the air wavelength 0.07 nm shorter: 226.51 nm."
+evidence = "The table's image prints 226,63 (air) and 226,58 (vacuum); every other row's air wavelength is shorter by its refractivity. Gifford 1902 and Carvallo 1900 put this cadmium line at 226.513 and 226.507 nm. Checked 2026-12-29 (TC-1240)."
+
+[[errata]]
+dataset = "dndt_o_SiO2_quartz"
+row = "226"
+column = "x"
+printed = "226.63"
+corrected = "226.51"
+reason = "Misprint in Table 1 (p. 781): the wavelength in air, 226.63 nm, is printed longer than that in vacuum, 226.58 nm. The air's refractivity printed beside them, 3.0322e-4, makes the air wavelength 0.07 nm shorter: 226.51 nm."
+evidence = "The table's image prints 226,63 (air) and 226,58 (vacuum); every other row's air wavelength is shorter by its refractivity. Gifford 1902 and Carvallo 1900 put this cadmium line at 226.513 and 226.507 nm. Checked 2026-12-29 (TC-1240)."
+
+[[errata]]
+dataset = "dndt_e_SiO2_quartz"
 row = "226"
 column = "x"
 printed = "226.63"

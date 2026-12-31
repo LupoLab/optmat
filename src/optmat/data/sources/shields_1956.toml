@@ -16,10 +16,10 @@ for smartt_1959 (OEP 14, Q1; TC-1279). Read as absolute, the values would be 2.4
 ACCURACY. None is stated for the birefringence. The thickness is uncertain by 4e-4 (5.195 mm) \
 and 7e-4 (4.478 mm) of itself, which is a scale factor; the table does not say which plate \
 gave which value. Minima were located to 0.001 um (p. 263), 1.5e-5 of birefringence at 0.6 um \
-and 3e-6 at 2.6 um. The values scatter by less, about 3e-6, so they are probably read from a \
+and 3e-6 at 2.6 um. The values scatter by less, about 2.4e-6 rms about the fit, so they are probably read from a \
 smooth curve through many minima; their errors are then correlated.
 
-A DOUBTFUL VALUE: 8.050 at 2.150 um. The neighbours, 8.083 at 2.100 and 7.992 at 2.200 um, \
+A DOUBTFUL VALUE: 8.050 at 2.150 um. The neighbours, 8.077 at 2.100 and 7.998 at 2.200 um, \
 want about 8.038. Entered as printed.
 
 BEYOND 2.0 um the values fall below n_e - n_o of the International Critical Tables, by 2-3 % \

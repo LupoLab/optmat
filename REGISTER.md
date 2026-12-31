@@ -34776,7 +34776,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Decision (OEP 14, Q1):** relative to air at 22 °C, wavelengths in air: inferred, the paper gives
   no evidence. No uncertainty is recorded, because the paper states none for the values.
 - **Doubt:** 8.050e-3 at 2.150 µm lies 1.2e-5 above its neighbours' curve, where the others
-  scatter by about 2e-6. Probably a misprint; the paper does not show it, so it is as printed.
+  scatter by 2.4e-6 rms. Probably a misprint; the paper does not show it, so it is as printed.
   It is outside the fitted range.
 - **Open:** beyond 2.0 µm the values fall below the tabulated n_e - n_o, by 2-3 % towards 3 µm
   (p. 265). Maillard's two values at 3.39 and 3.51 µm (`maillard_1971`, text of p. 176, ±2e-5)
@@ -34790,7 +34790,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   `birefringence_temperature_coefficient`.
 - **Transcribed:** the table of p. 31: the birefringence at 0 °C at 16 solar lines, 310-688 nm, and
   the observed coefficient A, against the image. The formula of pp. 29-31. De Nicola's two
-  coefficients at 632.8 nm (p. 135). Micheli's Table 7 (p. 787), 23 lines of each ray.
+  coefficients at 632.8 nm (p. 135). Micheli's Table 7 (p. 787), 23 lines of each ray; the
+  misprinted wavelength of the 226 nm line (TC-1240) is corrected here too.
 - **Medium:** stated: air at 0 °C and normal pressure (p. 24).
 - **Finding, a sign:** p. 30 prints the temperature term twice with (1 - t/900), p. 31 with
   (1 + t/900). The plus sign is right: the text defines B/A as +1/900, and Ennos & Opperman
@@ -34824,9 +34825,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
     neighbours, so the row is excluded;
   - MgF2, M = 45: off by 4.5e-4; as printed.
 - **Decision (proposed), vacuum:** absolute, at vacuum wavelengths. This departs from OEP 14's Q1, which
-  read them as air. The authors' companion paper of the same year (doi:10.1364/ao.7.000687, pp.
-  687-688), on the same kind of apparatus, calls λ the vacuum wavelength and refers its
-  indices to vacuum; it was not seen when Q1 was settled. Effect on the quartz fit: 3.3e-6 at
+  read them as air. The paper gives the mercury line it uses as 2537.3 Å (p. 940), which is
+  its wavelength in vacuum (2537.281 Å, `bideau_mehu_1973`). The authors' companion paper of the
+  same year (doi:10.1364/ao.7.000687, pp. 687-688), on the same kind of apparatus, calls λ the vacuum wavelength and refers its
+  indices to vacuum; it was not seen when Q1 was settled. The
+  wavelengths are thus supported directly, the retardation by inference. Effect on the quartz fit: 3.3e-6 at
   224 nm, 0.5e-6 at 310 nm and below 0.05e-6 from 434 nm, a tenth or less of the stated
   uncertainty there.
 - **Checked:** within the models' ranges, minus the recommended pairs: sapphire -5.6e-5 to +3.5e-5,
@@ -34905,7 +34908,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 
   All pass. The largest ratio is 1.56, Gifford's four lines below 300 nm.
 - **Decision (proposed), the floor:** 3e-5 below 0.31 µm, 2e-6 to 0.43, 1e-6 to 0.7 and 3e-6 to 2.0
-  µm, from these residuals. It also covers the relation's error over 2 to 4 K: 1.2e-6 at 231
+  µm, from these residuals. It also covers the relation's error over 2 to 4 K: 1.0e-6 at 231
   nm if Micheli is right, 1.5e-6 at 2 µm for 20 %.
 - **Sensitivity:** without Chandrasekharan & Damany the fit is 1.9e-5 lower at 224 nm and Gifford's
   ultraviolet lines fail the rule. With Shields & Ellis to 1.5 or to 2.6 µm it moves by -3.7e-6

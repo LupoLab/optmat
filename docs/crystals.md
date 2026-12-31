@@ -225,11 +225,12 @@ differently ({doc}`solid`, *Paired models*):
   (192-302 nm). It passes the test set beforehand against five sources that it was not
   fitted to (TC-1285).
 
-How well the birefringence is known, one sigma:
+How well the birefringence is known, one sigma. The last column combines the fit's
+uncertainty with the variation between crystals:
 
 | Vacuum wavelength | The fitted crystals | Another natural crystal |
 | --- | --- | --- |
-| 224-310 nm | 3e-5 | 3-4e-5 |
+| 224-310 nm | 3e-5 | 4-5e-5 |
 | 310-430 nm | 2e-6 | 3e-5 |
 | 430-700 nm | 1e-6 | 3e-5 |
 | 0.7-2.0 µm | 3e-6 | 3e-5 |

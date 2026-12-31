@@ -55,7 +55,7 @@ note = "'Room temperature', read as 20 C. The form fails below 185 nm. The scale
 key = "mace_de_lepinay_1892/birefringence_0C"
 range_nm = [300.0, 434.0]
 sigma = 1e-6
-note = "The lines below the fitted visible data. The error is Brehat et al.'s account of the precision."
+note = "The lines below the fitted visible data. The error is the bound of 1/10000 for the axis's orientation (his p. 23), and Brehat et al.'s account of the precision."
 
 [[held_out]]
 key = "brehat_1999/birefringence"

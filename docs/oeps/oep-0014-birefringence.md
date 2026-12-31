@@ -698,8 +698,9 @@ deferred to Phase 3.
 - **Deviations from the proposal:**
   - **A second new quantity,** `birefringence_temperature_coefficient`. Section 5 wants the
     temperature coefficients as data, and `thermo_optic_coefficient` is dn/dT of one axis.
-  - **[5] is read as absolute, at vacuum wavelengths,** not as air (Q1). The authors' companion paper
-    of 1968 (doi:10.1364/ao.7.000687) states vacuum. It was not known when Q1 was settled. Δn
+  - **[5] is read as absolute, at vacuum wavelengths,** not as air (Q1). It gives the mercury line as
+    2537.3 Å, which is the wavelength in vacuum, and the authors' companion paper of 1968
+    (doi:10.1364/ao.7.000687) states vacuum. Neither was known when Q1 was settled. Δn
     of the fit moves by 3.3e-6 at 224 nm, 0.5e-6 at 310 nm and below 0.05e-6 from 434 nm.
     This needs the maintainers' agreement (TC-1281).
 - **Decisions proposed to the maintainers:**
@@ -719,6 +720,10 @@ deferred to Phase 3.
 - **Checked against the primary:** every transcribed table against its image. Errata: the signs of
   four headings, one wavelength of Macé de Lépinay and the sign in one of his formulas, one
   wavelength and one value of [5]. One row of [5] is excluded.
+- **Review:** a fresh-context AI review (Opus 5.6) recomputed the fit, the held-out comparison, the
+  sensitivities and the temperature relation, compared the transcriptions with the library, and
+  found no error in the fit or the physics. Its findings, a missing erratum (Micheli's 226 nm line)
+  and errors of the text and of one test, are fixed.
 - **Limitations:**
   - No figure for synthetic quartz, which most waveplates are made of.
   - No temperature dependence, absorption or optical rotation in the models.

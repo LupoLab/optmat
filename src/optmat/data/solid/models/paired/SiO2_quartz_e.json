@@ -3,7 +3,7 @@
  "material": "SiO2_quartz",
  "axis": "e",
  "base": "burer_1967/sellmeier_o",
- "config_sha256": "3c105fd0e70180bd2a6f7d17cd4796e011378e2c3589d36855c396ed7897a934",
+ "config_sha256": "1f83707cbac978df5d38f424ef7eaf7fb4b82a154c4e4bb19eed6a619c29e1e8",
  "temperature_k": 291.15,
  "range_nm": [
   224.07,
