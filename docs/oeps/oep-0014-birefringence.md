@@ -640,7 +640,10 @@ deferred to Phase 3.
     fits. Section 7 names only the tool.
   - `with_parameters` also accepts the birefringence's own range.
   - The rule of section 8 is applied by the code: a model with a held-out set that fails is
-    stored as provisional, unless the configuration declares a status.
+    stored as provisional, unless the configuration declares a status with a reason that names
+    the source.
+  - The scale factor of section 8 is one for each held-out entry of the configuration, not for
+    each source. A source entered in two windows gets two factors. See the open question.
 - **Decisions:**
   - The temperature reduction's own uncertainty (section 5) is one factor on the published
     relation, with the relation's relative uncertainty as its prior, common to all the fitted
@@ -654,13 +657,17 @@ deferred to Phase 3.
     section 4.4 and not 14e-6.
   - A window that ends within 0.05 % of a row it leaves out is refused, so that "to 2000 nm"
     cannot drop a row printed at 2.000 µm in air.
+  - A `check` dataset is not fitted, nor a copy beside its original. A held-out set from a
+    source that is also fitted needs a reason in the configuration (`independent`): Dodge's
+    birefringence column, for one, is the difference of his two index columns.
+  - Data that do not determine every coefficient are refused.
 - **Register entries:** none: no data, fit or recommended value changed. The choices above are
   registered with the fit that uses them, in Phase 3.
 - **Verification:**
   - The identity of the pair, its derivative against a numerical one, and the group
     birefringence, within rounding or the difference scheme's error.
   - The medium (section 8): one synthetic retardation, reduced with the wavelength in air and
-    in vacuum, gives one birefringence.
+    in vacuum, gives one birefringence, whichever medium the printed wavelength is in.
   - A base at another temperature, or at none, is refused.
   - The fit's Jacobian against a numerical one.
   - The fit returns the coefficients, scale factors and temperature factor of synthetic data.
@@ -677,11 +684,24 @@ deferred to Phase 3.
   - The temperature relation has one relative uncertainty at all wavelengths. The 20 % of
     section 8 is for the visible: Micheli's coefficient at 231 nm is half the relation's, and
     nothing checks it towards 2 µm. The floor must cover the difference there.
+  - A thickness factor multiplies the birefringence at the fit's temperature, and not its change
+    with temperature: for a factor of 1e-3 and 4 K at 2 µm this omits less than 1e-8.
+  - Wavelengths in air at another temperature than 15 °C are converted as if they were in
+    standard air. For Macé de Lépinay's lines below 434 nm, in air at 0 °C, the vacuum wavelength is then
+    0.005–0.007 nm too short and Δn changes by 5e-8 at most.
 - **Review:** a fresh-context AI review (Opus 5.6) recomputed the signs, the Jacobian, the
   covariance and the trial fit, and found no error in them. Its findings on the held-out rule,
   the windows, the refit of stored pairs, the inputs accepted and the tests were checked and
-  applied.
-- **Open questions:** none new.
+  applied. A second AI review (Codex), with an addendum (Opus 5.6), reproduced the fit and its
+  covariance with separate code. Following it, the fitter refuses the uses of data and the
+  uncertainties described above and in the manual, a source's uncertainties are made absolute
+  with its values, and the refit of stored pairs compares the held-out conclusions, the status
+  and the uncertainties too.
+- **Open questions:**
+  1. One scale factor for each source, or for each window of it? Section 8 says each source; the
+     second table of section 4.4 gives Martens and Gifford one factor above 300 nm and one below.
+     The code follows the table. A factor for each window can absorb a disagreement that
+     depends on the wavelength. For the maintainers, before Phase 3 is merged.
 - **Handoff:** Phase 3 writes `data/solid/pairs/SiO2_quartz_e.toml` and runs the tool. The base
   formula's record must state its temperature (`parameters.temperature_k`).
 

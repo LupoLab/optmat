@@ -75,17 +75,32 @@ It prints the residuals and the held-out comparison, and writes
   of one series, at the same wavelengths (`key` and `minus`), with:
   - `range_nm`, in vacuum: a row printed at 2.000 µm in air is at 2000.5 nm. A window that
     ends within 0.05 % of a row it leaves out is refused;
-  - `sigma`, absolute, where the source states none. It is refused where the source does;
+  - `sigma`, of the absolute birefringence, where the source states none. It is refused
+    where the source does. A source's own uncertainties are made absolute with its values;
   - `scale_sigma`, for a fitted set: the prior of its scale factor;
   - `stated_error`, for a held-out set: the error of the birefringence that the rule
     compares with. By default it is the rms of the points' uncertainties, which for two
     indices are added in quadrature;
-  - `temperature_k`, where the source states none, and `exclude`, rows with their reasons.
+  - `temperature_k`, where the source states none, and `exclude`, rows with their reasons;
+  - `independent`, for a held-out set from a source that is also fitted (or that it
+    reproduces): why it is no copy of the fitted data. Without it the set is refused, because
+    a paper may print its measurements twice, as two indices and as their difference.
+
+What may be fitted follows the dataset's `use` ({doc}`../data`), for both indices of a
+difference: not `check` or `excluded`, and a copy not beside its original. `check` data may be
+held out, `excluded` data may not. No row is fitted twice, or both fitted and held out. Data
+that do not determine every coefficient are refused.
 
 A model with a held-out set that fails the rule is stored as `provisional`, unless the
-configuration declares a `status`: that is the maintainers' decision. A dataset whose medium
-is not stated is refused: record the inference in the source. `uv run poe test-fits` refits
-every stored pair.
+configuration declares a `status` whose `status_reason` names the source that fails: that is
+the maintainers' decision. The reason is kept beside the recommendation's when the model is
+recommended. A dataset whose medium is not stated is refused: record the inference in the
+source. `uv run poe test-fits` refits every stored pair.
+
+The medium of the wavelengths and that of the birefringence are separate statements of the
+record. Wavelengths in air are converted from standard air, at 15 °C, whatever the air's
+temperature: for wavelengths in air at 0 °C the vacuum wavelength is 0.005-0.007 nm too short
+from 310 to 430 nm. Check in the source's record what that changes.
 
 ## Compact models
 

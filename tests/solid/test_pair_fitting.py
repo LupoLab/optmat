@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from optmat.conditions import State, air_refractivity
+from optmat.conditions import State, air_refractivity, standard_air_refractivity
 from optmat.datasets import Uncertainty, datasets
 from optmat.exceptions import DataError
 from optmat.solid import pair_fitting
@@ -79,6 +79,7 @@ scale_sigma = 1e-3
 
 [[held_out]]
 key = "synthetic/check"
+independent = "drawn separately"
 sigma = 5e-6
 """.replace("400.0\nstart", f"{POLE!r}\nstart")
 
@@ -218,27 +219,33 @@ def test_the_covariance_is_the_scatter_of_repeated_fits(configured, template, cu
 
 
 @pytest.mark.parametrize("wavelength", [250e-9, 589e-9, 2e-6])
-def test_one_retardation_gives_one_birefringence_in_either_medium(template, wavelength):
+@pytest.mark.parametrize("abscissa", ["vacuum", "standard_air"])
+@pytest.mark.parametrize("medium", ["vacuum", "air"])
+def test_one_retardation_gives_one_birefringence(
+    template, wavelength, abscissa, medium
+):
     # A plate of 5 mm shows m waves of retardation at a vacuum wavelength:
     # m lambda = Delta n L. An author who inserts the wavelength in air prints
-    # Delta n / n_air (OEP 14, section 4.2).
+    # Delta n / n_air (OEP 14, section 4.2). The medium of the printed wavelength is
+    # a separate statement: each combination must give the one birefringence.
     truth, length = 9.1e-3, 5e-3
     waves = truth * length / wavelength
-    in_air = wavelength / air_index(wavelength)
-    printed = {
-        "vacuum": waves * wavelength / length,
-        "air": waves * in_air / length,
-    }
-    assert printed["vacuum"] / printed["air"] - 1 > 2.6e-4
-    for medium, value in printed.items():
-        data = made(
-            template,
-            medium,
-            np.array([wavelength]),
-            np.array([value]),
-            {"index_medium": medium, "air_temperature_k": 293.15},
-        )
-        assert absolute(data) == pytest.approx([truth], rel=1e-15, abs=0)
+    used = wavelength / (air_index(wavelength) if medium == "air" else 1)
+    # Standard air is at 15 C, the air of the retardation at 20 C.
+    standard = 1 + standard_air_refractivity(1 / wavelength)
+    printed = wavelength / (standard if abscissa == "standard_air" else 1)
+    data = made(
+        template,
+        "plate",
+        np.array([printed]),
+        np.array([waves * used / length]),
+        {"index_medium": medium, "air_temperature_k": 293.15},
+        wavelength_medium=abscissa,
+    )
+    # The two media differ by 2.7e-4; the inversion of the air formula converges to
+    # rounding.
+    assert data.vacuum_wavelength() == pytest.approx([wavelength], rel=1e-12, abs=0)
+    assert absolute(data) == pytest.approx([truth], rel=1e-12, abs=0)
 
 
 def test_a_medium_not_stated_is_not_guessed(template):
@@ -320,9 +327,11 @@ def test_two_indices_make_a_birefringence(configured, template):
     assert np.array_equal(pair.wavelength, wavelength[keep])
     # rounding: his column is the difference of the printed indices, near 1.4
     assert pair.value == pytest.approx(column[keep], abs=1e-15)
-    # His accuracy for each index, a bound of 2e-5, in quadrature.
+    # His accuracy for each index, a bound of 2e-5 on the index relative to air, in
+    # quadrature. It is made absolute as the values are.
     both = np.hypot(2e-5 / np.sqrt(3), 2e-5 / np.sqrt(3))
-    assert pair.sigma == pytest.approx(both, rel=1e-12, abs=0)
+    air = air_index(wavelength[keep], T0)
+    assert pair.sigma == pytest.approx(both * air, rel=1e-12, abs=0)
 
 
 def test_a_row_can_be_set_aside(configured, template):
@@ -416,6 +425,19 @@ def test_a_declared_status_reaches_the_model(configured):
             "[[220.0, 2000.0, 1e-6]]",
             "[[220.0, 300.0, 1e-5], [400.0, 2000.0, 1e-6]]",
             "floor does not cover",
+        ),
+        ("2000.0, 1e-6]]", "2000.0, -1e-6]]", "floor .* not negative"),
+        ("2000.0, 1e-6]]", "2000.0, nan]]", "floor .* not negative"),
+        ("specimen = 3e-3", "specimen = -3e-3", "specimen .* not negative"),
+        ("specimen = 3e-3", "specimen = inf", "specimen .* not negative"),
+        ("sigma = 0.2", "sigma = -0.2", "relative_sigma .* not negative"),
+        ("sigma = 3e-6", "sigma = 0.0", "infrared: sigma .* positive"),
+        ("scale_sigma = 5e-4", "scale_sigma = -5e-4", "scale_sigma .* positive"),
+        ("sigma = 5e-6", "stated_error = 0.0", "check: stated_error .* positive"),
+        (
+            'key = "synthetic/visible"',
+            'key = "synthetic/visible"\nindependent = "x"',
+            "only a held-out",
         ),
     ],
 )
@@ -554,7 +576,10 @@ def test_the_stated_error_is_an_rms_or_given(configured, template):
     )
     text = CONFIG.removesuffix("sigma = 5e-6\n")
     entry = fit(configured(text, data)).held_out[0]
-    assert entry.stated == pytest.approx(np.sqrt(np.mean(sigmas**2)), rel=1e-12, abs=0)
+    # The source's uncertainties are relative to air, as its values are.
+    in_vacuum = sigmas * air_index(data[3].vacuum_wavelength())
+    expected = np.sqrt(np.mean(in_vacuum**2))
+    assert entry.stated == pytest.approx(expected, rel=1e-12, abs=0)
     given = fit(configured(text + "stated_error = 3e-6\n", data)).held_out[0]
     assert given.stated == 3e-6
     assert given.scale == entry.scale
@@ -574,7 +599,8 @@ def test_the_uncertainties_of_two_indices_add_in_quadrature(configured, curated)
         for axis, sigma in (("e", 3e-5), ("o", 4e-5))
     ]
     _, sigma = pair_fitting._subtracted(*pair)  # pyright: ignore[reportPrivateUsage]
-    assert sigma == pytest.approx(np.full(len(sigma), 5e-5), rel=1e-12, abs=0)
+    expected = 5e-5 * air_index(pair[0].vacuum_wavelength(), T0)
+    assert sigma == pytest.approx(expected, rel=1e-12, abs=0)
 
 
 def test_a_failed_check_makes_the_model_provisional(configured, template):
@@ -582,10 +608,25 @@ def test_a_failed_check_makes_the_model_provisional(configured, template):
     model = from_record(json.loads(dumps(fit(configured(data=data)))))
     assert model.status == "provisional"
     assert "synthetic/check" in model.status_reason
-    # The maintainers' decision, declared in the configuration, stands.
-    text = 'status = "comparison"\nstatus_reason = "decided"\n' + CONFIG
-    model = from_record(json.loads(dumps(fit(configured(text, data)))))
-    assert (model.status, model.status_reason) == ("comparison", "decided")
+
+
+def test_a_failed_check_is_waived_only_by_name(configured, template):
+    data = synthetic(template, scales=(0.0, 0.0, 5e-3))
+
+    def stored(status):
+        return from_record(json.loads(dumps(fit(configured(status + CONFIG, data)))))
+
+    # A status that does not mention the failure is no decision about it.
+    for status in (
+        'status = "validated"\n',
+        'status = "comparison"\nstatus_reason = "decided"\n',
+    ):
+        with pytest.raises(DataError, match=r"does not name .*synthetic/check"):
+            stored(status)
+    # The maintainers' decision stands.
+    reason = "synthetic/check fails: another crystal"
+    model = stored(f'status = "comparison"\nstatus_reason = "{reason}"\n')
+    assert (model.status, model.status_reason) == ("comparison", reason)
 
 
 def test_a_window_may_not_end_just_short_of_a_point(configured):
@@ -609,6 +650,118 @@ def test_a_row_is_fitted_or_held_out(configured):
     text = same.replace("[600.0, 2000.0]", "[600.0, 1500.0]")
     result = fit(configured(text + "range_nm = [1510.0, 2000.0]\n"))
     assert result.held_out[0].points + result.residuals["synthetic/infrared"][0] == 30
+
+
+DODGE = """
+[[fitted]]
+key = "dodge_1984/n_e_19C"
+minus = "dodge_1984/n_o_19C"
+range_nm = [220.0, 2005.0]
+"""
+
+
+def dodge(entry):
+    """Return a configuration that fits Dodge's two indices, with another entry."""
+    return CONFIG[: CONFIG.index("[[fitted]]")] + DODGE + entry
+
+
+def test_a_reversed_difference_is_the_same_rows(configured):
+    reverse = """
+key = "dodge_1984/n_o_19C"
+minus = "dodge_1984/n_e_19C"
+independent = "wrongly"
+"""
+    with pytest.raises(DataError, match="both fitted and held out"):
+        fit(configured(dodge(f"[[held_out]]{reverse}range_nm = [220.0, 2005.0]\n")))
+    # Windows that share no row are allowed, with the reason.
+    text = dodge("[[held_out]]" + reverse + "range_nm = [2100.0, 5010.0]\n")
+    assert fit(configured(text)).held_out[0].points > 3
+    fitted = "[[fitted]]" + reverse.replace('independent = "wrongly"\n', "")
+    with pytest.raises(DataError, match="fitted twice"):
+        configured(dodge(fitted))
+
+
+def test_a_held_out_set_of_a_fitted_source_needs_a_reason(configured, template):
+    # Dodge's column is the difference of his two indices: other rows, the same numbers.
+    held = """
+[[held_out]]
+key = "dodge_1984/birefringence_19C"
+range_nm = [220.0, 2005.0]
+sigma = 1e-5
+"""
+    with pytest.raises(DataError, match="also fitted, from dodge_1984"):
+        fit(configured(dodge(held)))
+    assert fit(configured(dodge(held + 'independent = "tested"\n'))).held_out
+    # So does another source's copy of them.
+    copy = dataclasses.replace(
+        template, source="copy", use="reproduced", reproduced_from=("dodge_1984",)
+    )
+    text = dodge(held.replace("dodge_1984/", "copy/"))
+    with pytest.raises(DataError, match="also fitted, from dodge_1984"):
+        fit(configured(text, [copy]))
+
+
+def test_only_measurements_are_fitted(configured, template):
+    head = CONFIG[: CONFIG.index("[[fitted]]")]
+    column = "[[fitted]]\nkey = 'dodge_1984/birefringence_19C'\nsigma = 1e-5\n"
+    with pytest.raises(DataError, match="to be compared, not fitted"):
+        fit(configured(head + column))
+
+
+def test_a_copy_is_not_fitted_beside_its_original(configured, template):
+    data = synthetic(template)
+    copy = {"use": "reproduced", "reproduced_from": ("original",)}
+    data[1] = dataclasses.replace(data[1], source="copy", **copy)
+    data[2] = dataclasses.replace(data[2], source="original")
+    text = CONFIG.replace("synthetic/infrared", "copy/infrared")
+    text = text.replace("synthetic/ultraviolet", "original/ultraviolet")
+    with pytest.raises(DataError, match=r"copy/infrared: .* beside original"):
+        fit(configured(text, data))
+    # Alone, the copy is the best there is (docs/data.md).
+    data[2] = dataclasses.replace(data[2], source="another")
+    text = text.replace("original/ultraviolet", "another/ultraviolet")
+    assert "copy/infrared" in fit(configured(text, data)).residuals
+
+
+@pytest.mark.parametrize("place", ["fitted", "held_out"])
+def test_an_excluded_second_index_is_refused(configured, template, place):
+    other = next(d for d in datasets("MgF2") if d.key == "dodge_1984/n_o_19C")
+    data = [*synthetic(template), dataclasses.replace(other, use="excluded")]
+    text = dodge("") if place == "fitted" else CONFIG.replace(HELD, PRISM)
+    with pytest.raises(DataError, match="n_o_19C: is excluded from use"):
+        fit(configured(text, data))
+
+
+def test_an_exact_relation_has_no_factor(configured):
+    text = CONFIG.replace("relative_sigma = 0.2", "relative_sigma = 0.0")
+    result = fit(configured(text))
+    assert result.temperature_factor == 1
+    assert "temperature_factor" not in result.parameters
+
+
+def test_data_that_leave_a_coefficient_free_are_refused(configured, template):
+    # Nine points at three wavelengths: C may take any value in a wide range.
+    wavelength = np.repeat([300e-9, 600e-9, 1200e-9], 3)
+    value = birefringence_formula(TRUTH, wavelength)
+    parameters = {"index_medium": "vacuum", "temperature_k": T0}
+    data = [made(template, "three", wavelength, value, parameters)]
+    head = CONFIG[: CONFIG.index("[[fitted]]")]
+    text = head + '[[fitted]]\nkey = "synthetic/three"\nsigma = 1e-6\n'
+    with pytest.raises(DataError, match="do not determine"):
+        fit(configured(text, data))
+
+
+def test_a_coefficient_without_effect_is_refused(configured, template):
+    # Without an ultraviolet term, B = 0, C has no effect.
+    wavelength = np.linspace(300e-9, 2000e-9, 20)
+    parameters = {"index_medium": "vacuum", "temperature_k": T0}
+    data = [made(template, "zero", wavelength, np.zeros(20), parameters)]
+    head = CONFIG[: CONFIG.index("[[fitted]]")]
+    head = head.replace("A = 1e-3, B = 8e-3", "A = 0.0, B = 0.0")
+    head = head.replace("D = 1e-3 }", "D = 0.0 }")
+    text = head + '[[fitted]]\nkey = "synthetic/zero"\nsigma = 1e-6\n'
+    with pytest.raises(DataError, match="do not determine"):
+        fit(configured(text, data))
 
 
 def test_too_few_points_are_refused(configured):
@@ -636,22 +789,67 @@ def test_no_pair_is_stored_without_its_configuration():
     assert stored == configured
 
 
+def assert_same_fit(stored, fresh):
+    """Check a stored record against a fresh one: the curve and every conclusion."""
+    for name in ("config_sha256", "dof", "parameters", "sources"):
+        assert fresh[name] == stored[name], name
+    for name in ("status", "status_reason"):
+        assert fresh.get(name) == stored.get(name), name
+    assert fresh["chi2"] == pytest.approx(stored["chi2"], rel=1e-8, abs=0)
+    # The solver's stopping point, far below any birefringence's accuracy (1e-6).
+    curve = 1e-9
+    old, new = (from_record(r) for r in (stored, fresh))
+    low, high = old.birefringence_range
+    wavelength = np.linspace(low, high, 500)
+    assert new.birefringence(wavelength, warn=False) == pytest.approx(
+        old.birefringence(wavelength, warn=False), abs=curve
+    )
+    for a, b in zip(
+        old.birefringence_sigma(wavelength),
+        new.birefringence_sigma(wavelength),
+        strict=True,
+    ):
+        assert b == pytest.approx(a, rel=1e-6, abs=0, nan_ok=True)
+    # A factor is the curve's error over the birefringence, above 1e-3.
+    factor = curve / 1e-3
+    assert fresh["scales"] == pytest.approx(stored["scales"], abs=factor)
+    # The change with temperature is about 1e-6 or more: the factor is known to 1e-3 of
+    # itself when the curve is to 1e-9.
+    assert fresh["temperature_factor"] == pytest.approx(
+        stored["temperature_factor"], abs=1e-3
+    )
+    assert len(fresh["held_out"]) == len(stored["held_out"])
+    for a, b in zip(stored["held_out"], fresh["held_out"], strict=True):
+        for name in ("key", "range_nm", "points", "passes"):
+            assert b[name] == a[name], (a["key"], name)
+        for name in ("before", "after"):
+            assert b[name] == pytest.approx(a[name], abs=curve)
+        assert b["scale"] == pytest.approx(a["scale"], abs=factor)
+        assert b["stated"] == pytest.approx(a["stated"], rel=1e-9, abs=0)
+
+
+def test_a_changed_held_out_value_makes_a_stored_fit_stale(configured, template):
+    stored = json.loads(dumps(fit(configured())))
+    assert_same_fit(stored, json.loads(dumps(fit(configured()))))
+    # The configuration and the fitted data are the same, the conclusion is not.
+    data = synthetic(template, scales=(0.0, 0.0, 5e-3))
+    fresh = json.loads(dumps(fit(configured(data=data))))
+    assert fresh["config_sha256"] == stored["config_sha256"]
+    assert fresh["coefficients"] == stored["coefficients"]
+    with pytest.raises(AssertionError, match="status"):
+        assert_same_fit(stored, fresh)
+    # Nor may a smaller change pass, which leaves the conclusion.
+    data = synthetic(template, scales=(0.0, 0.0, 1e-4))
+    with pytest.raises(AssertionError):
+        assert_same_fit(stored, json.loads(dumps(fit(configured(data=data)))))
+
+
 @pytest.mark.fits
 def test_every_stored_pair_matches_a_fresh_fit():
     # None is stored before Phase 3.
     for path in sorted(pair_fitting.STORED_DIRECTORY.glob("*.json")):
         stored = json.loads(path.read_text(encoding="utf-8"))
-        fresh = json.loads(dumps(fit(load_config(path.stem))))
-        assert fresh["dof"] == stored["dof"]
-        assert fresh["chi2"] == pytest.approx(stored["chi2"], rel=1e-8, abs=0)
-        low, high = stored["range_nm"]
-        wavelength = np.linspace(low, high, 500) * 1e-9
-        old, new = (
-            birefringence_formula(r["coefficients"], wavelength)
-            for r in (stored, fresh)
-        )
-        # The solver's stopping point, far below any birefringence's accuracy.
-        assert new == pytest.approx(old, abs=1e-9)
+        assert_same_fit(stored, json.loads(dumps(fit(load_config(path.stem)))))
 
 
 def test_every_curated_pair_is_current():
