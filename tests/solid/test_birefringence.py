@@ -44,19 +44,37 @@ def test_bbo_changes_sign_in_the_infrared():
 
 def test_mgf2_against_dodges_printed_column():
     data = next(d for d in datasets() if d.key == "dodge_1984/birefringence_19C")
+    # The comparison below is too coarse to tell these conventions apart (TC-1277).
+    assert data.use == "check"
+    assert data.wavelength_medium == "standard_air"
     assert data.parameters["axes"] == ["e", "o"]
+    assert data.parameters["index_medium"] == "air"
+    assert data.parameters["temperature_k"] == 292.15
     wavelength = data.vacuum_wavelength()
     inside = wavelength > default_model("MgF2", "o").wavelength_range[0]
     assert inside.sum() == len(data) - 1  # 0.20 um is below the measured range
     temperature = data.parameters["air_temperature_k"]
     assert isinstance(temperature, float)
+    assert temperature == 292.15
     room = State(pressure=STD_ATMOSPHERE, temperature=temperature)
     air = 1 + air_refractivity(1 / wavelength[inside], room)
     ours = birefringence("MgF2", wavelength[inside])
     # The column is the difference of two indices rounded to 1e-5, so it is off by up
-    # to one unit of its last digit, 1e-5: 8.1e-6 at most here. Left relative to air, it
+    # to one unit of its last digit, 1e-5: 8.2e-6 at most here. Left relative to air, it
     # would be 1.1e-5 off.
     assert ours == pytest.approx(air * data.scaled_values()[inside], abs=1e-5)
+
+
+def test_dodges_column_is_the_difference_of_his_index_columns():
+    keyed = {d.key: d for d in datasets()}
+    beta, n_o, n_e = (
+        keyed[f"dodge_1984/{name}_19C"] for name in ("birefringence", "n_o", "n_e")
+    )
+    assert beta.abscissae == n_o.abscissae == n_e.abscissae
+    # To the last printed digit, 1e-5.
+    assert beta.scaled_values() == pytest.approx(
+        n_e.scaled_values() - n_o.scaled_values(), rel=0, abs=1e-9
+    )
 
 
 @pytest.mark.parametrize("material", ["MgF2", "Al2O3", "BBO", "YVO4", "CaCO3"])
@@ -114,6 +132,18 @@ def test_axes_that_are_not_a_pair_of_the_crystals_are_refused(axes):
 def test_a_crystal_without_a_recommended_model_is_refused():
     with pytest.raises(OptmatError, match="no dispersion model is recommended"):
         birefringence("alpha-BBO", 800e-9)
+
+
+@pytest.mark.parametrize("function", [birefringence, group_birefringence])
+def test_an_unphysical_wavelength_is_refused_and_a_missing_one_gives_nan(function):
+    for wavelength in (0.0, -800e-9, np.inf):
+        with pytest.raises(ArgumentError, match="positive and finite"):
+            function("MgF2", wavelength)
+    # The models' group index divides by the NaN index, and numpy warns of it.
+    with np.errstate(invalid="ignore"):
+        values = function("MgF2", [800e-9, np.nan])
+    assert values[0] == function("MgF2", 800e-9)
+    assert np.isnan(values[1])
 
 
 def test_each_model_warns_outside_its_range():

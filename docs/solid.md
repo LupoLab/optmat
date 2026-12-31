@@ -83,16 +83,19 @@ birefringence("LBO", 800e-9, ("z", "x"))  # a biaxial crystal needs its two axes
 ```
 
 - **The sign** is that of $\Delta n = n_a - n_b$ for the axes (a, b): (e, o) by default for
-  a uniaxial crystal. It is positive for quartz, MgF2 and YVO4, negative for sapphire and calcite.
-  BBO's is negative up to 4.63 µm (in vacuum) and positive beyond (TC-1095).
+  a uniaxial crystal. It is positive for quartz, MgF2 and YVO4, negative for sapphire and
+  calcite. BBO's changes from negative to positive near 4.63 µm (in vacuum; TC-1095).
 - **The group birefringence** is $\Delta n_g = \Delta n - \lambda\,d\Delta n/d\lambda$.
 - **A plate** of thickness $L$ cut with both axes in its face retards one ray against the
   other by $\Delta n\,L/\lambda$ waves and delays its pulse by $\Delta n_g L/c$: for 1 mm
   of MgF2 at 800 nm, 14.6 waves and 40 fs.
-- **The accuracy** is that of the difference of two models. It is better than either index
-  where an error is common to both rays, as for BBO, and worse where their errors are
-  independent; quartz's is measured directly (*Paired models*, below). {doc}`crystals` says what is known for each crystal. LBO's formulas state no
-  medium and are taken as absolute (TC-1258). An error of 1e-5 in $\Delta n$ is 0.0125 waves in 1 mm at 800 nm.
+- **The accuracy** is that of the difference of two models. An error common to both rays
+  cancels, as most of the offset between two of BBO's sources does (TC-1095); independent
+  errors add in quadrature. Quartz's difference is measured directly, and its extraordinary
+  model gives the uncertainty (*Paired models*, below). No uncertainty of the difference has
+  been established for MgF2 or sapphire, and the functions return none; {doc}`crystals` says
+  what is known for each crystal. LBO's formulas state no medium and are taken as absolute
+  (TC-1258). An error of 1e-5 in $\Delta n$ is 0.0125 waves in 1 mm at 800 nm.
 - An isotropic material is refused, and so is a crystal without a recommended model. Each
   model warns outside its own range.
 
