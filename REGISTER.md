@@ -34737,7 +34737,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   difference of two indices relative to air is itself relative to air. The factor of the
   air, 2.7-3.2e-4, moves the column by less than 5e-6, half its last digit. The column is
   computed from the indices, so it is no evidence for the inference.
-- **Against the models:** the recommended pair gives the column, made absolute, within 8.1e-6 at
+- **Against the models:** the recommended pair gives the column, made absolute, within 8.2e-6 at
   the 35 wavelengths in its range (`tests/solid/test_birefringence.py`).
 - **The library:** the script now reads the group's paper library, not the earlier one. The two
   index files it writes are unchanged, byte for byte. Table I, which that library holds as
