@@ -427,7 +427,7 @@ they are stored at full precision. The cost is negligible. No new dependency.
 | Group birefringence | $\partial\Delta n/\partial\lambda$ printed by Smartt & Steel at 13 lines, from the band spacing. They print its size; it is negative | Their ±1.5 cm⁻¹ (trial: rms 1.8, largest 3.8 cm⁻¹) |
 | Temperature reduction | $d\Delta n/dT$ in the visible from Macé de Lépinay's formula against De Nicola et al., Micheli, and Smartt & Steel's change of retardation from 20 to 40 °C less the plate's expansion [16] | 20 % of the coefficient, the uncertainty then given to the reduction in the visible (trial: 12 %, 15 % and about 5 %) |
 | Base | Bürer & Katzin's formula against Martens' and Paschen's tables: a reproduction, since it was fitted to them | The rms over both tables, against the 0.93e-5 they state (trial: 1.4e-5 over 29 lines of Martens) |
-| Base, independent | The formula against Gifford's 1902 ordinary indices [14], taken from 15 to 18 °C | 1e-4: his error, the specimen (his left- and right-handed prisms differ by about 2e-5) and the reduction. A formula relative to vacuum would miss by 4.2e-4 |
+| Base, independent | The formula against Gifford's 1902 ordinary indices [14], taken from 15 to 18 °C | 1.5e-4: his error, the specimen (his left- and right-handed prisms differ by about 2e-5) and the reduction (trial: 0.6e-4 at most above 250 nm, 1.0e-4 at 226.5 nm). A formula relative to vacuum would miss by 4.2e-4 |
 | Existing crystals | MgF₂'s helper result against Dodge's printed birefringence column, with the medium factor of 4.2 | The column's last digit |
 
 **The rule for held-out birefringence.** It is fixed here, before the fit.
