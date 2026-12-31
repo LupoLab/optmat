@@ -29,16 +29,17 @@ OEPs that have been accepted and are not yet final, each waiting to be picked up
 being implemented.
 
 - [OEP 9 — Second-order crystals: frames, the d tensor and one identity per
-  crystal](oeps/oep-0009-quadratic-crystals.md) (Accepted). A crystal record
+  crystal](oeps/oep-0009-quadratic-crystals.md) (In progress). A crystal record
   that bundles the per-axis linear models with a signed frame (dielectric axes,
   point-group setting and crystallographic axes kept apart), a new `second_order`
   family that stores coefficients as their sources print them, a constant quadratic
   tensor in which a forbidden zero, a neglected and an unavailable coefficient are
   distinct, and the Kleinman tensor as a derived model with its departure reported.
-  BBO first (Shoji et al.'s coefficients; the relative sign of its coefficients is not
-  yet established against physically stated axis senses), LBO
-  second, with its phase-matching temperatures sorted into fit data, reproductions and
-  independent checks. For solprop's SEP 8. Relates to [#28](https://github.com/LupoLab/optmat/issues/28).
+  BBO first (done: Shoji et al.'s coefficients at 1.064 µm, `provisional` because the signs
+  of two of them are not measured), LBO
+  second (done: Zhang et al.'s and Lin et al.'s coefficients, and Kato's 1994 temperature
+  relation, `provisional` because no independent measurement confirms its phase-matching
+  temperatures). For solprop's SEP 8. Relates to [#28](https://github.com/LupoLab/optmat/issues/28).
   Tracked in [#51](https://github.com/LupoLab/optmat/issues/51).
 - [OEP 10 — The complex index above the first resonance in the registry, and thin
   films](oeps/oep-0010-harmonic-band-index-and-thin-films.md) (In progress). Two things for

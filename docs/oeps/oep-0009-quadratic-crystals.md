@@ -6,7 +6,7 @@
 | **Title** | Second-order crystals: frames, the d tensor and one identity per crystal |
 | **Author** | Chris Brahms |
 | **Drafting agent** | Opus 5.5 (2026-12-01); Opus 5.6 (2026-12-28: magnitudes, LBO's frame and signs, SEP 8's final interface) |
-| **Status** | Accepted |
+| **Status** | In progress |
 | **Review status** | Reviewed |
 | **Reviewers** | Chris Brahms (human); Opus 5.5 (AI); Fable 5.2 (AI); Opus 5.6 (AI); GPT-6 (AI) |
 | **Type** | Feature |
@@ -15,8 +15,8 @@
 | **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests, overrides and the declared public surface |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | — |
-| **Manual pages** | — |
+| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 on `feature/oep-0009-framework` ([#99](https://github.com/LupoLab/optmat/pull/99)); Phase 2 on `feature/oep-0009-bbo` ([#100](https://github.com/LupoLab/optmat/pull/100)); Phase 3 on `feature/oep-0009-lbo` ([#105](https://github.com/LupoLab/optmat/pull/105)) |
+| **Manual pages** | {doc}`../second_order`; {doc}`../crystals`; {doc}`../data` (*Frames*); {doc}`../propagation` (*Second-order crystals*) |
 
 ## Part I — Proposal
 
@@ -1211,6 +1211,226 @@ part. None is curated yet.
 
 ## Part II — Implementation record
 
+### Phase 1 — Framework and BBO's frame
+
+- **Scope:** Phase 1 of section 12, 2026-12-29, implemented by Opus 5.6 (AI) for Chris
+  Brahms, on `feature/oep-0009-framework`.
+- **Delivered:**
+  - The vocabulary: the family `second_order` with `second_order_coefficient`,
+    `second_order_coefficient_ratio`, `effective_second_order_coefficient` and
+    `phase_matching_temperature`, their processes, conventions and sign statuses
+    (`src/optmat/vocabulary.py`); `[[frames]]` in source records, as `Source.frames`
+    (`src/optmat/datasets.py`); the point group of a material, given for BBO
+    (`src/optmat/materials.py`, `data/materials.toml`).
+  - `src/optmat/solid/point_groups.py` (new): the 20 noncentrosymmetric groups that allow
+    a quadratic tensor, their invariant projector and their residual freedom.
+  - `src/optmat/solid/quadratic.py` (new): `Coefficient`, `QuadraticTensor`, its states,
+    and the Kleinman rule `permutation_mean`.
+  - `src/optmat/solid/crystal.py` (new): `Sense`, `CrystalFrame`, `CrystalBundle` (with
+    `from_parts`), `load_crystal` and `crystal_bundle`. The reader of a record's
+    coefficients is `solid/_crystal_records.py`.
+  - `data/solid/crystals/BBO.toml`: BBO's setting, senses and axis models; its four
+    coefficients `unavailable`.
+  - Tests: `tests/test_axes.py`, `tests/test_second_order_records.py`,
+    `tests/solid/test_point_groups.py`, `test_quadratic.py`, `test_crystal.py` and
+    `test_bbo_crystal.py`.
+  - The manual page {doc}`../second_order` with a figure of BBO's setting
+    (`docs/gallery/solids/plot_bbo_axes.py`); sections on {doc}`../data` and
+    {doc}`../propagation`; three modules added to the declared public surface.
+- **Deviations from the proposal:**
+  - The parameters are named `temperature_k` and `wavelengths_nm`, as in existing
+    records; section 5 writes `temperature` and `wavelengths`.
+  - `phase_matching_temperature` enters the vocabulary now, although its first data come
+    in Phase 3.
+  - Only the rule `permutation_mean` is built. LBO's rule comes with LBO.
+  - For the groups `4` and `6` only the 180° rotation about $X$ is a freedom. Section 4.3
+    also lists any rotation about $Z$, which changes none of their coefficients.
+  - A crystal record gives each value a `sense`, `+` or `-`, beside its sign status: a
+    source of unknown sign gives only a magnitude.
+  - Coefficients joined by the Kleinman rule take the least trusted sign status among
+    them, and one uncertainty: the weighted linear sum of theirs (they share a scale), in
+    quadrature with the largest departure in the joined set. Section 4.4 leaves this open.
+    A neglected coefficient enters only through that departure.
+  - A coefficient that fixes a sense must be named by the tensor, and cannot be
+    neglected; it may be unavailable. No other coefficient's sign may be called a
+    convention, except, in a tensor that a Kleinman rule derived, that of one joined to it.
+  - Axes of different names must have separate model objects. The digest does not record
+    which axes share an object, and a code may tell the optic class by it.
+  - `from_parts` takes a `temperature`, which section 6 does not list. Its bundle is named
+    `user/<material>`.
+- **Decisions:** Q1, the mirror normal to $X$ (TC-1200); Q2, the senses by $d_{22} > 0$ and
+  $d_{31} > 0$ (TC-1201). Made in this phase: an axis model that names no axis is accepted
+  on any axis, so that a user's own Sellmeier formula can be used, and an unlabelled model
+  on the wrong axis is therefore not caught; a model with a temperature of its own must
+  match the bundle's; `with_parameters` on a derived tensor clears its rule; a curated ratio
+  must refer to a coefficient of the same crystal, until Phase 3 needs KDP.
+- **Register entries:** TC-1200 to TC-1202.
+- **Verification:** what section 7 asks of Phase 1. The projector reproduces the
+  forbidden patterns and the counts of independent components of every group; named
+  coefficients determine the tensor, or it is refused; the states stay distinct, and `d`
+  raises on an unavailable coefficient; the Kleinman tensor is symmetric in all three
+  indices, and its departure is reported; an `mm2` tensor turned to a polar axis along $y$
+  is invariant under the turned group and has the entries and signs of section 4.5; each part
+  changes the bundle's digest, which is the same in a fresh interpreter; each rotation of
+  section 4.3 reverses exactly the coefficients it names. BBO's type I angle for 800 nm,
+  computed from the bundle, is the pinned 29.226° (a regression check, not an independent
+  one).
+- **Checked against the primary:** the pages cited in TC-1200 and TC-1201, read in the
+  library, except the two piezoelectric standards, which were read for this proposal and
+  not again.
+- **Review:** a fresh-context AI review (Opus 5.6) of the branch re-derived every group's
+  pattern and both frame maps with its own code and confirmed them. Its findings on the
+  record reader, the check of the senses, the messages of `crystal_bundle` and the
+  uncertainty of a joined coefficient were reproduced by failing tests and fixed. A second
+  AI review (GPT-6), of the pull request, found that an unmeasured sign could be called a
+  convention and so give a `validated` tensor, and that one digest could stand for a
+  uniaxial and a biaxial crystal; both were reproduced by failing tests and fixed.
+- **Limitations:** BBO has no tensor, so its bundle is `provisional` and its numbers
+  raise. Its linear models hold at one assumed temperature, 293.15 K. The handoff to
+  solprop is documented and not run here.
+- **Open questions:** none beyond section 13.
+- **Handoff:** Phase 2 curates Shoji et al.'s, Klein et al.'s and Eimerl et al.'s values
+  with their `[[frames]]`, fills `[coefficients]` in `BBO.toml` and closes TC-1202.
+
+### Phase 2 — BBO's tensor
+
+- **Scope:** Phase 2 of section 12, 2026-12-29, implemented by Opus 5.6 (AI) for Chris
+  Brahms, on `feature/oep-0009-bbo`.
+- **Delivered:**
+  - Source records `shoji_1999` ($d_{22}$ at four wavelengths, three ratios),
+    `klein_2003` (three effective coefficients; $d_{22}$ and $d_{31}$ as checks) and
+    `eimerl_1987` ($d_{11}$ and two bounds, as checks), each with its frame;
+    `tools/extract/shoji_1999.py`.
+  - BBO's tensor in `data/solid/crystals/BBO.toml`, at 1.064 µm: $d_{22}$ = 2.2, $d_{31}$ =
+    0.0396, $d_{33}$ = 0.0418 and $d_{15}$ = 0.0264 pm/V; in the conservative tensor
+    $d_{31} = d_{15}$ = 0.0308 pm/V.
+  - `bound` for a second-order value that is a limit; a crystal record refuses it.
+  - The manual's values and open points ({doc}`../second_order`) with a figure
+    (`docs/gallery/solids/plot_bbo_tensor.py`).
+  - Tests: `tests/solid/test_bbo_sources.py`, and BBO's record in `test_bbo_crystal.py`.
+- **Deviations from the proposal:**
+  - Section 12 asks for the $d_{\text{eff}}$ expressions of each source to be reproduced.
+    Eimerl et al.'s Eq. 17 is, but for the sign of $d_{11}$: the tensor in the axes they
+    declare gives the opposite one (TC-1250).
+  - Klein et al.'s conclusion that $d_{31}$ and $d_{22}$ have opposite signs is not stored as
+    a measured sign. The datasets say `unknown`, and the record's notes give the statement
+    and why (section 4.5; TC-1248).
+  - Eimerl et al.'s $d_{22}$ is forbidden in $3m$ in their axes. They bound it for the
+    alternative space group R3, and it is curated as that bound.
+- **Fixed from Phase 1:** a crystal given an integer temperature had another digest than
+  with the same number as a float. A coefficient whose conventional sign the Kleinman rule
+  reverses now takes the measured sign that outweighed it.
+- **Decisions:** those of Q2 ($|d_{31}|$, TC-1252; the chosen signs, TC-1255 and TC-1256), Q3
+  (TC-1253) and Q4 (TC-1254).
+- **Register entries:** TC-1247 to TC-1257; TC-1202 is resolved.
+- **Verification:** Shoji et al.'s eight effective coefficients follow from their $d_{22}$
+  within rounding; Klein et al.'s and Shoji et al.'s forms of $d_{\text{eff}}$ are the
+  tensor's in this setting; Klein et al.'s $d_{22}$ and $d_{31}$ follow from their effective
+  coefficients; Eimerl et al.'s bound holds for Shoji et al.'s $d_{31}$ and not for Klein et
+  al.'s. Held out, at the phase-matching angle without walk-off, as Klein et al. and section
+  4.5 have it: their type II value agrees (1.56 against 1.50 ± 0.07 pm/V); the two type I
+  values lie outside their uncertainties (2.01–2.04 against 1.76 ± 0.08, and 0.012–0.015
+  against 0.10 ± 0.02 pm/V). TC-1257 gives the values with walk-off, and the difference
+  against both papers' uncertainties. Section 4.5's $eee$ values, 0.047 and −0.007 pm/V, are reproduced. The
+  handoff of section 6, run by hand against solprop's `main` (be7d997b6), gives a uniaxial
+  medium that passes `symmetry_tolerance=1e-12`, with a `source` that ends with the
+  bundle's digest, also after `with_parameters`.
+- **Checked against the primary:** every transcribed number, on its page in the library;
+  the $d_{22}$ row of Shoji et al.'s Table 2 also against the table's image. The calculations
+  cited for the sign of $d_{33}$ and Chen et al. 1985 were not read again.
+- **Review:** a fresh-context AI review (Opus 5.6) read the three papers in the library,
+  checked every transcribed number and re-derived the maps, the effective coefficients and
+  the Kleinman mean with its own code. It found no wrong value. It corrected the azimuth in
+  the note on Klein et al.'s $YZ$ form, and asked for the walk-off in the comparison.
+- **Limitations:** the tensor is `provisional` and holds at 1.064 µm. Three of its four
+  coefficients have no stated uncertainty.
+- **Open questions:** the two differences from Klein et al.'s type I values (TC-1257).
+- **Handoff:** Phase 3 adds LBO, with KDP's $d_{36}$ as a reference.
+
+### Phase 3 — LBO
+
+- **Scope:** Phase 3 of section 12, 2026-12-29, implemented by Opus 5.6 (AI) for Chris
+  Brahms, on `feature/oep-0009-lbo`.
+- **Delivered:**
+  - LBO as a biaxial material, and KDP's point group. The forms `n2_sellmeier_poles` and
+    `thermo_optic` (`src/optmat/solid/models/thermo_optic.py`): a Sellmeier formula of one
+    source moved by the temperature relation of another. A formula may declare itself
+    `provisional`.
+  - Kato's 1994 indices with his temperature relation (`kato_1994/index_*`, the default), and
+    with Kato et al.'s of 2018 (`kato_2018/index_*`).
+  - The Kleinman rule `preferred`. A crystal record may scale a ratio by a value of another
+    crystal, take that value at another wavelength with a register entry, and name the
+    dataset that measured a sign.
+  - LBO's record (`data/solid/crystals/LBO.toml`), at 1.064 µm: $d_{31}$ = −0.962, $d_{32}$ = 1.042,
+    $d_{33}$ = 0.0608, $d_{15}$ = −0.897 and $d_{24}$ = 0.983 pm/V; in the conservative tensor
+    $d_{15} = d_{31}$ and $d_{24} = d_{32}$.
+  - Source records for the coefficients (`zhang_2007`, `lin_1990`, `velsko_1991`,
+    `alford_2001`), for KDP's reference (`shoji_1997`, `eckardt_1990`, `jerphagnon_1970`,
+    `eimerl_1987b`) and for phase-matching temperatures (`ukachi_1992`, `gontijo_1994`,
+    `xuan_2015`, `liu_2020`, `hong_2009`, `wu_1993`, and Table II of `kato_1994`).
+  - The manual's sections ({doc}`../second_order`, {doc}`../crystals`) and a figure
+    (`docs/gallery/solids/plot_lbo_phase_matching.py`).
+- **Deviations from the proposal:**
+  - **The default temperature relation is Eq. 4 of [9], not Eq. 1 of [10]** (section 4.5), decided
+    by Chris Brahms because LBO is mostly used to double light near 1.030 µm (TC-1259). There
+    Eq. 4 gives 194.2 °C and the other 202.3 °C. Kato's own measurements give 194.4 °C, and
+    others report 188 to 190 °C.
+  - **The independent check is Ukachi et al.'s** (1992), which section 5 does not list as a
+    candidate. It is independent of the 2018 relation only: [9] shows those points beside its
+    fit.
+  - The tolerance is wider than the stated ±0.5 °C. It adds the effect of the position in the
+    oven, which they neglect, and the rounding of the wavelength; it was committed before the
+    comparison (TC-1271).
+  - Two of their wavelengths are corrected, 1.110 to 1.100 µm and 1.25 to 1.253 µm, from their
+    own figures and first paper (TC-1272).
+  - $d_{15}$ and $d_{24}$, measured at 1.079 µm, are scaled by KDP's $d_{36}$ at 1.064 µm (TC-1267).
+  - KDP's $d_{36}$ carries ±5 %, which Shoji et al. (1997, p. 2272) state for their absolute
+    scale (TC-1261).
+  - Section 5's table prints 0.85 and 0.66 pm/V in the data column for the two type II plates.
+    From Lin et al.'s ratio unrounded they are 0.843 and 0.654.
+- **Decisions:** Q6, the index order: $n_x < n_y < n_z$ holds from 0.266 to 1.908 µm at 20, 110,
+  200 and 320 °C, so the axes keep their names (TC-1264). The sense of $+c$ (TC-1265), the
+  chosen signs of $d_{33}$ and $d_{24}$ (TC-1268, TC-1269) and the rule (TC-1270) are those of Q5
+  and Q3. Kato's equations are used as printed, with the vacuum wavelength and as the absolute
+  index, since he states no medium (TC-1258).
+- **Register entries:** TC-1258 to TC-1276.
+- **Verification:**
+  - **Implementation.** The 29 phase-matching temperatures of two separate evaluations, 14 for the
+    2018 relation and 15 for Eq. 4, are reproduced within 1e-5 °C.
+  - **The published calculated column** of [10] is not reproduced for sum-frequency generation, as
+    section 5 found (TC-1274).
+  - **Ukachi et al.** Neither relation passes at all four wavelengths. Model minus observed at
+    1.025, 1.100, 1.150 and 1.200 µm: +10.9, −0.6, −0.4 and +2.4 °C for Eq. 4, and +20.8, −4.4,
+    −4.2 and +1.5 °C for the 2018 relation, against about ±1.7 °C (TC-1273).
+  - **The candidates of section 5** (TC-1275). Six originals were sought and obtained. None
+    became an independent confirmation. The 195.5 °C at 1.029 µm that a review quotes from Hong
+    et al. (2009) is their calculation with Eq. 4; they measured about 189.1 °C at the crystal's
+    mount.
+  - **The tensor** (TC-1276). It agrees with Alford and Smith's $d_{32}$, and is 19 to 25 % above
+    Velsko et al.'s four plates in the data column, as section 5 expected: about 2 combined
+    uncertainties for type I, and less than 1 for type II. The Kleinman-symmetric tensor is 33 and
+    27 % above the type II plates, 2.4 and 2.2 combined uncertainties.
+  - **The handoff** of section 6, run by hand against solprop's `main` (be7d997b6), gives a biaxial
+    medium that passes `symmetry_tolerance=1e-12`, with the bundle's digest in its `source`, at
+    20 °C and at 149 °C, and with the heated index.
+- **Checked against the primary:** every transcribed number, on its page in the library, and the
+  tables of Shoji et al. 1997, Ukachi et al. and Kato et al. 2018 also against their images. The
+  papers of TC-1275 were added to the library afterwards. Hong et al. (2009) and Wu et al. (1993)
+  are curated, the second against its table's image; Lin et al. (1991, 1993) print their
+  temperatures in figures only and are not.
+- **Review:** one independent review of the branch by a second AI reader (Opus 5.6), which compared
+  the source records with their pages and recomputed the tensor and the temperatures. It found no
+  wrong value. It found that the text left out Kato's own measurements near 1.030 µm, that
+  a rule with an empty name was accepted, and three statements stronger than their evidence. All
+  were corrected.
+- **Limitations:** LBO is `provisional`. Its phase-matching temperature near 1.030 µm is uncertain
+  by several °C: Kato measured 194.4 °C (Eq. 1a of [9], to 2 °C), the points on which the default
+  was built, and others report 188 to 190 °C. Its tensor is the one at 1.064 µm at every temperature.
+- **Open questions:** whether Kato's measurements or the lower reported temperatures are wrong
+  near 1.030 µm; the scale of Velsko et al.'s plates.
+- **Handoff:** a measurement of the noncritical temperature near 1.030 µm, with a calibrated
+  thermometer in contact with the crystal, would settle the first.
+
 ## Part III — History
 
 - 2026-12-01: Drafted. Tracking issue [#51](https://github.com/LupoLab/optmat/issues/51).
@@ -1282,3 +1502,7 @@ part. None is curated yet.
 - 2026-12-29: Reviewed by Chris Brahms (human) and accepted in
   [#96](https://github.com/LupoLab/optmat/pull/96). The proposals of Q1, Q2, Q4, Q5, Q7
   and Q8 recorded as decided; Q6 deferred to Phase 3. No value or interface changed.
+- 2026-12-29: Phase 1 implemented (Part II); status `In progress`.
+- 2026-12-29: Phase 2 implemented (Part II).
+- 2026-12-29: Phase 3 implemented (Part II). The default temperature relation of LBO changed
+  from Kato et al. 2018 to Kato 1994, decided by Chris Brahms.

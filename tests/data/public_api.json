@@ -7882,6 +7882,256 @@
    "signature": "() -> 'Mapping[str, SilicaNonlinearBundle]'"
   }
  },
+ "optmat.solid.crystal": {
+  "CRYSTALS_DIRECTORY": {
+   "kind": "constant",
+   "type": "Path"
+  },
+  "CrystalBundle": {
+   "bases": [
+    "optmat.identity.Identified"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "frame",
+     "type": "CrystalFrame"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "axis_models",
+     "type": "tuple[Model, ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "data",
+     "type": "QuadraticTensor"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "rule",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "temperature",
+     "type": "float"
+    }
+   ],
+   "init": "(name: 'str', frame: 'CrystalFrame', axis_models: 'tuple[Model, ...]', data: 'QuadraticTensor', rule: 'str', temperature: 'float', *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '') -> 'None'",
+   "kind": "class",
+   "members": {
+    "EVALUATES_THROUGH": "attribute: tuple",
+    "EVALUATION_VERSION": "attribute: int",
+    "IDENTITY_KIND": "attribute: str",
+    "INPUTS": "attribute: tuple",
+    "at_temperature": "method(self, temperature: 'float') -> 'CrystalBundle'",
+    "conservative": "property",
+    "departure": "property",
+    "dielectric_chi2": "method(self, which: 'str') -> \"Float[np.ndarray, '3 3 3']\"",
+    "dielectric_d": "method(self, which: 'str') -> \"Float[np.ndarray, '3 6']\"",
+    "from_parts": "classmethod(cls, frame: 'CrystalFrame', axis_models: 'Sequence[Model]', data: 'QuadraticTensor', rule: 'str', temperature: 'float') -> 'CrystalBundle'",
+    "principal_permittivity": "method(self, wavelength: 'ArrayLike | float') -> 'np.ndarray'",
+    "source": "method(self, which: 'str') -> 'str'",
+    "validity": "property",
+    "with_parameters": "method(self, **changes: 'Any') -> 'CrystalBundle'"
+   }
+  },
+  "CrystalFrame": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "material",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "point_group",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "axis_names",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "setting",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "senses",
+     "type": "tuple[Sense, ...]"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": false,
+     "name": "crystallographic",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "crystallographic_note",
+     "type": "str"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "index_order",
+     "type": "str"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "source",
+     "type": "str"
+    }
+   ],
+   "init": "(material: 'str', point_group: 'str', axis_names: 'tuple[str, ...]', setting: 'tuple[str, ...]', senses: 'tuple[Sense, ...]', crystallographic: 'tuple[str, ...]' = (), crystallographic_note: 'str' = '', index_order: 'str' = '', source: 'str' = '') -> 'None'",
+   "kind": "class",
+   "members": {
+    "setting_to_dielectric": "property"
+   }
+  },
+  "CrystalValidity": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wavelength_intervals",
+     "type": "tuple[tuple[float, float], ...]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "temperature_range",
+     "type": "tuple[float, float]"
+    }
+   ],
+   "init": "(wavelength_intervals: 'tuple[tuple[float, float], ...]', temperature_range: 'tuple[float, float]') -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "EVALUATION_VERSION": {
+   "kind": "constant",
+   "type": "int"
+  },
+  "Sense": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "freedom",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "fixed_by",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "statement",
+     "type": "str"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "source",
+     "type": "str"
+    }
+   ],
+   "init": "(freedom: 'str', fixed_by: 'str', statement: 'str', source: 'str' = '') -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "crystal_bundle": {
+   "kind": "function",
+   "signature": "(name: 'str') -> 'CrystalBundle'"
+  },
+  "load_crystal": {
+   "kind": "function",
+   "signature": "(path: 'Path') -> 'CrystalBundle'"
+  }
+ },
  "optmat.solid.films": {
   "Amplitudes": {
    "bases": [
@@ -9510,6 +9760,415 @@
   "tabulated_models": {
    "kind": "function",
    "signature": "() -> 'dict[str, TabulatedModel]'"
+  }
+ },
+ "optmat.solid.models.thermo_optic": {
+  "ThermoOpticModel": {
+   "bases": [
+    "optmat.solid.models.base.Model"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "material",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "citation",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wavelength_range",
+     "type": "tuple[float, float]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "kind",
+     "type": "str"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "axis",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "intervals",
+     "type": "tuple[tuple[float, float], ...]"
+    },
+    {
+     "default": "None",
+     "init": true,
+     "kw_only": false,
+     "name": "base_model",
+     "type": "Model | None"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": false,
+     "name": "terms",
+     "type": "Mapping[str, tuple[float, ...]]"
+    },
+    {
+     "default": "nan",
+     "init": true,
+     "kw_only": false,
+     "name": "temperature",
+     "type": "float"
+    },
+    {
+     "default": "(nan, nan)",
+     "init": true,
+     "kw_only": false,
+     "name": "temperature_range",
+     "type": "tuple[float, float]"
+    }
+   ],
+   "init": "(material: 'str', name: 'str', citation: 'str', wavelength_range: 'tuple[float, float]', kind: 'str', axis: 'str' = '', base_model: 'Model | None' = None, terms: 'Mapping[str, tuple[float, ...]]' = <factory>, temperature: 'float' = nan, temperature_range: 'tuple[float, float]' = (nan, nan), *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', intervals: 'tuple[tuple[float, float], ...]' = ()) -> 'None'",
+   "kind": "class",
+   "members": {
+    "EVALUATION_VERSION": "attribute: int",
+    "INPUTS": "attribute: tuple",
+    "at_temperature": "method(self, temperature: 'float') -> 'Model'",
+    "reference_temperature": "property"
+   }
+  }
+ },
+ "optmat.solid.point_groups": {
+  "CONTRACTED": {
+   "kind": "constant",
+   "type": "tuple"
+  },
+  "EVALUATION_VERSION": {
+   "kind": "constant",
+   "type": "int"
+  },
+  "Freedom": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "rotation",
+     "type": "Float[np.ndarray, '3 3']"
+    },
+    {
+     "default": "False",
+     "init": true,
+     "kw_only": false,
+     "name": "continuous",
+     "type": "bool"
+    }
+   ],
+   "init": "(name: 'str', rotation: \"Float[np.ndarray, '3 3']\", continuous: 'bool' = False) -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "POINT_GROUPS": {
+   "kind": "constant",
+   "type": "dict"
+  },
+  "allowed": {
+   "kind": "function",
+   "signature": "(group: 'str') -> 'np.ndarray'"
+  },
+  "contract": {
+   "kind": "function",
+   "signature": "(full: \"Float[np.ndarray, '3 3 3']\") -> \"Float[np.ndarray, '3 6']\""
+  },
+  "elements": {
+   "kind": "function",
+   "signature": "(group: 'str') -> 'tuple[np.ndarray, ...]'"
+  },
+  "expand": {
+   "kind": "function",
+   "signature": "(d: \"Float[np.ndarray, '3 6']\") -> \"Float[np.ndarray, '3 3 3']\""
+  },
+  "invariant_projector": {
+   "kind": "function",
+   "signature": "(group: 'str') -> 'np.ndarray'"
+  },
+  "residual_freedom": {
+   "kind": "function",
+   "signature": "(group: 'str') -> 'tuple[Freedom, ...]'"
+  },
+  "transform": {
+   "kind": "function",
+   "signature": "(full: \"Float[np.ndarray, '3 3 3']\", rotation: \"Float[np.ndarray, '3 3']\") -> \"Float[np.ndarray, '3 3 3']\""
+  }
+ },
+ "optmat.solid.quadratic": {
+  "COEFFICIENT_STATES": {
+   "kind": "constant",
+   "type": "tuple"
+  },
+  "Coefficient": {
+   "bases": [
+    "builtins.object"
+   ],
+   "fields": [
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "component",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "state",
+     "type": "str"
+    },
+    {
+     "default": "0.0",
+     "init": true,
+     "kw_only": false,
+     "name": "value",
+     "type": "float"
+    },
+    {
+     "default": "'unknown'",
+     "init": true,
+     "kw_only": false,
+     "name": "sign",
+     "type": "str"
+    },
+    {
+     "default": "nan",
+     "init": true,
+     "kw_only": false,
+     "name": "uncertainty",
+     "type": "float"
+    },
+    {
+     "default": "'not stated'",
+     "init": true,
+     "kw_only": false,
+     "name": "level",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": false,
+     "name": "wavelengths",
+     "type": "tuple[float, ...]"
+    },
+    {
+     "default": "nan",
+     "init": true,
+     "kw_only": false,
+     "name": "temperature",
+     "type": "float"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "method",
+     "type": "str"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "source",
+     "type": "str"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "reason",
+     "type": "str"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "register",
+     "type": "str"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "notes",
+     "type": "str"
+    }
+   ],
+   "init": "(component: 'str', state: 'str', value: 'float' = 0.0, sign: 'str' = 'unknown', uncertainty: 'float' = nan, level: 'str' = 'not stated', wavelengths: 'tuple[float, ...]' = (), temperature: 'float' = nan, method: 'str' = '', source: 'str' = '', reason: 'str' = '', register: 'str' = '', notes: 'str' = '') -> 'None'",
+   "kind": "class",
+   "members": {}
+  },
+  "EVALUATION_VERSION": {
+   "kind": "constant",
+   "type": "int"
+  },
+  "KLEINMAN_RULES": {
+   "kind": "constant",
+   "type": "tuple"
+  },
+  "QuadraticTensor": {
+   "bases": [
+    "optmat.identity.Identified"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "material",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "point_group",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "coefficients",
+     "type": "tuple[Coefficient, ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "rule",
+     "type": "str"
+    }
+   ],
+   "init": "(material: 'str', name: 'str', point_group: 'str', coefficients: 'tuple[Coefficient, ...]', rule: 'str' = '', *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '') -> 'None'",
+   "kind": "class",
+   "members": {
+    "EVALUATES_THROUGH": "attribute: tuple",
+    "EVALUATION_VERSION": "attribute: int",
+    "IDENTITY_KIND": "attribute: str",
+    "INPUTS": "attribute: tuple",
+    "chi2": "property",
+    "d": "property",
+    "joined": "method(self, component: 'str') -> 'tuple[str, ...]'",
+    "kleinman": "method(self, rule: 'str') -> 'QuadraticTensor'",
+    "states": "property"
+   }
+  },
+  "SIGNS": {
+   "kind": "constant",
+   "type": "tuple"
+  },
+  "check_rule": {
+   "kind": "function",
+   "signature": "(rule: 'str', point_group: 'str', coefficients: 'Sequence[Coefficient]') -> 'None'"
+  },
+  "component_index": {
+   "kind": "function",
+   "signature": "(component: 'str') -> 'tuple[int, int]'"
+  },
+  "tensor_status": {
+   "kind": "function",
+   "signature": "(coefficients: 'Sequence[Coefficient]') -> 'tuple[Status, str]'"
   }
  },
  "optmat.solid.raman_response": {

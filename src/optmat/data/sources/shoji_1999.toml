@@ -1,0 +1,120 @@
+citation = "I. Shoji, H. Nakamura, K. Ohdaira, T. Kondo, R. Ito, T. Okamoto, K. Tatsuki and S. Kubota, \"Absolute measurement of second-order nonlinear-optical coefficients of beta-BaB2O4 for visible to ultraviolet second-harmonic wavelengths\", J. Opt. Soc. Am. B 16, 620-624 (1999)"
+doi = "10.1364/josab.16.000620"
+library = "Shoji_1999_AbsoluteMeasurementSecondorder"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Second-harmonic generation in uncoated X- and Y-cut wedges (wedge angle 0.17 \
+degrees, about 200 um thick) of Czochralski-grown beta-BBO (p. 620). d22 is absolute, \
+at four fundamental wavelengths, with continuous-wave single-mode lasers: the powers \
+by meters traceable to NIST and NPL, the beam radii by a 1 um pinhole (pp. 620-621). \
+d33, d31 and d15 are relative to d22, at 1.064 um only, with a Q-switched Nd:YAG laser \
+(100 ns; pp. 621-622). The analysis includes the multiple reflections of both waves \
+(Eqs. 2-8, p. 621)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the \
+version of record. Library pages 1-5 are journal pages 620-624. Read for OEP 9, phase 2.
+
+WHAT IS CURATED. d22 at the four wavelengths (Table 2, p. 623; also in the text of \
+p. 622 and the abstract) and the three ratios to it (p. 622). The rounded absolute \
+values the paper derives from the ratios (0.04, 0.04 and 0.03 pm/V for d33, d31 and \
+d15) are not: they are the product of the other two.
+
+UNCERTAINTY. The d22 values are 'accurate to +-5%' (p. 622); the level is not stated. \
+The ratios have no stated uncertainty.
+
+SIGNS. 'absolute magnitudes' (p. 623): second-harmonic power gives no sign, and the paper \
+discusses none.
+
+AXES. X, Y and Z are not defined. The effective coefficients of Table 2 are those of \
+the setting with the mirror normal to X (TC-1247).
+
+TEMPERATURE. Not stated."""
+
+[[frames]]
+id = "paper"
+point_group = "3m"
+axes = ["X", "Y", "Z"]
+setting = ["+X", "+Y", "+Z"]
+page = "Table 2, p. 623: not defined, read from the forms of d_eff"
+senses = "not stated"
+register = "TC-1247"
+
+[[datasets]]
+id = "d22"
+material = "BBO"
+file = "BBO/shoji_1999__d22.csv"
+table = "tbl_2"
+quantity = "second_order_coefficient"
+unit = "pm/V"
+abscissa_unit = "um"
+use = "primary"
+notes = "Table 2, p. 623, row d22; the wavelength is the fundamental's, its medium not stated. Absolute."
+[datasets.uncertainty]
+relative = 0.05
+level = "not stated"
+[datasets.parameters]
+component = "d22"
+frame = "paper"
+convention = "d"
+process = "shg"
+sign = "unknown"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d33_ratio"
+material = "BBO"
+table = "text"
+points = [["d33/d22", "1.064", "0.019"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "um"
+use = "primary"
+notes = "p. 622, text: d33/d22 = 0.019 at 1.064 um, from wedge fringes on the Y-cut sample against d22 on the X-cut one. No uncertainty stated."
+[datasets.parameters]
+component = "d33"
+frame = "paper"
+process = "shg"
+sign = "unknown"
+reference_material = "BBO"
+reference_component = "d22"
+reference_frame = "paper"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d31_ratio"
+material = "BBO"
+table = "text"
+points = [["d31/d22", "1.064", "0.018"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "um"
+use = "primary"
+notes = "p. 622, text: d31/d22 = 0.018 at 1.064 um, from wedge fringes on the Y-cut sample against d22 on the X-cut one. No uncertainty stated."
+[datasets.parameters]
+component = "d31"
+frame = "paper"
+process = "shg"
+sign = "unknown"
+reference_material = "BBO"
+reference_component = "d22"
+reference_frame = "paper"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d15_ratio"
+material = "BBO"
+table = "text"
+points = [["d15/d22", "1.064", "0.012"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "um"
+use = "primary"
+notes = "p. 622, text: d15/d22 = 0.012 at 1.064 um, from wedge fringes on the Y-cut sample against d22 on the X-cut one. No uncertainty stated."
+[datasets.parameters]
+component = "d15"
+frame = "paper"
+process = "shg"
+sign = "unknown"
+reference_material = "BBO"
+reference_component = "d22"
+reference_frame = "paper"
+temperature_k = "not stated"

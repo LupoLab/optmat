@@ -1,0 +1,81 @@
+citation = "T. Tomiki, F. Fukudome, M. Kaminao, M. Fujisawa, Y. Tanahara and T. Futemma, \"Optical Spectra of Y3Al5O12(YAG) Single Crystals in the Vacuum Ultraviolet Region\", J. Phys. Soc. Jpn. 58, 1801 (1989)"
+doi = "10.1143/jpsj.58.1801"
+library = "Tomiki_1989_OpticalSpectraY3Al5O12YAG"
+identity = "VALIDATED_WITH_WARNINGS"
+kind = "measurement"
+technique = """Absorption constant in the tail from the transmittance and reflectance of polished \
+YAG plates, 20 um to 1 mm thick, at 292 K (crystal YAG-K2), 78 K and 34 K (YAG-S1); \
+reflectivity at 10 degrees from {111} faces etched in hot H3PO4, at room temperature, up to \
+40 eV, and its Kramers-Kronig analysis; excitation spectrum of the 550-nm emission of \
+YAG:Ce3+ powder. Seya-Namioka monochromators on synchrotron and hydrogen-lamp light."""
+notes = """Journal pages 1801-1810 = pdf pages 1-10; pages below are the pdf's. A scan: no \
+text layer.
+
+THREE ENERGIES, NOT ONE GAP. (1) E_0 = 7.012 eV, the point to which the exponential (Urbach) \
+tails of all temperatures converge (Eq. 3, p. 3). (2) ~7.0 eV, the first shoulder of \
+epsilon_2, which 'will be identified with the exciton absorption' (p. 5); the reflectivity \
+shows no structure there, and the shoulder comes out of the Kramers-Kronig analysis, whose \
+extrapolation was chosen to meet the measured tail (p. 4). The authors' other evidence is \
+E_0 and the ~7.0 eV peak of the Ce3+ excitation spectrum. (3) ~7.7 eV, the next shoulder, \
+which 'may correspond to the manifestation of other origins, e.g., the interband \
+transitions' (p. 5): the authors' onset of interband transitions is conditional ('If the \
+onset ... is located at ~7.7 eV'), so it is not a dataset. Their earlier papers took the \
+7.7 eV structure as the exciton; this one prefers 7.0 eV.
+
+THE 6.5 eV THAT MODELS TAKE AS YAG'S GAP (silva_2012, cheng_2018, galinis_2015, xu_2007) is \
+not printed here. \
+By Eqs. (1)-(3) the absorption constant at 6.5 eV is 13 cm^-1 at 292 K, as in Fig. 1: a place \
+on the tail, below the exciton. At 78 K the rule extrapolates to 0.05 cm^-1, outside its range; \
+the curve drawn there is near 10 cm^-1 (by eye), a background and not the tail.
+
+CHECKS (2026-12-28). 10^5.328 = 2.128e5, printed 2.125e5: agrees within the rounding of the \
+exponent. The rule reproduces the lines of Fig. 1 by eye (log10 A = 3 at 6.73 eV, 292 K). It \
+gives 1.02e3 cm^-1 at 6.73 eV and 292 K; Slack et al., Phys. Rev. 177, 1308 (1969), doi \
+10.1103/PhysRev.177.1308, measured 10^3 cm^-1 there at 300 K, independently.
+
+CRYSTALS. YAG-S1 has a trace of Nd, which moves its tail by about 0.014 eV at 292 K near \
+A = 30 cm^-1; the authors argue that its 78 K and 34 K tails are intrinsic (p. 2).
+
+NOT CURATED. The spectra of A, R, n, k and epsilon (Figs. 1 and 3-6) are images with no \
+printed numbers; the assignments above 8 eV are the authors' 'tentative interpretation'."""
+
+[[formulas]]
+id = "urbach_rule"
+material = "YAG"
+equation = "Eqs. (1)-(3), p. 3"
+printed = "A(E, T) = A_0 exp[-sigma_s(T)(E_0 - E)/(kT)] (1); sigma_s(T) = sigma_s0 (2kT/(hbar omega)) tanh(hbar omega/(2kT)) (2)"
+variable = "A: absorption constant (cm^-1, base e: T_r contains exp(-A d)); E: photon energy; T: temperature"
+range = "fitted to the tails of 34, 78 and 292 K, about 10 to 1e3 cm^-1. At 292 K the constant derived from the reflectivity follows the rule to about 1e4 cm^-1 and bends below it above that (Fig. 1, by eye); below 10 cm^-1 a background dominates"
+coefficients = { A_0 = "2.125e5 cm^-1", log10_A_0 = "5.328", E_0 = "7.012 eV", sigma_s0 = "0.560", hbar_omega = "37.2 meV" }
+check = "1.02e3 cm^-1 at 6.73 eV and 292 K, against Slack et al.'s measured 1e3 at 300 K (source notes)."
+notes = "No uncertainties are stated. hbar omega is the mean energy of the phonons that interact with the exciton (p. 6)."
+
+[[datasets]]
+id = "urbach_energy"
+material = "YAG"
+table = "text"
+points = [["E_0", "", "7.012"]]
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "primary"
+notes = "Eq. (3), p. 3: E_0, the convergence point of the Urbach tails of 34, 78 and 292 K, a fitted constant independent of temperature. The authors take it as lying near the exciton peak, not as the interband gap. No uncertainty stated."
+[datasets.parameters]
+kind = "urbach"
+technique = "fit of Eqs. (1) and (2) to the absorption tail"
+form = "bulk"
+
+[[datasets]]
+id = "exciton"
+material = "YAG"
+table = "text"
+points = [["1", "", "7.0"]]
+quantity = "band_gap"
+unit = "eV"
+abscissa = "none"
+use = "check"
+notes = "p. 5: 'the shoulder of epsilon_2(E) at ~7.0 eV will be identified with the exciton absorption', at room temperature; an approximate value and the authors' preferred reading, not a resolved peak (source notes). Superseded by tomiki_1993/exciton, the same group's repeat with a better signal, so check. The interband gap lies above it."
+[datasets.parameters]
+kind = "exciton"
+technique = "shoulder of epsilon_2 from the Kramers-Kronig analysis of the reflectivity"
+form = "bulk"

@@ -1,0 +1,71 @@
+# BBO's axes, linear models and quadratic tensor (OEP 9; optmat.solid.crystal).
+# The setting is that of optmat.solid.point_groups: Z the three-fold axis, X normal to
+# a mirror plane, Y in it.
+
+point_group = "3m"
+axis_models = [
+    "tamosauskas_2018/sellmeier_o",
+    "tamosauskas_2018/sellmeier_o",
+    "tamosauskas_2018/sellmeier_e",
+]
+temperature_k = 293.15
+kleinman_rule = "permutation_mean"
+
+[frame]
+axis_names = ["o", "o", "e"]
+setting = ["+x", "+y", "+z"]
+crystallographic_note = "Hexagonal cell: Z along c, and X along an a axis, normal to a mirror plane"
+source = "TC-1200"
+
+[[senses]]
+freedom = "180 deg about Z"
+fixed_by = "d22"
+statement = "+Y is the sense for which d22 is positive"
+source = "TC-1201"
+
+[[senses]]
+freedom = "180 deg about Y"
+fixed_by = "d31"
+statement = "+Z is the sense for which d31 is positive"
+source = "TC-1201"
+
+# One wavelength for every coefficient, 1.064 um SHG: the ratios were measured nowhere else
+# (TC-1254).
+
+[coefficients.d22]
+state = "value"
+dataset = "shoji_1999/d22"
+wavelength_nm = 1064
+sign = "convention"
+sense = "+"
+notes = "Measured at 0.532, 0.852, 1.064 and 1.313 um: 2.6, 2.3, 2.2 and 1.9 pm/V"
+
+[coefficients.d31]
+state = "value"
+dataset = "shoji_1999/d31_ratio"
+times = "d22"
+wavelength_nm = 1064
+sign = "convention"
+sense = "+"
+register = "TC-1252"
+notes = "Published magnitudes range from 0.04 (Shoji et al. 1999) to 0.26 pm/V (Klein et al. 2003); Klein et al. (2000) derive -0.47 pm/V, between -0.92 and -0.03"
+
+[coefficients.d33]
+state = "value"
+dataset = "shoji_1999/d33_ratio"
+times = "d22"
+wavelength_nm = 1064
+sign = "chosen"
+sense = "+"
+reason = "no measurement of its sign relative to d31 was found, and calculations disagree; taken as d31's"
+register = "TC-1255"
+
+[coefficients.d15]
+state = "value"
+dataset = "shoji_1999/d15_ratio"
+times = "d22"
+wavelength_nm = 1064
+sign = "chosen"
+sense = "+"
+reason = "no measurement of its sign relative to d31 was found; taken as d31's, which Kleinman symmetry would make it"
+register = "TC-1256"

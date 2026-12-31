@@ -1,0 +1,55 @@
+citation = "W. J. Alford and A. V. Smith, \"Wavelength variation of the second-order nonlinear coefficients of KNbO3, KTiOPO4, KTiOAsO4, LiNbO3, LiIO3, beta-BaB2O4, KH2PO4, and LiB3O5 crystals: a test of Miller wavelength scaling\", J. Opt. Soc. Am. B 18, 524-533 (2001)"
+doi = "10.1364/josab.18.000524"
+library = "Alford_2001_WavelengthVariationSecondorder"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Gain of continuous light near 1550 nm in a phase-matched parametric amplifier pumped by \
+7 ns pulses at 532 nm (pp. 524-526). d_eff follows from the gain through a numerical model \
+of the beams, so the value is absolute and needs no reference crystal. The LBO crystal was \
+cut normal to x and phase matched by temperature, near 120 C (pp. 526 and 532)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+Library page n is journal page 523 + n. Read in part for OEP 9, phase 3: pages 524-526 and \
+532.
+
+WHAT IS CURATED. LBO's d_yzz. The values of the other crystals, BBO's and KDP's among them, \
+are not.
+
+UNCERTAINTY. +-0.08 pm/V; the level is not stated.
+
+SIGNS. A magnitude: parametric gain gives no sign.
+
+AXES. d_yzz is in the dielectric axes. The paper sets it beside 0.83 +- 0.06 pm/V, which is \
+Velsko et al.'s d32, and 0.98 +- 0.2 pm/V, which by its size and uncertainty is Lin et al.'s \
+d24 (2.52 x 0.39 pm/V, 20 %). Kleinman symmetry makes the two equal. y is the polar axis c and \
+z is b, and d_yzz is contracted here as d23 (TC-1260)."""
+
+[[frames]]
+id = "dielectric"
+point_group = "mm2"
+axes = ["x", "y", "z"]
+setting = ["+X", "+Z", "-Y"]
+page = "p. 532: not defined, read from the comparison with d32"
+senses = "not stated"
+register = "TC-1260"
+
+[[datasets]]
+id = "d23"
+material = "LBO"
+table = "text"
+points = [["d_yzz", "", "1.04"]]
+quantity = "second_order_coefficient"
+unit = "pm/V"
+abscissa = "none"
+use = "check"
+notes = "p. 532: d_yzz = 1.04 +- 0.08 pm/V, from 532 nm (y) to 1550 nm (z) and 810 nm (z), in an x-cut crystal near 120 C (p. 526)."
+[datasets.uncertainty]
+absolute = 0.08
+level = "not stated"
+[datasets.parameters]
+component = "d23"
+frame = "dielectric"
+convention = "d"
+process = "opa"
+wavelengths_nm = [532, 1550, 810]
+sign = "unknown"
+temperature_k = 393

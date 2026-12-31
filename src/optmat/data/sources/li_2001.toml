@@ -1,0 +1,274 @@
+citation = "H. P. Li, C. H. Kam, Y. L. Lam and W. Ji, \"Femtosecond Z-scan measurements of nonlinear refraction in nonlinear optical crystals\", Opt. Mater. 15, 237 (2001)"  # codespell:ignore mater
+doi = "10.1016/s0925-3467(00)00038-0"
+library = "Li_2001_FemtosecondZscanMeasurements"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Closed-aperture Z-scan with a mode-locked Ti:sapphire laser at 780 nm, 76 \
+MHz, 150 fs FWHM, beam waist 13 um after a spatial filter; reference Z-scan on \
+polycrystalline ZnSe (p. 238). The samples are thick (L > n0 zR): n2 is fitted with \
+Hermann and McDuff's thick-sample expression, first order in irradiance (Eq. 3, pp. \
+239-240). Open-aperture scans up to 20 GW/cm^2 show no two-photon absorption (p. 239)."""
+notes = """Journal pages 237-242 = PDF pages 1-6. Identity checked against the first page.
+
+All measured values of Table 1 are recorded: LiNbO3:MgO (6 mol% MgO, p. 238), KTA, KTP, \
+BBO and LBO, each for the two polarizations.
+
+DEFINING RELATION (p. 239): n = n0 + n2 I, I the irradiance in the sample: coefficient \
+'self'.
+
+GEOMETRY (pp. 238-239): crystals cut perpendicular to the z axis, the beam along z, the \
+laser polarised along [1 0 0] or along [0 1 0]. For BBO (uniaxial) both are ordinary \
+waves: axis 'o' for both datasets, which differ only in the direction of the field in \
+the plane normal to the optic axis. LiNbO3:MgO likewise: axis 'o' for both. KTP and \
+KTA (biaxial): [1 0 0] and [0 1 0] are taken as the dielectric x and y axes, the usual \
+assignment for these crystals; the paper does not define its frame. LBO: the paper does not define its frame \
+either, and the correspondence of LBO's crystallographic and dielectric axes was not \
+checked against a source: no axis is set.
+
+FINDING. The two BBO values differ by 20 % (0.40 and 0.32), each printed +- 0.05. The \
+paper reads this as anisotropy of the third-order nonlinearity (p. 241). For propagation \
+along the optic axis of a 3m crystal the chi(3) self-action term of an ordinary wave does \
+not depend on the direction of the field; Bache et al. 2013 (bache_2013) note that the \
+angle should not matter and leave the difference unexplained.
+
+CASCADE. Ignored, the beam being far from the phase-matching direction (p. 239); none \
+is subtracted. Bache et al. 2013 estimate a cascaded contribution for this geometry that \
+is not negligible.
+
+PART. Called bound-electronic; no difference between 76 MHz and 760 kHz, so no thermal \
+lens (p. 241). With 150 fs pulses the nuclear part is not separated: part 'unknown'.
+
+UNCERTAINTY. Printed +- per value; the text gives an experimental error of about 20 % \
+from the beam waist, the pulse width and the power calibration (p. 239), larger than the \
+printed +- 0.05 on 0.40 and 0.32 (12 and 16 %). The level is not stated.
+
+The 'n2 (theory)' column (0.44 for BBO, the two-band formula, Eq. 4, with E_g = 7.0 eV) \
+is not extracted."""
+
+[[datasets]]
+id = "n2_BBO_100"
+material = "BBO"
+file = "BBO/li_2001__n2_BBO_100.csv"
+table = "tbl_1"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-15
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 1 (p. 238), row BBO, column 'n2 (Exp.)' under '[1 0 0]', with its printed +-. z-cut, 5 mm, beam along the optic axis, field along [1 0 0]; cascade not subtracted (source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "z-scan"
+pulse_fs = 150
+polarization = "linear"
+form = "bulk"
+axis = "o"
+
+[[datasets]]
+id = "n2_BBO_010"
+material = "BBO"
+file = "BBO/li_2001__n2_BBO_010.csv"
+table = "tbl_1"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-15
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 1 (p. 238), row BBO, column 'n2 (Exp.)' under '[0 1 0]', with its printed +-. z-cut, 5 mm, beam along the optic axis, field along [0 1 0]; cascade not subtracted (source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "z-scan"
+pulse_fs = 150
+polarization = "linear"
+form = "bulk"
+axis = "o"
+
+[[datasets]]
+id = "n2_LiNbO3-MgO_100"
+material = "LiNbO3-MgO"
+file = "LiNbO3-MgO/li_2001__n2_LiNbO3-MgO_100.csv"
+table = "tbl_1"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-15
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 1 (p. 238), row LN:Mg, column 'n2 (Exp.)' under '[1 0 0]', with its printed +-. z-cut, 2 mm, beam along z, field along [1 0 0]; cascade not subtracted (source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "z-scan"
+pulse_fs = 150
+polarization = "linear"
+form = "bulk"
+axis = "o"
+
+[[datasets]]
+id = "n2_LiNbO3-MgO_010"
+material = "LiNbO3-MgO"
+file = "LiNbO3-MgO/li_2001__n2_LiNbO3-MgO_010.csv"
+table = "tbl_1"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-15
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 1 (p. 238), row LN:Mg, column 'n2 (Exp.)' under '[0 1 0]', with its printed +-. z-cut, 2 mm, beam along z, field along [0 1 0]; cascade not subtracted (source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "z-scan"
+pulse_fs = 150
+polarization = "linear"
+form = "bulk"
+axis = "o"
+
+[[datasets]]
+id = "n2_KTA_100"
+material = "KTA"
+file = "KTA/li_2001__n2_KTA_100.csv"
+table = "tbl_1"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-15
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 1 (p. 238), row KTA, column 'n2 (Exp.)' under '[1 0 0]', with its printed +-. z-cut, 5 mm, beam along z, field along [1 0 0]; cascade not subtracted (source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "z-scan"
+pulse_fs = 150
+polarization = "linear"
+form = "bulk"
+axis = "x"
+
+[[datasets]]
+id = "n2_KTA_010"
+material = "KTA"
+file = "KTA/li_2001__n2_KTA_010.csv"
+table = "tbl_1"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-15
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 1 (p. 238), row KTA, column 'n2 (Exp.)' under '[0 1 0]', with its printed +-. z-cut, 5 mm, beam along z, field along [0 1 0]; cascade not subtracted (source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "z-scan"
+pulse_fs = 150
+polarization = "linear"
+form = "bulk"
+axis = "y"
+
+[[datasets]]
+id = "n2_KTP_100"
+material = "KTP"
+file = "KTP/li_2001__n2_KTP_100.csv"
+table = "tbl_1"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-15
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 1 (p. 238), row KTP, column 'n2 (Exp.)' under '[1 0 0]', with its printed +-. z-cut, 2 mm, beam along z, field along [1 0 0]; cascade not subtracted (source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "z-scan"
+pulse_fs = 150
+polarization = "linear"
+form = "bulk"
+axis = "x"
+
+[[datasets]]
+id = "n2_KTP_010"
+material = "KTP"
+file = "KTP/li_2001__n2_KTP_010.csv"
+table = "tbl_1"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-15
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 1 (p. 238), row KTP, column 'n2 (Exp.)' under '[0 1 0]', with its printed +-. z-cut, 2 mm, beam along z, field along [0 1 0]; cascade not subtracted (source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "z-scan"
+pulse_fs = 150
+polarization = "linear"
+form = "bulk"
+axis = "y"
+
+[[datasets]]
+id = "n2_LBO_100"
+material = "LBO"
+file = "LBO/li_2001__n2_LBO_100.csv"
+table = "tbl_1"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-15
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 1 (p. 238), row LBO, column 'n2 (Exp.)' under '[1 0 0]', with its printed +-. z-cut, 5 mm, beam along z, field along [1 0 0]; cascade not subtracted (source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "z-scan"
+pulse_fs = 150
+polarization = "linear"
+form = "bulk"
+
+[[datasets]]
+id = "n2_LBO_010"
+material = "LBO"
+file = "LBO/li_2001__n2_LBO_010.csv"
+table = "tbl_1"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-15
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 1 (p. 238), row LBO, column 'n2 (Exp.)' under '[0 1 0]', with its printed +-. z-cut, 5 mm, beam along z, field along [0 1 0]; cascade not subtracted (source notes)."
+[datasets.uncertainty]
+column = true
+level = "not stated"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+technique = "z-scan"
+pulse_fs = 150
+polarization = "linear"
+form = "bulk"

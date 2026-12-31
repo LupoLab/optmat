@@ -169,6 +169,25 @@ def test_polarizability_series_uses_even_frequency_powers():
             {"form": "n2_sellmeier_temperature", "terms": {"S1": [1], "L1": [0.1]}},
             "needs temperature_range_k",
         ),
+        ({"form": "n2_sellmeier_poles", "terms": {"B": [1], "C": [0.1]}}, "one A"),
+        (
+            {
+                "form": "n2_sellmeier_poles",
+                "terms": {"A": [1, 2], "B": [1], "C": [0.1]},
+            },
+            "one A",
+        ),
+        (
+            {"form": "n2_sellmeier_poles", "terms": {"A": [2], "B": [1], "C": []}},
+            "equal length",
+        ),
+        (
+            {
+                "form": "n2_sellmeier_poles",
+                "terms": {"A": [2], "B": [1], "C": [0.1], "D": [1]},
+            },
+            "optionally P",
+        ),
     ],
 )
 def test_solid_formula_metadata_is_validated(changes, message):
@@ -212,6 +231,25 @@ def test_solid_temperature_metadata_and_reference_medium():
     assert absolute.permittivity(500e-9) == pytest.approx(
         1 + 1.3 * 0.25 / 0.24, rel=2e-15, abs=0.0
     )
+
+
+def test_the_pole_form_is_n_squared_itself():
+    # n^2 = A + sum_i B_i / (l^2 - C_i) + sum_k P_k l^(2k), at l^2 = 0.25 um^2.
+    entry = {
+        "id": "test",
+        "material": "SiO2",
+        "form": "n2_sellmeier_poles",
+        "range_nm": [200, 2000],
+        "terms": {"A": [2.5], "B": [0.01, 0.02], "C": [0.05, 0], "P": [-0.04, 0.008]},
+    }
+    model = solid_formulas._model("test", "synthetic", entry)
+    expected = 2.5 + 0.01 / 0.2 + 0.02 / 0.25 - 0.04 * 0.25 + 0.008 * 0.0625
+    # rounding of five terms
+    assert model.permittivity(500e-9) == pytest.approx(expected, rel=2e-15, abs=0.0)
+    without = entry | {"terms": {"A": [2.5], "B": [0.01], "C": [0.05]}}
+    assert solid_formulas._model("test", "synthetic", without).permittivity(
+        500e-9
+    ) == pytest.approx(2.55, rel=2e-15, abs=0.0)
 
 
 @pytest.fixture

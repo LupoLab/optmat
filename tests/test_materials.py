@@ -7,7 +7,14 @@ import pytest
 from optmat.datasets import datasets, load_source
 from optmat.exceptions import DataError, OptmatError
 from optmat.gas.gases import Gas
-from optmat.materials import Material, as_material, material, materials
+from optmat.materials import (
+    CENTROSYMMETRIC_POINT_GROUPS,
+    POINT_GROUPS,
+    Material,
+    as_material,
+    material,
+    materials,
+)
 
 
 def test_every_gas_is_a_registered_gas_material():
@@ -19,6 +26,11 @@ def test_aliases_resolve_to_their_id():
     assert as_material("fused silica") == "SiO2"
     assert as_material("SiO2") == "SiO2"
     assert material("quartz").id == "SiO2_quartz"
+
+
+def test_the_two_phases_of_barium_borate_are_distinct():
+    assert as_material("beta-BaB2O4") == "BBO"
+    assert as_material("alpha-BaB2O4") == "alpha-BBO"
 
 
 def test_an_unknown_name_is_refused():
@@ -69,3 +81,16 @@ def test_an_axis_must_be_one_of_the_materials(tmp_path):
     bad = _record(tmp_path, 'material = "CaF2"', '[datasets.parameters]\naxis = "o"\n')
     with pytest.raises(DataError, match="axis"):
         load_source(bad)
+
+
+def test_a_crystal_states_its_point_group():
+    assert material("BBO").point_group == "3m"
+    assert material("SiO2").point_group == ""
+
+
+def test_an_unknown_point_group_is_refused():
+    assert len(POINT_GROUPS) == 32
+    assert len(CENTROSYMMETRIC_POINT_GROUPS) == 11
+    assert CENTROSYMMETRIC_POINT_GROUPS < POINT_GROUPS
+    with pytest.raises(OptmatError, match="point group"):
+        Material("X", "x", "crystal", "X", "uniaxial", ("o", "e"), (), "3n")

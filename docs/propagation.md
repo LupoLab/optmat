@@ -387,6 +387,47 @@ chi = mixture_optics(["He", "Ne"]).susceptibility(800e-9, densities)
 assert he_ne.status == "validated" and float(chi.real) > 0
 ```
 
+## Second-order crystals
+
+`crystal_bundle(material)` gives a crystal's axes, its three linear models and its
+quadratic tensor with one digest ({doc}`second_order`). BBO's tensor holds at 1.064 µm and is
+`provisional`: two of its signs are chosen, not measured. LBO's is too, and so are its linear
+models, which take a temperature: `crystal_bundle("LBO").at_temperature(T)`. LBO's polar axis
+is the dielectric $y$.
+
+```python
+from optmat.solid.crystal import crystal_bundle
+
+bbo = crystal_bundle("BBO")
+x, y, z = bbo.axis_models  # in the dielectric frame; z is the optic axis
+assert x is y  # one object for the two ordinary axes
+d = bbo.dielectric_d("conservative")  # the Kleinman-symmetric d matrix, m/V
+```
+
+(second-order-handoff)=
+solprop's `CrystalMedium` takes the three models and the Kleinman-symmetric tensor. This
+handoff is not run here, since optmat does not depend on solprop:
+
+```text
+from solprop.crystal import CrystalMedium
+from solprop.physdata.glasses import OptmatGlass
+
+adapted = {}
+for m in bundle.axis_models:
+    if id(m) not in adapted:            # one wrapper per model object
+        adapted[id(m)] = OptmatGlass.from_model(m)
+medium = CrystalMedium(
+    permittivity=tuple(adapted[id(m)] for m in bundle.axis_models),
+    chi2=bundle.dielectric_d("conservative"), form="d",
+    source=bundle.source("conservative"), symmetry_tolerance=1e-12)
+```
+
+- **Wrap each model object once.** solprop tells a uniaxial from a biaxial crystal by
+  object identity. Two wrappers of the ordinary model would make BBO biaxial, without an
+  error.
+- **Pass `source` on.** It ends with the bundle's digest, so the run records which crystal
+  it used.
+
 ## solprop
 
 The pulse-propagation code [solprop](https://github.com/LupoLab/solprop) is the worked

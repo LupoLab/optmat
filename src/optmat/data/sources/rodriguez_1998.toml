@@ -1,0 +1,197 @@
+citation = "G. Rodriguez and A. J. Taylor, \"Measurement of cross-phase modulation in optical materials through the direct measurement of the optical phase change\", Opt. Lett. 23, 858 (1998)"
+doi = "10.1364/ol.23.000858"
+library = "Rodriguez_1998_MeasurementCrossphaseModulation"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Two-colour cross-phase modulation read from the optical phase: a chirped-pulse \
+amplified Ti:sapphire system (150 fs, 800 nm, 1 kHz) pumps a 500 um sample; a weak \
+frequency-doubled probe at 400 nm, polarised parallel to the pump and collinear with it, \
+is measured with and without the pump in a single-shot polarization-gate FROG; the pump \
+pulse is measured in a second FROG (pp. 858-859). n2 is the fitted ratio of the probe's \
+phase change to the pump's intensity profile, averaged over 20 to 40 spectrograms with \
+pump intensities up to 190 GW/cm^2; probe about 15 GW/cm^2 (pp. 859-860)."""
+notes = """Journal pages 858-860 = PDF pages 1-3. Identity checked against the first page.
+
+All six measured values of Table 2 are recorded: fused silica, BK-7, and the o and e \
+rays of beta-BBO and of KD*P (DKDP; the degree of deuteration is not stated). The \
+paper also quotes one fused-silica data set's own value, 3.4 x 10^-16 cm^2/W (p. 859), \
+not recorded: the table's mean is.
+
+DEFINING RELATION (p. 858): the probe's phase change is \
+(2 pi / lambda_probe) (2 n2) I_pump(t) L. The factor 2 of cross-phase modulation is \
+written out, so the printed n2 is defined as a self coefficient and the probe sees an \
+index change of 2 n2 I. Recorded as printed with coefficient 'self'; a reader who wants \
+the index the probe sees doubles it. The value is non-degenerate (pump 800 nm, probe 400 \
+nm) and equals the self-phase n2 of either wavelength only if dispersion is neglected.
+
+ABSCISSA. The pump wavelength, 800 nm; the probe wavelength is parameters.probe_nm.
+
+GEOMETRY. Table 2 labels the two rows of BBO and of KD*P 'o-ray' and 'e-ray'. The cut and the angle \
+of propagation are not stated, so the direction of the e ray's field is not known: \
+axis 'o' is set for the o ray and no axis for the e ray. Pump and probe are parallel \
+(p. 858).
+
+CASCADE. Not discussed and not subtracted. Pump at 800 nm and probe at its second \
+harmonic in a chi(2) crystal: whether a second-order contribution to the probe's phase \
+is negligible cannot be judged without the angle.
+
+FINDING. BBO's e-ray value (5.15) is 1.5 times its o-ray value (3.49); the paper notes \
+that its e-ray data are consistently above the o-ray data and above the calculated \
+o-ray values (p. 860) and gives no reason.
+
+PART. 150 fs pulses; not separated: part 'unknown'.
+
+UNCERTAINTY. The printed +- is the standard deviation of the set of 20 to 40 \
+measurements at different pump intensities (pp. 859-860): recorded as '1 sigma'. It is \
+the scatter of the set, not the error of its mean, and holds no systematic part from \
+the fluence calibration beyond what varied within the set.
+
+The 'n2 calc' column (Miller's rule applied to the 1064 nm self-phase value of DeSalvo \
+et al. 1996, desalvo_1996) is not extracted. The row label 'KD*P' is marked \
+unresolved in the group library; it reads KD*P in the table's image."""
+
+[[datasets]]
+id = "n2_xpm_BBO_o"
+material = "BBO"
+file = "BBO/rodriguez_1998__n2_xpm_BBO_o.csv"
+table = "tbl_2"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-16
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 860), beta-BBO 'o-ray', column 'n2 meas', with its printed +-. Cross-phase modulation of a 400 nm probe by an 800 nm pump, printed with the factor 2 divided out (source notes). 500 um sample."
+[datasets.uncertainty]
+column = true
+level = "1 sigma"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+definition = "probe phase change = (2 pi / lambda_probe) (2 n2) I_pump L (p. 858)"
+technique = "cross-phase modulation (FROG)"
+pulse_fs = 150
+probe_nm = 400
+polarization = "linear"
+form = "bulk"
+axis = "o"
+
+[[datasets]]
+id = "n2_xpm_BBO_e"
+material = "BBO"
+file = "BBO/rodriguez_1998__n2_xpm_BBO_e.csv"
+table = "tbl_2"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-16
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 860), beta-BBO 'e-ray', column 'n2 meas', with its printed +-. Cross-phase modulation of a 400 nm probe by an 800 nm pump, printed with the factor 2 divided out (source notes). 500 um sample; the angle to the optic axis is not stated, so no axis is set."
+[datasets.uncertainty]
+column = true
+level = "1 sigma"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+definition = "probe phase change = (2 pi / lambda_probe) (2 n2) I_pump L (p. 858)"
+technique = "cross-phase modulation (FROG)"
+pulse_fs = 150
+probe_nm = 400
+polarization = "linear"
+form = "bulk"
+
+[[datasets]]
+id = "n2_xpm_SiO2"
+material = "SiO2"
+file = "SiO2/rodriguez_1998__n2_xpm_SiO2.csv"
+table = "tbl_2"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-16
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 860), SiO2, column 'n2 meas', with its printed +-. Cross-phase modulation of a 400 nm probe by an 800 nm pump, printed with the factor 2 divided out (source notes). Fused silica, 500 um sample."
+[datasets.uncertainty]
+column = true
+level = "1 sigma"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+definition = "probe phase change = (2 pi / lambda_probe) (2 n2) I_pump L (p. 858)"
+technique = "cross-phase modulation (FROG)"
+pulse_fs = 150
+probe_nm = 400
+polarization = "linear"
+form = "bulk"
+
+[[datasets]]
+id = "n2_xpm_BK7"
+material = "BK7"
+file = "BK7/rodriguez_1998__n2_xpm_BK7.csv"
+table = "tbl_2"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-16
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 860), BK-7, column 'n2 meas', with its printed +-. Cross-phase modulation of a 400 nm probe by an 800 nm pump, printed with the factor 2 divided out (source notes). 680 um sample (Table 1)."
+[datasets.uncertainty]
+column = true
+level = "1 sigma"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+definition = "probe phase change = (2 pi / lambda_probe) (2 n2) I_pump L (p. 858)"
+technique = "cross-phase modulation (FROG)"
+pulse_fs = 150
+probe_nm = 400
+polarization = "linear"
+form = "bulk"
+
+[[datasets]]
+id = "n2_xpm_DKDP_o"
+material = "DKDP"
+file = "DKDP/rodriguez_1998__n2_xpm_DKDP_o.csv"
+table = "tbl_2"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-16
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 860), KD*P 'o-ray', column 'n2 meas', with its printed +-. Cross-phase modulation of a 400 nm probe by an 800 nm pump, printed with the factor 2 divided out (source notes). 500 um sample."
+[datasets.uncertainty]
+column = true
+level = "1 sigma"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+definition = "probe phase change = (2 pi / lambda_probe) (2 n2) I_pump L (p. 858)"
+technique = "cross-phase modulation (FROG)"
+pulse_fs = 150
+probe_nm = 400
+polarization = "linear"
+form = "bulk"
+axis = "o"
+
+[[datasets]]
+id = "n2_xpm_DKDP_e"
+material = "DKDP"
+file = "DKDP/rodriguez_1998__n2_xpm_DKDP_e.csv"
+table = "tbl_2"
+quantity = "nonlinear_index"
+unit = "cm2/W"
+scale = 1e-16
+abscissa_unit = "nm"
+use = "primary"
+notes = "Table 2 (p. 860), KD*P 'e-ray', column 'n2 meas', with its printed +-. Cross-phase modulation of a 400 nm probe by an 800 nm pump, printed with the factor 2 divided out (source notes). 500 um sample; the angle to the optic axis is not stated, so no axis is set."
+[datasets.uncertainty]
+column = true
+level = "1 sigma"
+[datasets.parameters]
+part = "unknown"
+coefficient = "self"
+definition = "probe phase change = (2 pi / lambda_probe) (2 n2) I_pump L (p. 858)"
+technique = "cross-phase modulation (FROG)"
+pulse_fs = 150
+probe_nm = 400
+polarization = "linear"
+form = "bulk"
