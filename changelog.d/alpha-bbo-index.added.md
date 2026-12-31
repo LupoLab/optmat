@@ -1,0 +1,1 @@
+The material `alpha-BBO` (α-BaB2O4, the high-temperature phase used in ultraviolet polarisers), with Zhou et al.'s (2000) prism indices: n_e at 254-633 nm and n_o at 313-633 nm. The data are doubtful, and there is no recommended model; `BBO` remains the β phase (TC-1245, TC-1246). See [the crystals page](docs/crystals.md).

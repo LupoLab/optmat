@@ -339,6 +339,15 @@ axes = ["o", "e"]
 aliases = ["beta-BaB2O4"]
 point_group = "3m"
 
+# The high-temperature phase: another crystal, centrosymmetric, for polarisers.
+[alpha-BBO]
+name = "barium borate, high-temperature phase"
+formula = "alpha-BaB2O4"
+kind = "crystal"
+optics = "uniaxial"
+axes = ["o", "e"]
+aliases = ["alpha-BaB2O4"]
+
 [KDP]
 name = "potassium dihydrogen phosphate"
 formula = "KH2PO4"
@@ -1208,3 +1217,20 @@ aliases = ["Corning 7059"]
 name = "titanium dioxide films, dense and nearly amorphous (ion-beam sputtered, Mero et al. 2005); the crystal is TiO2"
 formula = "TiO2"
 kind = "glass"
+
+# Sheik-Bahae and Ebrahimzadeh 1997 and Li et al. 2001: nonlinear-optical crystals.
+[KNbO3]
+name = "potassium niobate"
+formula = "KNbO3"
+kind = "crystal"
+optics = "biaxial"
+axes = ["x", "y", "z"]
+aliases = ["KNB"]
+
+[LiNbO3-MgO]
+name = "MgO-doped lithium niobate (LiNbO3:MgO; 6 mol% MgO in Li et al. 2001)"
+formula = "LiNbO3:MgO"
+kind = "crystal"
+optics = "uniaxial"
+axes = ["o", "e"]
+aliases = ["LN:Mg"]

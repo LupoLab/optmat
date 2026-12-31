@@ -105,7 +105,7 @@ simulations.
 
 ## What is there now
 
-- **798 source records:** 8789 datasets and 202,831 values, 259 errata and 793
+- **835 source records:** 8979 datasets and 203,500 values, 260 errata and 832
   published formulas.
 - **15 gases:** He, Ne, Ar, Kr, Xe, H2, D2, N2, O2, CO, CO2, CH4, SF6, N2O and O3.
   - **A fitted model of the refractive index for every gas:**
@@ -127,8 +127,8 @@ simulations.
     - validated rates of the noble gases, with their accuracy stated;
     - a rate for the molecules, set by all-electron calculations of H2 and N2, with
       the forms of the literature beside it.
-- **Solids:** 117 of the records hold data of glasses, crystals and metals: 2137
-  datasets for 174 materials:
+- **Solids:** 151 of the records hold data of glasses, crystals and metals: 2327
+  datasets for 177 materials:
   - the linear index and the band gap;
   - n2 and the Raman response;
   - two-photon and multiphoton absorption;
@@ -143,11 +143,12 @@ simulations.
 - **Crystalline silicon:** its complex index from 31 nm to 143 µm at 20 °C, Franta
   et al.'s universal dispersion model refitted to the absolute refractometry (to
   1.4e-4 from 1.2 to 5.5 µm) and the measured absorption edge.
-- **The window crystals, N-BK7, BBO and LBO:** CaF2, MgF2 and sapphire (both rays), BaF2,
-  SCHOTT's N-BK7 and the nonlinear crystal BBO (both rays), each its source's
-  Sellmeier formula made absolute (the prism and catalogue indices are relative to air
-  or nitrogen, which the formulas in common use ignore: about 4e-4 in n), and the
-  biaxial LBO from 20 to 320 °C, as its source prints it.
+- **The window crystals, N-BK7, BBO, YVO4, calcite, YAG and LBO:** CaF2, MgF2 and sapphire
+  (both rays), BaF2, SCHOTT's N-BK7, the nonlinear crystal BBO and the polariser crystals
+  YVO4 and calcite (both rays), and the laser host YAG, each its source's Sellmeier formula
+  made absolute (the prism and catalogue indices are relative to air or nitrogen, which
+  the formulas in common use ignore: about 4e-4 in n); and the biaxial nonlinear crystal
+  LBO from 20 to 320 °C, as its source prints it.
 - **The metals:** silver, gold and copper from the soft x-ray range (3-4 nm) to
   12.4 µm (copper to 56 µm), aluminium from 0.8 nm to 200 µm, as curated tables joined
   by range.

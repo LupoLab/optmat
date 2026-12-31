@@ -1,0 +1,387 @@
+citation = "Shi H.-S., Zhang G. and Shen H.-Y., \"Measurement of Principal Refractive Indices and the Thermal Refractive Index Coefficients of Yttrium Vanadate\", J. Synth. Cryst. 30, 85 (2001) (in Chinese)"
+library = "Shi_2001_MeasurementPrincipalRefractive"
+identity = "ASSERTED"
+kind = "measurement"
+technique = """Autocollimation in a Littrow prism (p. 86, Eq. (1)): n = sin(psi)/sin(phi), phi \
+the prism's angle, one face silvered. One right-angled prism of YVO4 grown at the authors' \
+institute, index homogeneity 5e-6 per cm, legs of 16.00 and 7.58 mm along the a axis and \
+width 7.52 mm along the c axis (within 20 arcmin), gives both rays. Laser lines: Ar+ 488 nm, \
+He-Ne 632.8 nm, Nd:YAlO3 1079.5 and 1341.4 nm. Goniometer of 0.5 arcsec; oven held to +- 1 C, \
+20-140 C."""
+notes = """Journal pages 85-88 are pdf pages 1-4. In Chinese, with an English abstract and English \
+tables. The paper has no DOI, so no registry confirms its citation: it is taken from the \
+paper's own first page (article number 1000-985X(2001)01-0085-04).
+
+SAMPLE. No dopant is mentioned; Zelmon et al. 2010 (zelmon_2010, p. 646) cite the data as \
+those of the pure crystal.
+
+AIR OR VACUUM. Not stated, and recorded so. A prism in a furnace in air gives an index \
+relative to that air, and no reduction to vacuum is mentioned. The indices agree with \
+Zelmon et al.'s, read as relative to air, within 2e-4 at 632.8-1341.4 nm; an absolute \
+scale would lie 5.3-6.0e-4 above it.
+
+ACCURACY. Total error of the index at most +- 1e-4 at 95 % confidence (p. 86).
+
+CHECKS (2026-12-29). Eq. (2) with Table 2 reproduces all 40 indices of Table 1 to half a \
+unit of the fourth decimal, except the extraordinary ray at 140 C, whose B is misprinted (see \
+sellmeier_e_140C). Table 4 is the difference of Table 1's columns, all 20 values. Table 3's \
+dn/dT follow from straight lines through Table 1 to 0.06 x 1e-5 per K, which the rounding \
+of Table 1 allows. The abstract's birefringence at 1064 nm, 0.2082, follows from Table 2.
+
+NOT ENTERED: Table 4 (derived from Table 1) and Table 5 (a comparison)."""
+
+[[formulas]]
+id = "sellmeier_o_20C"
+material = "YVO4"
+parameters = { axis = "o", temperature_k = 293.15 }
+equation = "Eq. (2), p. 87, with Table 2 (p. 87), n_o, 20 C"
+printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 3.77879, B = 0.070479, C = 0.045731, D = 0.009701"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "fitted to four wavelengths, 0.488-1.3414 um"
+coefficients = { A = "3.77879", B = "0.070479", C = "0.045731", D = "0.009701" }
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
+notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
+
+[[formulas]]
+id = "sellmeier_o_50C"
+material = "YVO4"
+parameters = { axis = "o", temperature_k = 323.15 }
+equation = "Eq. (2), p. 87, with Table 2 (p. 87), n_o, 50 C"
+printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 3.780527, B = 0.070594, C = 0.046270, D = 0.009625"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "fitted to four wavelengths, 0.488-1.3414 um"
+coefficients = { A = "3.780527", B = "0.070594", C = "0.046270", D = "0.009625" }
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
+notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
+
+[[formulas]]
+id = "sellmeier_o_80C"
+material = "YVO4"
+parameters = { axis = "o", temperature_k = 353.15 }
+equation = "Eq. (2), p. 87, with Table 2 (p. 87), n_o, 80 C"
+printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 3.782355, B = 0.070636, C = 0.046955, D = 0.009580"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "fitted to four wavelengths, 0.488-1.3414 um"
+coefficients = { A = "3.782355", B = "0.070636", C = "0.046955", D = "0.009580" }
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
+notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
+
+[[formulas]]
+id = "sellmeier_o_110C"
+material = "YVO4"
+parameters = { axis = "o", temperature_k = 383.15 }
+equation = "Eq. (2), p. 87, with Table 2 (p. 87), n_o, 110 C"
+printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 3.784201, B = 0.070662, C = 0.047693, D = 0.009539"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "fitted to four wavelengths, 0.488-1.3414 um"
+coefficients = { A = "3.784201", B = "0.070662", C = "0.047693", D = "0.009539" }
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
+notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
+
+[[formulas]]
+id = "sellmeier_o_140C"
+material = "YVO4"
+parameters = { axis = "o", temperature_k = 413.15 }
+equation = "Eq. (2), p. 87, with Table 2 (p. 87), n_o, 140 C"
+printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 3.785769, B = 0.070820, C = 0.048179, D = 0.009382"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "fitted to four wavelengths, 0.488-1.3414 um"
+coefficients = { A = "3.785769", B = "0.070820", C = "0.048179", D = "0.009382" }
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
+notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
+
+[[formulas]]
+id = "sellmeier_e_20C"
+material = "YVO4"
+parameters = { axis = "e", temperature_k = 293.15 }
+equation = "Eq. (2), p. 87, with Table 2 (p. 87), n_e, 20 C"
+printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 4.607200, B = 0.108087, C = 0.052495, D = 0.014305"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "fitted to four wavelengths, 0.488-1.3414 um"
+coefficients = { A = "4.607200", B = "0.108087", C = "0.052495", D = "0.014305" }
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
+notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
+
+[[formulas]]
+id = "sellmeier_e_50C"
+material = "YVO4"
+parameters = { axis = "e", temperature_k = 323.15 }
+equation = "Eq. (2), p. 87, with Table 2 (p. 87), n_e, 50 C"
+printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 4.608590, B = 0.107970, C = 0.053254, D = 0.014313"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "fitted to four wavelengths, 0.488-1.3414 um"
+coefficients = { A = "4.608590", B = "0.107970", C = "0.053254", D = "0.014313" }
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
+notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
+
+[[formulas]]
+id = "sellmeier_e_80C"
+material = "YVO4"
+parameters = { axis = "e", temperature_k = 353.15 }
+equation = "Eq. (2), p. 87, with Table 2 (p. 87), n_e, 80 C"
+printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 4.610330, B = 0.107681, C = 0.054187, D = 0.014464"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "fitted to four wavelengths, 0.488-1.3414 um"
+coefficients = { A = "4.610330", B = "0.107681", C = "0.054187", D = "0.014464" }
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
+notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
+
+[[formulas]]
+id = "sellmeier_e_110C"
+material = "YVO4"
+parameters = { axis = "e", temperature_k = 383.15 }
+equation = "Eq. (2), p. 87, with Table 2 (p. 87), n_e, 110 C"
+printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 4.611804, B = 0.107499, C = 0.055024, D = 0.014498"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "fitted to four wavelengths, 0.488-1.3414 um"
+coefficients = { A = "4.611804", B = "0.107499", C = "0.055024", D = "0.014498" }
+check = "Reproduces Table 1's four indices at this temperature to half a unit of the fourth decimal. Checked 2026-12-29 (TC-1231)."
+notes = "No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
+
+[[formulas]]
+id = "sellmeier_e_140C"
+material = "YVO4"
+parameters = { axis = "e", temperature_k = 413.15 }
+equation = "Eq. (2), p. 87, with Table 2 (p. 87), n_e, 140 C"
+printed = "n^2 = A + B/(lambda^2 - C) - D lambda^2; A = 4.613554, B = 0.017202, C = 0.055974, D = 0.014652"
+variable = "lambda: wavelength in um (the medium is not stated)"
+range = "fitted to four wavelengths, 0.488-1.3414 um"
+coefficients = { A = "4.613554", B = "0.017202", C = "0.055974", D = "0.014652" }
+check = "As printed it gives n_e 0.012-0.111 below Table 1. With B = 0.107202, two digits transposed, it reproduces the four indices to half a unit of the fourth decimal, and B continues the column's trend (0.107499 at 110 C). Checked 2026-12-29 (TC-1231)."
+notes = "MISPRINT: B is printed 0.017202 and should read 0.107202 (see check). The coefficients are given as printed. No form optmat evaluates holds the -D lambda^2 term, so the formula is documented, not a model."
+
+[[datasets]]
+id = "n_o_20C"
+material = "YVO4"
+file = "YVO4/shi_2001__n_o_20C.csv"
+table = "tbl_1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 87), n_o at 20 C, four laser wavelengths. What the index is relative to is not stated (see the source notes); the wavelengths are the laser lines', read as in air."
+[datasets.uncertainty]
+absolute = 1e-4
+level = "95 % confidence"
+[datasets.parameters]
+axis = "o"
+temperature_k = 293.15
+form = "bulk"
+technique = "autocollimation in a Littrow prism"
+index_medium = "not stated"
+
+[[datasets]]
+id = "n_o_50C"
+material = "YVO4"
+file = "YVO4/shi_2001__n_o_50C.csv"
+table = "tbl_1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 87), n_o at 50 C, four laser wavelengths. What the index is relative to is not stated (see the source notes); the wavelengths are the laser lines', read as in air."
+[datasets.uncertainty]
+absolute = 1e-4
+level = "95 % confidence"
+[datasets.parameters]
+axis = "o"
+temperature_k = 323.15
+form = "bulk"
+technique = "autocollimation in a Littrow prism"
+index_medium = "not stated"
+
+[[datasets]]
+id = "n_o_80C"
+material = "YVO4"
+file = "YVO4/shi_2001__n_o_80C.csv"
+table = "tbl_1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 87), n_o at 80 C, four laser wavelengths. What the index is relative to is not stated (see the source notes); the wavelengths are the laser lines', read as in air."
+[datasets.uncertainty]
+absolute = 1e-4
+level = "95 % confidence"
+[datasets.parameters]
+axis = "o"
+temperature_k = 353.15
+form = "bulk"
+technique = "autocollimation in a Littrow prism"
+index_medium = "not stated"
+
+[[datasets]]
+id = "n_o_110C"
+material = "YVO4"
+file = "YVO4/shi_2001__n_o_110C.csv"
+table = "tbl_1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 87), n_o at 110 C, four laser wavelengths. What the index is relative to is not stated (see the source notes); the wavelengths are the laser lines', read as in air."
+[datasets.uncertainty]
+absolute = 1e-4
+level = "95 % confidence"
+[datasets.parameters]
+axis = "o"
+temperature_k = 383.15
+form = "bulk"
+technique = "autocollimation in a Littrow prism"
+index_medium = "not stated"
+
+[[datasets]]
+id = "n_o_140C"
+material = "YVO4"
+file = "YVO4/shi_2001__n_o_140C.csv"
+table = "tbl_1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 87), n_o at 140 C, four laser wavelengths. What the index is relative to is not stated (see the source notes); the wavelengths are the laser lines', read as in air."
+[datasets.uncertainty]
+absolute = 1e-4
+level = "95 % confidence"
+[datasets.parameters]
+axis = "o"
+temperature_k = 413.15
+form = "bulk"
+technique = "autocollimation in a Littrow prism"
+index_medium = "not stated"
+
+[[datasets]]
+id = "n_e_20C"
+material = "YVO4"
+file = "YVO4/shi_2001__n_e_20C.csv"
+table = "tbl_1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 87), n_e at 20 C, four laser wavelengths. What the index is relative to is not stated (see the source notes); the wavelengths are the laser lines', read as in air."
+[datasets.uncertainty]
+absolute = 1e-4
+level = "95 % confidence"
+[datasets.parameters]
+axis = "e"
+temperature_k = 293.15
+form = "bulk"
+technique = "autocollimation in a Littrow prism"
+index_medium = "not stated"
+
+[[datasets]]
+id = "n_e_50C"
+material = "YVO4"
+file = "YVO4/shi_2001__n_e_50C.csv"
+table = "tbl_1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 87), n_e at 50 C, four laser wavelengths. What the index is relative to is not stated (see the source notes); the wavelengths are the laser lines', read as in air."
+[datasets.uncertainty]
+absolute = 1e-4
+level = "95 % confidence"
+[datasets.parameters]
+axis = "e"
+temperature_k = 323.15
+form = "bulk"
+technique = "autocollimation in a Littrow prism"
+index_medium = "not stated"
+
+[[datasets]]
+id = "n_e_80C"
+material = "YVO4"
+file = "YVO4/shi_2001__n_e_80C.csv"
+table = "tbl_1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 87), n_e at 80 C, four laser wavelengths. What the index is relative to is not stated (see the source notes); the wavelengths are the laser lines', read as in air."
+[datasets.uncertainty]
+absolute = 1e-4
+level = "95 % confidence"
+[datasets.parameters]
+axis = "e"
+temperature_k = 353.15
+form = "bulk"
+technique = "autocollimation in a Littrow prism"
+index_medium = "not stated"
+
+[[datasets]]
+id = "n_e_110C"
+material = "YVO4"
+file = "YVO4/shi_2001__n_e_110C.csv"
+table = "tbl_1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 87), n_e at 110 C, four laser wavelengths. What the index is relative to is not stated (see the source notes); the wavelengths are the laser lines', read as in air."
+[datasets.uncertainty]
+absolute = 1e-4
+level = "95 % confidence"
+[datasets.parameters]
+axis = "e"
+temperature_k = 383.15
+form = "bulk"
+technique = "autocollimation in a Littrow prism"
+index_medium = "not stated"
+
+[[datasets]]
+id = "n_e_140C"
+material = "YVO4"
+file = "YVO4/shi_2001__n_e_140C.csv"
+table = "tbl_1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 87), n_e at 140 C, four laser wavelengths. What the index is relative to is not stated (see the source notes); the wavelengths are the laser lines', read as in air."
+[datasets.uncertainty]
+absolute = 1e-4
+level = "95 % confidence"
+[datasets.parameters]
+axis = "e"
+temperature_k = 413.15
+form = "bulk"
+technique = "autocollimation in a Littrow prism"
+index_medium = "not stated"
+
+[[datasets]]
+id = "dndt_o"
+material = "YVO4"
+file = "YVO4/shi_2001__dndt_o.csv"
+table = "tbl_3"
+quantity = "thermo_optic_coefficient"
+unit = "1/K"
+scale = 1e-5
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 3 (p. 87): the slope of n_o against temperature, a straight line fitted by the authors to their indices at 20-140 C. temperature_k is the middle of that range. Uncertainty not stated."
+[datasets.parameters]
+axis = "o"
+temperature_k = 353.15
+form = "bulk"
+technique = "autocollimation in a Littrow prism"
+
+[[datasets]]
+id = "dndt_e"
+material = "YVO4"
+file = "YVO4/shi_2001__dndt_e.csv"
+table = "tbl_3"
+quantity = "thermo_optic_coefficient"
+unit = "1/K"
+scale = 1e-5
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 3 (p. 87): the slope of n_e against temperature, a straight line fitted by the authors to their indices at 20-140 C. temperature_k is the middle of that range. Uncertainty not stated."
+[datasets.parameters]
+axis = "e"
+temperature_k = 353.15
+form = "bulk"
+technique = "autocollimation in a Littrow prism"
