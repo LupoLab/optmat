@@ -21,6 +21,7 @@ from optmat.solid import pair_fitting
 from optmat.solid.models.formulas import published_model
 from optmat.solid.models.paired import birefringence_formula, from_record
 from optmat.solid.pair_fitting import (
+    HELD_OUT_SCALE,
     TemperatureRelation,
     absolute,
     dumps,
@@ -29,7 +30,8 @@ from optmat.solid.pair_fitting import (
 )
 
 T0 = 292.15  # the base formula's temperature, K
-TRUTH = {"A": 1.5e-3, "B": 1.03e-2, "C": 1.1e-2, "D": 4e-3, "E": 400.0}
+POLE = 23.793604**2  # the base formula's infrared pole, um^2
+TRUTH = {"A": 1.5e-3, "B": 1.03e-2, "C": 1.1e-2, "D": 6e-3, "E": POLE}
 RELATION = TemperatureRelation(
     constant=-1.0e-6,
     slope_um2=-0.2e-6,
@@ -78,7 +80,7 @@ scale_sigma = 1e-3
 [[held_out]]
 key = "synthetic/check"
 sigma = 5e-6
-"""
+""".replace("400.0\nstart", f"{POLE!r}\nstart")
 
 
 def air_index(wavelength, temperature=293.15):
@@ -404,6 +406,10 @@ def test_a_declared_status_reaches_the_model(configured):
         ),
         ("dodge_1984/sellmeier_o", "dodge_1984/none", "no solid formula"),
         ("synthetic/ultraviolet", "synthetic/infrared", "fitted twice"),
+        ("temperature_k = 292.15", "temperature_k = 19.0", "at 292.15 K, not 19.0 K"),
+        ("infrared_pole_um2 = ", "infrared_pole_um2 = 1", "not the base's largest"),
+        ("dodge_1984/sellmeier_o", "malitson_1965/sellmeier", "of SiO2, not MgF2"),
+        ("sigma = 3e-6", "sigma = 3e-6\nstated_error = 1e-6", "only a held-out"),
         (", D = 1e-3 }", " }", "start needs A, B, C and D"),
         ("[[220.0, 2000.0, 1e-6]]", "[[220.0, 900.0, 1e-6]]", "floor does not cover"),
         (
@@ -435,6 +441,11 @@ def test_malformed_configurations_are_refused(configured, old, new, message):
             "not one series",
         ),
         ({"range_nm": (5000.0, 6000.0)}, "no points"),
+        ({"key": "synthetic/excluded"}, "is excluded from use"),
+        (
+            {"key": "synthetic/cold_e", "minus": "synthetic/cold_o"},
+            "relative to air at 15.0 K",
+        ),
     ],
 )
 def test_unusable_datasets_are_refused(configured, template, changes, message):
@@ -455,6 +466,15 @@ def test_unusable_datasets_are_refused(configured, template, changes, message):
             parameters=dict(index.parameters) | {"temperature_k": 300.0},
         ),
     ]
+    extra.append(
+        dataclasses.replace(template, source="synthetic", id="excluded", use="excluded")
+    )
+    other = next(d for d in datasets("MgF2") if d.key == "dodge_1984/n_o_19C")
+    for d, name in ((index, "cold_e"), (other, "cold_o")):
+        cold = dict(d.parameters) | {"air_temperature_k": 15.0}
+        extra.append(
+            dataclasses.replace(d, source="synthetic", id=name, parameters=cold)
+        )
     config = configured(data=[*synthetic(template), *extra])
     options = dataclasses.replace(config.held_out[0], **changes)
     with pytest.raises(DataError, match=message):
@@ -475,6 +495,163 @@ def test_the_tool_stores_a_named_configuration(
     printed = capsys.readouterr().out
     assert "synthetic/check" in printed
     assert "passes" in printed
+
+
+def test_the_jacobian_is_the_derivative_of_the_residuals(configured):
+    config = configured()
+    base = published_model(config.base)
+    observed = [
+        pair_fitting._observations(o, config, base)  # pyright: ignore[reportPrivateUsage]
+        for o in config.fitted
+    ]
+    problem = pair_fitting._Problem(config, observed)  # pyright: ignore[reportPrivateUsage]
+    x = np.array([1e-3, 9e-3, 1.2e-2, 5e-3, 4e-4, -7e-4, 0.15])
+    assert len(problem.names) == len(x)
+    exact = problem.jacobian(x)
+    for column, step in enumerate(1e-4 * np.abs(x)):
+        move = np.zeros(len(x))
+        move[column] = step
+        numeric = (problem.residuals(x + move) - problem.residuals(x - move)) / (
+            2 * step
+        )
+        # Truncation of C's column: (1e-4 C/(L - C))^2, L - C above 0.02; the others
+        # are linear. Rounding: 1e-16 of residuals below 1e4, over the step.
+        scale = np.max(np.abs(exact[:, column]))
+        assert exact[:, column] == pytest.approx(numeric, abs=1e-6 * scale)
+
+
+def test_a_poor_fit_widens_the_covariance(configured, template):
+    data = synthetic(template)
+    calm = fit(configured(data=data))
+    values = data[0].scaled_values() + 1e-5 * np.resize([1.0, -1.0], 13)
+    data[0] = dataclasses.replace(data[0], values=tuple(map(repr, values.tolist())))
+    poor = fit(configured(data=data))
+    assert poor.chi2 / poor.dof > 10
+    # Unscaled, the two covariances differ only through the coefficients' small shift.
+    ratio = np.diag(poor.covariance)[4:] / np.diag(calm.covariance)[4:]
+    assert ratio == pytest.approx(poor.chi2 / poor.dof, rel=0.02, abs=0)
+
+
+def test_the_held_out_scale_has_its_prior(configured, template):
+    # One point known to 1e-4: s = d/m / (1 + (sigma/m/prior)^2).
+    data = synthetic(template, scales=(0.0, 0.0, 2e-3))
+    text = CONFIG.replace("sigma = 5e-6", "sigma = 1e-4\nrange_nm = [300.0, 311.0]")
+    entry = fit(configured(text, data)).held_out[0]
+    size = float(birefringence_formula(TRUTH, np.array(310e-9)))
+    shrink = 1 + (1e-4 / size / HELD_OUT_SCALE) ** 2
+    assert entry.points == 1
+    assert shrink > 5
+    assert entry.scale == pytest.approx(2e-3 / shrink, rel=1e-3, abs=0)
+
+
+def test_the_stated_error_is_an_rms_or_given(configured, template):
+    data = synthetic(template)
+    sigmas = np.linspace(1e-6, 8e-6, 8)
+    data[3] = dataclasses.replace(
+        data[3],
+        sigmas=tuple(map(repr, sigmas.tolist())),
+        uncertainty=Uncertainty(column=True, level="1 sigma"),
+    )
+    text = CONFIG.removesuffix("sigma = 5e-6\n")
+    entry = fit(configured(text, data)).held_out[0]
+    assert entry.stated == pytest.approx(np.sqrt(np.mean(sigmas**2)), rel=1e-12, abs=0)
+    given = fit(configured(text + "stated_error = 3e-6\n", data)).held_out[0]
+    assert given.stated == 3e-6
+    assert given.scale == entry.scale
+    with pytest.raises(DataError, match="states its own uncertainty"):
+        fit(configured(text + "sigma = 3e-6\n", data))
+
+
+def test_the_uncertainties_of_two_indices_add_in_quadrature(configured, curated):
+    served = {d.key: d for d in datasets("MgF2")}
+    pair = [
+        dataclasses.replace(
+            served[f"dodge_1984/n_{axis}_19C"],
+            source="synthetic",
+            id=f"n_{axis}",
+            uncertainty=Uncertainty(absolute=sigma, level="1 sigma"),
+        )
+        for axis, sigma in (("e", 3e-5), ("o", 4e-5))
+    ]
+    _, sigma = pair_fitting._subtracted(*pair)  # pyright: ignore[reportPrivateUsage]
+    assert sigma == pytest.approx(np.full(len(sigma), 5e-5), rel=1e-12, abs=0)
+
+
+def test_a_failed_check_makes_the_model_provisional(configured, template):
+    data = synthetic(template, scales=(0.0, 0.0, 5e-3))
+    model = from_record(json.loads(dumps(fit(configured(data=data)))))
+    assert model.status == "provisional"
+    assert "synthetic/check" in model.status_reason
+    # The maintainers' decision, declared in the configuration, stands.
+    text = 'status = "comparison"\nstatus_reason = "decided"\n' + CONFIG
+    model = from_record(json.loads(dumps(fit(configured(text, data)))))
+    assert (model.status, model.status_reason) == ("comparison", "decided")
+
+
+def test_a_window_may_not_end_just_short_of_a_point(configured):
+    # A row printed at 670 nm in air is at 670.18 nm in vacuum: a window "to 670 nm"
+    # would drop it silently.
+    text = CONFIG.replace(
+        'key = "synthetic/visible"',
+        'key = "synthetic/visible"\nrange_nm = [400, 669.8]',
+    )
+    with pytest.raises(DataError, match=r"row r12, at 670.00\d* nm, is just outside"):
+        fit(configured(text))
+    aside = text.replace("669.8]", '669.8]\nexclude = { r12 = "tested" }')
+    assert fit(configured(aside)).residuals["synthetic/visible"][0] == 12
+
+
+def test_a_row_is_fitted_or_held_out(configured):
+    same = CONFIG.replace("synthetic/check", "synthetic/infrared")
+    with pytest.raises(DataError, match="both fitted and held out"):
+        fit(configured(same))
+    # Two windows of one dataset share no row.
+    text = same.replace("[600.0, 2000.0]", "[600.0, 1500.0]")
+    result = fit(configured(text + "range_nm = [1510.0, 2000.0]\n"))
+    assert result.held_out[0].points + result.residuals["synthetic/infrared"][0] == 30
+
+
+def test_too_few_points_are_refused(configured):
+    head = CONFIG[: CONFIG.index("[[fitted]]")]
+    one = '[[fitted]]\nkey = "synthetic/visible"\nrange_nm = [400.0, 500.0]\n'
+    with pytest.raises(DataError, match="4 points cannot determine 4 coefficients"):
+        fit(configured(head + one))
+
+
+def test_a_solver_that_stops_early_is_refused(configured, monkeypatch):
+    config = configured()
+    solve = pair_fitting.optimize.least_squares
+    monkeypatch.setattr(
+        pair_fitting.optimize,
+        "least_squares",
+        lambda *a, **k: solve(*a, **k, max_nfev=1),
+    )
+    with pytest.raises(DataError, match="did not converge"):
+        fit(config)
+
+
+def test_no_pair_is_stored_without_its_configuration():
+    configured = {p.stem for p in pair_fitting.PAIR_DIRECTORY.glob("*.toml")}
+    stored = {p.stem for p in pair_fitting.STORED_DIRECTORY.glob("*.json")}
+    assert stored == configured
+
+
+@pytest.mark.fits
+def test_every_stored_pair_matches_a_fresh_fit():
+    # None is stored before Phase 3.
+    for path in sorted(pair_fitting.STORED_DIRECTORY.glob("*.json")):
+        stored = json.loads(path.read_text(encoding="utf-8"))
+        fresh = json.loads(dumps(fit(load_config(path.stem))))
+        assert fresh["dof"] == stored["dof"]
+        assert fresh["chi2"] == pytest.approx(stored["chi2"], rel=1e-8, abs=0)
+        low, high = stored["range_nm"]
+        wavelength = np.linspace(low, high, 500) * 1e-9
+        old, new = (
+            birefringence_formula(r["coefficients"], wavelength)
+            for r in (stored, fresh)
+        )
+        # The solver's stopping point, far below any birefringence's accuracy.
+        assert new == pytest.approx(old, abs=1e-9)
 
 
 def test_every_curated_pair_is_current():

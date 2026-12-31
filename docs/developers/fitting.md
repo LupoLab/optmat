@@ -67,15 +67,25 @@ It prints the residuals and the held-out comparison, and writes
   and `status_reason`;
 - `floor`, bands `[low, high, sigma]` in nm that cover the range, and `specimen`, the
   relative variation between crystals;
-- `[model]`: `base` (a published formula), `infrared_pole_um2` (E, not fitted) and `start`;
+- `[model]`: `base` (a published formula, at `temperature_k`), `infrared_pole_um2` (E, the
+  base's largest pole, not fitted) and `start`;
 - `[temperature]`: the relation that takes the data to `temperature_k`, with its relative
   uncertainty and its source. It may be left out if all the data are at that temperature;
 - `[[fitted]]` and `[[held_out]]`: a `birefringence` dataset (`key`), or two index datasets
-  of one series (`key` and `minus`), with `range_nm`, `sigma` (absolute, where the source
-  states none), `scale_sigma` (the prior of a fitted set's scale factor), `temperature_k`
-  (where the source states none) and `exclude` (rows, each with its reason).
+  of one series, at the same wavelengths (`key` and `minus`), with:
+  - `range_nm`, in vacuum: a row printed at 2.000 µm in air is at 2000.5 nm. A window that
+    ends within 0.05 % of a row it leaves out is refused;
+  - `sigma`, absolute, where the source states none. It is refused where the source does;
+  - `scale_sigma`, for a fitted set: the prior of its scale factor;
+  - `stated_error`, for a held-out set: the error of the birefringence that the rule
+    compares with. By default it is the rms of the points' uncertainties, which for two
+    indices are added in quadrature;
+  - `temperature_k`, where the source states none, and `exclude`, rows with their reasons.
 
-A dataset whose medium is not stated is refused: record the inference in the source.
+A model with a held-out set that fails the rule is stored as `provisional`, unless the
+configuration declares a `status`: that is the maintainers' decision. A dataset whose medium
+is not stated is refused: record the inference in the source. `uv run poe test-fits` refits
+every stored pair.
 
 ## Compact models
 

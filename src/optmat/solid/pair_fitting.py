@@ -22,8 +22,10 @@ The fit is weighted least squares on the birefringence between two axes of a cry
 **Held-out data** follow the rule of OEP 14, section 8. Each set gets one scale factor
 for its crystal, with a prior of :data:`HELD_OUT_SCALE`. The set passes if that factor
 lies within the prior's width and the rms residual after it is below
-:data:`HELD_OUT_RATIO` times the source's stated error. They are taken to the fit's
-temperature with the relation as published, so that the fit does not adjust them.
+:data:`HELD_OUT_RATIO` times the source's stated error. A model with a set that fails is
+``provisional``, unless its configuration declares a status: the maintainers' decision.
+The sets are taken to the fit's temperature with the relation as published, so that the
+fit does not adjust them.
 
 The configuration is ``data/solid/pairs/<name>.toml``; ``tools/fit/run_pair.py`` stores
 the result as ``data/solid/models/paired/<name>.json``.
@@ -39,7 +41,7 @@ from pathlib import Path
 from typing import Any, Final
 
 import numpy as np
-from jaxtyping import Float
+from jaxtyping import Bool, Float
 from scipy import optimize
 
 from optmat import _catalogue
@@ -48,6 +50,7 @@ from optmat.exceptions import DataError
 from optmat.materials import as_material
 from optmat.solid import SOLID_DATA_DIRECTORY
 from optmat.solid.fitting import air_index
+from optmat.solid.models._temperature import stated_temperature
 from optmat.solid.models.base import Model
 from optmat.solid.models.formulas import published_model
 from optmat.solid.models.paired import (
@@ -57,6 +60,7 @@ from optmat.solid.models.paired import (
 )
 
 __all__ = [
+    "EDGE",
     "HELD_OUT_RATIO",
     "HELD_OUT_SCALE",
     "PAIR_DIRECTORY",
@@ -81,6 +85,10 @@ HELD_OUT_SCALE: Final = 3e-3
 two crystals differs."""
 HELD_OUT_RATIO: Final = 2.0
 """The largest rms residual of a held-out set that passes, over its stated error."""
+EDGE: Final = 5e-4
+"""How far, relative, a window must stay clear of a point it leaves out: more than the
+2.8e-4 between a wavelength in air and in vacuum, so that "to 2000 nm" cannot drop a row
+printed at 2.000 um in air."""
 
 
 @dataclass(frozen=True)
@@ -96,9 +104,15 @@ class PairOptions:
         The index of the other axis, from the same series of measurements, which is
         subtracted; empty for a ``birefringence``.
     range_nm : tuple of float
-        The vacuum-wavelength window used, nm.
+        The vacuum-wavelength window used, nm. A window that ends less than
+        :data:`EDGE` short of a point is refused.
     sigma : float or None
-        The absolute uncertainty used where the dataset states none.
+        The absolute uncertainty used where the dataset states none; refused where it
+        states one for every point.
+    stated_error : float or None
+        For a held-out set, the stated error of the birefringence that the rule
+        compares with, where it is not the rms of the points' uncertainties (two
+        indices whose errors the source does not call independent, say).
     scale_sigma : float or None
         The prior (one sigma) of the dataset's scale factor in the fit; None for no
         factor. A held-out set always has :data:`HELD_OUT_SCALE`.
@@ -112,6 +126,7 @@ class PairOptions:
     minus: str = ""
     range_nm: tuple[float, float] = (0.0, math.inf)
     sigma: float | None = None
+    stated_error: float | None = None
     scale_sigma: float | None = None
     temperature_k: float | None = None
     exclude: Mapping[str, str] = field(default_factory=dict)
@@ -270,7 +285,7 @@ def _options(entry: Mapping[str, Any], where: str) -> PairOptions:
     DataError
         If the entry has unknown keys or names an unknown dataset.
     """
-    numbers = ("sigma", "scale_sigma", "temperature_k")
+    numbers = ("sigma", "stated_error", "scale_sigma", "temperature_k")
     _known(entry, {"key", "minus", "range_nm", "exclude", "note", *numbers}, where)
     low, high = entry.get("range_nm", (0.0, math.inf))
     options = PairOptions(
@@ -288,6 +303,24 @@ def _options(entry: Mapping[str, Any], where: str) -> PairOptions:
     return options
 
 
+def _infrared_pole(base: Model) -> float:
+    """Return the largest pole of a Sellmeier formula.
+
+    Parameters
+    ----------
+    base : Model
+        The formula.
+
+    Returns
+    -------
+    float
+        The pole, um^2; NaN for a model without fixed poles.
+    """
+    terms = getattr(base, "terms", {})
+    poles = (*terms.get("C", ()), *(v**2 for v in terms.get("L", ())))
+    return max(poles, default=math.nan)
+
+
 def _check(config: PairConfig) -> None:
     """Check what a configuration's tables state together.
 
@@ -299,14 +332,30 @@ def _check(config: PairConfig) -> None:
     Raises
     ------
     DataError
-        If the base formula does not exist, a starting value is missing, a dataset is
-        fitted twice, or the floor does not cover the range.
+        If the base formula does not exist, or is of another material, at another
+        temperature or has another infrared pole; if a starting value is missing, a
+        dataset is fitted twice or has a held-out set's option; or if the floor does
+        not cover the range.
     """
     try:
-        published_model(config.base)
+        base = published_model(config.base)
     except KeyError as exc:
         msg = f"{config.name}: no solid formula named {config.base!r}"
         raise DataError(msg) from exc
+    at = stated_temperature(base)
+    problem = ""
+    if base.material != config.material:
+        problem = f"the base is of {base.material}, not {config.material}"
+    elif at != config.temperature_k:
+        problem = f"the base is at {at} K, not {config.temperature_k} K"
+    elif not math.isclose(config.infrared_pole_um2, _infrared_pole(base), rel_tol=1e-6):
+        problem = f"infrared_pole_um2 {config.infrared_pole_um2} is not the base's "
+        problem += f"largest, {_infrared_pole(base)}"
+    elif any(o.stated_error is not None for o in config.fitted):
+        problem = "only a held-out set has a stated_error"
+    if problem:
+        msg = f"{config.name}: {problem}"
+        raise DataError(msg)
     if set(config.start) != set(FREE):
         msg = f"{config.name}: start needs A, B, C and D"
         raise DataError(msg)
@@ -397,11 +446,17 @@ def _in_vacuum(dataset: Dataset) -> Float[np.ndarray, " n"]:
     Raises
     ------
     DataError
-        If the medium is not stated.
+        If the medium is not stated, or the air is not at a room temperature.
     """
     medium = dataset.parameters.get("index_medium")
     if medium not in {"air", "vacuum"}:
         msg = f"{dataset.key}: states no medium, air or vacuum"
+        raise DataError(msg)
+    given = dataset.parameters
+    air = given.get("air_temperature_k", given.get("temperature_k"))
+    # The loader checks this for a birefringence, not for an index.
+    if medium == "air" and isinstance(air, int | float) and not 273.15 <= air <= 323.15:
+        msg = f"{dataset.key}: relative to air at {air} K, which is no room temperature"
         raise DataError(msg)
     return dataset.scaled_values() * air_index(dataset, dataset.vacuum_wavelength())
 
@@ -464,7 +519,8 @@ def _subtracted(
     if conditions[0] != conditions[1] or not np.array_equal(
         first.vacuum_wavelength(), second.vacuum_wavelength()
     ):
-        msg = f"{first.key} and {second.key} are not one series of measurements"
+        msg = f"{first.key} and {second.key} are not one series of measurements: their "
+        msg += "wavelengths or their conditions differ"
         raise DataError(msg)
     sigma = np.hypot(first.standard_uncertainty(), second.standard_uncertainty())
     return _in_vacuum(first) - _in_vacuum(second), sigma
@@ -520,6 +576,51 @@ class _Observations:
     change: Float[np.ndarray, " n"]
     """The published change from the fit's temperature to the dataset's."""
     scale_sigma: float | None
+    rows: frozenset[str]
+
+
+def _window(dataset: Dataset, options: PairOptions) -> Bool[np.ndarray, " n"]:
+    """Return which points of a dataset are used.
+
+    Parameters
+    ----------
+    dataset : Dataset
+        The dataset.
+    options : PairOptions
+        Its options: the window and the rows set aside.
+
+    Returns
+    -------
+    numpy.ndarray
+        True for each point used.
+
+    Raises
+    ------
+    DataError
+        If a row to set aside does not exist, the window has no points, or it ends just
+        short of one.
+    """
+    wavelength = dataset.vacuum_wavelength()
+    for row in options.exclude:
+        if row not in dataset.rows:
+            msg = f"{dataset.key}: has no row {row} to set aside"
+            raise DataError(msg)
+    low, high = options.range_nm
+    # 1e-12: a point on the window's edge, rounded between nm and m, is inside.
+    keep = wavelength >= low * 1e-9 * (1 - 1e-12)
+    keep &= wavelength <= high * 1e-9 * (1 + 1e-12)
+    allowed = np.array([row not in options.exclude for row in dataset.rows])
+    near = wavelength >= low * 1e-9 * (1 - EDGE)
+    near &= wavelength <= high * 1e-9 * (1 + EDGE)
+    for i in np.flatnonzero(near & ~keep & allowed):
+        msg = f"{dataset.key}: row {dataset.rows[i]}, at {wavelength[i] * 1e9:.2f} nm, "
+        msg += f"is just outside {low}-{high} nm (in vacuum); move the window's edge"
+        raise DataError(msg)
+    keep &= allowed
+    if not np.any(keep):
+        msg = f"{dataset.key}: no points in {low}-{high} nm"
+        raise DataError(msg)
+    return keep
 
 
 def _observations(
@@ -544,13 +645,17 @@ def _observations(
     Raises
     ------
     DataError
-        If the dataset is of another material, of other axes, or has no usable points,
-        or a point has no uncertainty.
+        If the dataset is excluded from use, of another material or of other axes, or a
+        point has no uncertainty, or every point has one and the configuration gives
+        another.
     """
     dataset: Dataset = _catalogue.dataset(options.key)
     where = dataset.key
     if dataset.material != config.material:
         msg = f"{where}: of {dataset.material}, not {config.material}"
+        raise DataError(msg)
+    if dataset.use == "excluded":
+        msg = f"{where}: is excluded from use by its record"
         raise DataError(msg)
     if options.minus:
         other: Dataset = _catalogue.dataset(options.minus)
@@ -568,19 +673,11 @@ def _observations(
         raise DataError(msg)
     wavelength = dataset.vacuum_wavelength()
     if options.sigma is not None:
-        sigma = np.where(np.isfinite(sigma), sigma, options.sigma)
-    for row in options.exclude:
-        if row not in dataset.rows:
-            msg = f"{where}: has no row {row} to set aside"
+        if np.all(np.isfinite(sigma)):
+            msg = f"{where}: states its own uncertainty; remove sigma from the config"
             raise DataError(msg)
-    low, high = options.range_nm
-    # 1e-12: a point on the window's edge, rounded between nm and m, is inside.
-    keep = wavelength >= low * 1e-9 * (1 - 1e-12)
-    keep &= wavelength <= high * 1e-9 * (1 + 1e-12)
-    keep &= np.array([row not in options.exclude for row in dataset.rows])
-    if not np.any(keep):
-        msg = f"{where}: no points in {low}-{high} nm"
-        raise DataError(msg)
+        sigma = np.where(np.isfinite(sigma), sigma, options.sigma)
+    keep = _window(dataset, options)
     if not np.all(np.isfinite(sigma[keep]) & (sigma[keep] > 0)):
         msg = f"{where}: points without an uncertainty; set sigma in the config"
         raise DataError(msg)
@@ -595,6 +692,7 @@ def _observations(
         sigma=sigma[keep],
         change=change[keep],
         scale_sigma=options.scale_sigma,
+        rows=frozenset(np.array(dataset.rows)[keep].tolist()),
     )
 
 
@@ -616,7 +714,8 @@ class HeldOut:
     scale : float
         The scale factor of the dataset's crystal, less one.
     stated : float
-        The rms of the source's stated errors.
+        The source's stated error: that of the configuration, or the rms of the points'
+        uncertainties.
     passes : bool
         Whether the set passes the rule of OEP 14, section 8.
     """
@@ -675,7 +774,7 @@ def _compare(
         / (np.sum(weight * model**2) + 1 / HELD_OUT_SCALE**2)
     )
     before, after = _size(residual), _size(residual - scale * model)
-    stated, _ = _size(observed.sigma)
+    stated = options.stated_error or _size(observed.sigma)[0]
     return HeldOut(
         key=options.key + (f" minus {options.minus}" if options.minus else ""),
         range_nm=options.range_nm,
@@ -734,6 +833,13 @@ class _Problem:
 
     The unknowns are A, B, C and D, then each scale factor less one, then the
     temperature factor less one. A prior is one more residual.
+
+    Parameters
+    ----------
+    config : PairConfig
+        The configuration.
+    observed : sequence of _Observations
+        The fitted datasets' points.
     """
 
     def __init__(self, config: PairConfig, observed: Sequence[_Observations]) -> None:
@@ -853,11 +959,22 @@ def fit(config: PairConfig) -> PairResult:
     Raises
     ------
     DataError
-        If a dataset cannot be used.
+        If a dataset cannot be used, a row is both fitted and held out, there are too
+        few points, or the solver does not converge.
     """
     base = published_model(config.base)
     problem = _Problem(config, [_observations(o, config, base) for o in config.fitted])
     held = [_observations(o, config, base) for o in config.held_out]
+    for h in held:
+        if any(h.key == o.key and h.rows & o.rows for o in problem.observed):
+            msg = f"{config.name}: rows of {h.key} are both fitted and held out"
+            raise DataError(msg)
+    points = sum(len(o.value) for o in problem.observed)
+    if points <= len(FREE):
+        msg = (
+            f"{config.name}: {points} points cannot determine {len(FREE)} coefficients"
+        )
+        raise DataError(msg)
     x0 = np.array([config.start[k] for k in FREE] + [0.0] * len(problem.priors))
     # The natural scale of each unknown: its own size, or its prior's width.
     size = [max(abs(config.start[k]), 1e-3) for k in FREE]
@@ -870,9 +987,12 @@ def fit(config: PairConfig) -> PairResult:
         ftol=1e-15,
         gtol=1e-15,
     )
+    if not solution.success:
+        msg = f"{config.name}: the fit did not converge: {solution.message}"
+        raise DataError(msg)
     x = solution.x
     chi2 = float(solution.fun @ solution.fun)
-    dof = max(len(solution.fun) - len(x), 1)
+    dof = len(solution.fun) - len(x)
     # From the singular values of the Jacobian with columns of unit length: the
     # coefficients are correlated to 0.9999, and forming its square would lose digits.
     jacobian = problem.jacobian(x)
@@ -947,6 +1067,12 @@ def dumps(result: PairResult) -> str:
             for h in result.held_out
         ],
     }
+    failed = [h.key for h in result.held_out if not h.passes]
+    if failed:
+        reason = (
+            f"held-out data fail the rule of OEP 14, section 8: {', '.join(failed)}"
+        )
+        record |= {"status": "provisional", "status_reason": reason}
     if config.status:
         record |= {"status": config.status, "status_reason": config.status_reason}
     return json.dumps(record, indent=1, allow_nan=False) + "\n"

@@ -228,9 +228,9 @@ class PairedModel(Model):
         ------
         DataError
             If the base model is missing, is not of another axis of the same material,
-            or is at another temperature or states none; if a coefficient is missing or
-            unknown, or puts a pole in the model's range; or if the range is not the
-            overlap of the base's and the birefringence's.
+            or is at another temperature or states none; if a coefficient is missing,
+            unknown or not finite, or puts a pole in the model's range; or if the range
+            is not the overlap of the base's and the birefringence's.
         """
         super().__post_init__()
         base = self.base_model
@@ -249,6 +249,8 @@ class PairedModel(Model):
             problem = f"has the base {base.name} at {at} K, not {self.temperature} K"
         elif set(self.coefficients) != set(COEFFICIENTS):
             problem = f"needs the coefficients {', '.join(COEFFICIENTS)}"
+        elif not all(map(math.isfinite, self.coefficients.values())):
+            problem = "needs finite coefficients"
         elif self.intervals != _overlap(base, self.birefringence_range, self.name):
             problem = "has a range that is not the overlap of its base's and its "
             problem += "birefringence's"
@@ -367,8 +369,8 @@ class PairedModel(Model):
         -------
         tuple of numpy.ndarray
             The fit's, its covariance and its systematic floor in quadrature; and the
-            specimen's. Both are NaN outside the wavelengths of the floor, and for a
-            model with overrides.
+            specimen's. Both are NaN outside the model's range or the wavelengths of
+            the floor, and for a model with overrides.
         """
         omega = self._omega(wavelength, warn=False)
         vacuum = np.atleast_1d(np.asarray(2 * math.pi * C / omega))
@@ -377,6 +379,7 @@ class PairedModel(Model):
             # 1e-12: the rounding of a band's edge between nm, m and rad/s.
             inside = (vacuum >= low * (1 - 1e-12)) & (vacuum <= high * (1 + 1e-12))
             floor[inside] = np.fmax(floor[inside], sigma)
+        floor[np.atleast_1d(self.outside(wavelength))] = math.nan
         gradient = birefringence_gradient(self.coefficients, vacuum.ravel())
         variance = np.einsum("in,ij,jn->n", gradient, self.covariance, gradient)
         fit = np.sqrt(variance.reshape(vacuum.shape) + floor**2)

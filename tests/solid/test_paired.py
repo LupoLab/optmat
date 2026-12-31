@@ -145,6 +145,14 @@ def test_there_is_no_stated_uncertainty_outside_the_floors(pair):
     assert np.isnan(specimen).tolist() == [True, False, True]
 
 
+def test_there_is_no_stated_uncertainty_outside_the_model():
+    # The floor's bands may be wider than the model, whose base begins at 202.6 nm.
+    wide = from_record(RECORD | {"floor": [[100.0, 9000.0, 1e-6]]})
+    fit, specimen = wide.birefringence_sigma([150e-9, 1e-6, 2e-6, 5e-6])
+    assert np.isnan(fit).tolist() == [True, False, False, True]
+    assert np.isnan(specimen).tolist() == [True, False, False, True]
+
+
 def test_the_identity_holds_the_base_and_the_coefficients(pair):
     assert pair.identity.name == "fit/MgF2_e"
     assert pair.identity.sources == ("dodge_1984", "synthetic_1999")
@@ -185,6 +193,7 @@ def test_a_narrower_birefringence_narrows_the_range(pair):
         ({"temperature_k": 293.15}, "at 292.15 K, not 293.15 K"),
         ({"range_nm": [10.0, 100.0]}, "no wavelength in common"),
         ({"coefficients": {"A": 1.0}}, "needs the coefficients"),
+        ({"coefficients": COEFFICIENTS | {"C": math.nan}}, "finite"),
         ({"coefficients": COEFFICIENTS | {"C": 0.25}}, "a pole at 0.5 um"),
         ({"coefficients": COEFFICIENTS | {"E": 1.0}}, "a pole at 1 um"),
         ({"status": "provisional"}, "needs a status_reason"),

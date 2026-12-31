@@ -634,6 +634,8 @@ deferred to Phase 3.
   - The fitter is a module of the package with a tool that runs it, as for the other solid
     fits. Section 7 names only the tool.
   - `with_parameters` also accepts the birefringence's own range.
+  - The rule of section 8 is applied by the code: a model with a held-out set that fails is
+    stored as provisional, unless the configuration declares a status.
 - **Decisions:**
   - The temperature reduction's own uncertainty (section 5) is one factor on the published
     relation, with the relation's relative uncertainty as its prior, common to all the fitted
@@ -642,7 +644,11 @@ deferred to Phase 3.
   - A dataset whose medium is `not stated` is refused, and one without a temperature needs
     an assumed one in the configuration.
   - A held-out birefringence may be the difference of two index datasets of one series, as
-    Martens' and Gifford's are.
+    Martens' and Gifford's are. Its points then have the two errors in quadrature. The error
+    that the rule compares with can be set (`stated_error`), so that Gifford's is the 10e-6 of
+    section 4.4 and not 14e-6.
+  - A window that ends within 0.05 % of a row it leaves out is refused, so that "to 2000 nm"
+    cannot drop a row printed at 2.000 µm in air.
 - **Register entries:** none: no data, fit or recommended value changed. The choices above are
   registered with the fit that uses them, in Phase 3.
 - **Verification:**
@@ -651,6 +657,7 @@ deferred to Phase 3.
   - The medium (section 8): one synthetic retardation, reduced with the wavelength in air and
     in vacuum, gives one birefringence.
   - A base at another temperature, or at none, is refused.
+  - The fit's Jacobian against a numerical one.
   - The fit returns the coefficients, scale factors and temperature factor of synthetic data.
     Over 300 noisy data sets, with the factors drawn from their priors, the scatter of the
     birefringence agrees with the propagated uncertainty within 15 %.
@@ -659,8 +666,16 @@ deferred to Phase 3.
     2000 nm, and gives the same uncertainties. This comparison is not in the test suite,
     because those numbers are not curated.
 - **Checked against the primary:** nothing new was transcribed.
-- **Limitations:** the uncertainties of a real fit depend on the floor and the specimen term,
-  which Phase 3 sets.
+- **Limitations:**
+  - The uncertainties of a real fit depend on the floor and the specimen term, which Phase 3
+    sets.
+  - The temperature relation has one relative uncertainty at all wavelengths. The 20 % of
+    section 8 is for the visible: Micheli's coefficient at 231 nm is half the relation's, and
+    nothing checks it towards 2 µm. The floor must cover the difference there.
+- **Review:** a fresh-context AI review (Opus 5.6) recomputed the signs, the Jacobian, the
+  covariance and the trial fit, and found no error in them. Its findings on the held-out rule,
+  the windows, the refit of stored pairs, the inputs accepted and the tests were checked and
+  applied.
 - **Open questions:** none new.
 - **Handoff:** Phase 3 writes `data/solid/pairs/SiO2_quartz_e.toml` and runs the tool. The base
   formula's record must state its temperature (`parameters.temperature_k`).
