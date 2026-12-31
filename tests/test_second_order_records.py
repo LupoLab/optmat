@@ -108,6 +108,7 @@ def test_a_coefficient_and_its_frame_load(tmp_path):
         ({"reference_value": "0.39"}, "reference_material"),
         ({"sign": None}, "must state"),
         ({"temperature_k": "room"}, "temperature_k"),
+        ({"bound": "about"}, "upper"),
         ({"temperature_k": True}, "temperature_k"),
         ({"component": "d27"}, "component 'd27'"),
         ({"component": "d_22"}, "component 'd_22'"),

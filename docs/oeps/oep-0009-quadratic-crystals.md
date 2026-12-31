@@ -15,7 +15,7 @@
 | **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests, overrides and the declared public surface |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 on `feature/oep-0009-framework` |
+| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 on `feature/oep-0009-framework` ([#99](https://github.com/LupoLab/optmat/pull/99)); Phase 2 on `feature/oep-0009-bbo` |
 | **Manual pages** | {doc}`../second_order`; {doc}`../crystals`; {doc}`../data` (*Frames*); {doc}`../propagation` (*Second-order crystals*) |
 
 ## Part I — Proposal
@@ -1292,6 +1292,61 @@ part. None is curated yet.
 - **Handoff:** Phase 2 curates Shoji et al.'s, Klein et al.'s and Eimerl et al.'s values
   with their `[[frames]]`, fills `[coefficients]` in `BBO.toml` and closes TC-1202.
 
+### Phase 2 — BBO's tensor
+
+- **Scope:** Phase 2 of section 12, 2026-12-29, implemented by Opus 5.6 (AI) for Chris
+  Brahms, on `feature/oep-0009-bbo`.
+- **Delivered:**
+  - Source records `shoji_1999` ($d_{22}$ at four wavelengths, three ratios),
+    `klein_2003` (three effective coefficients; $d_{22}$ and $d_{31}$ as checks) and
+    `eimerl_1987` ($d_{11}$ and two bounds, as checks), each with its frame;
+    `tools/extract/shoji_1999.py`.
+  - BBO's tensor in `data/solid/crystals/BBO.toml`, at 1.064 µm: $d_{22}$ = 2.2, $d_{31}$ =
+    0.0396, $d_{33}$ = 0.0418 and $d_{15}$ = 0.0264 pm/V; in the conservative tensor
+    $d_{31} = d_{15}$ = 0.0308 pm/V.
+  - `bound` for a second-order value that is a limit; a crystal record refuses it.
+  - The manual's values and open points ({doc}`../second_order`) with a figure
+    (`docs/gallery/solids/plot_bbo_tensor.py`).
+  - Tests: `tests/solid/test_bbo_sources.py`, and BBO's record in `test_bbo_crystal.py`.
+- **Deviations from the proposal:**
+  - Section 12 asks for the $d_{\text{eff}}$ expressions of each source to be reproduced.
+    Eimerl et al.'s Eq. 17 is, but for the sign of $d_{11}$: the tensor in the axes they
+    declare gives the opposite one (TC-1250).
+  - Klein et al.'s conclusion that $d_{31}$ and $d_{22}$ have opposite signs is not stored as
+    a measured sign. The datasets say `unknown`, and the record's notes give the statement
+    and why (section 4.5; TC-1248).
+  - Eimerl et al.'s $d_{22}$ is forbidden in $3m$ in their axes. They bound it for the
+    alternative space group R3, and it is curated as that bound.
+- **Fixed from Phase 1:** a crystal given an integer temperature had another digest than
+  with the same number as a float. A coefficient whose conventional sign the Kleinman rule
+  reverses now takes the measured sign that outweighed it.
+- **Decisions:** those of Q2 ($|d_{31}|$, TC-1252; the chosen signs, TC-1255 and TC-1256), Q3
+  (TC-1253) and Q4 (TC-1254).
+- **Register entries:** TC-1247 to TC-1257; TC-1202 is resolved.
+- **Verification:** Shoji et al.'s eight effective coefficients follow from their $d_{22}$
+  within rounding; Klein et al.'s and Shoji et al.'s forms of $d_{\text{eff}}$ are the
+  tensor's in this setting; Klein et al.'s $d_{22}$ and $d_{31}$ follow from their effective
+  coefficients; Eimerl et al.'s bound holds for Shoji et al.'s $d_{31}$ and not for Klein et
+  al.'s. Held out, at the phase-matching angle without walk-off, as Klein et al. and section
+  4.5 have it: their type II value agrees (1.56 against 1.50 ± 0.07 pm/V); the two type I
+  values lie outside their uncertainties (2.01–2.04 against 1.76 ± 0.08, and 0.012–0.015
+  against 0.10 ± 0.02 pm/V). TC-1257 gives the values with walk-off, and the difference
+  against both papers' uncertainties. Section 4.5's $eee$ values, 0.047 and −0.007 pm/V, are reproduced. The
+  handoff of section 6, run by hand against solprop's `main` (be7d997b6), gives a uniaxial
+  medium that passes `symmetry_tolerance=1e-12`, with a `source` that ends with the
+  bundle's digest, also after `with_parameters`.
+- **Checked against the primary:** every transcribed number, on its page in the library;
+  the $d_{22}$ row of Shoji et al.'s Table 2 also against the table's image. The calculations
+  cited for the sign of $d_{33}$ and Chen et al. 1985 were not read again.
+- **Review:** a fresh-context AI review (Opus 5.6) read the three papers in the library,
+  checked every transcribed number and re-derived the maps, the effective coefficients and
+  the Kleinman mean with its own code. It found no wrong value. It corrected the azimuth in
+  the note on Klein et al.'s $YZ$ form, and asked for the walk-off in the comparison.
+- **Limitations:** the tensor is `provisional` and holds at 1.064 µm. Three of its four
+  coefficients have no stated uncertainty.
+- **Open questions:** the two differences from Klein et al.'s type I values (TC-1257).
+- **Handoff:** Phase 3 adds LBO, with KDP's $d_{36}$ as a reference.
+
 ## Part III — History
 
 - 2026-12-01: Drafted. Tracking issue [#51](https://github.com/LupoLab/optmat/issues/51).
@@ -1364,3 +1419,4 @@ part. None is curated yet.
   [#96](https://github.com/LupoLab/optmat/pull/96). The proposals of Q1, Q2, Q4, Q5, Q7
   and Q8 recorded as decided; Q6 deferred to Phase 3. No value or interface changed.
 - 2026-12-29: Phase 1 implemented (Part II); status `In progress`.
+- 2026-12-29: Phase 2 implemented (Part II).

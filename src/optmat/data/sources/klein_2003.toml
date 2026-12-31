@@ -1,0 +1,159 @@
+citation = "R. S. Klein, G. E. Kugel, A. Maillard, A. Sifi and K. Polgár, \"Absolute non-linear optical coefficients measurements of BBO single crystal and determination of angular acceptance by second harmonic generation\", Opt. Mater. 22, 163-169 (2003)"  # codespell:ignore mater
+doi = "10.1016/s0925-3467(02)00360-9"
+library = "Klein_2003_AbsoluteNonlinearOptical"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Phase-matched second-harmonic generation of a continuous Nd:YAG laser \
+(1.064 um, 6 W, waists of 56 and 80 um) in beta-BBO grown from solution by top seeding, \
+cut for type I in the XZ plane (one 4 mm sample) and the YZ plane (4.5 and 7 mm) and for \
+type II in the XZ plane (1.2, 2.4 and 4.5 mm). The absolute conversion efficiency gives \
+d_eff through the theory of focused Gaussian beams (Eq. 3; pp. 164-166)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the \
+version of record. Library pages 1-7 are journal pages 163-169. Read for OEP 9, phase 2.
+
+WHAT IS CURATED. The three mean effective coefficients (p. 165), and the d22 and d31 the \
+authors derive from two of them (pp. 165-166), which are checks: they hold nothing the \
+effective coefficients do not. The individual results of Table 2 (p. 166) are not \
+curated; the means are theirs.
+
+UNCERTAINTY. Printed with each value; neither the level nor what it includes is stated. \
+Table 2 prints 0.10 +- 0.01 and 0.105 +- 0.01 pm/V for type I in the XZ plane, the mean \
+0.10 +- 0.02.
+
+DIRECTIONS. The phase-matching angles 22.88 and 32.56 degrees are calculated from \
+Eimerl's indices (p. 164). d22 and d31 follow from the effective coefficients through \
+Eqs. 1 and 2 at those angles, without the walk-off (3.2 and 3.95 degrees, p. 164).
+
+SIGNS. The authors conclude that d31 and d22 'exhibit opposite signs' (p. 166; also \
+p. 169): the YZ plane would give 2.04 pm/V for equal signs and 1.84 pm/V for opposite \
+ones, and they measure 1.76 +- 0.08. Pages 163-169 do not say how the senses of +Y and \
++Z were fixed in the samples. Without them the statement picks one of two inequivalent \
+YZ cuts, so the sign is recorded as unknown (TC-1248, TC-1201).
+
+AXES. Z is the optic axis and phi is measured from X (p. 164); the mirror is not \
+mentioned. Eqs. 1 and 2 are those of the setting with the mirror normal to X (TC-1248).
+
+TEMPERATURE. Not stated."""
+
+[[frames]]
+id = "paper"
+point_group = "3m"
+axes = ["X", "Y", "Z"]
+setting = ["+X", "+Y", "+Z"]
+page = "p. 164, Eqs. 1 and 2"
+senses = "not stated"
+register = "TC-1248"
+
+[[datasets]]
+id = "deff_II_XZ"
+material = "BBO"
+table = "text"
+points = [["type II, XZ", "", "1.50"]]
+quantity = "effective_second_order_coefficient"
+unit = "pm/V"
+abscissa = "none"
+use = "primary"
+notes = "p. 165, text: the mean over samples and focusing (Table 2, p. 166). Eq. 2 with phi = 0: d22 cos^2(theta)."
+[datasets.uncertainty]
+absolute = 0.07
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1064, 1064, 532]
+interaction = "oee"
+frame = "paper"
+plane = "XZ"
+theta_deg = 32.56
+phi_deg = 0
+walk_off = "not included"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "deff_I_YZ"
+material = "BBO"
+table = "text"
+points = [["type I, YZ", "", "1.76"]]
+quantity = "effective_second_order_coefficient"
+unit = "pm/V"
+abscissa = "none"
+use = "primary"
+notes = "p. 165, text: the mean over samples and focusing (Table 2, p. 166). The paper writes d31 sin(theta) + d22 cos(theta), which is Eq. 1 at phi = 90 degrees or, up to an overall sign and with d31 reversed, at 270. phi_deg = 90 is that of the printed form; which of the two cuts the samples were, against stated senses of the axes, is not said."
+[datasets.uncertainty]
+absolute = 0.08
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1064, 1064, 532]
+interaction = "ooe"
+frame = "paper"
+plane = "YZ"
+theta_deg = 22.88
+phi_deg = 90
+walk_off = "not included"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "deff_I_XZ"
+material = "BBO"
+table = "text"
+points = [["type I, XZ", "", "0.10"]]
+quantity = "effective_second_order_coefficient"
+unit = "pm/V"
+abscissa = "none"
+use = "primary"
+notes = "p. 165, text: the mean over samples and focusing (Table 2, p. 166). Eq. 1 with phi = 0: d31 sin(theta)."
+[datasets.uncertainty]
+absolute = 0.02
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1064, 1064, 532]
+interaction = "ooe"
+frame = "paper"
+plane = "XZ"
+theta_deg = 22.88
+phi_deg = 0
+walk_off = "not included"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d22"
+material = "BBO"
+table = "text"
+points = [["d22", "1.064", "2.11"]]
+quantity = "second_order_coefficient"
+unit = "pm/V"
+abscissa_unit = "um"
+use = "check"
+notes = "p. 165, text: derived by the authors from deff_II_XZ and Eq. 2, without the walk-off. A magnitude."
+[datasets.uncertainty]
+absolute = 0.1
+level = "not stated"
+[datasets.parameters]
+component = "d22"
+frame = "paper"
+convention = "d"
+process = "shg"
+sign = "unknown"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d31"
+material = "BBO"
+table = "text"
+points = [["d31", "1.064", "0.26"]]
+quantity = "second_order_coefficient"
+unit = "pm/V"
+abscissa_unit = "um"
+use = "check"
+notes = "p. 166, text: derived by the authors from deff_I_XZ and Eq. 1, without the walk-off. A magnitude."
+[datasets.uncertainty]
+absolute = 0.05
+level = "not stated"
+[datasets.parameters]
+component = "d31"
+frame = "paper"
+convention = "d"
+process = "shg"
+sign = "unknown"
+temperature_k = "not stated"

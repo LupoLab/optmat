@@ -33117,7 +33117,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Open:** d22, d31, d33 and d15 are `unavailable` in the record. The crystal gives
   BBO's axes and linear models, and refuses its tensor. Phase 2 enters the values with
   their sources.
-- **Status:** open.
+- **Resolved (2026-12-29):** phase 2 curated them (TC-1247, TC-1252 to TC-1257).
+- **Status:** resolved.
 
 ## TC-1203 Sheik-Bahae & Ebrahimzadeh 1997: n2 of five crystals at 850 nm (2026-12-28)
 
@@ -34187,3 +34188,180 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   10 % of the barium replaced by strontium, 473-1338 nm; it prints the same n_e at 1064 and
   1338 nm.
 - **Status:** open: a sound measurement is wanted.
+
+## TC-1247 Shoji et al. 1999: BBO's d22 and three ratios to it (2026-12-29)
+
+- **Where:** `data/sources/shoji_1999.toml` (doi:10.1364/josab.16.000620), datasets `d22`,
+  `d33_ratio`, `d31_ratio`, `d15_ratio`; `tools/extract/shoji_1999.py`.
+- **Transcribed:** d22 = 2.6, 2.3, 2.2 and 1.9 pm/V at 0.532, 0.852, 1.064 and 1.313 um
+  (Table 2, p. 623), by the script from the library's reading of the table; d33/d22 =
+  0.019, d31/d22 = 0.018 and d15/d22 = 0.012 at 1.064 um (text, p. 622), by hand.
+- **Checked:** the library holds Table 2 as markup only, so its header and its d22 row were
+  compared with the table's image: they agree. The text of p. 622 and the abstract print the
+  same d22. The d22 row reproduces the eight effective coefficients of the table within
+  their rounding, at theta + rho and with d31 neglected, as the paper says (p. 623). The
+  ratios times 2.2 pm/V round to the printed 0.04, 0.04 and 0.03 pm/V.
+- **Frame:** the paper does not define X, Y and Z. Its forms of d_eff (Table 2) are those of
+  the setting (TC-1200) with every axis kept, so the map is `+X, +Y, +Z`. The forms are the
+  same for the axes turned by 180 degrees about Z or Y with the signs of d22 or d31
+  reversed, so they fix no sense. All signs are `unknown`: the paper gives "absolute
+  magnitudes" (p. 623).
+- **Doubt:** "accurate to +-5%" (p. 622) has no stated level; the ratios have no stated
+  uncertainty.
+- **Status:** curated.
+
+## TC-1248 Klein et al. 2003: BBO's effective coefficients (2026-12-29)
+
+- **Where:** `data/sources/klein_2003.toml` (doi:10.1016/s0925-3467(02)00360-9), datasets
+  `deff_II_XZ`, `deff_I_YZ`, `deff_I_XZ`, and the checks `d22` and `d31`.
+- **Transcribed:** 1.50 +- 0.07, 1.76 +- 0.08 and 0.10 +- 0.02 pm/V (text, p. 165); the
+  angles 32.56 and 22.88 degrees (p. 164); d22 = 2.11 +- 0.1 (p. 165) and d31 = 0.26 +-
+  0.05 pm/V (p. 166). By hand.
+- **Checked:** the conclusions (p. 169) print the same values, but not the 0.10 pm/V. d22
+  and d31 follow from the effective coefficients by Eqs. 1 and 2 without the walk-off,
+  within their rounding, and give the 2.04 and 1.84 pm/V of p. 166.
+- **Frame:** Eqs. 1 and 2 (p. 164) are those of the setting (TC-1200): `+X, +Y, +Z`.
+- **Decision:** d22 and d31 are `check`, because they are derived from the effective
+  coefficients. Their signs are `unknown`, although the paper concludes that they are
+  opposite: it does not say how the senses of +Y and +Z were fixed (TC-1201). The record's
+  notes give the paper's statement.
+- **Doubt:** the YZ form printed on p. 164 is Eq. 1 at phi = 90 degrees or, with d31 reversed,
+  at 270; against stated senses, the paper does not say which cut the samples were. The d31 rests on one sample of 0.10 pm/V, where an azimuth error of about 1
+  degree would add as much from d22 (OEP 9, section 4.5).
+- **Status:** curated.
+
+## TC-1249 Eimerl et al. 1987: BBO's d11 and two bounds, as checks (2026-12-29)
+
+- **Where:** `data/sources/eimerl_1987.toml` (doi:10.1063/1.339536), datasets `d11`,
+  `d22_ratio`, `d31_ratio`; `bound` in `optmat.datasets`.
+- **Transcribed:** d11 = 1.6 +- 0.4 pm/V, |d22/d11| < 0.05 and |d31/d11| < 0.05 (Eqs. 14-16,
+  p. 1976), by hand. The absolute scale is d36(KDP) = 0.39 pm/V, assumed (p. 1976).
+- **Checked:** Shoji et al.'s d31/d22 = 0.018 lies inside the bound; Klein et al.'s 0.26/2.11
+  = 0.12 does not. Shoji et al.'s 2.2 pm/V is 1.5 of the stated uncertainties above d11.
+- **Decision:** all three are `check`. A bound says so in its parameters, `bound = "upper"`,
+  and a crystal record refuses it as a value.
+- **Doubt:** the method and the level of the uncertainty are not stated. Klein et al. (2003,
+  p. 164) list the 1.6 +- 0.4 pm/V as Chen et al.'s (1985) value rescaled, whereas Eimerl et
+  al. (p. 1976) call it a measurement of their own. It is a check here either way.
+- **Status:** curated.
+
+## TC-1250 Eimerl et al. 1987, Eq. 17: the sign of d11 (2026-12-29)
+
+- **Where:** `data/sources/eimerl_1987.toml`; `tests/solid/test_bbo_sources.py`.
+- **Finding:** Eq. 17 (p. 1977) prints d_eff = d31 sin(theta) - d11 cos(theta) cos(3 phi) for
+  type I. With the tensor of point group 3m and the mirror normal to y, the axes the paper
+  declares, the second term has the opposite sign: + d11 cos(theta) cos(3 phi). Eq. 18, for
+  type II, agrees up to the sign of the whole, which has no meaning.
+- **Decision:** the equation is not taken as evidence of a sign. The frame keeps the axes of
+  p. 1973, and d11 is `unknown` in sign. With d11
+  reversed or, up to the overall sign, d31, Eq. 17 is the tensor's.
+- **Doubt:** the printed form also follows if phi is measured from the other end of x than
+  the one d11 refers to. Turning all the axes together does not give it: d11 and cos(3 phi)
+  then change sign together. The paper does not state its senses.
+- **Status:** noted.
+
+## TC-1251 Eimerl et al. 1987: the mirror is normal to y (2026-12-29)
+
+- **Where:** `data/sources/eimerl_1987.toml`, `[[frames]]`.
+- **Finding:** p. 1973 has "the mirror plane is the two-axis", with d11, d31, d33 and d15
+  allowed. The caption of Fig. 25 (p. 1977) calls x "the normal to the crystallographic
+  mirror plane (m = y)", which names x in words and y in the parenthesis.
+- **Decision:** the mirror is normal to y. That alone allows d11 and forbids d22, and Eqs. 17
+  and 18 (cos 3 phi and sin 3 phi, with phi from x) are of that form. With the mirror normal
+  to x, d22 would be the allowed coefficient. The map is `x = -Y, y = +X, z = +Z`,
+  right-handed, so the paper's d11 is optmat's -d22.
+- **Doubt:** the sense of x is a choice (+Y would do with y = -X). It changes only the sign
+  of d11, which is unknown.
+- **Status:** decided.
+
+## TC-1252 BBO's d31: Shoji et al.'s value over Klein et al.'s (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[coefficients.d31]`; OEP 9, Q2.
+- **Decision:** the maintainer's (Q2): |d31| = 0.018 d22 (Shoji et al. 1999, p. 622), 0.0396
+  pm/V, and not Klein et al.'s 0.26 +- 0.05 pm/V (2003, p. 166).
+- **Reason:** it comes with the d22 of the same paper, and two of its authors kept it in
+  their 2009 table of recommended standards (OEP 9, ref. 33; read then and not again here).
+  Klein et al. derive theirs from one weak signal, 0.10 pm/V in one sample, that an azimuth
+  error of about 1 degree would account for (TC-1248). Eimerl et al.'s bound, |d31| < 0.05
+  d11 (TC-1249), admits the first and not the second.
+- **Doubt:** the published magnitudes span 0.04 to 0.26 pm/V, and Shoji et al. state no
+  uncertainty, so the spread, and not a number of theirs, is the measure of it. Klein et al.
+  (2000, p. 268, doi:10.1080/00150190008008792) derive -0.47 pm/V, between -0.92 and -0.03,
+  from the difference of a type I and a type II effective coefficient; it is not curated,
+  because the interval holds every other magnitude named here. Chen et al.
+  1985 (Sci. Sin. B 28, 235, p. 240; read for OEP 9 and not again here) lie between, at
+  0.07 d22 +- 50 %.
+- **Status:** decided.
+
+## TC-1253 BBO's conservative tensor: the permutation mean (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `kleinman_rule`; `optmat.solid.quadratic`;
+  OEP 9, section 4.4 and Q3.
+- **Decision:** the maintainer's (Q3): the mean of d_ijk over the permutations of ijk, the
+  fully symmetric part of the tensor. For 3m, d31 = d15 = (2 d15 + d31)/3.
+- **Checked:** it gives 0.0308 pm/V from 0.0264 (d15) and 0.0396 (d31). d22 and d33 keep
+  their values. The combination 2 d15 + d31, which enters eee, is unchanged.
+- **Doubt:** the departure it removes, -0.0044 (d15) and +0.0088 pm/V (d31), comes from ratios with no
+  stated uncertainty, and is not established as a violation of Kleinman symmetry.
+- **Status:** decided.
+
+## TC-1254 BBO's tensor holds at 1.064 um (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `wavelength_nm`; OEP 9, Q4.
+- **Decision:** the maintainer's (Q4): one constant tensor, from second-harmonic generation
+  of 1.064 um, the only wavelength at which Shoji et al. measured d33, d31 and d15.
+- **Doubt:** d22 falls from 2.6 pm/V at 0.532 um to 1.9 pm/V at 1.313 um (27 %), and Shoji et
+  al. find that Miller's rule does not describe it (p. 622: it would overestimate by 7 and
+  17 % at those wavelengths). The tensor is not scaled to other wavelengths or processes.
+- **Status:** decided.
+
+## TC-1255 BBO's d33: a chosen sign (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[coefficients.d33]`; OEP 9, section 4.5 and Q2.
+- **Decision:** the maintainer's (Q2): d33 takes the sign of d31. In 3m their relative sign
+  is a property of the crystal, not a convention, so the status is `chosen`.
+- **Evidence:** the search for OEP 9 (2026-12-01) found no measurement. Calculations
+  disagree; section 4.5 lists them. They were read then and not again for this entry.
+- **Effect:** only on eee; d33 enters no process with an ordinary wave. For eee,
+  where the d22 term vanishes (phi = 0), it decides the result: at theta = 60 degrees, 0.047
+  pm/V for equal signs and -0.007 pm/V for opposite ones.
+- **Status:** decided; provisional until the sign is measured.
+
+## TC-1256 BBO's d15: a chosen sign (2026-12-29)
+
+- **Where:** `data/solid/crystals/BBO.toml`, `[coefficients.d15]`; OEP 9, section 4.5 and Q2.
+- **Decision:** the maintainer's (Q2): d15 takes the sign of d31, which Kleinman symmetry
+  would make it. Its sign was not measured by Shoji et al., so the status is `chosen`.
+- **Effect:** with the opposite sign the permutation mean would be (0.0396 - 0.0528)/3 =
+  -0.0044 pm/V instead of 0.0308.
+- **Status:** decided; provisional until the sign is measured.
+
+## TC-1257 BBO's tensor against Klein et al.'s effective coefficients (2026-12-29)
+
+- **Where:** `tests/solid/test_bbo_crystal.py`, `test_kleins_effective_coefficients`.
+- **Checked:** no coefficient of the record comes from Klein et al. (2003), so their three
+  effective coefficients (p. 165) are held out. Their Eqs. 1 and 2 take the phase-matching
+  angle alone. Shoji et al. (Table 2, p. 623) add the walk-off angle, 3.2 and 3.95 degrees
+  here (Klein et al., p. 164). In pm/V, over both cuts and both tensors:
+
+  | Cut | Klein et al. | theta | theta + rho |
+  | --- | --- | --- | --- |
+  | type II, XZ | 1.50 +- 0.07 | 1.563 | 1.421 |
+  | type I, YZ | 1.76 +- 0.08 | 2.01-2.04 | 1.96-1.99 |
+  | type I, XZ | 0.10 +- 0.02 | 0.012-0.015 | 0.014-0.017 |
+
+- **Type II, XZ:** agrees. The differences are +0.9 and -1.1 times Klein et al.'s uncertainty,
+  and 0.6 and 0.8 times that combined in quadrature with d22's 5 %.
+- **Type I, YZ:** ours is higher, by 3.1 to 3.5 (theta) or 2.5 to 2.9 (theta + rho) times
+  Klein et al.'s uncertainty, and by 2.0 to 2.2 or 1.6 to 1.8 times the combined one. The d22
+  term dominates. Klein et al.'s own d22 and d31 give 1.84 at best (p. 166).
+- **Type I, XZ:** d31 alone, 6 to 8 times too small: the conflict of TC-1252.
+- **Another measurement:** Velsko et al. (1991, Table VI, p. 2187, doi:10.1109/3.135177)
+  give |d_eff| = 2.04 pm/V for type I doubling of 1.064 um, on a 1.02 mm plate against KDP
+  with |d36| = 0.39 pm/V. It agrees with ours and is 3.5 of Klein et al.'s uncertainties above
+  theirs. No uncertainty and no plane are stated, so it is noted and not curated.
+- **Doubt:** neither Klein et al. nor Shoji et al. state the level of their uncertainty, so
+  the multiples are indicative only.
+- **Decision:** the tensor is kept, and the test fails if the comparison changes. Klein et
+  al.'s values are not used to adjust it.
+- **Status:** open: no source found explains the two type I differences.
