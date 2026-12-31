@@ -12,12 +12,22 @@ entry's ``corrections`` with the evidence for each (as for the gases):
   vacuum wavelength in um, C_i in um^2 (terms ``A``, optional, ``B``, ``C``);
 - ``n2_sellmeier_wavelength``: the same with the poles printed as wavelengths,
   C_i = L_i^2 (terms ``B``, ``L``, in um);
+- ``n2_sellmeier_poles``: n^2 = A + sum_i B_i / (lambda^2 - C_i) + sum_k P_k
+  lambda^(2k), k from 1 (terms ``A``, the constant of n^2 and not of n^2 - 1, ``B`` in
+  um^2, ``C`` in um^2 and ``P``, optional, P_k in um^(-2k)); ``B`` is not multiplied by
+  lambda^2, unlike in ``n2_sellmeier``;
 - ``n2_sellmeier_temperature``: n^2 - 1 = sum_i S_i(T) lambda^2 / (lambda^2 -
   lambda_i(T)^2), with S_i(T) = sum_j S_ij T^j and lambda_i(T) = sum_j lambda_ij T^j
   (terms ``S1``, ``S2``, ... and ``L1``, ``L2``, ..., lambda in um, T in K), as
   Leviton & Frey fit fused silica; the model is evaluated at the entry's
   ``reference_temperature_k``, and :meth:`FormulaModel.at_temperature` gives it at
   another temperature within ``temperature_range_k``;
+- ``thermo_optic``: n = n_0 + (a lambda + b)(dT + q dT^2), with n_0 another formula of
+  the records, named by ``base``, at its ``reference_temperature_k``, dT the difference
+  from that temperature and lambda the vacuum wavelength in um
+  (:mod:`optmat.solid.models.thermo_optic`). The terms are ``slope`` (a, 1/(K um)) and
+  ``constant`` (b, 1/K), both multiplied by the entry's ``factor``, and ``quadratic``
+  (q, 1/K, optional), which is not; ``temperature_range_k`` states where it holds;
 - ``udm``: Franta et al.'s universal dispersion model (:mod:`optmat.solid.udm`), with
   the values of its newAD2 parameter file as the terms: ``attributes`` (the file's
   first line, ``he:ex=10:ut:ph=52``) and each parameter in newAD2's names and units.
@@ -51,16 +61,25 @@ from optmat._catalogue import formula_sources, source
 from optmat.conditions import State, air_refractivity, standard_air_refractivity
 from optmat.constants import E_CHARGE, HBAR, STD_ATMOSPHERE, C
 from optmat.exceptions import DataError, ModelRangeWarning
+from optmat.identity import parse_status
 from optmat.materials import materials
 from optmat.solid.models._defaults import curated
 from optmat.solid.models.base import Model
+from optmat.solid.models.thermo_optic import ThermoOpticModel
 from optmat.solid.udm import UniversalDispersionModel, parse_attributes
 from optmat.solid.udm import from_parameters as udm_from_parameters
 
 __all__ = ["FORMS", "FormulaModel", "UdmModel", "published_model", "published_models"]
 
 FORMS = frozenset(
-    {"n2_sellmeier", "n2_sellmeier_wavelength", "n2_sellmeier_temperature", "udm"}
+    {
+        "n2_sellmeier",
+        "n2_sellmeier_poles",
+        "n2_sellmeier_temperature",
+        "n2_sellmeier_wavelength",
+        "thermo_optic",
+        "udm",
+    }
 )
 """The formula forms solids use."""
 
@@ -82,7 +101,8 @@ class FormulaModel(Model):
     Attributes
     ----------
     form : str
-        ``n2_sellmeier``, ``n2_sellmeier_wavelength`` or ``n2_sellmeier_temperature``.
+        ``n2_sellmeier``, ``n2_sellmeier_wavelength``, ``n2_sellmeier_poles`` or
+        ``n2_sellmeier_temperature``.
     terms : dict of str to tuple of float
         The coefficients, after corrections.
     wavelength_medium : str
@@ -94,7 +114,8 @@ class FormulaModel(Model):
     reference_gas : str
         ``air`` or ``nitrogen``: the gas :attr:`air` is the state of.
     temperature : float or None
-        The sample temperature in K of an ``n2_sellmeier_temperature`` formula.
+        The sample temperature in K of an ``n2_sellmeier_temperature`` formula, and of
+        an ``n2_sellmeier_poles`` formula whose record states it.
     temperature_range : tuple of float or None
         The temperatures in K its source supports.
     """
@@ -332,6 +353,56 @@ class FormulaModel(Model):
         constant = float(sum(self.terms.get("A", (0.0,))))
         return strengths, poles, constant
 
+    def _relative(self, lam2: np.ndarray) -> np.ndarray:
+        """Return the formula's n^2, relative to its reference medium.
+
+        Parameters
+        ----------
+        lam2 : numpy.ndarray
+            The squared wavelength in the formula's medium, um^2.
+
+        Returns
+        -------
+        numpy.ndarray
+            The relative n^2.
+        """
+        b, c, a = self._poles()
+        if self.form == "n2_sellmeier_poles":
+            powers = enumerate(self.terms.get("P", ()), start=1)
+            return np.asarray(
+                a
+                + sum(bi / (lam2 - ci) for bi, ci in zip(b, c, strict=True))
+                + sum(pk * lam2**k for k, pk in powers)
+            )
+        return np.asarray(
+            1 + a + sum(bi * lam2 / (lam2 - ci) for bi, ci in zip(b, c, strict=True))
+        )
+
+    def _relative_slope(self, lam2: np.ndarray) -> np.ndarray:
+        """Return the derivative of :meth:`_relative` with respect to lambda^2.
+
+        Parameters
+        ----------
+        lam2 : numpy.ndarray
+            The squared wavelength in the formula's medium, um^2.
+
+        Returns
+        -------
+        numpy.ndarray
+            The derivative, um^-2.
+        """
+        b, c, _ = self._poles()
+        if self.form == "n2_sellmeier_poles":
+            powers = enumerate(self.terms.get("P", ()), start=1)
+            return np.asarray(
+                sum(-bi / (lam2 - ci) ** 2 for bi, ci in zip(b, c, strict=True))
+                + sum(k * pk * lam2 ** (k - 1) for k, pk in powers)
+            )
+        # d/d(lambda^2) of B lambda^2/(lambda^2 - C) is -B C/(lambda^2 - C)^2.
+        return np.asarray(
+            sum(-bi * ci / (lam2 - ci) ** 2 for bi, ci in zip(b, c, strict=True))
+        )
+
     def _permittivity(
         self, omega: Float[np.ndarray, "*shape"]
     ) -> Complex[np.ndarray, "*shape"]:
@@ -347,9 +418,7 @@ class FormulaModel(Model):
         numpy.ndarray
             The permittivity.
         """
-        lam2 = self._lambda2(omega)
-        b, c, a = self._poles()
-        eps = 1 + a + sum(bi * lam2 / (lam2 - ci) for bi, ci in zip(b, c, strict=True))
+        eps = self._relative(self._lambda2(omega))
         return np.asarray(eps * self._air_index_squared(omega), dtype=complex)
 
     def _dpermittivity_domega(
@@ -368,9 +437,7 @@ class FormulaModel(Model):
             The derivative, s/rad.
         """
         lam2 = self._lambda2(omega)
-        b, c, _ = self._poles()
-        # d/d(lambda^2) of B lambda^2/(lambda^2 - C) is -B C/(lambda^2 - C)^2.
-        slope = sum(-bi * ci / (lam2 - ci) ** 2 for bi, ci in zip(b, c, strict=True))
+        slope = self._relative_slope(lam2)
         # The air's dispersion enters through its refractivity, differenced on its
         # own: r ~ 3e-4 keeps its digits, where 1 + r or (1 + r)^2, rounded at 1e-16
         # of 1, carried 1e-8 of their change over the step into the derivative, a
@@ -389,12 +456,7 @@ class FormulaModel(Model):
         derivative = slope * dlam2 * self._air_index_squared(omega)
         if self.air is not None:
             # The relative epsilon times d(n_air^2)/d omega = 2 n_air dr/d omega.
-            b, c, a = self._poles()
-            relative = (
-                1
-                + a
-                + sum(bi * lam2 / (lam2 - ci) for bi, ci in zip(b, c, strict=True))
-            )
+            relative = self._relative(lam2)
             refractivity = self._air_refractivity(omega)
             dr = (
                 self._air_refractivity(np.asarray(omega + h))
@@ -565,7 +627,7 @@ def _model(source_id: str, citation: str, entry: Mapping[str, object]) -> Model:
     form = str(entry["form"])
     parameters = entry.get("parameters", {})
     axis = str(parameters.get("axis", "")) if isinstance(parameters, Mapping) else ""
-    common = {
+    common: dict[str, Any] = {
         "material": str(entry["material"]),
         "name": where,
         "citation": citation,
@@ -573,6 +635,9 @@ def _model(source_id: str, citation: str, entry: Mapping[str, object]) -> Model:
         "kind": str(entry.get("kind", "published")),
         "axis": axis,
     }
+    if "status" in entry:
+        status, reason = parse_status(entry, where, default="comparison")
+        common |= {"status": status, "status_reason": reason}
     raw = entry.get("terms")
     if not isinstance(raw, Mapping):
         msg = f"{where}: a formula with a form needs a terms table"
@@ -587,12 +652,20 @@ def _model(source_id: str, citation: str, entry: Mapping[str, object]) -> Model:
     }
     _corrected(terms, entry.get("corrections", []), where)  # pyright: ignore[reportArgumentType]
     numbers = {k: tuple(float(x) for x in v) for k, v in terms.items()}
+    if form == "thermo_optic":
+        return _thermo_optic(entry, common, numbers)
     temperature, temperature_range = (
         _temperature(entry, numbers, where)
         if form == "n2_sellmeier_temperature"
         else (None, None)
     )
-    if temperature is None:
+    if form == "n2_sellmeier_poles":
+        if len(terms.get("A", ())) != 1 or set(terms) - {"A", "B", "C", "P"}:
+            msg = f"{where}: n2_sellmeier_poles needs one A, B and C, and optionally P"
+            raise DataError(msg)
+        if "reference_temperature_k" in entry:
+            temperature = float(entry["reference_temperature_k"])  # pyright: ignore[reportArgumentType]
+    if form != "n2_sellmeier_temperature":
         needed = {"B", "L"} if form == "n2_sellmeier_wavelength" else {"B", "C"}
         if not needed <= set(terms) or len(terms["B"]) != len(
             terms[(needed - {"B"}).pop()]
@@ -612,6 +685,58 @@ def _model(source_id: str, citation: str, entry: Mapping[str, object]) -> Model:
         reference_gas=str(entry.get("index_medium", "vacuum")),
         temperature=temperature,
         temperature_range=temperature_range,
+    )
+
+
+def _thermo_optic(
+    entry: Mapping[str, object],
+    common: Mapping[str, Any],
+    terms: Mapping[str, tuple[float, ...]],
+) -> ThermoOpticModel:
+    """Build a thermo-optic model on its base formula.
+
+    Parameters
+    ----------
+    entry : mapping
+        The formula entry, with ``base``, ``factor`` and ``temperature_range_k``.
+    common : mapping
+        The fields every model has.
+    terms : mapping
+        The coefficients as printed: ``slope``, ``constant`` and ``quadratic``.
+
+    Returns
+    -------
+    ThermoOpticModel
+        The model at its base formula's temperature.
+
+    Raises
+    ------
+    DataError
+        If the base formula does not exist or the temperature range is malformed.
+    """
+    where = common["name"]
+    name = str(entry.get("base"))
+    try:
+        base = published_model(name)
+    except KeyError as exc:
+        msg = f"{where}: no solid formula named {name!r} for its base"
+        raise DataError(msg) from exc
+    span = entry.get("temperature_range_k")
+    if not isinstance(span, Sequence) or len(span) != 2:
+        msg = f"{where}: a thermo_optic formula needs temperature_range_k"
+        raise DataError(msg)
+    factor = float(entry.get("factor", 1.0))  # pyright: ignore[reportArgumentType]
+    scaled = {
+        key: tuple(v * factor for v in values) if key != "quadratic" else values
+        for key, values in terms.items()
+    }
+    citations = dict.fromkeys((common["citation"], base.citation))
+    return ThermoOpticModel(
+        **{**common, "citation": "; ".join(citations)},
+        base_model=base,
+        terms=scaled,
+        temperature=getattr(base, "temperature", None) or math.nan,
+        temperature_range=(float(span[0]), float(span[1])),
     )
 
 

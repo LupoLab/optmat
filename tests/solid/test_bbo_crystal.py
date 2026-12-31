@@ -29,6 +29,17 @@ def close(expected):
 # Synthetic datasets: (id, quantity, unit, material, points, uncertainty, parameters).
 D = "second_order_coefficient"
 RATIO = "second_order_coefficient_ratio"
+TO_KDP = {
+    "reference_material": "KDP",
+    "reference_component": "d36",
+    "reference_frame": "kdp",
+}
+
+
+def relative(component, sign):
+    return {"relative_to": component, "relative_sign": sign}
+
+
 DATASETS = [
     ("d22", D, "pm/V", {}, {"component": "d22"}),
     ("d33_signed", D, "pm/V", {}, {"component": "d33", "sign": "measured"}),
@@ -102,6 +113,52 @@ DATASETS = [
         {},
     ),
     ("tpm", "phase_matching_temperature", "K", {"abscissa": "none"}, {}),
+    # Another crystal's reference: KDP, of point group -42m.
+    ("kdp", D, "pm/V", {"material": "KDP"}, {"component": "d36", "frame": "kdp"}),
+    ("kdp_d14", D, "pm/V", {"material": "KDP"}, {"component": "d14", "frame": "kdp"}),
+    ("kdp_nan", D, "pm/V", {"material": "KDP"}, {"component": "d36", "frame": "kdp"}),
+    (
+        "kdp_bound",
+        D,
+        "pm/V",
+        {"material": "KDP"},
+        {"component": "d36", "frame": "kdp", "bound": "upper"},
+    ),
+    ("to_kdp", RATIO, "1", {}, {"component": "d22"} | TO_KDP),
+    (
+        "to_kdp_1313",
+        RATIO,
+        "1",
+        {},
+        {"component": "d22", "reference_wavelength_nm": 1313} | TO_KDP,
+    ),
+    (
+        "to_quartz",
+        RATIO,
+        "1",
+        {},
+        {"component": "d22"} | TO_KDP | {"reference_material": "SiO2_quartz"},
+    ),
+    # A sign relative to another coefficient.
+    ("same", D, "pm/V", {}, {"component": "d33"} | relative("d31", "+")),
+    ("opposite", D, "pm/V", {}, {"component": "d33"} | relative("d31", "-")),
+    (
+        "same_ratio",
+        RATIO,
+        "1",
+        {},
+        {"component": "d33"} | relative("d31", "+"),
+    ),
+    # x = -Y, y = +X: the source's d11 is -d22 of the setting.
+    (
+        "turned_sign",
+        D,
+        "pm/V",
+        {},
+        {"component": "d33", "frame": "turned"} | relative("d11", "-"),
+    ),
+    ("to_d15", D, "pm/V", {}, {"component": "d33"} | relative("d15", "+")),
+    ("of_d15", D, "pm/V", {}, {"component": "d15"} | relative("d31", "+")),
 ]
 VALUES = {"r31": "0.02", "r31_signed": "-0.02", "r31_kdp": "0.02", "r31_852": "0.02"}
 VALUES |= {"r31_chi": "0.02", "r31_turned": "-0.02"}
@@ -112,6 +169,7 @@ VALUES |= {
     "zero": "0",
     "r33_signed": "0.02",
 }
+VALUES |= {"kdp": "0.39", "kdp_nan": "0.39", "to_kdp": "2.5", "to_kdp_1313": "2.5"}
 VALUES |= {"d33": "0.05", "d33_signed": "0.05", "d11_signed": "2.0", "si": "2.0e-12"}
 
 
@@ -176,7 +234,7 @@ def _source(tmp_path):
         text += "[datasets.parameters]\n" + _lines(common | parameters)
         if name in {"zero", "r31_zero"}:
             text += "[datasets.uncertainty]\nabsolute = 0.1\n"
-        elif name != "r31_kdp":
+        elif name not in {"r31_kdp", "kdp_nan"}:
             text += "[datasets.uncertainty]\nrelative = 0.05\n"
     path = tmp_path / "demo_2000.toml"
     path.write_text(text, encoding="utf-8")
@@ -461,6 +519,125 @@ def test_a_ratios_sign_is_known_no_better_than_its_references(load):
             d15=value("d15", **CHOSEN),
             d33=value("r33_d15", times="d15", sign="measured"),
         )
+
+
+# A reference in another crystal.
+
+
+def test_a_ratio_to_another_crystal_is_multiplied_by_its_dataset(load):
+    d22 = coefficient(load(d22=value("to_kdp", times="demo_2000/kdp")), "d22")
+    assert d22.value / 1e-12 == close(0.975)
+    # Two independent 5 % uncertainties.
+    assert d22.uncertainty / d22.value == close(0.05 * np.sqrt(2))
+    assert d22.method == "relative to KDP d36"
+    assert d22.source == "demo_2000/to_kdp; demo_2000/kdp"
+
+
+def test_a_reference_without_an_uncertainty_leaves_none(load):
+    d22 = coefficient(load(d22=value("to_kdp", times="demo_2000/kdp_nan")), "d22")
+    assert d22.value / 1e-12 == close(0.975)
+    assert np.isnan(d22.uncertainty)
+
+
+def test_a_reference_at_another_wavelength_is_a_registered_decision(load):
+    entry = value("to_kdp_1313", times="demo_2000/kdp")
+    with pytest.raises(DataError, match="no single value at 1313 nm"):
+        load(d22=entry)
+    decided = {"times_wavelength_nm": 1064, "times_register": "TC-9"}
+    d22 = coefficient(load(d22=entry | decided), "d22")
+    assert d22.value / 1e-12 == close(0.975)
+    assert d22.method == "relative to KDP d36 at 1064 nm (TC-9)"
+    # The same for a reference in the crystal itself.
+    d31 = coefficient(
+        load(d22=value("d22"), d31=value("r31_852", times="d22", **decided)), "d31"
+    )
+    assert d31.value / 1e-12 == close(0.04)
+    assert d31.method == "relative to d22 at 1064 nm (TC-9)"
+
+
+@pytest.mark.parametrize(
+    ("entry", "message"),
+    [
+        (value("to_kdp", times="demo_2000/kdp_d14"), "relative to KDP d36, not.*d14"),
+        (value("to_kdp", times="demo_2000/d22"), "relative to KDP d36, not BBO d22"),
+        (value("to_quartz", times="demo_2000/kdp"), "SiO2_quartz has no point group"),
+        (value("to_kdp", times="demo_2000/kdp_bound"), "gives only an upper bound"),
+        (value("to_kdp", times="demo_2000/to_kdp"), "is a ratio"),
+        (value("to_kdp", times="demo_2000/absent"), "no dataset"),
+        (
+            value("to_kdp", times="demo_2000/kdp", times_wavelength_nm=1064),
+            "times_wavelength_nm and times_register",
+        ),
+        (
+            value("to_kdp", times="demo_2000/kdp", times_register="TC-9"),
+            "times_wavelength_nm and times_register",
+        ),
+        (
+            value("d22", times_wavelength_nm=1064, times_register="TC-9"),
+            "without 'times'",
+        ),
+        (
+            value(
+                "to_kdp",
+                times="demo_2000/kdp",
+                times_wavelength_nm=1064,
+                times_register="x",
+            ),
+            "TC-n",
+        ),
+        (
+            value("to_kdp", times="demo_2000/kdp", sign="measured"),
+            "source does not measure",
+        ),
+    ],
+)
+def test_a_reference_that_does_not_fit_is_refused(load, entry, message):
+    with pytest.raises(DataError, match=f"BBO d22: .*{message}"):
+        load(d22=entry)
+
+
+# A sign measured by another source.
+
+SIGNED = {"d22": value("d22"), "d31": value("r31", times="d22")}
+
+
+def evidence(name, **fields):
+    return {"sign": "measured", "sign_source": f"demo_2000/{name}"} | fields
+
+
+@pytest.mark.parametrize(
+    ("name", "sense"),
+    [("same", "+"), ("same_ratio", "+"), ("opposite", "-"), ("turned_sign", "+")],
+)
+def test_a_sign_may_have_its_own_source(load, name, sense):
+    entry = value("d33", **evidence(name, sense=sense))
+    d33 = coefficient(load(**SIGNED, d33=entry), "d33")
+    assert d33.value / 1e-12 == close(0.05 if sense == "+" else -0.05)
+    assert d33.sign == "measured"
+    assert d33.source == f"demo_2000/d33; demo_2000/{name}"
+    with pytest.raises(DataError, match=r"d33: the sense .* contradicts"):
+        load(**SIGNED, d33=entry | {"sense": "-" if sense == "+" else "+"})
+
+
+@pytest.mark.parametrize(
+    ("entry", "message"),
+    [
+        (evidence("of_d15"), "gives the sign of d15"),
+        (evidence("to_d15"), "the sign of d15 is chosen, not a convention"),
+        (evidence("d33"), "states no relative sign"),
+        (evidence("kdp"), "is for KDP"),
+        (evidence("same") | CHOSEN, "sign_source.*measured"),
+        (evidence("absent"), "no dataset"),
+    ],
+)
+def test_evidence_that_does_not_fit_is_refused(load, entry, message):
+    with pytest.raises(DataError, match=f"BBO d33: .*{message}"):
+        load(**SIGNED, d15=value("d15", **CHOSEN), d33=value("d33", **entry))
+
+
+def test_evidence_relative_to_a_coefficient_without_a_value_is_refused(load):
+    with pytest.raises(DataError, match="d33: d31 has no value"):
+        load(d22=value("d22"), d33=value("d33", **evidence("same")))
 
 
 def test_the_status_is_the_least_trusted_parts(load):

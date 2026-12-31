@@ -56,6 +56,7 @@ __all__ = [
     "SIGNS",
     "Coefficient",
     "QuadraticTensor",
+    "check_rule",
     "component_index",
     "tensor_status",
 ]
@@ -69,9 +70,13 @@ COEFFICIENT_STATES: Final = ("value", "neglected", "unavailable")
 SIGNS: Final = ("measured", "convention", "chosen", "unknown")
 """What may be known of a coefficient's sign, the most trusted first."""
 
-KLEINMAN_RULES: Final = ("permutation_mean",)
+KLEINMAN_RULES: Final = ("permutation_mean", "preferred")
 """The rules that derive a Kleinman-symmetric tensor. ``permutation_mean`` averages
-:math:`d_{ijk}` over the six permutations of :math:`ijk`."""
+:math:`d_{ijk}` over the six permutations of :math:`ijk`. ``preferred`` gives every
+entry that the symmetry joins the value of one of them, and names those coefficients:
+``"preferred:d31,d32"`` (:func:`check_rule`)."""
+
+_PREFERRED: Final = "preferred:"
 
 
 def component_index(component: str) -> tuple[int, int]:
@@ -263,6 +268,111 @@ def _permutation_mean() -> np.ndarray:
     return matrix
 
 
+def _mean_weights(point_group: str, names: tuple[str, ...]) -> np.ndarray:
+    """Return the weight of each coefficient in each entry of the permutation mean.
+
+    Parameters
+    ----------
+    point_group : str
+        The point group.
+    names : tuple of str
+        The named components.
+
+    Returns
+    -------
+    numpy.ndarray
+        An 18xn matrix.
+    """
+    weights = _permutation_mean() @ _influence(point_group, names)
+    # The weights are multiples of 1/6: anything below 1e-12 is rounding, and
+    # would count a coefficient that does not enter.
+    weights[np.abs(weights) < 1e-12] = 0.0
+    return weights
+
+
+def _preferred(rule: str) -> tuple[str, ...]:
+    """Return the coefficients a rule prefers.
+
+    Parameters
+    ----------
+    rule : str
+        The rule.
+
+    Returns
+    -------
+    tuple of str
+        Their components; empty for the permutation mean.
+
+    Raises
+    ------
+    ArgumentError
+        If the rule is unknown.
+    """
+    names = tuple(rule.removeprefix(_PREFERRED).split(","))
+    if rule == "permutation_mean":
+        return ()
+    if not rule.startswith(_PREFERRED) or not all(names):
+        msg = f"unknown Kleinman rule {rule!r}; known: permutation_mean, and "
+        msg += "preferred:<components>, such as preferred:d31,d32"
+        raise ArgumentError(msg)
+    return names
+
+
+def check_rule(
+    rule: str, point_group: str, coefficients: Sequence[Coefficient]
+) -> None:
+    """Check that a Kleinman rule suits a tensor.
+
+    A preference names exactly one coefficient, with a value, of each set that Kleinman
+    symmetry joins, in the order of the tensor's coefficients, so that one tensor has
+    one form of its rule.
+
+    Parameters
+    ----------
+    rule : str
+        ``"permutation_mean"``, or ``"preferred:"`` with the components, separated by
+        commas.
+    point_group : str
+        The tensor's point group.
+    coefficients : sequence of Coefficient
+        The tensor's named coefficients.
+
+    Raises
+    ------
+    ArgumentError
+        If the rule is unknown or does not suit the tensor.
+    """
+    preferred = _preferred(rule)
+    if not preferred:
+        return
+    names = tuple(c.component for c in coefficients)
+    states = {c.component: c.state for c in coefficients}
+    weights = _mean_weights(point_group, names)
+    sets = {
+        tuple(n for n, w in zip(names, weights[_flat(name)], strict=True) if w != 0)
+        for name in names
+    }
+    joined = [s for s in sets if len(s) > 1]
+    problem = ""
+    for name in preferred:
+        if name not in names:
+            problem = problem or f"the tensor has no coefficient {name}"
+        elif not any(name in s for s in joined):
+            problem = problem or f"{name} has nothing to be preferred to"
+        elif states[name] == "neglected":
+            problem = problem or f"{name} is neglected, so it cannot be preferred"
+    ordered = [name for name in names if name in preferred]
+    if not problem and list(preferred) != ordered:
+        problem = "name each coefficient once, in the tensor's order: "
+        problem += _PREFERRED + ",".join(ordered)
+    for one in sorted(joined, key=lambda s: names.index(s[0])):
+        if not problem and len(set(one) & set(preferred)) != 1:
+            problem = f"it must prefer exactly one of {', '.join(one)}"
+    if problem:
+        msg = f"the Kleinman rule {rule!r} does not suit the tensor: {problem}"
+        raise ArgumentError(msg)
+
+
 def _flat(component: str) -> int:
     """Return a component's place in the flattened contracted tensor.
 
@@ -345,8 +455,8 @@ class QuadraticTensor(Identified):
     coefficients : tuple of Coefficient
         The named coefficients, one per independent component of the group.
     rule : str
-        The rule of :data:`KLEINMAN_RULES` that derived the tensor from data; empty
-        for the data.
+        The rule that derived the tensor from data, as :func:`check_rule` takes it;
+        empty for the data.
     """
 
     IDENTITY_KIND: ClassVar[str] = "quadratic_tensor"
@@ -369,13 +479,17 @@ class QuadraticTensor(Identified):
         Raises
         ------
         DataError
-            If the rule is unknown, or the coefficients do not determine the tensor.
+            If the coefficients do not determine the tensor, or the rule is unknown or
+            does not suit them.
         """
         super().__post_init__()
-        if self.rule and self.rule not in KLEINMAN_RULES:
-            msg = f"{self.name}: unknown Kleinman rule {self.rule!r}"
-            raise DataError(msg)
         self._matrix()
+        if self.rule:
+            try:
+                check_rule(self.rule, self.point_group, self.coefficients)
+            except ArgumentError as exc:
+                msg = f"{self.name}: {exc}"
+                raise DataError(msg) from exc
 
     def _identity_label(self) -> tuple[str, str, tuple[str, ...]]:
         """Return the tensor's name, material and source records.
@@ -512,12 +626,14 @@ class QuadraticTensor(Identified):
         sum of theirs (coefficients measured against one reference share its error),
         combined in quadrature with the largest change the rule made to any of them;
         it is NaN where one of theirs is. A neglected coefficient enters as zero, and
-        only through that change.
+        only through that change. Under a preference only the preferred coefficient
+        enters, but the change made to the others counts all the same.
 
         Parameters
         ----------
         rule : str
-            One of :data:`KLEINMAN_RULES`.
+            ``"permutation_mean"``, or a preference such as ``"preferred:d31,d32"``
+            (:data:`KLEINMAN_RULES`).
 
         Returns
         -------
@@ -527,12 +643,10 @@ class QuadraticTensor(Identified):
         Raises
         ------
         ArgumentError
-            For an unknown rule.
+            If the rule is unknown or does not suit the tensor (:func:`check_rule`).
         """
-        if rule not in KLEINMAN_RULES:
-            msg = f"unknown Kleinman rule {rule!r}; known: {', '.join(KLEINMAN_RULES)}"
-            raise ArgumentError(msg)
-        weights = self._weights()
+        check_rule(rule, self.point_group, self.coefficients)
+        weights = self._weights(rule)
         derived = (weights @ self._numbers()).reshape(3, 6)
         coefficients = tuple(
             self._joined_coefficient(c, weights[_flat(c.component)], derived, rule)
@@ -550,18 +664,28 @@ class QuadraticTensor(Identified):
             status_reason=reason,
         )
 
-    def _weights(self) -> np.ndarray:
+    def _weights(self, rule: str = "permutation_mean") -> np.ndarray:
         """Return the weight of each coefficient in each entry of the symmetric tensor.
+
+        Parameters
+        ----------
+        rule : str, optional
+            A rule that suits the tensor; the permutation mean by default.
 
         Returns
         -------
         numpy.ndarray
-            An 18xn matrix, for the permutation mean, the only rule so far.
+            An 18xn matrix.
         """
-        weights = _permutation_mean() @ self._matrix()
-        # The weights are multiples of 1/6: anything below 1e-12 is rounding, and
-        # would count a coefficient that does not enter.
-        weights[np.abs(weights) < 1e-12] = 0.0
+        names = tuple(c.component for c in self.coefficients)
+        mean = _mean_weights(self.point_group, names)
+        weights = mean.copy()
+        for name in _preferred(rule):
+            # The entries the symmetry joins are equal, up to a sign, in the mean:
+            # scaled to one in its own entry, the preferred coefficient is all of them.
+            row, column = _flat(name), names.index(name)
+            weights[:, mean[row] != 0] = 0.0
+            weights[:, column] = mean[:, column] / mean[row, column]
         return weights
 
     def joined(self, component: str) -> tuple[str, ...]:
@@ -607,20 +731,24 @@ class QuadraticTensor(Identified):
             The derived coefficient.
         """
         # A coefficient the symmetry sets to zero has no weight in itself, but the
-        # change made to it still counts.
-        joined = [
+        # change made to it still counts, as does the change made to one that another
+        # was preferred to.
+        entering = [
             (c, abs(weight))
             for c, weight in zip(self.coefficients, weights, strict=True)
-            if weight != 0 or c is coefficient
-        ]
-        values = [c for c, _ in joined if c.state == "value"]
+            if weight != 0
+        ] or [(coefficient, 0.0)]
+        values = [c for c, _ in entering if c.state == "value"]
         if not values:
             return coefficient
+        counted = {coefficient.component, *self.joined(coefficient.component)}
         change = max(
-            abs(c.value - derived[component_index(c.component)]) for c, _ in joined
+            abs(c.value - derived[component_index(c.component)])
+            for c in self.coefficients
+            if c.component in counted
         )
         # What neglecting a coefficient does is in the change; it has no uncertainty.
-        spread = sum(weight * c.uncertainty for c, weight in joined if c in values)
+        spread = sum(weight * c.uncertainty for c, weight in entering if c in values)
 
         sign = max((c.sign for c in values), key=SIGNS.index)
         # A convention makes its own coefficient positive. Where the rule reverses it,

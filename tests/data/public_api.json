@@ -9762,6 +9762,128 @@
    "signature": "() -> 'dict[str, TabulatedModel]'"
   }
  },
+ "optmat.solid.models.thermo_optic": {
+  "ThermoOpticModel": {
+   "bases": [
+    "optmat.solid.models.base.Model"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "material",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "citation",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wavelength_range",
+     "type": "tuple[float, float]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "kind",
+     "type": "str"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "axis",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "intervals",
+     "type": "tuple[tuple[float, float], ...]"
+    },
+    {
+     "default": "None",
+     "init": true,
+     "kw_only": false,
+     "name": "base_model",
+     "type": "Model | None"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": false,
+     "name": "terms",
+     "type": "Mapping[str, tuple[float, ...]]"
+    },
+    {
+     "default": "nan",
+     "init": true,
+     "kw_only": false,
+     "name": "temperature",
+     "type": "float"
+    },
+    {
+     "default": "(nan, nan)",
+     "init": true,
+     "kw_only": false,
+     "name": "temperature_range",
+     "type": "tuple[float, float]"
+    }
+   ],
+   "init": "(material: 'str', name: 'str', citation: 'str', wavelength_range: 'tuple[float, float]', kind: 'str', axis: 'str' = '', base_model: 'Model | None' = None, terms: 'Mapping[str, tuple[float, ...]]' = <factory>, temperature: 'float' = nan, temperature_range: 'tuple[float, float]' = (nan, nan), *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', intervals: 'tuple[tuple[float, float], ...]' = ()) -> 'None'",
+   "kind": "class",
+   "members": {
+    "EVALUATION_VERSION": "attribute: int",
+    "INPUTS": "attribute: tuple",
+    "at_temperature": "method(self, temperature: 'float') -> 'Model'",
+    "reference_temperature": "property"
+   }
+  }
+ },
  "optmat.solid.point_groups": {
   "CONTRACTED": {
    "kind": "constant",
@@ -10035,6 +10157,10 @@
   "SIGNS": {
    "kind": "constant",
    "type": "tuple"
+  },
+  "check_rule": {
+   "kind": "function",
+   "signature": "(rule: 'str', point_group: 'str', coefficients: 'Sequence[Coefficient]') -> 'None'"
   },
   "component_index": {
    "kind": "function",

@@ -45,8 +45,8 @@ from optmat.solid._crystal_records import check_table, number, read_coefficients
 from optmat.solid.models.base import Model
 from optmat.solid.models.registry import model
 from optmat.solid.quadratic import (
-    KLEINMAN_RULES,
     QuadraticTensor,
+    check_rule,
     component_index,
     tensor_status,
 )
@@ -392,8 +392,8 @@ class CrystalBundle(Identified):
     data : QuadraticTensor
         The tensor as measured, in the setting.
     rule : str
-        The rule of :data:`~optmat.solid.quadratic.KLEINMAN_RULES` that gives
-        :attr:`conservative`.
+        The rule that gives :attr:`conservative`, as
+        :func:`~optmat.solid.quadratic.check_rule` takes it.
     temperature : float
         The temperature the axis models hold at, K.
     """
@@ -488,16 +488,18 @@ class CrystalBundle(Identified):
             If the tensor is of another crystal, a sign does not fix its sense, or a
             sign that fixes none is called a convention.
         ArgumentError
-            If the rule is unknown.
+            If the rule is unknown or does not suit the tensor.
         """
         frame, data = self.frame, self.data
         if (data.material, data.point_group) != (frame.material, frame.point_group):
             msg = f"{self.name}: {data.name} is for {data.material}, point group "
             msg += f"{data.point_group}, not {frame.material}, {frame.point_group}"
             raise DataError(msg)
-        if self.rule not in KLEINMAN_RULES:
-            msg = f"{self.name}: unknown Kleinman rule {self.rule!r}"
-            raise ArgumentError(msg)
+        try:
+            check_rule(self.rule, data.point_group, data.coefficients)
+        except ArgumentError as exc:
+            msg = f"{self.name}: {exc}"
+            raise ArgumentError(msg) from exc
         named = {c.component: c for c in data.coefficients}
         fixes = [s.fixed_by for s in frame.senses if s.fixed_by != _PHYSICAL]
         for fixing in fixes:
@@ -549,8 +551,9 @@ class CrystalBundle(Identified):
         data : QuadraticTensor
             The tensor, in the setting.
         rule : str
-            The rule for :attr:`conservative`, one of
-            :data:`~optmat.solid.quadratic.KLEINMAN_RULES`.
+            The rule for :attr:`conservative`: ``"permutation_mean"``, or a preference
+            such as ``"preferred:d31,d32"``
+            (:data:`~optmat.solid.quadratic.KLEINMAN_RULES`).
         temperature : float
             The temperature the models hold at, K. It must be the one each model or its
             source's formula states; for a model that states none (a caller's Sellmeier
@@ -824,7 +827,7 @@ def _least_trusted(parts: Sequence[Identified]) -> tuple[Status, str]:
     """
     worst = _TRUST[max(_TRUST.index(part.status) for part in parts)]
     reasons = dict.fromkeys(p.status_reason for p in parts if p.status == worst)
-    return worst, "; ".join(reason for reason in reasons if reason)
+    return worst, "; ".join(r.rstrip(".") for r in reasons if r)
 
 
 def load_crystal(path: Path) -> CrystalBundle:

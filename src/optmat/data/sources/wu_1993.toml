@@ -1,0 +1,486 @@
+citation = "B. Wu, F. Xie and C. Chen, \"Type-I and type-II noncritical phase matching of LiB3O5 crystal\", J. Appl. Phys. 73, 7108 (1993)"
+doi = "10.1063/1.352379"
+library = "Wu_1993_TypeITypeIINoncritical"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Second-harmonic generation against crystal temperature, with a thermocouple on the crystal's \
+side, in an oven or a cryostat. The light came from Nd lasers, a Raman-shifted dye laser and \
+a BBO optical parametric oscillator (p. 7108)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+Library page n is journal page 7106 + n. Read in full for OEP 9, phase 3.
+
+WHAT IS CURATED. Table I, p. 7109, whole: type I doubling along x at eight wavelengths, and \
+type II along z at fifteen. The table was checked against its image: the library's text \
+omits its last column, 1.346 um at 45.5 C.
+
+UNCERTAINTY. 1 C, the limit stated for the reading error of the temperature (p. 7108). No \
+calibration is stated, and no accuracy of the wavelength.
+
+TYPE I DISAGREES WITH OTHER LABORATORIES. It gives 133 C at 1.064 um, where others measured \
+148.0 to 149.5 C (TC-1275). The authors suggest that the others' crystals were not exactly \
+aligned (p. 7109). The type I value at 1.053 um was measured elsewhere, at Quantronix Corp.
+
+AXES. x, y and z are the principal dielectric axes, n_x < n_y < n_z, with x = a, y = c and \
+z = b (TC-1260), as the paper states (p. 7108). The interaction names the polarisations, \
+longest wavelength first: zzy, both fundamentals along z and the harmonic along y; xyx, one \
+fundamental along x, one along y and the harmonic along x."""
+
+[[datasets]]
+id = "tpm_type1_950"
+material = "LBO"
+table = "I"
+points = [["type I, x", "", "273"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [950, 950, 475]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type1_1042"
+material = "LBO"
+table = "I"
+points = [["type I, x", "", "150"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1042, 1042, 521]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type1_1053"
+material = "LBO"
+table = "I"
+points = [["type I, x", "", "148"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109. Measured at Quantronix Corp. (footnote a)."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1053, 1053, 526.5]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type1_1064"
+material = "LBO"
+table = "I"
+points = [["type I, x", "", "133"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1064, 1064, 532]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type1_1079"
+material = "LBO"
+table = "I"
+points = [["type I, x", "", "113"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1079, 1079, 539.5]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type1_1140"
+material = "LBO"
+table = "I"
+points = [["type I, x", "", "61"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1140, 1140, 570]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type1_1200"
+material = "LBO"
+table = "I"
+points = [["type I, x", "", "25"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1200, 1200, 600]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type1_1340"
+material = "LBO"
+table = "I"
+points = [["type I, x", "", "-9"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1340, 1340, 670]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1145"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "-30"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1145, 1145, 572.5]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1150"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "-20"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1150, 1150, 575]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1155"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "-10"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1155, 1155, 577.5]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1162"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "0"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1162, 1162, 581]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1170"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "10"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1170, 1170, 585]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1185"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "20"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1185, 1185, 592.5]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1200"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "26"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1200, 1200, 600]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1226"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "34"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1226, 1226, 613]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1244"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "36"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1244, 1244, 622]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1254"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "41.4"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1254, 1254, 627]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1262"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "43"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1262, 1262, 631]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1275"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "43.8"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1275, 1275, 637.5]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1308"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "46"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1308, 1308, 654]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1340"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "45.5"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1340, 1340, 670]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_type2_1346"
+material = "LBO"
+table = "I"
+points = [["type II, z", "", "45.5"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "check"
+notes = "Table I, p. 7109."
+[datasets.uncertainty]
+absolute = 1.0
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1346, 1346, 673]
+interaction = "xyx"
+theta_deg = 0
+phi_deg = 0

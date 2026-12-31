@@ -37,8 +37,9 @@ being implemented.
   distinct, and the Kleinman tensor as a derived model with its departure reported.
   BBO first (done: Shoji et al.'s coefficients at 1.064 µm, `provisional` because the signs
   of two of them are not measured), LBO
-  second, with its phase-matching temperatures sorted into fit data, reproductions and
-  independent checks. For solprop's SEP 8. Relates to [#28](https://github.com/LupoLab/optmat/issues/28).
+  second (done: Zhang et al.'s and Lin et al.'s coefficients, and Kato's 1994 temperature
+  relation, `provisional` because no independent measurement confirms its phase-matching
+  temperatures). For solprop's SEP 8. Relates to [#28](https://github.com/LupoLab/optmat/issues/28).
   Tracked in [#51](https://github.com/LupoLab/optmat/issues/51).
 - [OEP 10 — The complex index above the first resonance in the registry, and thin
   films](oeps/oep-0010-harmonic-band-index-and-thin-films.md) (In progress). Two things for

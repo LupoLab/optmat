@@ -1,0 +1,150 @@
+citation = "T. Ukachi, R. J. Lane, W. R. Bosenberg and C. L. Tang, \"Phase-matched second-harmonic generation and growth of a LiB3O5 crystal\", J. Opt. Soc. Am. B 9, 1128 (1992)"
+doi = "10.1364/josab.9.001128"
+library = "Ukachi_1992_PhasematchedSecondharmonicGeneration"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Second-harmonic power against crystal temperature, with light along x of a 3.9 mm crystal \
+in an oven. The light came from a two-crystal BBO optical parametric oscillator pumped at \
+355 nm, with a linewidth below 3 nm, and at 1.064 um from an Nd:YAG laser (p. 1129)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+Library page n is journal page 1127 + n. Read in full for OEP 9, phase 3.
+
+WHAT IS CURATED. The six temperatures of type I doubling along x (Table 1, p. 1132). The \
+same measurement was first published as T. Ukachi et al., Appl. Phys. Lett. 57, 980 (1990), \
+doi:10.1063/1.104275; the two are one observation. The angles of critical phase matching and \
+the wavelength matched at 21 C, 1.215 um, are not curated.
+
+UNCERTAINTY. +-0.5 C, the stated accuracy of the temperature (p. 1131); the level is not \
+stated. The effect of the crystal's position in the oven is given as less than 1 C and \
+neglected (p. 1131). No accuracy is stated for the wavelength.
+
+AT 1.064 um. The text of both papers gives 148.0 C, Table 1 148.1 C, and Kato (1994) quotes \
+148.5 C. The text's value is curated.
+
+TWO WAVELENGTHS OF TABLE 1 ARE CORRECTED (TC-1272). It prints 1.110 um for 108.2 C, as does \
+the text of p. 1132; the caption of Fig. 9 gives the harmonic as 550.0 nm, and the paper of \
+1990 the fundamental as 1.100 um. It prints 1.25 um for -2.9 C, where the text gives 1.253 um.
+
+AXES. x, y and z are the principal dielectric axes, n_x < n_y < n_z, with x = a, y = c and \
+z = b (TC-1260). The interaction zzy names the polarisations, longest wavelength first: both \
+fundamentals along z, the harmonic along y."""
+
+[[datasets]]
+id = "tpm_1025"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "190.3"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "primary"
+notes = "Table 1, p. 1132."
+[datasets.uncertainty]
+absolute = 0.5
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1025, 1025, 512.5]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1064"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "148.0"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "primary"
+notes = "Table 1, p. 1132. The text's value, p. 1131; Table 1 prints 148.1."
+[datasets.uncertainty]
+absolute = 0.5
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1064, 1064, 532.0]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1100"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "108.2"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "primary"
+notes = "Table 1, p. 1132. Table 1 prints 1.110 um: corrected (TC-1272)."
+[datasets.uncertainty]
+absolute = 0.5
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1100, 1100, 550.0]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1150"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "61.1"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "primary"
+notes = "Table 1, p. 1132."
+[datasets.uncertainty]
+absolute = 0.5
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1150, 1150, 575.0]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1200"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "24.3"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "primary"
+notes = "Table 1, p. 1132."
+[datasets.uncertainty]
+absolute = 0.5
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1200, 1200, 600.0]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
+
+[[datasets]]
+id = "tpm_1253"
+material = "LBO"
+table = "text"
+points = [["type I, x", "", "-2.9"]]
+quantity = "phase_matching_temperature"
+unit = "C"
+abscissa = "none"
+use = "primary"
+notes = "Table 1, p. 1132. Table 1 prints 1.25 um: 1.253 um by the text (TC-1272)."
+[datasets.uncertainty]
+absolute = 0.5
+level = "not stated"
+[datasets.parameters]
+process = "shg"
+wavelengths_nm = [1253, 1253, 626.5]
+interaction = "zzy"
+theta_deg = 90
+phi_deg = 0
