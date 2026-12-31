@@ -1,0 +1,134 @@
+citation = "V. Chandrasekharan and H. Damany, \"Birefringence of Sapphire, Magnesium Fluoride, and Quartz in the Vacuum Ultraviolet, and Retardation Plates\", Appl. Opt. 7, 939 (1968)"
+doi = "10.1364/ao.7.000939"
+library = "Chandrasekharan_1968_BirefringenceSapphireMagnesium"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Channelled spectra of one plate of each crystal, optic axis parallel to the faces, \
+between crossed quartz Rochon prisms, with a hydrogen lamp and a normal-incidence grating \
+monochromator (p. 939). The minima are at (n_e - n_o) t = M lambda; the order M is from \
+spectra in the visible. All three crystals are synthetic, at 'room temperature'."""
+notes = """Journal page = pdf page + 938.
+
+THE SIGNS OF ALL THREE HEADINGS ARE WRONG (errata of the scale). Table I heads its positive \
+values -(n_o - n_e), which is negative for sapphire; Tables II and III head theirs \
+(n_o - n_e), negative for MgF2 and quartz. The text has it right: Eq. (1) is \
+(n_e - n_o) t = M lambda, quartz and MgF2 are both positive, and sapphire is 'the only \
+negative crystal' (p. 940). Dodge (1984, p. 1982) corrects the sign for MgF2.
+
+VACUUM. Not stated here. The authors' companion paper on quartz, from the same laboratory \
+and year with a normal-incidence monochromator and the same lamp, calls lambda 'the vacuum \
+wavelength' and refers its indices to vacuum (Appl. Opt. 7, 687, doi:10.1364/ao.7.000687, \
+pp. 687-688). Read so here. OEP 14 (Q1) had decided to read them as air, before that paper was \
+seen; the choice changes the birefringence by 3-4e-6 through its factor, and by up to 5e-6 \
+through the wavelength, against a scatter of 1.5e-5 (TC-1281).
+
+THICKNESS. 2.603 mm (sapphire), 0.493 mm (MgF2) and 0.498 mm (quartz), from the visible \
+spectra and checked with a micrometer (pp. 939-941): the last printed digit is 0.4e-3, \
+2.0e-3 and 2.0e-3 of them, a common factor on each table.
+
+ACCURACY. None is stated. M lambda / t gives back every printed value within 2e-4 of itself, \
+apart from the rows below.
+
+ROWS THAT DO NOT FIT Eq. (1). Sapphire, M = 112: the wavelength 2234.6 A is a misprint of \
+2334.6 (erratum). MgF2, M = 46: 14.821 is a misprint of 14.281 (erratum). Quartz, M = 37: \
+1879.8 A and 13.866 do not belong together, and neither alone fits the neighbours, so the row \
+is set aside. MgF2, M = 45 (1563.2 A, 14.275) misses by 4.5e-4, 0.006 in the value; as printed.
+
+FIGURES (not digitised): retardation plates."""
+
+[[datasets]]
+id = "birefringence_Al2O3"
+material = "Al2O3"
+file = "Al2O3/chandrasekharan_1968__birefringence_Al2O3.csv"
+table = "tbl_I"
+quantity = "birefringence"
+scale = "1e-3"
+abscissa_unit = "angstrom"
+use = "primary"
+notes = "Table I (p. 940): the birefringence x 10^3 at 36 minima, 1614.4-3211.1 A, room temperature; the rows are named by the order M. The heading's sign, '-(n_o - n_e)', is corrected by an erratum of the scale. Absolute, at vacuum wavelengths (inferred; see the source notes)."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = "not stated"
+form = "bulk"
+technique = "channelled spectra"
+index_medium = "vacuum"
+
+[[errata]]
+dataset = "birefringence_Al2O3"
+row = ""
+column = "scale"
+printed = "1e-3"
+corrected = "-1e-3"
+reason = "The heading '-(n_o - n_e)' has the wrong sign: with it, n_e - n_o would be positive."
+evidence = "The text calls sapphire 'the only negative crystal of the combination' (p. 940), and weber_2003's formulas give n_e - n_o = -0.0091 at 300 nm. Checked 2026-12-31 (TC-1281)."
+
+[[datasets]]
+id = "birefringence_MgF2"
+material = "MgF2"
+file = "MgF2/chandrasekharan_1968__birefringence_MgF2.csv"
+table = "tbl_II"
+quantity = "birefringence"
+scale = "-1e-3"
+abscissa_unit = "angstrom"
+use = "primary"
+notes = "Table II (p. 940): the birefringence x 10^3 at 30 minima, 1500.7-3353.1 A, room temperature; the rows are named by the order M. The heading's sign, '(n_o - n_e)', is corrected by an erratum of the scale. Absolute, at vacuum wavelengths (inferred; see the source notes)."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = "not stated"
+form = "bulk"
+technique = "channelled spectra"
+index_medium = "vacuum"
+
+[[errata]]
+dataset = "birefringence_MgF2"
+row = ""
+column = "scale"
+printed = "-1e-3"
+corrected = "1e-3"
+reason = "The heading '(n_o - n_e)' has the wrong sign: with it, n_e - n_o would be negative."
+evidence = "Eq. (1) of p. 939 is (n_e - n_o) t = M lambda, and the text says of quartz and MgF2 that 'both crystals are positive' (p. 940). Dodge (1984, p. 1982) corrects the same sign. Checked 2026-12-31 (TC-1281)."
+
+[[datasets]]
+id = "birefringence_SiO2_quartz"
+material = "SiO2_quartz"
+file = "SiO2_quartz/chandrasekharan_1968__birefringence_SiO2_quartz.csv"
+table = "tbl_III"
+quantity = "birefringence"
+scale = "-1e-3"
+abscissa_unit = "angstrom"
+use = "primary"
+excluded_rows = { "37" = "The wavelength, 1879.8 A, and the birefringence, 13.866e-3, do not satisfy M lambda = (n_e - n_o) t: the wavelength wants 13.97e-3, the birefringence 1866 A, and the neighbouring rows about 1875 A and 13.93e-3 (TC-1281)" }
+notes = "Table III (p. 941): the birefringence x 10^3 at 28 minima, 1499.8-3018.1 A, room temperature; the rows are named by the order M. The heading's sign, '(n_o - n_e)', is corrected by an erratum of the scale. Absolute, at vacuum wavelengths (inferred; see the source notes)."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = "not stated"
+form = "bulk"
+technique = "channelled spectra"
+index_medium = "vacuum"
+
+[[errata]]
+dataset = "birefringence_SiO2_quartz"
+row = ""
+column = "scale"
+printed = "-1e-3"
+corrected = "1e-3"
+reason = "The heading '(n_o - n_e)' has the wrong sign: with it, n_e - n_o would be negative."
+evidence = "Eq. (1) of p. 939 is (n_e - n_o) t = M lambda, and the text says of quartz and MgF2 that 'both crystals are positive' (p. 940). Every other source of quartz has n_e > n_o. Checked 2026-12-31 (TC-1281)."
+
+[[errata]]
+dataset = "birefringence_Al2O3"
+row = "112"
+column = "x"
+printed = "2234.6"
+corrected = "2334.6"
+reason = "Misprint of a digit: the row stands between 2282.8 (M = 116) and 2391.0 A (M = 108)."
+evidence = "M lambda = (n_e - n_o) t with M = 112, 10.045e-3 and t = 2.603 mm gives 2334.6 A. Checked 2026-12-31 (TC-1281)."
+
+[[errata]]
+dataset = "birefringence_MgF2"
+row = "46"
+column = "value"
+printed = "14.821"
+corrected = "14.281"
+reason = "Two digits transposed: the row stands between 14.307 (M = 47) and 14.275 (M = 45)."
+evidence = "M lambda / t with M = 46 and t = 0.493 mm gives 14.28e-3 at the printed wavelength. Checked 2026-12-31 (TC-1281)."

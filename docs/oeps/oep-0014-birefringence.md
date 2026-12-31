@@ -15,7 +15,7 @@
 | **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests and overrides |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 in [#110](https://github.com/LupoLab/optmat/pull/110); phase 2 on `feature/oep-0014-paired-model` |
+| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 in [#110](https://github.com/LupoLab/optmat/pull/110); phase 2 on `feature/oep-0014-paired-model`; phase 3 on `feature/oep-0014-quartz` |
 | **Manual pages** | {doc}`../solid` (*Birefringence*, *Paired models*); {doc}`../the-data/quantities`; {doc}`../crystals` |
 
 ## Part I — Proposal
@@ -680,6 +680,52 @@ deferred to Phase 3.
 - **Handoff:** Phase 3 writes `data/solid/pairs/SiO2_quartz_e.toml` and runs the tool. The base
   formula's record must state its temperature (`parameters.temperature_k`).
 
+### Phase 3 — Quartz
+
+- **Scope:** Phase 3 of section 12, 2026-12-31, implemented by Opus 5.6 (AI) for Chris
+  Brahms, on `feature/oep-0014-quartz`, which builds on Phase 2.
+- **Delivered:**
+  - Twelve new source records and the quartz tables of `martens_1901`, `gifford_1902` and
+    `micheli_1902`, written by `tools/extract/` from the group library's tables. Two records
+    hold values from running text only (`maillard_1971`, `de_nicola_1994`).
+  - The birefringences of calcite (Smartt & Steel), and of MgF₂ and sapphire (Chandrasekharan &
+    Damany).
+  - `data/solid/pairs/SiO2_quartz_e.toml`, the stored `fit/SiO2_quartz_e`, and quartz's
+    recommended models.
+  - Tests: `tests/solid/test_quartz.py` (new). The calcite test of TC-1241 reads the record.
+  - The manual: {doc}`../crystals`, {doc}`../solid`, {doc}`../the-data/quantities`, and the
+    gallery example `plot_quartz_plate.py`.
+- **Deviations from the proposal:**
+  - **A second new quantity,** `birefringence_temperature_coefficient`. Section 5 wants the
+    temperature coefficients as data, and `thermo_optic_coefficient` is dn/dT of one axis.
+  - **[5] is read as absolute, at vacuum wavelengths,** not as air (Q1). The authors' companion paper
+    of 1968 (doi:10.1364/ao.7.000687) states vacuum. It was not known when Q1 was settled. Δn
+    of the fit moves by 3.3e-6 at 224 nm, 0.5e-6 at 310 nm and below 0.05e-6 from 434 nm.
+    This needs the maintainers' agreement (TC-1281).
+- **Decisions proposed to the maintainers:**
+  - Q5: 3e-3 of Δn for another natural crystal (TC-1284).
+  - The floor: 3e-5, 2e-6, 1e-6 and 3e-6 in the bands that section 5 suggests (TC-1285).
+  - The two recommended models (TC-1286).
+- **Register entries:** TC-1278 to TC-1286.
+- **Verification** (section 8):
+  - The fit: chi2 26 for 48 degrees of freedom; residuals within the sources' accuracy.
+  - The held-out sets all pass the rule; the largest ratio is 1.56 (Gifford below 300 nm). The model is
+    `validated`. TC-1285 has the table.
+  - Smartt & Steel's dispersion: rms 1.8, largest 3.8 cm⁻¹.
+  - The temperature reduction: within 12 % of De Nicola et al., 17 % of Micheli above 0.43 µm, and
+    10 % of Smartt & Steel's change of retardation.
+  - The base: rms 1.1e-5 over Martens (29 lines) and Paschen (30 values), 1.4e-5 over Martens; within
+    1.0e-4 of Gifford.
+- **Checked against the primary:** every transcribed table against its image. Errata: the signs of
+  four headings, one wavelength of Macé de Lépinay and the sign in one of his formulas, one
+  wavelength and one value of [5]. One row of [5] is excluded.
+- **Limitations:**
+  - No figure for synthetic quartz, which most waveplates are made of.
+  - No temperature dependence, absorption or optical rotation in the models.
+  - Nothing checks the temperature relation beyond 0.69 µm.
+- **Open questions:** the birefringence beyond 2.0 µm (Q2), for which Carvallo [10] is still wanted.
+- **Handoff:** none; this is the last phase.
+
 ## Part III — History
 
 - 2026-12-29: Drafted. Tracked in [#97](https://github.com/LupoLab/optmat/issues/97).
@@ -697,3 +743,4 @@ deferred to Phase 3.
   [#108](https://github.com/LupoLab/optmat/pull/108). Q4 settled; the figure of Q5 deferred to Phase 3.
 - 2026-12-31: Phase 1 implemented.
 - 2026-12-31: Phase 2 implemented.
+- 2026-12-31: Phase 3 implemented; its proposed decisions await the maintainers.

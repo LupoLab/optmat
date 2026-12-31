@@ -20,8 +20,10 @@ from optmat._catalogue import source
 from optmat.conditions import vacuum_wavelength_from_standard_air
 from optmat.datasets import data_file, datasets
 from optmat.exceptions import ModelRangeWarning, OptmatError
+from optmat.solid.birefringence import birefringence
 from optmat.solid.models.formulas import FormulaModel
 from optmat.solid.models.registry import default_model, default_reason, model
+from optmat.solid.pair_fitting import absolute
 
 SNAPSHOT = Path(__file__).parents[1] / "data" / "solprop_solids.json"
 
@@ -369,19 +371,11 @@ def test_calcite_lines_set_aside_do_not_fit_their_wavelengths(axis):
 
 def test_calcite_birefringence_against_a_direct_measurement():
     # Smartt & Steel 1959, Table IV (p. 712), 20 C: retardation of plates, not prisms.
-    # Their lines H, Cd, He, Hg, H, Hg in angstroms, in air.
-    lines = np.array([6563, 6438, 5876, 5461, 4861, 4358]) * 1e-10
-    measured = [-0.169790, -0.170146, -0.172019, -0.173753, -0.177082, -0.181073]
-    n_o, n_e = (
-        np.real(
-            default_model("CaCO3", axis).refractive_index(
-                vacuum_wavelength_from_standard_air(lines)
-            )
-        )
-        for axis in ("o", "e")
-    )
-    # The air's index multiplies the difference too: 5e-5.
-    assert n_e - n_o == pytest.approx(np.multiply(measured, 1.000277), abs=3.5e-5)
+    # The air's index multiplies the difference too: 5e-5 (TC-1241, TC-1278).
+    data = _dataset("smartt_1959/birefringence_CaCO3")
+    assert len(data.rows) == 6
+    difference = birefringence("CaCO3", data.vacuum_wavelength())
+    assert difference == pytest.approx(absolute(data), abs=3.5e-5)
 
 
 def test_mgf2_vacuum_ultraviolet_index_against_dodge():

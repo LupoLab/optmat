@@ -1,0 +1,91 @@
+# The extraordinary index of alpha-quartz: Buerer & Katzin's ordinary index plus a
+# birefringence fitted to direct measurements (OEP 14, TC-1285).
+material = "SiO2_quartz"
+axis = "e"
+description = """Birefringence of quartz at 18 C from channelled spectra: Smartt & Steel in \
+the visible, Shields & Ellis to 2.0 um, Chandrasekharan & Damany in the ultraviolet."""
+# Below: where the base formula begins. Above: up to which Shields & Ellis agree with the
+# difference of the tabulated indices (OEP 14, Q2). Both are 0.224 and 2.000 um in air.
+range_nm = [224.07, 2000.55]
+temperature_k = 291.15
+# The largest variation found between natural crystals (beckers_1967; TC-1284).
+specimen = 3e-3
+# The systematic uncertainty, set from the residuals of the fitted and held-out data and
+# from the temperature relation's error over 2 to 4 K (TC-1285).
+floor = [
+    [224.0, 310.0, 3e-5],
+    [310.0, 430.0, 2e-6],
+    [430.0, 700.0, 1e-6],
+    [700.0, 2001.0, 3e-6],
+]
+
+[model]
+base = "burer_1967/sellmeier_o"
+infrared_pole_um2 = 105.04887
+start = { A = 1e-3, B = 8e-3, C = 1.3e-2, D = 1e-3 }
+
+# Mace de Lepinay's formula (p. 31), with 20 % for its uncertainty (OEP 14, section 8).
+[temperature]
+constant = -1.01e-6
+slope_um2 = -0.2e-6
+quadratic = 1.1111111111111112e-3
+zero_k = 273.15
+relative_sigma = 0.2
+source = "mace_de_lepinay_1892"
+
+[[fitted]]
+key = "smartt_1959/birefringence_SiO2_quartz"
+
+[[fitted]]
+key = "shields_1956/birefringence"
+range_nm = [600.0, 2000.56]
+sigma = 3e-6
+scale_sigma = 5e-4
+note = "No uncertainty is stated: 3e-6 is about the values' scatter, and the scale factor is the plate's thickness."
+
+[[fitted]]
+key = "chandrasekharan_1968/birefringence_SiO2_quartz"
+range_nm = [190.0, 310.0]
+sigma = 2.5e-5
+scale_sigma = 1e-3
+temperature_k = 293.15
+note = "'Room temperature', read as 20 C. The form fails below 185 nm. The scale factor is the plate's thickness, printed as 0.498 mm."
+
+[[held_out]]
+key = "mace_de_lepinay_1892/birefringence_0C"
+range_nm = [300.0, 434.0]
+sigma = 1e-6
+note = "The lines below the fitted visible data. The error is Brehat et al.'s account of the precision."
+
+[[held_out]]
+key = "brehat_1999/birefringence"
+exclude = { "578" = "1.1e-5 above what Smartt & Steel measured at the two mercury lines there (OEP 14, section 8)" }
+
+[[held_out]]
+key = "nagib_2003/birefringence"
+
+[[held_out]]
+key = "martens_1901/n_e_SiO2_quartz"
+minus = "martens_1901/n_o_SiO2_quartz"
+range_nm = [224.0, 300.0]
+sigma = 1.4e-5
+note = "One unit of the last digit of each index, in quadrature."
+
+[[held_out]]
+key = "martens_1901/n_e_SiO2_quartz"
+minus = "martens_1901/n_o_SiO2_quartz"
+range_nm = [300.0, 800.0]
+sigma = 1.4e-5
+
+[[held_out]]
+key = "gifford_1902/n_e_SiO2_quartz"
+minus = "gifford_1902/n_o_SiO2_quartz"
+range_nm = [226.0, 300.0]
+stated_error = 1e-5
+note = "The line at 2445.86 A is set aside in the record."
+
+[[held_out]]
+key = "gifford_1902/n_e_SiO2_quartz"
+minus = "gifford_1902/n_o_SiO2_quartz"
+range_nm = [300.0, 800.0]
+stated_error = 1e-5

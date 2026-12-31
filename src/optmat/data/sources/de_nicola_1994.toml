@@ -1,0 +1,55 @@
+citation = "S. De Nicola, G. Carbonara, A. Finizio and G. Pierattini, \"Measurement of the temperature dependence of quartz refractive indices\", Appl. Phys. B 58, 133 (1994)"
+doi = "10.1007/bf01082347"
+library = "DeNicola_1994_MeasurementTemperatureDependence"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Reflectivity fringes and the heterodyne phase of a quarter-wave plate of quartz, 1 mm \
+thick, at 632.8 nm, heated from 25 to 300 C; dn_o/dT and dn_e/dT from both (pp. 133-135)."""
+notes = """Journal page = pdf page + 132. The two values are printed in the text of p. 135 alone; \
+the rest is in figures.
+
+EXPANSION. Removed by the authors with the AIP Handbook's coefficient, 13.6e-6 per K at 20 C \
+(p. 135), which is quoted, not measured.
+
+THE SIGN. d(n_o - n_e)/dT is positive and the axes are recorded in that order: n_e - n_o \
+falls with temperature.
+
+ACCURACY. No uncertainty is stated. The medium is not stated; it matters by about 1 %.
+
+FIGURES (not digitised): 4, dn_o/dT and dn_e/dT; 5, both indices, against temperature."""
+
+[[datasets]]
+id = "coefficient_25C"
+material = "SiO2_quartz"
+quantity = "birefringence_temperature_coefficient"
+unit = "1/K"
+scale = 1e-6
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+points = [["632.8", "632.8", "1.01"]]
+notes = "Text of p. 135: d(n_o - n_e)/dT = 1.01 x 10^-6 per degree at 25 C, 632.8 nm, expansion removed."
+[datasets.parameters]
+axes = ["o", "e"]
+temperature_k = 298.15
+form = "bulk"
+technique = "interferometry of a heated plate"
+index_medium = "not stated"
+
+[[datasets]]
+id = "coefficient_300C"
+material = "SiO2_quartz"
+quantity = "birefringence_temperature_coefficient"
+unit = "1/K"
+scale = 1e-6
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+points = [["632.8", "632.8", "1.95"]]
+notes = "Text of p. 135: d(n_o - n_e)/dT = 1.95 x 10^-6 per degree at 300 C, 632.8 nm, expansion removed."
+[datasets.parameters]
+axes = ["o", "e"]
+temperature_k = 573.15
+form = "bulk"
+technique = "interferometry of a heated plate"
+index_medium = "not stated"

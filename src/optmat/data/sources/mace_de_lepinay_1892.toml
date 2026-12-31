@@ -1,0 +1,110 @@
+citation = "J. Macé de Lépinay, \"Sur la double réfraction du quartz\", J. Phys. Theor. Appl. 1, 23 (1892)"
+doi = "10.1051/jphystap:01892001002300"
+library = "MaceDeLepinay_1892_SurLaDouble"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Fizeau and Foucault's bands of a quartz cube between a polarizer and an analyser, in \
+sunlight on a concave Rowland grating (pp. 24-26): by eye in the visible, photographed in the \
+ultraviolet. The quartz was in a stirred water bath (visible) or alone in the oven \
+(ultraviolet, its temperature then from the b1 line). At least 15 series per visible line and \
+8 per ultraviolet line, between about +1 and +45 C (p. 26)."""
+notes = """Journal page = pdf page + 22. n' is the extraordinary index and n the ordinary.
+
+AIR. Stated: the wavelengths are in air at 0 C and normal pressure, and n' and n are relative \
+to that air (p. 24). So the birefringence is made absolute with air at 0 C. The wavelengths \
+are on a scale on which D2 is 0.5890 um (p. 28), 0.9e-5 longer than today's; that and the \
+air at 0 C, not 15 C, change the birefringence by less than 1e-7.
+
+THE FORMULA (pp. 29-31), in the entry birefringence, is 10^3 (n' - n)_t = 8.86410 + \
+0.107057/lambda^2 + 0.0019893/lambda^4 - 0.17175 lambda^2 - 10^-3 t (1 + t/900) (1.01 + 0.2 \
+lambda^2), lambda in um and t in C. Page 30 prints (1 - t/900) twice, a misprint: page 31 \
+prints the plus sign in the same formula with the wavelength in units of D2; the text \
+defines B as positive (n'-n = (n'-n)_0 - A t - B t^2, p. 29), with B/A = 1/900 (p. 30); and \
+Ennos & Opperman 1966 and Beckers 1967 quote the plus sign (TC-1280).
+
+A, the coefficient at 0 C, has the thermal expansion of the quartz removed, with Benoit's \
+expansion coefficients (pp. 27-28), so it is the change of the birefringence itself.
+
+ACCURACY. No uncertainty is printed: the differences between observation and formula 'stay \
+within the limits of the possible errors' (pp. 29-30, in translation), at most 1.3e-6. \
+Brehat et al. (1999, p. 228) put the precision at better than 1e-6.
+
+THE WAVELENGTH OF THE C LINE is misprinted (see the errata). The D line's values are means \
+over its two components.
+
+FIGURES: none."""
+
+[[formulas]]
+id = "birefringence"
+material = "SiO2_quartz"
+equation = "The last formula of p. 30, with the sign of p. 31's"
+printed = "10^3 (n' - n)_t = 8.86410 + 0.107057/lambda^2 + 0.0019893/lambda^4 - 0.17175 lambda^2 - 10^-3 t (1 - t/900) (1.01 + 0.2 lambda^2)"
+variable = "lambda: wavelength in air at 0 C, um; t: temperature, C; n' - n: n_e - n_o, relative to air at 0 C"
+range = "the 16 lines of the table, 0.310-0.688 um; +1 to +45 C"
+coefficients = { constant = "8.86410", inverse_square = "0.107057", inverse_fourth = "0.0019893", square = "-0.17175", change = "1.01", change_square = "0.2", quadratic_c = "-900" }
+check = "At 0 C the formula minus the table is at most 1.4e-6 in size, and gives the printed column of differences within 1e-7, with the C line at 0.656285 um. Checked 2026-12-31 (TC-1280)."
+notes = "Recorded without a form: it is not a model of optmat. The change with temperature is -10^-6 t (1 + t/quadratic_c) (change + change_square lambda^2); it reduces the data of the paired model fit/SiO2_quartz_e to one temperature (OEP 14)."
+
+[[formulas.corrections]]
+term = "quadratic_c"
+printed = "-900"
+corrected = "900"
+reason = "Misprint of a sign: p. 30 prints (1 - t/900), p. 31 (1 + t/900)."
+evidence = "The images of both pages. By the text, n' - n = (n' - n)_0 - A t - B t^2 with B/A = 1/900 (pp. 29-30), and the measured b, the origin of B, is positive at 14 of 16 lines (p. 27). Ennos & Opperman (1966) and Beckers (1967) quote the plus sign. De Nicola et al. (1994) find the coefficient's size to rise with temperature. Checked 2026-12-31 (TC-1280)."
+
+[[datasets]]
+id = "birefringence_0C"
+material = "SiO2_quartz"
+file = "SiO2_quartz/mace_de_lepinay_1892__birefringence_0C.csv"
+table = "tbl_u1"
+quantity = "birefringence"
+scale = 1e-3
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "The table of p. 31: 10^3 (n' - n)_0 at 16 solar lines, 0.310-0.688 um, reduced to 0 C. The 'printed' column holds the wavelength, the birefringence, and A observed and calculated."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = 273.15
+form = "bulk"
+technique = "channelled spectra"
+index_medium = "air"
+air_temperature_k = 273.15
+
+[[datasets]]
+id = "coefficient_0C"
+material = "SiO2_quartz"
+file = "SiO2_quartz/mace_de_lepinay_1892__coefficient_0C.csv"
+table = "tbl_u1"
+quantity = "birefringence_temperature_coefficient"
+unit = "1/K"
+scale = 1e-6
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "The table of p. 31, 10^6 A 'observed': the DECREASE of n_e - n_o per degree at 0 C, that is the change of n_o - n_e, whose axes are recorded; expansion removed. Not a direct observation: the ratio b/a was held at one value for all lines (p. 27)."
+[datasets.parameters]
+axes = ["o", "e"]
+temperature_k = 273.15
+form = "bulk"
+technique = "channelled spectra"
+index_medium = "air"
+air_temperature_k = 273.15
+
+[[errata]]
+dataset = "birefringence_0C"
+row = "C"
+column = "x"
+printed = "0.658285"
+corrected = "0.656285"
+reason = "Misprint of a digit: the C line (H alpha) is at 0.6563 um."
+evidence = "The image prints 0,658285. The table's difference for this line, observed less calculated, is -0.00007; the formula gives -0.00007 at 0.656285 um and +0.00202 at 0.658285. Checked 2026-12-31 (TC-1280)."
+
+[[errata]]
+dataset = "coefficient_0C"
+row = "C"
+column = "x"
+printed = "0.658285"
+corrected = "0.656285"
+reason = "Misprint of a digit: the C line (H alpha) is at 0.6563 um."
+evidence = "The image prints 0,658285. The table's difference for this line, observed less calculated, is -0.00007; the formula gives -0.00007 at 0.656285 um and +0.00202 at 0.658285. Checked 2026-12-31 (TC-1280)."

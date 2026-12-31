@@ -1,0 +1,78 @@
+citation = "F. Paschen, \"Über die Dispersion des Quarzes im Ultrarot\", Ann. Phys. (Leipzig) 340, 1005 (1911) [4th series, 35, 1005]"
+doi = "10.1002/andp.19113401009"
+library = "Paschen_1911_UberDieDispersion"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Minimum deviation with a Cornu prism of quartz by Hilger, refracting angle 60 deg 6' \
+14.88" (p. 1006). Three series: visible lines by eye; lines of helium, oxygen and mercury \
+with a bolometer, as differences from He 0.58758 or Hg 0.54609 um; and wavelengths set with a \
+grating of 40 lines per mm (Langley's method, p. 1007)."""
+notes = """Journal page = pdf page + 1004. Results 'valid for 18 C' (p. 1006).
+
+THE RAY. A Cornu prism joins a right- and a left-handed half with the optic axis along the \
+light at minimum deviation, so that the rotation cancels: the index is the ordinary one. The \
+paper does not name the ray. The values agree with martens_1901's n_omega.
+
+AIR. Not stated; read as air for wavelength and index. An absolute index would be 4.2e-4 \
+higher than Martens's, which are in air; the common lines agree within 2e-5.
+
+ACCURACY. In the bolometric series the sixth decimal is 'still fairly certain' (p. 1006, in \
+translation). No error is stated for the others; the grating series prints five decimals.
+
+NOT ENTERED: the comparison with Rubens's formula and Carvallo's values (pp. 1007-1008).
+
+FIGURE (not digitised): differences from Rubens's formula."""
+
+[[datasets]]
+id = "n_o_optical"
+material = "SiO2_quartz"
+file = "SiO2_quartz/paschen_1911__n_o_optical.csv"
+table = "tbl_u1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "The table of p. 1006: the ordinary index at 8 lines, 0.546-0.767 um, by eye, 18 C. Relative to air (inferred; see the source notes)."
+[datasets.parameters]
+axis = "o"
+temperature_k = 291.15
+form = "bulk"
+technique = "minimum deviation"
+index_medium = "air"
+air_temperature_k = 291.15
+
+[[datasets]]
+id = "n_o_bolometric"
+material = "SiO2_quartz"
+file = "SiO2_quartz/paschen_1911__n_o_bolometric.csv"
+table = "tbl_u1"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "The table of p. 1006: the ordinary index at 10 lines, 0.668-2.058 um, with the bolometer against a visible line, 18 C. Relative to air (inferred; see the source notes)."
+[datasets.parameters]
+axis = "o"
+temperature_k = 291.15
+form = "bulk"
+technique = "minimum deviation"
+index_medium = "air"
+air_temperature_k = 291.15
+
+[[datasets]]
+id = "n_o_grating"
+material = "SiO2_quartz"
+file = "SiO2_quartz/paschen_1911__n_o_grating.csv"
+table = "tbl_u2"
+quantity = "refractive_index"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "The table of p. 1007: the ordinary index at 12 wavelengths, 0.737-3.094 um, set with a grating (Langley's method), 18 C. Relative to air (inferred; see the source notes)."
+[datasets.parameters]
+axis = "o"
+temperature_k = 291.15
+form = "bulk"
+technique = "minimum deviation"
+index_medium = "air"
+air_temperature_k = 291.15

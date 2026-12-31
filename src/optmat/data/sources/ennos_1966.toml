@@ -1,0 +1,113 @@
+citation = "A. E. Ennos and K. W. Opperman, \"Birefringence of Natural Quartz\", Appl. Opt. 5, 170 (1966)"
+doi = "10.1364/ao.5.000170"
+library = "Ennos_1966_BirefringenceNaturalQuartz"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Channelled spectra, between parallel polarizers on a 1 m spectrograph, of plates about \
+2.5 cm thick, two from each of three large natural crystals from Brazil (p. 170). Optic axis \
+within 5 seconds of arc of the surface."""
+notes = """One page, 170. THE POINT IS THE VARIATION BETWEEN CRYSTALS: up to 9 parts in 10^4 between \
+plates of different crystals, 1 in 10^4 within a crystal (p. 170).
+
+THE SIGN of the heading, (N_o - N_e), is wrong for quartz (errata of the scale).
+
+AIR OR VACUUM. Not stated. 6707.8 A is the lithium line's wavelength in air (6709.7 A in \
+vacuum); read as air for the birefringence too.
+
+ACCURACY. The retardation to 1 in 10^4 and the thickness to better than 1 in 2 x 10^4 \
+(p. 170), so about 1e-6; the last printed digit is 1e-6. The level is not stated.
+
+NOT ENTERED: the column computed from Mace de Lepinay's formula (mace_de_lepinay_1892)."""
+
+[[datasets]]
+id = "crystal_1"
+material = "SiO2_quartz"
+file = "SiO2_quartz/ennos_1966__crystal_1.csv"
+table = "tbl_I"
+quantity = "birefringence"
+scale = "-1e-3"
+abscissa_unit = "angstrom"
+wavelength_medium = "standard_air"
+use = "check"
+notes = "Table I (p. 170), Crystal I: the birefringence x 10^3 at 4 lines, 4554.0-6707.8 A, 21 C. The heading's sign is corrected by an erratum of the scale. Relative to air (inferred). For checking: it shows how crystals differ."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = 294.15
+form = "bulk"
+technique = "channelled spectra"
+index_medium = "air"
+air_temperature_k = 294.15
+[datasets.uncertainty]
+absolute = 1e-3
+level = "not stated"
+
+[[datasets]]
+id = "crystal_2"
+material = "SiO2_quartz"
+file = "SiO2_quartz/ennos_1966__crystal_2.csv"
+table = "tbl_I"
+quantity = "birefringence"
+scale = "-1e-3"
+abscissa_unit = "angstrom"
+wavelength_medium = "standard_air"
+use = "check"
+notes = "Table I (p. 170), Crystal II: the birefringence x 10^3 at 4 lines, 4554.0-6707.8 A, 21 C. The heading's sign is corrected by an erratum of the scale. Relative to air (inferred). For checking: it shows how crystals differ."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = 294.15
+form = "bulk"
+technique = "channelled spectra"
+index_medium = "air"
+air_temperature_k = 294.15
+[datasets.uncertainty]
+absolute = 1e-3
+level = "not stated"
+
+[[datasets]]
+id = "crystal_3"
+material = "SiO2_quartz"
+file = "SiO2_quartz/ennos_1966__crystal_3.csv"
+table = "tbl_I"
+quantity = "birefringence"
+scale = "-1e-3"
+abscissa_unit = "angstrom"
+wavelength_medium = "standard_air"
+use = "check"
+notes = "Table I (p. 170), Crystal III: the birefringence x 10^3 at 4 lines, 4554.0-6707.8 A, 21 C. The heading's sign is corrected by an erratum of the scale. Relative to air (inferred). For checking: it shows how crystals differ."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = 294.15
+form = "bulk"
+technique = "channelled spectra"
+index_medium = "air"
+air_temperature_k = 294.15
+[datasets.uncertainty]
+absolute = 1e-3
+level = "not stated"
+
+[[errata]]
+dataset = "crystal_1"
+row = ""
+column = "scale"
+printed = "-1e-3"
+corrected = "1e-3"
+reason = "The heading, (N_o - N_e) 10^3, has the wrong sign: quartz is a positive crystal."
+evidence = "The column computed from Mace de Lepinay's formula stands under the same heading with the same sign, and his formula is of n_e - n_o. Checked 2026-12-31 (TC-1284)."
+
+[[errata]]
+dataset = "crystal_2"
+row = ""
+column = "scale"
+printed = "-1e-3"
+corrected = "1e-3"
+reason = "The heading, (N_o - N_e) 10^3, has the wrong sign: quartz is a positive crystal."
+evidence = "The column computed from Mace de Lepinay's formula stands under the same heading with the same sign, and his formula is of n_e - n_o. Checked 2026-12-31 (TC-1284)."
+
+[[errata]]
+dataset = "crystal_3"
+row = ""
+column = "scale"
+printed = "-1e-3"
+corrected = "1e-3"
+reason = "The heading, (N_o - N_e) 10^3, has the wrong sign: quartz is a positive crystal."
+evidence = "The column computed from Mace de Lepinay's formula stands under the same heading with the same sign, and his formula is of n_e - n_o. Checked 2026-12-31 (TC-1284)."

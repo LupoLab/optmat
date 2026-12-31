@@ -1,0 +1,43 @@
+citation = "N. N. Nagib, S. A. Khodier and H. M. Sidki, \"Retardation characteristics and birefringence of a multiple-order crystalline quartz plate\", Opt. Laser Technol. 35, 99 (2003)"
+doi = "10.1016/s0030-3992(02)00147-0"
+library = "Nagib_2003_RetardationCharacteristicsBirefringence"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """The wavelengths, 370-794 nm, at which a commercial quartz plate (Newport 10RP-24, 1.0700 \
++-0.0002 mm thick) has a retardance of a whole or half number of waves, between polarizers, \
+at 23 C."""
+notes = """Journal page = pdf page + 98. n_e - n_o is printed with its sign.
+
+ONLY THE MEASURED ROWS are entered: the 33 whole and half orders of Table 1. The 32 rows at \
+odd quarter waves were interpolated between them. Every printed value is lambda times the \
+order over 1.070 mm, within 2.5e-6.
+
+AIR OR VACUUM. Not stated; the wavelengths are a monochromator's in air, to 0.1 nm, and the \
+birefringence is read as relative to air. The choice, 2.5e-6, is below the stated error.
+
+ACCURACY. 'accurate to within +-6 x 10^-6', level not stated. The thickness is a common \
+factor of 1.9e-4, and 0.1 nm is 1.1 to 2.6e-6.
+
+NOT ENTERED: the authors' power series."""
+
+[[datasets]]
+id = "birefringence"
+material = "SiO2_quartz"
+file = "SiO2_quartz/nagib_2003__birefringence.csv"
+table = "tbl_1"
+quantity = "birefringence"
+scale = 1e-3
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 1 (p. 101): n_e - n_o x 10^3 at the 33 wavelengths of whole and half orders, 370.9-794.2 nm, 23 C. Relative to air (inferred). The 'printed' column holds the order, the wavelength and the value."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = 296.15
+form = "bulk"
+technique = "retardance of a plate"
+index_medium = "air"
+air_temperature_k = 296.15
+[datasets.uncertainty]
+absolute = 6e-3
+level = "not stated"
