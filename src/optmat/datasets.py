@@ -631,7 +631,8 @@ class Dataset:
             msg += f"{self.material}'s {list(axes)}"
             raise DataError(msg)
         for name, values in _SOLID_PARAMETERS.items():
-            if name in self.parameters and self.parameters[name] not in values:
+            # A tuple, because a list in the record cannot be looked up in a set.
+            if name in self.parameters and self.parameters[name] not in tuple(values):
                 msg = f"{self.key}: {name} {self.parameters[name]!r} is not one of "
                 msg += f"{sorted(values, key=str)}"
                 raise DataError(msg)
@@ -643,8 +644,8 @@ class Dataset:
         ------
         DataError
             If the axes are not two different ones of the material, a single axis is
-            stated too, the temperature is not a positive number, or a value relative
-            to air does not give the air's.
+            stated too, the temperature is not a positive number, a value relative to
+            air does not give the air's, or the air's is not a room temperature.
         """
         given = self.parameters
         pair = given["axes"]
@@ -670,12 +671,12 @@ class Dataset:
         # The factor n_air that makes the value absolute needs the air's temperature,
         # which is the sample's where the source gives no other.
         air = given.get("air_temperature_k", temperature)
-        if given["index_medium"] == "air" and not (
+        stated = "air_temperature_k" in given or given["index_medium"] == "air"
+        if stated and not (
             _is_number(air) and _AIR_TEMPERATURES[0] <= air <= _AIR_TEMPERATURES[1]
         ):
-            msg = f"{self.key}: a birefringence relative to air states "
-            msg += "air_temperature_k or temperature_k, a room temperature in K, "
-            msg += f"not {air!r}"
+            msg = f"{self.key}: the air's temperature, air_temperature_k or else "
+            msg += f"temperature_k, is a room temperature in K, not {air!r}"
             raise DataError(msg)
 
     def _check_second_order(self) -> None:

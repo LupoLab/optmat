@@ -102,6 +102,8 @@ def test_a_birefringence_states_its_axes_and_medium(sample):
         {"index_medium": "not stated"},
         {"index_medium": "vacuum", "temperature_k": "not stated"},
         {"index_medium": "air", "air_temperature_k": 273.15, "temperature_k": 80.0},
+        {"index_medium": "air", "air_temperature_k": 323.15},
+        {"index_medium": "vacuum", "air_temperature_k": 293.15},
     ):
         _birefringence(sample, {"axes": ["o", "e"]} | changes)
     _birefringence(sample, BIREFRINGENCE | {"axes": ["z", "x"]}, material="LBO")
@@ -113,14 +115,25 @@ def test_a_birefringence_states_its_axes_and_medium(sample):
         ({"axes": None}, r"must state parameters \['axes'\]"),
         ({"index_medium": None}, r"must state parameters \['index_medium'\]"),
         ({"index_medium": "nitrogen"}, "index_medium 'nitrogen'"),
+        ({"index_medium": ["air"]}, r"index_medium \['air'\] is not one of"),
         ({"axes": ["e", "e"]}, "not two different ones"),
         ({"axes": ["e"]}, "not two different ones"),
         ({"axes": ["e", "x"]}, r"not two different ones of MgF2's \['o', 'e'\]"),
         ({"axes": "eo"}, "not two different ones"),
-        ({"air_temperature_k": None}, "states air_temperature_k or temperature_k"),
+        ({"air_temperature_k": None}, "air_temperature_k or else temperature_k"),
         ({"air_temperature_k": "room"}, "a room temperature in K, not 'room'"),
         ({"air_temperature_k": 20.0}, "a room temperature in K, not 20.0"),
         ({"air_temperature_k": 600.0}, "a room temperature in K, not 600.0"),
+        ({"air_temperature_k": 273.14}, "a room temperature in K, not 273.14"),
+        ({"air_temperature_k": 323.16}, "a room temperature in K, not 323.16"),
+        (
+            {"index_medium": "vacuum", "air_temperature_k": 20.0},
+            "a room temperature in K, not 20.0",
+        ),
+        (
+            {"index_medium": "not stated", "air_temperature_k": "bad"},
+            "a room temperature in K, not 'bad'",
+        ),
         (
             {"air_temperature_k": None, "temperature_k": "not stated"},
             "a room temperature in K, not 'not stated'",
