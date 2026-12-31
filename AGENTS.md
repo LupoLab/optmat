@@ -57,6 +57,7 @@ concerns physics or the reading of a paper rather than style, ask rather than gu
 | Re-run every stored fit and compare | `uv run poe test-fits` |
 | Build the wheel and sdist and install them offline (the release test) | `uv run poe test-release` |
 | Fit one gas | `uv run python tools/fit/run.py <gas>` (then `tools/fit/robustness.py <gas>`) |
+| Fit a crystal axis's birefringence (a paired model) | `uv run python tools/fit/run_pair.py <name>` |
 | Derive a molecule's compact model from its stored fit | `uv run python tools/fit/compact.py <gas>` |
 | Fit one gas's hyperpolarizability | `uv run python tools/fit/nonlinear.py <gas>` (then `tools/fit/nonlinear_robustness.py <gas>` and `tools/fit/nonlinear_support_record.py <gas>`) |
 | Where the hyperpolarizability fits are supported (the manual's tables) | `uv run python tools/fit/nonlinear_support.py --update-docs` |

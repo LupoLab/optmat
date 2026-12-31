@@ -56,6 +56,7 @@ __all__ = [
     "DatasetOptions",
     "FitConfig",
     "FitResult",
+    "air_index",
     "dumps",
     "fit",
     "load_config",
@@ -287,7 +288,7 @@ class _Observations:
     offset: str
 
 
-def _air_index(dataset: Dataset, wavelength: np.ndarray) -> np.ndarray:
+def air_index(dataset: Dataset, wavelength: np.ndarray) -> np.ndarray:
     """Return the index of the air a dataset's n is relative to, or 1 if absolute.
 
     Parameters
@@ -407,7 +408,7 @@ def _observations(options: DatasetOptions) -> _Observations:
         sigma = np.where(np.isfinite(stated), stated / positive, np.nan)
     elif dataset.quantity in {"refractive_index", "refractive_index_deviation"}:
         component = "n"
-        air = _air_index(dataset, wavelength)
+        air = air_index(dataset, wavelength)
         observed = values * air
         sigma = stated
         if dataset.quantity == "refractive_index_deviation":

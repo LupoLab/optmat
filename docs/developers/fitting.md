@@ -51,6 +51,32 @@ neither records nothing new. Such a fit gives `representation_bound_au(omega, or
 the bound on its infrared terms' representation error for order 0, 2 or 3, in every
 qualified interval, and NaN outside them.
 
+## Paired models of crystals
+
+`data/solid/pairs/<name>.toml` configures the fit of one axis's birefringence from another
+({mod}`optmat.solid.pair_fitting`, OEP 14):
+
+```sh
+uv run python tools/fit/run_pair.py <name>
+```
+
+It prints the residuals and the held-out comparison, and writes
+`data/solid/models/paired/<name>.json`. The configuration holds:
+
+- `material`, `axis`, `temperature_k`, `range_nm`, and optionally `description`, `status`
+  and `status_reason`;
+- `floor`, bands `[low, high, sigma]` in nm that cover the range, and `specimen`, the
+  relative variation between crystals;
+- `[model]`: `base` (a published formula), `infrared_pole_um2` (E, not fitted) and `start`;
+- `[temperature]`: the relation that takes the data to `temperature_k`, with its relative
+  uncertainty and its source. It may be left out if all the data are at that temperature;
+- `[[fitted]]` and `[[held_out]]`: a `birefringence` dataset (`key`), or two index datasets
+  of one series (`key` and `minus`), with `range_nm`, `sigma` (absolute, where the source
+  states none), `scale_sigma` (the prior of a fitted set's scale factor), `temperature_k`
+  (where the source states none) and `exclude` (rows, each with its reason).
+
+A dataset whose medium is not stated is refused: record the inference in the source.
+
 ## Compact models
 
 `data/gas/compact/<gas>.toml` holds a reduction's settings: the parent,

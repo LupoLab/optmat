@@ -15,8 +15,8 @@
 | **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests and overrides |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 in [#110](https://github.com/LupoLab/optmat/pull/110) |
-| **Manual pages** | {doc}`../solid` (*Birefringence*); {doc}`../the-data/quantities`; {doc}`../crystals` |
+| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 in [#110](https://github.com/LupoLab/optmat/pull/110); phase 2 on `feature/oep-0014-paired-model` |
+| **Manual pages** | {doc}`../solid` (*Birefringence*, *Paired models*); {doc}`../the-data/quantities`; {doc}`../crystals` |
 
 ## Part I — Proposal
 
@@ -616,6 +616,55 @@ deferred to Phase 3.
 - **Handoff:** Phase 2 needs a function that makes a birefringence dataset absolute from its
   `index_medium` and temperature, tested by the check moved above.
 
+### Phase 2 — The paired model and its fitter
+
+- **Scope:** Phase 2 of section 12, 2026-12-31, implemented by Opus 5.6 (AI) for Chris
+  Brahms, on `feature/oep-0014-paired-model`, which builds on Phase 1.
+- **Delivered:**
+  - `src/optmat/solid/models/paired.py` (new): `PairedModel`, and the loader of
+    `data/solid/models/paired/`, whose models the `fit` registry returns. Added to the
+    declared public surface.
+  - `src/optmat/solid/pair_fitting.py` (new): the configuration, the fit, the comparison with
+    held-out data by the rule of section 8, and `absolute`, which makes a birefringence
+    dataset absolute. `tools/fit/run_pair.py` runs it.
+  - Tests: `tests/solid/test_paired.py` and `tests/solid/test_pair_fitting.py` (new).
+  - The manual: {doc}`../solid` (*Paired models*) and {doc}`../developers/fitting`.
+  - No configuration, stored fit or recommended model.
+- **Deviations from the proposal:**
+  - The fitter is a module of the package with a tool that runs it, as for the other solid
+    fits. Section 7 names only the tool.
+  - `with_parameters` also accepts the birefringence's own range.
+- **Decisions:**
+  - The temperature reduction's own uncertainty (section 5) is one factor on the published
+    relation, with the relation's relative uncertainty as its prior, common to all the fitted
+    data. The held-out data are reduced with the relation as published.
+  - The coefficients of the relation are in the configuration, with their source.
+  - A dataset whose medium is `not stated` is refused, and one without a temperature needs
+    an assumed one in the configuration.
+  - A held-out birefringence may be the difference of two index datasets of one series, as
+    Martens' and Gifford's are.
+- **Register entries:** none: no data, fit or recommended value changed. The choices above are
+  registered with the fit that uses them, in Phase 3.
+- **Verification:**
+  - The identity of the pair, its derivative against a numerical one, and the group
+    birefringence, within rounding or the difference scheme's error.
+  - The medium (section 8): one synthetic retardation, reduced with the wavelength in air and
+    in vacuum, gives one birefringence.
+  - A base at another temperature, or at none, is refused.
+  - The fit returns the coefficients, scale factors and temperature factor of synthetic data.
+    Over 300 noisy data sets, with the factors drawn from their priors, the scatter of the
+    birefringence agrees with the propagated uncertainty within 15 %.
+  - The trial of section 4.4 in the adopted configuration, on its preliminary numbers: the
+    fitter agrees with the separate program of the second review within 6e-10 in Δn from 224 to
+    2000 nm, and gives the same uncertainties. This comparison is not in the test suite,
+    because those numbers are not curated.
+- **Checked against the primary:** nothing new was transcribed.
+- **Limitations:** the uncertainties of a real fit depend on the floor and the specimen term,
+  which Phase 3 sets.
+- **Open questions:** none new.
+- **Handoff:** Phase 3 writes `data/solid/pairs/SiO2_quartz_e.toml` and runs the tool. The base
+  formula's record must state its temperature (`parameters.temperature_k`).
+
 ## Part III — History
 
 - 2026-12-29: Drafted. Tracked in [#97](https://github.com/LupoLab/optmat/issues/97).
@@ -632,3 +681,4 @@ deferred to Phase 3.
 - 2026-12-31: Reviewed by Chris Brahms (human) and accepted in
   [#108](https://github.com/LupoLab/optmat/pull/108). Q4 settled; the figure of Q5 deferred to Phase 3.
 - 2026-12-31: Phase 1 implemented.
+- 2026-12-31: Phase 2 implemented.

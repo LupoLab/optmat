@@ -96,6 +96,39 @@ birefringence("LBO", 800e-9, ("z", "x"))  # a biaxial crystal needs its two axes
 - An isotropic material is refused, and so is a crystal without a recommended model. Each
   model warns outside its own range.
 
+## Paired models
+
+A birefringence measured directly, from a plate's retardation, is known far better than
+the difference of two measured indices. A **paired model**
+({mod}`optmat.solid.models.paired`) keeps that accuracy (OEP 14). It gives one axis as
+another axis's published formula plus a fitted birefringence:
+
+$$\tilde n_a = \tilde n_b + \Delta n, \qquad
+\Delta n(\lambda) = A + \frac{B\lambda^2}{\lambda^2 - C} +
+\frac{D\lambda^2}{\lambda^2 - E},$$
+
+with $\lambda$ the vacuum wavelength in µm. It is a model like any other, named
+`fit/<name>`. No material has one yet: crystalline quartz is to be the first.
+
+- **An error of the base** is common to both axes and cancels in their difference.
+- **Both axes are at one temperature.** A base formula that states another temperature, or
+  none, is refused.
+- **The range** is where the base formula and the birefringence both hold. $\Delta n$ is
+  real, so the pair has the absorption of its base, and is for the transparent range only.
+- **Its form is an interpolation**, and its terms are not oscillators.
+- `birefringence_sigma(wavelength)` gives two uncertainties: the fit's, which includes a
+  systematic floor, and the relative variation between crystals. For an arbitrary piece,
+  combine them in quadrature. The index has the uncertainty of the base formula besides.
+- `with_parameters` changes the coefficients, the base model or the birefringence's range,
+  and drops the uncertainties. Changing the base inside one axis's model does not change
+  the other axis's own model.
+
+The fit ({mod}`optmat.solid.pair_fitting`) is weighted least squares on absolute
+birefringences. A plate's thickness error is a scale factor of its dataset, and the
+correction to one temperature carries its own uncertainty, shared by all the data. Held-out
+sets are compared by a rule fixed before the fit: after one scale factor for the crystal,
+of at most 3e-3, the rms residual must be below twice the source's stated error.
+
 ## Published formulas
 
 A source record's `[[formulas]]` entry for a solid becomes a model when it has one of

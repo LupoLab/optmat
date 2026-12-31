@@ -66,6 +66,7 @@ SURFACE_MODULES = (
     "optmat.solid.models.base",
     "optmat.solid.models.fitted",
     "optmat.solid.models.formulas",
+    "optmat.solid.models.paired",
     "optmat.solid.models.registry",
     "optmat.solid.models.tabulated",
     "optmat.solid.models.thermo_optic",
