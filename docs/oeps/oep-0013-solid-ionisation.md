@@ -92,6 +92,16 @@ transfers, with status `user`, and no uncertainty factor.
   (TC-603), and the inputs of the simulations of `couairon_2005`, `jing_2012`,
   `rethfeld_2004` and `stuart_1996` for silica, and of `silva_2012` and `cheng_2018` for
   YAG.
+- Phase 0 has added the measurements that the sets here rest on (2026-12-30):
+  - carriers in silica and sapphire, TC-1213 to TC-1219: `temnov_2006`, `sun_2005`,
+    `nagar_2021`, `shan_2003`, `mouskeftaras_2012` and `quere_2001`;
+  - avalanche coefficients, thresholds and assumed inputs, TC-1220 to TC-1225: among
+    them `xu_2007` and `hu_2022`, and the inputs of the simulations of `galinis_2015`
+    (YAG) and `rolle_2014`;
+  - YAG's absorption and gap, TC-1226 to TC-1229: `okhrimchuk_2009`, `tomiki_1989`,
+    `tomiki_1993` and `xu_1999`.
+- YAG has a recommended index model, `zelmon_1998` (TC-1211, TC-1212), from 0.403 to 5.5
+  µm.
 - The vocabulary has `band_gap`, `effective_mass`, `electron_collision_time`,
   `electron_trapping_time`, `avalanche_coefficient`, `atom_density`,
   `multiphoton_absorption_coefficient`, `multiphoton_ionization_cross_section` and
@@ -106,8 +116,8 @@ transfers, with status `user`, and no uncertainty factor.
 - [#22](https://github.com/LupoLab/optmat/issues/22), ionisation and damage of the
   solids. This OEP covers its rates and avalanche coefficients. Its damage thresholds
   against pulse length remain data.
-- [#24](https://github.com/LupoLab/optmat/issues/24), further solids. YAG's index is
-  needed to turn an intensity into a field.
+- [#24](https://github.com/LupoLab/optmat/issues/24), further solids. YAG's index, needed
+  to turn an intensity into a field, is now there.
 - [#21](https://github.com/LupoLab/optmat/issues/21), two-photon absorption of the
   solids. Where two photons cross the gap, that absorption and this ionisation are the
   same process, and a consumer must not count both (section 4.7).
@@ -325,7 +335,11 @@ further doubts are not in it:
   Drude mass $m_D$ uses $s_N\,m_D/m_\mathrm{ref}$, so that the measured $\rho/m$ is kept:
   half the Drude mass halves both the coefficient and $C$. A coefficient from absorbed
   energy has no reference mass and is never converted (section 6).
-- Silica was probed 150 fs after the pulse, against a trapping time near 200 fs.
+- Silica was probed 150 fs after the pulse, against a trapping time near 200 fs. If that
+  was not corrected for, the coefficient is low by up to about 2 (TC-1213).
+
+Nor do the paper's own numbers agree closely: with the mass read as $m_0$, Table I gives
+1.4 to 2.2 times the density that its Fig. 3 shows at 10 TW/cm², read by eye (TC-1213).
 
 The default rate multiplies the Keldysh rate by a constant $C$, chosen so that
 $C\,w$ matches a measured rate. $C$ is a visible attribute, never folded into a mass or
@@ -356,7 +370,10 @@ $\ln I$. **The interval is optmat's choice**, because neither source states one:
   which is close to the energy over $\pi w_0^2$ and the full width at half maximum, 47
   TW/cm²; the paper does not state its convention. The fitted range, about 15 to 40 nJ
   read from their figure, is then 22 to 58 TW/cm². The pulse length at the focus is not
-  stated.
+  stated. Nor is it stated whether the energy is incident or inside the crystal; their
+  printed curve follows from their Eq. (2) and $\beta_5$ if it is that inside (TC-1226).
+  With the entrance reflection taken off, the interval is 20 to 53 TW/cm², a shift of 1.09,
+  within the 1.2 tested below. With it no YAG pair of the table passes either.
 
 Temnov et al. say that their uncertainty comes mainly from the intensity. A factor of
 $10^{0.5}$ in a six-photon coefficient is a factor of 1.2 in intensity, so the
@@ -682,7 +699,9 @@ consumer does not also apply an imaginary $n_2$.
 - **Fused silica, against that.** Hu et al. [15] fit transmission from 50 fs to 1.6 ps
   in the same glass with one coefficient, 4 cm²/J, and conclude that it does not depend on
   the pulse length. The fit is at the two ends of that range only, and takes a constant
-  coefficient for simplicity. The two bulk studies disagree.
+  coefficient for simplicity. At the 1.6 ps end the intensity axis of their Fig. 3 is 1.8
+  times below what their fluence gives for a Gaussian pulse, unexplained; at 50 fs the two
+  agree (TC-1221). The two bulk studies disagree.
 - **Quartz, 100 fs to 1.6 ps, at the surface.** Mouskeftaras et al. [21] fit phase shift
   and absorption with impact ionisation included. They include it on the strength of [12],
   and do not compare a fit without it.
@@ -730,36 +749,44 @@ section 4.2, unit m$^{2N-3}$ W$^{-N}$ s⁻¹ with $N$ the parameter `photons`, p
 per-particle cross-section, with their printed unit. The new quantity also keeps the
 printed unit of each record; the SI unit is that of the converted value. That change
 also moves the existing records that are per volume: `lenzner_1998`, `mero_2005`,
-`jing_2012` and `schaffer_2001`. Those printed per atom or as a cross-section stay
-(`couairon_2005`, `liu_2005`, `tzortzakis_2001`, `cheng_2018`, `silva_2012`,
-`stuart_1996`). It stands on its own as a data change and comes first (section 12).
+`jing_2012`, `schaffer_2001`, `temnov_2006` and `hu_2022`. Those printed per atom or as a
+cross-section stay (`couairon_2005`, `liu_2005`, `tzortzakis_2001`, `cheng_2018`,
+`silva_2012`, `stuart_1996`, `rolle_2014`). It stands on its own as a data change and comes
+first (section 12).
 
-**Values each set needs,** and where they would come from. Records already curated are
-in code font. Every numbered source in this table and the next is **not yet curated**,
-that is, no source record of that name is on the main branch.
+**Values each set needs,** and where they would come from. Curated records are in code
+font. A source given by its number only is **not yet curated**, that is, it has no source
+record on the main branch.
 
 | | Fused silica | Sapphire | YAG |
 |---|---|---|---|
-| Measured rate, 800 nm | Temnov 2006 [7] | Temnov 2006 [7] | five-photon $\beta_5 = 3.1\times10^{-65}$ m⁷/W⁴, no uncertainty stated, Okhrimchuk 2009 [8] |
-| Gap | 9 eV, curated records differ | 6.5 to 9.9 eV in use; 6.5 eV in [6], 8.8 eV in [21], 9.9 eV in `jukna_2018` | 6.5 eV in `silva_2012`, `cheng_2018` and [14]; 7 to 8 eV [23]; 7.7 eV is a tentative interband feature [16] |
+| Measured rate, 800 nm | `temnov_2006` [7] | `temnov_2006` [7] | five-photon $\beta_5 = 3.1\times10^{-65}$ m⁷/W⁴, no uncertainty stated, `okhrimchuk_2009` [8] |
+| Gap | 9 eV, curated records differ | 6.5 to 9.9 eV in use; 6.5 eV in [6], 8.8 eV in [21], 9.9 eV in `jukna_2018` | not measured (below); 6.5 eV assumed in `silva_2012`, `cheng_2018`, `galinis_2015` and `xu_2007`; 7 to 8 eV [23]; 7.7 eV is a tentative interband feature in `tomiki_1989` [16] |
 | Reduced mass | 0.3 $m_0$ [9], for quartz; 0.43 to 0.48 $m_0$ from the masses in [10]; up to 0.9 $m_0$ [4] | 0.3 to 1 $m_0$ in use | none published was found; 0.6 $m_0$ in section 4 is an assumption |
-| Collision time | 0.4 fs [7]; 1.7 fs [17], also in `jing_2012`; quartz 0.15 fs [21] | 1.2 fs [7]; 0.03 fs [21]; 1 fs in `jukna_2018` | 1 fs, from a poor fit [8]; 3 fs assumed [22], `silva_2012`, `cheng_2018` |
-| Avalanche | 1.7 cm²/J and its intensity term [20] | none seen [12, 21] | 0.7 cm²/J [14]; the gap used in the fit is not stated |
+| Collision time | 0.4 fs, `temnov_2006`; 1.7 fs, `sun_2005` [17], also in `jing_2012`, or 1.05 fs by the analysis of [7] and [19] (TC-1214); quartz 0.15 fs [21] | 1.2 fs, `temnov_2006`, though its Fig. 2(a) gives about 0.6 fs, read by eye (TC-1213); 0.03 fs [21]; 1 fs in `jukna_2018` | 1 fs, from a poor fit, `okhrimchuk_2009`; assumed: 3 fs in [22], `silva_2012`, `cheng_2018`, 0.1 fs in `galinis_2015` |
+| Avalanche | 1.7 cm²/J and its intensity term [20] | none seen, `mouskeftaras_2012` [12], [21] | 0.7 cm²/J, `xu_2007` [14], for pulses above about 200 fs; the mass of the fit is not stated, and its gap, 6.5 eV, only implied |
 | Impact cross-section | $0.661\times10^{-19}$ m² [6] | $1.33\times10^{-19}$ m² [6] | none |
 | Mobile yield | 1, assumed | 1, assumed | unknown [22, 23] |
 | Electron and hole masses | from [10] | 0.38 and 3.99 $m_0$ in [10], calculated together with a gap of 6.48 eV | to be found |
-| Trapping, recombination | trapping near 200 fs, source to be curated | to be found | to be found |
+| Trapping, recombination | 170 fs, `sun_2005`; near 200 fs, `temnov_2006`, not said to be measured; quartz 150 fs, `mouskeftaras_2012`, origin open | 100 ps, `temnov_2006` | to be found; 1 ps assumed in `galinis_2015` |
 | Density of units | formula units, from the mass density | the same | the same |
 
-Both cross-sections of [6] are estimates from covalent radii.
+Both cross-sections of [6] are estimates from covalent radii. The 95 fs of `shan_2003` in
+sapphire is the scattering time of electrons that have cooled to the lattice, and does not
+stand in for the collision time in an intense pulse (TC-1216).
+
+**YAG's gap** has no curated measurement (TC-1229). What is measured is an exciton at 7.00
+eV (`tomiki_1993`) and, below it, an exponential absorption tail (`tomiki_1989`). The 6.5 eV
+of the simulations lies on that tail, 0.5 eV below the exciton, while the interband gap lies
+above the exciton.
 
 **The measurements disagree.** For the six-photon coefficient of SiO₂, relative to
 Temnov et al.'s $7.5\times10^{-65}$ s⁻¹ m⁹/W⁶ in fused silica:
 
 | Source | Method | Below Temnov et al. by |
 |---|---|---|
-| Rajeev 2009 [20]; Hu 2022 [15] | absorption in the bulk, fitted with avalanche | 1.9 |
-| Okhrimchuk 2009 [8] | transmission in the bulk; five photons fit as well | 4 |
+| Rajeev 2009 [20]; `hu_2022` [15] | absorption in the bulk, fitted with avalanche | 1.9 |
+| `okhrimchuk_2009` [8] | transmission in the bulk; five photons fit as well | 4 |
 | Mouskeftaras 2025 [21], quartz | interferometry at the surface, fitted with avalanche | 23, or 46 as printed |
 | `mero_2005` | damage thresholds of a film, fitted with avalanche | about 760 |
 | `lenzner_1998`, 780 nm | damage thresholds, fitted with avalanche | about $10^5$ |
@@ -782,7 +809,7 @@ thresholds. Among those in fused silica the spread is a factor of 4, and with qu
 |---|---|
 | Calibration: sets $C$ | the rate coefficients of [7] |
 | Selection: may choose between candidate sets (Q1) | the calibration check of section 4.4; Rajeev et al.'s absorption [20] |
-| Held out: tests a chosen set | the damage thresholds of `mero_2005` against pulse length, 800 nm, in its film geometry; the transmission curves of Hu et al. [15], 810 nm, if they pass the check below |
+| Held out: tests a chosen set | the damage thresholds of `mero_2005` against pulse length, 800 nm, in its film geometry; the 50 fs transmission curve of `hu_2022` [15], 810 nm, if it passes the check below; its 1.6 ps curve too, once its intensity scale is settled |
 | Diagnostic: reported, no pass or fail | the thresholds of `lenzner_1998`, 780 nm; the transmission of [27], 515 and 1030 nm |
 
 - Held-out data are not used to choose a gap, mass, collision time or avalanche law. If
@@ -799,6 +826,10 @@ thresholds. Among those in fused silica the spread is a factor of 4, and with qu
   of their Fig. 3, the transmission of the 1.6 ps pulses falls between about 1.1 and 2.2
   TW/cm². That of the 50 fs pulses falls from about 11 to 35 TW/cm², across the closing
   of the seventh channel (18.5 to 23.2 at 810 nm).
+- The intensity scale of Hu et al.'s 1.6 ps curve is open by a factor of 1.8 (section 4.8).
+  Until that is settled this curve is a diagnostic, whatever the check below gives; the
+  factor is larger than the one in intensity that a rate factor of 10 allows. The 50 fs
+  curve is not affected.
 
 **The check on wavelength.** Whether this matters for a transmission can only be found by
 propagation. So each curve of Hu et al. is simulated twice, with the set at 800 nm and
@@ -1133,8 +1164,8 @@ Neither proposal waits for the other's last phase.
 
 - No model, default or value changes. The module is new.
 - One change to existing data: the new vocabulary quantity moves the per-volume datasets
-  of `lenzner_1998`, `mero_2005`, `jing_2012` and `schaffer_2001` to another name. No
-  model uses them.
+  of `lenzner_1998`, `mero_2005`, `jing_2012`, `schaffer_2001`, `temnov_2006` and `hu_2022`
+  to another name. No model uses them.
 - solprop's SEP 5 needs a revision: the avalanche law moves to optmat, the mobile yield
   $\phi$ is new to it, the criteria of the held-out tests are to be fixed there (section
   5), and Q1 and Q2 of its section 12 are answered here in part. Two of
@@ -1182,7 +1213,9 @@ Neither proposal waits for the other's last phase.
 **Phase 0, data,** which needs no decision of this OEP: the quantity of section 5, the
 existing per-volume records moved to it, and the uncurated sources of section 5 curated,
 with the YAG index ([#24](https://github.com/LupoLab/optmat/issues/24)). Verifies: the
-register's own checks on each record. Register: one entry per source.
+register's own checks on each record. Register: one entry per source. Done on 2026-12-30:
+the YAG index (TC-1211, TC-1212) and the sources of TC-1213 to TC-1229 (section 3). Left:
+the quantity and the move, and the sources still marked † in section 14.
 
 Each later phase adds its part of the manual page and a register entry for each formula
 and each choice of parameter it makes.
@@ -1243,14 +1276,16 @@ Phases 1 and 2 give solprop what it needs to build against, with explicit parame
   nm. A constant is proposed, with a statement of the range it was measured over.
 - **Q8 — The index in the multiphoton law** (Phase 1): the intensity of the measurement
   may be inside or outside the sample. Recommended: record it as "not stated" and widen
-  the uncertainty factor by the Fresnel transmission to the power $N$.
+  the uncertainty factor by the Fresnel transmission to the power $N$. For `okhrimchuk_2009`
+  the printed curve points to the energy inside (TC-1226); the other reading is a factor
+  1.42 in $\beta_5$.
 - **Q9 — The boundary with SEP 5** (before acceptance): both maintainers to agree that
   the avalanche laws live here, and SEP 5 to be revised to match.
 - **Q10 — Uncurated citations** (Phase 0): is any source not in hand as the published
   version? Shcheblanov et al. [4] and Venkat and Otobe [25] were read as preprints,
   Keldysh [1] as a reprint, and Kozák et al. [26] not at all. The coefficients in Table I
-  of Temnov et al. [7], on which $C$ rests, are to be confirmed on the printed page when
-  they are curated, since machine readings of some cells disagree.
+  of Temnov et al. [7], on which $C$ rests, have been confirmed on the image of the
+  published page (TC-1213).
 - **Q11 — Mobile carriers in YAG** (before Phase 4, with SEP 5): is $\phi$ near zero at
   800 nm, as [22, 23] suggest, and does it approach 1 at longer wavelengths or higher
   intensity, where the photon order is higher? Until this is settled every YAG set is
@@ -1262,7 +1297,7 @@ Phases 1 and 2 give solprop what it needs to build against, with explicit parame
 
 ### 14. References
 
-References marked † are not yet curated as source records.
+References marked † are not yet curated as source records. The others name their record.
 
 1. L. V. Keldysh, "Ionization in the field of a strong electromagnetic wave," *Sov. Phys.
    JETP* **20**, 1307 (1965); read as reprinted in *Selected Papers of Leonid V Keldysh*,
@@ -1283,10 +1318,10 @@ References marked † are not yet curated as source records.
    doi:10.1103/PhysRevB.104.045201 †
 7. V. V. Temnov et al., "Multiphoton ionization in dielectrics: comparison of circular and
    linear polarization," *Phys. Rev. Lett.* **97**, 237403 (2006).
-   doi:10.1103/PhysRevLett.97.237403 †
+   doi:10.1103/PhysRevLett.97.237403; `temnov_2006`
 8. A. G. Okhrimchuk et al., "Cascaded nonlinear absorption of femtosecond laser pulses in
    dielectrics," *Laser Phys.* **19**, 1415 (2009).
-   doi:10.1134/S1054660X09070081 †
+   doi:10.1134/S1054660X09070081; `okhrimchuk_2009`
 9. T. Otobe et al., "Theory for electron excitation in dielectrics under an intense linear
    and circularly polarized laser fields," *J. Phys. Soc. Jpn.* **88**, 024706 (2019).
    doi:10.7566/JPSJ.88.024706 †
@@ -1297,26 +1332,26 @@ References marked † are not yet curated as source records.
     B* **73**, 035101 (2006). doi:10.1103/PhysRevB.73.035101 †
 12. A. Mouskeftaras et al., "Mechanisms of femtosecond laser ablation of dielectrics
     revealed by double pump–probe experiment," *Appl. Phys. A* **110**, 709 (2013).
-    doi:10.1007/s00339-012-7217-7 †
+    doi:10.1007/s00339-012-7217-7; `mouskeftaras_2012`
 13. F. Quéré, S. Guizard and P. Martin, "Time-resolved study of laser-induced breakdown in
     dielectrics," *Europhys. Lett.* **56**, 138 (2001).
-    doi:10.1209/epl/i2001-00499-9 †
+    doi:10.1209/epl/i2001-00499-9; `quere_2001`
 14. S. Xu et al., "Femtosecond laser ablation of crystals SiO₂ and YAG," *Opt. Commun.*
-    **274**, 163 (2007). doi:10.1016/j.optcom.2007.01.079 †
+    **274**, 163 (2007). doi:10.1016/j.optcom.2007.01.079; `xu_2007`
 15. K. Hu et al., "Study on the polarization dependence of nonlinear absorption of
     ultrafast laser pulses in bulk fused silica," *Opt. Express* **30**, 8949 (2022).
-    doi:10.1364/OE.449608 †
+    doi:10.1364/OE.449608; `hu_2022`
 16. T. Tomiki et al., "Optical spectra of Y₃Al₅O₁₂ (YAG) single crystals in the vacuum
     ultraviolet region," *J. Phys. Soc. Jpn.* **58**, 1801 (1989).
-    doi:10.1143/JPSJ.58.1801 †
+    doi:10.1143/JPSJ.58.1801; `tomiki_1989`
 17. Q. Sun et al., "Measurement of the collision time of dense electronic plasma induced
     by a femtosecond laser in fused silica," *Opt. Lett.* **30**, 320 (2005).
-    doi:10.1364/OL.30.000320 †
+    doi:10.1364/OL.30.000320; `sun_2005`
 18. V. E. Gruzdev, "Photoionization rate in wide band-gap crystals," *Phys. Rev. B*
     **75**, 205106 (2007). doi:10.1103/PhysRevB.75.205106 †
 19. G. C. Nagar, D. Dempsey and B. Shim, "Wavelength scaling of electron collision time
     in plasma for strong field laser-matter interactions in solids," *Commun. Phys.*
-    **4** (2021). doi:10.1038/s42005-021-00600-9 †
+    **4** (2021). doi:10.1038/s42005-021-00600-9; `nagar_2021`
 20. P. P. Rajeev, M. Gertsvolf, P. B. Corkum and D. M. Rayner, "Field dependent avalanche
     ionization rates in dielectrics," *Phys. Rev. Lett.* **102**, 083001 (2009).
     doi:10.1103/PhysRevLett.102.083001 †
@@ -1331,7 +1366,7 @@ References marked † are not yet curated as source records.
     Lett.* **14**, 066002 (2017). doi:10.1088/1612-202X/aa6dd3 †
 24. A. Couairon et al., "Filamentation and damage in fused silica induced by tightly
     focused femtosecond laser pulses," *Phys. Rev. B* **71**, 125435 (2005).
-    doi:10.1103/PhysRevB.71.125435
+    doi:10.1103/PhysRevB.71.125435; `couairon_2005`
 25. P. Venkat and T. Otobe, "Electron excitation rate in dielectrics under an intense
     elliptically polarized laser field," *J. Phys. Soc. Jpn.* **91**, 044401 (2022); read
     as a preprint. doi:10.7566/JPSJ.91.044401 †
@@ -1393,3 +1428,9 @@ References marked † are not yet curated as source records.
   ratio; the reason for a missing reference mass; and removal in the energy test.
 - 2026-12-29: Section 4.4 says why the coefficients of Danilov et al. [28], which became
   available after the reviews, are not used.
+- 2026-12-31: Brought up to date with the records merged on 2026-12-30 (TC-1211 to
+  TC-1229). Nine references are now curated. Changed with them: two more records join the
+  move to the new quantity; YAG's gap is stated as not measured; trapping times are filled
+  in; the possible readings of the intensity in Temnov et al. and Okhrimchuk et al.; and
+  Hu et al.'s 1.6 ps curve is a diagnostic until its intensity scale is settled. No equation
+  and no value in the tables of section 4 changed.
