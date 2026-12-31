@@ -6,12 +6,12 @@
 | **Title** | Measured birefringence, and crystal axes modelled as a pair |
 | **Author** | Chris Brahms |
 | **Drafting agent** | Opus 5.6 |
-| **Status** | Draft |
-| **Review status** | In review |
-| **Reviewers** | Opus 5.6 (AI) |
+| **Status** | Accepted |
+| **Review status** | Reviewed |
+| **Reviewers** | Chris Brahms (human); Opus 5.6 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-29 |
-| **Resolution** | — |
+| **Resolution** | Accepted 2026-12-31 by Chris Brahms in [#108](https://github.com/LupoLab/optmat/pull/108). Q1–Q4 and Q6 are settled as section 13 records. Q5 is deferred to Phase 3 for its figure. |
 | **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests and overrides |
 | **Supersedes** | — |
 | **Superseded-by** | — |
@@ -588,3 +588,5 @@ deferred to Phase 3.
   `CrystalBundle` requires (Q4), the measured birefringences of other crystals assigned to
   phases, the trial repeated in the adopted configuration, a rule for held-out data fixed in
   advance, a systematic floor for the uncertainty, and three references added.
+- 2026-12-31: Reviewed by Chris Brahms (human) and accepted in
+  [#108](https://github.com/LupoLab/optmat/pull/108). Q4 settled; the figure of Q5 deferred to Phase 3.
