@@ -747,13 +747,28 @@ deferred to Phase 3.
     10 % of Smartt & Steel's change of retardation.
   - The base: rms 1.1e-5 over Martens (29 lines) and Paschen (30 values), 1.4e-5 over Martens; within
     1.0e-4 of Gifford.
+- **Runs:**
+  - The gate on `8b08ac16`, after the last merge of Phase 2 and the second review: 25,118 passed, 2
+    skipped, full coverage. After it only the gallery example's cells and this report
+    changed, and the documentation was built again.
+  - The stored fit of quartz is reproduced on the same commit. All the stored fits (38 passed) were
+    last run before the last merge of Phase 2, which changed only the paired model and its fitter.
+  - The extraction tests with the group's library only: 51 passed, 43 failed, 449 skipped. The twelve
+    scripts written or changed here pass. The same 43 fail on Phase 2's last commit, `cf937d17`;
+    they are of other sources.
+  - The release tests: 4 passed, 1 failed. The source distribution built in a worktree holds the built
+    documentation ([#37](https://github.com/LupoLab/optmat/issues/37)), which this phase does not
+    touch.
 - **Checked against the primary:** every transcribed table against its image. Errata: the signs of
   four headings, one wavelength of Macé de Lépinay and the sign in one of his formulas, one
   wavelength and one value of [5]. One row of [5] is excluded.
 - **Review:** a fresh-context AI review (Opus 5.6) recomputed the fit, the held-out comparison, the
   sensitivities and the temperature relation, compared the transcriptions with the library, and
   found no error in the fit or the physics. Its findings, a missing erratum (Micheli's 226 nm line)
-  and errors of the text and of one test, are fixed.
+  and errors of the text and of one test, are fixed. A second AI review (Codex), with an addendum
+  (Opus 5.6), recovered the fit with separate code and found no error in the transcribed tables. Following
+  it, the manual gives the uncertainties as computed, TC-1285 states each sensitivity and what
+  the floor leaves out, and TC-1278's comparison for calcite is corrected. The fit is unchanged.
 - **Limitations:**
   - No figure for synthetic quartz, which most waveplates are made of.
   - No temperature dependence, absorption or optical rotation in the models.
