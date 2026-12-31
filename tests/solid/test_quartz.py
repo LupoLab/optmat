@@ -150,9 +150,11 @@ def test_the_relation_is_the_sources():
     assert isinstance(coefficients, dict)
     c = {name: float(value) for name, value in coefficients.items()}
     relation = _relation()
-    assert relation.constant == pytest.approx(-1e-6 * c["change"], rel=1e-12)
-    assert relation.slope_um2 == pytest.approx(-1e-6 * c["change_square"], rel=1e-12)
-    assert relation.quadratic == pytest.approx(1 / c["quadratic_c"], rel=1e-12)
+    assert relation.constant == pytest.approx(-1e-6 * c["change"], rel=1e-12, abs=0)
+    assert relation.slope_um2 == pytest.approx(
+        -1e-6 * c["change_square"], rel=1e-12, abs=0
+    )
+    assert relation.quadratic == pytest.approx(1 / c["quadratic_c"], rel=1e-12, abs=0)
     # The formula against his table, in both columns: 1.4e-6, and 3 % of A.
     data = _dataset("mace_de_lepinay_1892/birefringence_0C")
     um = np.array([float(x) for x in data.abscissae])

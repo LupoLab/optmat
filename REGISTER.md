@@ -34906,10 +34906,14 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   | gifford_1902, 226-300 nm | 20, 29 | +1.05e-3 | 16 | 10 |
   | gifford_1902, above 300 nm | 8.5, 15 | -0.03e-3 | 8.5 | 10 |
 
-  All pass. The largest ratio is 1.56, Gifford's four lines below 300 nm.
+  All pass. The largest ratio is 1.56, Gifford's four lines below 300 nm. Martens and Gifford have one factor
+  for each window, as in the OEP's trial; whether it should be one for each source, as its
+  section 8 says, is open (Phase 2's report).
 - **Decision (proposed), the floor:** 3e-5 below 0.31 µm, 2e-6 to 0.43, 1e-6 to 0.7 and 3e-6 to 2.0
   µm, from these residuals. It also covers the relation's error over 2 to 4 K: 1.0e-6 at 231
-  nm if Micheli is right, 1.5e-6 at 2 µm for 20 %.
+  nm if Micheli is right, 1.5e-6 at 2 µm for 20 %. It only just covers
+  the relation's shape: with no wavelength slope, or twice the slope, the fit moves by 3.0e-6
+  at 2 µm.
 - **Sensitivity:** without Chandrasekharan & Damany the fit is 1.9e-5 lower at 224 nm and Gifford's
   ultraviolet lines fail the rule. With Shields & Ellis to 1.5 or to 2.6 µm it moves by -3.7e-6
   or +2.9e-6 at 2.0 µm, and by 0.2e-6 or less in the visible.
