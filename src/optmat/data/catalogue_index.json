@@ -238,7 +238,7 @@
 "geohegan_1986": {"size": 8604, "datasets": [["Kr", "excited_state_photoionization_cross_section"], ["Kr", "multiphoton_ionization_cross_section"]], "formulas": []},
 "gerardo_1974": {"size": 5637, "datasets": [["Xe", "oscillator_strength"], ["Kr", "oscillator_strength"]], "formulas": []},
 "gernert_2013": {"size": 3139, "datasets": [], "formulas": []},
-"gifford_1902": {"size": 6717, "datasets": [["CaCO3", "refractive_index"], ["SiO2_quartz", "refractive_index"]], "formulas": []},
+"gifford_1902": {"size": 6641, "datasets": [["CaCO3", "refractive_index"], ["SiO2_quartz", "refractive_index"]], "formulas": []},
 "gill_1963": {"size": 7071, "datasets": [["Ar", "refractivity"], ["H2", "refractivity"], ["N2", "refractivity"], ["Kr", "refractivity"], ["Kr", "refractivity_ratio"], ["Xe", "refractivity_ratio"], ["H2", "refractivity_ratio"], ["N2", "refractivity_ratio"], ["He", "refractivity"]], "formulas": []},
 "gkortsas_2011": {"size": 2308, "datasets": [], "formulas": []},
 "golovanov_2020": {"size": 4410, "datasets": [], "formulas": []},
