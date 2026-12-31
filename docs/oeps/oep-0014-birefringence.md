@@ -6,12 +6,12 @@
 | **Title** | Measured birefringence, and crystal axes modelled as a pair |
 | **Author** | Chris Brahms |
 | **Drafting agent** | Opus 5.6 |
-| **Status** | Draft |
-| **Review status** | In review |
-| **Reviewers** | Opus 5.6 (AI) |
+| **Status** | Accepted |
+| **Review status** | Reviewed |
+| **Reviewers** | Chris Brahms (human); Opus 5.6 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-29 |
-| **Resolution** | — |
+| **Resolution** | Accepted 2026-12-31 by Chris Brahms in [#108](https://github.com/LupoLab/optmat/pull/108). Q1–Q4 and Q6 are settled as section 13 records. Q5 is deferred to Phase 3 for its figure. |
 | **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests and overrides |
 | **Supersedes** | — |
 | **Superseded-by** | — |
@@ -58,27 +58,34 @@ retardation at all. The accuracy that matters is that of the difference.
   that measure only the group value are not curated as `birefringence`.
 - **Temperature-dependent models.** The quartz pair is given at one temperature.
 - **Index at an angle, walk-off and phase matching,** which solprop derives.
-- **Calcite, YVO₄, MgF₂ below 203 nm and α-BBO.** They can use the new quantity. Their
-  sources and any published formulas follow the existing recipes.
+- **New models of other crystals.** The helpers serve every crystal with a recommended
+  model of each axis, but only quartz gets a paired model here. Section 5 says which of the
+  measured birefringences of other crystals are curated, and which stay out.
+- **Quartz's second-order response.** A crystal record for quartz ([OEP 9](oep-0009-quadratic-crystals.md))
+  also needs its point group and its quadratic tensor.
 
 ### 3. Context
 
 **What optmat has:**
 - `refractive_index`, with `parameters.axis`, and `thermo_optic_coefficient`
-  ({doc}`../data`; TC-319). Nothing holds a difference of two axes. The record
-  `dodge_1984` notes MgF₂'s tabulated birefringence as having no quantity.
+  ({doc}`../data`; TC-319). Nothing holds a difference of two axes. Measured or tabulated
+  birefringences of MgF₂, calcite, YVO₄ and α-BBO are waiting for a quantity (section 5).
 - Published Sellmeier formulas, one model per axis ({doc}`../solid`), made absolute from
   room air (TC-398, TC-546) or nitrogen (TC-545).
-- Recommended pairs for MgF₂, sapphire and BBO ({doc}`../crystals`). Sapphire's two
+- Recommended pairs for five uniaxial crystals: MgF₂, sapphire, BBO, YVO₄ (TC-1234) and
+  calcite (TC-1241) ({doc}`../crystals`). Sapphire's two
   formulas were chosen as a pair so that the birefringence comes from one determination
   (TC-651). For BBO, two sources differ by 6–9e-4 in each index but by at most 2.6e-4 in
   the birefringence (TC-1095). Both cases show the need this OEP addresses.
+  α-BBO has indices but no recommended model (TC-1246).
 - `SiO2_quartz`, registered with axes `o` and `e`, with no recommended dispersion model.
 
-**Related proposals.** [OEP 9](oep-0009-quadratic-crystals.md) proposes a crystal record
-that names the linear model of each axis and gives the whole crystal one digest. A paired
-model is an ordinary per-axis model, so it can be named there unchanged. Neither proposal
-depends on the other.
+**Related proposals.** [OEP 9](oep-0009-quadratic-crystals.md) is in progress. Its crystal
+record, `CrystalBundle`, names the linear model of each axis, holds them at one temperature
+and gives the whole crystal one digest. It refuses a model that states another temperature.
+A paired model is an ordinary per-axis model and can be named there, provided that both rays
+state the same temperature (Q4). This proposal does not need OEP 9's remaining phases.
+[OEP 13](oep-0013-solid-ionisation.md) uses quartz only for ionisation and damage.
 
 **Issues.** None asks for this directly.
 - [#28](https://github.com/LupoLab/optmat/issues/28) lists the principal indices of
@@ -86,7 +93,8 @@ depends on the other.
 - [#24](https://github.com/LupoLab/optmat/issues/24) covers further solids by the existing
   recipe. Quartz is not on its list.
 - [#31](https://github.com/LupoLab/optmat/issues/31) collects papers wanted. Carvallo's
-  1898 infrared indices of quartz [10] belong there (Q2).
+  1898 infrared indices of quartz [10] belong there (Q2). They are not the paper on calcite
+  from the same year that {doc}`../wanted` lists.
 
 ### 4. Theory
 
@@ -97,8 +105,8 @@ For two principal axes $a$ and $b$ of a crystal,
 $$\Delta n_{ab}(\lambda) = n_a(\lambda) - n_b(\lambda),$$
 
 with both indices absolute, at the same vacuum wavelength and temperature. For a uniaxial
-crystal optmat uses $\Delta n = n_e - n_o$. In the visible it is positive for quartz and
-MgF₂, and negative for calcite, sapphire and both phases of BaB₂O₄. The sign can change
+crystal optmat uses $\Delta n = n_e - n_o$. In the visible it is positive for quartz, MgF₂
+and YVO₄, and negative for calcite, sapphire and both phases of BaB₂O₄. The sign can change
 with wavelength: BBO's recommended pair crosses zero at 4.63 µm (TC-1095).
 
 The order is stored with the data because printed signs cannot be relied on. Dodge
@@ -156,6 +164,7 @@ $\lambda$ the vacuum wavelength:
 $$\Delta n(\lambda) = A + \frac{B\lambda^2}{\lambda^2 - C} +
 \frac{D\lambda^2}{\lambda^2 - E}.$$
 
+Ghosh used this form for the birefringence of quartz and calcite ([15], Eq. 3).
 Each index is dominated by one effective resonance on each side of the window, so to first
 order their difference has the same shape. $E$ is fixed at the infrared pole of the base
 formula and the other four are fitted. This is an interpolation formula. Its terms are not
@@ -163,7 +172,8 @@ to be read as oscillators.
 
 **A trial fit** was made to size the design. It used preliminary transcriptions of the
 tables, not yet extracted from the group library, and no correction for the medium. Its
-numbers must be repeated in Phase 3 and are not data.
+numbers must be repeated in Phase 3 and are not data. The second review repeated it
+independently, with the same conclusions.
 
 - Fitted: Smartt & Steel (weight 1e-6) and Shields & Ellis (3e-6, about their scatter).
 - Shields & Ellis's values were taken from 22 °C to 20 °C with Macé de Lépinay's formula
@@ -180,8 +190,10 @@ Each cell gives the rms and the largest residual, in units of 1e-6.
 | Shields & Ellis, fitted part | 2.4 / 5.4 | 2.5 / 5.8 | 2.4 / 5.4 |
 | Held out: Shields & Ellis, 11 values, 2.05–2.60 µm | 4.9 / 7.3 | (fitted) | 5.1 / 7.5 |
 | Held out: Macé de Lépinay's formula, 310–430 nm | 0.8 / 1.4 | 3.8 / 8.9 | 1.8 / 3.1 |
-| Held out: Martens, 10 values, 224–300 nm | 22 / 54 | 49 / 120 | 20 / 29 |
+| Held out: Martens, 10 values, 224–300 nm | 22 / 52 | 52 / 115 | 14 / 24 |
 | Chandrasekharan & Damany, 10 values, 192–302 nm | 50 / 84 (held out) | 140 / 250 (held out) | 23 / 57 (fitted) |
+
+Martens' values are taken at the wavelengths of his Table 1 (section 5).
 
 What it shows:
 - Four parameters hold the two precise sources in the visible and to 2.0 µm.
@@ -193,6 +205,28 @@ What it shows:
   the largest deviation from Macé de Lépinay's formula is 6.6, not 1.4.
 - Below 185 nm the form fails, by up to several 1e-4.
 
+**The adopted configuration.** The trial was then repeated as the fit is now specified
+(section 7): everything absolute and at 18 °C, [1] and [2] to 2.0 µm and [5] fitted, and a
+scale factor for [5] too, with a prior of 1e-3 for its thickness, printed as 0.498 mm. The
+fitted data keep residuals of 0.4 / 0.9 ([1]), 2.4 / 5.4 ([2]) and 17 / 45 ([5]). The scale
+factor of [5] comes out at 1.1e-3.
+
+Each held-out source is compared twice: as it stands, and after one scale factor for its
+crystal, with a prior of 3e-3 for the specimen (section 4.5). Units are 1e-6.
+
+| Held out | As it stands, rms / largest | Scale factor | After it, rms / largest | Stated error |
+|---|---|---|---|---|
+| Macé de Lépinay, 11 lines below 434 nm | 1.1 / 1.8 | −0.1e-3 | 0.4 / 0.7 | 1 |
+| Bréhat et al., without 578 nm | 3.8 / 5.9 | +0.4e-3 | 2.0 / 2.7 | 2 |
+| Nagib et al., 33 rows | 6.6 / 13 | +0.4e-3 | 5.6 / 16 | 6 |
+| Martens, 224–300 nm | 15 / 30 | 0.0e-3 | 15 / 30 | 14 (two last digits) |
+| Martens, above 300 nm | 8.7 / 19 | −0.3e-3 | 8.1 / 17 | 14 (two last digits) |
+| Gifford, 226–300 nm, without 244.6 nm | 18 / 27 | +0.9e-3 | 15 / 16 | 10 |
+| Gifford, above 300 nm | 8.2 / 15 | +0.1e-3 | 8.2 / 15 | 10 |
+
+The error given for Macé de Lépinay is Bréhat et al.'s account of his precision ([11],
+p. 228); his own statement is to be read in Phase 3.
+
 #### 4.5 What the model leaves out
 
 - **Light along the optic axis.** Quartz is optically active. The principal indices
@@ -203,6 +237,11 @@ What it shows:
   The 2 K between the two fitted sources moves
   $\Delta n$ by 2–4e-6, more than Smartt and Steel's accuracy, so the fit reduces its data
   to one temperature, and the correction carries its own uncertainty.
+  - De Nicola et al. [16] give −1.01e-6 per K at 632.8 nm and 25 °C, 12 % smaller than the
+    formula there. Micheli's prism values [17] give −1.04e-6 at 589 nm (mean 61 °C), 15 %
+    smaller, but only −0.6e-6 at 231 nm, half of the formula.
+  - Over the 2 to 4 K of the reduction these differences are 0.7e-6 or less in the visible and
+    2e-6 or less at 231 nm. Towards 2 µm nothing checks the formula.
 - **Thermal expansion.** Papers often print the change of *retardation* with temperature,
   which includes the plate's expansion. It is not $d\Delta n/dT$ and is not curated as
   such.
@@ -210,27 +249,33 @@ What it shows:
   9e-4 of $\Delta n$ in Ennos and Opperman [6], and about 3e-3 between two samples in
   Beckers [7]. A model's uncertainty for an arbitrary piece of quartz is therefore
   1–3e-5, not 1e-6. Smartt and Steel used each plate's minimum thickness, which gives the
-  largest birefringence (p. 710), so their values lean towards a perfect crystal.
+  largest birefringence (p. 710), so their values lean towards a perfect crystal. The one
+  synthetic plate in hand is that of [5].
 
 ### 5. Primary sources and data
 
-None of the quartz sources is a curated record yet. All are in the group library, some
-still being processed. "Read" means read from page images during drafting.
+All sources but [10] are published in the group library. [8], [14] and [17] already have
+records, `martens_1901`, `gifford_1902` and `micheli_1902`, which hold calcite only. Phase 3
+extends those records and their extraction scripts with the quartz tables. The others are
+new. "Read" means read from page images during drafting.
 
 | Ref. | What | Use | State |
 |---|---|---|---|
 | [1] Smartt & Steel 1959, Table II | $\Delta n$, 13 lines, 434–668 nm, 20 °C, ±1e-6 | Fitted | Read |
 | [2] Shields & Ellis 1956, Table I | $\Delta n$, 41 values, 0.60–2.60 µm, 22 °C | Fitted | Read |
-| [3] Macé de Lépinay 1892 | Table of 16 measured lines, 310–688 nm, at 0 °C, with each line's temperature coefficient; formula $\Delta n(\lambda, t)$ | Validator; temperature reduction | Read. The formula on p. 30 prints a sign in its temperature term that the one on p. 31 and [6] contradict: a formula correction. A first reading gives his reference as air at 0 °C and 760 mm; to confirm |
-| [4] Bürer & Katzin 1967 | $n_o$ formula, 0.224–3.09 µm, fitted by them to [8] and [9] | Base model | Partly read. Temperature and medium not stated (Q6) |
-| [5] Chandrasekharan & Damany 1968, Table III | $\Delta n$, 150–302 nm | Fitted from 192 nm, its first usable row above 185 nm (Q3) | Read. Column heading has the sign reversed; one row unusable |
+| [3] Macé de Lépinay 1892 | Table of 16 measured lines, 310–688 nm, at 0 °C, with each line's temperature coefficient; formula $\Delta n(\lambda, t)$ | Validator; temperature reduction | Read. The formula on p. 30 prints a sign in its temperature term that the one on p. 31 and [6] contradict: a formula correction. Wavelengths and indices are relative to air at 0 °C and normal pressure (p. 24), so the factor of 4.2 is 1.000292 |
+| [4] Bürer & Katzin 1967 | $n_o$ formula, 0.224–3.09 µm, fitted by them to [8] and [9] | Base model | Partly read. Temperature and medium not stated (Q6). Rms of the fit 0.93e-5 |
+| [5] Chandrasekharan & Damany 1968, Table III | $\Delta n$, 150–302 nm | Fitted from 192 nm, its first usable row above 185 nm (Q3) | Read. A synthetic plate, 0.498 mm thick, at "room temperature". Column heading has the sign reversed; one row unusable |
 | [6] Ennos & Opperman 1966 | Variation among natural crystals | Uncertainty | Read |
 | [7] Beckers 1967, Table I | $\Delta n$ of two samples, 41–43 °C | Uncertainty; validator | Read |
-| [8] Martens 1901 | $n_o$ and $n_e$, 185 nm to visible, 18 °C | Checks the base; $n_e - n_o$ is the ultraviolet validator | Read. Wavelengths printed to 1 nm only |
+| [8] Martens 1901 | $n_o$ and $n_e$, 185 nm to visible, 18 °C | Checks the base; $n_e - n_o$ is the ultraviolet validator | Read. The index table names its lines by whole nanometres; the wavelengths are those of his Table 1 (p. 610), as for calcite (TC-1237). Relative to air (p. 611) |
 | [9] Paschen 1911 | $n_o$, 0.546–3.09 µm, 18 °C | Checks the base | Read |
-| [11] Bréhat et al. 1999, Table 4 | $\Delta n$ "in air", 435.8, 546.1, 578 and 632.8 nm, ±2e-6 | Validator | Text layer read. Within 5e-6 of the trial fit at three lines; 1.1e-5 high at 578 nm |
+| [11] Bréhat et al. 1999, Table 4 | $\Delta n$ "in air", 435.8, 546.1, 578 and 632.8 nm, ±2e-6 | Validator | Text layer read. Natural quartz. Within 6e-6 of the trial fit at three lines; 1.2e-5 high at 578 nm |
 | [12] Nagib et al. 2003 | $\Delta n$, 371–794 nm, 23 °C, ±6e-6 | Validator: the measured rows only, not the interpolated ones | Text layer read |
-| [13] Maillard 1971 | $\Delta n$ = 0.00659 ± 2e-5 at 3.391 µm | Bears on Q2; the trial formula extrapolates to 0.00665 | Text layer read |
+| [13] Maillard 1971 | $\Delta n$ = 0.00659 at 3.391 µm and 0.00642 at 3.508 µm, both ± 2e-5 | Bears on Q2; the trial formula extrapolates to 0.00666 and 0.00648 | Text layer read. Finds his values consistent with [2] up to 2.6 µm |
+| [14] Gifford 1902 | $n_o$ and $n_e$, 226.5–795 nm, 15 °C | Checks the base; $n_e - n_o$ is a validator | Text layer read. The line at 244.586 nm is set aside: its $n_o$ is 6e-4 from the formula, as it is for calcite (TC-1239) |
+| [16] De Nicola et al. 1994 | $d(n_e - n_o)/dT$ at 632.8 nm, 25–300 °C; the expansion they use, 13.6e-6 per K at 20 °C | Checks the temperature reduction | Text layer read. The expansion is quoted from a handbook |
+| [17] Micheli 1902, Table 7 | $dn_o/dT$ and $dn_e/dT$, 202–643 nm, mean 61 °C | Checks the temperature reduction | Text layer read |
 | [10] Carvallo 1898 | $n_o$ and $n_e$ in the infrared, to 2.17 µm | Bears on Q2 | **Not in hand** |
 
 **A disagreement to resolve.** Shields and Ellis report that beyond 2.0 µm their directly
@@ -256,17 +301,37 @@ closer to the formula than the 2–3 % in dispute, but that does not show they a
     single minimum. The table scatters less than that, so its values are presumably
     smoothed and their errors correlated.
 - The temperature reduction of [2] is given an uncertainty of its own.
-- The pair states two uncertainties: that of the fit, from its covariance, and that of the
-  specimen (Q5). Both go in the model's stated uncertainty (section 6).
+- The pair states two uncertainties, kept apart in the model's record (section 6):
+  - **the fit's:** its covariance combined with a systematic floor. The covariance alone is
+    too small: 0.3e-6 at 589 nm and 8e-6 at 224 nm in the trial, where the held-out data
+    scatter by 15e-6 and single values of [5] miss by up to 45e-6. The floor is set in Phase 3
+    from the residuals. The trial suggests about 3e-5 below 0.31 µm, 2e-6 to 0.43 µm,
+    1e-6 to 0.7 µm and 3e-6 to 2.0 µm;
+  - **the specimen's:** a relative term, a fraction of $\Delta n$ (Q5).
+
+**Birefringence of other crystals.** Several records on `main` wait for this quantity.
+
+| Data | Now | Here |
+|---|---|---|
+| MgF₂, Dodge's column | In the notes of `dodge_1984` | Phase 1, `use = "check"`: it is computed from his formulas, not measured |
+| Calcite, Smartt & Steel [1], Table IV | Typed into a test (TC-1241) | Phase 3, with the quartz table; the test then reads the record |
+| MgF₂ and sapphire, [5], Tables I and II | Not curated (TC-1244) | Phase 3, with the quartz table. MgF₂'s heading has the sign reversed too |
+| YVO₄, Luo et al. | Not curated (TC-1235) | Out: the fringe order is open |
+| α-BBO, values listed by Zhou et al. | Not curated (TC-1245) | Out |
+| A joint fit of MgF₂ below 203 nm | Open (TC-1244) | Out; the data of [5] make it possible |
+
+The $n_e$ of `laporte_1983` was deduced from a measured birefringence, so it is no
+independent check of one.
 
 **Vocabulary.** One new quantity in the existing `refractive` family, dimensionless:
 
 `birefringence`: the phase birefringence $n_a - n_b$ of two principal axes of a solid.
 - `axes`, required: the ordered pair, `["e", "o"]` for $n_e - n_o$. The loader checks
-  that they are two different axes registered for the material.
+  that they are two different axes registered for the material, by their registered names.
 - `index_medium`, required: `vacuum`, `air` or `not stated`, as for a solid's index. A
   medium inferred by the curator is recorded as `air`, with the inference in the notes and
-  the register. For `air` the loader requires the air's temperature.
+  the register. For `air` the loader requires `air_temperature_k` or `temperature_k`. This
+  check is new: for an index, only the fitter asks for it.
 - `temperature_k`, where stated.
 
 A printed value whose sign contradicts its axes is corrected by an erratum.
@@ -294,12 +359,17 @@ birefringence("MgF2", 800e-9)            # works for every crystal with both axe
   - Each model warns outside its own range, as now.
 - The paired model is an ordinary `Model`: permittivity, derivative, group index, GVD,
   range, citation and status, with nothing new for solprop to learn.
+- It states a `temperature`, that of its base. Building it on a base at another temperature
+  is an error. The recommended models of the two rays therefore state the same temperature,
+  as a `CrystalBundle` requires.
+- Its sources are those of its base and of the fitted birefringence data. They are listed
+  explicitly, because the default takes the source from the model's name, which here is `fit`.
 - Its qualified range is the overlap of the base's range and the birefringence's.
 - Its identity includes the base model's own record and the birefringence coefficients.
   Changing either changes the digest. The field is called `base_model`, because
   `Identified.base` already exists and is left out of the digest.
-- Its stated uncertainty gives the fit's and the specimen's separately, for the
-  birefringence. The base's is the base's own.
+- Its stated uncertainty gives the fit's, floor included, and the specimen's separately, for
+  the birefringence. The base's is the base's own.
 - `with_parameters` accepts the birefringence coefficients and the base model. An override
   recomputes the range and drops the covariance, as for the fitted silica. Overriding
   the base of one axis does not change the other axis's own model. The documentation says
@@ -314,7 +384,7 @@ birefringence("MgF2", 800e-9)            # works for every crystal with both axe
 | **A. Base model plus fitted $\Delta n$ (recommended)** | Uses each measurement for what it measures best. Keeps a published $n_o$. Small, linear in three of four parameters | A new model class |
 | B. Joint fit of both rays to indices and birefringence | One consistent fit, with correlated uncertainties | Refits $n_o$ from 1901–1911 data whose medium must be inferred. $\Delta n$ is still a small difference of two large terms |
 | C. Tabulate $n_o + \Delta n$ and fit a Sellmeier formula | No new class | Derived values stored as data. The link to the measurement is lost |
-| D. Two published formulas | Nothing new | No published quartz pair found reaches the accuracy of [1] |
+| D. Published formulas, two for the indices or Ghosh's [15] for $\Delta n$ | Nothing new, or no fit | No published quartz pair found reaches the accuracy of [1]. Ghosh's formula is within 4e-6 of [1] but 2e-5 from the trial fit at 2 µm, and states no medium |
 
 **Layout.** Everything is in `optmat.solid`:
 - the class in `optmat.solid.models.paired`, the helpers in `optmat.solid.birefringence`;
@@ -338,8 +408,10 @@ the paired models beside the existing ones.
   correction, but is not a model. The fit's temperature reduction uses his coefficients
   through a small function of its own, tested against his table.
 
-**Fit.** Weighted least squares on $\Delta n$, made absolute and reduced to 20 °C, with
-the covariance stored and propagated. The cost is negligible. No new dependency.
+**Fit.** Weighted least squares on $\Delta n$, made absolute and reduced to 18 °C (Q4), with
+the covariance stored and propagated. [2] and [5] have a scale factor each, with the priors
+of section 4.4. The coefficients are strongly correlated (up to 0.99997 in the trial), so
+they are stored at full precision. The cost is negligible. No new dependency.
 
 ### 8. Verification and validation
 
@@ -348,21 +420,34 @@ the covariance stored and propagated. The cost is negligible. No new dependency.
 | Identity of the pair | $n_e - n_o$ of the models against the formula of 4.4 | Rounding |
 | Derivatives | $d\epsilon/d\omega$ against a numerical derivative | The difference scheme's error |
 | Medium | A synthetic retardation reduced with air and vacuum wavelengths gives one $\Delta n$ | Rounding |
-| Sign | Quartz and MgF₂ positive and sapphire negative over their ranges; BBO negative below 4.6 µm | Exact |
+| Sign | Quartz, MgF₂ and YVO₄ positive, sapphire and calcite negative, over their ranges; BBO negative below 4.6 µm | Exact |
+| Temperature | A paired model on a base at another temperature is refused; quartz's two models state one temperature | Exact |
 | Fitted data | [1] and [2] | Their stated or derived accuracy |
-| Held out | Macé de Lépinay's 11 measured lines below 434 nm | His stated precision and the 20 K reduction from 0 °C (trial: 2.7e-6 at most) |
-| Held out | Bréhat et al.'s four lines; Nagib et al.'s measured rows | Their stated ±2e-6 and ±6e-6, with the specimen's variation. The 578 nm line is expected to fail and is registered |
-| Held out | Martens' $n_e - n_o$, 224–300 nm and above | Two last digits combined, and the effect of his 1 nm rounding (trial: 2.9e-5 at most below 300 nm, 1.9e-5 above) |
-| Group birefringence | $\partial\Delta n/\partial\lambda$ printed by Smartt & Steel at 13 lines, from the band spacing | Their ±1.5 cm⁻¹ (trial: rms 1.8, largest 3.8 cm⁻¹) |
-| Temperature reduction | Smartt & Steel's change of retardation from 20 to 40 °C, less the plate's expansion | Their ±0.0001 |
-| Base | Bürer & Katzin's formula against Martens' and Paschen's tables: a reproduction, since it was fitted to them | The rms they state |
-| Base, independent | The formula against Gifford's 1902 ordinary indices [14] | His fifth decimal |
+| Held out | $\Delta n$ of Macé de Lépinay below 434 nm, Bréhat et al., Nagib et al.'s measured rows, Martens and Gifford | The rule below |
+| Group birefringence | $\partial\Delta n/\partial\lambda$ printed by Smartt & Steel at 13 lines, from the band spacing. They print its size; it is negative | Their ±1.5 cm⁻¹ (trial: rms 1.8, largest 3.8 cm⁻¹) |
+| Temperature reduction | $d\Delta n/dT$ in the visible from Macé de Lépinay's formula against De Nicola et al., Micheli, and Smartt & Steel's change of retardation from 20 to 40 °C less the plate's expansion [16] | 20 % of the coefficient, the uncertainty then given to the reduction in the visible (trial: 12 %, 15 % and about 5 %) |
+| Base | Bürer & Katzin's formula against Martens' and Paschen's tables: a reproduction, since it was fitted to them | The rms over both tables, against the 0.93e-5 they state (trial: 1.4e-5 over 29 lines of Martens) |
+| Base, independent | The formula against Gifford's 1902 ordinary indices [14], taken from 15 to 18 °C | 1.5e-4: his error, the specimen (his left- and right-handed prisms differ by about 2e-5) and the reduction (trial: 0.6e-4 at most above 250 nm, 1.0e-4 at 226.5 nm). A formula relative to vacuum would miss by 4.2e-4 |
 | Existing crystals | MgF₂'s helper result against Dodge's printed birefringence column, with the medium factor of 4.2 | The column's last digit |
+
+**The rule for held-out birefringence.** It is fixed here, before the fit.
+- Each source gets one scale factor for its crystal, with a prior of 3e-3. The scale factor
+  must lie within the prior's width.
+- After it, the rms residual must be below twice the source's stated error (last column of the
+  second table in section 4.4). In the trial the largest ratio is 1.5.
+- The residuals before the scale factor are reported too.
+- Two lines are set aside beforehand and registered. Bréhat et al.'s at 578 nm is 1.1e-5 above
+  what Smartt and Steel measured at the two mercury lines there, 577.0 and 579.1 nm.
+  Gifford's at 244.6 nm is wrong in $n_o$ itself (section 5).
+
+A source that fails is not dropped: Phase 3 reports it and the model stays provisional until
+the maintainers decide.
 
 **How independent the validators are.** Macé de Lépinay's lines below 434 nm are not fitted
 and lie outside the range of [2]. They are not fully independent, because his temperature
-coefficients take [2] to 20 °C, which moves the fit slightly. Bréhat et al., Nagib et al.
-and Martens are independent of the fit.
+coefficients take [1] and [2] to 18 °C, which moves the fit slightly. Bréhat et al., Nagib
+et al., Martens and Gifford are independent of the fit's data. The same coefficients take
+those not measured at 18 °C to it.
 
 ### 9. Documentation
 
@@ -377,7 +462,7 @@ and Martens are independent of the fit.
 - No recommended model changes. Quartz gains one, where it has none.
 - No stored fit is re-run. The public interface gains two modules, `optmat.solid.birefringence`
   and `optmat.solid.models.paired`.
-- The three existing uniaxial pairs work with the helpers and are otherwise untouched.
+- The five existing uniaxial pairs work with the helpers and are otherwise untouched.
 - solprop reads a paired model as any other axis model. Whether it admits quartz as a
   built-in is solprop's decision
   ([solprop #293](https://github.com/LupoLab/solprop/issues/293)).
@@ -396,48 +481,56 @@ and Martens are independent of the fit.
 ### 12. Phases
 
 1. **The quantity and the helpers.** `birefringence` in the vocabulary, the loader's checks,
-   the two functions, their tests on MgF₂, sapphire and BBO, and the manual. No quartz data.
+   the two functions, their tests on MgF₂, sapphire, BBO, YVO₄ and calcite, Dodge's
+   birefringence column, and the manual. No quartz data.
 2. **The paired model and its fitter,** tested on synthetic data with known coefficients,
    scale and temperature. No recommended model changes.
-3. **Quartz.** Records and extraction of the sources of section 5, errata, the fit, the
-   recommended models and the manual page. Register entries for each source and its medium,
+3. **Quartz.** Records and extraction of the sources of section 5, new or extended, errata,
+   the fit, the recommended models and the manual page. Also the birefringences of calcite,
+   MgF₂ and sapphire in [1] and [5]. Register entries for each source and its medium,
    the temperature reduction, the range and the held-out checks.
 
-Phase 3 needs the sources to be published in the group library, because extraction reads
-its verified tables. Phases 1 and 2 do not.
+Extraction reads the group library's verified tables. All of Phase 3's sources are published
+there, except [10], which it does not need.
 
 ### 13. Open questions
 
-Q1–Q3 and Q6 were settled by the author on 2026-12-29. Q4 and Q5 are deferred to Phase 3, each with a recommendation.
+Q1–Q3 and Q6 were settled by the author on 2026-12-29, and Q4 on 2026-12-31. The figure of Q5 is
+deferred to Phase 3.
 
 - **Q1 (settled). The medium of the birefringence sources.** Smartt and Steel print 5876,
   5461 and 4358 Å, the lines' wavelengths in air (in vacuum they would round to 5877, 5462
   and 4360), so their wavelengths are in air. That the same wavelengths went into the
   retardation is an inference. Shields and Ellis give no such evidence. Decided: read
-  both as air and register the inference. The choice moves $\Delta n$ by 2.5e-6.
+  both as air and register the inference. The choice moves $\Delta n$ by 2.5e-6. [5] states no
+  medium either and is read the same way; there the choice is far below its scatter.
 - **Q2 (settled). The long-wavelength limit.** 2.0 µm, up to which Shields and Ellis agree with the
   tabulated indices, or 2.6 µm, where their data end. Decided: 2.0 µm, extended later
   if Carvallo [10] or another source resolves the disagreement.
 - **Q3 (settled). The short-wavelength limit.** 310 nm on [1]–[3], or 224 nm, where the base formula
   begins, by also fitting [5]. Decided: 224 nm, with Martens held out as the validator
   below 310 nm and an uncertainty of about 3e-5 stated there.
-- **Q4 (Phase 3). The temperature.** The base formula rests on data at 18 °C and the
-  birefringence on 20 °C. The 2 K changes $n_o$ by about 1e-5 and does not affect
-  $\Delta n$. Recommended: label the pair 20 °C, correct $n_o$ only if a dn/dT is curated,
-  and state the difference.
-- **Q5 (Phase 3). The specimen's uncertainty.** Recommended: one figure, 3e-3 of
-  $\Delta n$, the largest variation found, stated as applying to natural quartz. No source
-  in hand covers synthetic quartz, and the manual says so.
+- **Q4 (settled). The temperature.** The base formula rests on data at 18 °C, the
+  birefringence on 20 and 22 °C, and a `CrystalBundle` needs both rays at one temperature.
+  Decided: 18 °C for both. The published $n_o$ stays as printed, and $\Delta n$ moves by 2.2e-6
+  in the visible and 3.8e-6 at 2 µm. The alternative, 20 °C, needs $n_o$ corrected by 1.3e-5
+  (Micheli [17]), so the base would no longer be a published formula. The cost is that [2] is
+  reduced over 4 K, not 2, by coefficients that are extrapolated beyond 688 nm.
+- **Q5 (the figure in Phase 3). The specimen's uncertainty.** It is a separate relative term
+  (section 5). Recommended: 3e-3 of $\Delta n$, the largest variation found, stated as applying
+  to natural quartz. One synthetic plate is in hand, that of [5]. Its thickness is known to
+  about 1e-3 only, so it cannot give a figure for synthetic quartz, and the manual says so.
 - **Q6 (settled). The medium and temperature of the base formula.** Bürer and Katzin state neither.
   This matters far more than Q1: reading a relative index as absolute puts $n_o$ and $n_e$
   both 4.2e-4 low, though $\Delta n$ is unaffected. Decided: relative to air at 18 °C,
   inferred from the prism method and temperature of the two sources it fits, as for the
-  prism papers of TC-546. Gifford's independent indices [14] check the scale, but they are
-  relative to air too, so they cannot confirm the inference.
+  prism papers of TC-546. The evidence is now stronger. Martens says that his values are
+  usually those in air (p. 611), and the formula reproduces them to 1.4e-5 rms, where one
+  relative to vacuum would lie 4.2e-4 higher. The temperature remains inferred.
 
 ### 14. References
 
-None of these is yet a curated source record.
+[8], [14] and [17] have a curated record, for calcite; the others have none yet.
 
 1. R. N. Smartt and W. H. Steel, "Birefringence of Quartz and Calcite," *J. Opt. Soc. Am.*
    **49**, 710 (1959). doi:10.1364/josa.49.000710
@@ -469,6 +562,14 @@ None of these is yet a curated source record.
     *Opt. Commun.* (1971). doi:10.1016/0030-4018(71)90239-2
 14. Gifford, "The refractive indices of fluorite, quartz, and calcite," *Proc. R. Soc.
     London* (1902). doi:10.1098/rspl.1902.0033
+15. G. Ghosh, "Dispersion-equation coefficients for the refractive index and birefringence of
+    calcite and quartz crystals," *Opt. Commun.* **163**, 95 (1999).
+    doi:10.1016/s0030-4018(99)00091-7
+16. S. De Nicola et al., "Measurement of the temperature dependence of quartz refractive
+    indices," *Appl. Phys. B* **58**, 133 (1994). doi:10.1007/bf01082347
+17. F. J. Micheli, "Ueber den Einfluss der Temperatur auf die Dispersion ultravioletter
+    Strahlen in Flussspat, Steinsalz, Quarz und Kalkspat," *Ann. Phys.* **312**, 772 (1902).
+    doi:10.1002/andp.19023120404
 
 ## Part II — Implementation record
 
@@ -482,3 +583,10 @@ None of these is yet a curated source record.
   direct measurements added as validators, the base formula's medium raised as Q6, a
   separate fitter and a phase for it, and the interface and identity details corrected.
 - 2026-12-29: Q1–Q3 and Q6 settled by the author, Chris Brahms.
+- 2026-12-31: Reviewed again by Opus 5.6, a fresh instance, against `main` after #89–#104.
+  Revised: the crystals and source records that now exist, one temperature for both rays as
+  `CrystalBundle` requires (Q4), the measured birefringences of other crystals assigned to
+  phases, the trial repeated in the adopted configuration, a rule for held-out data fixed in
+  advance, a systematic floor for the uncertainty, and three references added.
+- 2026-12-31: Reviewed by Chris Brahms (human) and accepted in
+  [#108](https://github.com/LupoLab/optmat/pull/108). Q4 settled; the figure of Q5 deferred to Phase 3.
