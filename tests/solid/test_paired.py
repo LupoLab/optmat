@@ -15,7 +15,7 @@ import pytest
 
 from optmat.constants import C
 from optmat.exceptions import DataError, ModelRangeWarning, OptmatError
-from optmat.solid.models import paired, registry
+from optmat.solid.models import _defaults, paired, registry
 from optmat.solid.models.formulas import published_model
 from optmat.solid.models.paired import PairedModel, from_record, paired_models
 from optmat.solid.models.registry import model, models
@@ -197,6 +197,9 @@ def test_a_narrower_birefringence_narrows_the_range(pair):
         ({"coefficients": COEFFICIENTS | {"C": 0.25}}, "a pole at 0.5 um"),
         ({"coefficients": COEFFICIENTS | {"E": 1.0}}, "a pole at 1 um"),
         ({"status": "provisional"}, "needs a status_reason"),
+        ({"specimen": -3e-3}, "specimen .* not negative"),
+        ({"floor": [[150.0, 2000.0, -1e-6]]}, "floor .* not negative"),
+        ({"floor": [[150.0, 2000.0, math.nan]]}, "floor .* not negative"),
     ],
 )
 def test_malformed_pairs_are_refused(changes, message):
@@ -238,3 +241,23 @@ def test_the_fit_registry_returns_the_stored_pairs(tmp_path, monkeypatch, pair):
     finally:
         paired_models.cache_clear()
         registry._all_models.cache_clear()
+
+
+def test_a_recommended_pair_keeps_its_declared_reason(tmp_path, monkeypatch):
+    # The recommendation gives a model its own reason. A failed check that the
+    # maintainers waived must still be seen beside it.
+    root = tmp_path / "models" / "paired"
+    root.mkdir(parents=True)
+    waiver = "synthetic_1999/check fails: another crystal"
+    record = RECORD | {"status": "comparison", "status_reason": waiver}
+    (root / "MgF2_e.json").write_text(json.dumps(record), encoding="utf-8")
+    monkeypatch.setattr(paired, "SOLID_DATA_DIRECTORY", tmp_path)
+    recommended = {"MgF2": ({"o": BASE, "e": "fit/MgF2_e"}, "the best there is")}
+    monkeypatch.setattr(_defaults, "defaults", lambda: recommended)
+    paired_models.cache_clear()
+    try:
+        stored = paired_models()["fit/MgF2_e"]
+        assert stored.status == "validated"
+        assert stored.status_reason == f"the best there is; {waiver}"
+    finally:
+        paired_models.cache_clear()

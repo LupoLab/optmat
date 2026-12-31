@@ -25,6 +25,7 @@ stored in ``data/solid/models/paired/<name>.json``. They are named ``fit/<name>`
 the other fits are.
 """
 
+import dataclasses
 import functools
 import json
 import math
@@ -229,8 +230,9 @@ class PairedModel(Model):
         DataError
             If the base model is missing, is not of another axis of the same material,
             or is at another temperature or states none; if a coefficient is missing,
-            unknown or not finite, or puts a pole in the model's range; or if the range
-            is not the overlap of the base's and the birefringence's.
+            unknown or not finite, or puts a pole in the model's range; if the floor or
+            the specimen's variation is negative or infinite; or if the range is not the
+            overlap of the base's and the birefringence's.
         """
         super().__post_init__()
         base = self.base_model
@@ -247,10 +249,8 @@ class PairedModel(Model):
             problem = f"has the base {base.name}, which states no temperature"
         elif at != self.temperature:
             problem = f"has the base {base.name} at {at} K, not {self.temperature} K"
-        elif set(self.coefficients) != set(COEFFICIENTS):
-            problem = f"needs the coefficients {', '.join(COEFFICIENTS)}"
-        elif not all(map(math.isfinite, self.coefficients.values())):
-            problem = "needs finite coefficients"
+        elif unusable := self._unusable_numbers():
+            problem = unusable
         elif self.intervals != _overlap(base, self.birefringence_range, self.name):
             problem = "has a range that is not the overlap of its base's and its "
             problem += "birefringence's"
@@ -263,6 +263,24 @@ class PairedModel(Model):
         if problem:
             msg = f"{self.name}: {problem}"
             raise DataError(msg)
+
+    def _unusable_numbers(self) -> str:
+        """Return what is wrong with the coefficients or the uncertainties.
+
+        Returns
+        -------
+        str
+            The problem, empty if there is none.
+        """
+        if set(self.coefficients) != set(COEFFICIENTS):
+            return f"needs the coefficients {', '.join(COEFFICIENTS)}"
+        if not all(map(math.isfinite, self.coefficients.values())):
+            return "needs finite coefficients"
+        if not all(math.isfinite(sigma) and sigma >= 0 for *_, sigma in self.floor):
+            return "needs a floor that is finite, not negative"
+        if self.specimen < 0 or math.isinf(self.specimen):  # NaN: none is stated
+            return "needs a specimen term that is finite, not negative"
+        return ""
 
     def _sources(self) -> tuple[str, ...]:
         """Return the source records of the base and of the birefringence.
@@ -369,8 +387,9 @@ class PairedModel(Model):
         -------
         tuple of numpy.ndarray
             The fit's, its covariance and its systematic floor in quadrature; and the
-            specimen's. Both are NaN outside the model's range or the wavelengths of
-            the floor, and for a model with overrides.
+            specimen's, its relative variation times the birefringence. Both are of the
+            birefringence itself, dimensionless. Both are NaN outside the model's range
+            or the wavelengths of the floor, and for a model with overrides.
         """
         omega = self._omega(wavelength, warn=False)
         vacuum = np.atleast_1d(np.asarray(2 * math.pi * C / omega))
@@ -522,10 +541,17 @@ def paired_models() -> dict[str, PairedModel]:
     Returns
     -------
     dict of str to PairedModel
-        The models.
+        The models. A recommended one gives the recommendation's reason, then the one
+        its configuration declares, if any: a held-out set that fails is named there.
     """
     out = {}
     for path in sorted((SOLID_DATA_DIRECTORY / "models" / "paired").glob("*.json")):
         pair = from_record(json.loads(path.read_text(encoding="utf-8")))
         out[pair.name] = pair
-    return curated(out)
+    stated = curated(out)
+    for name, pair in out.items():
+        reason = stated[name].status_reason
+        if pair.status_reason not in reason:
+            both = f"{reason}; {pair.status_reason}"
+            stated[name] = dataclasses.replace(stated[name], status_reason=both)
+    return stated

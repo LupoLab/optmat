@@ -120,8 +120,9 @@ with $\lambda$ the vacuum wavelength in µm. It is a model like any other, named
   real, so the pair has the absorption of its base, and is for the transparent range only.
 - **Its form is an interpolation**, and its terms are not oscillators.
 - `birefringence_sigma(wavelength)` gives two uncertainties: the fit's, which includes a
-  systematic floor, and the relative variation between crystals. For an arbitrary piece,
-  combine them in quadrature. The index has the uncertainty of the base formula besides.
+  systematic floor, and that from the variation between crystals. Both are one sigma of
+  $\Delta n$ itself; the model's `specimen` is the variation relative to $\Delta n$. For an
+  arbitrary piece, combine them in quadrature. The index has the uncertainty of the base formula besides.
 - `with_parameters` changes the coefficients, the base model or the birefringence's range,
   and drops the uncertainties. Changing the base inside one axis's model does not change
   the other axis's own model.
