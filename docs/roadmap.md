@@ -99,8 +99,8 @@ being implemented.
   pair](oeps/oep-0014-birefringence.md) (In progress). A curated quantity for the directly
   measured difference of two principal indices, with its sign and reference medium
   defined; a model that gives one axis as another's plus a fitted birefringence; and the
-  phase and group birefringence of any curated crystal. The
-  quantity and the last are done; the paired model comes next, then crystalline quartz.
+  phase and group birefringence of any curated crystal. The quantity and the last are
+  done; the paired model comes next, then crystalline quartz.
   Optical rotation is left to a later proposal.
   Tracked in [#97](https://github.com/LupoLab/optmat/issues/97).
 

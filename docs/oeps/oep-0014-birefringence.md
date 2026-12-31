@@ -589,10 +589,13 @@ deferred to Phase 3.
     {doc}`../crystals`.
 - **Deviations from the proposal:**
   - `tools/extract/dodge_1984.py` now reads the group's library, where section 12 says only
-    that the column is added. The two index files it writes are unchanged, byte for byte.
+    that the column is added. The two index files it writes are unchanged, byte for byte. The
+    record's table ids and `identity` are now that library's.
   - The quantity is described on {doc}`../the-data/quantities`, the vocabulary's page, not on
     {doc}`../data` (section 9), which links to it.
-  - The loader also refuses a `temperature_k` or `air_temperature_k` that is not a number.
+  - The loader checks more than section 5 asks: the air's temperature lies between 0 and
+    50 °C, so that a value in Celsius is refused; `temperature_k` is positive or `not
+    stated`; and a single `axis` beside `axes` is refused.
   - Section 8's check of the medium, on a synthetic retardation, moves to Phase 2: the code
     that makes a dataset absolute is the fitter's, and Phase 1 has none to test.
 - **Decisions:** Dodge's column is relative to air, by the same inference as his indices, and
@@ -606,6 +609,9 @@ deferred to Phase 3.
 - **Limitations:** the agreement with Dodge's column is a check of pairing and sign, not of
   accuracy, because the models are the formulas the column was computed from. The helpers give
   no uncertainty.
+- **Review:** a fresh-context AI review (Opus 5.6) recomputed the signs, the values and the
+  comparison with Dodge, and found no error in them. Its findings on the loader's
+  temperatures, the register's cross-references and the wording were checked and applied.
 - **Open questions:** none new.
 - **Handoff:** Phase 2 needs a function that makes a birefringence dataset absolute from its
   `index_medium` and temperature, tested by the check moved above.

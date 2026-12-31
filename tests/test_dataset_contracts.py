@@ -100,6 +100,8 @@ def test_a_birefringence_states_its_axes_and_medium(sample):
         {"index_medium": "air", "temperature_k": 293.15},
         {"index_medium": "vacuum"},
         {"index_medium": "not stated"},
+        {"index_medium": "vacuum", "temperature_k": "not stated"},
+        {"index_medium": "air", "air_temperature_k": 273.15, "temperature_k": 80.0},
     ):
         _birefringence(sample, {"axes": ["o", "e"]} | changes)
     _birefringence(sample, BIREFRINGENCE | {"axes": ["z", "x"]}, material="LBO")
@@ -116,8 +118,16 @@ def test_a_birefringence_states_its_axes_and_medium(sample):
         ({"axes": ["e", "x"]}, r"not two different ones of MgF2's \['o', 'e'\]"),
         ({"axes": "eo"}, "not two different ones"),
         ({"air_temperature_k": None}, "states air_temperature_k or temperature_k"),
-        ({"air_temperature_k": "room"}, "air_temperature_k is a number"),
-        ({"temperature_k": "not stated"}, "temperature_k is a number"),
+        ({"air_temperature_k": "room"}, "a room temperature in K, not 'room'"),
+        ({"air_temperature_k": 20.0}, "a room temperature in K, not 20.0"),
+        ({"air_temperature_k": 600.0}, "a room temperature in K, not 600.0"),
+        (
+            {"air_temperature_k": None, "temperature_k": "not stated"},
+            "a room temperature in K, not 'not stated'",
+        ),
+        ({"temperature_k": "warm"}, "temperature_k is a positive number"),
+        ({"temperature_k": -5.0}, "temperature_k is a positive number"),
+        ({"axis": "o"}, "states axes, not an axis"),
     ],
 )
 def test_a_malformed_birefringence_is_rejected(sample, changes, message):

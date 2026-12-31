@@ -58,7 +58,8 @@ an erratum. `index_medium` is required, because the medium changes the value:
 
 Both are `air`, and in both the absolute birefringence is $n_\text{air}\,\Delta
 n_\text{printed}$, larger in size by 2.7e-4 of itself. The loader therefore requires
-`air_temperature_k` or `temperature_k` with `air`. A medium inferred by the curator is
+the air's temperature with `air`: `air_temperature_k`, or else `temperature_k`, between
+273.15 and 323.15 K. A medium inferred by the curator is
 recorded as `air`, with the inference in the notes and the register. The medium of the
 tabulated wavelengths is separate: it is the dataset's `wavelength_medium`. A group
 birefringence, and a change of retardation with temperature (which includes the plate's

@@ -177,6 +177,10 @@ _ENERGY_TOLERANCE: Final = 2e-3
 """How far the printed wavelengths of three waves may miss 1/l3 = 1/l1 + 1/l2: a
 wavelength rounded to 1 nm near 355 nm is off by up to 1.4e-3."""
 
+_AIR_TEMPERATURES: Final = (273.15, 323.15)
+"""The temperatures, K, that the air around a measurement may have: 0 to 50 C, so that a
+value in Celsius is refused. Edlen's formula is stated for 5 to 30 C."""
+
 _ANGLE_UNITS: Final = frozenset({"rad", "mrad", "deg"})
 """The units of the ``angle`` column of a reflectance or a transmittance."""
 
@@ -638,8 +642,9 @@ class Dataset:
         Raises
         ------
         DataError
-            If the axes are not two different ones of the material, a temperature is
-            not a number, or a value relative to air has none.
+            If the axes are not two different ones of the material, a single axis is
+            stated too, the temperature is not a positive number, or a value relative
+            to air does not give the air's.
         """
         given = self.parameters
         pair = given["axes"]
@@ -653,17 +658,24 @@ class Dataset:
             msg = f"{self.key}: axes {pair!r} are not two different ones of "
             msg += f"{self.material}'s {list(known)}"
             raise DataError(msg)
-        temperatures = [
-            name for name in ("air_temperature_k", "temperature_k") if name in given
-        ]
-        for name in temperatures:
-            if not _is_number(given[name]):
-                msg = f"{self.key}: {name} is a number, not {given[name]!r}"
-                raise DataError(msg)
-        # The factor n_air that makes the value absolute needs the air's temperature.
-        if given["index_medium"] == "air" and not temperatures:
+        if "axis" in given:
+            msg = f"{self.key}: a birefringence states axes, not an axis"
+            raise DataError(msg)
+        temperature = given.get("temperature_k", NOT_STATED)
+        if temperature != NOT_STATED and not (
+            _is_number(temperature) and temperature > 0
+        ):
+            msg = f"{self.key}: temperature_k is a positive number or {NOT_STATED!r}"
+            raise DataError(msg)
+        # The factor n_air that makes the value absolute needs the air's temperature,
+        # which is the sample's where the source gives no other.
+        air = given.get("air_temperature_k", temperature)
+        if given["index_medium"] == "air" and not (
+            _is_number(air) and _AIR_TEMPERATURES[0] <= air <= _AIR_TEMPERATURES[1]
+        ):
             msg = f"{self.key}: a birefringence relative to air states "
-            msg += "air_temperature_k or temperature_k"
+            msg += "air_temperature_k or temperature_k, a room temperature in K, "
+            msg += f"not {air!r}"
             raise DataError(msg)
 
     def _check_second_order(self) -> None:

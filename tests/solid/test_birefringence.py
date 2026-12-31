@@ -37,6 +37,9 @@ def test_bbo_changes_sign_in_the_infrared():
     delta = birefringence("BBO", wavelength)
     assert np.all(delta[wavelength < 4.6e-6] < 0)
     assert np.all(delta[wavelength > 4.66e-6] > 0)
+    # The zero is at 4.6255 um in vacuum: the 4.624 um of TC-1095 is in air.
+    below, above = birefringence("BBO", [4.625e-6, 4.626e-6])
+    assert below < 0 < above
 
 
 def test_mgf2_against_dodges_printed_column():

@@ -12,9 +12,10 @@ n_e - n_o, which is positive for MgF2 and negative for calcite.
 
 A plate of thickness L that holds both axes in its face retards one ray against the
 other by Delta n L/lambda waves, and delays its pulse by Delta n_g L/c. The accuracy is
-that of the difference of the two models, which the manual page *The window crystals*
-gives for each crystal: it can be better than either index, where an error is common to
-both, or no better.
+that of the difference of the two models. It is better than either index where an error
+is common to both, and worse where their errors are independent; the manual page *The
+window crystals* says what is known for each crystal. LBO's formulas state no medium and
+are taken as absolute (TC-1258).
 """
 
 import numpy as np
