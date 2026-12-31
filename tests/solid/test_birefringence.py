@@ -51,8 +51,8 @@ def test_mgf2_against_dodges_printed_column():
     air = 1 + air_refractivity(1 / wavelength[inside], room)
     ours = birefringence("MgF2", wavelength[inside])
     # The column is the difference of two indices rounded to 1e-5, so it is off by up
-    # to one unit of its last digit, 1e-5. The factor of the medium (below 5e-6) is
-    # smaller, so this does not test it.
+    # to one unit of its last digit, 1e-5: 8.1e-6 at most here. Left relative to air, it
+    # would be 1.1e-5 off.
     assert ours == pytest.approx(air * data.scaled_values()[inside], abs=1e-5)
 
 
