@@ -17,6 +17,7 @@ import pytest
 from optmat import _catalogue
 from optmat.datasets import VALUES_DIRECTORY
 from optmat.solid.birefringence import birefringence, group_birefringence
+from optmat.solid.fitting import air_index
 from optmat.solid.models._temperature import stated_temperature
 from optmat.solid.models.formulas import FormulaModel, published_model
 from optmat.solid.models.paired import birefringence_formula, from_record
@@ -122,7 +123,95 @@ def test_every_held_out_set_passes_the_rule():
     ]
     assert [h.points for h in held] == [11, 3, 33, 10, 19, 4, 13]
     assert all(h.passes for h in held)
-    assert max(h.after[0] / h.stated for h in held) < 1.6
+    # The rule's limit is 2, which `passes` holds. This keeps TC-1285's 1.56.
+    assert max(h.after[0] / h.stated for h in held) == pytest.approx(1.56, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    ("source", "scale", "ratios"),
+    [("martens_1901", -0.14e-3, (1.08, 0.59)), ("gifford_1902", 0.31e-3, (1.79, 0.91))],
+)
+def test_one_factor_for_each_source_passes_too(source, scale, ratios):
+    # OEP 14, section 8, gives each source one scale factor; the configuration gives
+    # these two one for each window (TC-1285). Both windows pass either way.
+    windows = [o for o in config().held_out if o.key.startswith(source)]
+    whole = dataclasses.replace(
+        windows[0], range_nm=(windows[0].range_nm[0], windows[1].range_nm[1])
+    )
+    (held,) = fit(dataclasses.replace(config(), held_out=(whole,))).held_out
+    assert held.scale == pytest.approx(scale, abs=0.01e-3)
+    extraordinary, ordinary = _dataset(whole.key), _dataset(whole.minus)
+    wavelength = ordinary.vacuum_wavelength()
+    value = extraordinary.scaled_values() - ordinary.scaled_values()
+    value *= air_index(ordinary, wavelength)
+    temperature = ordinary.parameters["temperature_k"]
+    assert isinstance(temperature, float)
+    value -= _relation().change(wavelength, temperature, config().temperature_k)
+    residual = value - (1 + held.scale) * birefringence_formula(
+        result().coefficients, wavelength
+    )
+    for options, ratio in zip(windows, ratios, strict=True):
+        low, high = options.range_nm
+        inside = (wavelength > low * 1e-9) & (wavelength < high * 1e-9)
+        rms = np.sqrt(np.mean(residual[inside] ** 2))
+        assert rms / held.stated == pytest.approx(ratio, abs=0.01)
+        assert rms < 2 * held.stated
+
+
+def _refitted(monkeypatch, change):
+    """Return the fit with one choice of TC-1285 changed."""
+    changed = config()
+    smartt, shields, ultraviolet = changed.fitted
+    relation = _relation()
+    if change.startswith("slope"):
+        # The intercept, his 1.01e-6, is kept.
+        factor = {"slope zero": 0, "slope doubled": 2}[change]
+        slope = factor * relation.slope_um2
+        relation = dataclasses.replace(relation, slope_um2=slope)
+        changed = dataclasses.replace(changed, relation=relation)
+    elif change.startswith("Shields"):
+        last = 1505.0 if "1.5" in change else 2700.0
+        exclude = {"2.150": "a probable misprint"} if "without" in change else {}
+        shields = dataclasses.replace(shields, range_nm=(600.0, last), exclude=exclude)
+        changed = dataclasses.replace(changed, fitted=(smartt, shields, ultraviolet))
+    elif change == "Smartt absolute":
+        data = _dataset(smartt.key)
+        vacuum = dataclasses.replace(
+            data, parameters={**data.parameters, "index_medium": "vacuum"}
+        )
+        original = _catalogue.dataset
+        monkeypatch.setattr(
+            _catalogue,
+            "dataset",
+            lambda key: vacuum if key == smartt.key else original(key),
+        )
+    else:
+        smartt = dataclasses.replace(smartt, scale_sigma=1e-3)
+        changed = dataclasses.replace(changed, fitted=(smartt, shields, ultraviolet))
+    return fit(changed)
+
+
+@pytest.mark.parametrize(
+    ("change", "nm", "expected"),
+    [
+        ("slope zero", 2000.0, -3.2),
+        ("slope doubled", 2000.0, 3.2),
+        ("Shields to 1.5 um", 2000.0, -3.7),
+        ("Shields to 2.6 um", 2000.0, 3.4),
+        ("Shields to 2.6 um without 2.150", 2000.0, 2.9),
+        ("Smartt absolute", 589.3, -2.5),
+        ("Smartt with a scale factor", 589.3, 3.2),
+    ],
+)
+def test_the_sensitivities_of_the_fit(monkeypatch, change, nm, expected):
+    # TC-1285 gives them in 1e-6, to one decimal. Every held-out set still passes.
+    again = _refitted(monkeypatch, change)
+    at = np.array([nm * 1e-9])
+    moved = birefringence_formula(again.coefficients, at) - birefringence_formula(
+        result().coefficients, at
+    )
+    assert moved[0] * 1e6 == pytest.approx(expected, abs=0.051)
+    assert all(h.passes for h in again.held_out)
 
 
 def test_the_dispersion_smartt_and_steel_measured():
@@ -135,8 +224,11 @@ def test_the_dispersion_smartt_and_steel_measured():
         "quartz", wavelength
     )
     residual = np.array(printed) + slope / wavelength / 100
+    # The limits keep the agreement found, rms 1.8 and largest 3.8, as OEP 14 expected.
+    # They are not the paper's accuracy, which 5 of the 13 lines exceed (TC-1278).
     assert np.sqrt(np.mean(residual**2)) < 2.0
     assert np.max(np.abs(residual)) < 4.0
+    assert np.count_nonzero(np.abs(residual) > 1.505) == 5
 
 
 def test_the_relation_is_the_sources():
@@ -167,17 +259,25 @@ def test_the_relation_is_the_sources():
 
 def test_the_change_with_temperature_against_three_sources():
     # Within the 20 % given to the relation, in the visible.
-    de_nicola = [
-        _dataset(f"de_nicola_1994/coefficient_{t}C").scaled_values()[0]
-        for t in (25, 300)
-    ]
     # n_o - n_e is printed: the other order than the relation's.
+    de_nicola = []
+    for t in (25, 300):
+        data = _dataset(f"de_nicola_1994/coefficient_{t}C")
+        assert data.parameters["axes"] == ["o", "e"]
+        assert data.parameters["temperature_k"] == pytest.approx(t + 273.15)
+        de_nicola.append(data.scaled_values()[0])
+    mace = _dataset("mace_de_lepinay_1892/coefficient_0C")
+    assert mace.parameters["axes"] == ["o", "e"]
+    assert mace.parameters["temperature_k"] == 273.15
     np.testing.assert_allclose(
         de_nicola, -_coefficient(0.6328, np.array([25.0, 300.0])), rtol=0.2
     )
     micheli_o, micheli_e = (
         _dataset(f"micheli_1902/dndt_{axis}_SiO2_quartz") for axis in "oe"
     )
+    for axis, data in (("o", micheli_o), ("e", micheli_e)):
+        assert data.parameters["axis"] == axis
+        assert data.parameters["temperature_k"] == pytest.approx(61.4 + 273.15)
     difference = micheli_e.scaled_values() - micheli_o.scaled_values()
     um = micheli_o.vacuum_wavelength() * 1e6
     ratio = difference / _coefficient(um, 61.4)

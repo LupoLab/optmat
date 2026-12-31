@@ -34764,9 +34764,11 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Decision:** Table III, calcite from the thin plates, is not entered: its measurements are part
   of Table IV.
 - **Checked, quartz:** the dispersion of the recommended pair against the printed one, which the
-  fit does not use: rms 1.8, largest 3.8 cm⁻¹, for a stated ±1.5.
-- **Checked, calcite:** minus the recommended pair, +0.2e-5 to +2.6e-5. The test of TC-1241 now
-  reads the record.
+  fit does not use: rms 1.8, largest 3.8 cm⁻¹, for a stated ±1.5, which 5 of the 13 lines
+  exceed.
+- **Checked, calcite:** minus the recommended pair, +0.48e-5 to +2.82e-5: the values as measured at
+  20 °C, made absolute, and the pair at its 18 °C, whose change over the 2 K is about 2e-5. The test
+  of TC-1241 now reads the record.
 - **Status:** verified (2026-12-31); the medium is inferred.
 
 ## TC-1279 shields_1956: the birefringence of quartz to 2.6 µm (2026-12-31)
@@ -34792,7 +34794,10 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the observed coefficient A, against the image. The formula of pp. 29-31. De Nicola's two
   coefficients at 632.8 nm (p. 135). Micheli's Table 7 (p. 787), 23 lines of each ray; the
   misprinted wavelength of the 226 nm line (TC-1240) is corrected here too.
-- **Medium:** stated: air at 0 °C and normal pressure (p. 24).
+- **Medium:** stated: air at 0 °C and normal pressure (p. 24). The birefringence is made absolute
+  with that air. The wavelengths are entered as in standard air (15 °C), the only air the format
+  has: 0.005-0.010 nm too short in vacuum, 0.5e-7 at most in the fitted birefringence there. The
+  fit evaluates the relation below at vacuum wavelengths, not at those in air: 2e-9 at most.
 - **Finding, a sign:** p. 30 prints the temperature term twice with (1 - t/900), p. 31 with
   (1 + t/900). The plus sign is right: the text defines B/A as +1/900, and Ennos & Opperman
   and Beckers quote it. Entered as a formula correction.
@@ -34857,8 +34862,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Where:** those records and the extraction scripts of the first three.
 - **Transcribed:** Martens, Table 10 (p. 628), both rays, 40 lines, 185-768 nm, 18 °C, with Table 1's
   wavelengths. Paschen, pp. 1006-1007, 30 values, 0.546-3.094 µm, 18 °C. Gifford, pp.
-  336-337, right-handed quartz, 25 lines of each ray, 185-795 nm, 15 °C. Bürer & Katzin's
-  formula (p. 2715), checked against their Table 1. All against the images.
+  336-337 (both parts of the table), right-handed quartz, 25 lines of each ray, 185-795 nm, 15 °C.
+  Bürer & Katzin's formula (p. 2715), checked against their Table 1. All against the images.
 - **Decision:** Gifford's line at 2445.86 Å is set aside for quartz as for calcite (TC-1239): its
   n_o is 6e-4 high.
 - **Decision (OEP 14, Q6):** Bürer & Katzin state neither medium nor temperature. Read as relative to
@@ -34875,6 +34880,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   `data/solid/pairs/SiO2_quartz_e.toml`.
 - **Transcribed:** Ennos & Opperman, Table I (p. 170): three natural crystals, four lines, 21 °C.
   Beckers, Table I (p. 1279): samples A and B, three lines, 41-43 °C. Against the images.
+- **Derived, not printed:** Ennos & Opperman's uncertainty of 1e-6. They state 1 in 10⁴ for the
+  retardation and better than 1 in 2 x 10⁴ for the thickness.
 - **Finding:** Ennos & Opperman's heading, (N_o - N_e), has the wrong sign (errata of the scale).
 - **Numbers:** minus the model of TC-1285, at 18 °C, relative: Beckers A -2.3e-3 to -1.5e-3, B
   +0.6e-3 to +1.5e-3; Ennos & Opperman -0.8e-3 to +0.3e-3. A and B differ by 2.9-3.1e-3.
@@ -34908,15 +34915,27 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 
   All pass. The largest ratio is 1.56, Gifford's four lines below 300 nm. Martens and Gifford have one factor
   for each window, as in the OEP's trial; whether it should be one for each source, as its
-  section 8 says, is open (Phase 2's report).
+  section 8 says, is open (Phase 2's report). With one for each source both windows of both pass
+  too: Martens -0.14e-3, 15.2e-6 and 8.3e-6 after it; Gifford +0.31e-3, 17.9e-6 and 9.1e-6. The
+  largest ratio is then 1.79.
 - **Decision (proposed), the floor:** 3e-5 below 0.31 µm, 2e-6 to 0.43, 1e-6 to 0.7 and 3e-6 to 2.0
-  µm, from these residuals. It also covers the relation's error over 2 to 4 K: 1.0e-6 at 231
-  nm if Micheli is right, 1.5e-6 at 2 µm for 20 %. It only just covers
-  the relation's shape: with no wavelength slope, or twice the slope, the fit moves by 3.0e-6
-  at 2 µm.
+  µm, from these residuals. The fit's uncertainty adds the propagated covariance to it: 30.1-31.1,
+  2.1-2.8, 1.1-1.2 and 3.1-3.7e-6 in the four bands. The floor
+  also covers the relation's error over 2 to 4 K: 1.0e-6 at 231 nm if Micheli is right, 1.5e-6
+  at 2 µm for 20 %. The relation's shape is only just covered, by the 3.7e-6 of floor and covariance together: with the
+  slope of 0.2 per µm² set to zero or doubled, and the constant 1.01 kept, the fit moves by
+  -3.2e-6 or +3.2e-6 at 2 µm (3.0e-6 if the relation's value at 589 nm is kept instead).
+- **Not in the floor:** the inferred medium of Smartt & Steel (TC-1278). Read as absolute, they
+  lower the fit by 2.5e-6 at 589 nm, twice its stated uncertainty, and by 2.1e-6 at 2 µm; every
+  held-out set still passes, so the rule does not tell the readings apart. Macé de Lépinay, whose air
+  is stated, lies 1.0e-6 rms from the fit as it is and 1.9e-6 from the other.
+- **One paper sets the scale in the visible:** Smartt & Steel have no scale factor, as the OEP
+  specifies. With one, of prior 1e-3, the fit rises by 3.2e-6 at 589 nm. So 1e-6 is how well
+  their plates are known, not another crystal.
 - **Sensitivity:** without Chandrasekharan & Damany the fit is 1.9e-5 lower at 224 nm and Gifford's
-  ultraviolet lines fail the rule. With Shields & Ellis to 1.5 or to 2.6 µm it moves by -3.7e-6
-  or +2.9e-6 at 2.0 µm, and by 0.2e-6 or less in the visible.
+  ultraviolet lines fail the rule. With Shields & Ellis to 1.5 µm it moves by -3.7e-6 at 2.0 µm;
+  to 2.6 µm by +3.4e-6 with every row, or +2.9e-6 without 2.150 µm. In the visible these move it
+  by 0.2e-6 or less.
 - **Beyond the range,** minus the extrapolated formula: Shields & Ellis to 2.6 µm +3.5e-6 to +8.9e-6
   (without 2.150 µm), Maillard at 3.39 and 3.51 µm -5.7e-5 and -5.1e-5.
 - **Status:** open: proposed, for the maintainers' decision.

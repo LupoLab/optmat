@@ -14,8 +14,9 @@ THE SIGN of the heading, (N_o - N_e), is wrong for quartz (errata of the scale).
 AIR OR VACUUM. Not stated. 6707.8 A is the lithium line's wavelength in air (6709.7 A in \
 vacuum); read as air for the birefringence too.
 
-ACCURACY. The retardation to 1 in 10^4 and the thickness to better than 1 in 2 x 10^4 \
-(p. 170), so about 1e-6; the last printed digit is 1e-6. The level is not stated.
+ACCURACY. The paper states the retardation to 1 in 10^4 and the thickness to better than 1 in \
+2 x 10^4 (p. 170), and no uncertainty of the birefringence. The 1e-6 recorded is derived from \
+those two, in quadrature; the last printed digit is 1e-6 too. The level is not stated.
 
 NOT ENTERED: the column computed from Mace de Lepinay's formula (mace_de_lepinay_1892)."""
 
@@ -29,7 +30,7 @@ scale = "-1e-3"
 abscissa_unit = "angstrom"
 wavelength_medium = "standard_air"
 use = "check"
-notes = "Table I (p. 170), Crystal I: the birefringence x 10^3 at 4 lines, 4554.0-6707.8 A, 21 C. The heading's sign is corrected by an erratum of the scale. Relative to air (inferred). For checking: it shows how crystals differ."
+notes = "Table I (p. 170), Crystal I: the birefringence x 10^3 at 4 lines, 4554.0-6707.8 A, 21 C. The heading's sign is corrected by an erratum of the scale. Relative to air (inferred). The uncertainty is derived, not printed (see the source notes). For checking: it shows how crystals differ."
 [datasets.parameters]
 axes = ["e", "o"]
 temperature_k = 294.15
@@ -51,7 +52,7 @@ scale = "-1e-3"
 abscissa_unit = "angstrom"
 wavelength_medium = "standard_air"
 use = "check"
-notes = "Table I (p. 170), Crystal II: the birefringence x 10^3 at 4 lines, 4554.0-6707.8 A, 21 C. The heading's sign is corrected by an erratum of the scale. Relative to air (inferred). For checking: it shows how crystals differ."
+notes = "Table I (p. 170), Crystal II: the birefringence x 10^3 at 4 lines, 4554.0-6707.8 A, 21 C. The heading's sign is corrected by an erratum of the scale. Relative to air (inferred). The uncertainty is derived, not printed (see the source notes). For checking: it shows how crystals differ."
 [datasets.parameters]
 axes = ["e", "o"]
 temperature_k = 294.15
@@ -73,7 +74,7 @@ scale = "-1e-3"
 abscissa_unit = "angstrom"
 wavelength_medium = "standard_air"
 use = "check"
-notes = "Table I (p. 170), Crystal III: the birefringence x 10^3 at 4 lines, 4554.0-6707.8 A, 21 C. The heading's sign is corrected by an erratum of the scale. Relative to air (inferred). For checking: it shows how crystals differ."
+notes = "Table I (p. 170), Crystal III: the birefringence x 10^3 at 4 lines, 4554.0-6707.8 A, 21 C. The heading's sign is corrected by an erratum of the scale. Relative to air (inferred). The uncertainty is derived, not printed (see the source notes). For checking: it shows how crystals differ."
 [datasets.parameters]
 axes = ["e", "o"]
 temperature_k = 294.15

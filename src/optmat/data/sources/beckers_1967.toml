@@ -3,7 +3,7 @@ doi = "10.1364/ao.6.001279"
 library = "Beckers_1967_VariationsBirefringenceQuartz"
 identity = "VALIDATED"
 kind = "measurement"
-technique = """Channelled spectra between crossed polarizers in front of a 13 m solar spectrograph, with \
+technique = """Channelled spectra between crossed polarizers in front of a solar spectrograph, with \
 Fraunhofer lines as wavelength standards (p. 1279). Two pairs of plates, each pair from one \
 piece of natural quartz, crossed with a half-wave plate between them: effective thickness \
 36.768 mm (sample A) and 18.104 mm (sample B)."""

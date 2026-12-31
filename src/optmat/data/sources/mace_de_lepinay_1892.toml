@@ -13,7 +13,9 @@ notes = """Journal page = pdf page + 22. n' is the extraordinary index and n the
 AIR. Stated: the wavelengths are in air at 0 C and normal pressure, and n' and n are relative \
 to that air (p. 24). So the birefringence is made absolute with air at 0 C. The wavelengths \
 are on a scale on which D2 is 0.5890 um (p. 28), 0.9e-5 longer than today's; that and the \
-air at 0 C, not 15 C, change the birefringence by less than 1e-7.
+air at 0 C, not 15 C, change the birefringence by less than 1e-7. The format has no air at 0 C \
+for a wavelength, so they are entered as in standard air (15 C): the vacuum wavelengths are \
+0.005-0.010 nm too short, which changes the fitted birefringence there by 0.5e-7 at most.
 
 THE FORMULA (pp. 29-31), in the entry birefringence, is 10^3 (n' - n)_t = 8.86410 + \
 0.107057/lambda^2 + 0.0019893/lambda^4 - 0.17175 lambda^2 - 10^-3 t (1 + t/900) (1.01 + 0.2 \
@@ -45,7 +47,7 @@ variable = "lambda: wavelength in air at 0 C, um; t: temperature, C; n' - n: n_e
 range = "the 16 lines of the table, 0.310-0.688 um; +1 to +45 C"
 coefficients = { constant = "8.86410", inverse_square = "0.107057", inverse_fourth = "0.0019893", square = "-0.17175", change = "1.01", change_square = "0.2", quadratic_c = "-900" }
 check = "At 0 C the formula minus the table is at most 1.4e-6 in size, and gives the printed column of differences within 1e-7, with the C line at 0.656285 um. Checked 2026-12-31 (TC-1280)."
-notes = "Recorded without a form: it is not a model of optmat. The change with temperature is -10^-6 t (1 + t/quadratic_c) (change + change_square lambda^2); it reduces the data of the paired model fit/SiO2_quartz_e to one temperature (OEP 14)."
+notes = "Recorded without a form: it is not a model of optmat. The change with temperature is -10^-6 t (1 + t/quadratic_c) (change + change_square lambda^2); it reduces the data of the paired model fit/SiO2_quartz_e to one temperature (OEP 14). The fit evaluates it at vacuum wavelengths, not at those in air: 2e-9 at 2 um over 4 K, less elsewhere."
 
 [[formulas.corrections]]
 term = "quadratic_c"

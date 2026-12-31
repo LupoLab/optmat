@@ -375,7 +375,11 @@ def test_calcite_birefringence_against_a_direct_measurement():
     data = _dataset("smartt_1959/birefringence_CaCO3")
     assert len(data.rows) == 6
     difference = birefringence("CaCO3", data.vacuum_wavelength())
-    assert difference == pytest.approx(absolute(data), abs=3.5e-5)
+    residual = absolute(data) - difference
+    # Measured at 20 C less the model at 18 C, whose change over 2 K is about 2e-5; the
+    # printed digit is 1e-6 (TC-1278).
+    assert np.min(residual) == pytest.approx(0.48e-5, abs=1e-7)
+    assert np.max(residual) == pytest.approx(2.82e-5, abs=1e-7)
 
 
 def test_mgf2_vacuum_ultraviolet_index_against_dodge():

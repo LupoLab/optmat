@@ -12,7 +12,7 @@ recommended models (``burer_1967/sellmeier_o`` and ``fit/SiO2_quartz_e``, OEP 14
 Middle: the measurements that the model was fitted to (filled) and some that it was not
 (open), less the model. Each is made absolute and taken to 18 degrees C; the plates'
 fitted scale factors are not applied. The bands are one sigma: of the fit, and of
-another natural crystal (TC-1284, TC-1285).
+another natural crystal, which includes the fit's (TC-1284, TC-1285).
 
 Bottom: a plate 1 mm thick, cut with the optic axis in its face. It retards the
 extraordinary ray by Delta n L / lambda waves, and delays its pulse by Delta n_g L / c.
@@ -42,7 +42,7 @@ top.legend()
 # %%
 fit, specimen = extraordinary.birefringence_sigma(wavelength)
 for sigma, colour, label in (
-    (specimen, "0.9", "another crystal"),
+    (np.hypot(fit, specimen), "0.9", "another crystal"),
     (fit, "0.75", "the fit"),
 ):
     middle.fill_between(

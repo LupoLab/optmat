@@ -728,6 +728,9 @@ deferred to Phase 3.
     (doi:10.1364/ao.7.000687) states vacuum. Neither was known when Q1 was settled. Δn
     of the fit moves by 3.3e-6 at 224 nm, 0.5e-6 at 310 nm and below 0.05e-6 from 434 nm.
     This needs the maintainers' agreement (TC-1281).
+  - **Martens and Gifford have one scale factor for each window,** where section 8 gives one to each
+    source. This is Phase 2's open question. With one for each source they pass too, and the
+    largest ratio is 1.79 (TC-1285).
 - **Decisions proposed to the maintainers:**
   - Q5: 3e-3 of Δn for another natural crystal (TC-1284).
   - The floor: 3e-5, 2e-6, 1e-6 and 3e-6 in the bands that section 5 suggests (TC-1285).
@@ -737,7 +740,9 @@ deferred to Phase 3.
   - The fit: chi2 26 for 48 degrees of freedom; residuals within the sources' accuracy.
   - The held-out sets all pass the rule; the largest ratio is 1.56 (Gifford below 300 nm). The model is
     `validated`. TC-1285 has the table.
-  - Smartt & Steel's dispersion: rms 1.8, largest 3.8 cm⁻¹.
+  - Smartt & Steel's dispersion: rms 1.8, largest 3.8 cm⁻¹, as in the trial. Five of the 13 lines
+    are beyond the ±1.5 cm⁻¹ that they state, so the test's limits of 2 and 4 keep the agreement
+    found and do not show agreement within their accuracy.
   - The temperature reduction: within 12 % of De Nicola et al., 17 % of Micheli above 0.43 µm, and
     10 % of Smartt & Steel's change of retardation.
   - The base: rms 1.1e-5 over Martens (29 lines) and Paschen (30 values), 1.4e-5 over Martens; within
@@ -753,7 +758,11 @@ deferred to Phase 3.
   - No figure for synthetic quartz, which most waveplates are made of.
   - No temperature dependence, absorption or optical rotation in the models.
   - Nothing checks the temperature relation beyond 0.69 µm.
-- **Open questions:** the birefringence beyond 2.0 µm (Q2), for which Carvallo [10] is still wanted.
+  - The stated 1e-6 in the visible is for Smartt & Steel's plates, with their values read as relative
+    to air. Read as absolute they would lower the birefringence by 2.5e-6 (TC-1285).
+  - The group birefringence has no stated uncertainty.
+- **Open questions:**
+  1. The birefringence beyond 2.0 µm (Q2), for which Carvallo [10] is still wanted. Kept in TC-1279.
 - **Handoff:** none; this is the last phase.
 
 ## Part III — History

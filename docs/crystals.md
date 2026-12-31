@@ -225,16 +225,24 @@ differently ({doc}`solid`, *Paired models*):
   (192-302 nm). It passes the test set beforehand against five sources that it was not
   fitted to (TC-1285).
 
-How well the birefringence is known, one sigma. The last column combines the fit's
-uncertainty with the variation between crystals:
+How well the birefringence is known: one sigma, the smallest and the largest in each band, in
+units of 1e-6. The last column combines the fit's uncertainty with the variation between
+crystals:
 
-| Vacuum wavelength | The fitted crystals | Another natural crystal |
+| Vacuum wavelength | The fitted plates | Another natural crystal |
 | --- | --- | --- |
-| 224-310 nm | 3e-5 | 4-5e-5 |
-| 310-430 nm | 2e-6 | 3e-5 |
-| 430-700 nm | 1e-6 | 3e-5 |
-| 0.7-2.0 µm | 3e-6 | 3e-5 |
+| 224-310 nm | 30.1-31.1 | 43-47 |
+| 310-430 nm | 2.1-2.8 | 28-31 |
+| 430-700 nm | 1.1-1.2 | 27-28 |
+| 0.7-2.0 µm | 3.1-3.7 | 25-27 |
 
+- **The visible rests on one paper's plates,** Smartt & Steel's, with their values read as
+  relative to air, which is inferred. If they are absolute, the birefringence is 2.5e-6 lower,
+  which the table does not include. If their scale may be wrong by 1e-3, the other
+  data raise it by 3.2e-6 (TC-1285).
+- **The group birefringence** has no stated uncertainty. It is less well known than the phase
+  birefringence towards the infrared: without Shields & Ellis's values beyond 1.5 µm it
+  moves by 0.8e-6 at 800 nm and 3.6e-6 at 1550 nm.
 - **The specimen matters most.** Natural crystals differ by up to 3e-3 of the birefringence
   (`beckers_1967`, `ennos_1966`; TC-1284): 0.03 waves in 1 mm at 800 nm. Measure a thick or
   high-order plate. No figure is known for synthetic quartz: the one synthetic plate in hand
@@ -244,7 +252,8 @@ uncertainty with the variation between crystals:
   The change of a plate's *retardation* also includes its expansion. The models do not
   use these coefficients.
 - **Beyond 2.0 µm** the model warns. Shields & Ellis's direct values to 2.6 µm stay within
-  9e-6 of the extrapolated formula, but fall 2-3 % below older tabulated indices towards
+  9e-6 of the extrapolated formula, except the one at 2.150 µm, 1.9e-5 above it and probably
+  misprinted (TC-1279). But they fall 2-3 % below older tabulated indices towards
   3 µm, which they could not explain. At 3.39 and 3.51 µm `maillard_1971` measured 0.00659 and
   0.00642, 5e-5 below the extrapolation.
 - **Light along the optic axis is not described.** Quartz is optically active: near the axis

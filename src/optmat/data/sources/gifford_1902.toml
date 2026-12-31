@@ -119,7 +119,7 @@ quantity = "refractive_index"
 abscissa_unit = "angstrom"
 wavelength_medium = "standard_air"
 use = "primary"
-notes = "The table of pp. 336-337, 'R. quartz, ordinary', 15 C, 25 lines, 1852.2-7950 A."
+notes = "The table of pp. 336-337, 'R. quartz, ordinary', 15 C, 25 lines, 1852.2-7950 A. The library holds it as two tables: tbl_u4 (p. 336) and its continuation tbl_u5 (p. 337), from 2265.13 A down."
 [datasets.parameters]
 axis = "o"
 temperature_k = 288.15
@@ -140,7 +140,7 @@ quantity = "refractive_index"
 abscissa_unit = "angstrom"
 wavelength_medium = "standard_air"
 use = "primary"
-notes = "The table of pp. 336-337, 'R. quartz, extraordinary', 15 C, 25 lines, 1852.2-7950 A."
+notes = "The table of pp. 336-337, 'R. quartz, extraordinary', 15 C, 25 lines, 1852.2-7950 A. The library holds it as two tables: tbl_u4 (p. 336) and its continuation tbl_u5 (p. 337), from 2265.13 A down."
 [datasets.parameters]
 axis = "e"
 temperature_k = 288.15
