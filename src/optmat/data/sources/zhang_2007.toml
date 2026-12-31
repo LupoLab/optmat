@@ -25,7 +25,7 @@ uncertainties than that paper prints.
 SIGNS. Magnitudes; no sign is discussed.
 
 AXES. The plates are cut along a, b and c and d31 is measured with the fundamental along \
-a (p. 2879), so 1, 2, 3 are a, b, c (TC-1216).
+a (p. 2879), so 1, 2, 3 are a, b, c (TC-1260).
 
 TEMPERATURE. Not stated."""
 
@@ -36,7 +36,7 @@ axes = ["a", "b", "c"]
 setting = ["+X", "+Y", "+Z"]
 page = "p. 2879 and Figs. 2-4"
 senses = "not stated"
-register = "TC-1216"
+register = "TC-1260"
 
 [[frames]]
 id = "kdp"
@@ -45,7 +45,7 @@ axes = ["x", "y", "z"]
 setting = ["+X", "+Y", "+Z"]
 page = "p. 2879 and Fig. 6"
 senses = "not stated"
-register = "TC-1217"
+register = "TC-1261"
 
 [[datasets]]
 id = "d31_ratio"

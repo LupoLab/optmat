@@ -19,7 +19,7 @@ half and its third.
 
 AXES. The paper states theta = 0 and phi = 0 degrees and type II, so propagation along z, with one \
 input along x and one along y. It does not say which. With x, y and z the principal \
-dielectric axes (TC-1216), only 1342 nm along x and 671 nm along y phase-match at any \
+dielectric axes (TC-1260), only 1342 nm along x and 671 nm along y phase-match at any \
 temperature of optmat's models: xyx, longest wavelength first."""
 
 [[datasets]]

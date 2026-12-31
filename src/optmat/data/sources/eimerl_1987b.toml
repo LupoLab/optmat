@@ -9,7 +9,7 @@ notes = """Identity VALIDATED (the group library's registry confirmation); the p
 The library's page 1 is a cover: its page n is journal page 93 + n. Read in part for OEP 9: \
 pages 110-111.
 
-WHAT IS CURATED. d36 of KDP, a check of the reference scale (TC-1217). Nothing else of the \
+WHAT IS CURATED. d36 of KDP, a check of the reference scale (TC-1261). Nothing else of the \
 review is.
 
 UNCERTAINTY. +-0.01 pm/V; the level is not stated.
@@ -28,7 +28,7 @@ axes = ["x", "y", "z"]
 setting = ["+X", "+Y", "+Z"]
 page = "p. 111: not defined, the conventional tetragonal axes"
 senses = "not stated"
-register = "TC-1217"
+register = "TC-1261"
 
 [[datasets]]
 id = "d36"

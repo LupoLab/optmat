@@ -1311,18 +1311,18 @@ part. None is curated yet.
 - **Deviations from the proposal:**
   - Section 12 asks for the $d_{\text{eff}}$ expressions of each source to be reproduced.
     Eimerl et al.'s Eq. 17 is, but for the sign of $d_{11}$: the tensor in the axes they
-    declare gives the opposite one (TC-1206).
+    declare gives the opposite one (TC-1250).
   - Klein et al.'s conclusion that $d_{31}$ and $d_{22}$ have opposite signs is not stored as
     a measured sign. The datasets say `unknown`, and the record's notes give the statement
-    and why (section 4.5; TC-1204).
+    and why (section 4.5; TC-1248).
   - Eimerl et al.'s $d_{22}$ is forbidden in $3m$ in their axes. They bound it for the
     alternative space group R3, and it is curated as that bound.
 - **Fixed from Phase 1:** a crystal given an integer temperature had another digest than
   with the same number as a float. A coefficient whose conventional sign the Kleinman rule
   reverses now takes the measured sign that outweighed it.
-- **Decisions:** those of Q2 ($|d_{31}|$, TC-1208; the chosen signs, TC-1211 and TC-1212), Q3
-  (TC-1209) and Q4 (TC-1210).
-- **Register entries:** TC-1203 to TC-1213; TC-1202 is resolved.
+- **Decisions:** those of Q2 ($|d_{31}|$, TC-1252; the chosen signs, TC-1255 and TC-1256), Q3
+  (TC-1253) and Q4 (TC-1254).
+- **Register entries:** TC-1247 to TC-1257; TC-1202 is resolved.
 - **Verification:** Shoji et al.'s eight effective coefficients follow from their $d_{22}$
   within rounding; Klein et al.'s and Shoji et al.'s forms of $d_{\text{eff}}$ are the
   tensor's in this setting; Klein et al.'s $d_{22}$ and $d_{31}$ follow from their effective
@@ -1330,7 +1330,7 @@ part. None is curated yet.
   al.'s. Held out, at the phase-matching angle without walk-off, as Klein et al. and section
   4.5 have it: their type II value agrees (1.56 against 1.50 ± 0.07 pm/V); the two type I
   values lie outside their uncertainties (2.01–2.04 against 1.76 ± 0.08, and 0.012–0.015
-  against 0.10 ± 0.02 pm/V). TC-1213 gives the values with walk-off, and the difference
+  against 0.10 ± 0.02 pm/V). TC-1257 gives the values with walk-off, and the difference
   against both papers' uncertainties. Section 4.5's $eee$ values, 0.047 and −0.007 pm/V, are reproduced. The
   handoff of section 6, run by hand against solprop's `main` (be7d997b6), gives a uniaxial
   medium that passes `symmetry_tolerance=1e-12`, with a `source` that ends with the
@@ -1344,7 +1344,7 @@ part. None is curated yet.
   the note on Klein et al.'s $YZ$ form, and asked for the walk-off in the comparison.
 - **Limitations:** the tensor is `provisional` and holds at 1.064 µm. Three of its four
   coefficients have no stated uncertainty.
-- **Open questions:** the two differences from Klein et al.'s type I values (TC-1213).
+- **Open questions:** the two differences from Klein et al.'s type I values (TC-1257).
 - **Handoff:** Phase 3 adds LBO, with KDP's $d_{36}$ as a reference.
 
 ### Phase 3 — LBO
@@ -1372,7 +1372,7 @@ part. None is curated yet.
     (`docs/gallery/solids/plot_lbo_phase_matching.py`).
 - **Deviations from the proposal:**
   - **The default temperature relation is Eq. 4 of [9], not Eq. 1 of [10]** (section 4.5), decided
-    by Chris Brahms because LBO is mostly used to double light near 1.030 µm (TC-1215). There
+    by Chris Brahms because LBO is mostly used to double light near 1.030 µm (TC-1259). There
     Eq. 4 gives 194.2 °C and the other 202.3 °C. Kato's own measurements give 194.4 °C, and
     others report 188 to 190 °C.
   - **The independent check is Ukachi et al.'s** (1992), which section 5 does not list as a
@@ -1380,33 +1380,33 @@ part. None is curated yet.
     fit.
   - The tolerance is wider than the stated ±0.5 °C. It adds the effect of the position in the
     oven, which they neglect, and the rounding of the wavelength; it was committed before the
-    comparison (TC-1227).
+    comparison (TC-1271).
   - Two of their wavelengths are corrected, 1.110 to 1.100 µm and 1.25 to 1.253 µm, from their
-    own figures and first paper (TC-1228).
-  - $d_{15}$ and $d_{24}$, measured at 1.079 µm, are scaled by KDP's $d_{36}$ at 1.064 µm (TC-1223).
+    own figures and first paper (TC-1272).
+  - $d_{15}$ and $d_{24}$, measured at 1.079 µm, are scaled by KDP's $d_{36}$ at 1.064 µm (TC-1267).
   - KDP's $d_{36}$ carries ±5 %, which Shoji et al. (1997, p. 2272) state for their absolute
-    scale (TC-1217).
+    scale (TC-1261).
   - Section 5's table prints 0.85 and 0.66 pm/V in the data column for the two type II plates.
     From Lin et al.'s ratio unrounded they are 0.843 and 0.654.
 - **Decisions:** Q6, the index order: $n_x < n_y < n_z$ holds from 0.266 to 1.908 µm at 20, 110,
-  200 and 320 °C, so the axes keep their names (TC-1220). The sense of $+c$ (TC-1221), the
-  chosen signs of $d_{33}$ and $d_{24}$ (TC-1224, TC-1225) and the rule (TC-1226) are those of Q5
+  200 and 320 °C, so the axes keep their names (TC-1264). The sense of $+c$ (TC-1265), the
+  chosen signs of $d_{33}$ and $d_{24}$ (TC-1268, TC-1269) and the rule (TC-1270) are those of Q5
   and Q3. Kato's equations are used as printed, with the vacuum wavelength and as the absolute
-  index, since he states no medium (TC-1214).
-- **Register entries:** TC-1214 to TC-1232.
+  index, since he states no medium (TC-1258).
+- **Register entries:** TC-1258 to TC-1276.
 - **Verification:**
   - **Implementation.** The 29 phase-matching temperatures of two separate evaluations, 14 for the
     2018 relation and 15 for Eq. 4, are reproduced within 1e-5 °C.
   - **The published calculated column** of [10] is not reproduced for sum-frequency generation, as
-    section 5 found (TC-1230).
+    section 5 found (TC-1274).
   - **Ukachi et al.** Neither relation passes at all four wavelengths. Model minus observed at
     1.025, 1.100, 1.150 and 1.200 µm: +10.9, −0.6, −0.4 and +2.4 °C for Eq. 4, and +20.8, −4.4,
-    −4.2 and +1.5 °C for the 2018 relation, against about ±1.7 °C (TC-1229).
-  - **The candidates of section 5** (TC-1231). Six originals were sought and obtained. None
+    −4.2 and +1.5 °C for the 2018 relation, against about ±1.7 °C (TC-1273).
+  - **The candidates of section 5** (TC-1275). Six originals were sought and obtained. None
     became an independent confirmation. The 195.5 °C at 1.029 µm that a review quotes from Hong
     et al. (2009) is their calculation with Eq. 4; they measured about 189.1 °C at the crystal's
     mount.
-  - **The tensor** (TC-1232). It agrees with Alford and Smith's $d_{32}$, and is 19 to 25 % above
+  - **The tensor** (TC-1276). It agrees with Alford and Smith's $d_{32}$, and is 19 to 25 % above
     Velsko et al.'s four plates in the data column, as section 5 expected: about 2 combined
     uncertainties for type I, and less than 1 for type II. The Kleinman-symmetric tensor is 33 and
     27 % above the type II plates, 2.4 and 2.2 combined uncertainties.
@@ -1415,7 +1415,7 @@ part. None is curated yet.
     20 °C and at 149 °C, and with the heated index.
 - **Checked against the primary:** every transcribed number, on its page in the library, and the
   tables of Shoji et al. 1997, Ukachi et al. and Kato et al. 2018 also against their images. The
-  papers of TC-1231 were added to the library afterwards. Hong et al. (2009) and Wu et al. (1993)
+  papers of TC-1275 were added to the library afterwards. Hong et al. (2009) and Wu et al. (1993)
   are curated, the second against its table's image; Lin et al. (1991, 1993) print their
   temperatures in figures only and are not.
 - **Review:** one independent review of the branch by a second AI reader (Opus 5.6), which compared

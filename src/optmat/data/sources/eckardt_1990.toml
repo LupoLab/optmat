@@ -9,7 +9,7 @@ and against BBO."""
 notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
 Library page n is journal page 921 + n. Read in part for OEP 9: pages 922, 928 and 930.
 
-WHAT IS CURATED. d36 of KDP, a check of the reference scale (TC-1217). The other crystals, \
+WHAT IS CURATED. d36 of KDP, a check of the reference scale (TC-1261). The other crystals, \
 BBO's 2.2 pm/V among them, are not.
 
 UNCERTAINTY. The absolute values are estimated to be accurate to +-10 % (p. 930). The \
@@ -27,7 +27,7 @@ axes = ["x", "y", "z"]
 setting = ["+X", "+Y", "+Z"]
 page = "p. 922: not defined, the conventional tetragonal axes"
 senses = "not stated"
-register = "TC-1217"
+register = "TC-1261"
 
 [[datasets]]
 id = "d36"

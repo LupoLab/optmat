@@ -21,7 +21,7 @@ SIGNS. A magnitude: parametric gain gives no sign.
 AXES. d_yzz is in the dielectric axes. The paper sets it beside 0.83 +- 0.06 pm/V, which is \
 Velsko et al.'s d32, and 0.98 +- 0.2 pm/V, which by its size and uncertainty is Lin et al.'s \
 d24 (2.52 x 0.39 pm/V, 20 %). Kleinman symmetry makes the two equal. y is the polar axis c and \
-z is b, and d_yzz is contracted here as d23 (TC-1216)."""
+z is b, and d_yzz is contracted here as d23 (TC-1260)."""
 
 [[frames]]
 id = "dielectric"
@@ -30,7 +30,7 @@ axes = ["x", "y", "z"]
 setting = ["+X", "+Z", "-Y"]
 page = "p. 532: not defined, read from the comparison with d32"
 senses = "not stated"
-register = "TC-1216"
+register = "TC-1260"
 
 [[datasets]]
 id = "d23"

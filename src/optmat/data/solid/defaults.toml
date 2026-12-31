@@ -56,7 +56,7 @@ reason = "Franta et al.'s universal dispersion model of float-zone silicon (newA
 # Nonlinear crystals (TC-1095).
 [LBO]
 model = { x = "kato_1994/index_x", y = "kato_1994/index_y", z = "kato_1994/index_z" }
-reason = "Kato's Sellmeier equations at 20 C with his second-order temperature relation (1994, Eqs. 2 and 4), 0.266-1.908 um and 20-320 C (TC-1214, TC-1215). Chosen over the linear relation of Kato, Grechin & Umemura (2018, kato_2018/index_*) for the doubling of 1.030 um light along x: 194.2 C against 202.3 C. Kato's own measurements give 194.4 C there, and others report 187.9 C, about 190 C and, at 1.029 um, about 189.1 C. The 2018 relation is the better one for sum-frequency generation of the fourth harmonic in a heated crystal, which Eq. 4 does not reproduce. At 20 C the two are the same."
+reason = "Kato's Sellmeier equations at 20 C with his second-order temperature relation (1994, Eqs. 2 and 4), 0.266-1.908 um and 20-320 C (TC-1258, TC-1259). Chosen over the linear relation of Kato, Grechin & Umemura (2018, kato_2018/index_*) for the doubling of 1.030 um light along x: 194.2 C against 202.3 C. Kato's own measurements give 194.4 C there, and others report 187.9 C, about 190 C and, at 1.029 um, about 189.1 C. The 2018 relation is the better one for sum-frequency generation of the fourth harmonic in a heated crystal, which Eq. 4 does not reproduce. At 20 C the two are the same."
 
 [BBO]
 model = { o = "tamosauskas_2018/sellmeier_o", e = "tamosauskas_2018/sellmeier_e" }

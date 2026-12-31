@@ -8,8 +8,8 @@ identity ({doc}`OEP 9 <oeps/oep-0009-quadratic-crystals>`).
 
 | Crystal | Point group | Axes and linear models | Quadratic tensor |
 | --- | --- | --- | --- |
-| BBO | 3m | curated (TC-1200, TC-1201) | curated at 1.064 µm, `provisional` (TC-1208 to TC-1213) |
-| LBO | mm2 | curated, 20–320 °C, `provisional` (TC-1214, TC-1215, TC-1220) | curated at 1.064 µm, `provisional` (TC-1216 to TC-1226) |
+| BBO | 3m | curated (TC-1200, TC-1201) | curated at 1.064 µm, `provisional` (TC-1252 to TC-1257) |
+| LBO | mm2 | curated, 20–320 °C, `provisional` (TC-1258, TC-1259, TC-1264) | curated at 1.064 µm, `provisional` (TC-1260 to TC-1270) |
 
 ```python
 from optmat.solid.crystal import crystal_bundle
@@ -105,8 +105,8 @@ stated uncertainty; otherwise it is `provisional`, and `status_reason` says why.
 | --- | --- | --- | --- |
 | $d_{22}$ | 2.2 | ±5 %, level not stated | convention: the sense of $+Y$ |
 | $d_{31}$ | 0.0396 | not stated | convention: the sense of $+Z$ |
-| $d_{33}$ | 0.0418 | not stated | chosen, as $d_{31}$ (TC-1211) |
-| $d_{15}$ | 0.0264 | not stated | chosen, as $d_{31}$ (TC-1212) |
+| $d_{33}$ | 0.0418 | not stated | chosen, as $d_{31}$ (TC-1255) |
+| $d_{15}$ | 0.0264 | not stated | chosen, as $d_{31}$ (TC-1256) |
 
 All four are from Shoji et al. (1999, pp. 622–623,
 [doi:10.1364/josab.16.000620](https://doi.org/10.1364/josab.16.000620)): $d_{22}$ measured
@@ -126,13 +126,13 @@ coefficients as measured, and in the Kleinman-symmetric tensor.
   An earlier paper of the same group (Klein et al. 2000, p. 268,
   [doi:10.1080/00150190008008792](https://doi.org/10.1080/00150190008008792)) derives
   −0.47 pm/V from the difference of two larger numbers, and allows anything from −0.92 to
-  −0.03. Shoji et al.'s is used (TC-1208).
+  −0.03. Shoji et al.'s is used (TC-1252).
 - **The signs of $d_{33}$ and $d_{15}$** relative to $d_{31}$ are not measured in any source
   found. $d_{33}$ enters only the `eee` interaction, where all three waves are
   extraordinary: at $\phi = 0$ and $\theta = 60°$, $d_\mathrm{eff}$ is 0.047 pm/V with the chosen
   sign and −0.007 pm/V with the other.
 - **Klein et al.'s effective coefficients** (p. 165) are not used by the tensor. One of the
-  three agrees with it, and two lie outside their uncertainties (TC-1213). The table gives
+  three agrees with it, and two lie outside their uncertainties (TC-1257). The table gives
   $d_\mathrm{eff}$ at the phase-matching angle $\theta$, as Klein et al. write it, and at
   $\theta + \rho$ with the walk-off angle $\rho$, as Shoji et al. do. A range in optmat's
   columns is not an uncertainty: it spans the two $YZ$ cuts, $\phi$ = 90° and 270°, and the
@@ -153,7 +153,7 @@ coefficients as measured, and in the Kleinman-symmetric tensor.
 
 ## LBO's axes
 
-LBO is biaxial, and **its polar axis is the dielectric $y$, not $z$** (TC-1220). The
+LBO is biaxial, and **its polar axis is the dielectric $y$, not $z$** (TC-1264). The
 setting is the crystallographic one, $X, Y, Z = a, b, c$, with $c$ the two-fold axis. The
 dielectric axes are named by the size of the index, $n_x < n_y < n_z$, which gives
 
@@ -172,7 +172,7 @@ assert d[1, 2] == lbo.data.d[2, 1]  # d_yzz is d32
 
 Papers name these coefficients in either set of axes, and some later reviews exchange
 $d_{31}$ and $d_{32}$ (OEP 9, section 4.5). optmat takes $+c$ as the sense for which $d_{32}$ is
-positive (TC-1221).
+positive (TC-1265).
 
 ## LBO's coefficients
 
@@ -180,22 +180,22 @@ positive (TC-1221).
 | --- | --- | --- | --- |
 | $d_{31}$ | −0.962 | ±0.052 | measured, against $d_{32}$ |
 | $d_{32}$ | 1.042 | ±0.084 | convention: the sense of $+c$ |
-| $d_{33}$ | 0.0608 | ±0.0031 | chosen, opposite to $d_{31}$ (TC-1224) |
+| $d_{33}$ | 0.0608 | ±0.0031 | chosen, opposite to $d_{31}$ (TC-1268) |
 | $d_{15}$ | −0.90 | ±0.20 | measured, against $d_{32}$ |
-| $d_{24}$ | 0.98 | ±0.20 | chosen, as $d_{32}$ (TC-1225) |
+| $d_{24}$ | 0.98 | ±0.20 | chosen, as $d_{32}$ (TC-1269) |
 
 - **Magnitudes.** $d_{31}$, $d_{32}$ and $d_{33}$ are Zhang et al.'s ratios to $d_{36}$ of KDP (2007,
   [doi:10.1364/josab.24.002877](https://doi.org/10.1364/josab.24.002877)), and $d_{15}$ and
   $d_{24}$ are Lin et al.'s (1990, [doi:10.1063/1.345765](https://doi.org/10.1063/1.345765)), measured
   at 1.079 µm.
 - **The reference** is KDP's $d_{36}$ = 0.39 pm/V ± 5 % (Shoji et al. 1997, pp. 2272 and 2279,
-  [doi:10.1364/josab.14.002268](https://doi.org/10.1364/josab.14.002268); TC-1217). The 5 % is in
+  [doi:10.1364/josab.14.002268](https://doi.org/10.1364/josab.14.002268); TC-1261). The 5 % is in
   every uncertainty above. The one of $d_{33}$ is too small to be the whole: the paper's own
-  table gives 0.06 ± 0.01 pm/V (TC-1218).
+  table gives 0.06 ± 0.01 pm/V (TC-1262).
 - **The Kleinman tensor** keeps $d_{31}$ and $d_{32}$, which are known much better, and sets
-  $d_{15} = d_{31}$ and $d_{24} = d_{32}$ (the rule `preferred:d31,d32`, TC-1226).
+  $d_{15} = d_{31}$ and $d_{24} = d_{32}$ (the rule `preferred:d31,d32`, TC-1270).
 
-**Against other measurements** (TC-1232). Alford and Smith's absolute $d_{32}$ is 1.04 ± 0.08
+**Against other measurements** (TC-1276). Alford and Smith's absolute $d_{32}$ is 1.04 ± 0.08
 pm/V (2001, p. 532, [doi:10.1364/josab.18.000524](https://doi.org/10.1364/josab.18.000524)) and
 agrees. Velsko et al.'s four plates (1991, Table VIIIa,
 [doi:10.1109/3.135177](https://doi.org/10.1109/3.135177)) are all lower: optmat's `data` tensor is 19
@@ -221,7 +221,7 @@ assert abs(n_z - n_y) < 2e-6
 
 The Sellmeier equations are Kato's of 1994 at 20 °C
 ([doi:10.1109/3.362711](https://doi.org/10.1109/3.362711)). Two relations give the change with
-temperature. The first is the default (TC-1215):
+temperature. The first is the default (TC-1259):
 
 | | `kato_1994/index_*` (default) | `kato_2018/index_*` |
 | --- | --- | --- |
@@ -302,7 +302,7 @@ detuned = lbo.at_temperature(optimum - 1.0)  # an oven 1 K below its own maximum
 ```
 
 **How the relations compare with measurements,** model minus observed, for type I along $x$
-(TC-1227, TC-1229):
+(TC-1271, TC-1273):
 
 | Observation | Role | Kato 1994 | Kato et al. 2018 |
 | --- | --- | --- | --- |
@@ -326,7 +326,7 @@ relation at 1.025, 1.100 and 1.150 µm.
 [doi:10.1063/1.352379](https://doi.org/10.1063/1.352379)). From 1.162 to 1.308 µm both relations
 agree with them within 4.6 °C; outside that range they differ by up to 16 °C (1994) and 19 °C
 (2018). Their type I temperatures are not used as evidence, because they give 133 °C at 1.064 µm,
-where five other measurements give 148.0 to 149.5 °C (TC-1231). Koch et al. mixed 1.342 and
+where five other measurements give 148.0 to 149.5 °C (TC-1275). Koch et al. mixed 1.342 and
 0.671 µm along $z$ in an oven at 174.4 °C (2014, p. 13653,
 [doi:10.1364/oe.22.013648](https://doi.org/10.1364/oe.22.013648)). The default gives 8 °C more and the
 2018 relation 32 °C more; their crystal was heated by the light, so the oven was cooler than it.
@@ -435,7 +435,7 @@ a bundle.
 - The tensor is constant: it holds near its reference wavelength, and there is no
   Miller-type scaling. Shoji et al.'s $d_{22}$ falls by 27 % from 0.532 to 1.313 µm (2.6 to
   1.9 pm/V), and they find that Miller's rule does not describe it (p. 622). BBO's tensor
-  is the one at 1.064 µm (TC-1210); the other three values are in the dataset
+  is the one at 1.064 µm (TC-1254); the other three values are in the dataset
   `shoji_1999/d22`.
 - LBO's tensor is the one at 1.064 µm, at every temperature. Its $d_{15}$ and $d_{24}$ were
   measured at 1.079 µm. Its linear models hold from 0.266 to 1.908 µm.

@@ -33117,10 +33117,10 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Open:** d22, d31, d33 and d15 are `unavailable` in the record. The crystal gives
   BBO's axes and linear models, and refuses its tensor. Phase 2 enters the values with
   their sources.
-- **Resolved (2026-12-29):** phase 2 curated them (TC-1203, TC-1208 to TC-1213).
+- **Resolved (2026-12-29):** phase 2 curated them (TC-1247, TC-1252 to TC-1257).
 - **Status:** resolved.
 
-## TC-1203 Shoji et al. 1999: BBO's d22 and three ratios to it (2026-12-29)
+## TC-1247 Shoji et al. 1999: BBO's d22 and three ratios to it (2026-12-29)
 
 - **Where:** `data/sources/shoji_1999.toml` (doi:10.1364/josab.16.000620), datasets `d22`,
   `d33_ratio`, `d31_ratio`, `d15_ratio`; `tools/extract/shoji_1999.py`.
@@ -33141,7 +33141,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   uncertainty.
 - **Status:** curated.
 
-## TC-1204 Klein et al. 2003: BBO's effective coefficients (2026-12-29)
+## TC-1248 Klein et al. 2003: BBO's effective coefficients (2026-12-29)
 
 - **Where:** `data/sources/klein_2003.toml` (doi:10.1016/s0925-3467(02)00360-9), datasets
   `deff_II_XZ`, `deff_I_YZ`, `deff_I_XZ`, and the checks `d22` and `d31`.
@@ -33161,7 +33161,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   degree would add as much from d22 (OEP 9, section 4.5).
 - **Status:** curated.
 
-## TC-1205 Eimerl et al. 1987: BBO's d11 and two bounds, as checks (2026-12-29)
+## TC-1249 Eimerl et al. 1987: BBO's d11 and two bounds, as checks (2026-12-29)
 
 - **Where:** `data/sources/eimerl_1987.toml` (doi:10.1063/1.339536), datasets `d11`,
   `d22_ratio`, `d31_ratio`; `bound` in `optmat.datasets`.
@@ -33176,7 +33176,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   al. (p. 1976) call it a measurement of their own. It is a check here either way.
 - **Status:** curated.
 
-## TC-1206 Eimerl et al. 1987, Eq. 17: the sign of d11 (2026-12-29)
+## TC-1250 Eimerl et al. 1987, Eq. 17: the sign of d11 (2026-12-29)
 
 - **Where:** `data/sources/eimerl_1987.toml`; `tests/solid/test_bbo_sources.py`.
 - **Finding:** Eq. 17 (p. 1977) prints d_eff = d31 sin(theta) - d11 cos(theta) cos(3 phi) for
@@ -33191,7 +33191,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   then change sign together. The paper does not state its senses.
 - **Status:** noted.
 
-## TC-1207 Eimerl et al. 1987: the mirror is normal to y (2026-12-29)
+## TC-1251 Eimerl et al. 1987: the mirror is normal to y (2026-12-29)
 
 - **Where:** `data/sources/eimerl_1987.toml`, `[[frames]]`.
 - **Finding:** p. 1973 has "the mirror plane is the two-axis", with d11, d31, d33 and d15
@@ -33205,7 +33205,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   of d11, which is unknown.
 - **Status:** decided.
 
-## TC-1208 BBO's d31: Shoji et al.'s value over Klein et al.'s (2026-12-29)
+## TC-1252 BBO's d31: Shoji et al.'s value over Klein et al.'s (2026-12-29)
 
 - **Where:** `data/solid/crystals/BBO.toml`, `[coefficients.d31]`; OEP 9, Q2.
 - **Decision:** the maintainer's (Q2): |d31| = 0.018 d22 (Shoji et al. 1999, p. 622), 0.0396
@@ -33213,8 +33213,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Reason:** it comes with the d22 of the same paper, and two of its authors kept it in
   their 2009 table of recommended standards (OEP 9, ref. 33; read then and not again here).
   Klein et al. derive theirs from one weak signal, 0.10 pm/V in one sample, that an azimuth
-  error of about 1 degree would account for (TC-1204). Eimerl et al.'s bound, |d31| < 0.05
-  d11 (TC-1205), admits the first and not the second.
+  error of about 1 degree would account for (TC-1248). Eimerl et al.'s bound, |d31| < 0.05
+  d11 (TC-1249), admits the first and not the second.
 - **Doubt:** the published magnitudes span 0.04 to 0.26 pm/V, and Shoji et al. state no
   uncertainty, so the spread, and not a number of theirs, is the measure of it. Klein et al.
   (2000, p. 268, doi:10.1080/00150190008008792) derive -0.47 pm/V, between -0.92 and -0.03,
@@ -33224,7 +33224,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   0.07 d22 +- 50 %.
 - **Status:** decided.
 
-## TC-1209 BBO's conservative tensor: the permutation mean (2026-12-29)
+## TC-1253 BBO's conservative tensor: the permutation mean (2026-12-29)
 
 - **Where:** `data/solid/crystals/BBO.toml`, `kleinman_rule`; `optmat.solid.quadratic`;
   OEP 9, section 4.4 and Q3.
@@ -33236,7 +33236,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   stated uncertainty, and is not established as a violation of Kleinman symmetry.
 - **Status:** decided.
 
-## TC-1210 BBO's tensor holds at 1.064 um (2026-12-29)
+## TC-1254 BBO's tensor holds at 1.064 um (2026-12-29)
 
 - **Where:** `data/solid/crystals/BBO.toml`, `wavelength_nm`; OEP 9, Q4.
 - **Decision:** the maintainer's (Q4): one constant tensor, from second-harmonic generation
@@ -33246,7 +33246,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   17 % at those wavelengths). The tensor is not scaled to other wavelengths or processes.
 - **Status:** decided.
 
-## TC-1211 BBO's d33: a chosen sign (2026-12-29)
+## TC-1255 BBO's d33: a chosen sign (2026-12-29)
 
 - **Where:** `data/solid/crystals/BBO.toml`, `[coefficients.d33]`; OEP 9, section 4.5 and Q2.
 - **Decision:** the maintainer's (Q2): d33 takes the sign of d31. In 3m their relative sign
@@ -33258,7 +33258,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   pm/V for equal signs and -0.007 pm/V for opposite ones.
 - **Status:** decided; provisional until the sign is measured.
 
-## TC-1212 BBO's d15: a chosen sign (2026-12-29)
+## TC-1256 BBO's d15: a chosen sign (2026-12-29)
 
 - **Where:** `data/solid/crystals/BBO.toml`, `[coefficients.d15]`; OEP 9, section 4.5 and Q2.
 - **Decision:** the maintainer's (Q2): d15 takes the sign of d31, which Kleinman symmetry
@@ -33267,7 +33267,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   -0.0044 pm/V instead of 0.0308.
 - **Status:** decided; provisional until the sign is measured.
 
-## TC-1213 BBO's tensor against Klein et al.'s effective coefficients (2026-12-29)
+## TC-1257 BBO's tensor against Klein et al.'s effective coefficients (2026-12-29)
 
 - **Where:** `tests/solid/test_bbo_crystal.py`, `test_kleins_effective_coefficients`.
 - **Checked:** no coefficient of the record comes from Klein et al. (2003), so their three
@@ -33286,7 +33286,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Type I, YZ:** ours is higher, by 3.1 to 3.5 (theta) or 2.5 to 2.9 (theta + rho) times
   Klein et al.'s uncertainty, and by 2.0 to 2.2 or 1.6 to 1.8 times the combined one. The d22
   term dominates. Klein et al.'s own d22 and d31 give 1.84 at best (p. 166).
-- **Type I, XZ:** d31 alone, 6 to 8 times too small: the conflict of TC-1208.
+- **Type I, XZ:** d31 alone, 6 to 8 times too small: the conflict of TC-1252.
 - **Another measurement:** Velsko et al. (1991, Table VI, p. 2187, doi:10.1109/3.135177)
   give |d_eff| = 2.04 pm/V for type I doubling of 1.064 um, on a 1.02 mm plate against KDP
   with |d36| = 0.39 pm/V. It agrees with ours and is 3.5 of Klein et al.'s uncertainties above
@@ -33297,7 +33297,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   al.'s values are not used to adjust it.
 - **Status:** open: no source found explains the two type I differences.
 
-## TC-1214 LBO's indices: the medium of Kato's equations (2026-12-29)
+## TC-1258 LBO's indices: the medium of Kato's equations (2026-12-29)
 
 - **Where:** `data/sources/kato_1994.toml`; OEP 9, section 4.5.
 - **Question:** Kato (1994, Eq. 2, p. 2950) does not say whether the wavelength is in air or
@@ -33313,7 +33313,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   -2.9e-4 (y) and +1.9e-4 (z), which is not common to the axes.
 - **Status:** decided.
 
-## TC-1215 LBO's temperature relation: Kato's of 1994, not of 2018 (2026-12-29)
+## TC-1259 LBO's temperature relation: Kato's of 1994, not of 2018 (2026-12-29)
 
 - **Where:** `data/solid/defaults.toml`, `[LBO]`; `data/sources/kato_1994.toml` (Eq. 4) and
   `kato_2018.toml` (Eq. 1); OEP 9, section 4.5, which names the 2018 relation.
@@ -33351,7 +33351,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Status:** decided; provisional until the temperatures are measured with a stated
   uncertainty near 1.030 um.
 
-## TC-1216 The axes of LBO's second-order sources (2026-12-29)
+## TC-1260 The axes of LBO's second-order sources (2026-12-29)
 
 - **Where:** `[[frames]]` of `data/sources/zhang_2007.toml`, `lin_1990.toml`,
   `velsko_1991.toml` and `alford_2001.toml`; OEP 9, section 4.5.
@@ -33368,7 +33368,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the sense of b immaterial.
 - **Status:** resolved.
 
-## TC-1217 KDP's d36, the reference of LBO's coefficients: 0.39 pm/V (2026-12-29)
+## TC-1261 KDP's d36, the reference of LBO's coefficients: 0.39 pm/V (2026-12-29)
 
 - **Where:** `data/sources/shoji_1997.toml` (doi:10.1364/josab.14.002268), `d36` and
   `d11`; the checks `eckardt_1990/d36`, `jerphagnon_1970/d36_ratio` and
@@ -33389,7 +33389,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   assumed; only magnitudes are used, and d36 has one name in 42m.
 - **Status:** decided.
 
-## TC-1218 LBO's second-order coefficients, transcribed (2026-12-29)
+## TC-1262 LBO's second-order coefficients, transcribed (2026-12-29)
 
 - **Where:** `data/sources/zhang_2007.toml` (doi:10.1364/josab.24.002877), `lin_1990.toml`
   (doi:10.1063/1.345765), `velsko_1991.toml` (doi:10.1109/3.135177), `alford_2001.toml`
@@ -33407,17 +33407,17 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   disputed (OEP 9, section 4.5).
 - **Status:** resolved.
 
-## TC-1219 Eimerl et al.'s BBO coefficient is below Shoji et al.'s (2026-12-29)
+## TC-1263 Eimerl et al.'s BBO coefficient is below Shoji et al.'s (2026-12-29)
 
-- **Where:** `eimerl_1987/d11` and `shoji_1999/d22`, one coefficient in two frames (TC-1207).
+- **Where:** `eimerl_1987/d11` and `shoji_1999/d22`, one coefficient in two frames (TC-1251).
 - **Finding:** 1.6 +- 0.4 pm/V, relative to KDP's 0.39 pm/V, against 2.2 pm/V +- 5 %: a
   difference of 1.45 combined uncertainties. The scale of KDP is not the cause: Eckardt et
   al. (1990, p. 928) measured BBO against KDP and found 5.7 times d36, where the earlier
   measurements gave 4.1.
-- **Decision:** none needed. BBO's default is absolute and does not use KDP (TC-1203).
+- **Decision:** none needed. BBO's default is absolute and does not use KDP (TC-1247).
 - **Status:** registered.
 
-## TC-1220 LBO's setting and dielectric axes (2026-12-29)
+## TC-1264 LBO's setting and dielectric axes (2026-12-29)
 
 - **Where:** `data/solid/crystals/LBO.toml`, `[frame]`; OEP 9, section 4.5, Q5 and Q6.
 - **Decision:** the maintainer's (Q5): X, Y, Z = a, b, c, with c the two-fold axis. The
@@ -33432,7 +33432,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   labels need no fixed point.
 - **Status:** decided; Q6 closed.
 
-## TC-1221 LBO's sense of +c is fixed by d32 (2026-12-29)
+## TC-1265 LBO's sense of +c is fixed by d32 (2026-12-29)
 
 - **Where:** `data/solid/crystals/LBO.toml`, `[[senses]]`; OEP 9, sections 4.3 and 4.5, Q5.
 - **Decision:** the maintainer's: +Z is the sense for which d32 is positive, a convention, as
@@ -33442,30 +33442,30 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   relative signs are known. The convention says nothing of a given sample.
 - **Status:** decided.
 
-## TC-1222 LBO's d31, d32 and d33: Zhang et al.'s ratios (2026-12-29)
+## TC-1266 LBO's d31, d32 and d33: Zhang et al.'s ratios (2026-12-29)
 
 - **Where:** `data/solid/crystals/LBO.toml`; `data/sources/zhang_2007.toml`; OEP 9, section
   4.5, Q5.
-- **Decision:** the maintainer's: Zhang et al.'s ratios to KDP times 0.39 pm/V (TC-1217):
+- **Decision:** the maintainer's: Zhang et al.'s ratios to KDP times 0.39 pm/V (TC-1261):
   0.962, 1.042 and 0.061 pm/V, over Velsko et al.'s 0.83 +- 0.06 (SHG) and 0.85 +- 0.05
   pm/V (THG) for d32. Lin et al.'s ratios agree, and so does Alford and Smith's absolute
   1.04 +- 0.08 pm/V, which uses no KDP.
-- **Sign of d31:** opposite to d32, measured by Lin et al. alone (TC-1218).
+- **Sign of d31:** opposite to d32, measured by Lin et al. alone (TC-1262).
 - **Doubt:** Velsko et al.'s d32 is 20 % lower, by an experiment with no known fault. It
   would lower the efficiency of type I doubling by a factor of about 1.6.
 - **Status:** decided.
 
-## TC-1223 LBO's d15 and d24: Lin et al.'s, with KDP at 1.064 um (2026-12-29)
+## TC-1267 LBO's d15 and d24: Lin et al.'s, with KDP at 1.064 um (2026-12-29)
 
 - **Where:** `data/solid/crystals/LBO.toml`; `data/sources/lin_1990.toml`; OEP 9, Q5.
 - **Decision:** Lin et al.'s ratios, measured at 1.079 um, times KDP's d36 at 1.064 um:
   0.897 and 0.983 pm/V. No source gives d36 at 1.079 um, and the change over 15 nm is
   neglected beside the ratios' 20 %.
 - **Sign of d15:** opposite to d32, measured by Velsko et al. (p. 2189).
-- **Use:** they enter the data tensor only (TC-1226).
+- **Use:** they enter the data tensor only (TC-1270).
 - **Status:** decided.
 
-## TC-1224 The sign of LBO's d33 is chosen (2026-12-29)
+## TC-1268 The sign of LBO's d33 is chosen (2026-12-29)
 
 - **Where:** `data/solid/crystals/LBO.toml`, d33; OEP 9, section 4.5, Q5.
 - **Decision:** the maintainer's: Lin et al.'s, opposite to d31. It is the only direct
@@ -33476,14 +33476,14 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Effect:** small: 0.06 pm/V, in no phase-matched process of a principal plane.
 - **Status:** decided; open to a new measurement.
 
-## TC-1225 The sign of LBO's d24 is chosen (2026-12-29)
+## TC-1269 The sign of LBO's d24 is chosen (2026-12-29)
 
 - **Where:** `data/solid/crystals/LBO.toml`, d24; OEP 9, Q5.
 - **Decision:** d32's, as Kleinman symmetry would make it. Lin et al. print that sign but do
   not say how it was found, so it is not `measured`.
 - **Status:** decided.
 
-## TC-1226 LBO's Kleinman rule keeps d31 and d32 (2026-12-29)
+## TC-1270 LBO's Kleinman rule keeps d31 and d32 (2026-12-29)
 
 - **Where:** `data/solid/crystals/LBO.toml`, `kleinman_rule`; OEP 9, Q3.
 - **Decision:** the maintainer's: `preferred:d31,d32`, so d15 = d31 and d24 = d32. The
@@ -33493,7 +33493,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   solprop is passed the conservative tensor.
 - **Status:** decided.
 
-## TC-1227 The criterion for Ukachi et al.'s phase-matching temperatures (2026-12-29)
+## TC-1271 The criterion for Ukachi et al.'s phase-matching temperatures (2026-12-29)
 
 - **Where:** `tests/solid/test_lbo_temperatures.py`; OEP 9, sections 5 and 8.
 - **Written before the comparison.** No model temperature had been computed at these
@@ -33514,7 +33514,7 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Nothing is adjusted either way.**
 - **Status:** open; the result follows in its own entry.
 
-## TC-1228 Two wavelengths of Ukachi et al.'s Table 1 (2026-12-29)
+## TC-1272 Two wavelengths of Ukachi et al.'s Table 1 (2026-12-29)
 
 - **Where:** `data/sources/ukachi_1992.toml`, `tpm_1100` and `tpm_1253`.
 - **Printed:** 1.110 um for 108.2 C, in Table 1 and in the text of p. 1132, and 1.25 um for
@@ -33523,13 +33523,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   the harmonic as 550.0 nm, and the paper that first published the measurement (Appl. Phys.
   Lett. 57, 980 (1990), doi:10.1063/1.104275, PDF p. 3) gives 1.100 um in its text and Fig. 3.
   For the second, the text and the caption (626.5 nm) give 1.253 um.
-- **Decided before the comparison with the models** (TC-1227). At 1.110 um the residuals would
+- **Decided before the comparison with the models** (TC-1271). At 1.110 um the residuals would
   be about 11 C lower.
 - **Status:** decided; read from two papers of the same authors.
 
-## TC-1229 LBO's temperature relations fail the comparison with Ukachi et al. (2026-12-29)
+## TC-1273 LBO's temperature relations fail the comparison with Ukachi et al. (2026-12-29)
 
-- **Where:** `tests/solid/test_lbo_temperatures.py`; the criterion is TC-1227.
+- **Where:** `tests/solid/test_lbo_temperatures.py`; the criterion is TC-1271.
 - **Result:** neither relation meets the criterion at all four wavelengths. Model minus
   observed, C, for type I doubling along x, with 2u in brackets:
 
@@ -33558,13 +33558,13 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   Kato's own measurements are 11 C above Ukachi et al.'s at 1.025 um, so the two sets of
   measurements disagree with each other there.
 - **Nothing was adjusted.** Both relations keep their status, `provisional` and `comparison`.
-- **For originals read after this entry** (TC-1231): the same rule, with the original's own
+- **For originals read after this entry** (TC-1275): the same rule, with the original's own
   stated uncertainty and the rounding of its own printed wavelength. An observation without
   a stated uncertainty is reported as a residual, without a verdict. The values already known
   here from quotations are Hong et al.'s 195.5 C at 1.029 um and the entries of Kato's Table II.
 - **Status:** open; the phase-matching temperature near 1.030 um is uncertain by several C.
 
-## TC-1230 The calculated column of Kato et al. (2018) is not reproduced for mixing (2026-12-29)
+## TC-1274 The calculated column of Kato et al. (2018) is not reproduced for mixing (2026-12-29)
 
 - **Where:** `tests/solid/test_lbo_temperatures.py`, the 2018 values of `SEPARATE`; Table 1
   of the paper (p. 4), doi:10.1088/1555-6611/aac9df.
@@ -33580,9 +33580,9 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **No cause is inferred,** and the mixing rows take no part in any statement of accuracy.
 - **Status:** open; unexplained.
 
-## TC-1231 The originals behind LBO's quoted phase-matching temperatures (2026-12-29)
+## TC-1275 The originals behind LBO's quoted phase-matching temperatures (2026-12-29)
 
-- **Where:** the candidates of OEP 9, section 5; the rule is TC-1227, extended by TC-1229
+- **Where:** the candidates of OEP 9, section 5; the rule is TC-1271, extended by TC-1273
   before these papers were opened.
 - **How read:** first from their PDFs, and since 2026-12-30 in the group library. The first two
   below are curated (`hong_2009`, `wu_1993`) and compared in
@@ -33623,12 +33623,12 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   um, for type II at 1.30 and 1.342 um, and for 1.444 + 1.080 and 1.5880 + 0.8002 um.
 - **What follows at 1.030 um:** three laboratories report 187.9, about 190 and, at 1.029 um, about
   189.1 C. Eq. 4 is 4 to 7 C higher than each. A fourth, Kato's, measured 194.4 C at 1.030 um
-  (his Eq. 1a, to 2 C; TC-1229). None of the three states the calibration of its oven, so this
+  (his Eq. 1a, to 2 C; TC-1273). None of the three states the calibration of its oven, so this
   does not show which is wrong.
 - **Status:** open. No candidate is an independent confirmation, and LBO's temperature
   dependence stays provisional.
 
-## TC-1232 LBO's tensor against Alford and Smith, and Velsko et al. (2026-12-29)
+## TC-1276 LBO's tensor against Alford and Smith, and Velsko et al. (2026-12-29)
 
 - **Where:** `tests/solid/test_lbo_crystal.py`; OEP 9, section 5.
 - **Alford and Smith (2001),** an absolute d32 from parametric gain: 1.04 +- 0.08 pm/V against

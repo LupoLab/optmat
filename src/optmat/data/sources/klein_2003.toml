@@ -28,10 +28,10 @@ SIGNS. The authors conclude that d31 and d22 'exhibit opposite signs' (p. 166; a
 p. 169): the YZ plane would give 2.04 pm/V for equal signs and 1.84 pm/V for opposite \
 ones, and they measure 1.76 +- 0.08. Pages 163-169 do not say how the senses of +Y and \
 +Z were fixed in the samples. Without them the statement picks one of two inequivalent \
-YZ cuts, so the sign is recorded as unknown (TC-1204, TC-1201).
+YZ cuts, so the sign is recorded as unknown (TC-1248, TC-1201).
 
 AXES. Z is the optic axis and phi is measured from X (p. 164); the mirror is not \
-mentioned. Eqs. 1 and 2 are those of the setting with the mirror normal to X (TC-1204).
+mentioned. Eqs. 1 and 2 are those of the setting with the mirror normal to X (TC-1248).
 
 TEMPERATURE. Not stated."""
 
@@ -42,7 +42,7 @@ axes = ["X", "Y", "Z"]
 setting = ["+X", "+Y", "+Z"]
 page = "p. 164, Eqs. 1 and 2"
 senses = "not stated"
-register = "TC-1204"
+register = "TC-1248"
 
 [[datasets]]
 id = "deff_II_XZ"

@@ -22,10 +22,10 @@ SIGNS. The abstract prints upper signs - for d31 and d15 and + for d32, d33 and 
 the common sign free. Two relative signs are measured. d31 is opposite to d32, from the \
 mixing fringes (Table II, p. 635; p. 636). d33 is opposite to d31, by the method of Miller \
 and Nordland (pp. 635-636, Fig. 4); later evidence disputes this one (OEP 9, section 4.5; \
-TC-1218). How the signs of d15 and d24 were found is not said: they are those of Kleinman \
+TC-1262). How the signs of d15 and d24 were found is not said: they are those of Kleinman \
 symmetry, which the paper says holds (p. 635). They are not recorded as measured.
 
-AXES. The 'piezoelectric' axes 1, 2, 3 are a, b, c, with n_b > n_c > n_a (p. 634) (TC-1216).
+AXES. The 'piezoelectric' axes 1, 2, 3 are a, b, c, with n_b > n_c > n_a (p. 634) (TC-1260).
 
 TEMPERATURE. Not stated."""
 
@@ -36,7 +36,7 @@ axes = ["a", "b", "c"]
 setting = ["+X", "+Y", "+Z"]
 page = "p. 634"
 senses = "not stated"
-register = "TC-1216"
+register = "TC-1260"
 
 [[frames]]
 id = "kdp"
@@ -45,7 +45,7 @@ axes = ["x", "y", "z"]
 setting = ["+X", "+Y", "+Z"]
 page = "p. 634: a (110)-cut slab"
 senses = "not stated"
-register = "TC-1217"
+register = "TC-1261"
 
 [[datasets]]
 id = "d31_ratio"

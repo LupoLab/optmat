@@ -3,7 +3,7 @@
 CaF2, MgF2, BaF2 and sapphire (`Al2O3`) are the window and substrate crystals of
 ultrafast optics, N-BK7 its commonest glass, and BBO and LBO its commonest nonlinear crystals.
 Each recommended model is the Sellmeier formula of its source, made absolute (TC-545,
-TC-546, TC-651, TC-1095); LBO's is used as printed (TC-1214). This page explains the
+TC-546, TC-651, TC-1095); LBO's is used as printed (TC-1258). This page explains the
 reference-medium corrections, source agreement and temperature limits. Read
 {doc}`solid` for the common interface and {doc}`/quickstart` for a first calculation.
 
@@ -107,7 +107,7 @@ axis follows from 1/n(θ)² = cos²θ/n_o² + sin²θ/n_e². BBO's point group i
 ([doi:10.1109/3.362711](https://doi.org/10.1109/3.362711)). Their
 coefficients are adjusted to phase-matching data, which fix the differences between the axes
 far better than each index. The paper states no medium for the wavelength or the index, and they
-are used as printed (TC-1214). They are `provisional`: see {doc}`second_order` for the
+are used as printed (TC-1258). They are `provisional`: see {doc}`second_order` for the
 temperature relation, its alternative and its comparison with measurements. LBO's point
 group is mm2, and its polar axis is the dielectric $y$.
 

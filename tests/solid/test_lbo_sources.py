@@ -182,7 +182,7 @@ def test_kdps_reference_agrees_with_its_checks():
 
 
 def test_shojis_own_ratios_give_a_slightly_smaller_reference():
-    # TC-1217: 25.2 pm/V over 65.6 is 0.384, which the paper prints as 0.39.
+    # TC-1261: 25.2 pm/V over 65.6 is 0.384, which the paper prints as 0.39.
     assert pytest.approx(0.384, abs=5e-4) == 25.2 / 65.6
     assert 25.2 / 65.6 / printed("shoji_1997/d36")[0] == pytest.approx(0.985, abs=5e-4)
 
@@ -196,7 +196,7 @@ def test_lins_and_zhangs_ratios_agree(component):
 
 
 def test_eimerls_bbo_is_below_shojis():
-    # A registered disagreement (TC-1219): both on the scale of KDP's 0.39 pm/V, but
+    # A registered disagreement (TC-1263): both on the scale of KDP's 0.39 pm/V, but
     # 1.6 +- 0.4 against 2.2 pm/V +- 5 %.
     value, sigma = printed("eimerl_1987/d11")
     d22 = _catalogue.dataset("shoji_1999/d22")

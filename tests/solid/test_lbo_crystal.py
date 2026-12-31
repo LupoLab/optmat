@@ -195,7 +195,7 @@ def test_the_status_names_what_is_open():
     assert "the sign of d33 is chosen (TC-" in lbo.status_reason
     assert "the sign of d24 is chosen (TC-" in lbo.status_reason
     assert "uncertainty of" not in lbo.status_reason
-    assert "TC-1229); the sign" in lbo.status_reason
+    assert "TC-1273); the sign" in lbo.status_reason
     # Both sides of the disagreement between laboratories near 1.030 um.
     assert "Kato's own measurements" in lbo.status_reason
     assert "187.9 C" in lbo.status_reason
@@ -213,7 +213,7 @@ def test_each_tensor_cites_its_own_sources():
     assert "S. P. Velsko" not in conservative
 
 
-# The tensor against measurements it was not built from (TC-1232).
+# The tensor against measurements it was not built from (TC-1276).
 
 
 def test_alford_and_smiths_absolute_d32_agrees():
@@ -272,7 +272,7 @@ def test_velskos_plates_are_registered_disagreements(plate, conservative, data, 
 )
 def test_the_type_two_plates_agree_with_the_data_tensor_only(which, expected):
     # In the yz plane only d15 enters, as d15 cos(theta): the data tensor's is 22 %
-    # uncertain, the conservative one's is d31 (TC-1226).
+    # uncertain, the conservative one's is d31 (TC-1270).
     lbo = crystal_bundle("LBO")
     tensor = lbo.data if which == "data" else lbo.conservative
     (d15,) = (c for c in tensor.coefficients if c.component == "d15")

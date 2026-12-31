@@ -8,7 +8,7 @@ plates of quartz, ADP and KDP (pp. 1741-1742)."""
 notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
 Library page n is journal page 1738 + n. Read for OEP 9, phase 3: pages 1739-1743.
 
-WHAT IS CURATED. d36(KDP)/d11(quartz), a check of the reference scale (TC-1217). The \
+WHAT IS CURATED. d36(KDP)/d11(quartz), a check of the reference scale (TC-1261). The \
 abstract prints its inverse, 0.77 +- 0.04. The ratios for ADP are not curated.
 
 UNCERTAINTY. +-0.06; random and systematic errors are each below 5 % in intensity (p. 1742), \
@@ -25,7 +25,7 @@ axes = ["x", "y", "z"]
 setting = ["+X", "+Y", "+Z"]
 page = "p. 1741, Table I: a (110) plate"
 senses = "not stated"
-register = "TC-1217"
+register = "TC-1261"
 
 [[frames]]
 id = "quartz"
@@ -34,7 +34,7 @@ axes = ["x", "y", "z"]
 setting = ["+X", "+Y", "+Z"]
 page = "p. 1741, Table I: not defined, the conventional axes"
 senses = "not stated"
-register = "TC-1217"
+register = "TC-1261"
 
 [[datasets]]
 id = "d36_ratio"

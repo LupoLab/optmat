@@ -18,7 +18,7 @@ observations. Those of Ukachi et al. and Gontijo have a stated accuracy of 0.5 C
 in Kato's Table II were used beside his fit. Those at 1.030 um are an oven's setting and
 a rounded statement, and the one at 1.029 um was measured at the crystal's mount; none
 has a stated accuracy. Neither relation passes the comparison
-with Ukachi et al. at every wavelength (TC-1229). Near 1.030 um the measurements
+with Ukachi et al. at every wavelength (TC-1273). Near 1.030 um the measurements
 disagree: Kato's are 4 to 11 C above the others.
 """
 

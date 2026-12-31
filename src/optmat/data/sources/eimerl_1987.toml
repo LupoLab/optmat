@@ -15,13 +15,13 @@ is scaled by an assumed d36(KDP) = 0.39 pm/V, and the other two are upper bounds
 paper's indices, thermo-optic coefficients, elastic constants, expansion, absorption and \
 damage thresholds are not curated here.
 
-AXES. The mirror plane is normal to the paper's y (TC-1207), so its d11 is optmat's \
+AXES. The mirror plane is normal to the paper's y (TC-1251), so its d11 is optmat's \
 d22 up to a sign. d22 is forbidden in R3c in those axes: the paper bounds it because \
 the alternative space group R3 would allow it (p. 1976).
 
 SIGNS. d11 is printed positive and the ratios as magnitudes; no sign is said to be \
 measured. Eq. 17 has the opposite sign of d11 to the tensor in the paper's own axes \
-(TC-1206).
+(TC-1250).
 
 KLEINMAN SYMMETRY. The paper assumes d15 = d31 (p. 1976).
 
@@ -36,7 +36,7 @@ axes = ["x", "y", "z"]
 setting = ["-Y", "+X", "+Z"]
 page = "p. 1973"
 senses = "not stated"
-register = "TC-1207"
+register = "TC-1251"
 
 [[datasets]]
 id = "d11"

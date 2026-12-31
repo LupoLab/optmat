@@ -28,7 +28,7 @@ ANGLES. Those of Table VII are from the dielectric y axis, which is c (Eqs. 6a a
 p. 2188). theta_deg and phi_deg here are the same directions from z and from x.
 
 AXES. d32 and d15 are in a, b, c; the planes are named by the dielectric axes, x = a, \
-y = c, z = b (p. 2184) (TC-1216).
+y = c, z = b (p. 2184) (TC-1260).
 
 TEMPERATURE. Not stated for the nonlinear coefficients."""
 
@@ -39,7 +39,7 @@ axes = ["a", "b", "c"]
 setting = ["+X", "+Y", "+Z"]
 page = "pp. 2182 and 2184"
 senses = "not stated"
-register = "TC-1216"
+register = "TC-1260"
 
 [[frames]]
 id = "dielectric"
@@ -48,7 +48,7 @@ axes = ["x", "y", "z"]
 setting = ["+X", "+Z", "-Y"]
 page = "p. 2184"
 senses = "not stated"
-register = "TC-1216"
+register = "TC-1260"
 
 [[datasets]]
 id = "deff_shg_I"

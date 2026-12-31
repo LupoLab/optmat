@@ -19,7 +19,7 @@ with the alignment of the beam, which is not the accuracy of the temperature, so
 uncertainty is recorded.
 
 AXES. x, y and z are the principal dielectric axes, n_x < n_y < n_z, with x = a, y = c and \
-z = b (TC-1216). The paper states type I matching at theta = 90 and phi = 0 degrees. The \
+z = b (TC-1260). The paper states type I matching at theta = 90 and phi = 0 degrees. The \
 interaction zzy names the polarisations, longest wavelength first: both fundamentals along \
 z, the harmonic along y."""
 

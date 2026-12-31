@@ -154,7 +154,7 @@ def test_kato_marks_what_he_quotes():
             assert d.use == ("primary" if name in own else "check")
 
 
-# The comparison (TC-1227 and TC-1229): role, then model minus observed, C, for Kato
+# The comparison (TC-1271 and TC-1273): role, then model minus observed, C, for Kato
 # (1994), Eq. 4, and for Kato et al. (2018), Eq. 1. The residuals are pinned as found.
 # "beside" is an observation shown beside the fit of 1994, and independent of the 2018
 # relation as far as its paper says; "calibration" is Kato's Table II.
@@ -225,7 +225,7 @@ def test_neither_relation_meets_the_criterion_everywhere(relation, passes):
             for w in (first + step, first - step)
         )
         slope = (high - low) / (2 * step * 1e3)  # C/nm
-        # TC-1227: the stated 0.5 C, the neglected 1 C, and the wavelength's rounding.
+        # TC-1271: the stated 0.5 C, the neglected 1 C, and the wavelength's rounding.
         u = math.sqrt(0.5**2 + 1.0 / 3 + (slope * 0.5) ** 2 / 3)
         found.append(abs(residual) <= 2 * u)
     assert tuple(found) == passes
@@ -276,7 +276,7 @@ def wu_residuals(kind, relation):
             for w in (first + step, first - step)
         )
         slope = (high - low) / (2 * step * 1e3)  # C/nm
-        # TC-1229: the stated 1 C and the rounding of the printed wavelength.
+        # TC-1273: the stated 1 C and the rounding of the printed wavelength.
         u = math.sqrt(d.standard_uncertainty()[0] ** 2 + (slope * 0.5) ** 2 / 3)
         found[nm] = (residual, 2 * u)
     return found
@@ -296,7 +296,7 @@ def test_wu_et_al_are_as_printed(kind):
 
 
 def test_type_two_doubling_follows_both_relations_from_1162_to_1308_nm():
-    # TC-1231. Both relations share the Sellmeier formula, and differ here by the
+    # TC-1275. Both relations share the Sellmeier formula, and differ here by the
     # temperature terms only.
     passed = {}
     for relation in ("kato_1994", "kato_2018"):
@@ -311,7 +311,7 @@ def test_type_two_doubling_follows_both_relations_from_1162_to_1308_nm():
 
 def test_wu_et_als_type_one_temperatures_disagree_with_the_other_laboratories():
     # At 1.064 um five others give 148.0 to 149.5 C, so these are not evidence about
-    # the relations (TC-1231).
+    # the relations (TC-1275).
     assert _catalogue.dataset("wu_1993/tpm_type1_1064").scaled_values()[0] == 133
     for relation in ("kato_1994", "kato_2018"):
         rows = wu_residuals("type1", relation)
@@ -319,7 +319,7 @@ def test_wu_et_als_type_one_temperatures_disagree_with_the_other_laboratories():
 
 
 def test_koch_et_al_against_both_relations():
-    # TC-1231: a 1341.72 nm laser and its second harmonic, type II along z.
+    # TC-1275: a 1341.72 nm laser and its second harmonic, type II along z.
     key = "koch_2014/tpm_1342_671"
     d = _catalogue.dataset(key)
     assert (d.unit, d.scaled_values()[0], d.use) == ("C", 174.44, "check")

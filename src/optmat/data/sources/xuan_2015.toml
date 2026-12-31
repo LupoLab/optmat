@@ -13,7 +13,7 @@ and neither is stated. No uncertainty is given, and the exact wavelength is not 
 beyond 1030 nm.
 
 AXES. x, y and z are the principal dielectric axes, n_x < n_y < n_z, with x = a, y = c and \
-z = b (TC-1216). The interaction zzy names the polarisations, longest wavelength first: both \
+z = b (TC-1260). The interaction zzy names the polarisations, longest wavelength first: both \
 fundamentals along z, the harmonic along y. The paper says only that the matching is noncritical, from 1030 to 515 nm; \
 propagation along x with type I matching is inferred, as the one noncritical doubling of \
 LBO near this temperature."""

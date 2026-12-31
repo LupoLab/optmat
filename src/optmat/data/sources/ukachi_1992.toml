@@ -21,12 +21,12 @@ neglected (p. 1131). No accuracy is stated for the wavelength.
 AT 1.064 um. The text of both papers gives 148.0 C, Table 1 148.1 C, and Kato (1994) quotes \
 148.5 C. The text's value is curated.
 
-TWO WAVELENGTHS OF TABLE 1 ARE CORRECTED (TC-1228). It prints 1.110 um for 108.2 C, as does \
+TWO WAVELENGTHS OF TABLE 1 ARE CORRECTED (TC-1272). It prints 1.110 um for 108.2 C, as does \
 the text of p. 1132; the caption of Fig. 9 gives the harmonic as 550.0 nm, and the paper of \
 1990 the fundamental as 1.100 um. It prints 1.25 um for -2.9 C, where the text gives 1.253 um.
 
 AXES. x, y and z are the principal dielectric axes, n_x < n_y < n_z, with x = a, y = c and \
-z = b (TC-1216). The interaction zzy names the polarisations, longest wavelength first: both \
+z = b (TC-1260). The interaction zzy names the polarisations, longest wavelength first: both \
 fundamentals along z, the harmonic along y."""
 
 [[datasets]]
@@ -78,7 +78,7 @@ quantity = "phase_matching_temperature"
 unit = "C"
 abscissa = "none"
 use = "primary"
-notes = "Table 1, p. 1132. Table 1 prints 1.110 um: corrected (TC-1228)."
+notes = "Table 1, p. 1132. Table 1 prints 1.110 um: corrected (TC-1272)."
 [datasets.uncertainty]
 absolute = 0.5
 level = "not stated"
@@ -138,7 +138,7 @@ quantity = "phase_matching_temperature"
 unit = "C"
 abscissa = "none"
 use = "primary"
-notes = "Table 1, p. 1132. Table 1 prints 1.25 um: 1.253 um by the text (TC-1228)."
+notes = "Table 1, p. 1132. Table 1 prints 1.25 um: 1.253 um by the text (TC-1272)."
 [datasets.uncertainty]
 absolute = 0.5
 level = "not stated"

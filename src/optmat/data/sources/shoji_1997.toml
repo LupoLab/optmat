@@ -15,16 +15,16 @@ which one check of it needs. The other materials are not curated.
 
 THE PRINTED VALUE. The measured ratios are d33(LiNbO3)/d36(KDP) = 65.6 and \
 d33(LiNbO3)/d11(quartz) = 85.2 (p. 2279). 25.2/65.6 is 0.384 pm/V, which the paper prints \
-as 0.39; 25.2/85.2 is 0.296, printed as 0.30. The printed values are curated (TC-1217).
+as 0.39; 25.2/85.2 is 0.296, printed as 0.30. The printed values are curated (TC-1261).
 
 UNCERTAINTY. The paper estimates its absolute measurements to be accurate to better than \
 10 %, 'most probable value +-5%' (p. 2272), which covers the 25.2 pm/V the two values rest \
 on. +-5 % is recorded for both; the level is not stated. No uncertainty is stated for the \
-two ratios, so theirs is not included (TC-1217).
+two ratios, so theirs is not included (TC-1261).
 
 SIGNS. Magnitudes: the paper determines 'absolute magnitudes'.
 
-AXES. Not defined for KDP and quartz; the conventional ones are assumed (TC-1217).
+AXES. Not defined for KDP and quartz; the conventional ones are assumed (TC-1261).
 
 TEMPERATURE. Not stated."""
 
@@ -35,7 +35,7 @@ axes = ["x", "y", "z"]
 setting = ["+X", "+Y", "+Z"]
 page = "p. 2279: not defined, the conventional tetragonal axes"
 senses = "not stated"
-register = "TC-1217"
+register = "TC-1261"
 
 [[frames]]
 id = "quartz"
@@ -44,7 +44,7 @@ axes = ["x", "y", "z"]
 setting = ["+X", "+Y", "+Z"]
 page = "p. 2279: not defined, the conventional axes with x along a two-fold axis"
 senses = "not stated"
-register = "TC-1217"
+register = "TC-1261"
 
 [[datasets]]
 id = "d36"
