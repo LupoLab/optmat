@@ -39,6 +39,13 @@ config = functools.cache(lambda: load_config(NAME))
 result = functools.cache(lambda: fit(config()))
 
 
+def _relation():
+    """Return the configuration's temperature relation, which quartz must have."""
+    relation = config().relation
+    assert relation is not None
+    return relation
+
+
 def _dataset(key):
     return _catalogue.dataset(key)
 
@@ -53,7 +60,7 @@ def _printed(key):
 
 def _coefficient(um, celsius):
     """Return the relation's d(n_e - n_o)/dT, 1/K."""
-    relation = config().relation
+    relation = _relation()
     t = celsius + 273.15 - relation.zero_k
     per_kelvin = relation.constant + relation.slope_um2 * np.square(um)
     return per_kelvin * (1 + 2 * relation.quadratic * t)
@@ -140,8 +147,10 @@ def test_the_relation_is_the_sources():
         for f in _catalogue.source("mace_de_lepinay_1892").formulas
         if f["id"] == "birefringence"
     )
-    c = {name: float(value) for name, value in formula["coefficients"].items()}
-    relation = config().relation
+    coefficients = formula["coefficients"]
+    assert isinstance(coefficients, dict)
+    c = {name: float(value) for name, value in coefficients.items()}
+    relation = _relation()
     assert relation.constant == pytest.approx(-1e-6 * c["change"], rel=1e-12)
     assert relation.slope_um2 == pytest.approx(-1e-6 * c["change_square"], rel=1e-12)
     assert relation.quadratic == pytest.approx(1 / c["quadratic_c"], rel=1e-12)
@@ -231,7 +240,7 @@ def _departure(key):
     if "temperature" in data.columns:
         temperatures = data.column_values("temperature") + 273.15
     change = [
-        config().relation.change(wavelength[i : i + 1], t, config().temperature_k)[0]
+        _relation().change(wavelength[i : i + 1], t, config().temperature_k)[0]
         for i, t in enumerate(temperatures)
     ]
     formula = birefringence_formula(result().coefficients, wavelength)
