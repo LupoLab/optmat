@@ -15,7 +15,7 @@
 | **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests and overrides |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 in [#110](https://github.com/LupoLab/optmat/pull/110); phase 2 on `feature/oep-0014-paired-model` |
+| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 in [#110](https://github.com/LupoLab/optmat/pull/110); phase 2 in [#111](https://github.com/LupoLab/optmat/pull/111) |
 | **Manual pages** | {doc}`../solid` (*Birefringence*, *Paired models*); {doc}`../the-data/quantities`; {doc}`../crystals` |
 
 ## Part I — Proposal
