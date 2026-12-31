@@ -110,6 +110,25 @@ their senses, or that it does not, and `register` the entry that settles the map
 A second-order value that is a limit says so with `bound = "upper"` or `"lower"` in its
 parameters; a crystal record cannot use it as a value.
 
+A source that measures the sign of one coefficient against another says so with
+`relative_to`, the other component, and `relative_sign`, `"+"` or `"-"`, both in its own
+axes.
+
+## Crystal records
+
+`data/solid/crystals/<material>.toml` holds a crystal's frame, its linear models and one
+`[coefficients.<component>]` entry per independent coefficient, which names a dataset, a
+wavelength, and what is known of the sign. Three optional keys combine sources:
+
+- `times`: the reference a ratio multiplies. It is a coefficient of the same crystal
+  (`"d22"`), or another crystal's dataset (`"shoji_1997/d36"`), which must be of the
+  material and component the ratio is relative to.
+- `times_wavelength_nm` with `times_register`: the reference's wavelength, where it is not
+  the ratio's own, and the register entry of that decision.
+- `sign_source`: a dataset with `relative_to`, which makes the sign of a magnitude from
+  another paper `measured`. The coefficient it is relative to must have the sign
+  `convention`, so that no evidence is circular.
+
 ## Data files
 
 The curators' paper library keeps structured tables, equations and figures linked to

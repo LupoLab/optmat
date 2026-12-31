@@ -638,7 +638,8 @@ class Dataset:
         DataError
             If the wavelengths, the direction, the conversion from esu or a part of the
             reference is missing or malformed, a component or an interaction is not
-            one, a bound is neither upper nor lower, or the temperature is not a number.
+            one, a relative sign is incomplete, a bound is neither upper nor lower, or
+            the temperature is not a number.
         """
         given = self.parameters
         process = str(given["process"])
@@ -662,15 +663,17 @@ class Dataset:
         for name, pattern in (
             ("component", _COMPONENT),
             ("reference_component", _COMPONENT),
+            ("relative_to", _COMPONENT),
             ("interaction", _INTERACTION),
         ):
             if name in given and not pattern.fullmatch(str(given[name])):
                 msg = f"{self.key}: unknown {name} {given[name]!r}"
                 raise DataError(msg)
-        if self.quantity in {
+        observable = self.quantity in {
             "effective_second_order_coefficient",
             "phase_matching_temperature",
-        }:
+        }
+        if observable:
             self._check_direction()
         if self.unit == "esu" and "esu_to_m_per_v" not in given:
             msg = f"{self.key}: a value in esu states its conversion, esu_to_m_per_v"
@@ -678,6 +681,13 @@ class Dataset:
         factor = given.get("esu_to_m_per_v", 1.0)
         if not _is_number(factor) or not factor > 0:
             msg = f"{self.key}: esu_to_m_per_v is a positive number, not {factor!r}"
+            raise DataError(msg)
+        relative = {"relative_to", "relative_sign"} & set(given)
+        if relative and (
+            observable or len(relative) != 2 or given["relative_sign"] not in {"+", "-"}
+        ):
+            msg = f"{self.key}: a coefficient's sign relative to another one is stated "
+            msg += "with both relative_to and relative_sign, '+' or '-'"
             raise DataError(msg)
         if given.get("bound", "upper") not in {"upper", "lower"}:
             msg = f"{self.key}: a bound is 'upper' or 'lower'"

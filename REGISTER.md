@@ -34365,3 +34365,360 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Decision:** the tensor is kept, and the test fails if the comparison changes. Klein et
   al.'s values are not used to adjust it.
 - **Status:** open: no source found explains the two type I differences.
+
+## TC-1258 LBO's indices: the medium of Kato's equations (2026-12-29)
+
+- **Where:** `data/sources/kato_1994.toml`; OEP 9, section 4.5.
+- **Question:** Kato (1994, Eq. 2, p. 2950) does not say whether the wavelength is in air or
+  vacuum, nor whether the index is relative to air. BBO's formula was read as relative to
+  room air, because it is anchored to prism indices (TC-1095).
+- **Decision:** used as printed, with the vacuum wavelength and as the absolute index. The
+  coefficients were adjusted to phase-matching data, and a correction would move the point
+  the temperature relation of 2018 was adjusted to, 149 C for type I doubling of 1.0642 um: 148.9 C as printed,
+  149.7 C with the index relative to air, 150.1 C with air wavelengths as well.
+- **Doubt:** if the index is relative to air, the absolute index is 2.7e-4 too low on all
+  three axes, which leaves phase matching almost unchanged. Against the prism indices of
+  Velsko et al. (1991, Table I, p. 2184) at 1.064 um, the equations differ by -0.9e-4 (x),
+  -2.9e-4 (y) and +1.9e-4 (z), which is not common to the axes.
+- **Status:** decided.
+
+## TC-1259 LBO's temperature relation: Kato's of 1994, not of 2018 (2026-12-29)
+
+- **Where:** `data/solid/defaults.toml`, `[LBO]`; `data/sources/kato_1994.toml` (Eq. 4) and
+  `kato_2018.toml` (Eq. 1); OEP 9, section 4.5, which names the 2018 relation.
+- **Decision:** the maintainer's: the second-order relation of Kato (1994) is the default,
+  because LBO is mostly used to double light near 1.030 um. The 2018 relation is kept as a
+  comparison. The two are the same at 20 C.
+- **At 1.030 um,** type I doubling along x: Eq. 4 gives 194.2 C and the 2018 relation 202.3 C,
+  outside its own 20-200 C. Xuan et al. (2015, doi:10.1364/oe.23.010564, PDF p. 5) set their
+  oven to 187.9 C, and Liu et al. (2020, doi:10.1364/oe.395948) give about 190 C. Neither
+  states an uncertainty, and an oven's setting is not the crystal's temperature. Kato's own
+  measurements, by his fit to them (1994, Eq. 1a, p. 2950, within 2 C of his points), give
+  194.4 C; they were used to build Eq. 4.
+- **Against Kato (1994), Table II** (p. 2951), in C:
+
+  | Type I along x, um | Observed | 2018, Eq. 1 | 1994, Eq. 4 |
+  | --- | --- | --- | --- |
+  | 1.0642 | 148.5-149.5, and 133 | 148.9 | 148.9 |
+  | 1.0795 | 113 | 128.4 | 130.5 |
+  | 1.1351 | 77.4 | 69.1 | 73.3 |
+  | 1.3188 | -9.1 | 3.0 | -0.9 |
+  | 1.5960 | 160 | 139.4 | 160.4 |
+  | 1.1351 + 1.0642 | 112 | 105.1 | 108.9 |
+  | 1.3188 + 1.0642 | 41 | 37.1 | 39.4 |
+  | 1.9079 + 1.0642 | 73.2, and 81 | 65.7 | 73.5 |
+
+- **Where the 2018 relation is better:** for sum-frequency generation at 0.266 um in a heated
+  crystal, which Eq. 4 does not reproduce (Kato et al. 2018, p. 4). The two differ there by 0.4 degrees at
+  100 C and 1.0 degrees at 150 C. The same holds for the fourth harmonic of 1.030 um.
+- **At 1.0470 um** the reports do not separate the two (171.0 C for Eq. 4, 174.4 C for the 2018
+  relation). Kato's Eq. 1a gives 171.1 C, Kato et al. (2018, Table 1) quote 175 and 176.5 C,
+  Nikogosyan (1994, Table 4, p. 183, doi:10.1007/bf00324374) lists 167 and 180 C, and Kato
+  (1994, p. 2952) quotes 182 C from a parametric oscillator at degeneracy.
+- **Doubt:** the 1.030 um values were seen before this choice, so they do not test it. Both
+  relations are `provisional` or `comparison`; neither is independently confirmed.
+- **Status:** decided; provisional until the temperatures are measured with a stated
+  uncertainty near 1.030 um.
+
+## TC-1260 The axes of LBO's second-order sources (2026-12-29)
+
+- **Where:** `[[frames]]` of `data/sources/zhang_2007.toml`, `lin_1990.toml`,
+  `velsko_1991.toml` and `alford_2001.toml`; OEP 9, section 4.5.
+- **Crystal axes:** Lin et al. (p. 634) use the 'piezoelectric' axes with cell lengths
+  a > b > c and n_b > n_c > n_a. Velsko et al. (pp. 2182 and 2184) use the same cell, with
+  the two-fold axis along c, and confirmed a || x, b || z, c || y by X-rays. Zhang et al.
+  (p. 2879 and Figs. 2-4) cut plates normal to b and c and measure d31 with the fundamental
+  along a. All three are the setting's axes: 1, 2, 3 = a, b, c = X, Y, Z.
+- **Dielectric axes:** Alford and Smith (p. 532) set their d_yzz beside Velsko et al.'s d32
+  (0.83 pm/V), so y = c and z = b. The value they quote from Lin et al., 0.98 +- 0.2 pm/V, is by
+  its size and uncertainty Lin et al.'s d24, which Kleinman symmetry makes equal to d32. The right-handed map is `x = +X, y = +Z, z = -Y`, and d_yzz,
+  contracted as d23, is the setting's d32. Velsko et al.'s directions use the same axes.
+- **Doubt:** no source fixes the sense of +c by a physical test. The mirror normal to b makes
+  the sense of b immaterial.
+- **Status:** resolved.
+
+## TC-1261 KDP's d36, the reference of LBO's coefficients: 0.39 pm/V (2026-12-29)
+
+- **Where:** `data/sources/shoji_1997.toml` (doi:10.1364/josab.14.002268), `d36` and
+  `d11`; the checks `eckardt_1990/d36`, `jerphagnon_1970/d36_ratio` and
+  `eimerl_1987b/d36`.
+- **Decision:** Shoji et al.'s 0.39 pm/V at 1.064 um (p. 2279), as printed.
+- **Finding:** their ratio of 65.6 to d33 of LiNbO3, 25.2 pm/V, gives 0.384 pm/V, which
+  rounds to 0.38. The library's readings of the page agree on 65.6, and with the 85.2 of
+  quartz it gives d36/d11 = 1.30, Jerphagnon and Kurtz's value. The printed 0.39 is 1.5 %
+  above it, and no cause is given. It is kept because Zhang et al. and Velsko et al. use
+  0.39, and because the difference is below every stated uncertainty.
+- **Checks:** Eckardt et al. 0.38 pm/V +- 10 % (pp. 922 and 930); Eimerl's mean 0.39 +- 0.01
+  (p. 111); Jerphagnon and Kurtz's 1.30 +- 0.06 (p. 1742) against 0.39/0.30. All hold.
+- **Uncertainty:** +-5 %. Shoji et al. estimate their absolute measurements to be accurate
+  to better than 10 %, "most probable value +-5%" (p. 2272; one of the library's readings
+  has 65%, a misread sign). That covers d33 of LiNbO3. They state none for the ratios to
+  KDP and quartz, so it is not included. A typical 2 % would raise the total to 5.4 %.
+- **Frames:** none of these papers defines axes for KDP or quartz. The conventional ones are
+  assumed; only magnitudes are used, and d36 has one name in 42m.
+- **Status:** decided.
+
+## TC-1262 LBO's second-order coefficients, transcribed (2026-12-29)
+
+- **Where:** `data/sources/zhang_2007.toml` (doi:10.1364/josab.24.002877), `lin_1990.toml`
+  (doi:10.1063/1.345765), `velsko_1991.toml` (doi:10.1109/3.135177), `alford_2001.toml`
+  (doi:10.1364/josab.18.000524). By hand.
+- **Checked:** Zhang et al.'s ratios (Eq. 5, p. 2881) times 0.39 round to their Table 1, read
+  on its image. Lin et al.'s abstract and Table II agree. Velsko et al.'s Table VIII was read
+  on its image; its d32 and d15 follow from the plates within their uncertainties, though
+  not to the last digit (0.723 and 0.754 pm/V for the printed 0.71 and 0.76).
+- **Zhang et al.'s d33:** +-0.001 on the ratio is 0.0004 pm/V; their table prints +-0.01. The
+  ratio's is curated as printed, and is not credible as a total uncertainty.
+- **Agreement:** Lin et al.'s and Zhang et al.'s d31, d32 and d33 agree within their combined
+  uncertainties. They share an author, the method and the reference.
+- **Signs:** `relative_to` records what is measured: d31 against d32 and d33 against d31
+  (Lin et al., pp. 635-636), d15 against d32 (Velsko et al., p. 2189). The sign of d33 is
+  disputed (OEP 9, section 4.5).
+- **Status:** resolved.
+
+## TC-1263 Eimerl et al.'s BBO coefficient is below Shoji et al.'s (2026-12-29)
+
+- **Where:** `eimerl_1987/d11` and `shoji_1999/d22`, one coefficient in two frames (TC-1251).
+- **Finding:** 1.6 +- 0.4 pm/V, relative to KDP's 0.39 pm/V, against 2.2 pm/V +- 5 %: a
+  difference of 1.45 combined uncertainties. The scale of KDP is not the cause: Eckardt et
+  al. (1990, p. 928) measured BBO against KDP and found 5.7 times d36, where the earlier
+  measurements gave 4.1.
+- **Decision:** none needed. BBO's default is absolute and does not use KDP (TC-1247).
+- **Status:** registered.
+
+## TC-1264 LBO's setting and dielectric axes (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`, `[frame]`; OEP 9, section 4.5, Q5 and Q6.
+- **Decision:** the maintainer's (Q5): X, Y, Z = a, b, c, with c the two-fold axis. The
+  dielectric axes are x = +a, y = +c, z = -b, named by n_x < n_y < n_z.
+- **Why -b:** a, b, c is right-handed, so x = a, y = c, z = b is left-handed. The mirror is
+  normal to b, so its reversal changes no coefficient, which a test checks.
+- **Checked:** the map gives d32 cos(phi) in xy (type I), d15 cos(theta) in yz (type II),
+  d32 sin^2(theta) + d31 cos^2(theta) in xz (type I) and d24 sin^2(theta) + d15
+  cos^2(theta) in xz (type II), from field vectors.
+- **Index order (Q6):** n_x < n_y < n_z holds from 0.266 to 1.908 um at 20, 110, 200 and
+  320 C with Kato's relation of 1994, and at 20, 110 and 200 C with that of 2018. The
+  labels need no fixed point.
+- **Status:** decided; Q6 closed.
+
+## TC-1265 LBO's sense of +c is fixed by d32 (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`, `[[senses]]`; OEP 9, sections 4.3 and 4.5, Q5.
+- **Decision:** the maintainer's: +Z is the sense for which d32 is positive, a convention, as
+  for BBO (TC-1201). The rotation by 90 degrees about Z, which exchanges d31 and d32, is
+  settled by the cell: X is along a.
+- **Doubt:** no source found relates an optical sign of LBO to a physical test of +c. Only
+  relative signs are known. The convention says nothing of a given sample.
+- **Status:** decided.
+
+## TC-1266 LBO's d31, d32 and d33: Zhang et al.'s ratios (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`; `data/sources/zhang_2007.toml`; OEP 9, section
+  4.5, Q5.
+- **Decision:** the maintainer's: Zhang et al.'s ratios to KDP times 0.39 pm/V (TC-1261):
+  0.962, 1.042 and 0.061 pm/V, over Velsko et al.'s 0.83 +- 0.06 (SHG) and 0.85 +- 0.05
+  pm/V (THG) for d32. Lin et al.'s ratios agree, and so does Alford and Smith's absolute
+  1.04 +- 0.08 pm/V, which uses no KDP.
+- **Sign of d31:** opposite to d32, measured by Lin et al. alone (TC-1262).
+- **Doubt:** Velsko et al.'s d32 is 20 % lower, by an experiment with no known fault. It
+  would lower the efficiency of type I doubling by a factor of about 1.6.
+- **Status:** decided.
+
+## TC-1267 LBO's d15 and d24: Lin et al.'s, with KDP at 1.064 um (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`; `data/sources/lin_1990.toml`; OEP 9, Q5.
+- **Decision:** Lin et al.'s ratios, measured at 1.079 um, times KDP's d36 at 1.064 um:
+  0.897 and 0.983 pm/V. No source gives d36 at 1.079 um, and the change over 15 nm is
+  neglected beside the ratios' 20 %.
+- **Sign of d15:** opposite to d32, measured by Velsko et al. (p. 2189).
+- **Use:** they enter the data tensor only (TC-1270).
+- **Status:** decided.
+
+## TC-1268 The sign of LBO's d33 is chosen (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`, d33; OEP 9, section 4.5, Q5.
+- **Decision:** the maintainer's: Lin et al.'s, opposite to d31. It is the only direct
+  measurement (pp. 635-636).
+- **Doubt:** recent first-principles calculations give the sign of d31, and Velsko et al.
+  (pp. 2189-2190) find d33 = 0 in qualitative agreement with their maxima and zeros off
+  the principal planes, which the earlier coefficients do not reproduce.
+- **Effect:** small: 0.06 pm/V, in no phase-matched process of a principal plane.
+- **Status:** decided; open to a new measurement.
+
+## TC-1269 The sign of LBO's d24 is chosen (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`, d24; OEP 9, Q5.
+- **Decision:** d32's, as Kleinman symmetry would make it. Lin et al. print that sign but do
+  not say how it was found, so it is not `measured`.
+- **Status:** decided.
+
+## TC-1270 LBO's Kleinman rule keeps d31 and d32 (2026-12-29)
+
+- **Where:** `data/solid/crystals/LBO.toml`, `kleinman_rule`; OEP 9, Q3.
+- **Decision:** the maintainer's: `preferred:d31,d32`, so d15 = d31 and d24 = d32. The
+  permutation mean would give Lin et al.'s d15 and d24, known to about 20 %, twice the
+  weight of Zhang et al.'s values, and lower d31 to 0.92 and d32 to 1.00 pm/V.
+- **Consequence:** SEP 8's `symmetrise=True` on the data tensor gives those lower values;
+  solprop is passed the conservative tensor.
+- **Status:** decided.
+
+## TC-1271 The criterion for Ukachi et al.'s phase-matching temperatures (2026-12-29)
+
+- **Where:** `tests/solid/test_lbo_temperatures.py`; OEP 9, sections 5 and 8.
+- **Written before the comparison.** No model temperature had been computed at these
+  wavelengths when this entry was committed. Printed values at neighbouring wavelengths
+  allow a guess, so this fixes the rule and blinds nobody.
+- **Observations:** type I doubling along x of 1.025, 1.100, 1.150 and 1.200 um (Ukachi et al.
+  1992, Table 1).
+- **Criterion:** |model - observed| <= 2 u, with u^2 = (0.5 C)^2 + (1 C / sqrt 3)^2 + (s x
+  0.5 nm / sqrt 3)^2: the stated accuracy; the effect of the position in the oven, which they
+  neglect as below 1 C (p. 4 of the paper); and the rounding of the printed wavelength, with s
+  the slope dT/d(lambda) of the model tested.
+- **Roles:** for the 2018 relation the comparison is independent, as far as its paper says
+  what it used. For Kato's Eq. 4 of 1994, the default, it is not: his Fig. 1 shows these points
+  beside the fit. The criterion is applied to both, and both results are registered.
+- **What it can show:** agreement supports type I doubling along x from 1.025 to 1.200 um, and
+  nothing else. Their source has a linewidth of up to 3 nm and no stated calibration, so a
+  failure would not separate the model's error from the wavelength's.
+- **Nothing is adjusted either way.**
+- **Status:** open; the result follows in its own entry.
+
+## TC-1272 Two wavelengths of Ukachi et al.'s Table 1 (2026-12-29)
+
+- **Where:** `data/sources/ukachi_1992.toml`, `tpm_1100` and `tpm_1253`.
+- **Printed:** 1.110 um for 108.2 C, in Table 1 and in the text of p. 1132, and 1.25 um for
+  -2.9 C in Table 1.
+- **Used:** 1.100 um and 1.253 um. For the first, the caption of Fig. 9 of the same paper gives
+  the harmonic as 550.0 nm, and the paper that first published the measurement (Appl. Phys.
+  Lett. 57, 980 (1990), doi:10.1063/1.104275, PDF p. 3) gives 1.100 um in its text and Fig. 3.
+  For the second, the text and the caption (626.5 nm) give 1.253 um.
+- **Decided before the comparison with the models** (TC-1271). At 1.110 um the residuals would
+  be about 11 C lower.
+- **Status:** decided; read from two papers of the same authors.
+
+## TC-1273 LBO's temperature relations fail the comparison with Ukachi et al. (2026-12-29)
+
+- **Where:** `tests/solid/test_lbo_temperatures.py`; the criterion is TC-1271.
+- **Result:** neither relation meets the criterion at all four wavelengths. Model minus
+  observed, C, for type I doubling along x, with 2u in brackets:
+
+  | Fundamental, um | Observed | 1994, Eq. 4 (default) | 2018, Eq. 1 |
+  | --- | --- | --- | --- |
+  | 1.025 | 190.3 | +10.9 (1.7), fails | +20.8 (1.8), fails |
+  | 1.100 | 108.2 | -0.6 (1.6), passes | -4.4 (1.7), fails |
+  | 1.150 | 61.1 | -0.4 (1.6), passes | -4.2 (1.6), fails |
+  | 1.200 | 24.3 | +2.4 (1.6), fails | +1.5 (1.6), passes |
+
+- **Repeats of the 1.064 um point:** Ukachi et al. 148.0 C, +1.2 and +1.2; Gontijo 148.5 C, +0.7
+  and +0.7. Both relations were adjusted to this point.
+- **Reported settings at 1.030 um:** Xuan et al. 187.9 C, +6.3 and +14.5; Liu et al. about 190 C,
+  +4.2 and +12.4. No uncertainty is stated, so these carry no verdict. Liu et al.'s laser is
+  centred at 1030.8 nm (PDF p. 2), where Eq. 4 gives 193.0 C, 3.0 C above their value.
+- **Outside both ranges,** 1.253 um at -2.9 C: +8.2 and +10.6.
+- **Kato's own measurements** (1994, p. 2950: 20 to 320 C in steps of 10 C) are printed as a fit,
+  Eq. 1a, within 2 C of his points. It gives 201.6 C at 1.025 um and 194.4 C at 1.030 um, where
+  Eq. 4 gives 201.2 and 194.2 C. Eq. 4 was built on these points, so the agreement is not
+  independent. It does show that the default has a measurement behind it near 1.030 um.
+- **What it supports.** The 1994 relation is the closer one at three of the four wavelengths
+  and at 1.030 um. Below 1.064 um it gives temperatures that are higher than these
+  observations, by 11 C at 1.025 um.
+- **What it does not show.** The cause. An error of 1 nm in the wavelength of the source, whose
+  linewidth is up to 3 nm, moves the temperature by 1.4 C at 1.025 um; 11 C would need 8 nm.
+  Kato's own measurements are 11 C above Ukachi et al.'s at 1.025 um, so the two sets of
+  measurements disagree with each other there.
+- **Nothing was adjusted.** Both relations keep their status, `provisional` and `comparison`.
+- **For originals read after this entry** (TC-1275): the same rule, with the original's own
+  stated uncertainty and the rounding of its own printed wavelength. An observation without
+  a stated uncertainty is reported as a residual, without a verdict. The values already known
+  here from quotations are Hong et al.'s 195.5 C at 1.029 um and the entries of Kato's Table II.
+- **Status:** open; the phase-matching temperature near 1.030 um is uncertain by several C.
+
+## TC-1274 The calculated column of Kato et al. (2018) is not reproduced for mixing (2026-12-29)
+
+- **Where:** `tests/solid/test_lbo_temperatures.py`, the 2018 values of `SEPARATE`; Table 1
+  of the paper (p. 4), doi:10.1088/1555-6611/aac9df.
+- **Residuals,** this evaluation of the printed Eq. 2 (1994) and Eq. 1 (2018) minus the printed
+  calculated temperature, C. Doubling, type I: 1.46 um +0.1, 1.3188 0.0, 1.252 0.0, 1.206 -0.5,
+  1.1351 -0.1, 1.0642 -0.1, 1.0470 0.0. Doubling, type II: 1.342 um +0.3, 1.3188 0.0, 1.30 0.0.
+  Mixing, type I: 1.9079 + 1.0642 um -9.2, 1.444 + 1.080 -10.6, 1.1351 + 1.0642 -1.1, 1.5880 +
+  0.8002 +5.5.
+- **Two separate evaluations agree** to 1e-5 C, one of them outside this package. The third
+  wavelength is computed from the other two, not taken from the rounded one.
+- **Also in the paper of 1994,** Table II prints a calculated 114 C for 1.1351 + 1.0642 um, where
+  its Eqs. 2 and 4 give 108.9; its other calculated temperatures agree within 0.5 C.
+- **No cause is inferred,** and the mixing rows take no part in any statement of accuracy.
+- **Status:** open; unexplained.
+
+## TC-1275 The originals behind LBO's quoted phase-matching temperatures (2026-12-29)
+
+- **Where:** the candidates of OEP 9, section 5; the rule is TC-1271, extended by TC-1273
+  before these papers were opened.
+- **How read:** first from their PDFs, and since 2026-12-30 in the group library. The first two
+  below are curated (`hong_2009`, `wu_1993`) and compared in
+  `tests/solid/test_lbo_temperatures.py`; Wu et al.'s table and Hong et al.'s curve were checked
+  against their images.
+- **Hong et al. (2009),** doi:10.1364/oe.17.016911, p. 16914. Quoted elsewhere as phase matched at
+  195.5 C for 1029 nm (doi:10.1002/9783527646388.ch3, PDF p. 30). That number is their
+  calculation, with Kato's relation of 1994, not a measurement. They measured the maximum at
+  about 189.1 C at the crystal's mount (Fig. 2(c)), changing within about 0.5 C with the alignment, and
+  explain the 6.4 C by the calibration, on the assumption that the calculation is right.
+  Eq. 4 gives 195.6 C here (+6.5 C), and the 2018 relation 204.1 C (+15.0 C). Traced; no
+  accuracy is stated, so no verdict.
+- **Wu et al. (1993),** doi:10.1063/1.352379, Table I, p. 7109: type I at eight wavelengths and type
+  II at fifteen, with a reading error below 1 C. Traced; in neither paper's list of data.
+  Type I fails for both relations at every wavelength but 1.200 um, by up to +49 C (1994)
+  and +103 C (2018) at 0.950 um. But at 1.064 um it gives 133 C, where five other
+  measurements give 148.0 to 149.5 C, so its type I temperatures are not evidence about the
+  relations. Type II, from 1.162 to 1.308 um, agrees with both within 4.6 C, and passes at
+  1.162, 1.226, 1.254, 1.262 and 1.275 um for both, and at 1.308 um for the 2018 relation
+  only.
+- **Lin et al. (1993),** doi:10.1063/1.354084, and **Lin et al. (1991),** doi:10.1063/1.106276: the
+  temperatures are in figures only. The 133 C that Kato quotes from the first is printed in
+  Wu et al.'s table, from the same laboratory. Traced; not compared.
+- **Lin, Montgomery and Kato (1990),** doi:10.1016/0030-4018(90)90379-8, and **Yang et al. (1991),**
+  doi:10.1364/ol.16.001493: read on 2026-12-30. The first measured 149 C at 1.064 um (p. 161), the
+  second set a 6 mm crystal's oven to 149.5 C (p. 1493). Kato (1994) quotes both, so neither is
+  independent.
+- **Crystals may differ.** Lin, Montgomery and Kato (p. 162) ascribe their 149 C, against the 133 C
+  of Chen's laboratory, to slightly different indices, from different fluxes in the growth. They
+  cite a private communication and show no comparison. It is a candidate for the 133 C of Wu
+  et al., of whom Chen is one, and for the scatter near 1.030 um. It was not tested here.
+- **Koch et al. (2014),** doi:10.1364/oe.22.013648, pp. 13651-13653: 1341.72 nm and its second harmonic
+  mixed along z in a 20 mm crystal, maximum at 174.44 C, curated as `koch_2014`. Eq. 4 gives
+  182.6 C (+8.1 C), the 2018 relation 206.4 C (+32.0 C, beyond its 200 C). The curve is
+  asymmetric because the light heats the crystal, and no accuracy is stated, so no verdict.
+  The sign is the expected one, and the 2018 relation is much further off.
+- **Not traced:** the observations of Kato et al. (2018), Table 1, at 1.0470, 1.206, 1.252 and 1.46
+  um, for type II at 1.30 and 1.342 um, and for 1.444 + 1.080 and 1.5880 + 0.8002 um.
+- **What follows at 1.030 um:** three laboratories report 187.9, about 190 and, at 1.029 um, about
+  189.1 C. Eq. 4 is 4 to 7 C higher than each. A fourth, Kato's, measured 194.4 C at 1.030 um
+  (his Eq. 1a, to 2 C; TC-1273). None of the three states the calibration of its oven, so this
+  does not show which is wrong.
+- **Status:** open. No candidate is an independent confirmation, and LBO's temperature
+  dependence stays provisional.
+
+## TC-1276 LBO's tensor against Alford and Smith, and Velsko et al. (2026-12-29)
+
+- **Where:** `tests/solid/test_lbo_crystal.py`; OEP 9, section 5.
+- **Alford and Smith (2001),** an absolute d32 from parametric gain: 1.04 +- 0.08 pm/V against
+  1.042. Agrees. It also supported the choice of the reference, so it is a check of
+  consistency and not held-out evidence.
+- **Velsko et al. (1991),** effective coefficients of plates, relative to the same 0.39 pm/V of
+  KDP (Table VIIIa, p. 2189), in pm/V, without walk-off:
+
+  | Plate | Conservative | Data | Velsko et al. |
+  | --- | --- | --- | --- |
+  | Doubling, type I, 78.7 deg | 1.022 | 1.022 | 0.82 +- 0.06 |
+  | Doubling, type II, 70.1 deg | 0.905 | 0.843 | 0.68 +- 0.05 |
+  | Tripling, type I, 52.8 deg | 0.830 | 0.830 | 0.67 +- 0.04 |
+  | Tripling, type II, 46.8 deg | 0.701 | 0.654 | 0.55 +- 0.03 |
+
+- **The disagreement:** the data tensor is 19 to 25 % above every plate, 3 to 4 of the plates'
+  stated uncertainties. With the tensor's own uncertainty included, the type I plates differ by
+  about 2 combined uncertainties, and the type II plates by less than 1, because d15
+  is uncertain by 22 %. The conservative tensor, which has d15 = d31, is 33 and 27 % above the
+  type II plates, 2.4 and 2.2 combined uncertainties: it does not agree with them. The ratios between the plates agree, so it is one scale, as a
+  different KDP plate or beam would give. That is an inference; the cause is not known.
+- **Nothing was adjusted.** Zhang et al. and Lin et al. agree with each other and with Alford and
+  Smith.
+- **Status:** a registered disagreement.

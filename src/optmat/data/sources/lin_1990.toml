@@ -1,0 +1,167 @@
+citation = "S. Lin, Z. Sun, B. Wu and C. Chen, \"The nonlinear optical characteristics of a LiB3O5 crystal\", J. Appl. Phys. 67, 634-638 (1990)"
+doi = "10.1063/1.345765"
+library = "Lin_1990_NonlinearOpticalCharacteristics"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Maker fringes of a Q-switched Nd:YAlO3 laser at 1.079 um in LBO plates cut (100), (010) \
+and (001), relative to a (110)-cut KDP slab (p. 634). d31 and d33 from fringes with their \
+maximum at normal incidence; d15 and d24 from fringes that vanish there, because phase \
+matching disturbs the others; d32 from fringes that mix d32 and d31 (Table II, p. 635)."""
+notes = """Identity VALIDATED (the group library's registry confirmation); the pdf is the version of record. \
+The library's page 1 is a cover: its page n is journal page 632 + n. Read for OEP 9, \
+phase 3.
+
+WHAT IS CURATED. The five ratios of the abstract (p. 634), which are the ones of Table II \
+(p. 635) the paper adopts. Table II has three more determinations: 2.35 (18 %) and 2.40 \
+(11 %) for d31, 2.61 (15 %) for d32.
+
+UNCERTAINTY. Relative errors printed as factors, such as 2.51(1 +- 0.09); the level is not \
+stated.
+
+SIGNS. The abstract prints upper signs - for d31 and d15 and + for d32, d33 and d24, with \
+the common sign free. Two relative signs are measured. d31 is opposite to d32, from the \
+mixing fringes (Table II, p. 635; p. 636). d33 is opposite to d31, by the method of Miller \
+and Nordland (pp. 635-636, Fig. 4); later evidence disputes this one (OEP 9, section 4.5; \
+TC-1262). How the signs of d15 and d24 were found is not said: they are those of Kleinman \
+symmetry, which the paper says holds (p. 635). They are not recorded as measured.
+
+AXES. The 'piezoelectric' axes 1, 2, 3 are a, b, c, with n_b > n_c > n_a (p. 634) (TC-1260).
+
+TEMPERATURE. Not stated."""
+
+[[frames]]
+id = "paper"
+point_group = "mm2"
+axes = ["a", "b", "c"]
+setting = ["+X", "+Y", "+Z"]
+page = "p. 634"
+senses = "not stated"
+register = "TC-1260"
+
+[[frames]]
+id = "kdp"
+point_group = "-42m"
+axes = ["x", "y", "z"]
+setting = ["+X", "+Y", "+Z"]
+page = "p. 634: a (110)-cut slab"
+senses = "not stated"
+register = "TC-1261"
+
+[[datasets]]
+id = "d31_ratio"
+material = "LBO"
+table = "text"
+points = [["d31/d36(KDP)", "1.079", "2.51"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "um"
+use = "primary"
+notes = "Abstract, p. 634: 2.51(1 +- 0.09). Table II: d31(I), p. 635."
+[datasets.uncertainty]
+relative = 0.09
+level = "not stated"
+[datasets.parameters]
+component = "d31"
+frame = "paper"
+process = "shg"
+sign = "unknown"
+relative_to = "d32"
+relative_sign = "-"
+reference_material = "KDP"
+reference_component = "d36"
+reference_frame = "kdp"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d32_ratio"
+material = "LBO"
+table = "text"
+points = [["d32/d36(KDP)", "1.079", "2.69"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "um"
+use = "primary"
+notes = "Abstract, p. 634: 2.69(1 +- 0.12). Table II: mixed with d31, p. 635."
+[datasets.uncertainty]
+relative = 0.12
+level = "not stated"
+[datasets.parameters]
+component = "d32"
+frame = "paper"
+process = "shg"
+sign = "unknown"
+reference_material = "KDP"
+reference_component = "d36"
+reference_frame = "kdp"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d33_ratio"
+material = "LBO"
+table = "text"
+points = [["d33/d36(KDP)", "1.079", "0.15"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "um"
+use = "primary"
+notes = "Abstract, p. 634: 0.15(1 +- 0.10). Table II: d33(I), the second row, p. 635."
+[datasets.uncertainty]
+relative = 0.1
+level = "not stated"
+[datasets.parameters]
+component = "d33"
+frame = "paper"
+process = "shg"
+sign = "unknown"
+relative_to = "d31"
+relative_sign = "-"
+reference_material = "KDP"
+reference_component = "d36"
+reference_frame = "kdp"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d15_ratio"
+material = "LBO"
+table = "text"
+points = [["d15/d36(KDP)", "1.079", "2.30"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "um"
+use = "primary"
+notes = "Abstract, p. 634: 2.30(1 +- 0.22). Table II: d15(II), p. 635."
+[datasets.uncertainty]
+relative = 0.22
+level = "not stated"
+[datasets.parameters]
+component = "d15"
+frame = "paper"
+process = "shg"
+sign = "unknown"
+reference_material = "KDP"
+reference_component = "d36"
+reference_frame = "kdp"
+temperature_k = "not stated"
+
+[[datasets]]
+id = "d24_ratio"
+material = "LBO"
+table = "text"
+points = [["d24/d36(KDP)", "1.079", "2.52"]]
+quantity = "second_order_coefficient_ratio"
+unit = "1"
+abscissa_unit = "um"
+use = "primary"
+notes = "Abstract, p. 634: 2.52(1 +- 0.20). Table II: d24(II), p. 635."
+[datasets.uncertainty]
+relative = 0.2
+level = "not stated"
+[datasets.parameters]
+component = "d24"
+frame = "paper"
+process = "shg"
+sign = "unknown"
+reference_material = "KDP"
+reference_component = "d36"
+reference_frame = "kdp"
+temperature_k = "not stated"
