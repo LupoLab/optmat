@@ -642,9 +642,12 @@ deferred to Phase 3.
   - The rule of section 8 is applied by the code: a model with a held-out set that fails is
     stored as provisional, unless the configuration declares a status with a reason that names
     the source.
-  - The scale factor of section 8 is one for each held-out entry of the configuration, not for
-    each source. A source entered in two windows gets two factors. See the open question.
 - **Decisions:**
+  - Each held-out source gets one scale factor, as section 8 says, from all its entries together;
+    the second table of section 4.4 gave Martens and Gifford one for each window. A factor for
+    each window can absorb a disagreement that depends on the wavelength. The bound on the
+    rms is applied to each entry by itself, which is stricter than one rms for the source
+    (Chris Brahms, 2027-01-01).
   - The temperature reduction's own uncertainty (section 5) is one factor on the published
     relation, with the relation's relative uncertainty as its prior, common to all the fitted
     data. The held-out data are reduced with the relation as published.
@@ -697,11 +700,8 @@ deferred to Phase 3.
   uncertainties described above and in the manual, a source's uncertainties are made absolute
   with its values, and the refit of stored pairs compares the held-out conclusions, the status
   and the uncertainties too.
-- **Open questions:**
-  1. One scale factor for each source, or for each window of it? Section 8 says each source; the
-     second table of section 4.4 gives Martens and Gifford one factor above 300 nm and one below.
-     The code follows the table. A factor for each window can absorb a disagreement that
-     depends on the wavelength. For the maintainers, before Phase 3 is merged.
+- **Open questions:** none. One scale factor for each source or for each window was open in
+  review, and is decided above.
 - **Handoff:** Phase 3 writes `data/solid/pairs/SiO2_quartz_e.toml` and runs the tool. The base
   formula's record must state its temperature (`parameters.temperature_k`).
 

@@ -313,6 +313,30 @@ def test_the_rule_bounds_the_residual(configured, template, ratio, passes):
     assert entry.passes is passes
 
 
+def test_the_windows_of_one_source_share_its_scale(configured, template):
+    # The crystal is 2e-3 high below 370 nm and 2e-3 low above: a factor for each window
+    # would absorb that, and one for the source cannot.
+    data = synthetic(template)
+    wavelength = data[3].vacuum_wavelength()
+    change = np.where(wavelength < 370e-9, 2e-3, -2e-3)
+    values = data[3].scaled_values() + change * birefringence_formula(TRUTH, wavelength)
+    data[3] = dataclasses.replace(data[3], values=tuple(map(repr, values.tolist())))
+    windows = [f"{HELD}range_nm = {w}\n" for w in ([300.0, 370.0], [370.0, 440.0])]
+    whole = fit(configured(data=data)).held_out[0]
+    alone = fit(configured(CONFIG.replace(HELD, windows[0]), data)).held_out[0]
+    text = CONFIG.replace(HELD, "".join(windows) + PRISM)
+    low, high, other = fit(configured(text, data)).held_out
+    assert alone.scale == pytest.approx(2e-3, rel=0.01, abs=0)
+    assert low.scale == high.scale == pytest.approx(whole.scale, rel=1e-12, abs=0)
+    assert abs(whole.scale) < 2e-4
+    assert other.scale != low.scale  # another source has its own
+    # Each window is still judged on its own residuals: about 2e-3 of 1.2e-2.
+    assert (low.points, high.points) == (4, 4)
+    assert min(low.after[0], high.after[0]) > 2e-5
+    assert not low.passes
+    assert not high.passes
+
+
 def test_two_indices_make_a_birefringence(configured, template):
     # Dodge's two index columns against his birefringence column, which is their
     # difference as he printed it: the same reduction must give the same values.
