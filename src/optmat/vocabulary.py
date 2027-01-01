@@ -337,6 +337,17 @@ QUANTITIES: Final = MappingProxyType(
             _ONE,
             required=("reference",),
         ),
+        # OEP 14: measured directly, a difference is known far better than either index.
+        "birefringence": Quantity(
+            "the phase birefringence n_a - n_b of two principal axes of a solid, "
+            "parameters.axes the ordered pair [a, b] (for a uniaxial crystal [e, o]); "
+            "parameters.index_medium: what the two indices (and the wavelength in a "
+            "retardation) are relative to, vacuum, air or not stated, with "
+            ".air_temperature_k or .temperature_k for air; .temperature_k where stated",
+            "refractive",
+            _ONE,
+            required=("axes", "index_medium"),
+        ),
         "thermo_optic_coefficient": Quantity(
             "dn/dT of a solid (parameters.temperature_k)",
             "refractive",

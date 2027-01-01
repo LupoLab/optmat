@@ -1,7 +1,7 @@
 citation = "M. J. Dodge, \"Refractive properties of magnesium fluoride\", Appl. Opt. 23, 1980 (1984)"
 doi = "10.1364/ao.23.001980"
 library = "Dodge_1984_RefractivePropertiesMagnesium"
-identity = "VALIDATED_WITH_WARNINGS"
+identity = "VALIDATED"
 kind = "measurement"
 technique = """Minimum deviation on the NBS modified Gaertner precision spectrometer (Fig. 1; \
 the instrument of Rodney and Spindler), for the ordinary (O) and extraordinary (E) rays \
@@ -42,9 +42,10 @@ ray (axis o), E the extraordinary (axis e), the birefringence beta = n_E - n_O >
 (p. 1982). The prism's optic axis is perpendicular to its triangular faces, so both rays \
 travel perpendicular to the axis and E is the principal extraordinary index.
 
-BIREFRINGENCE (Table II, fourth column; no quantity): n_E - n_O of the two printed \
-columns, to the last digit (all 36 rows, checked 2026-09-27), from 0.01348 at 0.20 um \
-to 0.00569 at 7.00 um.
+BIREFRINGENCE (Table II, fourth column; birefringence_19C): n_E - n_O of the two printed \
+columns, to the last digit (all 36 rows, checked by the extraction script), from 0.01348 \
+at 0.20 um to 0.00569 at 7.00 um. It is computed from the formulas, not measured \
+directly, and is relative to the same air as the indices.
 
 dn/dT. Not measured here: 'The temperature coefficient of index, dn/dT, was reported \
 by Feldman et al. [NBS Tech. Note 993 (1979), p. 63] at several temperatures from -180 \
@@ -121,7 +122,7 @@ notes = "As sellmeier_o, for the extraordinary ray; average absolute residual 1.
 id = "n_o_19C"
 material = "MgF2"
 file = "MgF2/dodge_1984__n_o_19C.csv"
-table = "tbl_722b5ecebf2e"
+table = "tbl_II"
 quantity = "refractive_index"
 abscissa_unit = "um"
 wavelength_medium = "standard_air"
@@ -142,7 +143,7 @@ level = "bound"
 id = "n_e_19C"
 material = "MgF2"
 file = "MgF2/dodge_1984__n_e_19C.csv"
-table = "tbl_722b5ecebf2e"
+table = "tbl_II"
 quantity = "refractive_index"
 abscissa_unit = "um"
 wavelength_medium = "standard_air"
@@ -158,3 +159,21 @@ air_temperature_k = 292.15
 [datasets.uncertainty]
 absolute = 2e-5
 level = "bound"
+
+[[datasets]]
+id = "birefringence_19C"
+material = "MgF2"
+file = "MgF2/dodge_1984__birefringence_19C.csv"
+table = "tbl_II"
+quantity = "birefringence"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "check"
+notes = "Table II, beta(n_E - n_O): the difference of the two printed index columns at 36 regular wavelengths, 0.20-7.00 um, 19 C, to the last digit, so computed from the Table I formulas and not an independent measurement. No accuracy is stated for it. Relative to the room air, as the indices are (inferred; see the source notes): the absolute birefringence is this times the air's index (OEP 14)."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = 292.15
+form = "bulk"
+technique = "minimum deviation"
+index_medium = "air"
+air_temperature_k = 292.15

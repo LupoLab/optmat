@@ -96,10 +96,11 @@ being implemented.
   and are curated in its third phase; the potentials for Kr and Xe are not yet in hand.
   Tracked in [#58](https://github.com/LupoLab/optmat/issues/58).
 - [OEP 14 — Measured birefringence, and crystal axes modelled as a
-  pair](oeps/oep-0014-birefringence.md) (Accepted). A curated quantity for the directly
+  pair](oeps/oep-0014-birefringence.md) (In progress). A curated quantity for the directly
   measured difference of two principal indices, with its sign and reference medium
   defined; a model that gives one axis as another's plus a fitted birefringence; and the
-  phase and group birefringence of any curated crystal. Crystalline quartz first.
+  phase and group birefringence of any curated crystal. The quantity and the last are
+  done; the paired model comes next, then crystalline quartz.
   Optical rotation is left to a later proposal.
   Tracked in [#97](https://github.com/LupoLab/optmat/issues/97).
 

@@ -21,6 +21,9 @@ default_reason("CaF2")  # why this model
 models("CaF2")  # every model of CaF2, by name
 ```
 
+The difference of a crystal's two rays, and its group value, come from
+{mod}`optmat.solid.birefringence` ({doc}`solid`, *Birefringence*).
+
 ## The recommended models
 
 <!-- crystals:start -->
@@ -84,6 +87,9 @@ print none, and YAG's is below):
 - Daimon's reproduces the 69 measured indices within 1.9e-6 (rms 6e-7).
 - Dodge's and Malitson's reproduce their computed columns to the printed digit, apart
   from a few printed values their authors do not explain (TC-546).
+- Dodge's printed birefringence of MgF2 is the difference of his two computed columns. The
+  models give it within one unit of its last digit, 1e-5, which checks their pairing and
+  sign and is not an independent measurement (TC-1277).
 - Ramachandran's reproduce his computed columns within 1.4e-5, apart from three printed
   values (TC-1236).
 

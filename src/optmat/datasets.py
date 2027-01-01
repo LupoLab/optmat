@@ -177,6 +177,10 @@ _ENERGY_TOLERANCE: Final = 2e-3
 """How far the printed wavelengths of three waves may miss 1/l3 = 1/l1 + 1/l2: a
 wavelength rounded to 1 nm near 355 nm is off by up to 1.4e-3."""
 
+_AIR_TEMPERATURES: Final = (273.15, 323.15)
+"""The temperatures, K, that the air around a measurement may have: 0 to 50 C, so that a
+value in Celsius is refused. Edlen's formula is stated for 5 to 30 C."""
+
 _ANGLE_UNITS: Final = frozenset({"rad", "mrad", "deg"})
 """The units of the ``angle`` column of a reflectance or a transmittance."""
 
@@ -610,6 +614,8 @@ class Dataset:
                 raise DataError(msg)
         if second:
             self._check_second_order()
+        if self.quantity == "birefringence":
+            self._check_birefringence()
         if "part" in required:
             parts = (
                 POLARIZABILITY_CORRECTIONS
@@ -625,10 +631,53 @@ class Dataset:
             msg += f"{self.material}'s {list(axes)}"
             raise DataError(msg)
         for name, values in _SOLID_PARAMETERS.items():
-            if name in self.parameters and self.parameters[name] not in values:
+            # A tuple, because a list in the record cannot be looked up in a set.
+            if name in self.parameters and self.parameters[name] not in tuple(values):
                 msg = f"{self.key}: {name} {self.parameters[name]!r} is not one of "
                 msg += f"{sorted(values, key=str)}"
                 raise DataError(msg)
+
+    def _check_birefringence(self) -> None:
+        """Check the pair of axes and the temperatures of a birefringence (OEP 14).
+
+        Raises
+        ------
+        DataError
+            If the axes are not two different ones of the material, a single axis is
+            stated too, the temperature is not a positive number, a value relative to
+            air does not give the air's, or the air's is not a room temperature.
+        """
+        given = self.parameters
+        pair = given["axes"]
+        known = materials()[self.material].axes
+        if (
+            not isinstance(pair, list | tuple)
+            or len(pair) != 2
+            or pair[0] == pair[1]
+            or any(axis not in known for axis in pair)
+        ):
+            msg = f"{self.key}: axes {pair!r} are not two different ones of "
+            msg += f"{self.material}'s {list(known)}"
+            raise DataError(msg)
+        if "axis" in given:
+            msg = f"{self.key}: a birefringence states axes, not an axis"
+            raise DataError(msg)
+        temperature = given.get("temperature_k", NOT_STATED)
+        if temperature != NOT_STATED and not (
+            _is_number(temperature) and temperature > 0
+        ):
+            msg = f"{self.key}: temperature_k is a positive number or {NOT_STATED!r}"
+            raise DataError(msg)
+        # The factor n_air that makes the value absolute needs the air's temperature,
+        # which is the sample's where the source gives no other.
+        air = given.get("air_temperature_k", temperature)
+        stated = "air_temperature_k" in given or given["index_medium"] == "air"
+        if stated and not (
+            _is_number(air) and _AIR_TEMPERATURES[0] <= air <= _AIR_TEMPERATURES[1]
+        ):
+            msg = f"{self.key}: the air's temperature, air_temperature_k or else "
+            msg += f"temperature_k, is a room temperature in K, not {air!r}"
+            raise DataError(msg)
 
     def _check_second_order(self) -> None:
         """Check what only a second-order quantity states (OEP 9, section 5).

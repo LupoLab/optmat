@@ -12922,7 +12922,7 @@ solprop_ionisation.json, converted with e = 1.602176634e-19 C):
 - **dn/dT:** not measured; the paper quotes Feldman et al. (NBS TN 993) "<= 2 x 10^-6
   C^-1 in all cases" (notes only).
 - **refractiveindex.info** Dodge-o/-e: identical coefficients; no air statement.
-- **Status:** verified (2026-09-27).
+- **Status:** verified (2026-09-27); the birefringence column is extracted since TC-1277.
 
 ## TC-558 malitson_1964 (BaF2, J. Opt. Soc. Am. 54, 628) (2026-09-27)
 
@@ -34722,3 +34722,28 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Nothing was adjusted.** Zhang et al. and Lin et al. agree with each other and with Alford and
   Smith.
 - **Status:** a registered disagreement.
+
+## TC-1277 dodge_1984: the birefringence column of MgF2 (2026-12-31)
+
+- **Where:** `data/sources/dodge_1984.toml`, `tools/extract/dodge_1984.py`; the quantity
+  `birefringence` in `optmat.vocabulary` (OEP 14, phase 1).
+- **Transcribed:** Table II's fourth column, beta(n_E - n_O), 36 wavelengths, 0.20-7.00 um,
+  19 C, as `birefringence_19C` with the axes (e, o). It was in the record's notes until now.
+- **Checked:** every cell against the image of the table. The extraction script checks that
+  each value is the difference of the two printed indices, to the last digit.
+- **Decision:** `use = "check"`, with no uncertainty: the column is computed from the Table I
+  formulas, not measured, and the paper states no accuracy for it.
+- **Decision:** relative to air at 19 C, the same inference as for the indices (TC-546, TC-557): a
+  difference of two indices relative to air is itself relative to air. The factor of the
+  air, 2.7-3.2e-4, moves the column by less than 5e-6, half its last digit. The column is
+  computed from the indices, so it is no evidence for the inference.
+- **Against the models:** the recommended pair gives the column, made absolute, within 8.2e-6 at
+  the 35 wavelengths in its range (`tests/solid/test_birefringence.py`).
+- **The library:** the script now reads the group's paper library, not the earlier one. The two
+  index files it writes are unchanged, byte for byte. Table I, which that library holds as
+  markup only, was compared with its image. The record's `table` ids are that library's, and
+  its `identity` is now `VALIDATED`, since that library confirmed the paper at the registry.
+- **Supersedes:** TC-557 where it says that the column is not extracted.
+- **Bears on:** TC-1235, TC-1241 and TC-1244, which say that there is no quantity for a
+  measured birefringence. There is one now; the measurements they name are not curated yet.
+- **Status:** verified (2026-12-31).
