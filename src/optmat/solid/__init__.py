@@ -35,6 +35,7 @@ _SUBMODULES: Final = (
     "fitting",
     "kerr",
     "models",
+    "pair_fitting",
     "point_groups",
     "quadratic",
     "raman_response",

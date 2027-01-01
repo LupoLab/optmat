@@ -15,8 +15,8 @@
 | **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests and overrides |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 in [#110](https://github.com/LupoLab/optmat/pull/110) |
-| **Manual pages** | {doc}`../solid` (*Birefringence*); {doc}`../the-data/quantities`; {doc}`../crystals` |
+| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 in [#110](https://github.com/LupoLab/optmat/pull/110); phase 2 in [#111](https://github.com/LupoLab/optmat/pull/111) |
+| **Manual pages** | {doc}`../solid` (*Birefringence*, *Paired models*); {doc}`../the-data/quantities`; {doc}`../crystals` |
 
 ## Part I — Proposal
 
@@ -621,6 +621,90 @@ deferred to Phase 3.
 - **Handoff:** Phase 2 needs a function that makes a birefringence dataset absolute from its
   `index_medium` and temperature, tested by the check moved above.
 
+### Phase 2 — The paired model and its fitter
+
+- **Scope:** Phase 2 of section 12, 2026-12-31, implemented by Opus 5.6 (AI) for Chris
+  Brahms, on `feature/oep-0014-paired-model`, which builds on Phase 1.
+- **Delivered:**
+  - `src/optmat/solid/models/paired.py` (new): `PairedModel`, and the loader of
+    `data/solid/models/paired/`, whose models the `fit` registry returns. Added to the
+    declared public surface.
+  - `src/optmat/solid/pair_fitting.py` (new): the configuration, the fit, the comparison with
+    held-out data by the rule of section 8, and `absolute`, which makes a birefringence
+    dataset absolute. `tools/fit/run_pair.py` runs it.
+  - Tests: `tests/solid/test_paired.py` and `tests/solid/test_pair_fitting.py` (new).
+  - The manual: {doc}`../solid` (*Paired models*) and {doc}`../developers/fitting`.
+  - No configuration, stored fit or recommended model.
+- **Deviations from the proposal:**
+  - The fitter is a module of the package with a tool that runs it, as for the other solid
+    fits. Section 7 names only the tool.
+  - `with_parameters` also accepts the birefringence's own range.
+  - The rule of section 8 is applied by the code: a model with a held-out set that fails is
+    stored as provisional, unless the configuration declares a status with a reason that names
+    the source.
+- **Decisions:**
+  - Each held-out source gets one scale factor, as section 8 says, from all its entries together;
+    the second table of section 4.4 gave Martens and Gifford one for each window. A factor for
+    each window can absorb a disagreement that depends on the wavelength. The bound on the
+    rms is applied to each entry by itself, which is stricter than one rms for the source
+    (Chris Brahms, 2027-01-01).
+  - The temperature reduction's own uncertainty (section 5) is one factor on the published
+    relation, with the relation's relative uncertainty as its prior, common to all the fitted
+    data. The held-out data are reduced with the relation as published.
+  - The coefficients of the relation are in the configuration, with their source.
+  - A dataset whose medium is `not stated` is refused, and one without a temperature needs
+    an assumed one in the configuration.
+  - A held-out birefringence may be the difference of two index datasets of one series, as
+    Martens' and Gifford's are. Its points then have the two errors in quadrature. The error
+    that the rule compares with can be set (`stated_error`), so that Gifford's is the 10e-6 of
+    section 4.4 and not 14e-6.
+  - A window that ends within 0.05 % of a row it leaves out is refused, so that "to 2000 nm"
+    cannot drop a row printed at 2.000 µm in air.
+  - A `check` dataset is not fitted, nor a copy beside its original. A held-out set from a
+    source that is also fitted needs a reason in the configuration (`independent`): Dodge's
+    birefringence column, for one, is the difference of his two index columns.
+  - Data that do not determine every coefficient are refused.
+- **Register entries:** none: no data, fit or recommended value changed. The choices above are
+  registered with the fit that uses them, in Phase 3.
+- **Verification:**
+  - The identity of the pair, its derivative against a numerical one, and the group
+    birefringence, within rounding or the difference scheme's error.
+  - The medium (section 8): one synthetic retardation, reduced with the wavelength in air and
+    in vacuum, gives one birefringence, whichever medium the printed wavelength is in.
+  - A base at another temperature, or at none, is refused.
+  - The fit's Jacobian against a numerical one.
+  - The fit returns the coefficients, scale factors and temperature factor of synthetic data.
+    Over 300 noisy data sets, with the factors drawn from their priors, the scatter of the
+    birefringence agrees with the propagated uncertainty within 15 %.
+  - The trial of section 4.4 in the adopted configuration, on its preliminary numbers: the
+    fitter agrees with the separate program of the second review within 6e-10 in Δn from 224 to
+    2000 nm, and gives the same uncertainties. This comparison is not in the test suite,
+    because those numbers are not curated.
+- **Checked against the primary:** nothing new was transcribed.
+- **Limitations:**
+  - The uncertainties of a real fit depend on the floor and the specimen term, which Phase 3
+    sets.
+  - The temperature relation has one relative uncertainty at all wavelengths. The 20 % of
+    section 8 is for the visible: Micheli's coefficient at 231 nm is half the relation's, and
+    nothing checks it towards 2 µm. The floor must cover the difference there.
+  - A thickness factor multiplies the birefringence at the fit's temperature, and not its change
+    with temperature: for a factor of 1e-3 and 4 K at 2 µm this omits less than 1e-8.
+  - Wavelengths in air at another temperature than 15 °C are converted as if they were in
+    standard air. For Macé de Lépinay's lines below 434 nm, in air at 0 °C, the vacuum wavelength is then
+    0.005–0.007 nm too short and Δn changes by 5e-8 at most.
+- **Review:** a fresh-context AI review (Opus 5.6) recomputed the signs, the Jacobian, the
+  covariance and the trial fit, and found no error in them. Its findings on the held-out rule,
+  the windows, the refit of stored pairs, the inputs accepted and the tests were checked and
+  applied. A second AI review (Codex), with an addendum (Opus 5.6), reproduced the fit and its
+  covariance with separate code. Following it, the fitter refuses the uses of data and the
+  uncertainties described above and in the manual, a source's uncertainties are made absolute
+  with its values, and the refit of stored pairs compares the held-out conclusions, the status
+  and the uncertainties too.
+- **Open questions:** none. One scale factor for each source or for each window was open in
+  review, and is decided above.
+- **Handoff:** Phase 3 writes `data/solid/pairs/SiO2_quartz_e.toml` and runs the tool. The base
+  formula's record must state its temperature (`parameters.temperature_k`).
+
 ## Part III — History
 
 - 2026-12-29: Drafted. Tracked in [#97](https://github.com/LupoLab/optmat/issues/97).
@@ -637,3 +721,4 @@ deferred to Phase 3.
 - 2026-12-31: Reviewed by Chris Brahms (human) and accepted in
   [#108](https://github.com/LupoLab/optmat/pull/108). Q4 settled; the figure of Q5 deferred to Phase 3.
 - 2026-12-31: Phase 1 implemented.
+- 2026-12-31: Phase 2 implemented.

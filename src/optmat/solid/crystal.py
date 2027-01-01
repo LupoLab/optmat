@@ -26,7 +26,7 @@ import dataclasses
 import functools
 import math
 import tomllib
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar, Final
@@ -42,6 +42,7 @@ from optmat.identity import Identified, Status, source_ids
 from optmat.materials import CENTROSYMMETRIC_POINT_GROUPS, material
 from optmat.solid import SOLID_DATA_DIRECTORY, point_groups
 from optmat.solid._crystal_records import check_table, number, read_coefficients
+from optmat.solid.models._temperature import stated_temperature
 from optmat.solid.models.base import Model
 from optmat.solid.models.registry import model
 from optmat.solid.quadratic import (
@@ -345,35 +346,6 @@ def _moved(axis_model: Model, temperature: float) -> Model:
     return move(temperature)
 
 
-def _temperature(axis_model: Model) -> float | None:
-    """Return the temperature a linear model holds at, where it is stated.
-
-    Parameters
-    ----------
-    axis_model : Model
-        The model.
-
-    Returns
-    -------
-    float or None
-        The model's own temperature, K, or that of the curated formula it is named
-        after; None if neither states one.
-    """
-    own = getattr(axis_model, "temperature", None)
-    if own is not None:
-        return own
-    source_id, _, formula_id = axis_model.name.partition("/")
-    try:
-        formulas = {f["id"]: f for f in _catalogue.source(source_id).formulas}
-    except KeyError:  # a caller's own model
-        return None
-    parameters = formulas.get(formula_id, {}).get("parameters")
-    stated = (
-        parameters.get("temperature_k") if isinstance(parameters, Mapping) else None
-    )
-    return float(stated) if isinstance(stated, int | float) else None
-
-
 @dataclass(frozen=True)
 class CrystalBundle(Identified):
     """A crystal's linear models, frame and quadratic tensor, with one digest.
@@ -457,7 +429,7 @@ class CrystalBundle(Identified):
                 msg += f"{axis_model.name} ({axis_model.material}, "
                 msg += f"{axis_model.axis!r})"
                 raise DataError(msg)
-            own = _temperature(axis_model)
+            own = stated_temperature(axis_model)
             if own is not None and own != self.temperature:
                 msg = f"{self.name}: {axis_model.name} is at {own} K, the crystal at "
                 msg += f"{self.temperature} K"

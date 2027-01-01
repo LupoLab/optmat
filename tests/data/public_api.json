@@ -9556,6 +9556,188 @@
    "signature": "() -> 'dict[str, Model]'"
   }
  },
+ "optmat.solid.models.paired": {
+  "COEFFICIENTS": {
+   "kind": "constant",
+   "type": "tuple"
+  },
+  "FREE": {
+   "kind": "constant",
+   "type": "tuple"
+  },
+  "PairedModel": {
+   "bases": [
+    "optmat.solid.models.base.Model"
+   ],
+   "fields": [
+    {
+     "default": "'user'",
+     "init": true,
+     "kw_only": true,
+     "name": "status",
+     "type": "Status"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "status_reason",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "modified",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": true,
+     "name": "base",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "material",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "citation",
+     "type": "str"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "wavelength_range",
+     "type": "tuple[float, float]"
+    },
+    {
+     "default": null,
+     "init": true,
+     "kw_only": false,
+     "name": "kind",
+     "type": "str"
+    },
+    {
+     "default": "''",
+     "init": true,
+     "kw_only": false,
+     "name": "axis",
+     "type": "str"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": true,
+     "name": "intervals",
+     "type": "tuple[tuple[float, float], ...]"
+    },
+    {
+     "default": "None",
+     "init": true,
+     "kw_only": false,
+     "name": "base_model",
+     "type": "Model | None"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": false,
+     "name": "coefficients",
+     "type": "Mapping[str, float]"
+    },
+    {
+     "default": "(nan, nan)",
+     "init": true,
+     "kw_only": false,
+     "name": "birefringence_range",
+     "type": "tuple[float, float]"
+    },
+    {
+     "default": "nan",
+     "init": true,
+     "kw_only": false,
+     "name": "temperature",
+     "type": "float"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": false,
+     "name": "data_sources",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "default": "<factory>",
+     "init": true,
+     "kw_only": false,
+     "name": "covariance",
+     "type": "Float[np.ndarray, '4 4']"
+    },
+    {
+     "default": "nan",
+     "init": true,
+     "kw_only": false,
+     "name": "reduced_chi2",
+     "type": "float"
+    },
+    {
+     "default": "()",
+     "init": true,
+     "kw_only": false,
+     "name": "floor",
+     "type": "tuple[tuple[float, float, float], ...]"
+    },
+    {
+     "default": "nan",
+     "init": true,
+     "kw_only": false,
+     "name": "specimen",
+     "type": "float"
+    }
+   ],
+   "init": "(material: 'str', name: 'str', citation: 'str', wavelength_range: 'tuple[float, float]', kind: 'str', axis: 'str' = '', base_model: 'Model | None' = None, coefficients: 'Mapping[str, float]' = <factory>, birefringence_range: 'tuple[float, float]' = (nan, nan), temperature: 'float' = nan, data_sources: 'tuple[str, ...]' = (), covariance: \"Float[np.ndarray, '4 4']\" = <factory>, reduced_chi2: 'float' = nan, floor: 'tuple[tuple[float, float, float], ...]' = (), specimen: 'float' = nan, *, status: 'Status' = 'user', status_reason: 'str' = '', modified: 'tuple[tuple[str, str], ...]' = (), base: 'str' = '', intervals: 'tuple[tuple[float, float], ...]' = ()) -> 'None'",
+   "kind": "class",
+   "members": {
+    "DERIVED": "attribute: tuple",
+    "EVALUATION_VERSION": "attribute: int",
+    "INPUTS": "attribute: tuple",
+    "birefringence": "method(self, wavelength: 'ArrayLike | float', *, warn: 'bool' = True) -> \"Float[np.ndarray, '*shape']\"",
+    "birefringence_sigma": "method(self, wavelength: 'ArrayLike | float') -> \"tuple[Float[np.ndarray, '*shape'], Float[np.ndarray, '*shape']]\""
+   }
+  },
+  "birefringence_formula": {
+   "kind": "function",
+   "signature": "(coefficients: 'Mapping[str, float]', wavelength: \"Float[np.ndarray, '*shape']\") -> \"Float[np.ndarray, '*shape']\""
+  },
+  "birefringence_gradient": {
+   "kind": "function",
+   "signature": "(coefficients: 'Mapping[str, float]', wavelength: \"Float[np.ndarray, ' n']\") -> \"Float[np.ndarray, '4 n']\""
+  },
+  "from_record": {
+   "kind": "function",
+   "signature": "(record: 'Mapping[str, Any]') -> 'PairedModel'"
+  },
+  "paired_models": {
+   "kind": "function",
+   "signature": "() -> 'dict[str, PairedModel]'"
+  }
+ },
  "optmat.solid.models.registry": {
   "DEFAULTS_FILE": {
    "kind": "constant",
