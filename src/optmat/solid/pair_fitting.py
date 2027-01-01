@@ -19,9 +19,11 @@ The fit is weighted least squares on the birefringence between two axes of a cry
   prior, for the plate's thickness.
 - **Pole:** the infrared pole E is fixed; A, B, C and D are fitted.
 
-**Held-out data** follow the rule of OEP 14, section 8. Each set gets one scale factor
-for its crystal, with a prior of :data:`HELD_OUT_SCALE`. The set passes if that factor
-lies within the prior's width and the rms residual after it is below
+**Held-out data** follow the rule of OEP 14, section 8. Each source gets one scale factor
+for its crystal, with a prior of :data:`HELD_OUT_SCALE`, from all its sets together: a
+source entered in two windows has one factor, so that it cannot absorb a disagreement
+that depends on the wavelength. A set passes if that factor
+lies within the prior's width and the set's own rms residual after it is below
 :data:`HELD_OUT_RATIO` times the source's stated error. A model with a set that fails is
 ``provisional``, unless its configuration declares a status with a reason that names the
 source: the maintainers' decision.
@@ -84,8 +86,8 @@ PAIR_DIRECTORY: Final = SOLID_DATA_DIRECTORY / "pairs"
 STORED_DIRECTORY: Final = SOLID_DATA_DIRECTORY / "models" / "paired"
 """The stored results."""
 HELD_OUT_SCALE: Final = 3e-3
-"""The prior (one sigma) of a held-out set's scale factor: how far the birefringence of
-two crystals differs."""
+"""The prior (one sigma) of a held-out source's scale factor: how far the birefringence
+of two crystals differs."""
 HELD_OUT_RATIO: Final = 2.0
 """The largest rms residual of a held-out set that passes, over its stated error."""
 EDGE: Final = 5e-4
@@ -118,7 +120,7 @@ class PairOptions:
         indices whose errors the source does not call independent, say).
     scale_sigma : float or None
         The prior (one sigma) of the dataset's scale factor in the fit; None for no
-        factor. A held-out set always has :data:`HELD_OUT_SCALE`.
+        factor. A held-out source always has :data:`HELD_OUT_SCALE`.
     temperature_k : float or None
         The temperature assumed, K, where the source states none.
     exclude : dict of str to str
@@ -842,7 +844,7 @@ class HeldOut:
         The rms and the largest size of the residuals, as the data stand and after the
         scale factor.
     scale : float
-        The scale factor of the dataset's crystal, less one.
+        The scale factor of the source's crystal, less one: the same for all its sets.
     stated : float
         The source's stated error: that of the configuration, or the rms of the points'
         uncertainties.
@@ -876,8 +878,37 @@ def _size(residual: np.ndarray) -> tuple[float, float]:
     return float(np.sqrt(np.mean(residual**2))), float(np.max(np.abs(residual)))
 
 
+def _crystal_scale(
+    sets: Sequence[_Observations], coefficients: Mapping[str, float]
+) -> float:
+    """Return the scale factor of a held-out source's crystal, less one.
+
+    Parameters
+    ----------
+    sets : sequence of _Observations
+        The points of all the source's held-out sets.
+    coefficients : Mapping of str to float
+        The fitted coefficients.
+
+    Returns
+    -------
+    float
+        The least-squares factor with its prior: linear, so in closed form.
+    """
+    product, square = 0.0, 1 / HELD_OUT_SCALE**2
+    for observed in sets:
+        model = birefringence_formula(coefficients, observed.wavelength)
+        residual = observed.value - observed.change - model
+        product += float(np.sum(model * residual / observed.sigma**2))
+        square += float(np.sum((model / observed.sigma) ** 2))
+    return product / square
+
+
 def _compare(
-    options: PairOptions, observed: _Observations, coefficients: Mapping[str, float]
+    options: PairOptions,
+    observed: _Observations,
+    coefficients: Mapping[str, float],
+    scale: float,
 ) -> HeldOut:
     """Compare one held-out dataset with the fitted birefringence.
 
@@ -889,6 +920,8 @@ def _compare(
         Its points.
     coefficients : Mapping of str to float
         The fitted coefficients.
+    scale : float
+        The scale factor of the source's crystal, less one.
 
     Returns
     -------
@@ -897,12 +930,6 @@ def _compare(
     """
     model = birefringence_formula(coefficients, observed.wavelength)
     residual = observed.value - observed.change - model
-    weight = 1 / observed.sigma**2
-    # The least-squares scale factor with its prior: linear, so in closed form.
-    scale = float(
-        np.sum(weight * model * residual)
-        / (np.sum(weight * model**2) + 1 / HELD_OUT_SCALE**2)
-    )
     before, after = _size(residual), _size(residual - scale * model)
     stated = options.stated_error
     if stated is None:
@@ -1143,6 +1170,13 @@ def fit(config: PairConfig) -> PairResult:
     covariance = inverse @ inverse.T * max(chi2 / dof, 1.0)
     coefficients = problem.coefficients(x)
     values = dict(zip(problem.names, map(float, x), strict=True))
+    sources = [o.key.split("/")[0] for o in config.held_out]
+    crystals = {
+        name: _crystal_scale(
+            [h for h, s in zip(held, sources, strict=True) if s == name], coefficients
+        )
+        for name in sources
+    }
     residuals = {}
     for o, raw in zip(problem.observed, problem.raw(x), strict=True):
         part = float(np.sum((raw / o.sigma) ** 2))
@@ -1160,8 +1194,10 @@ def fit(config: PairConfig) -> PairResult:
         dof=dof,
         residuals=residuals,
         held_out=tuple(
-            _compare(options, observed, coefficients)
-            for options, observed in zip(config.held_out, held, strict=True)
+            _compare(options, observed, coefficients, crystals[source])
+            for options, observed, source in zip(
+                config.held_out, held, sources, strict=True
+            )
         ),
     )
 

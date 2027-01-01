@@ -129,8 +129,9 @@ with $\lambda$ the vacuum wavelength in µm. It is a model like any other, named
 The fit ({mod}`optmat.solid.pair_fitting`) is weighted least squares on absolute
 birefringences. A plate's thickness error is a scale factor of its dataset, and the
 correction to one temperature carries its own uncertainty, shared by all the data. Held-out
-sets are compared by a rule fixed before the fit: after one scale factor for the crystal,
-of at most 3e-3, the rms residual must be below twice the source's stated error.
+sets are compared by a rule fixed before the fit: after one scale factor for each source's
+crystal, of at most 3e-3, the rms residual of each set must be below twice the source's
+stated error.
 
 ## Published formulas
 
