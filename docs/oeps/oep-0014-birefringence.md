@@ -15,7 +15,7 @@
 | **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests and overrides |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 in [#110](https://github.com/LupoLab/optmat/pull/110); phase 2 in [#111](https://github.com/LupoLab/optmat/pull/111) |
+| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 in [#110](https://github.com/LupoLab/optmat/pull/110); phase 2 in [#111](https://github.com/LupoLab/optmat/pull/111); phase 3 in [#112](https://github.com/LupoLab/optmat/pull/112) |
 | **Manual pages** | {doc}`../solid` (*Birefringence*, *Paired models*); {doc}`../the-data/quantities`; {doc}`../crystals` |
 
 ## Part I — Proposal
@@ -705,6 +705,87 @@ deferred to Phase 3.
 - **Handoff:** Phase 3 writes `data/solid/pairs/SiO2_quartz_e.toml` and runs the tool. The base
   formula's record must state its temperature (`parameters.temperature_k`).
 
+### Phase 3 — Quartz
+
+- **Scope:** Phase 3 of section 12, 2026-12-31, implemented by Opus 5.6 (AI) for Chris
+  Brahms, on `feature/oep-0014-quartz`, which builds on Phase 2.
+- **Delivered:**
+  - Twelve new source records and the quartz tables of `martens_1901`, `gifford_1902` and
+    `micheli_1902`, written by `tools/extract/` from the group library's tables. Two records
+    hold values from running text only (`maillard_1971`, `de_nicola_1994`).
+  - The birefringences of calcite (Smartt & Steel), and of MgF₂ and sapphire (Chandrasekharan &
+    Damany).
+  - `data/solid/pairs/SiO2_quartz_e.toml`, the stored `fit/SiO2_quartz_e`, and quartz's
+    recommended models.
+  - Tests: `tests/solid/test_quartz.py` (new). The calcite test of TC-1241 reads the record.
+  - The manual: {doc}`../crystals`, {doc}`../solid`, {doc}`../the-data/quantities`, and the
+    gallery example `plot_quartz_plate.py`.
+- **Deviations from the proposal:**
+  - **A second new quantity,** `birefringence_temperature_coefficient`. Section 5 wants the
+    temperature coefficients as data, and `thermo_optic_coefficient` is dn/dT of one axis.
+  - **[5] is read as absolute, at vacuum wavelengths,** not as air (Q1). The authors' companion
+    paper of 1968 (doi:10.1364/ao.7.000687), which was not known when Q1 was settled, states
+    vacuum. [5] itself does not say. Δn of the fit moves by 3.3e-6 at 224 nm, 0.5e-6 at 310 nm and
+    below 0.05e-6 from 434 nm (TC-1281).
+  - **Smartt & Steel's dispersion is not met within their accuracy.** Section 8 asks for the
+    ±1.5 cm⁻¹ that they state. The rms is 1.8 and the largest difference 3.8 cm⁻¹, as in the trial,
+    and five of the 13 lines are beyond it. The test's limits of 2 and 4 keep the agreement found.
+  - **The floor is higher than the residuals** (section 5) above 310 nm, because effects that
+    they do not show are larger (TC-1285).
+  - **Room temperature** is read as 20 °C for [5] and as 21 °C for Bréhat et al. (TC-1281, TC-1282).
+- **Decisions** (Chris Brahms, 2027-01-01), with the first two deviations:
+  - Q5: 3e-3 of Δn for another natural crystal, as a conservative allowance (TC-1284).
+  - The floor: 3e-5 to 0.31 µm, 3e-6 to 1.5 µm and 5e-6 to 2.0 µm (TC-1285).
+  - The two recommended models (TC-1286).
+- **Register entries:** TC-1278 to TC-1286.
+- **Verification** (section 8):
+  - The fit: chi2 26 for 48 degrees of freedom; residuals within the sources' accuracy.
+  - The held-out sets all pass the rule; the largest ratio is 1.79 (Gifford below 300 nm),
+    with one scale factor for each source and the bound on each window. The model is
+    `validated`. TC-1285 has the table.
+  - Smartt & Steel's dispersion: rms 1.8, largest 3.8 cm⁻¹, not within their accuracy (see the
+    deviations).
+  - The temperature reduction: within 12 % of De Nicola et al., 17 % of Micheli above 0.43 µm, and
+    10 % of Smartt & Steel's change of retardation.
+  - The base: rms 1.1e-5 over Martens (29 lines) and Paschen (30 values), 1.4e-5 over Martens; within
+    1.0e-4 of Gifford.
+- **Runs:**
+  - The gate on `36b81b77`, after the decisions: 25,118 passed, 2 skipped, full coverage. After it
+    only this report changed.
+  - The stored fit of quartz is reproduced on `a2f3fdcf`, whose fit is the same. All the stored fits
+    (38 passed) were last run before the last changes to the paired model and its fitter, which
+    only quartz uses.
+  - The extraction tests with the group's library only: 51 passed, 43 failed, 449 skipped. The twelve
+    scripts written or changed here pass. The same 43 fail on Phase 2's last commit, `cf937d17`;
+    they are of other sources.
+  - The release tests: 4 passed, 1 failed. The source distribution built in a worktree holds the built
+    documentation ([#37](https://github.com/LupoLab/optmat/issues/37)), which this phase does not
+    touch.
+- **Checked against the primary:** every transcribed table against its image. Errata: the signs of
+  four headings, one wavelength of Macé de Lépinay and the sign in one of his formulas, one
+  wavelength and one value of [5]. One row of [5] is excluded.
+- **Review:** a fresh-context AI review (Opus 5.6) recomputed the fit, the held-out comparison, the
+  sensitivities and the temperature relation, compared the transcriptions with the library, and
+  found no error in the fit or the physics. Its findings, a missing erratum (Micheli's 226 nm line)
+  and errors of the text and of one test, are fixed. A second AI review (Codex), with an addendum
+  (Opus 5.6), recovered the fit with separate code and found no error in the transcribed tables. Following
+  it, the manual gives the uncertainties as computed, TC-1285 states each sensitivity and what
+  the floor leaves out, and TC-1278's comparison for calcite is corrected. A third AI review (Fable),
+  of the three phases together, refitted the data with separate code and found no error in the
+  physics, the fit, the data or the code. Following it, the floor is raised, the argument for
+  the medium of [5] is corrected, and the dispersion is listed as a deviation. The fitted
+  birefringence is unchanged.
+- **Limitations:**
+  - No figure for synthetic quartz, which most waveplates are made of.
+  - No temperature dependence, absorption or optical rotation in the models.
+  - Nothing checks the temperature relation beyond 0.69 µm.
+  - The visible rests on Smartt & Steel's plates, with their values read as relative to air. The
+    stated 3e-6 allows for the other reading or for an error of their scale, not for both (TC-1285).
+  - The group birefringence has no stated uncertainty.
+- **Open questions:**
+  1. The birefringence beyond 2.0 µm (Q2), for which Carvallo [10] is still wanted. Kept in TC-1279.
+- **Handoff:** none; this is the last phase.
+
 ## Part III — History
 
 - 2026-12-29: Drafted. Tracked in [#97](https://github.com/LupoLab/optmat/issues/97).
@@ -722,3 +803,5 @@ deferred to Phase 3.
   [#108](https://github.com/LupoLab/optmat/pull/108). Q4 settled; the figure of Q5 deferred to Phase 3.
 - 2026-12-31: Phase 1 implemented.
 - 2026-12-31: Phase 2 implemented.
+- 2026-12-31: Phase 3 implemented.
+- 2027-01-01: Phase 3's decisions taken by Chris Brahms.

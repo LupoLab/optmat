@@ -614,7 +614,7 @@ class Dataset:
                 raise DataError(msg)
         if second:
             self._check_second_order()
-        if self.quantity == "birefringence":
+        if self.quantity.startswith("birefringence"):  # or its change per kelvin
             self._check_birefringence()
         if "part" in required:
             parts = (

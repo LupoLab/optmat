@@ -348,6 +348,14 @@ QUANTITIES: Final = MappingProxyType(
             _ONE,
             required=("axes", "index_medium"),
         ),
+        "birefringence_temperature_coefficient": Quantity(
+            "the change of a birefringence n_a - n_b per kelvin, without the crystal's "
+            "expansion (parameters.axes and .index_medium as for a birefringence; "
+            ".temperature_k)",
+            "refractive",
+            frozenset({"1/K"}),
+            required=("axes", "index_medium"),
+        ),
         "thermo_optic_coefficient": Quantity(
             "dn/dT of a solid (parameters.temperature_k)",
             "refractive",

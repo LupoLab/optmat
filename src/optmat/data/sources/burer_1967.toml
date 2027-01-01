@@ -1,0 +1,43 @@
+citation = "T. Bürer and L. I. Katzin, \"Dipole strengths and rotational strengths from dispersion for quartz\", J. Inorg. Nucl. Chem. 29, 2715 (1967)"
+doi = "10.1016/0022-1902(67)80009-5"
+library = "Burer_1967_DipoleStrengthsRotational"
+identity = "VALIDATED"
+kind = "fit"
+technique = """No measurement: a least-squares fit of a five-parameter Sellmeier formula to 51 published \
+ordinary indices of quartz, Martens's (martens_1901, to 0.768 um) and Paschen's \
+(paschen_1911, to 3.09 um), 0.224-3.09 um; shorter wavelengths left out (p. 2716)."""
+notes = """Journal page = pdf page + 2714.
+
+AIR AND TEMPERATURE. Neither is stated. The formula is read as relative to air at 18 C, at \
+wavelengths in air, as the two sources it fits are (OEP 14, Q6). It reproduces their tables \
+(see the formula's check); a formula of the absolute index would lie 4.2e-4 higher. The \
+temperature is inferred from the same two sources (TC-1283).
+
+SAMPLES. Martens's prism is left-handed quartz; Paschen used a Cornu prism, half right- and \
+half left-handed, with light along the optic axis. 'There may be a slight systematic \
+deviation between the two sets' (p. 2718).
+
+NOT ENTERED: the alternative fit of n instead of n^2 (Table 1), which the authors reject; the \
+fits of fused silica, to rodney_1954's data (rms 1.5e-5); the oscillator and dipole \
+strengths; the optical rotation."""
+
+[[formulas]]
+id = "sellmeier_o"
+form = "n2_sellmeier"
+terms = { A = ["1.350041", "-1"], B = ["1.0068013", "1.165451"], C = ["0.010593776", "105.04887"] }
+# Air wavelengths and an index relative to air at 18 C: inferred from the two sources it
+# fits, not stated (see notes, TC-1283).
+wavelength_medium = "standard_air"
+index_medium = "air"
+air_temperature_k = 291.15
+# The vacuum wavelengths of the first and last fitted values, 0.2240 and 3.09393 um in air.
+range_nm = [224.07, 3094.77]
+material = "SiO2_quartz"
+parameters = { axis = "o", temperature_k = 291.15 }
+equation = "The first equation of the abstract (p. 2715); Table 1 (p. 2717), column n^2 of quartz"
+printed = "n^2 = 1.350041 + 1.0068013 lambda^2/(lambda^2 - 0.010593776) + 1.165451 lambda^2/(lambda^2 - 105.04887)"
+variable = "lambda: wavelength in um (the medium is not stated, read as air, see the source notes)"
+range = "0.224-3.09 um (pp. 2715, 2716)"
+coefficients = { P0 = "1.350041", B1 = "1.0068013", C1 = "0.010593776", B2 = "1.165451", C2 = "105.04887" }
+check = "The strengths are Table 1's P1 lambda1^2 and P2 lambda2^2. Table minus formula, 1e-5: martens_1901, 29 lines from 0.224 um, rms 1.4 (largest 3.6); paschen_1911, 30 values, rms 0.8 (largest 1.9); all 59, rms 1.1. The paper states 0.93 for its 51 values and does not say which it left out. Below 0.224 um the formula departs from Martens: 1.1e-4 at 0.214 um, 9e-4 at 0.185 um. Independent: gifford_1902's ordinary indices, 15 C, from 0.2265 um, are 0 to 1.0e-4 above it. Checked 2026-12-31 (TC-1283)."
+notes = "Ordinary ray. The model's constant is 1 + sum(A), so the printed 1.350041 is entered with a -1. The poles are squared wavelengths, in um^2. Lossless."

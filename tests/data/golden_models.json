@@ -10877,6 +10877,80 @@
   "digest": "7b621bde94ddc8552ab18bbed2dac9c369a1a1ea607072f2ad35b4d7dadc8053"
  },
  {
+  "id": "solid/burer_1967/sellmeier_o",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "permittivity",
+  "arguments": {
+   "wavelength": [
+    2.2429406999999997e-07,
+    4.321771590966032e-07,
+    8.327331027735633e-07,
+    1.6045374121677782e-06,
+    3.09167523e-06
+   ]
+  },
+  "values": [
+   [
+    2.6266736439513165,
+    0.0
+   ],
+   [
+    2.4166865718501302,
+    0.0
+   ],
+   [
+    2.366017036163928,
+    0.0
+   ],
+   [
+    2.333001502895245,
+    0.0
+   ],
+   [
+    2.2425802800874752,
+    0.0
+   ]
+  ],
+  "digest": "bbfcd00a9c64426c865c7db54d4462cafc9eab7db9dfcf967461786d23ed6d72"
+ },
+ {
+  "id": "solid/burer_1967/sellmeier_o",
+  "class": "optmat.solid.models.formulas.FormulaModel",
+  "quantity": "dpermittivity_domega",
+  "arguments": {
+   "wavelength": [
+    2.2429406999999997e-07,
+    4.321771590966032e-07,
+    8.327331027735633e-07,
+    1.6045374121677782e-06,
+    3.09167523e-06
+   ]
+  },
+  "values": [
+   [
+    8.134691761721756e-17,
+    0.0
+   ],
+   [
+    3.045925316363051e-17,
+    0.0
+   ],
+   [
+    2.0942450247778573e-17,
+    0.0
+   ],
+   [
+    5.826405330855092e-17,
+    0.0
+   ],
+   [
+    4.2491502512083024e-16,
+    0.0
+   ]
+  ],
+  "digest": "bbfcd00a9c64426c865c7db54d4462cafc9eab7db9dfcf967461786d23ed6d72"
+ },
+ {
   "id": "solid/daimon_2002/sellmeier_20C",
   "class": "optmat.solid.models.formulas.FormulaModel",
   "quantity": "permittivity",
@@ -11319,6 +11393,80 @@
    ]
   ],
   "digest": "93e901d77368d216638925816ac673213057706c3456adb55d02d397b3500399"
+ },
+ {
+  "id": "solid/fit/SiO2_quartz_e",
+  "class": "optmat.solid.models.paired.PairedModel",
+  "quantity": "permittivity",
+  "arguments": {
+   "wavelength": [
+    2.2429406999999997e-07,
+    3.8751816800881316e-07,
+    6.695243014534736e-07,
+    1.1567529660353038e-06,
+    1.9985494500000005e-06
+   ]
+  },
+  "values": [
+   [
+    2.6651371171356586,
+    0.0
+   ],
+   [
+    2.4631194795878533,
+    0.0
+   ],
+   [
+    2.405422118808372,
+    0.0
+   ],
+   [
+    2.3778573931649665,
+    0.0
+   ],
+   [
+    2.3396332976734335,
+    0.0
+   ]
+  ],
+  "digest": "9dc90a84876630c51a47e90d9d34dbf4f4c163a2de77c1a4807c6b2c0dc8a24e"
+ },
+ {
+  "id": "solid/fit/SiO2_quartz_e",
+  "class": "optmat.solid.models.paired.PairedModel",
+  "quantity": "dpermittivity_domega",
+  "arguments": {
+   "wavelength": [
+    2.2429406999999997e-07,
+    3.8751816800881316e-07,
+    6.695243014534736e-07,
+    1.1567529660353038e-06,
+    1.9985494500000005e-06
+   ]
+  },
+  "values": [
+   [
+    8.509633540316064e-17,
+    0.0
+   ],
+   [
+    3.597611654721939e-17,
+    0.0
+   ],
+   [
+    2.221599116697961e-17,
+    0.0
+   ],
+   [
+    3.0036738634771506e-17,
+    0.0
+   ],
+   [
+    1.1282589663903635e-16,
+    0.0
+   ]
+  ],
+  "digest": "9dc90a84876630c51a47e90d9d34dbf4f4c163a2de77c1a4807c6b2c0dc8a24e"
  },
  {
   "id": "solid/franta_2016/udm_lithosil_q2",

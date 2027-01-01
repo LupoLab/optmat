@@ -34066,7 +34066,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   decimal place'. The differences above are smaller.
 - **Limits:** 1e-4 above 300 nm; below, a spread of up to 3e-4 with the model at its low
   edge; lossless; no temperature dependence.
-- **Status:** open: proposed, for the maintainers' decision.
+- **Status:** open: proposed, for the maintainers' decision. Smartt & Steel's birefringence is
+  curated since 2026-12-31 (TC-1278).
 
 ## TC-1242 laporte_1983: MgF2 in the vacuum ultraviolet (2026-12-29)
 
@@ -34130,7 +34131,8 @@ tabulate (the table model clamps outside its range, so only in-range points coun
 - **Birefringence:** laporte_1983's deduced n_e − n_o is +4.5e-3 at 121.53 nm. Ishikawa et
   al. (2013, doi:10.1364/ao.52.008205) measured 4.189(39)e-3 at 121.57 nm. The
   measured birefringence itself is not curated: there is no quantity for it yet (OEP 14).
-- **Status:** open: a joint fit of both rays needs the birefringence data.
+- **Status:** open: a joint fit of both rays needs the birefringence data, which reach 150 nm
+  since 2026-12-31 (TC-1281).
 
 ## TC-1245 zhou_2000: prism indices of α-BBO (2026-12-29)
 
@@ -34745,5 +34747,218 @@ tabulate (the table model clamps outside its range, so only in-range points coun
   its `identity` is now `VALIDATED`, since that library confirmed the paper at the registry.
 - **Supersedes:** TC-557 where it says that the column is not extracted.
 - **Bears on:** TC-1235, TC-1241 and TC-1244, which say that there is no quantity for a
-  measured birefringence. There is one now; the measurements they name are not curated yet.
+  measured birefringence. There is one now. Of the
+  measurements they name, Smartt & Steel's and Chandrasekharan & Damany's are curated under
+  it (TC-1278, TC-1281).
 - **Status:** verified (2026-12-31).
+
+## TC-1278 smartt_1959: the birefringence of quartz and calcite (2026-12-31)
+
+- **Where:** `data/sources/smartt_1959.toml`, `tools/extract/smartt_1959.py` (OEP 14, phase 3).
+- **Transcribed:** Table II (p. 711): quartz, 13 lines, 434.0-667.8 nm, 20 °C, ±1e-6.
+  Table IV (p. 712): calcite, 6 lines, 435.8-656.3 nm, ±3e-6. The relative change of the
+  retardation from 20 to 40 °C and, for quartz, the dispersion are kept in the files'
+  printed column: neither is a quantity of optmat.
+- **Checked:** every cell of both tables against the images.
+- **Decision (OEP 14, Q1):** relative to air at 20 °C. The printed wavelengths are those in air;
+  that they also went into the retardation is an inference. The other reading would make the
+  values smaller by 2.5e-6 (quartz) and 4.8e-5 (calcite).
+- **Decision:** Table III, calcite from the thin plates, is not entered: its measurements are part
+  of Table IV.
+- **Checked, quartz:** the dispersion of the recommended pair against the printed one, which the
+  fit does not use: rms 1.8, largest 3.8 cm⁻¹, for a stated ±1.5, which 5 of the 13 lines
+  exceed.
+- **Checked, calcite:** minus the recommended pair, +0.48e-5 to +2.82e-5: the values as measured at
+  20 °C, made absolute, and the pair at its 18 °C, whose change over the 2 K is about 2e-5. The test
+  of TC-1241 now reads the record.
+- **Status:** verified (2026-12-31); the medium is inferred.
+
+## TC-1279 shields_1956: the birefringence of quartz to 2.6 µm (2026-12-31)
+
+- **Where:** `data/sources/shields_1956.toml`, `tools/extract/shields_1956.py`.
+- **Transcribed:** Table I (p. 264): 41 values, 0.600-2.600 µm, 22 °C, against the image.
+- **Decision (OEP 14, Q1):** relative to air at 22 °C, wavelengths in air: inferred, the paper gives
+  no evidence. No uncertainty is recorded, because the paper states none for the values.
+- **Doubt:** 8.050e-3 at 2.150 µm lies 1.2e-5 above its neighbours' curve, where the others
+  scatter by 2.4e-6 rms. Probably a misprint; the paper does not show it, so it is as printed.
+  It is outside the fitted range.
+- **Open:** beyond 2.0 µm the values fall below the tabulated n_e - n_o, by 2-3 % towards 3 µm
+  (p. 265). Maillard's two values at 3.39 and 3.51 µm (`maillard_1971`, text of p. 176, ±2e-5)
+  side with them. Carvallo's infrared indices of 1898 would help and are not in hand.
+- **Status:** verified (2026-12-31); the value at 2.150 µm and the disagreement are open.
+
+## TC-1280 mace_de_lepinay_1892: quartz at 0 °C and its change with temperature (2026-12-31)
+
+- **Where:** `data/sources/mace_de_lepinay_1892.toml`, `tools/extract/mace_de_lepinay_1892.py`;
+  `de_nicola_1994.toml`; the quartz datasets of `micheli_1902.toml`. The new quantity
+  `birefringence_temperature_coefficient`.
+- **Transcribed:** the table of p. 31: the birefringence at 0 °C at 16 solar lines, 310-688 nm, and
+  the observed coefficient A, against the image. The formula of pp. 29-31. De Nicola's two
+  coefficients at 632.8 nm (p. 135). Micheli's Table 7 (p. 787), 23 lines of each ray; the
+  misprinted wavelength of the 226 nm line (TC-1240) is corrected here too.
+- **Medium:** stated: air at 0 °C and normal pressure (p. 24). The birefringence is made absolute
+  with that air. The wavelengths are entered as in standard air (15 °C), the only air the format
+  has: 0.005-0.010 nm too short in vacuum, 0.5e-7 at most in the fitted birefringence there. The
+  fit evaluates the relation below at vacuum wavelengths, not at those in air: 2e-9 at most.
+- **Finding, a sign:** p. 30 prints the temperature term twice with (1 - t/900), p. 31 with
+  (1 + t/900). The plus sign is right: the text defines B/A as +1/900, and Ennos & Opperman
+  and Beckers quote it. Entered as a formula correction.
+- **Finding, a digit:** the C line is printed at 0.658285 µm. With 0.656285 µm (Hα) the formula gives
+  the table's own difference, -0.00007e-3; with the printed value, +0.00202e-3. Erratum.
+- **Decision:** a new quantity for the change of a birefringence per kelvin. OEP 14 asks for these
+  coefficients as a dataset but proposes one quantity only. `thermo_optic_coefficient` is
+  dn/dT of one axis.
+- **Decision:** both papers print a positive number for the change of n_o - n_e; the axes are
+  recorded in that order.
+- **Checked, the relation used by the fit,** -1e-6 (1.01 + 0.2 λ²)(1 + 2t/900) per K, λ in µm: De
+  Nicola et al. are 12 % smaller at 25 °C and within 10 % at 300 °C. Micheli (mean 61 °C)
+  is 15 % smaller at 589 nm and within 17 % from 441 to 644 nm. Smartt & Steel's change of
+  retardation, less an expansion of 13.6e-6 per K, is within 10 %.
+- **Doubt, two signs:** the printed column of observed less calculated values agrees with the
+  formula within 1e-7 in size. At the lines B1 and H' its sign is opposite in the group library's
+  text; whether the paper prints it so was not checked against the image. No value here uses it.
+- **Doubt:** at 231 nm Micheli's is half of it. Beyond 0.69 µm the relation is an extrapolation
+  that nothing checks.
+- **Status:** corrected (2026-12-31); the deep ultraviolet and the infrared are open.
+
+## TC-1281 chandrasekharan_1968: three birefringences in the ultraviolet (2026-12-31)
+
+- **Where:** `data/sources/chandrasekharan_1968.toml`, `tools/extract/chandrasekharan_1968.py`.
+- **Transcribed:** Tables I-III (pp. 940-941): sapphire (36 minima, 161-321 nm), MgF2 (30,
+  150-335 nm) and synthetic quartz (28, 150-302 nm), against the images.
+- **Finding, the signs:** all three headings have the wrong one. The paper's Eq. (1) and text have it
+  right, and Dodge corrects MgF2's. Errata of the scale.
+- **Finding, misprints:** every row must satisfy M λ = (n_e - n_o) t. All do, within 2e-4, but four:
+  - sapphire, M = 112: 2234.6 Å for 2334.6 (erratum);
+  - MgF2, M = 46: 14.821 for 14.281 (erratum);
+  - quartz, M = 37: 1879.8 Å and 13.866 do not belong together and neither fits the
+    neighbours, so the row is excluded;
+  - MgF2, M = 45: off by 4.5e-4; as printed.
+- **Decision, vacuum:** absolute, at vacuum wavelengths. This departs from OEP 14's Q1, which
+  read them as air. The paper does not say. The authors' companion paper of the
+  same year (doi:10.1364/ao.7.000687, pp. 687-688), on the same kind of apparatus, calls λ the
+  vacuum wavelength and refers its indices to vacuum; it was not seen when Q1 was settled.
+  Consistent with it, this paper designs its plates for 2537.3 Å (p. 940), which is mercury's
+  line in vacuum (2537.281 Å, `bideau_mehu_1973`) and not in air (2536.5 Å); that the line is
+  meant is inferred, since the paper does not name mercury. Effect on the quartz fit: 3.3e-6 at
+  224 nm, 0.5e-6 at 310 nm and below 0.05e-6 from 434 nm, a tenth or less of the stated
+  uncertainty there.
+- **Checked:** within the models' ranges, minus the recommended pairs: sapphire -5.6e-5 to +3.5e-5,
+  MgF2 -4.1e-5 to +1.3e-5. Below them, against the extrapolated formulas: MgF2 within 8.1e-5
+  down to 150 nm; sapphire within 1e-4 to 181 nm, then falling to -7.2e-4 at 161 nm.
+- **Not entered:** the companion paper's quartz indices, 144-232 nm, stated to 1e-3. They are outside
+  OEP 14 and may be worth curating.
+- **Status:** corrected (2026-12-31); the reading as vacuum decided (2027-01-01) by Chris
+  Brahms, and inferred.
+
+## TC-1282 brehat_1999 and nagib_2003: two modern plates of quartz (2026-12-31)
+
+- **Where:** `data/sources/brehat_1999.toml`, `nagib_2003.toml` and their extraction scripts.
+- **Transcribed:** Bréhat et al., Table 4, their own four lines, in air, ±2e-6. Nagib et al., Table 1
+  (p. 101), the 33 measured rows of 65, 370.9-794.2 nm, 23 °C, ±6e-6. Against the images.
+- **Checked:** each of Nagib's values is λ times the order over 1.070 mm within 2.5e-6.
+- **Decision:** Nagib's 32 rows at odd quarter waves were interpolated and are not entered.
+- **Decision:** Bréhat's temperature is read as 21 °C, stated for the indices of the same plate; for
+  the birefringence the paper says 'room temperature'. Nagib's medium is inferred as air.
+- **Doubt:** Bréhat's value at 578 nm is 1.1e-5 above the mean of Smartt & Steel's at the two
+  mercury lines there. It was set aside as a test before the fit (OEP 14, section 8).
+- **Status:** verified (2026-12-31).
+
+## TC-1283 The indices of quartz: martens_1901, paschen_1911, gifford_1902, burer_1967 (2026-12-31)
+
+- **Where:** those records and the extraction scripts of the first three.
+- **Transcribed:** Martens, Table 10 (p. 628), both rays, 40 lines, 185-768 nm, 18 °C, with Table 1's
+  wavelengths. Paschen, pp. 1006-1007, 30 values, 0.546-3.094 µm, 18 °C. Gifford, pp.
+  336-337 (both parts of the table), right-handed quartz, 25 lines of each ray, 185-795 nm, 15 °C.
+  Bürer & Katzin's formula (p. 2715), checked against their Table 1. All against the images.
+- **Decision:** Gifford's line at 2445.86 Å is set aside for quartz as for calcite (TC-1239): its
+  n_o is 6e-4 high.
+- **Decision (OEP 14, Q6):** Bürer & Katzin state neither medium nor temperature. Read as relative to
+  air at 18 °C, as Martens's and Paschen's tables, to which they fitted it.
+- **Checked:** tables minus formula, rms: Martens 1.4e-5 (29 lines from 224 nm, largest 3.6e-5),
+  Paschen 0.8e-5 (30 values), all 59 1.1e-5; they state 0.93e-5 for 51 values. Gifford, not
+  used by them: 0 to +1.0e-4 from 226.5 nm. An absolute formula would lie 4.2e-4 above.
+- **Finding:** below 224 nm the formula falls below Martens, by 1.1e-4 at 214 nm and 9e-4 at 185 nm.
+- **Status:** verified (2026-12-31); the medium and temperature of the formula are inferred.
+
+## TC-1284 How much the birefringence of quartz varies between crystals (2026-12-31)
+
+- **Where:** `data/sources/ennos_1966.toml`, `beckers_1967.toml` and their scripts; `specimen` in
+  `data/solid/pairs/SiO2_quartz_e.toml`.
+- **Transcribed:** Ennos & Opperman, Table I (p. 170): three natural crystals, four lines, 21 °C.
+  Beckers, Table I (p. 1279): samples A and B, three lines, 41-43 °C. Against the images.
+- **Derived, not printed:** Ennos & Opperman's uncertainty of 1e-6. They state 1 in 10⁴ for the
+  retardation and better than 1 in 2 x 10⁴ for the thickness.
+- **Finding:** Ennos & Opperman's heading, (N_o - N_e), has the wrong sign (errata of the scale).
+- **Numbers:** minus the model of TC-1285, at 18 °C, relative: Beckers A -2.3e-3 to -1.5e-3, B
+  +0.6e-3 to +1.5e-3; Ennos & Opperman -0.8e-3 to +0.3e-3. A and B differ by 2.9-3.1e-3.
+- **Decision (the figure of OEP 14, Q5):** a relative term of 3e-3 for another natural
+  crystal, used as one sigma. It is a conservative allowance, the largest difference found between
+  two crystals, and not a measured standard deviation: no crystal is further than 2.3e-3 from
+  the model, and the figure rests on Beckers's one pair.
+- **Not known:** synthetic quartz. The one plate in hand (TC-1281) has its thickness to 1e-3 only.
+- **Status:** decided (2027-01-01) by Chris Brahms.
+
+## TC-1285 fit/SiO2_quartz_e: the birefringence of quartz (2026-12-31)
+
+- **Where:** `data/solid/pairs/SiO2_quartz_e.toml`, `data/solid/models/paired/SiO2_quartz_e.json`,
+  `tests/solid/test_quartz.py`.
+- **Decision:** as OEP 14 adopted it: absolute, 18 °C, 0.224-2.0 µm; Smartt & Steel (1e-6),
+  Shields & Ellis to 2.0 µm (3e-6, about their scatter; scale prior 5e-4) and Chandrasekharan &
+  Damany from 192 nm (2.5e-5; scale prior 1e-3; room temperature read as 20 °C); the
+  infrared pole that of burer_1967; the temperature relation of TC-1280 with 20 %.
+- **Fit:** chi2 26 for 48 degrees of freedom. Residuals, rms and largest, 1e-6: 0.4 and 0.9; 2.4 and
+  5.4; 17 and 44. Scale factors +0.18e-3 and +1.06e-3.
+- **Held out:** the rule was fixed before the fit: one scale factor for each source within 3e-3, then
+  an rms below twice the stated error. Units of 1e-6:
+
+  | | rms, largest | scale factor | rms after it | stated |
+  |---|---|---|---|---|
+  | mace_de_lepinay_1892, 11 lines below 434 nm | 1.0, 1.5 | -0.09e-3 | 0.5 | 1 |
+  | brehat_1999, without 578 nm | 3.8, 5.9 | +0.35e-3 | 2.0 | 2 |
+  | nagib_2003, 33 rows | 6.6, 13 | +0.36e-3 | 5.6 | 6 |
+  | martens_1901, 224-300 nm | 15, 32 | -0.14e-3 | 15 | 14 |
+  | martens_1901, above 300 nm | 8.6, 19 | the same | 8.3 | 14 |
+  | gifford_1902, 226-300 nm | 20, 29 | +0.31e-3 | 18 | 10 |
+  | gifford_1902, above 300 nm | 8.5, 15 | the same | 9.1 | 10 |
+
+  All pass. The bound is applied to each window by itself. The largest ratio is then 1.79, for
+  Gifford's four lines below 300 nm; over all of Gifford's lines together it is 1.18, and over
+  Martens's 0.80. The OEP's trial gave each window its own factor, which its section 8 does
+  not; the largest ratio is 1.56 that way.
+- **Decision, the floor:** 3e-5 below 0.31 µm, 3e-6 to 1.5 and 5e-6 to 2.0 µm. Below 0.31 µm it is from
+  these residuals. Above, the residuals are smaller, and the floor is set by three
+  effects that they do not show, the next three items.
+  The fit's uncertainty adds the propagated covariance to it: 30.1-31.1,
+  3.0-3.6 and 5.2-5.4e-6 in the three bands. Each effect alone moves the fit by at most 1.1 times
+  that; the last two in quadrature, 4.1e-6 in the visible, by 1.3 times. An earlier proposal of 2e-6 to
+  0.43 µm and 1e-6 to 0.7 µm stated only how well the fitted plates are known.
+- **The relation in the floor:** its error over 2 to 4 K is 1.0e-6 at 231 nm if Micheli is right, and 1.5e-6
+  at 2 µm for 20 %. With the slope of 0.2 per µm² set to zero or doubled, and the constant 1.01
+  kept, the fit moves by -3.2e-6 or +3.2e-6 at 2 µm (3.0e-6 if the relation's value at 589 nm
+  is kept instead).
+- **The medium of Smartt & Steel** is inferred (TC-1278). Read as absolute, they
+  lower the fit by 2.5e-6 at 589 nm and by 2.1e-6 at 2 µm; every
+  held-out set still passes, so the rule does not tell the readings apart. Macé de Lépinay, whose air
+  is stated, lies 1.0e-6 rms from the fit as it is and 1.9e-6 from the other.
+- **One paper sets the scale in the visible:** Smartt & Steel have no scale factor, as the OEP
+  specifies. With one, of prior 1e-3, the fit rises by 3.2e-6 at 589 nm. So their 1e-6 is how well
+  their plates are known, not the birefringence of quartz.
+- **Sensitivity:** without Chandrasekharan & Damany the fit is 1.9e-5 lower at 224 nm and Gifford's
+  ultraviolet lines fail the rule. With Shields & Ellis to 1.5 µm it moves by -3.7e-6 at 2.0 µm;
+  to 2.6 µm by +3.4e-6 with every row, or +2.9e-6 without 2.150 µm. In the visible these move it
+  by 0.2e-6 or less.
+- **Beyond the range,** minus the extrapolated formula: Shields & Ellis to 2.6 µm +3.5e-6 to +8.9e-6
+  (without 2.150 µm), Maillard at 3.39 and 3.51 µm -5.7e-5 and -5.1e-5.
+- **Status:** decided (2027-01-01) by Chris Brahms.
+
+## TC-1286 Quartz's recommended index models (2026-12-31)
+
+- **Where:** `data/solid/defaults.toml` (`[SiO2_quartz]`), `docs/crystals.md`.
+- **Decision:** `burer_1967/sellmeier_o` and `fit/SiO2_quartz_e`, both absolute and at 18 °C. A
+  first default for a registered material; no existing recommendation changes.
+- **Values:** absolute n_o and n_e of 1.54918 and 1.55845 at 500 nm, 1.53548 and 1.54426 at 1 µm. At
+  800 nm the birefringence is 8.906e-3 and its group value 9.489e-3.
+- **Limits:** 1e-4 in each index; TC-1284 and TC-1285 for their difference; lossless; no
+  temperature dependence; no optical rotation, so not for light near the optic axis.
+- **Status:** decided (2027-01-01) by Chris Brahms.

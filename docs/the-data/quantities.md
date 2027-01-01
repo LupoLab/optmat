@@ -63,7 +63,8 @@ the air's temperature with `air`: `air_temperature_k`, or else `temperature_k`, 
 recorded as `air`, with the inference in the notes and the register. The medium of the
 tabulated wavelengths is separate: it is the dataset's `wavelength_medium`. A group
 birefringence, and a change of retardation with temperature (which includes the plate's
-expansion), are not this quantity.
+expansion), are not this quantity. The change of the birefringence itself per kelvin is a
+`birefringence_temperature_coefficient`, with the same parameters.
 
 A `reflectance` or a `transmittance` (OEP 10; TC-1116, deciding TC-385) is a fraction of
 the incident power, for a stated polarization (`s`, `p` or `unpolarized`). Each row's
@@ -153,6 +154,7 @@ A gas's datasets may also state, in free form:
 | `permittivity_decrement` | refractive | 1 - epsilon_1, the decrement of the real part of a solid's relative permittivity below 1, as soft x-ray tables print it (parameters as for refractive_index) | `1` | `wavelength` | no |  |  |
 | `refractive_index_deviation` | refractive | a solid's measured n minus the value of the formula parameters.reference (a formula id, source/formula) at the same wavelength | `1` | `wavelength` | no | `reference` |  |
 | `birefringence` | refractive | the phase birefringence n_a - n_b of two principal axes of a solid, parameters.axes the ordered pair [a, b] (for a uniaxial crystal [e, o]); parameters.index_medium: what the two indices (and the wavelength in a retardation) are relative to, vacuum, air or not stated, with .air_temperature_k or .temperature_k for air; .temperature_k where stated | `1` | `wavelength` | no | `axes`, `index_medium` |  |
+| `birefringence_temperature_coefficient` | refractive | the change of $n_a - n_b$ per kelvin, without the crystal's expansion; parameters as for `birefringence` | `1/K` | `wavelength` | no | `axes`, `index_medium` |  |
 | `thermo_optic_coefficient` | refractive | dn/dT of a solid (parameters.temperature_k) | `1/K` | `wavelength` | no |  |  |
 | `absorption_cross_section` | absorption | total photoabsorption cross section per particle, below or above the ionisation threshold (parameters.temperature_k) | `Mb`, `cm2` | `wavelength` | no |  |  |
 | `photoionization_cross_section` | absorption | photoionisation cross section per particle, above the ionisation threshold | `Mb`, `cm2` | `wavelength` | no |  |  |
