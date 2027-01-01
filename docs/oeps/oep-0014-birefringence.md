@@ -750,11 +750,11 @@ deferred to Phase 3.
   - The base: rms 1.1e-5 over Martens (29 lines) and Paschen (30 values), 1.4e-5 over Martens; within
     1.0e-4 of Gifford.
 - **Runs:**
-  - The gate on `8b08ac16`, after the last merge of Phase 2 and the second review: 25,118 passed, 2
-    skipped, full coverage. After it only the gallery example's cells and this report
-    changed, and the documentation was built again.
-  - The stored fit of quartz is reproduced on the same commit. All the stored fits (38 passed) were
-    last run before the last merge of Phase 2, which changed only the paired model and its fitter.
+  - The gate on `36b81b77`, after the decisions: 25,118 passed, 2 skipped, full coverage. After it
+    only this report changed.
+  - The stored fit of quartz is reproduced on `a2f3fdcf`, whose fit is the same. All the stored fits
+    (38 passed) were last run before the last changes to the paired model and its fitter, which
+    only quartz uses.
   - The extraction tests with the group's library only: 51 passed, 43 failed, 449 skipped. The twelve
     scripts written or changed here pass. The same 43 fail on Phase 2's last commit, `cf937d17`;
     they are of other sources.
