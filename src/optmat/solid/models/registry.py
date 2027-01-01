@@ -4,7 +4,8 @@
 
 """Every model of a solid's dielectric function, and the recommended one.
 
-Models come from the fits (:mod:`optmat.solid.models.fitted`), the published
+Models come from the fits (:mod:`optmat.solid.models.fitted`, and for a crystal's axis
+:mod:`optmat.solid.models.paired`), the published
 formulas of the source records (:mod:`optmat.solid.models.formulas`), the stitched
 tables of curated optical constants (:mod:`optmat.solid.models.tabulated`) and the
 sums of atomic scattering factors (:mod:`optmat.solid.models.scattering`). The
@@ -23,14 +24,26 @@ from optmat.solid.models._defaults import defaults as _defaults
 from optmat.solid.models.base import Model
 from optmat.solid.models.fitted import fitted_models
 from optmat.solid.models.formulas import published_model, published_models
+from optmat.solid.models.paired import paired_models
 from optmat.solid.models.scattering import scattering_factor_models
 from optmat.solid.models.tabulated import tabulated_models
 
 __all__ = ["DEFAULTS_FILE", "default_model", "default_reason", "model", "models"]
 
 
+def _fits() -> dict[str, Model]:
+    """Return every model named ``fit/<name>``.
+
+    Returns
+    -------
+    dict of str to Model
+        The fitted dispersion models and the paired models.
+    """
+    return {**fitted_models(), **paired_models()}
+
+
 _REGISTRIES: Final[dict[str, Callable[[], Mapping[str, Model]]]] = {
-    "fit": fitted_models,
+    "fit": _fits,
     "table": tabulated_models,
     "henke": scattering_factor_models,
 }
@@ -45,10 +58,10 @@ def _all_models() -> dict[str, Model]:
     Returns
     -------
     dict of str to Model
-        The fitted, published, tabulated and scattering-factor models.
+        The fitted, paired, published, tabulated and scattering-factor models.
     """
     return {
-        **fitted_models(),
+        **_fits(),
         **published_models(),
         **tabulated_models(),
         **scattering_factor_models(),
