@@ -4,9 +4,11 @@ CaF2, MgF2, BaF2 and sapphire (`Al2O3`) are the window and substrate crystals of
 ultrafast optics, N-BK7 its commonest glass, BBO and LBO its commonest nonlinear crystals,
 and YAG a laser host and a bulk medium for supercontinuum generation. YVO4 is a strongly
 birefringent crystal for polarisers and beam displacers, and calcite (`CaCO3`) the classic
-crystal of polarising prisms. Each recommended model is the Sellmeier formula of its
+crystal of polarising prisms. Crystalline quartz (`SiO2_quartz`, or `quartz`) is the crystal
+of most waveplates. Each recommended model is the Sellmeier formula of its
 source, made absolute (TC-545, TC-546, TC-651, TC-1095, TC-1212, TC-1234, TC-1241); LBO's
-is used as printed (TC-1258). This page explains the
+is used as printed (TC-1258), and quartz's extraordinary ray is its ordinary one plus a
+measured birefringence (TC-1286). This page explains the
 reference-medium corrections, source agreement and temperature limits. Read
 {doc}`solid` for the common interface and {doc}`/quickstart` for a first calculation.
 
@@ -46,6 +48,8 @@ The difference of a crystal's two rays, and its group value, come from
 | YVO4 | e | `zelmon_2010/sellmeier_e` | 400-5001 | room temperature (23 °C assumed) | room air (inferred) | 2.27102 | 2.17023 |
 | CaCO3 | o | `ramachandran_1947/sellmeier_o` | 200-2100 | 18 °C | air (inferred) | 1.66668 | 1.64407 |
 | CaCO3 | e | `ramachandran_1947/sellmeier_e` | 200-2100 | 18 °C | air (inferred) | 1.49041 | 1.48048 |
+| SiO2_quartz | o | `burer_1967/sellmeier_o` | 224-3095 | 18 °C (inferred) | air (inferred) | 1.54918 | 1.53548 |
+| SiO2_quartz | e | `fit/SiO2_quartz_e` | 224-2001 | 18 °C (inferred) | air (inferred) | 1.55845 | 1.54426 |
 <!-- crystals:end -->
 
 **Relative to a gas, made absolute.** A prism refractometer measures the index relative
@@ -197,8 +201,8 @@ of Sellmeier formulas (TC-1236, TC-1241), fitted to prism indices of 1898-1901.
     above 300 nm. Below it both lie above the model, the more the shorter the wavelength:
     by 0.5-1.1e-4 at 275 nm and 2.0-3.2e-4 at 214 nm, brought to 18 °C with Micheli's
     dn/dT. Gifford's last o line, 209.9 nm, is 1.8e-4 below it.
-  - Smartt & Steel's directly measured birefringence (1959, 436-656 nm, 20 °C): within
-    3e-5. Their specimens differ by up to 6e-5.
+  - Smartt & Steel's directly measured birefringence (`smartt_1959/birefringence_CaCO3`,
+    436-656 nm, 20 °C): within 3e-5. Their specimens differ by up to 6e-5.
 - **What to rely on.** 1e-4 in each index above 300 nm. Below, the sources spread by up to
   3e-4, and the model is at their low edge because it follows Martens.
 - **Temperature.** `micheli_1902` gives the absolute dn/dT of both rays from 211 to
@@ -207,6 +211,65 @@ of Sellmeier formulas (TC-1236, TC-1241), fitted to prism indices of 1898-1901.
 - **Not covered:** beyond 2.1 µm, where no prism data are in hand, and the absorption. The
   model is lossless; Gifford reports that calcite "rapidly loses transparency" below
   214 nm (p. 337).
+
+**Quartz, for waveplates.** Crystalline (α) quartz is positive uniaxial, with a small
+birefringence: 0.0111 at 250 nm, 0.0091 at 589 nm and 0.0082 at 2 µm. A plate needs that
+difference to 1e-6, which two prism indices of 1e-5 cannot give. So the two rays are built
+differently ({doc}`solid`, *Paired models*):
+- **The ordinary ray** is Bürer & Katzin's 1967 Sellmeier formula, fitted to the prism indices
+  of Martens (1901) and Paschen (1911), rms 1e-5. The paper states neither medium nor
+  temperature; it is read as relative to air at 18 °C, as those two sources are. Gifford's
+  independent prism of 1902 is within 1e-4 (TC-1283).
+- **The extraordinary ray** is that plus a birefringence fitted to retardations of plates:
+  Smartt & Steel (434-668 nm), Shields & Ellis (0.6-2.0 µm) and Chandrasekharan & Damany
+  (192-302 nm). It passes the test set beforehand against five sources that it was not
+  fitted to (TC-1285).
+
+How well the birefringence is known: one sigma, the smallest and the largest in each band, in
+units of 1e-6. The last column combines the fit's uncertainty with the variation between
+crystals:
+
+| Vacuum wavelength | The fit | Another natural crystal |
+| --- | --- | --- |
+| 224-310 nm | 30.1-31.1 | 43-47 |
+| 310-1500 nm | 3.0-3.6 | 26-31 |
+| 1500-2000 nm | 5.2-5.4 | 25-26 |
+
+- **The visible rests on one paper's plates,** Smartt & Steel's, stated to 1e-6, with their values read
+  as relative to air, which is inferred. If they are absolute, the birefringence is 2.5e-6 lower.
+  If their scale may be wrong by 1e-3, the other data raise it by 3.2e-6. The table's 3e-6
+  allows for either of these, not for both (TC-1285).
+- **The group birefringence** has no stated uncertainty. It is less well known than the phase
+  birefringence towards the infrared: without Shields & Ellis's values beyond 1.5 µm it
+  moves by 0.8e-6 at 800 nm and 3.6e-6 at 1550 nm.
+- **The specimen matters most.** Natural crystals differ by up to 3e-3 of the birefringence
+  (`beckers_1967`, `ennos_1966`; TC-1284): 0.03 waves in 1 mm at 800 nm. The table takes this
+  largest difference as one sigma, a conservative allowance and not a measured standard
+  deviation. Measure a thick or
+  high-order plate. No figure is known for synthetic quartz: the one synthetic plate in hand
+  has its thickness to 1e-3 only.
+- **Temperature.** Both rays are at 18 °C. The birefringence falls by 1.1e-6 per K at
+  589 nm (`mace_de_lepinay_1892`, `de_nicola_1994`, `micheli_1902`, which agree within 20 %).
+  The change of a plate's *retardation* also includes its expansion. The models do not
+  use these coefficients.
+- **Beyond 2.0 µm** the model warns. Shields & Ellis's direct values to 2.6 µm stay within
+  9e-6 of the extrapolated formula, except the one at 2.150 µm, 1.9e-5 above it and probably
+  misprinted (TC-1279). But they fall 2-3 % below older tabulated indices towards
+  3 µm, which they could not explain. At 3.39 and 3.51 µm `maillard_1971` measured 0.00659 and
+  0.00642, 5e-5 below the extrapolation.
+- **Light along the optic axis is not described.** Quartz is optically active: near the axis
+  the plane of polarization rotates and the eigenmodes are elliptical. The models are the
+  principal indices, for light travelling perpendicular to the axis, as in a waveplate.
+- **Below 224 nm** there are data and no model: `martens_1901` to 185 nm (both rays) and
+  `chandrasekharan_1968` to 150 nm (the birefringence).
+
+The gallery shows {ref}`the retardation and the delay of a quartz plate
+<sphx_glr_auto_gallery_solids_plot_quartz_plate.py>`.
+
+**The birefringence of sapphire and MgF2 in the ultraviolet** is measured directly in
+`chandrasekharan_1968` (161-321 and 150-335 nm). Within the models' ranges both recommended
+pairs agree with it to 6e-5. Extrapolated, MgF2's stays within 9e-5 down to 150 nm;
+sapphire's fails below 185 nm, by 7e-4 at 161 nm (TC-1281).
 
 **MgF2 below 203 nm: data, no model.** The recommended formulas stop at 202.6 nm. Below it
 two sources measured the ordinary index, both absolute:

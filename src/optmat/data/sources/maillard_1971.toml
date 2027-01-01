@@ -1,0 +1,39 @@
+citation = "J.-P. Maillard, \"Direct measurement of the birefringence of quartz at 3.39 and 3.50 μ\", Opt. Commun. 4, 175 (1971)"
+doi = "10.1016/0030-4018(71)90239-2"
+library = "Maillard_1971_DirectMeasurementBirefringence"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """The thickness at which a slightly prismatic plate, about 250 um thick, is a half-wave \
+plate for an infrared laser line, between parallel polarizers; the thickness by micrometer, \
+to 1 um (pp. 175-176)."""
+notes = """Journal page = pdf page + 174. The two values are printed in the text of p. 176 alone.
+
+AIR OR VACUUM, TEMPERATURE. Neither is stated. Read as air at an assumed 20 C; the choice is \
+1.8e-6, a tenth of the error. temperature_k is recorded as not stated.
+
+ACCURACY. '+-2 x 10^-5', level not stated; from the micrometer, 4e-3 of the value (p. 176), \
+which is 2.6e-5.
+
+COMPARISON. The author finds them consistent with shields_1956, which ends at 2.6 um, and \
+far below Solc's 0.007617 and 0.007580 (p. 176), so that n_e - n_o as tabulated by Sosman is \
+doubtful beyond 2 um. The third value, near 3 um, is only plotted (Fig. 2)."""
+
+[[datasets]]
+id = "birefringence"
+material = "SiO2_quartz"
+quantity = "birefringence"
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+points = [["3.391", "3.391", "0.00659"], ["3.508", "3.508", "0.00642"]]
+notes = "Text of p. 176: n_e - n_o = 0.00659 at 3.391 um and 0.00642 at 3.508 um, +-2 x 10^-5 each. Outside the range of the paired model."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = "not stated"
+form = "bulk"
+technique = "half-wave thickness"
+index_medium = "air"
+air_temperature_k = 293.15
+[datasets.uncertainty]
+absolute = 2e-5
+level = "not stated"

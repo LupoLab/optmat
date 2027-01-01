@@ -5,19 +5,19 @@ identity = "VALIDATED"
 kind = "measurement"
 technique = """The shift of the cadmium and gold lines on one photographic plate between a \
 prism at room temperature and the same prism heated by steam to about 100 C (pp. 773-775). \
-The calcite prism is Martens's (martens_1901; p. 788), and its indices calibrate the \
+The calcite and quartz prisms are Martens's (martens_1901; pp. 787, 788), and his indices calibrate the \
 plate."""
-notes = """Journal page = pdf page + 771. Calcite is negative uniaxial.
+notes = """Journal page = pdf page + 771. Calcite is negative uniaxial, quartz positive.
 
 WHAT dn/dT IS. The mean slope between the two temperatures, given at their mean, 61.5 C \
-(p. 777; Table 9, p. 788). Delta n is the change relative to air at the prism's \
+for calcite and 61.4 C for quartz (p. 777; Tables 9, p. 788, and 7, p. 787). Delta n is the change relative to air at the prism's \
 temperature; Delta N is the change of the absolute index, corrected for the air in the \
 paper (Eq. 5, p. 779). Delta N is the curated value; Delta n is kept in the 'printed' \
 column.
 
-WAVELENGTHS. Table 9 names each line by its wavelength cut to whole nanometres; the \
-abscissae are Table 1's wavelengths in air (p. 781). One of them is misprinted (see the \
-erratum).
+WAVELENGTHS. Tables 7 and 9 name each line by its wavelength cut to whole nanometres; the \
+abscissae are Table 1's wavelengths in air (p. 781). One of them, 226 nm, is misprinted (see \
+the errata).
 
 ONE DOUBTFUL VALUE: Delta N of the extraordinary ray at 214 nm, printed 2.434. The \
 correction for the air, Delta n - Delta N, is there 0.165; at the other lines it goes \
@@ -29,9 +29,13 @@ CHECK. Table 10 (p. 789) compares other observers at the sodium line, absolute, 
 degree: 0.072-0.081 (o) and 1.024-1.103 (e), against 0.121 and 1.106 here. For the ordinary \
 ray this paper is the highest, by 4-5e-7 per degree.
 
+QUARTZ, dn_e/dT - dn_o/dT: -1.04e-6 per degree at 589 nm, 15 % smaller in size than Mace de \
+Lepinay's formula at 61.4 C (mace_de_lepinay_1892), and -0.61e-6 at 231 nm, about half \
+(TC-1280).
+
 ACCURACY. No uncertainty is stated for the results.
 
-NOT ENTERED: fluorite, rock salt and quartz."""
+NOT ENTERED: fluorite and rock salt."""
 
 [[datasets]]
 id = "dndt_o"
@@ -71,8 +75,64 @@ form = "bulk"
 technique = "line shift of a heated prism"
 index_medium = "vacuum"
 
+[[datasets]]
+id = "dndt_o_SiO2_quartz"
+material = "SiO2_quartz"
+file = "SiO2_quartz/micheli_1902__dndt_o_SiO2_quartz.csv"
+table = "tbl_7"
+quantity = "thermo_optic_coefficient"
+unit = "1/K"
+scale = 1e-5
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 7 (p. 787), Delta N of the ordinary ray of quartz: the absolute dn/dT, mean of about 23-100 C, at 23 lines. The 'printed' column holds the row's name, Delta n (relative to air) and Delta N."
+[datasets.parameters]
+axis = "o"
+temperature_k = 334.55
+form = "bulk"
+technique = "line shift of a heated prism"
+index_medium = "vacuum"
+
+[[datasets]]
+id = "dndt_e_SiO2_quartz"
+material = "SiO2_quartz"
+file = "SiO2_quartz/micheli_1902__dndt_e_SiO2_quartz.csv"
+table = "tbl_7"
+quantity = "thermo_optic_coefficient"
+unit = "1/K"
+scale = 1e-5
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 7 (p. 787), Delta N of the extraordinary ray of quartz: the absolute dn/dT, mean of about 23-100 C, at 23 lines. The 'printed' column holds the row's name, Delta n (relative to air) and Delta N."
+[datasets.parameters]
+axis = "e"
+temperature_k = 334.55
+form = "bulk"
+technique = "line shift of a heated prism"
+index_medium = "vacuum"
+
 [[errata]]
 dataset = "dndt_e"
+row = "226"
+column = "x"
+printed = "226.63"
+corrected = "226.51"
+reason = "Misprint in Table 1 (p. 781): the wavelength in air, 226.63 nm, is printed longer than that in vacuum, 226.58 nm. The air's refractivity printed beside them, 3.0322e-4, makes the air wavelength 0.07 nm shorter: 226.51 nm."
+evidence = "The table's image prints 226,63 (air) and 226,58 (vacuum); every other row's air wavelength is shorter by its refractivity. Gifford 1902 and Carvallo 1900 put this cadmium line at 226.513 and 226.507 nm. Checked 2026-12-29 (TC-1240)."
+
+[[errata]]
+dataset = "dndt_o_SiO2_quartz"
+row = "226"
+column = "x"
+printed = "226.63"
+corrected = "226.51"
+reason = "Misprint in Table 1 (p. 781): the wavelength in air, 226.63 nm, is printed longer than that in vacuum, 226.58 nm. The air's refractivity printed beside them, 3.0322e-4, makes the air wavelength 0.07 nm shorter: 226.51 nm."
+evidence = "The table's image prints 226,63 (air) and 226,58 (vacuum); every other row's air wavelength is shorter by its refractivity. Gifford 1902 and Carvallo 1900 put this cadmium line at 226.513 and 226.507 nm. Checked 2026-12-29 (TC-1240)."
+
+[[errata]]
+dataset = "dndt_e_SiO2_quartz"
 row = "226"
 column = "x"
 printed = "226.63"

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The crystals page's table is the recommended models (TC-546, TC-651)."""
+"""The crystals page's tables are the recommended models (TC-546, TC-651, TC-1285)."""
 
 import json
 import math
@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from optmat.solid.models.paired import PairedModel
 from optmat.solid.models.registry import default_model
 
 PAGE = (Path(__file__).parents[2] / "docs" / "crystals.md").read_text(encoding="utf-8")
@@ -50,6 +51,36 @@ def _solprop(material, source):
             for b, pole in entry["sellmeier_b_lambda_um"]
         )
     )
+
+
+_UNCERTAINTY = [
+    [c.strip() for c in line.strip("|").split("|")]
+    for line in PAGE.split("| Vacuum wavelength | The fit |")[1].splitlines()[2:5]
+]
+
+
+@pytest.mark.parametrize("row", _UNCERTAINTY, ids=lambda r: r[0])
+def test_quartz_uncertainty_table_is_the_stored_fit(row):
+    # The smallest and largest one-sigma uncertainty in each band, printed to 1e-7 (the
+    # fit) or 1e-6 (with the specimen term) in units of 1e-6.
+    text, unit = row[0].rsplit(" ", 1)
+    low, high = (float(v) * {"nm": 1e-9, "µm": 1e-6}[unit] for v in text.split("-"))
+    model = default_model("quartz", "e")
+    assert isinstance(model, PairedModel)
+    first, last = model.wavelength_range
+    # Just inside the band: on an edge the larger floor holds.
+    inside = np.linspace(
+        max(low * (1 + 1e-9), first), min(high * (1 - 1e-9), last), 2001
+    )
+    fit, specimen = model.birefringence_sigma(inside)
+    for sigma, cell, decimals in (
+        (fit, row[1], 1),
+        (np.hypot(fit, specimen), row[2], 0),
+    ):
+        printed = [float(v) for v in cell.split("-")]
+        actual = [np.min(sigma) * 1e6, np.max(sigma) * 1e6]
+        # Half a unit of the last digit printed.
+        assert actual == pytest.approx(printed, abs=0.501 * 10.0**-decimals)
 
 
 _SOLPROP = {("CaF2", ""): "daimon", ("MgF2", "o"): "dodge-o", ("BaF2", ""): "malitson"}

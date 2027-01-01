@@ -149,6 +149,19 @@ def test_a_malformed_birefringence_is_rejected(sample, changes, message):
         _birefringence(sample, given)
 
 
+def test_the_change_of_a_birefringence_with_temperature_is_checked_like_it(sample):
+    data = dataclasses.replace(
+        _birefringence(sample, BIREFRINGENCE),
+        quantity="birefringence_temperature_coefficient",
+        unit="1/K",
+    )
+    assert data.parameters["axes"] == ["e", "o"]
+    with pytest.raises(DataError, match="not two different ones"):
+        dataclasses.replace(data, parameters=BIREFRINGENCE | {"axes": ["e", "e"]})
+    with pytest.raises(DataError, match="states axes, not an axis"):
+        dataclasses.replace(data, parameters=BIREFRINGENCE | {"axis": "o"})
+
+
 def test_only_an_anisotropic_material_has_a_birefringence(sample):
     with pytest.raises(DataError, match="not two different ones of CaF2's"):
         _birefringence(sample, BIREFRINGENCE, material="CaF2")

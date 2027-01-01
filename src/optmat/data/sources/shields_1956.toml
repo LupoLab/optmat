@@ -1,0 +1,49 @@
+citation = "J. H. Shields and J. W. Ellis, \"Dispersion of Birefringence of Quartz in the Near Infrared\", J. Opt. Soc. Am. 46, 263 (1956)"
+doi = "10.1364/josa.46.000263"
+library = "Shields_1956_DispersionBirefringenceQuartz"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Channelled spectra of one quartz plate between crossed or parallel Glan-Thompson \
+polarizers, optic axis parallel to the faces, on a recording infrared spectrograph at 22 C \
+(p. 263). The plate was thinned twice: 5.195 +-0.002, 4.594 +-0.010 and 4.478 +-0.003 mm \
+(maximum variation, not probable error). The coincidences of minima give the orders; the \
+second thickness was used only for them (pp. 264-265)."""
+notes = """Journal page = pdf page + 262.
+
+AIR OR VACUUM. Not stated, for the wavelength or the retardation. Read as air for both, as \
+for smartt_1959 (OEP 14, Q1; TC-1279). Read as absolute, the values would be 2.4e-6 smaller.
+
+ACCURACY. None is stated for the birefringence. The thickness is uncertain by 4e-4 (5.195 mm) \
+and 7e-4 (4.478 mm) of itself, which is a scale factor; the table does not say which plate \
+gave which value. Minima were located to 0.001 um (p. 263), 1.5e-5 of birefringence at 0.6 um \
+and 3e-6 at 2.6 um. The values scatter by less, about 2.4e-6 rms about the fit, so they are probably read from a \
+smooth curve through many minima; their errors are then correlated.
+
+A DOUBTFUL VALUE: 8.050 at 2.150 um. The neighbours, 8.077 at 2.100 and 7.998 at 2.200 um, \
+want about 8.038. Entered as printed.
+
+BEYOND 2.0 um the values fall below n_e - n_o of the International Critical Tables, by 2-3 % \
+towards 3 um. The authors ask whether two birefringences exist near the 3 um absorption band \
+and leave it open (p. 265). maillard_1971 finds his values at 3.39 and 3.51 um consistent \
+with these.
+
+FIGURE (not digitised): 1, these values against the tabulated differences."""
+
+[[datasets]]
+id = "birefringence"
+material = "SiO2_quartz"
+file = "SiO2_quartz/shields_1956__birefringence.csv"
+table = "tbl_I"
+quantity = "birefringence"
+scale = 1e-3
+abscissa_unit = "um"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table I (p. 264): b = n_e - n_o at 41 wavelengths, 0.600-2.600 um, 22 C, as b x 10^3. Relative to air (inferred; see the source notes)."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = 295.15
+form = "bulk"
+technique = "channelled spectra"
+index_medium = "air"
+air_temperature_k = 295.15

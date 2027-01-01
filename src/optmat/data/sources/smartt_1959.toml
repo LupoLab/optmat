@@ -1,0 +1,79 @@
+citation = "R. N. Smartt and W. H. Steel, \"Birefringence of Quartz and Calcite\", J. Opt. Soc. Am. 49, 710 (1959)"
+doi = "10.1364/josa.49.000710"
+library = "Smartt_1959_BirefringenceQuartzCalcite"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """Retardation of polished plates cut parallel to the optic axis, for a Lyot filter \
+(p. 710). Channelled spectra between parallel polarizers, with spectral lines of discharge \
+lamps superimposed, for quartz and the thinner calcite plates; a Babinet compensator for the \
+thicker calcite plates (p. 711). Each plate has twice the retardation of the one before, so \
+the whole number of waves follows from the thinnest. Temperatures of 20 and 40 C, held to \
++-0.02 C; thickness by micrometer to 0.75 um (p. 711)."""
+notes = """Journal page = pdf page + 709. The tables print mu = n_e - n_o with its sign.
+
+WHAT THE VALUES ARE. The total retardation of all the plates over their total thickness \
+(p. 712). Each plate's MINIMUM thickness is used, which gives the largest birefringence, \
+'closest to the birefringence of a perfect crystal' (p. 710). Quartz plates vary by at most \
+5e-7 across their faces, calcite plates by up to 4e-5 (p. 712).
+
+AIR OR VACUUM. Not stated. The printed wavelengths, 5876, 5461 and 4358 A, are those in air \
+(5877, 5462 and 4360 A in vacuum). That the same wavelengths went into mu = r lambda / t is \
+inferred, and the birefringence is read as relative to air. Read as absolute it would be \
+2.5e-6 (quartz) and 4.8e-5 (calcite) smaller (OEP 14, TC-1278).
+
+ACCURACY. +-0.000001 (quartz) and +-0.000003 (calcite, Table IV), at the foot of each \
+column; from 0.75 um in a thickness and 0.05 wave in a retardation, times the square root of \
+the number of samples (p. 712). The level is not stated. Calcite specimens differ from the \
+mean by up to 6.4e-5 (Table V).
+
+TWO COLUMNS WITHOUT A QUANTITY, kept in the data files' 'printed' column: the relative \
+change of the retardation, (r_20 - r_40)/r_20 (+-0.0001 for quartz, +-0.00002 for calcite), \
+which includes the plate's expansion; and, for quartz, the size of the dispersion \
+d(mu)/d(lambda) in cm^-1 (+-1.5), from the spacing of the bands. The dispersion is negative.
+
+NOT ENTERED: Table III, calcite from the thin plates alone (+-1.5e-5), whose measurements \
+are part of Table IV; Table V.
+
+FIGURES (not digitised): 1, interferograms; 2, the apparatus."""
+
+[[datasets]]
+id = "birefringence_SiO2_quartz"
+material = "SiO2_quartz"
+file = "SiO2_quartz/smartt_1959__birefringence_SiO2_quartz.csv"
+table = "tbl_II"
+quantity = "birefringence"
+abscissa_unit = "angstrom"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table II (p. 711): n_e - n_o of quartz at 13 lines, 4340-6678 A, 20 C. Relative to air (inferred; see the source notes). The 'printed' column holds the row: element, wavelength, birefringence, relative change of retardation from 20 to 40 C, size of the dispersion (cm^-1)."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = 293.15
+form = "bulk"
+technique = "channelled spectra"
+index_medium = "air"
+air_temperature_k = 293.15
+[datasets.uncertainty]
+absolute = 1e-6
+level = "not stated"
+
+[[datasets]]
+id = "birefringence_CaCO3"
+material = "CaCO3"
+file = "CaCO3/smartt_1959__birefringence_CaCO3.csv"
+table = "tbl_IV"
+quantity = "birefringence"
+abscissa_unit = "angstrom"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table IV (p. 712): n_e - n_o of calcite from all the plates, 6 lines, 4358-6563 A, 20 C. Relative to air (inferred). The 'printed' column holds the row: element, wavelength, birefringence, relative change of retardation from 20 to 40 C."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = 293.15
+form = "bulk"
+technique = "channelled spectra and Babinet compensator"
+index_medium = "air"
+air_temperature_k = 293.15
+[datasets.uncertainty]
+absolute = 3e-6
+level = "not stated"

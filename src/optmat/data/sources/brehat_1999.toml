@@ -1,0 +1,46 @@
+citation = "F. Bréhat, B. Wyncke and A. M. Benoit, \"Method for birefringence measurements as a function of wavelength in the visible range, applied to the reinvestigation of crystal quartz\", J. Phys. D: Appl. Phys. 32, 227 (1999)"
+doi = "10.1088/0022-3727/32/3/008"
+library = "Brehat_1999_MethodBirefringenceMeasurements"
+identity = "VALIDATED"
+kind = "measurement"
+technique = """The fractional retardation of one plate with a rotating modulator, at lines of a mercury \
+lamp and a He-Ne laser; the whole number of waves from the channelled spectrum and from both \
+indices, measured with a Michelson interferometer. Natural Brazilian quartz, 2081.20 +-0.05 \
+um thick, optic axis in the plane of the plate."""
+notes = """Journal page = pdf page + 225. AIR. Table 4 is headed 'Birefringence of quartz in air'.
+
+TEMPERATURE. 'Room temperature' for the birefringence; 21 C is stated for the measurement of \
+the indices of the same plate. Read as 21 C.
+
+ACCURACY. 'The estimated precision on our birefringence measurements is +-2 x 10^-6', level \
+not stated.
+
+THE LINE AT 578 nm. The lamp has two lines there, 577.0 and 579.1 nm, where smartt_1959 \
+measured 9.125e-3 and 9.121e-3 at 20 C. This value, 9.1338e-3, is about 1.1e-5 above their \
+mean, where the other three lines are within 6e-6 of the fitted birefringence. It is entered \
+and not used as a test (OEP 14, section 8).
+
+NOT ENTERED: the indices at 632.8 nm (Table 2); the values quoted from Sosman, De Mandrot and \
+others in Table 4."""
+
+[[datasets]]
+id = "birefringence"
+material = "SiO2_quartz"
+file = "SiO2_quartz/brehat_1999__birefringence.csv"
+table = "tbl_4"
+quantity = "birefringence"
+scale = 1e-3
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 4, the values marked (a): n_e - n_o x 10^3 at 435.8, 546.1, 578 and 632.8 nm, in air; 21 C (see the source notes)."
+[datasets.parameters]
+axes = ["e", "o"]
+temperature_k = 294.15
+form = "bulk"
+technique = "rotating modulator"
+index_medium = "air"
+air_temperature_k = 294.15
+[datasets.uncertainty]
+absolute = 2e-3
+level = "not stated"

@@ -4,16 +4,17 @@ library = "Martens_1901_UeberDieDispersion"
 identity = "VALIDATED"
 kind = "measurement"
 technique = """Prism of calcite, refracting angle 49 deg 58' 32\", edge parallel to the optic \
-axis so that one prism gives both rays (pp. 606-607, 626). The deviation was measured at a \
+axis so that one prism gives both rays (pp. 606-607, 626); of left-handed quartz, likewise, \
+angle 59 deg 56' 6.3\" (p. 628). The deviation was measured at a \
 known angle of incidence (p. 604): visually on a Pistor & Martins spectrometer read to 2\" \
 and, in the ultraviolet, on photographic plates in a Schmidt & Haensch spectrometer read to \
 10\" (p. 605). Spark and discharge lines of known wavelength (Table 1, p. 610)."""
 notes = """Journal page = pdf page + 602. Calcite is negative uniaxial: n_omega is the \
-ordinary index, n_epsilon the extraordinary.
+ordinary index, n_epsilon the extraordinary. Quartz is positive.
 
-WAVELENGTHS. Table 9 names each line by its wavelength cut to whole nanometres. Table 1 \
+WAVELENGTHS. Tables 9 and 10 name each line by its wavelength cut to whole nanometres. Table 1 \
 (p. 610) gives the wavelengths themselves, and they are the abscissae here. Do not use \
-Table 9's whole numbers: at 200 nm n_o changes by 5e-3 per nm. They are on the scale of \
+those tables' whole numbers: at 200 nm n_o changes by 5e-3 per nm. They are on the scale of \
 1890-1900 (Rowland's), about 3.5e-5 longer than today's, which moves n by at most 4e-5 \
 (n_o at 200 nm). One line is in more doubt: 200.09 nm here, 0.20006 um in ramachandran_1947's \
 table of the same indices. The 0.03 nm is 1.5e-4 in n_o and 0.4e-4 in n_e, and which is right \
@@ -21,14 +22,18 @@ is not known (TC-1237).
 
 AIR. 'For n and lambda the values measured in air are usually given' (p. 611, in \
 translation), and the paper names the vacuum where it uses it (fluorite, Table 4). So \
-Table 9 is read as relative to air at 18 C, at air wavelengths; the pressure is not stated.
+Tables 9 and 10 are read as relative to air at 18 C, at air wavelengths; the pressure is not \
+stated.
 
 ACCURACY. No uncertainty is stated for the indices. Against ramachandran_1947's formulas, \
-which are fitted to 13 of these lines, all 37 lie within 1.4e-4.
+which are fitted to 13 of these lines, all 37 of calcite lie within 1.4e-4. Quartz: \
+burer_1967's formula is fitted to these ordinary indices from 224 nm and holds 29 lines with an \
+rms of 1.4e-5. n_e - n_o from the two columns scatters by about 1.5e-5 from the directly \
+measured birefringence (TC-1283).
 
-NOT ENTERED: the other materials (fluorite, sylvine, rock salt, quartz, sulphur, liquids).
+NOT ENTERED: the other materials (fluorite, sylvine, rock salt, sulphur, liquids).
 
-FIGURES (not digitised): none on calcite's index."""
+FIGURES (not digitised): none on these indices."""
 
 [[datasets]]
 id = "n_o"
@@ -58,6 +63,42 @@ abscissa_unit = "nm"
 wavelength_medium = "standard_air"
 use = "primary"
 notes = "Table 9 (p. 627), n_epsilon: the extraordinary index at 37 lines, 18 C, relative to air. The abscissae are Table 1's wavelengths (p. 610); the row names are Table 9's whole nanometres."
+[datasets.parameters]
+axis = "e"
+temperature_k = 291.15
+form = "bulk"
+technique = "prism, known angle of incidence"
+index_medium = "air"
+air_temperature_k = 291.15
+
+[[datasets]]
+id = "n_o_SiO2_quartz"
+material = "SiO2_quartz"
+file = "SiO2_quartz/martens_1901__n_o_SiO2_quartz.csv"
+table = "tbl_10"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 10 (p. 628), n_omega: the ordinary index at 40 lines, 185.41-768.24 nm, 18 C, relative to air. The abscissae are Table 1's wavelengths (p. 610); the row names are Table 10's whole nanometres."
+[datasets.parameters]
+axis = "o"
+temperature_k = 291.15
+form = "bulk"
+technique = "prism, known angle of incidence"
+index_medium = "air"
+air_temperature_k = 291.15
+
+[[datasets]]
+id = "n_e_SiO2_quartz"
+material = "SiO2_quartz"
+file = "SiO2_quartz/martens_1901__n_e_SiO2_quartz.csv"
+table = "tbl_10"
+quantity = "refractive_index"
+abscissa_unit = "nm"
+wavelength_medium = "standard_air"
+use = "primary"
+notes = "Table 10 (p. 628), n_epsilon: the extraordinary index at 40 lines, 185.41-768.24 nm, 18 C, relative to air. The abscissae are Table 1's wavelengths (p. 610); the row names are Table 10's whole nanometres."
 [datasets.parameters]
 axis = "e"
 temperature_k = 291.15
