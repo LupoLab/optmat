@@ -55,9 +55,7 @@ def _solprop(material, source):
 
 _UNCERTAINTY = [
     [c.strip() for c in line.strip("|").split("|")]
-    for line in PAGE.split("| Vacuum wavelength | The fitted plates |")[1].splitlines()[
-        2:6
-    ]
+    for line in PAGE.split("| Vacuum wavelength | The fit |")[1].splitlines()[2:5]
 ]
 
 

@@ -229,22 +229,23 @@ How well the birefringence is known: one sigma, the smallest and the largest in 
 units of 1e-6. The last column combines the fit's uncertainty with the variation between
 crystals:
 
-| Vacuum wavelength | The fitted plates | Another natural crystal |
+| Vacuum wavelength | The fit | Another natural crystal |
 | --- | --- | --- |
 | 224-310 nm | 30.1-31.1 | 43-47 |
-| 310-430 nm | 2.1-2.8 | 28-31 |
-| 430-700 nm | 1.1-1.2 | 27-28 |
-| 0.7-2.0 µm | 3.1-3.7 | 25-27 |
+| 310-1500 nm | 3.0-3.6 | 26-31 |
+| 1500-2000 nm | 5.2-5.4 | 25-26 |
 
-- **The visible rests on one paper's plates,** Smartt & Steel's, with their values read as
-  relative to air, which is inferred. If they are absolute, the birefringence is 2.5e-6 lower,
-  which the table does not include. If their scale may be wrong by 1e-3, the other
-  data raise it by 3.2e-6 (TC-1285).
+- **The visible rests on one paper's plates,** Smartt & Steel's, stated to 1e-6, with their values read
+  as relative to air, which is inferred. If they are absolute, the birefringence is 2.5e-6 lower.
+  If their scale may be wrong by 1e-3, the other data raise it by 3.2e-6. The table's 3e-6
+  allows for either of these, not for both (TC-1285).
 - **The group birefringence** has no stated uncertainty. It is less well known than the phase
   birefringence towards the infrared: without Shields & Ellis's values beyond 1.5 µm it
   moves by 0.8e-6 at 800 nm and 3.6e-6 at 1550 nm.
 - **The specimen matters most.** Natural crystals differ by up to 3e-3 of the birefringence
-  (`beckers_1967`, `ennos_1966`; TC-1284): 0.03 waves in 1 mm at 800 nm. Measure a thick or
+  (`beckers_1967`, `ennos_1966`; TC-1284): 0.03 waves in 1 mm at 800 nm. The table takes this
+  largest difference as one sigma, a conservative allowance and not a measured standard
+  deviation. Measure a thick or
   high-order plate. No figure is known for synthetic quartz: the one synthetic plate in hand
   has its thickness to 1e-3 only.
 - **Temperature.** Both rays are at 18 °C. The birefringence falls by 1.1e-6 per K at

@@ -17,10 +17,9 @@ import pytest
 from optmat import _catalogue
 from optmat.datasets import VALUES_DIRECTORY
 from optmat.solid.birefringence import birefringence, group_birefringence
-from optmat.solid.fitting import air_index
 from optmat.solid.models._temperature import stated_temperature
 from optmat.solid.models.formulas import FormulaModel, published_model
-from optmat.solid.models.paired import birefringence_formula, from_record
+from optmat.solid.models.paired import PairedModel, birefringence_formula, from_record
 from optmat.solid.models.registry import default_model
 from optmat.solid.pair_fitting import (
     STORED_DIRECTORY,
@@ -123,39 +122,26 @@ def test_every_held_out_set_passes_the_rule():
     ]
     assert [h.points for h in held] == [11, 3, 33, 10, 19, 4, 13]
     assert all(h.passes for h in held)
-    # The rule's limit is 2, which `passes` holds. This keeps TC-1285's 1.56.
-    assert max(h.after[0] / h.stated for h in held) == pytest.approx(1.56, abs=0.01)
+    # The rule's limit is 2, which `passes` holds. This keeps TC-1285's 1.79.
+    assert max(h.after[0] / h.stated for h in held) == pytest.approx(1.79, abs=0.01)
 
 
 @pytest.mark.parametrize(
-    ("source", "scale", "ratios"),
-    [("martens_1901", -0.14e-3, (1.08, 0.59)), ("gifford_1902", 0.31e-3, (1.79, 0.91))],
+    ("source", "scale", "ratios", "whole"),
+    [
+        ("martens_1901", -0.14e-3, (1.08, 0.59), 0.80),
+        ("gifford_1902", 0.31e-3, (1.79, 0.91), 1.18),
+    ],
 )
-def test_one_factor_for_each_source_passes_too(source, scale, ratios):
-    # OEP 14, section 8, gives each source one scale factor; the configuration gives
-    # these two one for each window (TC-1285). Both windows pass either way.
-    windows = [o for o in config().held_out if o.key.startswith(source)]
-    whole = dataclasses.replace(
-        windows[0], range_nm=(windows[0].range_nm[0], windows[1].range_nm[1])
-    )
-    (held,) = fit(dataclasses.replace(config(), held_out=(whole,))).held_out
-    assert held.scale == pytest.approx(scale, abs=0.01e-3)
-    extraordinary, ordinary = _dataset(whole.key), _dataset(whole.minus)
-    wavelength = ordinary.vacuum_wavelength()
-    value = extraordinary.scaled_values() - ordinary.scaled_values()
-    value *= air_index(ordinary, wavelength)
-    temperature = ordinary.parameters["temperature_k"]
-    assert isinstance(temperature, float)
-    value -= _relation().change(wavelength, temperature, config().temperature_k)
-    residual = value - (1 + held.scale) * birefringence_formula(
-        result().coefficients, wavelength
-    )
-    for options, ratio in zip(windows, ratios, strict=True):
-        low, high = options.range_nm
-        inside = (wavelength > low * 1e-9) & (wavelength < high * 1e-9)
-        rms = np.sqrt(np.mean(residual[inside] ** 2))
-        assert rms / held.stated == pytest.approx(ratio, abs=0.01)
-        assert rms < 2 * held.stated
+def test_the_two_windows_of_a_prism_share_its_scale(source, scale, ratios, whole):
+    # TC-1285: one factor for the crystal; the rule's bound holds in each window.
+    windows = [h for h in result().held_out if h.key.startswith(source)]
+    assert [h.scale for h in windows] == pytest.approx([scale] * 2, abs=0.01e-3)
+    assert [h.after[0] / h.stated for h in windows] == pytest.approx(ratios, abs=0.01)
+    points = np.array([h.points for h in windows])
+    square = np.array([(h.after[0] / h.stated) ** 2 for h in windows])
+    together = np.sqrt(np.sum(points * square) / np.sum(points))
+    assert together == pytest.approx(whole, abs=0.01)
 
 
 def _refitted(monkeypatch, change):
@@ -212,6 +198,14 @@ def test_the_sensitivities_of_the_fit(monkeypatch, change, nm, expected):
     )
     assert moved[0] * 1e6 == pytest.approx(expected, abs=0.051)
     assert all(h.passes for h in again.held_out)
+    # The stated uncertainty allows for each of them alone, at every wavelength.
+    model = default_model("quartz", "e")
+    assert isinstance(model, PairedModel)
+    at = np.linspace(224.1e-9, 2000.5e-9, 500)
+    moved = birefringence_formula(again.coefficients, at) - birefringence_formula(
+        result().coefficients, at
+    )
+    assert np.all(np.abs(moved) < 1.1 * model.birefringence_sigma(at)[0])
 
 
 def test_the_dispersion_smartt_and_steel_measured():

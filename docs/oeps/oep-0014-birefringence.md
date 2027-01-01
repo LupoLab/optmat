@@ -723,26 +723,28 @@ deferred to Phase 3.
 - **Deviations from the proposal:**
   - **A second new quantity,** `birefringence_temperature_coefficient`. Section 5 wants the
     temperature coefficients as data, and `thermo_optic_coefficient` is dn/dT of one axis.
-  - **[5] is read as absolute, at vacuum wavelengths,** not as air (Q1). It gives the mercury line as
-    2537.3 Å, which is the wavelength in vacuum, and the authors' companion paper of 1968
-    (doi:10.1364/ao.7.000687) states vacuum. Neither was known when Q1 was settled. Δn
-    of the fit moves by 3.3e-6 at 224 nm, 0.5e-6 at 310 nm and below 0.05e-6 from 434 nm.
-    This needs the maintainers' agreement (TC-1281).
-  - **Martens and Gifford have one scale factor for each window,** where section 8 gives one to each
-    source. This is Phase 2's open question. With one for each source they pass too, and the
-    largest ratio is 1.79 (TC-1285).
-- **Decisions proposed to the maintainers:**
-  - Q5: 3e-3 of Δn for another natural crystal (TC-1284).
-  - The floor: 3e-5, 2e-6, 1e-6 and 3e-6 in the bands that section 5 suggests (TC-1285).
+  - **[5] is read as absolute, at vacuum wavelengths,** not as air (Q1). The authors' companion
+    paper of 1968 (doi:10.1364/ao.7.000687), which was not known when Q1 was settled, states
+    vacuum. [5] itself does not say. Δn of the fit moves by 3.3e-6 at 224 nm, 0.5e-6 at 310 nm and
+    below 0.05e-6 from 434 nm (TC-1281).
+  - **Smartt & Steel's dispersion is not met within their accuracy.** Section 8 asks for the
+    ±1.5 cm⁻¹ that they state. The rms is 1.8 and the largest difference 3.8 cm⁻¹, as in the trial,
+    and five of the 13 lines are beyond it. The test's limits of 2 and 4 keep the agreement found.
+  - **The floor is higher than the residuals** (section 5) above 310 nm, because effects that
+    they do not show are larger (TC-1285).
+  - **Room temperature** is read as 20 °C for [5] and as 21 °C for Bréhat et al. (TC-1281, TC-1282).
+- **Decisions** (Chris Brahms, 2027-01-01), with the first two deviations:
+  - Q5: 3e-3 of Δn for another natural crystal, as a conservative allowance (TC-1284).
+  - The floor: 3e-5 to 0.31 µm, 3e-6 to 1.5 µm and 5e-6 to 2.0 µm (TC-1285).
   - The two recommended models (TC-1286).
 - **Register entries:** TC-1278 to TC-1286.
 - **Verification** (section 8):
   - The fit: chi2 26 for 48 degrees of freedom; residuals within the sources' accuracy.
-  - The held-out sets all pass the rule; the largest ratio is 1.56 (Gifford below 300 nm). The model is
+  - The held-out sets all pass the rule; the largest ratio is 1.79 (Gifford below 300 nm),
+    with one scale factor for each source and the bound on each window. The model is
     `validated`. TC-1285 has the table.
-  - Smartt & Steel's dispersion: rms 1.8, largest 3.8 cm⁻¹, as in the trial. Five of the 13 lines
-    are beyond the ±1.5 cm⁻¹ that they state, so the test's limits of 2 and 4 keep the agreement
-    found and do not show agreement within their accuracy.
+  - Smartt & Steel's dispersion: rms 1.8, largest 3.8 cm⁻¹, not within their accuracy (see the
+    deviations).
   - The temperature reduction: within 12 % of De Nicola et al., 17 % of Micheli above 0.43 µm, and
     10 % of Smartt & Steel's change of retardation.
   - The base: rms 1.1e-5 over Martens (29 lines) and Paschen (30 values), 1.4e-5 over Martens; within
@@ -768,13 +770,17 @@ deferred to Phase 3.
   and errors of the text and of one test, are fixed. A second AI review (Codex), with an addendum
   (Opus 5.6), recovered the fit with separate code and found no error in the transcribed tables. Following
   it, the manual gives the uncertainties as computed, TC-1285 states each sensitivity and what
-  the floor leaves out, and TC-1278's comparison for calcite is corrected. The fit is unchanged.
+  the floor leaves out, and TC-1278's comparison for calcite is corrected. A third AI review (Fable),
+  of the three phases together, refitted the data with separate code and found no error in the
+  physics, the fit, the data or the code. Following it, the floor is raised, the argument for
+  the medium of [5] is corrected, and the dispersion is listed as a deviation. The fitted
+  birefringence is unchanged.
 - **Limitations:**
   - No figure for synthetic quartz, which most waveplates are made of.
   - No temperature dependence, absorption or optical rotation in the models.
   - Nothing checks the temperature relation beyond 0.69 µm.
-  - The stated 1e-6 in the visible is for Smartt & Steel's plates, with their values read as relative
-    to air. Read as absolute they would lower the birefringence by 2.5e-6 (TC-1285).
+  - The visible rests on Smartt & Steel's plates, with their values read as relative to air. The
+    stated 3e-6 allows for the other reading or for an error of their scale, not for both (TC-1285).
   - The group birefringence has no stated uncertainty.
 - **Open questions:**
   1. The birefringence beyond 2.0 µm (Q2), for which Carvallo [10] is still wanted. Kept in TC-1279.
@@ -797,4 +803,5 @@ deferred to Phase 3.
   [#108](https://github.com/LupoLab/optmat/pull/108). Q4 settled; the figure of Q5 deferred to Phase 3.
 - 2026-12-31: Phase 1 implemented.
 - 2026-12-31: Phase 2 implemented.
-- 2026-12-31: Phase 3 implemented; its proposed decisions await the maintainers.
+- 2026-12-31: Phase 3 implemented.
+- 2027-01-01: Phase 3's decisions taken by Chris Brahms.

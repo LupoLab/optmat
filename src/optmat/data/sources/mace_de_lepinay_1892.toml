@@ -46,7 +46,7 @@ printed = "10^3 (n' - n)_t = 8.86410 + 0.107057/lambda^2 + 0.0019893/lambda^4 - 
 variable = "lambda: wavelength in air at 0 C, um; t: temperature, C; n' - n: n_e - n_o, relative to air at 0 C"
 range = "the 16 lines of the table, 0.310-0.688 um; +1 to +45 C"
 coefficients = { constant = "8.86410", inverse_square = "0.107057", inverse_fourth = "0.0019893", square = "-0.17175", change = "1.01", change_square = "0.2", quadratic_c = "-900" }
-check = "At 0 C the formula minus the table is at most 1.4e-6 in size, and gives the printed column of differences within 1e-7, with the C line at 0.656285 um. Checked 2026-12-31 (TC-1280)."
+check = "At 0 C the formula minus the table is at most 1.4e-6 in size, and agrees with the printed column of differences within 1e-7 in size, with the C line at 0.656285 um; at the lines B1 and H' the sign of that column is opposite in the library's text, not checked against the image. Checked 2026-12-31 (TC-1280)."
 notes = "Recorded without a form: it is not a model of optmat. The change with temperature is -10^-6 t (1 + t/quadratic_c) (change + change_square lambda^2); it reduces the data of the paired model fit/SiO2_quartz_e to one temperature (OEP 14). The fit evaluates it at vacuum wavelengths, not at those in air: 2e-9 at 2 um over 4 K, less elsewhere."
 
 [[formulas.corrections]]

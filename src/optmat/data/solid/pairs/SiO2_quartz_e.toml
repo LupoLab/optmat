@@ -10,13 +10,13 @@ range_nm = [224.07, 2000.55]
 temperature_k = 291.15
 # The largest variation found between natural crystals (beckers_1967; TC-1284).
 specimen = 3e-3
-# The systematic uncertainty, set from the residuals of the fitted and held-out data and
-# from the temperature relation's error over 2 to 4 K (TC-1285).
+# The systematic uncertainty. In the ultraviolet, from the residuals. Above 310 nm, from what
+# the residuals do not show: the inferred medium of Smartt & Steel (2.5e-6) and the scale of
+# their plates (3.2e-6); beyond 1.5 um, the temperature relation's shape too (TC-1285).
 floor = [
     [224.0, 310.0, 3e-5],
-    [310.0, 430.0, 2e-6],
-    [430.0, 700.0, 1e-6],
-    [700.0, 2001.0, 3e-6],
+    [310.0, 1500.0, 3e-6],
+    [1500.0, 2001.0, 5e-6],
 ]
 
 [model]
