@@ -19,12 +19,12 @@ The fit is weighted least squares on the birefringence between two axes of a cry
   prior, for the plate's thickness.
 - **Pole:** the infrared pole E is fixed; A, B, C and D are fitted.
 
-**Held-out data** follow the rule of OEP 14, section 8. Each source gets one scale factor
-for its crystal, with a prior of :data:`HELD_OUT_SCALE`, from all its sets together: a
-source entered in two windows has one factor, so that it cannot absorb a disagreement
-that depends on the wavelength. A set passes if that factor
-lies within the prior's width and the set's own rms residual after it is below
-:data:`HELD_OUT_RATIO` times the source's stated error. A model with a set that fails is
+**Held-out data** follow the rule of OEP 14, section 8. Each source gets one scale
+factor for its crystal, with a prior of :data:`HELD_OUT_SCALE`, from all its sets
+together: a source entered in two windows has one factor, so that it cannot absorb a
+disagreement that depends on the wavelength. A set passes if that factor lies within the
+prior's width and the set's own rms residual after it is below :data:`HELD_OUT_RATIO`
+times the source's stated error. A model with a set that fails is
 ``provisional``, unless its configuration declares a status with a reason that names the
 source: the maintainers' decision.
 The sets are taken to the fit's temperature with the relation as published, so that the
