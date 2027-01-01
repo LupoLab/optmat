@@ -23,4 +23,5 @@ response. The next step in the guide is {doc}`/propagation`.
 
 See the {doc}`solid gallery </auto_gallery/solids/index>` and the reference
 interfaces {mod}`optmat.solid.models.registry`, {mod}`optmat.solid.kerr`,
-{mod}`optmat.solid.bundle`, {mod}`optmat.solid.crystal` and {mod}`optmat.solid.films`.
+{mod}`optmat.solid.birefringence`, {mod}`optmat.solid.bundle`,
+{mod}`optmat.solid.crystal` and {mod}`optmat.solid.films`.

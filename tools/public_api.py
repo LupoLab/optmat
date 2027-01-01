@@ -58,6 +58,7 @@ SURFACE_MODULES = (
     "optmat.gas.photorecombination",
     "optmat.gas.raman_response",
     "optmat.gas.transport",
+    "optmat.solid.birefringence",
     "optmat.solid.bundle",
     "optmat.solid.crystal",
     "optmat.solid.films",

@@ -7744,6 +7744,16 @@
    "signature": "(*texts: 'str') -> 'tuple[str, ...]'"
   }
  },
+ "optmat.solid.birefringence": {
+  "birefringence": {
+   "kind": "function",
+   "signature": "(material: 'str', wavelength: 'ArrayLike | float', axes: 'tuple[str, str] | None' = None) -> \"Float[np.ndarray, '*shape']\""
+  },
+  "group_birefringence": {
+   "kind": "function",
+   "signature": "(material: 'str', wavelength: 'ArrayLike | float', axes: 'tuple[str, str] | None' = None) -> \"Float[np.ndarray, '*shape']\""
+  }
+ },
  "optmat.solid.bundle": {
   "EVALUATION_VERSION": {
    "kind": "constant",

@@ -6,7 +6,7 @@
 | **Title** | Measured birefringence, and crystal axes modelled as a pair |
 | **Author** | Chris Brahms |
 | **Drafting agent** | Opus 5.6 |
-| **Status** | Accepted |
+| **Status** | In progress |
 | **Review status** | Reviewed |
 | **Reviewers** | Chris Brahms (human); Opus 5.6 (AI) |
 | **Type** | Feature |
@@ -15,8 +15,8 @@
 | **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests and overrides |
 | **Supersedes** | — |
 | **Superseded-by** | — |
-| **Implementation** | — |
-| **Manual pages** | — |
+| **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 in [#110](https://github.com/LupoLab/optmat/pull/110) |
+| **Manual pages** | {doc}`../solid` (*Birefringence*); {doc}`../the-data/quantities`; {doc}`../crystals` |
 
 ## Part I — Proposal
 
@@ -573,7 +573,53 @@ deferred to Phase 3.
 
 ## Part II — Implementation record
 
-*No phase has been implemented.*
+### Phase 1 — The quantity and the helpers
+
+- **Scope:** Phase 1 of section 12, 2026-12-31, implemented by Opus 5.6 (AI) for Chris
+  Brahms, on `feature/oep-0014-birefringence-quantity`.
+- **Delivered:**
+  - The quantity `birefringence` (`src/optmat/vocabulary.py`) and the loader's checks of its
+    axes, medium and temperatures (`src/optmat/datasets.py`).
+  - `src/optmat/solid/birefringence.py` (new): `birefringence` and `group_birefringence`,
+    added to the declared public surface.
+  - Dodge's birefringence column of MgF₂, `dodge_1984/birefringence_19C`, `use = "check"`.
+  - Tests: `tests/solid/test_birefringence.py` (new) and the loader's cases in
+    `tests/test_dataset_contracts.py`.
+  - The manual: {doc}`../the-data/quantities`, {doc}`../solid` (*Birefringence*) and
+    {doc}`../crystals`.
+- **Deviations from the proposal:**
+  - `tools/extract/dodge_1984.py` now reads the group's library, where section 12 says only
+    that the column is added. The two index files it writes are unchanged, byte for byte. The
+    record's table ids and `identity` are now that library's.
+  - The quantity is described on {doc}`../the-data/quantities`, the vocabulary's page, not on
+    {doc}`../data` (section 9), which links to it.
+  - The loader checks more than section 5 asks: the air's temperature lies between 0 and
+    50 °C, whatever the medium if it is stated, so that a value in Celsius is refused;
+    `temperature_k` is positive or `not stated`; and a single `axis` beside `axes` is
+    refused.
+  - Section 8's check of the medium, on a synthetic retardation, moves to Phase 2: the code
+    that makes a dataset absolute is the fitter's, and Phase 1 has none to test.
+- **Decisions:** Dodge's column is relative to air, by the same inference as his indices, and
+  states no uncertainty (TC-1277).
+- **Register entries:** TC-1277.
+- **Verification:** the sign over the whole joint range of the five uniaxial pairs, with BBO's
+  change at 4.63 µm; the group birefringence against a numerical derivative of the phase
+  birefringence; MgF₂ against Dodge's column, within one unit of its last digit; LBO's three
+  differences consistent with each other; the refusals. The extraction reproduces the files.
+- **Checked against the primary:** Dodge's Tables I and II, cell by cell against their images.
+- **Limitations:** the agreement with Dodge's column is a check of pairing and sign, not of
+  accuracy, because the models are the formulas the column was computed from. The helpers give
+  no uncertainty.
+- **Review:** a fresh-context AI review (Opus 5.6) recomputed the signs, the values and the
+  comparison with Dodge, and found no error in them. Its findings on the loader's
+  temperatures, the register's cross-references and the wording were checked and applied.
+  A second AI review (Codex) reproduced the values and found no error in them. Following it,
+  the comparison with Dodge's column also checks the record's media, use and temperatures; a
+  list as `index_medium`, or an unusable air temperature beside another medium, is refused
+  with a `DataError`; and the documentation says that a NaN wavelength gives NaN.
+- **Open questions:** none new.
+- **Handoff:** Phase 2 needs a function that makes a birefringence dataset absolute from its
+  `index_medium` and temperature, tested by the check moved above.
 
 ## Part III — History
 
@@ -590,3 +636,4 @@ deferred to Phase 3.
   advance, a systematic floor for the uncertainty, and three references added.
 - 2026-12-31: Reviewed by Chris Brahms (human) and accepted in
   [#108](https://github.com/LupoLab/optmat/pull/108). Q4 settled; the figure of Q5 deferred to Phase 3.
+- 2026-12-31: Phase 1 implemented.

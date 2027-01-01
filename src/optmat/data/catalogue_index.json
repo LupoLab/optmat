@@ -157,7 +157,7 @@
 "dewitt_2001": {"size": 12565, "datasets": [["O2", "ionization_yield_ratio"], ["N2", "ionization_yield_ratio"]], "formulas": []},
 "ditchburn_1953": {"size": 8630, "datasets": [["O2", "absorption_cross_section"], ["O2", "oscillator_strength"]], "formulas": []},
 "ditchburn_1954": {"size": 6125, "datasets": [["O2", "oscillator_strength"]], "formulas": []},
-"dodge_1984": {"size": 9885, "datasets": [["MgF2", "refractive_index"]], "formulas": ["MgF2"]},
+"dodge_1984": {"size": 10755, "datasets": [["MgF2", "refractive_index"], ["MgF2", "birefringence"]], "formulas": ["MgF2"]},
 "donley_1993": {"size": 19983, "datasets": [["H2", "hyperpolarizability_ratio"], ["Ar", "hyperpolarizability_ratio"], ["N2", "hyperpolarizability_ratio"], ["He", "phase_match_density_ratio"], ["H2", "phase_match_density_ratio"], ["He", "hyperpolarizability"], ["H2", "hyperpolarizability"], ["Ar", "hyperpolarizability"], ["N2", "hyperpolarizability"]], "formulas": []},
 "dorr_1990": {"size": 2881, "datasets": [], "formulas": []},
 "drachman_1990": {"size": 9023, "datasets": [["H", "two_photon_transition_amplitude"]], "formulas": []},
