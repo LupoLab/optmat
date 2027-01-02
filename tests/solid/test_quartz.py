@@ -146,6 +146,8 @@ def test_the_two_windows_of_a_prism_share_its_scale(source, scale, ratios, whole
 
 def _refitted(monkeypatch, change):
     """Return the fit with one choice of TC-1285 changed."""
+    # The tests run in random order: cache the unchanged fit before patching the data.
+    result()
     changed = config()
     smartt, shields, ultraviolet = changed.fitted
     relation = _relation()

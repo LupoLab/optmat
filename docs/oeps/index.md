@@ -35,7 +35,6 @@ Proposals that are active, in draft, accepted, in progress or deferred.
 | [11](oep-0011-rare-gas-ions.md) | Ions of helium, neon and argon: ionisation stages, rates and optical response | In progress | Feature |
 | [12](oep-0012-recombination-amplitudes.md) | Photorecombination amplitudes of the rare gases | In progress | Feature |
 | [13](oep-0013-solid-ionisation.md) | Ionisation of transparent solids: rates, avalanche laws and parameter sets | Draft | Feature |
-| [14](oep-0014-birefringence.md) | Measured birefringence, and crystal axes modelled as a pair | In progress | Feature |
 
 ## Archived
 
@@ -50,6 +49,7 @@ Proposals that are final, rejected, withdrawn or superseded: see the
 | [4](archive/oep-0004-mixture-index.md) | The refractive index of gas mixtures at finite density | Final | Feature |
 | [5](archive/oep-0005-hyperpolarizability-support.md) | A public record of where the hyperpolarizability fits are supported | Final | Feature |
 | [6](archive/oep-0006-two-photon-ionisation.md) | Two-photon ionisation and absorption of the noble gases | Final | Feature |
+| [14](archive/oep-0014-birefringence.md) | Measured birefringence, and crystal axes modelled as a pair | Final | Feature |
 
 ```{toctree}
 :hidden:
@@ -63,7 +63,6 @@ oep-0010-harmonic-band-index-and-thin-films
 oep-0011-rare-gas-ions
 oep-0012-recombination-amplitudes
 oep-0013-solid-ionisation
-oep-0014-birefringence
 template
 archive/index
 ```
