@@ -265,6 +265,9 @@ crystals:
 
 The gallery shows {ref}`the retardation and the delay of a quartz plate
 <sphx_glr_auto_gallery_solids_plot_quartz_plate.py>`.
+Quartz's models are what
+[OEP 14](oeps/archive/oep-0014-birefringence.md) proposed and implemented: its
+theory, decisions and phase reports are the record.
 
 **The birefringence of sapphire and MgF2 in the ultraviolet** is measured directly in
 `chandrasekharan_1968` (161-321 and 150-335 nm). Within the models' ranges both recommended

@@ -134,6 +134,10 @@ sets are compared by a rule fixed before the fit: after one scale factor for eac
 crystal, of at most 3e-3, the rms residual of each set must be below twice the source's
 stated error.
 
+The birefringence functions and the paired models are what
+[OEP 14](oeps/archive/oep-0014-birefringence.md) proposed and implemented: its
+theory, decisions and phase reports are the record.
+
 ## Published formulas
 
 A source record's `[[formulas]]` entry for a solid becomes a model when it has one of

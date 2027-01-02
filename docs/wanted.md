@@ -304,7 +304,7 @@ TC-393, TC-325 onwards):
   - E. Carvallo, C. R. Acad. Sci. Paris 126, 950 (1898): both rays at 0.6-2.3 µm, the
     infrared data behind the recommended formulas; only a reprint is in hand;
   - any prism measurement beyond 2.3 µm.
-- **Quartz's infrared indices** ([OEP 14](oeps/oep-0014-birefringence.md), Q2): E. Carvallo,
+- **Quartz's infrared indices** ([OEP 14](oeps/archive/oep-0014-birefringence.md), Q2): E. Carvallo,
   C. R. Acad. Sci. Paris 126, 728 (1898), both rays to 2.17 µm. It would help to settle the
   birefringence beyond 2 µm.
 - **α-BBO's linear index** (TC-1246): any prism measurement of an undoped crystal that states

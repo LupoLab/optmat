@@ -64,7 +64,9 @@ recorded as `air`, with the inference in the notes and the register. The medium 
 tabulated wavelengths is separate: it is the dataset's `wavelength_medium`. A group
 birefringence, and a change of retardation with temperature (which includes the plate's
 expansion), are not this quantity. The change of the birefringence itself per kelvin is a
-`birefringence_temperature_coefficient`, with the same parameters.
+`birefringence_temperature_coefficient`, with the same parameters. Both quantities are what
+[OEP 14](../oeps/archive/oep-0014-birefringence.md) proposed and implemented: its
+theory, decisions and phase reports are the record.
 
 A `reflectance` or a `transmittance` (OEP 10; TC-1116, deciding TC-385) is a fraction of
 the incident power, for a stated polarization (`s`, `p` or `unpolarized`). Each row's
