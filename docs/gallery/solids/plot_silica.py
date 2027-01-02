@@ -35,6 +35,7 @@ silica = default_model("SiO2")
 wavelength = np.geomspace(25e-9, 100e-6, 3000)
 index = silica.refractive_index(wavelength)
 
+# All three panels in this block: the figure is closed at its end.
 fig, (top, middle, bottom) = plt.subplots(3, 1, figsize=(7, 11))
 top.loglog(wavelength * 1e6, np.real(index), label="n (recommended)")
 top.loglog(wavelength * 1e6, np.imag(index), label="k (recommended)")
@@ -51,7 +52,7 @@ top.set_ylabel("n, k")
 top.set_title("SiO2: the recommended model (lines) and Philipp's tables (points)")
 top.legend()
 
-# %%
+# The transparent window.
 window = np.linspace(0.22e-6, 3.7e-6, 400)
 reference = np.real(silica.refractive_index(window))
 for name in (
@@ -68,7 +69,10 @@ for name in (
     difference = np.real(model.refractive_index(window[inside])) - reference[inside]
     middle.plot(window[inside] * 1e6, difference * 1e4, label=name)
 for dataset in datasets("SiO2", quantity="refractive_index_deviation"):
-    if not dataset.id.startswith("residual_") or dataset.use != "primary":
+    # Malitson's only: another paper's residuals are relative to its own formula.
+    if dataset.source != "malitson_1965" or dataset.use != "primary":
+        continue
+    if not dataset.id.startswith("residual_"):
         continue
     x = dataset.vacuum_wavelength()
     malitson = models("SiO2")["malitson_1965/sellmeier"]
@@ -81,7 +85,7 @@ middle.set_ylabel("n - n(recommended)  (1e-4)")
 middle.set_title("The transparent window: the published models and Malitson's prisms")
 middle.legend(fontsize="small")
 
-# %%
+# n2.
 kerr = kerr_models()["kerr/SiO2"]
 grid = np.linspace(0.36e-6, 3.4e-6, 200)
 n2 = kerr.n2(grid) * 1e20
