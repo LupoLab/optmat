@@ -95,14 +95,6 @@ being implemented.
   of scope. The measurements for helium, neon and argon are identified (its section 5)
   and are curated in its third phase; the potentials for Kr and Xe are not yet in hand.
   Tracked in [#58](https://github.com/LupoLab/optmat/issues/58).
-- [OEP 14 — Measured birefringence, and crystal axes modelled as a
-  pair](oeps/oep-0014-birefringence.md) (In progress). A curated quantity for the directly
-  measured difference of two principal indices, with its sign and reference medium
-  defined; a model that gives one axis as another's plus a fitted birefringence; and the
-  phase and group birefringence of any curated crystal. Crystalline quartz is the
-  first crystal modelled so.
-  Optical rotation is left to a later proposal.
-  Tracked in [#97](https://github.com/LupoLab/optmat/issues/97).
 
 ## Draft enhancement proposals
 

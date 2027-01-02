@@ -6,17 +6,17 @@
 | **Title** | Measured birefringence, and crystal axes modelled as a pair |
 | **Author** | Chris Brahms |
 | **Drafting agent** | Opus 5.6 |
-| **Status** | In progress |
+| **Status** | Final |
 | **Review status** | Reviewed |
 | **Reviewers** | Chris Brahms (human); Opus 5.6 (AI) |
 | **Type** | Feature |
 | **Created** | 2026-12-29 |
-| **Resolution** | Accepted 2026-12-31 by Chris Brahms in [#108](https://github.com/LupoLab/optmat/pull/108). Q1–Q4 and Q6 are settled as section 13 records. Q5 is deferred to Phase 3 for its figure. |
-| **Requires** | [OEP 1](archive/oep-0001-propagation-interface.md): model identity, digests and overrides |
+| **Resolution** | Accepted 2026-12-31 by Chris Brahms in [#108](https://github.com/LupoLab/optmat/pull/108). Q1–Q4 and Q6 are settled as section 13 records. The figure of Q5 was decided in Phase 3: 3e-3 of Δn for another natural crystal (TC-1284). Final 2027-01-02 by Chris Brahms: all three phases implemented. |
+| **Requires** | [OEP 1](oep-0001-propagation-interface.md): model identity, digests and overrides |
 | **Supersedes** | — |
 | **Superseded-by** | — |
 | **Implementation** | Opus 5.6 (AI), for Chris Brahms. Phase 1 in [#110](https://github.com/LupoLab/optmat/pull/110); phase 2 in [#111](https://github.com/LupoLab/optmat/pull/111); phase 3 in [#112](https://github.com/LupoLab/optmat/pull/112) |
-| **Manual pages** | {doc}`../solid` (*Birefringence*, *Paired models*); {doc}`../the-data/quantities`; {doc}`../crystals` |
+| **Manual pages** | {doc}`../../solid` (*Birefringence*, *Paired models*); {doc}`../../the-data/quantities`; {doc}`../../crystals`; {doc}`../../developers/fitting` (*Paired models of crystals*) |
 
 ## Part I — Proposal
 
@@ -61,31 +61,31 @@ retardation at all. The accuracy that matters is that of the difference.
 - **New models of other crystals.** The helpers serve every crystal with a recommended
   model of each axis, but only quartz gets a paired model here. Section 5 says which of the
   measured birefringences of other crystals are curated, and which stay out.
-- **Quartz's second-order response.** A crystal record for quartz ([OEP 9](oep-0009-quadratic-crystals.md))
+- **Quartz's second-order response.** A crystal record for quartz ([OEP 9](../oep-0009-quadratic-crystals.md))
   also needs its point group and its quadratic tensor.
 
 ### 3. Context
 
 **What optmat has:**
 - `refractive_index`, with `parameters.axis`, and `thermo_optic_coefficient`
-  ({doc}`../data`; TC-319). Nothing holds a difference of two axes. Measured or tabulated
+  ({doc}`../../data`; TC-319). Nothing holds a difference of two axes. Measured or tabulated
   birefringences of MgF₂, calcite, YVO₄ and α-BBO are waiting for a quantity (section 5).
-- Published Sellmeier formulas, one model per axis ({doc}`../solid`), made absolute from
+- Published Sellmeier formulas, one model per axis ({doc}`../../solid`), made absolute from
   room air (TC-398, TC-546) or nitrogen (TC-545).
 - Recommended pairs for five uniaxial crystals: MgF₂, sapphire, BBO, YVO₄ (TC-1234) and
-  calcite (TC-1241) ({doc}`../crystals`). Sapphire's two
+  calcite (TC-1241) ({doc}`../../crystals`). Sapphire's two
   formulas were chosen as a pair so that the birefringence comes from one determination
   (TC-651). For BBO, two sources differ by 6–9e-4 in each index but by at most 2.6e-4 in
   the birefringence (TC-1095). Both cases show the need this OEP addresses.
   α-BBO has indices but no recommended model (TC-1246).
 - `SiO2_quartz`, registered with axes `o` and `e`, with no recommended dispersion model.
 
-**Related proposals.** [OEP 9](oep-0009-quadratic-crystals.md) is in progress. Its crystal
+**Related proposals.** [OEP 9](../oep-0009-quadratic-crystals.md) is in progress. Its crystal
 record, `CrystalBundle`, names the linear model of each axis, holds them at one temperature
 and gives the whole crystal one digest. It refuses a model that states another temperature.
 A paired model is an ordinary per-axis model and can be named there, provided that both rays
 state the same temperature (Q4). This proposal does not need OEP 9's remaining phases.
-[OEP 13](oep-0013-solid-ionisation.md) uses quartz only for ionisation and damage.
+[OEP 13](../oep-0013-solid-ionisation.md) uses quartz only for ionisation and damage.
 
 **Issues.** None asks for this directly.
 - [#28](https://github.com/LupoLab/optmat/issues/28) lists the principal indices of
@@ -94,7 +94,7 @@ state the same temperature (Q4). This proposal does not need OEP 9's remaining p
   recipe. Quartz is not on its list.
 - [#31](https://github.com/LupoLab/optmat/issues/31) collects papers wanted. Carvallo's
   1898 infrared indices of quartz [10] belong there (Q2). They are not the paper on calcite
-  from the same year that {doc}`../wanted` lists.
+  from the same year that {doc}`../../wanted` lists.
 
 ### 4. Theory
 
@@ -451,9 +451,9 @@ those not measured at 18 °C to it.
 
 ### 9. Documentation
 
-- {doc}`../data`: the quantity, its sign, and the medium factor.
-- {doc}`../solid`: the paired model.
-- {doc}`../crystals`: quartz's rows and a section on quartz: sources, temperature,
+- {doc}`../../data`: the quantity, its sign, and the medium factor.
+- {doc}`../../solid`: the paired model.
+- {doc}`../../crystals`: quartz's rows and a section on quartz: sources, temperature,
   specimen variation, the disagreement beyond 2 µm, and the missing optical rotation.
 - A gallery example: the retardation and group delay of a quartz plate.
 
@@ -585,14 +585,14 @@ deferred to Phase 3.
   - Dodge's birefringence column of MgF₂, `dodge_1984/birefringence_19C`, `use = "check"`.
   - Tests: `tests/solid/test_birefringence.py` (new) and the loader's cases in
     `tests/test_dataset_contracts.py`.
-  - The manual: {doc}`../the-data/quantities`, {doc}`../solid` (*Birefringence*) and
-    {doc}`../crystals`.
+  - The manual: {doc}`../../the-data/quantities`, {doc}`../../solid` (*Birefringence*) and
+    {doc}`../../crystals`.
 - **Deviations from the proposal:**
   - `tools/extract/dodge_1984.py` now reads the group's library, where section 12 says only
     that the column is added. The two index files it writes are unchanged, byte for byte. The
     record's table ids and `identity` are now that library's.
-  - The quantity is described on {doc}`../the-data/quantities`, the vocabulary's page, not on
-    {doc}`../data` (section 9), which links to it.
+  - The quantity is described on {doc}`../../the-data/quantities`, the vocabulary's page, not on
+    {doc}`../../data` (section 9), which links to it.
   - The loader checks more than section 5 asks: the air's temperature lies between 0 and
     50 °C, whatever the medium if it is stated, so that a value in Celsius is refused;
     `temperature_k` is positive or `not stated`; and a single `axis` beside `axes` is
@@ -633,7 +633,7 @@ deferred to Phase 3.
     held-out data by the rule of section 8, and `absolute`, which makes a birefringence
     dataset absolute. `tools/fit/run_pair.py` runs it.
   - Tests: `tests/solid/test_paired.py` and `tests/solid/test_pair_fitting.py` (new).
-  - The manual: {doc}`../solid` (*Paired models*) and {doc}`../developers/fitting`.
+  - The manual: {doc}`../../solid` (*Paired models*) and {doc}`../../developers/fitting`.
   - No configuration, stored fit or recommended model.
 - **Deviations from the proposal:**
   - The fitter is a module of the package with a tool that runs it, as for the other solid
@@ -718,7 +718,7 @@ deferred to Phase 3.
   - `data/solid/pairs/SiO2_quartz_e.toml`, the stored `fit/SiO2_quartz_e`, and quartz's
     recommended models.
   - Tests: `tests/solid/test_quartz.py` (new). The calcite test of TC-1241 reads the record.
-  - The manual: {doc}`../crystals`, {doc}`../solid`, {doc}`../the-data/quantities`, and the
+  - The manual: {doc}`../../crystals`, {doc}`../../solid`, {doc}`../../the-data/quantities`, and the
     gallery example `plot_quartz_plate.py`.
 - **Deviations from the proposal:**
   - **A second new quantity,** `birefringence_temperature_coefficient`. Section 5 wants the
@@ -805,3 +805,6 @@ deferred to Phase 3.
 - 2026-12-31: Phase 2 implemented.
 - 2026-12-31: Phase 3 implemented.
 - 2027-01-01: Phase 3's decisions taken by Chris Brahms.
+- 2027-01-02: Final, by Chris Brahms. The birefringence of quartz beyond 2.0 µm stays open in TC-1279.
+  All the stored fits are reproduced on `0a54768b`, after
+  Phase 3's merge (38 passed). Archived.

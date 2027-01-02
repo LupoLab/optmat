@@ -102,6 +102,10 @@ record. Wavelengths in air are converted from standard air, at 15 °C, whatever 
 temperature: for wavelengths in air at 0 °C the vacuum wavelength is 0.005-0.007 nm too short
 from 310 to 430 nm. Check in the source's record what that changes.
 
+Paired models and their fitter are what
+[OEP 14](../oeps/archive/oep-0014-birefringence.md) proposed and implemented: its
+theory, decisions and phase reports are the record.
+
 ## Compact models
 
 `data/gas/compact/<gas>.toml` holds a reduction's settings: the parent,
